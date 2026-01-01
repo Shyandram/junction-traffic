@@ -1,0 +1,443 @@
+{
+  "ngsim": {
+    "ft_to_m": 0.3048,
+    "select_columns": [
+      "vehicle_id",
+      "frame_id",
+      "global_time",
+      "local_x",
+      "local_y",
+      "v_length",
+      "v_width",
+      "v_class",
+      "v_vel",
+      "v_acc",
+      "lane_id",
+      "preceding",
+      "following",
+      "space_headway",
+      "time_headway",
+      "location"
+    ],
+    "cut_in": {
+      "vehicle_class": 2,
+      "mainline_lanes": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "no_other_lane_change_window_s": 5,
+      "follower_search_s": 1.0,
+      "track_gap_split_s": 1.0,
+      "analysis_window_s": [
+        -5,
+        20
+      ],
+      "pre_thw_window_s": [
+        -5,
+        -1
+      ],
+      "decel_window_s": [
+        0,
+        10
+      ],
+      "recovery_fraction": 0.9,
+      "recovery_max_s": 20,
+      "boundary_ride": {
+        "half_width_m": 0.6,
+        "window_s": 10,
+        "min_s": 3
+      },
+      "max_frame_dt_s": 0.1,
+      "id_reuse_gap_s": 60
+    },
+    "smoothing": {
+      "Tx_s": 0.5,
+      "Tv_s": 1,
+      "Ta_s": 4,
+      "cutoff_T": 3
+    },
+    "groups": {
+      "by": "follower_speed_at_t0_minus_5s_mps",
+      "bands_mps": [
+        [
+          0,
+          5
+        ],
+        [
+          5,
+          10
+        ],
+        [
+          10,
+          15
+        ],
+        [
+          15,
+          null
+        ]
+      ],
+      "include_all": true
+    },
+    "compare": {
+      "quantities": [
+        "max_decel_smoothed_mps2",
+        "headway_recovery_s"
+      ],
+      "distance": "W1",
+      "block_s": 120,
+      "bootstrap": {
+        "draws": 10000,
+        "seed": 42,
+        "interval": "95% half-width"
+      },
+      "min_events_per_group": 30,
+      "min_blocks_per_group": 5,
+      "contradiction_rule": "point_W1 > bootstrap_half_width",
+      "checkpoints": [
+        "current_baseline",
+        "phase_B_complete",
+        "after_G27_fit"
+      ],
+      "replay_start_before_t0_s": 5,
+      "sim_noise": "paired_residual"
+    },
+    "attribution": "U.S. Department of Transportation Federal Highway Administration. (2016). Next Generation Simulation (NGSIM) Vehicle Trajectories and Supporting Data. [Dataset]. Provided by ITS DataHub through Data.transportation.gov. Accessed {ACCESSED} from http://doi.org/10.21949/1504477. License CC BY-SA 3.0.",
+    "basis": {
+      "ft_to_m": "cited: international foot, exactly 0.3048 m (unit definition); NGSIM columns are in feet (K3 section 2)",
+      "select_columns": "cited: K3 section 1.2 ($select list, location kept so the receiver can assert us-101)",
+      "cut_in.vehicle_class": "cited: design spec 7.4.2 (cars only); code 2 = auto in the NGSIM v_class description (K3 section 2)",
+      "cut_in.mainline_lanes": "cited: NGSIM lane_id description, 1 to 5 mainline, 6 auxiliary, 7 on-ramp, 8 off-ramp (K3 section 2)",
+      "cut_in.no_other_lane_change_window_s": "cited: Thiemann et al. 2008 exclusion, design spec 7.4.2 and K3 section 4.1 (5 s before and after)",
+      "cut_in.follower_search_s": "assumed: not given by the spec; one second, the same length as track_gap_split_s, to allow for a one-frame to few-frame lag in the preceding column; set before any data was seen",
+      "cut_in.track_gap_split_s": "assumed: not given by the spec; a vehicle track with a time gap above one second is not one continuous trajectory for the 10 Hz smoothing; set before any data was seen",
+      "cut_in.analysis_window_s": "cited for the start: design spec 7.4.3 starts the replay 5 s before t0; assumed for the end: 20 s equals recovery_max_s so the recovery search lies inside the window",
+      "cut_in.pre_thw_window_s": "assumed: the pre-cut-in expected headway is the mean time headway to the old leader from 5 s to 1 s before t0 (the last second is left out so the lateral approach does not enter); set before any data was seen",
+      "cut_in.decel_window_s": "assumed: the new follower's reaction is searched from t0 to 10 s after it; set before any data was seen",
+      "cut_in.recovery_fraction": "cited: design spec 7.4.5 (time for the headway to return to 90 percent of the pre-cut-in expectation)",
+      "cut_in.recovery_max_s": "assumed: not given by the spec; no recovery within 20 s is recorded as not recovered at 20 s; set before any data was seen",
+      "cut_in.boundary_ride.half_width_m": "assumed: 0.6 m taken from the stated X accuracy of 0.61 m (K3 section 3.1)",
+      "cut_in.boundary_ride.window_s": "assumed: not given by the spec; 10 s before the lane change; set before any data was seen",
+      "cut_in.boundary_ride.min_s": "assumed: 3 s (brief); the brief's rationale (twice the 1.5 s to cross a 1.2 m band at 0.8 m/s) describes the full band, while only the half before the change (0.6 m, about 0.75 s) is counted, so the margin is larger than twofold",
+      "smoothing.Tx_s": "cited: Thiemann et al. 2008 position kernel width 0.5 s (K3 section 3.6; design spec 7.4.4)",
+      "smoothing.Tv_s": "cited: Thiemann et al. 2008 speed kernel width 1 s (K3 section 3.6; design spec 7.4.4)",
+      "smoothing.Ta_s": "cited: Thiemann et al. 2008 acceleration kernel width 4 s (K3 section 3.6; design spec 7.4.4)",
+      "smoothing.cutoff_T": "Thiemann, Treiber, Kesting 2008 (TRR 2088; arXiv 0804.0108) p.5, text after eq. 1: window = three times the kernel width, shrunk symmetrically near the boundaries (G32A-15)",
+      "groups": "assumed: speed bands of the follower 5 s before t0, set before any data was seen; the 'all' group is always computed",
+      "compare.quantities": "cited: design spec 7.4.5",
+      "compare.distance": "cited: design spec 7.4.5 (W1)",
+      "compare.block_s": "cited: design spec 7.4.6 (120 s blocks)",
+      "compare.bootstrap": "cited: design spec 7.4.6 (seed 42, 10000 draws, 95 percent half-width of W1)",
+      "compare.min_events_per_group": "cited: design spec 7.4.7",
+      "compare.min_blocks_per_group": "user decision 2026-12-01 (G32A-14): fewer than 5 blocks makes the block-bootstrap interval too coarse; such groups are recorded, not judged",
+      "compare.contradiction_rule": "cited: design spec 7.4.6 (tolerance is the 95 percent half-width of W1)",
+      "compare.checkpoints": "cited: design spec 7.4.8 (three pre-registered looks)",
+      "compare.replay_start_before_t0_s": "cited: design spec 7.4.3 (replay from t0 - 5 s)",
+      "attribution": "cited: K3 section 1.4 (CC BY-SA 3.0 attribution string; {ACCESSED} is filled at fetch time)",
+      "rule.exclusion_order": "assumed (implementation rule, set before data): one reason per event, checked in this order: other_lane_change, boundary_ride, t0_undefined, no_follower, follower_not_car, no_pre_leader, short_track, frame_gap, leader_overrun, lane_order_inversion; lane changes that are not candidates (not a car, not between adjacent mainline lanes) are not counted (G32A-18)",
+      "rule.old_leader": "assumed: the last preceding of the new follower that is not the cutter, before the follower's first flip to the cutter (the flip can come before the lane label changes); none, or no row of that vehicle in that frame -> no_pre_leader; the old leader's own row (not the follower's) must be in the target lane Lb (G32A-18, checked on its own row since G32A-19)",
+      "rule.lane_order_inversion": "cited for scope: Task 6 brief (frames where the cutter or the follower is present, adjacent inversion of lane_id order against lat_m order) and design spec 7.4.1; implementation: mainline rows of all vehicles in the frame sorted by lat_m (ties by lane_id), an adjacent pair with larger lat_m and smaller lane_id that contains the cutter or the follower excludes the event (ruling G32A-10)",
+      "rule.replay_window_crop": "cited: design spec 7.4.3 and 7.4.4 (same filter on the same support): the follower, cutter and leaders are cropped to [t0 - compare.replay_start_before_t0_s, t0 + analysis_window_s[1]] before smoothing, and short_track checks that this window is covered; the simulation replay starts at t0 - 5 s and is smoothed on the same support (ruling G32A-10)",
+      "rule.pre_thw": "assumed: pre_thw_s is the mean of the time headway over pre_thw_window_s, over the samples whose preceding is the old leader; time headway = front-to-front spacing / smoothed follower speed (the NGSIM time_headway and measure.headwayRecovery definition, no length subtraction), spacing = smoothed leader position - smoothed follower position in the same frame, both smoothed with the Tx kernel on the cropped replay window (rulings G32A-10, G32A-11); the simulation side uses the same rule",
+      "rule.recovery": "cited for the 90 percent rule: design spec 7.4.5; assumed for the samples: from t0 the leader is the cutter until the first row whose preceding is the cutter (searched from the lane change up to follower_search_s after it; from t0 only when the label is the cutter continuously from t0, so a one-frame flicker earlier does not count, G32A-19), and while the label says cutter afterwards, else the follower's own preceding vehicle (G32A-18); a spacing of 0 or below counts as a headway of 0, as in measure.headwayRecovery; same front-to-front spacing and time headway as rule.pre_thw; first sample at or above recovery_fraction * pre_thw_s, else recovery_max_s and recovered false (the rule of measure.headwayRecovery)",
+      "rule.replay_inputs": "assumed (ruling G32A-12): the group variable follower_speed_at_t0_minus_5s_mps and the replay's initial follower state (smoothed position and speed at t0 - 5 s) are read from the follower's FULL-track Thiemann smoothing (method (ii)) (same Tx, Tv, Ta, cutoff_T), because in the cropped series t0 - 5 s is the first sample where the windows shrink to one sample and the position noise (about 0.3 m) gives a speed error of a few m/s; the compared outputs (max_decel_smoothed_mps2, headway_recovery_s, pre_thw_s) come from the cropped Thiemann smoothing (method (ii)) (rule.replay_window_crop)",
+      "smoothing.method": "cited: Thiemann et al. 2008 p.6, method (ii): difference the raw positions first (eq. 2 symmetric first difference for V, eq. 3 second difference for A), then smooth x, V, A with Tx, Tv, Ta; implemented as thiemannSmooth in smooth.mjs (G32A-15). Assumed (the paper gives no rule): at the first and last sample V is the one-sided first difference and A copies the nearest interior A; on an uneven time grid the general three-point formulas are used",
+      "compare.sim_noise": "user decision 2026-12-01 (G32A-16): the observed follower's own high-frequency residual (raw minus Tx-smoothed position on the replay window) is added to the simulated follower position before the same Thiemann filter, so both sides carry the same noise; assumed: the residual also holds a little real high-frequency motion; the replay scripts the cutter and leaders with raw observed positions; residual computed on the full follower track and restricted to the replay window (G32A-17)",
+      "cut_in.max_frame_dt_s": "K3 section 2: NGSIM dt 0.1 s; assumed: no gap allowed in the replay window for the cutter and the follower, so both sides share one uniform 0.1 s grid (G32A-18)",
+      "cut_in.id_reuse_gap_s": "assumed (set before data): a time gap above 60 s between rows of one vehicle_id is the id coming back in another 15 minute period (K3 section 2: three periods, ids repeat), not a missing-frame gap; counted in id_reuse_breaks, not in track_time_gaps (G32A-18)",
+      "rule.follower_class": "cited: design spec 7.4.2 (cars only): the new follower must have v_class equal to cut_in.vehicle_class, else follower_not_car (G32A-18)",
+      "rule.boundary_lat": "assumed (Task 6 brief): the lane boundary B is the cutter's Tx-smoothed lat_m (lateral position, local_x) at the first frame whose lane_id is the target lane Lb; boundary_ride is measured around B (sum of sample intervals before the change within half_width_m of B, strictly more than min_s plus TIME_EPS_S excludes)",
+      "rule.t0_crossing": "assumed (Task 6 brief, design spec 7.4.2): t0 is the last time, searching backwards from the first Lb frame, at which the leading body edge (smoothed lat_m + direction * width / 2) passes from the inner side of B to B, linearly interpolated between the two samples; no such crossing -> t0_undefined",
+      "rule.frame_keys": "assumed (G32A-18): frame_id is per file and vehicle_id repeats across the three periods (K3 section 2), so every frame based lookup (same-frame leader, lane order frames, quality frame runs) uses the pair (frame_id, global_time in whole milliseconds)",
+      "rule.duplicate_rows": "assumed (G32A-18): rows of one vehicle at exactly the same time: identical rows count once, rows that differ are all dropped (no dependence on input order); counted by the quality counter (duplicate_vehicle_time, duplicate_rows)"
+    }
+  },
+  "layer1": {
+    "speeds_mps": {
+      "car": 22.2222,
+      "van": 22.2222,
+      "bus": 16.6667,
+      "truck": 16.6667
+    },
+    "na_types": [
+      "motorcycle",
+      "bicycle"
+    ],
+    "circle": {
+      "ay_targets_g": [
+        0.1,
+        0.3
+      ],
+      "yaw_gain_rel_tol": 0.05
+    },
+    "step_steer": {
+      "ay_target_g": 0.1,
+      "yaw_gain_rel_tol": 0.05,
+      "overshoot_abs_tol": 0.05,
+      "response_time_abs_tol": {
+        "kind": "known_lags",
+        "formula": "delta/steerRate + RELAXATION_M/u",
+        "RELAXATION_M": 0.45
+      }
+    },
+    "iso3888": {
+      "part1": {
+        "lengths_m": [
+          15,
+          30,
+          25,
+          25,
+          15,
+          15
+        ],
+        "offset_m": 3.5,
+        "width_rule": [
+          {
+            "sec": 1,
+            "k": 1.1,
+            "c": 0.25
+          },
+          {
+            "sec": 3,
+            "k": 1.2,
+            "c": 0.25
+          },
+          {
+            "sec": 5,
+            "k": 1.3,
+            "c": 0.25
+          },
+          {
+            "sec": 6,
+            "k": 1.3,
+            "c": 0.25
+          }
+        ],
+        "entry_kmh": [
+          80
+        ],
+        "record_only": true
+      },
+      "part2": {
+        "lengths_m": [
+          12,
+          13.5,
+          11,
+          12.5,
+          12
+        ],
+        "offset_m": 1,
+        "width_rule": [
+          {
+            "sec": 1,
+            "k": 1.1,
+            "c": 0.25
+          },
+          {
+            "sec": 3,
+            "k": 1,
+            "c": 1.0
+          },
+          {
+            "sec": 5,
+            "k": 1.3,
+            "c": 0.25,
+            "min": 3
+          }
+        ],
+        "entry_kmh": [
+          72,
+          80
+        ],
+        "max_mass_kg": 3500,
+        "record_only": true
+      }
+    },
+    "fmvss126": {
+      "speed_kmh": 80,
+      "speed_tol_kmh": 2,
+      "freq_hz": 0.7,
+      "dwell_s": 0.5,
+      "amplitude_multipliers": {
+        "start": 1.5,
+        "step": 0.5,
+        "end": 6.5
+      },
+      "yaw_ratio_1s_max": 0.35,
+      "yaw_ratio_1p75s_max": 0.2,
+      "disp_time_s": 1.07,
+      "disp_min_m": {
+        "le_3500kg": 1.83,
+        "gt_3500kg": 1.52
+      },
+      "responsiveness_min_multiplier": 5,
+      "applies_max_mass_kg": 4536,
+      "bos_rule": "first non-zero input (assumed; K2 does not give the threshold)",
+      "slow_ramp": {
+        "target_ay_g": 0.3,
+        "road_wheel_rate_rad_s": 0.0157
+      }
+    },
+    "tyre_deflation": {
+      "speeds_kmh": [
+        80,
+        100
+      ],
+      "paths": [
+        "straight",
+        "curve"
+      ],
+      "curve_ay_g": 0.3,
+      "wheels": [
+        "wheel-front-left",
+        "wheel-front-right",
+        "wheel-rear-left",
+        "wheel-rear-right"
+      ],
+      "start_s": 1.0,
+      "onset_s": 0.5,
+      "residual_pressure": 0,
+      "record_after_start_s": [
+        2,
+        4
+      ]
+    },
+    "mfdd": {
+      "from_fraction": 0.8,
+      "to_fraction": 0.1,
+      "record_only": true,
+      "car": {
+        "v0_kmh": 80,
+        "ref_min_mps2": 5.8
+      },
+      "van": {
+        "v0_kmh": 80,
+        "ref_min_mps2": 5.8
+      },
+      "bus": {
+        "v0_kmh": 60,
+        "ref_min_mps2": 5.0
+      },
+      "truck": {
+        "v0_kmh": 60,
+        "ref_min_mps2": 5.0
+      },
+      "motorcycle": {
+        "v0_kmh": 60,
+        "ref_rows_mps2": [
+          4.4,
+          5.1,
+          6.17
+        ]
+      }
+    },
+    "basis": {
+      "speeds_mps.car_van": "cited: 80 km/h = 22.2222 m/s is the test speed of FMVSS 126 S7.9 and the ISO 3888-1 entry speed (K2 sections 8.1, 8.2); assumed: the same 80 km/h is reused for the steady-state circle and the step-steer tests (neither K2 procedure was read); fixed before any model output",
+      "speeds_mps.bus_truck": "assumed: 60 km/h = 16.6667 m/s; the UN R13 Type-0 test speed for M2, M3 and N is 60 or 80 km/h by class (K2 section 3.1), 60 km/h chosen for the heavy types; set before any model output",
+      "na_types": "assumed: motorcycle and bicycle are n/a for layer 1: two-wheeler lean dynamics are not a single-track four-wheel model and no analytic reference was read; set before any model output",
+      "circle.ay_targets_g": "assumed: 0.1 g (linear range) and 0.3 g (the level of FMVSS 126 scaler A, K2 section 8.1, and of ordinary evasive steering, K2 section 4.2, Yang 2016: 3.35 m/s2); set before any model output",
+      "circle.yaw_gain_rel_tol": "assumed: 5 percent: linear range, numerical error of the 5 ms step; stricter than the 15 percent of physics/check.mjs; at 0.3 g the tyre non-linearity may make it fail, which is then recorded as fail, never loosened or tuned to model output",
+      "step_steer.ay_target_g": "assumed: 0.1 g, linear range; set before any model output",
+      "step_steer.yaw_gain_rel_tol": "assumed: same 5 percent as circle.yaw_gain_rel_tol",
+      "step_steer.overshoot_abs_tol": "assumed: 0.05 absolute (fraction of the steady value): a linear single-track model with the relaxation lag overshoots little; set before any model output",
+      "step_steer.response_time_abs_tol": "assumed: the model's own two known lags, computed per vehicle type from its steerRate: delta/steerRate (steering rate limit of the preset) plus RELAXATION_M/u (tyre relaxation length 0.45 m, physics/vehicle.js:26); not one number",
+      "iso3888.part1": "cited: ISO 3888-1:1999 track (section lengths 15, 30, 25, 25, 15, 15 m, offset 3.5 m, widths 1.1w+0.25, 1.2w+0.25, 1.3w+0.25 for sections 1, 3, 5 and 6), entry 80 +-3 km/h (K2 section 8.2); record_only",
+      "iso3888.part2": "cited: ISO 3888-2:2011 track (section lengths 12, 13.5, 11, 12.5, 12 m, offset 1 m, widths 1.1w+0.25, w+1, 1.3w+0.25 but at least 3 m), vehicles up to 3.5 t GVM (K2 section 8.2); record_only",
+      "fmvss126": "cited: 49 CFR 571.126 (K2 section 8.1): 80 +-2 km/h, 0.7 Hz, 0.5 s dwell, amplitude from 1.5 A in 0.5 A steps, yaw rate 35 percent at 1.000 s and 20 percent at 1.750 s after the end of steering, lateral displacement at least 1.83 m (up to 3,500 kg) or 1.52 m (above) at 1.07 s for runs of 5 A or more (responsiveness_min_multiplier 5); assumed simplification: the end of the amplitude series is 6.5 A, while the regulation says the greater of 6.5 A or 270 deg, capped at 300 deg (K2 section 8.1), so the run set is not the full regulation set",
+      "fmvss126.applies_max_mass_kg": "assumed: 4536 kg (10,000 lb GVWR, the scope of 49 CFR 571.126); the K2 survey does not list the scope, taken from the brief and not verified in K2",
+      "fmvss126.bos_rule": "assumed: the beginning of steering is the first non-zero steering input; K2 does not give the threshold",
+      "fmvss126.slow_ramp": "assumed: target 0.3 g (cited K2 section 8.1); steering rate 13.5 deg/s is a steering WHEEL rate (cited), divided by an assumed steering ratio of 15 gives 0.0157 rad/s at the road wheel (assumed); only affects the quasi-static ramp that finds A",
+      "tyre_deflation": "assumed: deflation grid (speeds 80 and 100 km/h, straight path and a curve at 0.3 g, each of the four wheels with the component_id that normalizeFault takes, start 1.0 s, onset 0.5 s to zero residual pressure, record 2 to 4 s after the start); chosen before any model output; record only",
+      "mfdd.from_fraction": "cited: UN R13 Annex 4: mean fully developed deceleration between 0.8 v0 and 0.1 v0 (K2 section 3.1)",
+      "mfdd.to_fraction": "cited: same as mfdd.from_fraction",
+      "mfdd.bus_truck": "cited for the 5.0 m/s2 (UN R13 Type-0, M2, M3, N); v0 60 km/h assumed (R13 allows 60 or 80 km/h by class); record_only",
+      "mfdd.motorcycle": "cited: UN R78 reference rows MFDD 4.4 (L3 front only), 5.1 (L3 CBS or split system), 6.17 (ABS, dry) m/s2 (K2 section 3.3); v0 60 km/h assumed; record only",
+      "record_only": "assumed (definition): every layer 1 check marked record_only is reported and never counted as a pass or a fail",
+      "iso3888.part2.entry_kmh": "assumed: 72 and 80 km/h; K2 gives an entry speed only for ISO 3888-1 (80 +-3 km/h); 72 km/h is a secondary remark on the elk-test pass speed (K2 section 8.2, Wikipedia), 80 km/h is copied from part 1; set before any model output",
+      "mfdd.car": "cited: UN R13 Annex 4 para 2.1.1 Type-0, M1: v0 80 km/h, d_m at least 5.8 m/s2 (K2 section 3.1); record_only",
+      "mfdd.van": "assumed: v0 80 km/h and 5.8 m/s2 are the R13 M1 values reused for the van; a van (light commercial, N1) is not M1, and the R13 row for M2, M3, N is 5.0 m/s2 (K2 section 3.1); the value is kept, record_only"
+    }
+  },
+  "baseline_grid": {
+    "corridor_length_m": 900,
+    "lane_width_m": 3.5,
+    "step_ns": 100000000,
+    "e1": {
+      "speeds_mps": [
+        15,
+        25
+      ],
+      "follower_thw_s": [
+        1.0,
+        2.0
+      ],
+      "centre_offsets_m": [
+        0.3,
+        0.5,
+        1.0
+      ],
+      "crossings_m": [
+        0.1,
+        0.3,
+        0.5,
+        1.0
+      ],
+      "ramp_s": 2,
+      "hold_s": 2,
+      "back_s": 2
+    },
+    "e2": {
+      "speeds_mps": [
+        15,
+        25
+      ],
+      "cutter_slower_by_mps": [
+        0,
+        3,
+        6
+      ],
+      "lane_change_duration_s": [
+        2,
+        4
+      ],
+      "thw_at_t0_s": [
+        0.5,
+        1.0,
+        2.0
+      ]
+    },
+    "e3": {
+      "speeds_mps": [
+        8,
+        15,
+        25
+      ],
+      "follower_thw_s": [
+        1.0,
+        2.0
+      ],
+      "zone_start_before_obstruction_m": [
+        20,
+        40,
+        80
+      ]
+    },
+    "basis": {
+      "frozen_at": "assumed (definition): this section is locked only at lock C (Task 18); it is written here before any model output so that the grid is fixed in advance",
+      "corridor_length_m": "assumed: 900 m straight corridor, long enough for the slowest case to complete; set before any model output",
+      "lane_width_m": "assumed: 3.5 m, the standard lane width, equal to iso3888.part1 offset_m and the R157 cut-in lane change width (K2 section 1.5, secondary)",
+      "step_ns": "assumed: 100 ms replay step, the 10 Hz of the NGSIM trajectories",
+      "e1": "cited for the parameter types: UN R157 Annex 3 Table 2 (speeds, distances, lateral velocity); the grid values are assumed, set before any model output",
+      "e2": "cited: K3 section 4.1 lane change duration (mean 4.01 s), taken as 2 s and 4 s; the other grid values are assumed",
+      "e3": "assumed: obstruction grid chosen before any model output: speeds 8, 15 and 25 m/s, follower headways 1 and 2 s, zone starts 20, 40 and 80 m before the obstruction"
+    }
+  },
+  "extraction": {
+    "reading_error_px": 2,
+    "basis": {
+      "reading_error_px": "assumed: 2 pixels, the reading error of a digitised figure point (axis and curve tracing); set before any figure was read"
+    }
+  }
+}

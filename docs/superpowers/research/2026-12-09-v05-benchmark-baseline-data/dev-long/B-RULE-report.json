@@ -1,0 +1,436 @@
+{
+  "schema": "junction-bench-report-v2",
+  "panel": "v1 metric panel: collisions with nuPlan fault classes, minimum time headway and TTC, hard and emergency brakes, completion; no single score and no ranking (spec §6.3(c)); behavioural realism is unvalidated until G4",
+  "nfs": {
+    "value": null,
+    "reason": "no nuPlan formula score in v0.3 (plan section 8: deferred)"
+  },
+  "suite": {
+    "version": "1.0.0",
+    "interaction": "off",
+    "backend": "cpp",
+    "note": "OFF group: the v0.3 interaction switch is absent, the C++ core at its status quo (phase 1b on); the Task 9b cells E1, E2, L2, S1, S2, R2 run with only closed_loop.interaction.lateral on (benchmark.interaction \"lateral\"), N2 with the switch absent"
+  },
+  "demand_provenance": "v0 templates: seeded synthetic demand at rates led from the source scenarios' hand-placed arrivals (ledger ruling P2); matrix cells: fixed demonstration scenarios on a synthetic two-lane road (research/g32/v1-probe.mjs geometry), one run per cell; none is measured field data",
+  "version_axes": {
+    "protocol_version": [
+      "1.0"
+    ],
+    "suite_version": [
+      "1.2.0"
+    ],
+    "metric_version": [
+      "v1-0.1.0"
+    ],
+    "splits_sha256": [
+      "fa30f64898031ad41bff9ffbe57af896da0ca4ccad76d9482deb3899b99bc40e"
+    ],
+    "action_level": [
+      "L0"
+    ],
+    "interaction": [
+      "off"
+    ],
+    "code": [
+      {
+        "source_sha256": "30a200c5484457541fd8c70fa156ff1cb727eb910066318cbce702c57da69f9d",
+        "native_core_sha256": "5d6c6200a05179203372844432dabe32f8b51b4e952e2846b5a17eaafb7c03c6"
+      }
+    ]
+  },
+  "planners": [
+    {
+      "name": "B-RULE",
+      "version": "0.1.0",
+      "sha256": "a45c2499c0a099eafa14d50aabc354b2882b3e688888ad45ce534f8e4fdda51b"
+    }
+  ],
+  "splits": [
+    {
+      "split": "dev",
+      "splits_sha256": [
+        "fa30f64898031ad41bff9ffbe57af896da0ca4ccad76d9482deb3899b99bc40e"
+      ],
+      "seeds": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    }
+  ],
+  "test_split_used": false,
+  "episodes": 10,
+  "templates": [
+    {
+      "planner": "B-RULE",
+      "scenario_id": "long-freeway/100km",
+      "cell": null,
+      "n_records": 5,
+      "n_failed": 0,
+      "n_goal_reached": 5,
+      "end_reasons": {
+        "goal_reached": 5
+      },
+      "seeds": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "collision_incidents": [],
+      "metrics": {
+        "collisions": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 5,
+          "mean": 0,
+          "sd": 0,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "equal_across_seeds"
+        },
+        "at_fault_collisions": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 5,
+          "mean": 0,
+          "sd": 0,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "equal_across_seeds"
+        },
+        "tolerated_touches": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 5,
+          "mean": 0,
+          "sd": 0,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "equal_across_seeds"
+        },
+        "min_thw_s": {
+          "unit": "s",
+          "calibration": "under_validation",
+          "n": 5,
+          "mean": 1.012440382580278,
+          "sd": 0.03150674919431199,
+          "ci95": [
+            0.9733258580472606,
+            1.0515549071132952
+          ],
+          "min": 0.9903521096070965,
+          "max": 1.068000000000861,
+          "n_null": 0,
+          "ci_absent_reason": null
+        },
+        "min_ttc_s": {
+          "unit": "s",
+          "calibration": "under_validation",
+          "n": 5,
+          "mean": 17.381779169628906,
+          "sd": 0.35726492361987155,
+          "ci95": [
+            16.93824729226725,
+            17.825311046990564
+          ],
+          "min": 17.10366978441252,
+          "max": 17.98447968390946,
+          "n_null": 0,
+          "ci_absent_reason": null
+        },
+        "hard_brake_count": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 5,
+          "mean": 0,
+          "sd": 0,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "equal_across_seeds"
+        },
+        "emergency_brake_count": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 5,
+          "mean": 0,
+          "sd": 0,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "equal_across_seeds"
+        },
+        "completed": {
+          "unit": "0/1",
+          "calibration": "under_validation",
+          "n": 5,
+          "mean": 1,
+          "sd": 0,
+          "ci95": null,
+          "min": 1,
+          "max": 1,
+          "n_null": 0,
+          "ci_absent_reason": "equal_across_seeds"
+        },
+        "completion_ratio": {
+          "unit": "ratio",
+          "calibration": "under_validation",
+          "n": 5,
+          "mean": 1,
+          "sd": 0,
+          "ci95": null,
+          "min": 1,
+          "max": 1,
+          "n_null": 0,
+          "ci_absent_reason": "equal_across_seeds"
+        }
+      }
+    },
+    {
+      "planner": "B-RULE",
+      "scenario_id": "long-freeway/10km",
+      "cell": null,
+      "n_records": 5,
+      "n_failed": 0,
+      "n_goal_reached": 5,
+      "end_reasons": {
+        "goal_reached": 5
+      },
+      "seeds": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "collision_incidents": [],
+      "metrics": {
+        "collisions": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 5,
+          "mean": 0,
+          "sd": 0,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "equal_across_seeds"
+        },
+        "at_fault_collisions": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 5,
+          "mean": 0,
+          "sd": 0,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "equal_across_seeds"
+        },
+        "tolerated_touches": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 5,
+          "mean": 0,
+          "sd": 0,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "equal_across_seeds"
+        },
+        "min_thw_s": {
+          "unit": "s",
+          "calibration": "under_validation",
+          "n": 5,
+          "mean": 1.0080645504306858,
+          "sd": 0.015830902335175253,
+          "ci95": [
+            0.9884110401954628,
+            1.0277180606659089
+          ],
+          "min": 0.9903521096063099,
+          "max": 1.02558685216408,
+          "n_null": 0,
+          "ci_absent_reason": null
+        },
+        "min_ttc_s": {
+          "unit": "s",
+          "calibration": "under_validation",
+          "n": 5,
+          "mean": 20.750604953262087,
+          "sd": 5.684604385830975,
+          "ci95": [
+            13.693367904184822,
+            27.807842002339353
+          ],
+          "min": 17.093609838627014,
+          "max": 30.82727675714407,
+          "n_null": 0,
+          "ci_absent_reason": null
+        },
+        "hard_brake_count": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 5,
+          "mean": 0,
+          "sd": 0,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "equal_across_seeds"
+        },
+        "emergency_brake_count": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 5,
+          "mean": 0,
+          "sd": 0,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "equal_across_seeds"
+        },
+        "completed": {
+          "unit": "0/1",
+          "calibration": "under_validation",
+          "n": 5,
+          "mean": 1,
+          "sd": 0,
+          "ci95": null,
+          "min": 1,
+          "max": 1,
+          "n_null": 0,
+          "ci_absent_reason": "equal_across_seeds"
+        },
+        "completion_ratio": {
+          "unit": "ratio",
+          "calibration": "under_validation",
+          "n": 5,
+          "mean": 1,
+          "sd": 0,
+          "ci95": null,
+          "min": 1,
+          "max": 1,
+          "n_null": 0,
+          "ci_absent_reason": "equal_across_seeds"
+        }
+      }
+    }
+  ],
+  "cells": {
+    "checked": 0,
+    "passed": 0,
+    "failed": [],
+    "six_mps2_reached": {},
+    "rows": []
+  },
+  "failures": [],
+  "timeouts": [],
+  "record_errors": [],
+  "notes": [
+    "an ego contact ends the episode (ego_collision, terminated), so the panel counts at most one incident per contact run; tolerated_touch events are never collisions",
+    "completion_ratio is the ego's progress over the lane length of its route; the matrix cells are event windows on a 900 m lane, not trips, so goal_reached is not expected there",
+    "min_ttc_s and min_thw_s are null when the ego never had a lead in its path or never closed on it (not zero)",
+    "E3, L3 and S3 ask -6.0 m/s2 of the scripted braking car; the core caps it at the 4.0 m/s2 car capability (OFF), so no emergency (6 m/s2) brake is counted and the cells record six_mps2_reached false; ON carries a 6.0 m/s2 override on that car only and records six_mps2_reached true",
+    "a failed-check cell lists the failed assertion names; the assertions of status_quo kind (OFF only) compare to the Task 2 probe, hard kind are bounds with a written source, record kind never fail"
+  ],
+  "calibration": [
+    {
+      "name": "collisions",
+      "unit": "count",
+      "calibration": "under_validation",
+      "blocking_goal": "G4",
+      "basis": "behavioural realism is unvalidated until G4 (field flow/throughput); spec §6.3(b), plan Global Constraints"
+    },
+    {
+      "name": "at_fault_collisions",
+      "unit": "count",
+      "calibration": "under_validation",
+      "blocking_goal": "G4",
+      "basis": "behavioural realism is unvalidated until G4 (field flow/throughput); spec §6.3(b), plan Global Constraints"
+    },
+    {
+      "name": "tolerated_touches",
+      "unit": "count",
+      "calibration": "under_validation",
+      "blocking_goal": "G4",
+      "basis": "behavioural realism is unvalidated until G4 (field flow/throughput); spec §6.3(b), plan Global Constraints"
+    },
+    {
+      "name": "min_thw_s",
+      "unit": "s",
+      "calibration": "under_validation",
+      "blocking_goal": "G4",
+      "basis": "behavioural realism is unvalidated until G4 (field flow/throughput); spec §6.3(b), plan Global Constraints"
+    },
+    {
+      "name": "min_ttc_s",
+      "unit": "s",
+      "calibration": "under_validation",
+      "blocking_goal": "G4",
+      "basis": "behavioural realism is unvalidated until G4 (field flow/throughput); spec §6.3(b), plan Global Constraints"
+    },
+    {
+      "name": "hard_brake_count",
+      "unit": "count",
+      "calibration": "under_validation",
+      "blocking_goal": "G4",
+      "basis": "behavioural realism is unvalidated until G4 (field flow/throughput); spec §6.3(b), plan Global Constraints"
+    },
+    {
+      "name": "emergency_brake_count",
+      "unit": "count",
+      "calibration": "under_validation",
+      "blocking_goal": "G4",
+      "basis": "behavioural realism is unvalidated until G4 (field flow/throughput); spec §6.3(b), plan Global Constraints"
+    },
+    {
+      "name": "completed",
+      "unit": "0/1",
+      "calibration": "under_validation",
+      "blocking_goal": "G4",
+      "basis": "behavioural realism is unvalidated until G4 (field flow/throughput); spec §6.3(b), plan Global Constraints"
+    },
+    {
+      "name": "completion_ratio",
+      "unit": "ratio",
+      "calibration": "under_validation",
+      "blocking_goal": "G4",
+      "basis": "behavioural realism is unvalidated until G4 (field flow/throughput); spec §6.3(b), plan Global Constraints"
+    }
+  ],
+  "warnings": [],
+  "content_sha256": "a92bd0b8d9c5126462d858df13b6a847f3f43efd35081af7a774a92437bdf390",
+  "timing": {
+    "first_started_at": "2026-12-07T23:05:49.760Z",
+    "last_ended_at": "2026-12-07T23:07:21.627Z",
+    "episode_wall_s": {
+      "n": 10,
+      "mean": 9.1857,
+      "sd": 7.90256568815189,
+      "ci95": [
+        3.5329378116070416,
+        14.83846218839296
+      ],
+      "min": 1.575,
+      "max": 18.831
+    }
+  }
+}

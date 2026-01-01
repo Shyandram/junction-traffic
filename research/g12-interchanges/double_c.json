@@ -1,0 +1,122 @@
+{
+  "_comment": "test fixture, not a model value (G12 F1 plan Task 16, group 8, user decision U2: protected-only terminals). 規範 values are looked up, never typed here. Layout: the partial cloverleaf A2 fixture (research/g12-interchanges/parclo_a2.json, plan Task 8) without its diagonal entrances e2: EB x1 and e1 at 1070 and 1490 (V′ 60 and 50; e1 is the loop entrance), WB the half turn of EB; the crossroad runs y = −400..+400 on x = ±w/2 at z 7, the terminals T_S and T_N at y = ∓260, the loops branch from the crossroad lane at the diverges F_S and F_N (diverge_y_m 30) and run down to e1: two loops in opposite quadrants (EB e1 in the south-west one, WB e1 in the north-east one) serve both left turns onto the freeway, and one terminal per side serves the off-ramp movements. 待簽核 [選擇] The brief gives the diamond elements (x1 at 1150, e1 at 1850) but a loop from the crossroad lane can only end at an e1 west of the crossing for EB (a loop turns right from the south-bound lane), so e1 is the A2 loop entrance at 1490 (Task 8 fixture) and the loop and crossroad values are the A2 values (loop connector V′ 50, no radius override: the connectorDefaults minimum). 待簽核 F1-C8: at x1 = 1150 the off-ramp to the T_S leg at y = −260 needs 345.70 m of lead and has 270 m; the largest x1 that fits is 1074.3, rounded down to 1070 (the F1-C8 pattern; the A2 fixture has 1000). x1 to e1 is then 420 m. [選擇] The brief gives no on-ramp for the right turn from the crossroad onto the freeway, so none is built (the partial cloverleaf A2's e2 and its terminal movement cross_right_to_e2 are left out); crossroad rights onto the freeway are not served, which the brief's phase table (P1 crossroad through 35/3/2, P2 off-ramp 15/3/2, cycle 60 s) agrees with. [選擇] The synthetic demand is the diamond form: 300 veh/h per car OD admitted for 180 s, cars only. Ruling F1-C30 (controller, 2026-12-01, 待簽核): the double-C is built as above (A2 elements without e2; e1 1490, x1 1070). Crossroad-to-freeway movements NOT served: the crossroad right turn onto the freeway, NB (CR-NB-in) to EB through-0 and SB (CR-SB-in) to WB through-0; no movement, connector or demand flow exists for them (the demand files have no flow CR-NB-in to EB-through-0 or CR-SB-in to WB-through-0, and the template test asserts that these two ODs have no route). Served: the two lefts onto the freeway by the loops (SB to EB, NB to WB) and the crossroad through.",
+  "type": "double_c",
+  "rules": {
+    "acceleration_lane": "dead-end"
+  },
+  "params": {
+    "mainline": {
+      "design_speed_kph": 100,
+      "lanes": 3,
+      "length_m": 3000,
+      "road_kind": "freeway",
+      "setting": "rural",
+      "speed_limit_mps": 27.77777777777778,
+      "emax": 0.06
+    },
+    "crossing_station_m": 1500,
+    "median_width_m": 3,
+    "level_separation_m": 7,
+    "stub_length_m": 50,
+    "elements": [
+      {
+        "kind": "exit_parallel",
+        "id": "x1",
+        "side": "right",
+        "at_m": 1070,
+        "ramp_lanes": 1,
+        "ramp_design_speed_kph": 60
+      },
+      {
+        "kind": "entrance_parallel",
+        "id": "e1",
+        "side": "right",
+        "at_m": 1490,
+        "ramp_lanes": 1,
+        "ramp_design_speed_kph": 50
+      }
+    ],
+    "connectors": {
+      "off": {
+        "type": "direct",
+        "design_speed_kph": 60,
+        "speed_limit_mps": 16.666666666666668
+      },
+      "loop": {
+        "type": "loop",
+        "design_speed_kph": 50,
+        "speed_limit_mps": 13.88888888888889
+      }
+    },
+    "crossroad": {
+      "design_speed_kph": 60,
+      "speed_limit_mps": 16.666666666666668,
+      "half_length_m": 400,
+      "terminal_offset_m": 260,
+      "leg_inner_m": 15,
+      "leg_outer_m": 30,
+      "diverge_y_m": 30
+    },
+    "terminal_plan": {
+      "cycle_s": 60,
+      "offset_s": 0,
+      "phases": [
+        {
+          "movement_ids": [
+            "cross_through_nb",
+            "cross_through_sb"
+          ],
+          "green_s": 35,
+          "yellow_s": 3,
+          "all_red_s": 2
+        },
+        {
+          "movement_ids": [
+            "off_left",
+            "off_right"
+          ],
+          "green_s": 15,
+          "yellow_s": 3,
+          "all_red_s": 2
+        }
+      ]
+    },
+    "vehicle_types": [
+      "car",
+      "heavy_vehicle"
+    ]
+  },
+  "demand": {
+    "duration_s": 180,
+    "flows": [
+      {"entry_lane_id": "EB-through-0", "exit_lane_id": "EB-through-0", "veh_per_h": 300, "type": "car"},
+      {"entry_lane_id": "EB-through-0", "exit_lane_id": "CR-NB-out", "veh_per_h": 300, "type": "car"},
+      {"entry_lane_id": "EB-through-0", "exit_lane_id": "CR-SB-out", "veh_per_h": 300, "type": "car"},
+      {"entry_lane_id": "EB-through-0", "exit_lane_id": "WB-through-0", "veh_per_h": 300, "type": "car"},
+      {"entry_lane_id": "EB-through-1", "exit_lane_id": "EB-through-1", "veh_per_h": 300, "type": "car"},
+      {"entry_lane_id": "EB-through-1", "exit_lane_id": "CR-NB-out", "veh_per_h": 300, "type": "car"},
+      {"entry_lane_id": "EB-through-1", "exit_lane_id": "CR-SB-out", "veh_per_h": 300, "type": "car"},
+      {"entry_lane_id": "EB-through-1", "exit_lane_id": "WB-through-0", "veh_per_h": 300, "type": "car"},
+      {"entry_lane_id": "EB-through-2", "exit_lane_id": "EB-through-2", "veh_per_h": 300, "type": "car"},
+      {"entry_lane_id": "EB-through-2", "exit_lane_id": "CR-NB-out", "veh_per_h": 300, "type": "car"},
+      {"entry_lane_id": "EB-through-2", "exit_lane_id": "CR-SB-out", "veh_per_h": 300, "type": "car"},
+      {"entry_lane_id": "EB-through-2", "exit_lane_id": "WB-through-0", "veh_per_h": 300, "type": "car"},
+      {"entry_lane_id": "WB-through-0", "exit_lane_id": "WB-through-0", "veh_per_h": 300, "type": "car"},
+      {"entry_lane_id": "WB-through-0", "exit_lane_id": "CR-NB-out", "veh_per_h": 300, "type": "car"},
+      {"entry_lane_id": "WB-through-0", "exit_lane_id": "CR-SB-out", "veh_per_h": 300, "type": "car"},
+      {"entry_lane_id": "WB-through-0", "exit_lane_id": "EB-through-0", "veh_per_h": 300, "type": "car"},
+      {"entry_lane_id": "WB-through-1", "exit_lane_id": "WB-through-1", "veh_per_h": 300, "type": "car"},
+      {"entry_lane_id": "WB-through-1", "exit_lane_id": "CR-NB-out", "veh_per_h": 300, "type": "car"},
+      {"entry_lane_id": "WB-through-1", "exit_lane_id": "CR-SB-out", "veh_per_h": 300, "type": "car"},
+      {"entry_lane_id": "WB-through-1", "exit_lane_id": "EB-through-0", "veh_per_h": 300, "type": "car"},
+      {"entry_lane_id": "WB-through-2", "exit_lane_id": "WB-through-2", "veh_per_h": 300, "type": "car"},
+      {"entry_lane_id": "WB-through-2", "exit_lane_id": "CR-NB-out", "veh_per_h": 300, "type": "car"},
+      {"entry_lane_id": "WB-through-2", "exit_lane_id": "CR-SB-out", "veh_per_h": 300, "type": "car"},
+      {"entry_lane_id": "WB-through-2", "exit_lane_id": "EB-through-0", "veh_per_h": 300, "type": "car"},
+      {"entry_lane_id": "CR-NB-in", "exit_lane_id": "CR-NB-out", "veh_per_h": 300, "type": "car"},
+      {"entry_lane_id": "CR-NB-in", "exit_lane_id": "WB-through-0", "veh_per_h": 300, "type": "car"},
+      {"entry_lane_id": "CR-SB-in", "exit_lane_id": "CR-SB-out", "veh_per_h": 300, "type": "car"},
+      {"entry_lane_id": "CR-SB-in", "exit_lane_id": "EB-through-0", "veh_per_h": 300, "type": "car"}
+    ]
+  }
+}

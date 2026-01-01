@@ -1,0 +1,69 @@
+G12 F1 baseline and F0 default proof
+Source: c95f3ce846e4a9169e6f06914532d668065c5602
+Node: v24.22.3. G27 1b was absent from this baseline.
+Native addon SHA-256: 73b6318db5879772626b22833e24abcf8baeb307e64a1a27ed8bcb911f7efc11
+
+JavaScript
+The original full suite completed with 2987 tests, 2949 passed, 37 skipped,
+0 assertion failures and 1 cancellation. The canceled test was
+studio/site-import.test.mjs:34, which exceeded its unchanged 30 s timeout.
+The separately labeled exact-commit archive rerun passed 1/1 in 4.162 s
+(load 3.97 before, 3.98 after). This is a targeted recovery. The original
+full JS invocation remains recorded with the cancellation.
+Original JS TAP SHA-256: fc023f76cb1646bb35e2a8e634ec05b65cfa883043d21ce46c57fbdd3df03289
+
+Native, segmented
+The clean complement ran 345 files in a commit-pinned private archive with
+ordinary committed fixture directories and no exported Git metadata
+variables. It finished in 182.30 s with 2890 tests, 2888 passed, 2 skipped,
+0 failures and 0 cancellations. The only omitted files were the five
+long-running Git-independent director groups already executed against the
+same source, addon and local fixtures:
+  studio/sandbox/director-t1-held-out-calm.test.mjs   1 passed
+  studio/sandbox/director-t1-held-out.test.mjs        1 passed
+  studio/sandbox/director-t1-stress-uneven.test.mjs   1 passed
+  studio/sandbox/director-t1-stress.test.mjs          2 passed
+  studio/sandbox/directors.test.mjs                 92 passed (one nested)
+The audit verified all 60 transitive source blobs and both sandbox fixtures
+against the archive, and absence of Git or child-process dependencies.
+The test inventory matched all 2978 top-level test labels in original order
+and all 9 nested tests after adding these groups. The segmented native
+total is 2987 tests, 2985 passed, 2 skipped, 0 failures or cancellations.
+
+The initial archived native invocation inherited real-worktree Git
+metadata in child processes. It produced 8 failures, 1 cancellation,
+2961 passes and 17 skips in 1031.04 s. Only the five directly audited
+passing director groups were reused. A first isolated complement lacked
+the local recorded-result path and produced 5 input-dependent failures.
+That TAP is retained and contributes no results to the accepted coverage.
+The worktree branch and fixture index were restored without changing
+working files after the redirected Git commands were identified. The two
+empty scratch hashes are retained in the verification directory.
+
+Shared Git config recovery. The contaminated invocation exported GIT_DIR
+for the real linked worktree and GIT_WORK_TREE for the private archive.
+The child Git commands in research/meso-references.test.mjs:43–46
+inherited both. A disposable linked-worktree reproduction on Git 2.43.0
+confirmed git -C <scratch> init -q writes core.worktree=<archive> into the
+common config under those inherited variables. That setting redirected
+main checkout status to archive files. Only the exact added
+core.worktree value was removed. The one-line config diff, byte-identical
+before/after shared and G12 indexes, clean main tracked status and both
+canonical checkout roots verified recovery. Run archive tests with all
+inherited Git metadata and config overrides cleared. If tests need Git,
+initialize a separate repository in the archive and let Git discover it
+from the working directory.
+
+F0 regression and output proofs
+P4 with SUMO: 318/318 passed in each of JavaScript and native.
+P4 without SUMO: 313 passed, 5 skipped in each mode. The isolated working
+directory excludes the implicit local SUMO fallback; the only linked
+relative inputs there are the synthetic G12 smoke template and demand.
+P5, archived baseline and F1 worktree, JavaScript and native all four
+runs: 522507f1d30601523ac1061f4e9ebb1acad8fa42acfd0b6b0f9e4c93c1bc02fc.
+
+Private local evidence: .verification/g12-f1/
+  base-js.tap, base-js-site-import-targeted.tap, base-native.tap
+  base-native-clean-complement.tap, base-native-clean-complement-confirmed.tap
+  base-native-reused-*.tap, base-native-segment-audit.txt
+  p4-{js,native}.tap, p4-{js,native}-no-sumo-confirmed.tap

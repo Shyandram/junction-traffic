@@ -1,0 +1,144 @@
+{
+  "_comment": "test fixture, not a model value (G12 F1 plan Task 12). 規範 values are looked up, never typed here. Layout from the plan: EB carries x1 at 1200 and e1 at 1500 (V′ 60, direct); the frontage road FR is one lane (Vd 60) on y = −70.25 from x = −1500 to +1500 at z 0, with the diverge D_F at x = −400 and the merge M_F at x = +400. One direction pair (EB and FR) is built [選擇]; the opposite direction mirrors it and does not interact with it. FR runs as FR-in (to D_F), FR-mid (D_F to M_F, the through branch of both junctions) and FR-out (from M_F). Connector speed limits are the design speed in m/s (the diamond convention). The z_control of ml_to_fr is the plan's [[0,0],[0.3,7],[0.6,7],[1,0]]; fr_to_ml is at z 0. [選擇] The synthetic demand follows the diamond fixture: 300 veh/h per car OD and 100 veh/h heavy vehicles through on lane 0, admitted for 180 s.",
+  "type": "basketweave",
+  "rules": {
+    "acceleration_lane": "dead-end"
+  },
+  "params": {
+    "mainline": {
+      "design_speed_kph": 100,
+      "lanes": 3,
+      "length_m": 3000,
+      "road_kind": "freeway",
+      "setting": "rural",
+      "speed_limit_mps": 27.77777777777778,
+      "emax": 0.06
+    },
+    "crossing_station_m": 1500,
+    "median_width_m": 3,
+    "level_separation_m": 7,
+    "stub_length_m": 50,
+    "elements": {
+      "EB": [
+        {
+          "kind": "exit_parallel",
+          "id": "x1",
+          "side": "right",
+          "at_m": 1200,
+          "ramp_lanes": 1,
+          "ramp_design_speed_kph": 60
+        },
+        {
+          "kind": "entrance_parallel",
+          "id": "e1",
+          "side": "right",
+          "at_m": 1500,
+          "ramp_lanes": 1,
+          "ramp_design_speed_kph": 60
+        }
+      ]
+    },
+    "frontage": {
+      "design_speed_kph": 60,
+      "speed_limit_mps": 16.666666666666668,
+      "y_m": -70.25,
+      "start_x_m": -1500,
+      "end_x_m": 1500,
+      "diverge_x_m": -400,
+      "merge_x_m": 400
+    },
+    "connectors": {
+      "ml_to_fr": {
+        "type": "direct",
+        "design_speed_kph": 60,
+        "speed_limit_mps": 16.666666666666668,
+        "z_control": [
+          [
+            0,
+            0
+          ],
+          [
+            0.3,
+            7
+          ],
+          [
+            0.6,
+            7
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      },
+      "fr_to_ml": {
+        "type": "direct",
+        "design_speed_kph": 60,
+        "speed_limit_mps": 16.666666666666668
+      }
+    },
+    "vehicle_types": [
+      "car",
+      "heavy_vehicle"
+    ]
+  },
+  "demand": {
+    "duration_s": 180,
+    "flows": [
+      {
+        "entry_lane_id": "EB-through-0",
+        "exit_lane_id": "EB-through-0",
+        "veh_per_h": 300,
+        "type": "car"
+      },
+      {
+        "entry_lane_id": "EB-through-0",
+        "exit_lane_id": "FR-out",
+        "veh_per_h": 300,
+        "type": "car"
+      },
+      {
+        "entry_lane_id": "EB-through-1",
+        "exit_lane_id": "EB-through-1",
+        "veh_per_h": 300,
+        "type": "car"
+      },
+      {
+        "entry_lane_id": "EB-through-1",
+        "exit_lane_id": "FR-out",
+        "veh_per_h": 300,
+        "type": "car"
+      },
+      {
+        "entry_lane_id": "EB-through-2",
+        "exit_lane_id": "EB-through-2",
+        "veh_per_h": 300,
+        "type": "car"
+      },
+      {
+        "entry_lane_id": "EB-through-2",
+        "exit_lane_id": "FR-out",
+        "veh_per_h": 300,
+        "type": "car"
+      },
+      {
+        "entry_lane_id": "FR-in",
+        "exit_lane_id": "EB-through-0",
+        "veh_per_h": 300,
+        "type": "car"
+      },
+      {
+        "entry_lane_id": "FR-in",
+        "exit_lane_id": "FR-out",
+        "veh_per_h": 300,
+        "type": "car"
+      },
+      {
+        "entry_lane_id": "EB-through-0",
+        "exit_lane_id": "EB-through-0",
+        "veh_per_h": 100,
+        "type": "heavy_vehicle"
+      }
+    ]
+  }
+}

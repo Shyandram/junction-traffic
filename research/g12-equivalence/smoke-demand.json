@@ -1,0 +1,11 @@
+{
+  "_comment": "test fixture, not a model value: the G12 F0 Task 11 smoke demand (60 s, car only) for the SUMO smoke test and Task 15 Step 4. speed_limit_mps is the smoke template's mainline limit (100 km/h).",
+  "duration_s": 60,
+  "speed_limit_mps": 27.77777777777778,
+  "flows": [
+    { "entry_lane_id": "through-0", "exit_lane_id": "through-0", "veh_per_h": 600, "composition": { "car": 1 } },
+    { "entry_lane_id": "through-1", "exit_lane_id": "through-1", "veh_per_h": 600, "composition": { "car": 1 } },
+    { "entry_lane_id": "through-1", "exit_lane_id": "ramp-x1", "veh_per_h": 300, "composition": { "car": 1 } },
+    { "entry_lane_id": "ramp-e1", "exit_lane_id": "through-0", "veh_per_h": 300, "composition": { "car": 1 } }
+  ]
+}

@@ -1,0 +1,460 @@
+[
+ {
+  "label": "default",
+  "on": false,
+  "seconds": 900,
+  "completed": 293,
+  "red_light_violation": 0,
+  "turn_on_red": 0,
+  "full_stop": 0,
+  "stopGap": {
+   "n": 1539,
+   "min": 0.697,
+   "p10": 0.8,
+   "median": 0.8
+  },
+  "kin": null,
+  "wall_s": 11.275
+ },
+ {
+  "label": "default",
+  "on": true,
+  "seconds": 900,
+  "completed": 292,
+  "red_light_violation": 0,
+  "turn_on_red": 0,
+  "full_stop": 0,
+  "stopGap": {
+   "n": 1552,
+   "min": -0.018,
+   "p10": 0.8,
+   "median": 0.8
+  },
+  "kin": {
+   "reseats": 0,
+   "vrClamps": {
+    "lane": 0,
+    "movement": 53
+   },
+   "rolloutCaps": 0,
+   "predictionCaps": 7983,
+   "shuffleShift_m": 4.822324627490375,
+   "shuffleSteps": 213,
+   "boundaryOverrun": {
+    "max_m": 2.1137303907456553,
+    "steps": 947
+   },
+   "lateralClearLeaving": 767,
+   "passRefusals": {
+    "geometric": 540,
+    "margin": 0
+   },
+   "fanJump": {
+    "max_m": 0.015035474940698304,
+    "steps": 266
+   },
+   "capRefusals": 5424,
+   "capBy": {
+    "movement:east-left|car": 295,
+    "movement:north-right|motorcycle": 243,
+    "lane|car": 523,
+    "lane|heavy_vehicle": 318,
+    "movement:south-left|car": 268,
+    "movement:north-right|heavy_vehicle": 69,
+    "lane|motorcycle": 2187,
+    "movement:north-left|motorcycle": 136,
+    "movement:west-right|motorcycle": 162,
+    "movement:south-left|motorcycle": 192,
+    "movement:north-through|motorcycle": 444,
+    "movement:south-through|motorcycle": 523,
+    "movement:west-left|car": 202,
+    "movement:south-through|car": 107,
+    "movement:south-right|car": 57,
+    "movement:north-left|car": 1297,
+    "movement:west-left|motorcycle": 56,
+    "movement:east-right|car": 182,
+    "movement:south-right|heavy_vehicle": 15,
+    "movement:east-right|motorcycle": 422,
+    "movement:south-right|motorcycle": 239,
+    "movement:east-left|motorcycle": 46
+   },
+   "refuseBy": {
+    "movement:east-left|car": 301,
+    "movement:north-right|motorcycle": 243,
+    "lane|car": 316,
+    "lane|heavy_vehicle": 56,
+    "movement:north-right|heavy_vehicle": 330,
+    "movement:south-left|car": 270,
+    "lane|motorcycle": 646,
+    "movement:north-left|motorcycle": 138,
+    "movement:north-right|car": 11,
+    "movement:west-right|motorcycle": 162,
+    "movement:south-left|motorcycle": 194,
+    "movement:west-left|car": 202,
+    "movement:south-right|car": 77,
+    "movement:north-left|car": 1336,
+    "movement:east-right|car": 209,
+    "movement:west-left|motorcycle": 56,
+    "movement:south-right|heavy_vehicle": 16,
+    "movement:east-right|motorcycle": 422,
+    "movement:south-right|motorcycle": 393,
+    "movement:east-left|motorcycle": 46
+   },
+   "overCap": {
+    "motorcycle": {
+     "steps": 1,
+     "maxDeg": 35.02852118202539,
+     "agents": 1
+    }
+   }
+  },
+  "wall_s": 95.043
+ },
+ {
+  "label": "heavy30",
+  "on": false,
+  "seconds": 900,
+  "completed": 199,
+  "red_light_violation": 0,
+  "turn_on_red": 0,
+  "full_stop": 0,
+  "stopGap": {
+   "n": 1669,
+   "min": -0.413,
+   "p10": 0.071,
+   "median": 0.8
+  },
+  "kin": null,
+  "wall_s": 101.239
+ },
+ {
+  "label": "heavy30",
+  "on": true,
+  "seconds": 900,
+  "completed": 187,
+  "red_light_violation": 0,
+  "turn_on_red": 0,
+  "full_stop": 0,
+  "stopGap": {
+   "n": 1679,
+   "min": -0.501,
+   "p10": 0.034,
+   "median": 0.8
+  },
+  "kin": {
+   "reseats": 0,
+   "vrClamps": {
+    "lane": 0,
+    "movement": 67
+   },
+   "rolloutCaps": 0,
+   "predictionCaps": 38123,
+   "shuffleShift_m": 54.23014156927078,
+   "shuffleSteps": 2633,
+   "boundaryOverrun": {
+    "max_m": 2.259431031570586,
+    "steps": 13939
+   },
+   "lateralClearLeaving": 1369,
+   "passRefusals": {
+    "geometric": 287,
+    "margin": 0
+   },
+   "fanJump": {
+    "max_m": 0.01732599698449372,
+    "steps": 1351
+   },
+   "capRefusals": 18639,
+   "capBy": {
+    "movement:east-left|car": 662,
+    "lane|motorcycle": 10463,
+    "lane|car": 191,
+    "movement:north-through|motorcycle": 5837,
+    "movement:south-through|motorcycle": 3747,
+    "movement:south-left|car": 573,
+    "lane|heavy_vehicle": 2362,
+    "movement:north-right|heavy_vehicle": 1455,
+    "movement:east-right|heavy_vehicle": 2586,
+    "movement:west-through|heavy_vehicle": 1083,
+    "movement:south-left|heavy_vehicle": 170,
+    "movement:west-right|heavy_vehicle": 724,
+    "movement:north-left|heavy_vehicle": 20,
+    "movement:north-left|car": 482,
+    "movement:west-through|motorcycle": 526,
+    "movement:west-left|car": 2090,
+    "movement:east-left|motorcycle": 109,
+    "movement:east-right|motorcycle": 12,
+    "movement:north-right|car": 1,
+    "movement:north-left|motorcycle": 414,
+    "movement:north-right|motorcycle": 1028,
+    "movement:south-right|heavy_vehicle": 541,
+    "movement:west-right|motorcycle": 6,
+    "movement:south-left|motorcycle": 25,
+    "movement:south-right|motorcycle": 170,
+    "movement:west-left|motorcycle": 2275,
+    "movement:east-through|motorcycle": 571
+   },
+   "refuseBy": {
+    "movement:east-left|car": 693,
+    "lane|car": 108,
+    "movement:south-left|car": 582,
+    "movement:north-right|car": 10,
+    "lane|heavy_vehicle": 1001,
+    "movement:north-right|heavy_vehicle": 1455,
+    "movement:east-right|heavy_vehicle": 2585,
+    "lane|motorcycle": 4049,
+    "movement:south-left|heavy_vehicle": 170,
+    "movement:west-right|heavy_vehicle": 720,
+    "movement:north-left|heavy_vehicle": 20,
+    "movement:north-left|car": 514,
+    "movement:west-left|car": 2091,
+    "movement:east-left|motorcycle": 110,
+    "movement:east-right|motorcycle": 62,
+    "movement:north-left|motorcycle": 415,
+    "movement:north-right|motorcycle": 1035,
+    "movement:south-right|heavy_vehicle": 541,
+    "movement:west-right|motorcycle": 6,
+    "movement:south-left|motorcycle": 25,
+    "movement:south-right|motorcycle": 170,
+    "movement:west-left|motorcycle": 2277
+   },
+   "overCap": {
+    "motorcycle": {
+     "steps": 11,
+     "maxDeg": 37.31909851721634,
+     "agents": 2
+    }
+   }
+  },
+  "wall_s": 796.451
+ },
+ {
+  "label": "turnOnRed",
+  "on": false,
+  "seconds": 900,
+  "completed": 293,
+  "red_light_violation": 0,
+  "turn_on_red": 22,
+  "full_stop": 22,
+  "stopGap": {
+   "n": 1505,
+   "min": 0.697,
+   "p10": 0.8,
+   "median": 0.8
+  },
+  "kin": null,
+  "wall_s": 10.949
+ },
+ {
+  "label": "turnOnRed",
+  "on": true,
+  "seconds": 900,
+  "completed": 292,
+  "red_light_violation": 0,
+  "turn_on_red": 19,
+  "full_stop": 19,
+  "stopGap": {
+   "n": 1539,
+   "min": -0.018,
+   "p10": 0.8,
+   "median": 0.8
+  },
+  "kin": {
+   "reseats": 0,
+   "vrClamps": {
+    "lane": 0,
+    "movement": 53
+   },
+   "rolloutCaps": 0,
+   "predictionCaps": 7983,
+   "shuffleShift_m": 4.822324627490375,
+   "shuffleSteps": 213,
+   "boundaryOverrun": {
+    "max_m": 2.1137303907456553,
+    "steps": 947
+   },
+   "lateralClearLeaving": 767,
+   "passRefusals": {
+    "geometric": 540,
+    "margin": 0
+   },
+   "fanJump": {
+    "max_m": 0.015035474940698304,
+    "steps": 266
+   },
+   "capRefusals": 5424,
+   "capBy": {
+    "movement:east-left|car": 295,
+    "movement:north-right|motorcycle": 243,
+    "lane|car": 523,
+    "lane|heavy_vehicle": 318,
+    "movement:south-left|car": 268,
+    "movement:north-right|heavy_vehicle": 69,
+    "lane|motorcycle": 2187,
+    "movement:north-left|motorcycle": 136,
+    "movement:west-right|motorcycle": 162,
+    "movement:south-left|motorcycle": 192,
+    "movement:north-through|motorcycle": 444,
+    "movement:south-through|motorcycle": 523,
+    "movement:west-left|car": 202,
+    "movement:south-through|car": 107,
+    "movement:south-right|car": 57,
+    "movement:north-left|car": 1297,
+    "movement:west-left|motorcycle": 56,
+    "movement:east-right|car": 182,
+    "movement:south-right|heavy_vehicle": 15,
+    "movement:east-right|motorcycle": 422,
+    "movement:south-right|motorcycle": 239,
+    "movement:east-left|motorcycle": 46
+   },
+   "refuseBy": {
+    "movement:east-left|car": 301,
+    "movement:north-right|motorcycle": 243,
+    "lane|car": 316,
+    "lane|heavy_vehicle": 56,
+    "movement:north-right|heavy_vehicle": 330,
+    "movement:south-left|car": 270,
+    "lane|motorcycle": 646,
+    "movement:north-left|motorcycle": 138,
+    "movement:north-right|car": 11,
+    "movement:west-right|motorcycle": 162,
+    "movement:south-left|motorcycle": 194,
+    "movement:west-left|car": 202,
+    "movement:south-right|car": 77,
+    "movement:north-left|car": 1336,
+    "movement:east-right|car": 209,
+    "movement:west-left|motorcycle": 56,
+    "movement:south-right|heavy_vehicle": 16,
+    "movement:east-right|motorcycle": 422,
+    "movement:south-right|motorcycle": 393,
+    "movement:east-left|motorcycle": 46
+   },
+   "overCap": {
+    "motorcycle": {
+     "steps": 1,
+     "maxDeg": 35.02852118202539,
+     "agents": 1
+    }
+   }
+  },
+  "wall_s": 96.44
+ },
+ {
+  "label": "turnOnRed-heavy30",
+  "on": false,
+  "seconds": 900,
+  "completed": 199,
+  "red_light_violation": 0,
+  "turn_on_red": 22,
+  "full_stop": 22,
+  "stopGap": {
+   "n": 1655,
+   "min": -0.413,
+   "p10": 0.071,
+   "median": 0.8
+  },
+  "kin": null,
+  "wall_s": 113.841
+ },
+ {
+  "label": "turnOnRed-heavy30",
+  "on": true,
+  "seconds": 900,
+  "completed": 187,
+  "red_light_violation": 0,
+  "turn_on_red": 11,
+  "full_stop": 11,
+  "stopGap": {
+   "n": 1673,
+   "min": -0.501,
+   "p10": 0.034,
+   "median": 0.8
+  },
+  "kin": {
+   "reseats": 0,
+   "vrClamps": {
+    "lane": 0,
+    "movement": 67
+   },
+   "rolloutCaps": 0,
+   "predictionCaps": 38123,
+   "shuffleShift_m": 54.23014156927078,
+   "shuffleSteps": 2633,
+   "boundaryOverrun": {
+    "max_m": 2.259431031570586,
+    "steps": 13939
+   },
+   "lateralClearLeaving": 1369,
+   "passRefusals": {
+    "geometric": 287,
+    "margin": 0
+   },
+   "fanJump": {
+    "max_m": 0.01732599698449372,
+    "steps": 1351
+   },
+   "capRefusals": 18639,
+   "capBy": {
+    "movement:east-left|car": 662,
+    "lane|motorcycle": 10463,
+    "lane|car": 191,
+    "movement:north-through|motorcycle": 5837,
+    "movement:south-through|motorcycle": 3747,
+    "movement:south-left|car": 573,
+    "lane|heavy_vehicle": 2362,
+    "movement:north-right|heavy_vehicle": 1455,
+    "movement:east-right|heavy_vehicle": 2586,
+    "movement:west-through|heavy_vehicle": 1083,
+    "movement:south-left|heavy_vehicle": 170,
+    "movement:west-right|heavy_vehicle": 724,
+    "movement:north-left|heavy_vehicle": 20,
+    "movement:north-left|car": 482,
+    "movement:west-through|motorcycle": 526,
+    "movement:west-left|car": 2090,
+    "movement:east-left|motorcycle": 109,
+    "movement:east-right|motorcycle": 12,
+    "movement:north-right|car": 1,
+    "movement:north-left|motorcycle": 414,
+    "movement:north-right|motorcycle": 1028,
+    "movement:south-right|heavy_vehicle": 541,
+    "movement:west-right|motorcycle": 6,
+    "movement:south-left|motorcycle": 25,
+    "movement:south-right|motorcycle": 170,
+    "movement:west-left|motorcycle": 2275,
+    "movement:east-through|motorcycle": 571
+   },
+   "refuseBy": {
+    "movement:east-left|car": 693,
+    "lane|car": 108,
+    "movement:south-left|car": 582,
+    "movement:north-right|car": 10,
+    "lane|heavy_vehicle": 1001,
+    "movement:north-right|heavy_vehicle": 1455,
+    "movement:east-right|heavy_vehicle": 2585,
+    "lane|motorcycle": 4049,
+    "movement:south-left|heavy_vehicle": 170,
+    "movement:west-right|heavy_vehicle": 720,
+    "movement:north-left|heavy_vehicle": 20,
+    "movement:north-left|car": 514,
+    "movement:west-left|car": 2091,
+    "movement:east-left|motorcycle": 110,
+    "movement:east-right|motorcycle": 62,
+    "movement:north-left|motorcycle": 415,
+    "movement:north-right|motorcycle": 1035,
+    "movement:south-right|heavy_vehicle": 541,
+    "movement:west-right|motorcycle": 6,
+    "movement:south-left|motorcycle": 25,
+    "movement:south-right|motorcycle": 170,
+    "movement:west-left|motorcycle": 2277
+   },
+   "overCap": {
+    "motorcycle": {
+     "steps": 11,
+     "maxDeg": 37.31909851721634,
+     "agents": 2
+    }
+   }
+  },
+  "wall_s": 769.961
+ }
+]

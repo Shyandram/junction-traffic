@@ -1,0 +1,135 @@
+[
+  {
+    "signal_group_id": "approach-signal",
+    "tick": 0,
+    "state": "red",
+    "until_tick": 220,
+    "source": "synthetic"
+  },
+  {
+    "signal_group_id": "approach-signal",
+    "tick": 220,
+    "state": "green",
+    "until_tick": 360,
+    "source": "synthetic"
+  },
+  {
+    "signal_group_id": "approach-signal",
+    "tick": 360,
+    "state": "yellow",
+    "until_tick": 380,
+    "source": "synthetic"
+  },
+  {
+    "signal_group_id": "approach-signal",
+    "tick": 380,
+    "state": "red",
+    "until_tick": 460,
+    "source": "synthetic"
+  },
+  {
+    "signal_group_id": "approach-signal",
+    "tick": 460,
+    "state": "green",
+    "until_tick": 600,
+    "source": "synthetic"
+  },
+  {
+    "signal_group_id": "approach-signal",
+    "tick": 600,
+    "state": "yellow",
+    "until_tick": 620,
+    "source": "synthetic"
+  },
+  {
+    "signal_group_id": "approach-signal",
+    "tick": 620,
+    "state": "red",
+    "until_tick": 700,
+    "source": "synthetic"
+  },
+  {
+    "signal_group_id": "approach-signal",
+    "tick": 700,
+    "state": "green",
+    "until_tick": 840,
+    "source": "synthetic"
+  },
+  {
+    "signal_group_id": "approach-signal",
+    "tick": 840,
+    "state": "yellow",
+    "until_tick": 860,
+    "source": "synthetic"
+  },
+  {
+    "signal_group_id": "approach-signal",
+    "tick": 860,
+    "state": "red",
+    "until_tick": 940,
+    "source": "synthetic"
+  },
+  {
+    "signal_group_id": "approach-signal",
+    "tick": 940,
+    "state": "green",
+    "until_tick": 1080,
+    "source": "synthetic"
+  },
+  {
+    "signal_group_id": "approach-signal",
+    "tick": 1080,
+    "state": "yellow",
+    "until_tick": 1100,
+    "source": "synthetic"
+  },
+  {
+    "signal_group_id": "approach-signal",
+    "tick": 1100,
+    "state": "red",
+    "until_tick": 1180,
+    "source": "synthetic"
+  },
+  {
+    "signal_group_id": "approach-signal",
+    "tick": 1180,
+    "state": "green",
+    "until_tick": 1320,
+    "source": "synthetic"
+  },
+  {
+    "signal_group_id": "approach-signal",
+    "tick": 1320,
+    "state": "yellow",
+    "until_tick": 1340,
+    "source": "synthetic"
+  },
+  {
+    "signal_group_id": "approach-signal",
+    "tick": 1340,
+    "state": "red",
+    "until_tick": 1420,
+    "source": "synthetic"
+  },
+  {
+    "signal_group_id": "approach-signal",
+    "tick": 1420,
+    "state": "green",
+    "until_tick": 3601,
+    "source": "synthetic"
+  },
+  {
+    "signal_group_id": "receiving-signal",
+    "state": "red",
+    "tick": 0,
+    "until_tick": 380,
+    "source": "synthetic"
+  },
+  {
+    "signal_group_id": "receiving-signal",
+    "state": "green",
+    "tick": 380,
+    "until_tick": 3601,
+    "source": "synthetic"
+  }
+]

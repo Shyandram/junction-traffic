@@ -1,0 +1,1233 @@
+{
+  "task": "v0.7 T7 (G6): rider fall-outcome provenance. Provenance only: no weight, range or code changed (decisions D10, U3).",
+  "created": "2026-12-08",
+  "table_sha256": "175c499548ca1a88557d1e420a6662a7265c2192fe7c6ca60c7e5283a4b6c042",
+  "js_table_sha256": "4a544dfd8b056103b7f49c350601d1b80d030e467e3343891b08744f30563782",
+  "pinned_ranges": [
+    {
+      "file": "native/core/rider.cpp",
+      "first": 16,
+      "last": 31,
+      "what": "rider_outcome_weights (the weight table, thresholds included)"
+    },
+    {
+      "file": "native/core/rider.cpp",
+      "first": 46,
+      "last": 77,
+      "what": "launch_rider (the launch ranges)"
+    },
+    {
+      "file": "studio/sandbox/rider.js",
+      "first": 32,
+      "last": 43,
+      "what": "outcomeWeights"
+    },
+    {
+      "file": "studio/sandbox/rider.js",
+      "first": 60,
+      "last": 81,
+      "what": "launchRider"
+    }
+  ],
+  "hash_rule": "sha256 of the listed line ranges of each file, in order, every line followed by a newline; text is not parsed",
+  "summary": {
+    "weight_source_found": 0,
+    "source_not_comparable": 14,
+    "unavailable": 13
+  },
+  "sources": [
+    {
+      "id": "maids",
+      "citation": "ACEM, MAIDS: In-depth investigations of accidents involving powered two wheelers, Final Report 2.0 (2009); 921 cases, 5 countries (the PDF's own title field reads 'Final Report 3rd Draft')",
+      "url": "https://www.maids-study.eu/pdf/MAIDS2.pdf",
+      "retrieved": "2026-12-08",
+      "access": "opened",
+      "sha256": "d1383a569c0d737418f9668b3681b19670348deb1c32603ab8760bfe93bec961",
+      "pages": "179 pages; Tables 3.4, 5.14, 5.26, 5.27",
+      "note": "Served as a plain HTTP 200 download with no registration (curl, default user agent). The cover says it is not to be copied or distributed without ACEM permission, so this register cites page and table and quotes only the totals it needs. The 2026-12-05 survey said the full report needs registration; this URL contradicts that."
+    },
+    {
+      "id": "mccs_report",
+      "citation": "FHWA, Motorcycle Crash Causation Study: Final Report, FHWA-HRT-18-064 (2019); 351 crashes",
+      "url": "https://www.fhwa.dot.gov/publications/research/safety/18064/18064.pdf",
+      "retrieved": "2026-12-08",
+      "access": "opened",
+      "sha256": "39e0c6dd86569078c60f9b5fa008e783234be8ced75d69e8d6269184dbdd2a11",
+      "pages": "114 pages; printed p. 73, items 27 and 28",
+      "note": "Rider motion code (item 27) is given only as over- or under-representation by crash type; no frequencies. Item 28: average distance POI to rider point of rest 35 ft."
+    },
+    {
+      "id": "mccs_coding",
+      "citation": "FHWA, Motorcycle Crash Causation Study Volume 2: Coding Manual, FHWA-HRT-18-039 (2019)",
+      "url": "https://www.fhwa.dot.gov/publications/research/safety/18039/18039.pdf",
+      "retrieved": "2026-12-08",
+      "access": "opened",
+      "sha256": "f732839211c259dc4a6b6dc46fc6d650ca75cd13c871b1d0c25c1961de7b6eeb",
+      "pages": "1152 pages; printed pp. 824-826 (variables 27 Rider Motion Code and 28 Distance From POI to Rider POR)",
+      "note": "Variable definitions only: 16 coded rider-motion categories. No frequencies, no launch quantities."
+    },
+    {
+      "id": "hurt1",
+      "citation": "Hurt, Ouellet, Thom, Motorcycle Accident Cause Factors and Identification of Countermeasures, Volume I: Technical Report, DOT HS-5-01160 (1981); 900 on-scene cases, Los Angeles",
+      "url": "https://rosap.ntl.bts.gov/view/dot/6450/dot_6450_DS1.pdf",
+      "retrieved": "2026-12-08",
+      "access": "opened",
+      "sha256": "a6f3dddaad345b7ea51617324cf8f01f736520764d3e8d36262b056fda8a903f",
+      "pages": "435 pages (scanned, OCR text); printed p. 176, Tables 8.3.2 and 8.3.3",
+      "note": "OCR text; the table rows sum to the stated n=900 as a check."
+    },
+    {
+      "id": "hurt2",
+      "citation": "Hurt et al., Motorcycle Accident Cause Factors..., Volume II: Appendix (1981)",
+      "url": "https://rosap.ntl.bts.gov/view/dot/5652/dot_5652_DS1.pdf",
+      "retrieved": "2026-12-08",
+      "access": "opened",
+      "sha256": "84026b481a7997829b422a0f4b21f3a7b2ce4fb3d3dd74749a39d69f293aa5ef",
+      "pages": "397 pages",
+      "note": "Searched the text for 'throw', 'thrown', 'vault', 'rider motion', 'post-crash motion': one hit ('vault the rider high-side', a loss-of-control description). No rider-outcome or launch table found."
+    },
+    {
+      "id": "esv27_0132",
+      "citation": "Carroll, Been, Burleigh, A novel powered two-wheeler rider dummy; specifications and initial testing, ESV Paper 23-0132 (ESV 27 proceedings)",
+      "url": "https://index.mirasmart.com/27esv/PDFfiles/27ESV-000132.pdf",
+      "retrieved": "2026-12-08",
+      "access": "opened",
+      "sha256": "73460cfa6eef74e24f402454688a29ecf19d601952bb970505f0f3de691bcee0",
+      "pages": "19 pages",
+      "note": "Two full-scale car-versus-PTW tests with a dummy (PTW about 50 km/h into the side of a car, stationary or moving at 20 km/h). Reports dummy injury measures, not rider-outcome frequencies or throw distances, so it gives nothing for a weight or a launch range."
+    },
+    {
+      "id": "esv25_0090",
+      "citation": "ESV 25-0090 (rider throw distance against impact speed, per the 2026-12-05 survey)",
+      "url": "https://www-nrd.nhtsa.dot.gov/pdf/ESV/Proceedings/25/25ESV-000090.pdf",
+      "retrieved": "2026-12-08",
+      "access": "blocked_403",
+      "note": "HTTP 403 Access Denied from both WebFetch and curl (default user agent); no body beyond the error page. Not retried with other agents."
+    },
+    {
+      "id": "florence_preprint",
+      "citation": "IOP preprint, car-front design and rider throw distance in simulated head-on and side impacts (MADYMO, simulation not crash data)",
+      "url": "https://flore.unifi.it/retrieve/1e95140a-adc1-4a69-b12c-d94f150175dc/IOP_AP_preprint.pdf",
+      "retrieved": "2026-12-08",
+      "access": "blocked_403",
+      "note": "HTTP 403 from both WebFetch and curl."
+    }
+  ],
+  "marginals": [
+    {
+      "source_id": "maids",
+      "table": "Table 5.27 Post crash motion, PTW rider motion",
+      "page": "66",
+      "n": 921,
+      "scope": "all 921 cases, all crash types including single-vehicle",
+      "rows": [
+        [
+          "Stopped at POI; POR and POI coincide",
+          18
+        ],
+        [
+          "Stopped within 2 m of POI",
+          78
+        ],
+        [
+          "Tumbled and rolled from POI to POR",
+          116
+        ],
+        [
+          "Tumbled and rolled from POI, then impacted object at POR",
+          11
+        ],
+        [
+          "Slid from POI to POR",
+          154
+        ],
+        [
+          "Slid from POI, then impacted other object at POR",
+          40
+        ],
+        [
+          "Vaulted above ride height from POI, then rolled to POR",
+          80
+        ],
+        [
+          "Vaulted above ride height from POI, then slid to POR",
+          110
+        ],
+        [
+          "Vaulted above ride height from POI, then impacted other object at POR",
+          30
+        ],
+        [
+          "Run over at POI",
+          2
+        ],
+        [
+          "Run over, dragged from POI to POR",
+          5
+        ],
+        [
+          "Caught by or landed on OV; carried to POR",
+          41
+        ],
+        [
+          "Entangled with OV; POR same as OV POR",
+          13
+        ],
+        [
+          "Did not separate from PTW, rode from POI to POR",
+          98
+        ],
+        [
+          "Hit and run, departed scene immediately after collision",
+          11
+        ],
+        [
+          "Other",
+          62
+        ],
+        [
+          "Unknown",
+          52
+        ]
+      ]
+    },
+    {
+      "source_id": "hurt1",
+      "table": "Table 8.3.2 Motorcycle rider post-crash motion",
+      "page": "176",
+      "n": 900,
+      "scope": "all 900 cases, all crash types",
+      "rows": [
+        [
+          "Stopped Near POI",
+          82
+        ],
+        [
+          "Vaulted From MC",
+          240
+        ],
+        [
+          "Fell From MC",
+          233
+        ],
+        [
+          "Tumbled or Rolled",
+          115
+        ],
+        [
+          "Slid to Stop",
+          103
+        ],
+        [
+          "Trapped Under MC",
+          79
+        ],
+        [
+          "Trapped Under OV",
+          21
+        ],
+        [
+          "Struck and Dragged by OV",
+          11
+        ],
+        [
+          "Unknown",
+          6
+        ],
+        [
+          "NA",
+          10
+        ]
+      ]
+    }
+  ],
+  "rows": [
+    {
+      "id": "W01",
+      "kind": "weight",
+      "name": "pedestrian struck, closing speed under 4 m/s",
+      "where": {
+        "cpp": "native/core/rider.cpp:18",
+        "js": "studio/sandbox/rider.js:33"
+      },
+      "region": {
+        "speed_min": 0,
+        "speed_max": 4,
+        "impacts": [
+          "front",
+          "rear",
+          "side"
+        ],
+        "others": [
+          "pedestrian"
+        ]
+      },
+      "sample": {
+        "speed": 1,
+        "impact": "front",
+        "other": "pedestrian"
+      },
+      "cpp_weights": [
+        0.8,
+        0.2,
+        0,
+        0
+      ],
+      "js_weights": [
+        0.8,
+        0.2,
+        0,
+        0
+      ],
+      "cpp_fragments": [
+        "{0.8, 0.2, 0, 0}"
+      ],
+      "js_fragments": [
+        "[0.8, 0.2, 0, 0]"
+      ],
+      "status": "source_not_comparable",
+      "reason": "No opened source reports rider outcomes for this cell. The nearest free numbers are all-configuration marginals that include single-vehicle crashes: MAIDS Table 5.27 p. 66 (n=921: rider did not separate 10.6%, vaulted 23.9%, tumbled or slid 34.9%) and Hurt Vol. I Table 8.3.2 p. 176 (n=900: vaulted 26.7%, fell 25.9%, tumbled 12.8%, slid 11.4%, stopped near POI 9.1%). No table crosses rider motion with closing speed, impact side or the other party, and the source categories (vaulted, fell, tumbled, slid) do not map one to one onto stayed, fell_with_bike, thrown_over, thrown_aside. MAIDS Table 3.4 p. 23 counts 19 bicycle-or-pedestrian collision partners of 921, with no outcome split. The weight stays as it is; replacing it with a sourced frequency waits for the G27 signed-off distribution.",
+      "source_ids": [
+        "maids",
+        "hurt1",
+        "mccs_report"
+      ]
+    },
+    {
+      "id": "W02",
+      "kind": "weight",
+      "name": "pedestrian struck, closing speed 4 m/s or more",
+      "where": {
+        "cpp": "native/core/rider.cpp:19",
+        "js": "studio/sandbox/rider.js:33"
+      },
+      "region": {
+        "speed_min": 4,
+        "speed_max": 1000000000,
+        "impacts": [
+          "front",
+          "rear",
+          "side"
+        ],
+        "others": [
+          "pedestrian"
+        ]
+      },
+      "sample": {
+        "speed": 8,
+        "impact": "front",
+        "other": "pedestrian"
+      },
+      "cpp_weights": [
+        0.3,
+        0.55,
+        0.15,
+        0
+      ],
+      "js_weights": [
+        0.3,
+        0.55,
+        0.15,
+        0
+      ],
+      "cpp_fragments": [
+        "{0.3, 0.55, 0.15, 0}"
+      ],
+      "js_fragments": [
+        "[0.3, 0.55, 0.15, 0]"
+      ],
+      "status": "source_not_comparable",
+      "reason": "No opened source reports rider outcomes for this cell. The nearest free numbers are all-configuration marginals that include single-vehicle crashes: MAIDS Table 5.27 p. 66 (n=921: rider did not separate 10.6%, vaulted 23.9%, tumbled or slid 34.9%) and Hurt Vol. I Table 8.3.2 p. 176 (n=900: vaulted 26.7%, fell 25.9%, tumbled 12.8%, slid 11.4%, stopped near POI 9.1%). No table crosses rider motion with closing speed, impact side or the other party, and the source categories (vaulted, fell, tumbled, slid) do not map one to one onto stayed, fell_with_bike, thrown_over, thrown_aside. MAIDS Table 3.4 p. 23 counts 19 bicycle-or-pedestrian collision partners of 921, with no outcome split. The weight stays as it is; replacing it with a sourced frequency waits for the G27 signed-off distribution.",
+      "source_ids": [
+        "maids",
+        "hurt1",
+        "mccs_report"
+      ]
+    },
+    {
+      "id": "W03",
+      "kind": "weight",
+      "name": "closing speed under 2 m/s, any non-pedestrian",
+      "where": {
+        "cpp": "native/core/rider.cpp:21",
+        "js": "studio/sandbox/rider.js:34"
+      },
+      "region": {
+        "speed_min": 0,
+        "speed_max": 2,
+        "impacts": [
+          "front",
+          "rear",
+          "side"
+        ],
+        "others": [
+          "object",
+          "two_wheeler",
+          "heavy",
+          "vehicle"
+        ]
+      },
+      "sample": {
+        "speed": 1,
+        "impact": "front",
+        "other": "vehicle"
+      },
+      "cpp_weights": [
+        0.85,
+        0.15,
+        0,
+        0
+      ],
+      "js_weights": [
+        0.85,
+        0.15,
+        0,
+        0
+      ],
+      "cpp_fragments": [
+        "{0.85, 0.15, 0, 0}"
+      ],
+      "js_fragments": [
+        "[0.85, 0.15, 0, 0]"
+      ],
+      "status": "source_not_comparable",
+      "reason": "No opened source reports rider outcomes for this cell. The nearest free numbers are all-configuration marginals that include single-vehicle crashes: MAIDS Table 5.27 p. 66 (n=921: rider did not separate 10.6%, vaulted 23.9%, tumbled or slid 34.9%) and Hurt Vol. I Table 8.3.2 p. 176 (n=900: vaulted 26.7%, fell 25.9%, tumbled 12.8%, slid 11.4%, stopped near POI 9.1%). No table crosses rider motion with closing speed, impact side or the other party, and the source categories (vaulted, fell, tumbled, slid) do not map one to one onto stayed, fell_with_bike, thrown_over, thrown_aside. The weight stays as it is; replacing it with a sourced frequency waits for the G27 signed-off distribution.",
+      "source_ids": [
+        "maids",
+        "hurt1",
+        "mccs_report"
+      ]
+    },
+    {
+      "id": "W04",
+      "kind": "weight",
+      "name": "2 to 5 m/s, side impact",
+      "where": {
+        "cpp": "native/core/rider.cpp:23",
+        "js": "studio/sandbox/rider.js:36"
+      },
+      "region": {
+        "speed_min": 2,
+        "speed_max": 5,
+        "impacts": [
+          "side"
+        ],
+        "others": [
+          "object",
+          "two_wheeler",
+          "heavy",
+          "vehicle"
+        ]
+      },
+      "sample": {
+        "speed": 3,
+        "impact": "side",
+        "other": "vehicle"
+      },
+      "cpp_weights": [
+        0.35,
+        0.4,
+        0,
+        0.25
+      ],
+      "js_weights": [
+        0.35,
+        0.4,
+        0,
+        0.25
+      ],
+      "cpp_fragments": [
+        "{0.35, 0.4, 0, 0.25}"
+      ],
+      "js_fragments": [
+        "[0.35, 0.4, 0, 0.25]"
+      ],
+      "status": "source_not_comparable",
+      "reason": "No opened source reports rider outcomes for this cell. The nearest free numbers are all-configuration marginals that include single-vehicle crashes: MAIDS Table 5.27 p. 66 (n=921: rider did not separate 10.6%, vaulted 23.9%, tumbled or slid 34.9%) and Hurt Vol. I Table 8.3.2 p. 176 (n=900: vaulted 26.7%, fell 25.9%, tumbled 12.8%, slid 11.4%, stopped near POI 9.1%). No table crosses rider motion with closing speed, impact side or the other party, and the source categories (vaulted, fell, tumbled, slid) do not map one to one onto stayed, fell_with_bike, thrown_over, thrown_aside. The weight stays as it is; replacing it with a sourced frequency waits for the G27 signed-off distribution.",
+      "source_ids": [
+        "maids",
+        "hurt1",
+        "mccs_report"
+      ]
+    },
+    {
+      "id": "W05",
+      "kind": "weight",
+      "name": "2 to 5 m/s, front impact, not a heavy vehicle",
+      "where": {
+        "cpp": "native/core/rider.cpp:24",
+        "js": "studio/sandbox/rider.js:37"
+      },
+      "region": {
+        "speed_min": 2,
+        "speed_max": 5,
+        "impacts": [
+          "front"
+        ],
+        "others": [
+          "object",
+          "two_wheeler",
+          "vehicle"
+        ]
+      },
+      "sample": {
+        "speed": 3,
+        "impact": "front",
+        "other": "vehicle"
+      },
+      "cpp_weights": [
+        0.35,
+        0.45,
+        0.2,
+        0
+      ],
+      "js_weights": [
+        0.35,
+        0.45,
+        0.2,
+        0
+      ],
+      "cpp_fragments": [
+        "{0.35, 0.45, other == RiderOther::Heavy ? 0.0 : 0.2, 0}"
+      ],
+      "js_fragments": [
+        "[0.35, 0.45, other === \"heavy\" ? 0 : 0.2, 0]"
+      ],
+      "status": "source_not_comparable",
+      "reason": "No opened source reports rider outcomes for this cell. The nearest free numbers are all-configuration marginals that include single-vehicle crashes: MAIDS Table 5.27 p. 66 (n=921: rider did not separate 10.6%, vaulted 23.9%, tumbled or slid 34.9%) and Hurt Vol. I Table 8.3.2 p. 176 (n=900: vaulted 26.7%, fell 25.9%, tumbled 12.8%, slid 11.4%, stopped near POI 9.1%). No table crosses rider motion with closing speed, impact side or the other party, and the source categories (vaulted, fell, tumbled, slid) do not map one to one onto stayed, fell_with_bike, thrown_over, thrown_aside. The weight stays as it is; replacing it with a sourced frequency waits for the G27 signed-off distribution.",
+      "source_ids": [
+        "maids",
+        "hurt1",
+        "mccs_report"
+      ]
+    },
+    {
+      "id": "W06",
+      "kind": "weight",
+      "name": "2 to 5 m/s, front impact, heavy vehicle",
+      "where": {
+        "cpp": "native/core/rider.cpp:24",
+        "js": "studio/sandbox/rider.js:37"
+      },
+      "region": {
+        "speed_min": 2,
+        "speed_max": 5,
+        "impacts": [
+          "front"
+        ],
+        "others": [
+          "heavy"
+        ]
+      },
+      "sample": {
+        "speed": 3,
+        "impact": "front",
+        "other": "heavy"
+      },
+      "cpp_weights": [
+        0.35,
+        0.45,
+        0,
+        0
+      ],
+      "js_weights": [
+        0.35,
+        0.45,
+        0,
+        0
+      ],
+      "cpp_fragments": [
+        "{0.35, 0.45, other == RiderOther::Heavy ? 0.0 : 0.2, 0}"
+      ],
+      "js_fragments": [
+        "[0.35, 0.45, other === \"heavy\" ? 0 : 0.2, 0]"
+      ],
+      "status": "source_not_comparable",
+      "reason": "No opened source reports rider outcomes for this cell. The nearest free numbers are all-configuration marginals that include single-vehicle crashes: MAIDS Table 5.27 p. 66 (n=921: rider did not separate 10.6%, vaulted 23.9%, tumbled or slid 34.9%) and Hurt Vol. I Table 8.3.2 p. 176 (n=900: vaulted 26.7%, fell 25.9%, tumbled 12.8%, slid 11.4%, stopped near POI 9.1%). No table crosses rider motion with closing speed, impact side or the other party, and the source categories (vaulted, fell, tumbled, slid) do not map one to one onto stayed, fell_with_bike, thrown_over, thrown_aside. The weight stays as it is; replacing it with a sourced frequency waits for the G27 signed-off distribution.",
+      "source_ids": [
+        "maids",
+        "hurt1",
+        "mccs_report"
+      ]
+    },
+    {
+      "id": "W07",
+      "kind": "weight",
+      "name": "2 to 5 m/s, rear impact",
+      "where": {
+        "cpp": "native/core/rider.cpp:25",
+        "js": "studio/sandbox/rider.js:38"
+      },
+      "region": {
+        "speed_min": 2,
+        "speed_max": 5,
+        "impacts": [
+          "rear"
+        ],
+        "others": [
+          "object",
+          "two_wheeler",
+          "heavy",
+          "vehicle"
+        ]
+      },
+      "sample": {
+        "speed": 3,
+        "impact": "rear",
+        "other": "vehicle"
+      },
+      "cpp_weights": [
+        0.5,
+        0.5,
+        0,
+        0
+      ],
+      "js_weights": [
+        0.5,
+        0.5,
+        0,
+        0
+      ],
+      "cpp_fragments": [
+        "{0.5, 0.5, 0, 0}"
+      ],
+      "js_fragments": [
+        "[0.5, 0.5, 0, 0]"
+      ],
+      "status": "source_not_comparable",
+      "reason": "No opened source reports rider outcomes for this cell. The nearest free numbers are all-configuration marginals that include single-vehicle crashes: MAIDS Table 5.27 p. 66 (n=921: rider did not separate 10.6%, vaulted 23.9%, tumbled or slid 34.9%) and Hurt Vol. I Table 8.3.2 p. 176 (n=900: vaulted 26.7%, fell 25.9%, tumbled 12.8%, slid 11.4%, stopped near POI 9.1%). No table crosses rider motion with closing speed, impact side or the other party, and the source categories (vaulted, fell, tumbled, slid) do not map one to one onto stayed, fell_with_bike, thrown_over, thrown_aside. The weight stays as it is; replacing it with a sourced frequency waits for the G27 signed-off distribution.",
+      "source_ids": [
+        "maids",
+        "hurt1",
+        "mccs_report"
+      ]
+    },
+    {
+      "id": "W08",
+      "kind": "weight",
+      "name": "5 m/s or more, side impact",
+      "where": {
+        "cpp": "native/core/rider.cpp:27",
+        "js": "studio/sandbox/rider.js:41"
+      },
+      "region": {
+        "speed_min": 5,
+        "speed_max": 1000000000,
+        "impacts": [
+          "side"
+        ],
+        "others": [
+          "object",
+          "two_wheeler",
+          "heavy",
+          "vehicle"
+        ]
+      },
+      "sample": {
+        "speed": 8,
+        "impact": "side",
+        "other": "vehicle"
+      },
+      "cpp_weights": [
+        0.05,
+        0.35,
+        0,
+        0.6
+      ],
+      "js_weights": [
+        0.05,
+        0.35,
+        0,
+        0.6
+      ],
+      "cpp_fragments": [
+        "{0.05, 0.35, 0, 0.6}"
+      ],
+      "js_fragments": [
+        "[0.05, 0.35, 0, 0.6]"
+      ],
+      "status": "source_not_comparable",
+      "reason": "No opened source reports rider outcomes for this cell. The nearest free numbers are all-configuration marginals that include single-vehicle crashes: MAIDS Table 5.27 p. 66 (n=921: rider did not separate 10.6%, vaulted 23.9%, tumbled or slid 34.9%) and Hurt Vol. I Table 8.3.2 p. 176 (n=900: vaulted 26.7%, fell 25.9%, tumbled 12.8%, slid 11.4%, stopped near POI 9.1%). No table crosses rider motion with closing speed, impact side or the other party, and the source categories (vaulted, fell, tumbled, slid) do not map one to one onto stayed, fell_with_bike, thrown_over, thrown_aside. The weight stays as it is; replacing it with a sourced frequency waits for the G27 signed-off distribution.",
+      "source_ids": [
+        "maids",
+        "hurt1",
+        "mccs_report"
+      ]
+    },
+    {
+      "id": "W09",
+      "kind": "weight",
+      "name": "5 m/s or more, rear impact",
+      "where": {
+        "cpp": "native/core/rider.cpp:28",
+        "js": "studio/sandbox/rider.js:42"
+      },
+      "region": {
+        "speed_min": 5,
+        "speed_max": 1000000000,
+        "impacts": [
+          "rear"
+        ],
+        "others": [
+          "object",
+          "two_wheeler",
+          "heavy",
+          "vehicle"
+        ]
+      },
+      "sample": {
+        "speed": 8,
+        "impact": "rear",
+        "other": "vehicle"
+      },
+      "cpp_weights": [
+        0.25,
+        0.55,
+        0.2,
+        0
+      ],
+      "js_weights": [
+        0.25,
+        0.55,
+        0.2,
+        0
+      ],
+      "cpp_fragments": [
+        "{0.25, 0.55, 0.2, 0}"
+      ],
+      "js_fragments": [
+        "[0.25, 0.55, 0.2, 0]"
+      ],
+      "status": "source_not_comparable",
+      "reason": "No opened source reports rider outcomes for this cell. The nearest free numbers are all-configuration marginals that include single-vehicle crashes: MAIDS Table 5.27 p. 66 (n=921: rider did not separate 10.6%, vaulted 23.9%, tumbled or slid 34.9%) and Hurt Vol. I Table 8.3.2 p. 176 (n=900: vaulted 26.7%, fell 25.9%, tumbled 12.8%, slid 11.4%, stopped near POI 9.1%). No table crosses rider motion with closing speed, impact side or the other party, and the source categories (vaulted, fell, tumbled, slid) do not map one to one onto stayed, fell_with_bike, thrown_over, thrown_aside. The weight stays as it is; replacing it with a sourced frequency waits for the G27 signed-off distribution.",
+      "source_ids": [
+        "maids",
+        "hurt1",
+        "mccs_report"
+      ]
+    },
+    {
+      "id": "W10",
+      "kind": "weight",
+      "name": "5 m/s or more, front impact, heavy vehicle",
+      "where": {
+        "cpp": "native/core/rider.cpp:29",
+        "js": "studio/sandbox/rider.js:40"
+      },
+      "region": {
+        "speed_min": 5,
+        "speed_max": 1000000000,
+        "impacts": [
+          "front"
+        ],
+        "others": [
+          "heavy"
+        ]
+      },
+      "sample": {
+        "speed": 8,
+        "impact": "front",
+        "other": "heavy"
+      },
+      "cpp_weights": [
+        0.05,
+        0.75,
+        0,
+        0.2
+      ],
+      "js_weights": [
+        0.05,
+        0.75,
+        0,
+        0.2
+      ],
+      "cpp_fragments": [
+        "{0.05, 0.75, 0, 0.2}"
+      ],
+      "js_fragments": [
+        "[0.05, 0.75, 0, 0.2]"
+      ],
+      "status": "source_not_comparable",
+      "reason": "No opened source reports rider outcomes for this cell. The nearest free numbers are all-configuration marginals that include single-vehicle crashes: MAIDS Table 5.27 p. 66 (n=921: rider did not separate 10.6%, vaulted 23.9%, tumbled or slid 34.9%) and Hurt Vol. I Table 8.3.2 p. 176 (n=900: vaulted 26.7%, fell 25.9%, tumbled 12.8%, slid 11.4%, stopped near POI 9.1%). No table crosses rider motion with closing speed, impact side or the other party, and the source categories (vaulted, fell, tumbled, slid) do not map one to one onto stayed, fell_with_bike, thrown_over, thrown_aside. The weight stays as it is; replacing it with a sourced frequency waits for the G27 signed-off distribution.",
+      "source_ids": [
+        "maids",
+        "hurt1",
+        "mccs_report"
+      ]
+    },
+    {
+      "id": "W11",
+      "kind": "weight",
+      "name": "5 m/s or more, front impact, not a heavy vehicle",
+      "where": {
+        "cpp": "native/core/rider.cpp:30",
+        "js": "studio/sandbox/rider.js:40"
+      },
+      "region": {
+        "speed_min": 5,
+        "speed_max": 1000000000,
+        "impacts": [
+          "front"
+        ],
+        "others": [
+          "object",
+          "two_wheeler",
+          "vehicle"
+        ]
+      },
+      "sample": {
+        "speed": 8,
+        "impact": "front",
+        "other": "vehicle"
+      },
+      "cpp_weights": [
+        0.05,
+        0.25,
+        0.7,
+        0
+      ],
+      "js_weights": [
+        0.05,
+        0.25,
+        0.7,
+        0
+      ],
+      "cpp_fragments": [
+        "{0.05, 0.25, 0.7, 0}"
+      ],
+      "js_fragments": [
+        "[0.05, 0.25, 0.7, 0]"
+      ],
+      "status": "source_not_comparable",
+      "reason": "No opened source reports rider outcomes for this cell. The nearest free numbers are all-configuration marginals that include single-vehicle crashes: MAIDS Table 5.27 p. 66 (n=921: rider did not separate 10.6%, vaulted 23.9%, tumbled or slid 34.9%) and Hurt Vol. I Table 8.3.2 p. 176 (n=900: vaulted 26.7%, fell 25.9%, tumbled 12.8%, slid 11.4%, stopped near POI 9.1%). No table crosses rider motion with closing speed, impact side or the other party, and the source categories (vaulted, fell, tumbled, slid) do not map one to one onto stayed, fell_with_bike, thrown_over, thrown_aside. The weight stays as it is; replacing it with a sourced frequency waits for the G27 signed-off distribution.",
+      "source_ids": [
+        "maids",
+        "hurt1",
+        "mccs_report"
+      ]
+    },
+    {
+      "id": "T01",
+      "kind": "threshold",
+      "name": "low-speed cut: below 2 m/s the rider mostly stays on",
+      "where": {
+        "cpp": "native/core/rider.cpp:21",
+        "js": "studio/sandbox/rider.js:34"
+      },
+      "cpp_literal": "if (speed < 2)",
+      "js_literal": "if (speed < 2)",
+      "cpp_value": [
+        2
+      ],
+      "js_value": [
+        2
+      ],
+      "unit": "m/s closing speed",
+      "status": "source_not_comparable",
+      "reason": "MAIDS Table 5.14 p. 58 gives the PTW impact speed in 10 km/h bins (n=921) but no table crosses it with rider motion, and the sandbox cut is a closing speed in m/s (2 m/s is 7.2 km/h) that includes the other party's motion. The threshold stays as it is.",
+      "source_ids": [
+        "maids"
+      ]
+    },
+    {
+      "id": "T02",
+      "kind": "threshold",
+      "name": "speed band edge at 5 m/s",
+      "where": {
+        "cpp": "native/core/rider.cpp:22",
+        "js": "studio/sandbox/rider.js:35"
+      },
+      "cpp_literal": "if (speed < 5)",
+      "js_literal": "if (speed < 5)",
+      "cpp_value": [
+        5
+      ],
+      "js_value": [
+        5
+      ],
+      "unit": "m/s closing speed",
+      "status": "source_not_comparable",
+      "reason": "Same as T01: speed bins exist (MAIDS Table 5.14 p. 58, 5 m/s is 18 km/h) but rider motion is not tabulated by speed in any opened source. The threshold stays as it is.",
+      "source_ids": [
+        "maids"
+      ]
+    },
+    {
+      "id": "T03",
+      "kind": "threshold",
+      "name": "pedestrian band edge at 4 m/s",
+      "where": {
+        "cpp": "native/core/rider.cpp:18",
+        "js": "studio/sandbox/rider.js:33"
+      },
+      "cpp_literal": "if (speed < 4)",
+      "js_literal": "speed < 4",
+      "cpp_value": [
+        4
+      ],
+      "js_value": [
+        4
+      ],
+      "unit": "m/s closing speed",
+      "status": "source_not_comparable",
+      "reason": "MAIDS Table 3.4 p. 23 counts 19 bicycle-or-pedestrian collision partners of 921 with no outcome or speed split; no opened source gives rider outcomes against a pedestrian by speed. The threshold stays as it is.",
+      "source_ids": [
+        "maids"
+      ]
+    },
+    {
+      "id": "L01",
+      "kind": "launch",
+      "name": "thrown_over: horizontal speed as a fraction of the larger bike speed",
+      "where": {
+        "cpp": "native/core/rider.cpp:56",
+        "js": "studio/sandbox/rider.js:67"
+      },
+      "cpp_literal": "* (0.65 + 0.25 * a)",
+      "js_literal": "* (0.65 + 0.25 * random())",
+      "cpp_value": [
+        0.65,
+        0.25
+      ],
+      "js_value": [
+        0.65,
+        0.25
+      ],
+      "unit": "fraction (base, span)",
+      "status": "unavailable",
+      "reason": "No free source opened reports this launch quantity. The only openable throw-related number is the aggregate distance from the point of impact to the rider's point of rest (MCCS Final Report printed p. 73, item 28: average 35 ft over all crash types), which is a different quantity, and the throw-distance-against-speed sources (ESV 25-0090, the Florence MADYMO preprint) both returned HTTP 403 on 2026-12-08. The value stays [assumed].",
+      "source_ids": [
+        "mccs_report",
+        "mccs_coding",
+        "esv25_0090",
+        "florence_preprint"
+      ]
+    },
+    {
+      "id": "L02",
+      "kind": "launch",
+      "name": "thrown_over: launch vertical speed",
+      "where": {
+        "cpp": "native/core/rider.cpp:59",
+        "js": "studio/sandbox/rider.js:68"
+      },
+      "cpp_literal": "person.vz = 2.2 + 2.3 * b;",
+      "js_literal": "2.2 + 2.3 * random()",
+      "cpp_value": [
+        2.2,
+        2.3
+      ],
+      "js_value": [
+        2.2,
+        2.3
+      ],
+      "unit": "m/s (base, span)",
+      "status": "unavailable",
+      "reason": "No free source opened reports this launch quantity. The only openable throw-related number is the aggregate distance from the point of impact to the rider's point of rest (MCCS Final Report printed p. 73, item 28: average 35 ft over all crash types), which is a different quantity, and the throw-distance-against-speed sources (ESV 25-0090, the Florence MADYMO preprint) both returned HTTP 403 on 2026-12-08. The value stays [assumed].",
+      "source_ids": [
+        "mccs_report",
+        "mccs_coding",
+        "esv25_0090",
+        "florence_preprint"
+      ]
+    },
+    {
+      "id": "L03",
+      "kind": "launch",
+      "name": "thrown_over: start height above ground",
+      "where": {
+        "cpp": "native/core/rider.cpp:60",
+        "js": "studio/sandbox/rider.js:68"
+      },
+      "cpp_literal": "person.z = person.ground_z + 1.0;",
+      "js_literal": "height: 1.0",
+      "cpp_value": [
+        1
+      ],
+      "js_value": [
+        1
+      ],
+      "unit": "m",
+      "status": "unavailable",
+      "reason": "No free source opened reports this launch quantity. The only openable throw-related number is the aggregate distance from the point of impact to the rider's point of rest (MCCS Final Report printed p. 73, item 28: average 35 ft over all crash types), which is a different quantity, and the throw-distance-against-speed sources (ESV 25-0090, the Florence MADYMO preprint) both returned HTTP 403 on 2026-12-08. The value stays [assumed].",
+      "source_ids": [
+        "mccs_report",
+        "mccs_coding",
+        "esv25_0090",
+        "florence_preprint"
+      ]
+    },
+    {
+      "id": "L04",
+      "kind": "launch",
+      "name": "thrown_over: pitch rate",
+      "where": {
+        "cpp": "native/core/rider.cpp:61",
+        "js": "studio/sandbox/rider.js:69"
+      },
+      "cpp_literal": "person.pitch_rate = -(2.5 + 2 * c);",
+      "js_literal": "pitchRate: -(2.5 + 2 * random())",
+      "cpp_value": [
+        2.5,
+        2
+      ],
+      "js_value": [
+        2.5,
+        2
+      ],
+      "unit": "rad/s (base, span), negative",
+      "status": "unavailable",
+      "reason": "No free source opened reports this launch quantity. The only openable throw-related number is the aggregate distance from the point of impact to the rider's point of rest (MCCS Final Report printed p. 73, item 28: average 35 ft over all crash types), which is a different quantity, and the throw-distance-against-speed sources (ESV 25-0090, the Florence MADYMO preprint) both returned HTTP 403 on 2026-12-08. The value stays [assumed].",
+      "source_ids": [
+        "mccs_report",
+        "mccs_coding",
+        "esv25_0090",
+        "florence_preprint"
+      ]
+    },
+    {
+      "id": "L05",
+      "kind": "launch",
+      "name": "thrown_aside: push as a fraction of closing speed",
+      "where": {
+        "cpp": "native/core/rider.cpp:63",
+        "js": "studio/sandbox/rider.js:73"
+      },
+      "cpp_literal": "closing * (0.3 + 0.3 * a)",
+      "js_literal": "closing * (0.3 + 0.3 * random())",
+      "cpp_value": [
+        0.3,
+        0.3
+      ],
+      "js_value": [
+        0.3,
+        0.3
+      ],
+      "unit": "fraction (base, span)",
+      "status": "unavailable",
+      "reason": "No free source opened reports this launch quantity. The only openable throw-related number is the aggregate distance from the point of impact to the rider's point of rest (MCCS Final Report printed p. 73, item 28: average 35 ft over all crash types), which is a different quantity, and the throw-distance-against-speed sources (ESV 25-0090, the Florence MADYMO preprint) both returned HTTP 403 on 2026-12-08. The value stays [assumed].",
+      "source_ids": [
+        "mccs_report",
+        "mccs_coding",
+        "esv25_0090",
+        "florence_preprint"
+      ]
+    },
+    {
+      "id": "L06",
+      "kind": "launch",
+      "name": "thrown_aside: launch vertical speed",
+      "where": {
+        "cpp": "native/core/rider.cpp:66",
+        "js": "studio/sandbox/rider.js:74"
+      },
+      "cpp_literal": "person.vz = 1.4 + 1.6 * b;",
+      "js_literal": "1.4 + 1.6 * random()",
+      "cpp_value": [
+        1.4,
+        1.6
+      ],
+      "js_value": [
+        1.4,
+        1.6
+      ],
+      "unit": "m/s (base, span)",
+      "status": "unavailable",
+      "reason": "No free source opened reports this launch quantity. The only openable throw-related number is the aggregate distance from the point of impact to the rider's point of rest (MCCS Final Report printed p. 73, item 28: average 35 ft over all crash types), which is a different quantity, and the throw-distance-against-speed sources (ESV 25-0090, the Florence MADYMO preprint) both returned HTTP 403 on 2026-12-08. The value stays [assumed].",
+      "source_ids": [
+        "mccs_report",
+        "mccs_coding",
+        "esv25_0090",
+        "florence_preprint"
+      ]
+    },
+    {
+      "id": "L07",
+      "kind": "launch",
+      "name": "thrown_aside: start height above ground",
+      "where": {
+        "cpp": "native/core/rider.cpp:67",
+        "js": "studio/sandbox/rider.js:74"
+      },
+      "cpp_literal": "person.z = person.ground_z + 0.9;",
+      "js_literal": "height: 0.9",
+      "cpp_value": [
+        0.9
+      ],
+      "js_value": [
+        0.9
+      ],
+      "unit": "m",
+      "status": "unavailable",
+      "reason": "No free source opened reports this launch quantity. The only openable throw-related number is the aggregate distance from the point of impact to the rider's point of rest (MCCS Final Report printed p. 73, item 28: average 35 ft over all crash types), which is a different quantity, and the throw-distance-against-speed sources (ESV 25-0090, the Florence MADYMO preprint) both returned HTTP 403 on 2026-12-08. The value stays [assumed].",
+      "source_ids": [
+        "mccs_report",
+        "mccs_coding",
+        "esv25_0090",
+        "florence_preprint"
+      ]
+    },
+    {
+      "id": "L08",
+      "kind": "launch",
+      "name": "thrown_aside: roll rate",
+      "where": {
+        "cpp": "native/core/rider.cpp:68",
+        "js": "studio/sandbox/rider.js:75"
+      },
+      "cpp_literal": "person.roll_rate = side * (2 + 2 * c);",
+      "js_literal": "rollRate: side * (2 + 2 * random())",
+      "cpp_value": [
+        2,
+        2
+      ],
+      "js_value": [
+        2,
+        2
+      ],
+      "unit": "rad/s (base, span)",
+      "status": "unavailable",
+      "reason": "No free source opened reports this launch quantity. The only openable throw-related number is the aggregate distance from the point of impact to the rider's point of rest (MCCS Final Report printed p. 73, item 28: average 35 ft over all crash types), which is a different quantity, and the throw-distance-against-speed sources (ESV 25-0090, the Florence MADYMO preprint) both returned HTTP 403 on 2026-12-08. The value stays [assumed].",
+      "source_ids": [
+        "mccs_report",
+        "mccs_coding",
+        "esv25_0090",
+        "florence_preprint"
+      ]
+    },
+    {
+      "id": "L09",
+      "kind": "launch",
+      "name": "fell_with_bike: sideways drift",
+      "where": {
+        "cpp": "native/core/rider.cpp:70",
+        "js": "studio/sandbox/rider.js:78"
+      },
+      "cpp_literal": "const double drift = 0.4 + 0.6 * a;",
+      "js_literal": "const drift = 0.4 + 0.6 * random();",
+      "cpp_value": [
+        0.4,
+        0.6
+      ],
+      "js_value": [
+        0.4,
+        0.6
+      ],
+      "unit": "m/s (base, span)",
+      "status": "unavailable",
+      "reason": "No free source opened reports this launch quantity. The only openable throw-related number is the aggregate distance from the point of impact to the rider's point of rest (MCCS Final Report printed p. 73, item 28: average 35 ft over all crash types), which is a different quantity, and the throw-distance-against-speed sources (ESV 25-0090, the Florence MADYMO preprint) both returned HTTP 403 on 2026-12-08. The value stays [assumed].",
+      "source_ids": [
+        "mccs_report",
+        "mccs_coding",
+        "esv25_0090",
+        "florence_preprint"
+      ]
+    },
+    {
+      "id": "L10",
+      "kind": "launch",
+      "name": "fell_with_bike: share of the bike's post-impact speed kept",
+      "where": {
+        "cpp": "native/core/rider.cpp:71",
+        "js": "studio/sandbox/rider.js:79"
+      },
+      "cpp_literal": "after.x * (0.9 + 0.1 * b)",
+      "js_literal": "after[0] * (0.9 + 0.1 * random())",
+      "cpp_value": [
+        0.9,
+        0.1
+      ],
+      "js_value": [
+        0.9,
+        0.1
+      ],
+      "unit": "fraction (base, span)",
+      "status": "unavailable",
+      "reason": "No free source opened reports this launch quantity. The only openable throw-related number is the aggregate distance from the point of impact to the rider's point of rest (MCCS Final Report printed p. 73, item 28: average 35 ft over all crash types), which is a different quantity, and the throw-distance-against-speed sources (ESV 25-0090, the Florence MADYMO preprint) both returned HTTP 403 on 2026-12-08. The value stays [assumed].",
+      "source_ids": [
+        "mccs_report",
+        "mccs_coding",
+        "esv25_0090",
+        "florence_preprint"
+      ]
+    },
+    {
+      "id": "L11",
+      "kind": "launch",
+      "name": "fell_with_bike: launch vertical speed and start height",
+      "where": {
+        "cpp": "native/core/rider.cpp:73",
+        "js": "studio/sandbox/rider.js:79"
+      },
+      "cpp_literal": "person.vz = 0.6;",
+      "js_literal": "drift, 0.6]",
+      "cpp_value": [
+        0.6
+      ],
+      "js_value": [
+        0.6
+      ],
+      "unit": "m/s",
+      "status": "unavailable",
+      "reason": "No free source opened reports this launch quantity. The only openable throw-related number is the aggregate distance from the point of impact to the rider's point of rest (MCCS Final Report printed p. 73, item 28: average 35 ft over all crash types), which is a different quantity, and the throw-distance-against-speed sources (ESV 25-0090, the Florence MADYMO preprint) both returned HTTP 403 on 2026-12-08. The value stays [assumed].",
+      "source_ids": [
+        "mccs_report",
+        "mccs_coding",
+        "esv25_0090",
+        "florence_preprint"
+      ]
+    },
+    {
+      "id": "L12",
+      "kind": "launch",
+      "name": "fell_with_bike: start height above ground",
+      "where": {
+        "cpp": "native/core/rider.cpp:74",
+        "js": "studio/sandbox/rider.js:80"
+      },
+      "cpp_literal": "person.z = person.ground_z + 0.6;",
+      "js_literal": "height: 0.6",
+      "cpp_value": [
+        0.6
+      ],
+      "js_value": [
+        0.6
+      ],
+      "unit": "m",
+      "status": "unavailable",
+      "reason": "No free source opened reports this launch quantity. The only openable throw-related number is the aggregate distance from the point of impact to the rider's point of rest (MCCS Final Report printed p. 73, item 28: average 35 ft over all crash types), which is a different quantity, and the throw-distance-against-speed sources (ESV 25-0090, the Florence MADYMO preprint) both returned HTTP 403 on 2026-12-08. The value stays [assumed].",
+      "source_ids": [
+        "mccs_report",
+        "mccs_coding",
+        "esv25_0090",
+        "florence_preprint"
+      ]
+    },
+    {
+      "id": "L13",
+      "kind": "launch",
+      "name": "fell_with_bike: roll rate",
+      "where": {
+        "cpp": "native/core/rider.cpp:75",
+        "js": "studio/sandbox/rider.js:80"
+      },
+      "cpp_literal": "person.roll_rate = side * 3;",
+      "js_literal": "rollRate: side * 3",
+      "cpp_value": [
+        3
+      ],
+      "js_value": [
+        3
+      ],
+      "unit": "rad/s",
+      "status": "unavailable",
+      "reason": "No free source opened reports this launch quantity. The only openable throw-related number is the aggregate distance from the point of impact to the rider's point of rest (MCCS Final Report printed p. 73, item 28: average 35 ft over all crash types), which is a different quantity, and the throw-distance-against-speed sources (ESV 25-0090, the Florence MADYMO preprint) both returned HTTP 403 on 2026-12-08. The value stays [assumed].",
+      "source_ids": [
+        "mccs_report",
+        "mccs_coding",
+        "esv25_0090",
+        "florence_preprint"
+      ]
+    }
+  ]
+}

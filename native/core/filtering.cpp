@@ -1,0 +1,106 @@
+#include "filtering.h"
+#include "longitudinal.h"
+
+#include <algorithm>
+#include <cmath>
+#include <limits>
+
+namespace junction {
+namespace {
+
+constexpr double tolerance = 1e-8;
+constexpr double infinity = std::numeric_limits<double>::infinity();
+
+bool overlaps(double from, double until, double other_from, double other_until, double clearance) noexcept {
+    return from < other_until + clearance - tolerance && until > other_from - clearance + tolerance;
+}
+
+bool earlier_identity(double first, double second, const std::vector<std::u16string>& labels) noexcept {
+    const auto size = static_cast<double>(labels.size());
+    if (first == second || !(first >= 0 && first < size && second >= 0 && second < size)) return false;
+    return labels[static_cast<std::size_t>(first)] < labels[static_cast<std::size_t>(second)];
+}
+
+}  // namespace
+
+void choose_motorcycle_filtering(const FilteringInput& input, const double* occupants, std::size_t count,
+    double owner, double tracked, const std::vector<std::u16string>& labels, double* output) noexcept {
+    double& offset = output[0];
+    double& leader = output[1];
+    double& completed = output[2];
+    double& gate_gap = output[3];
+    double& speed_limit = output[4];
+    offset = completed = 0;
+    leader = -1;
+    gate_gap = speed_limit = infinity;
+
+    const double half_width = input.width / 2;
+    const double rear = input.station - input.length / 2;
+    const double front = input.station + input.length / 2;
+    const bool near_end = front >= input.end - input.return_margin - tolerance;
+    const double edge_distance = input.lane_width / 2 - input.edge_clearance - half_width;
+    const double edge = edge_distance * input.side;
+    double target = 0;
+
+    if (input.offset == 0) {
+        if (rear < input.start - tolerance || near_end || edge_distance <= tolerance) return;
+        const double* candidate = nullptr;
+        for (std::size_t index = 0; index < count; ++index) {
+            const double* item = occupants + index * interval_stride;
+            if (item[owner_column] == owner || item[from_column] < front - tolerance || item[from_column] > front + input.lookahead ||
+                !overlaps(-half_width, half_width, item[lateral_min_column], item[lateral_max_column], input.lateral_clearance)) continue;
+            if (!candidate || item[from_column] < candidate[from_column] ||
+                (item[from_column] == candidate[from_column] && earlier_identity(item[owner_column], candidate[owner_column], labels))) {
+                candidate = item;
+            }
+        }
+        const double possible_speed = std::min(input.cruise, input.max_speed);
+        if (!candidate || !candidate[car_column] || !std::isfinite(candidate[speed_column]) || candidate[speed_column] < 0 ||
+            candidate[speed_column] + input.speed_advantage >= possible_speed ||
+            overlaps(edge - half_width, edge + half_width, candidate[lateral_min_column], candidate[lateral_max_column],
+                input.lateral_clearance)) return;
+        if (input.speed > input.max_speed) {
+            speed_limit = input.max_speed;
+            return;
+        }
+        leader = candidate[owner_column];
+        target = edge;
+    } else if (tracked >= 0) {
+        double leader_front = -infinity;
+        for (std::size_t index = 0; index < count; ++index) {
+            const double* item = occupants + index * interval_stride;
+            if (item[owner_column] != tracked) continue;
+            if (std::isnan(item[until_column]) || item[until_column] > leader_front) leader_front = item[until_column];
+        }
+        if (leader_front != -infinity) {
+            completed = rear >= leader_front + input.longitudinal_clearance - tolerance;
+            if (!completed) {
+                leader = tracked;
+                if (!near_end) target = edge;
+            }
+        }
+    }
+
+    const double travel = input.max_lateral_speed * input.dt;
+    const double delta = target - input.offset;
+    offset = std::abs(delta) <= travel + tolerance ? target : input.offset + std::copysign(travel, delta);
+    if (offset != input.offset) {
+        const double lower = std::min(input.offset, offset) - half_width;
+        const double upper = std::max(input.offset, offset) + half_width;
+        for (std::size_t index = 0; index < count; ++index) {
+            const double* item = occupants + index * interval_stride;
+            if (item[owner_column] != owner && overlaps(rear, front, item[from_column], item[until_column], input.longitudinal_clearance) &&
+                overlaps(lower, upper, item[lateral_min_column], item[lateral_max_column], input.lateral_clearance)) {
+                offset = input.offset;
+                break;
+            }
+        }
+    }
+    if (offset == 0) leader = -1;
+    if (input.offset != 0 || offset != 0) {
+        gate_gap = std::max(0.0, input.end - front);
+        speed_limit = input.max_speed;
+    }
+}
+
+}  // namespace junction

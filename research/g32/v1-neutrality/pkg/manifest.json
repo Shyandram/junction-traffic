@@ -1,0 +1,21 @@
+{
+  "schema_version": "0.1",
+  "scenario_id": "synthetic-mixed-corridor",
+  "site_id": "synthetic-valley",
+  "coordinate_frame": {
+    "axes": "ENU",
+    "origin": null
+  },
+  "step_ns": 100000000,
+  "duration_ticks": 12600,
+  "source": {
+    "dataset": "synthetic",
+    "release": "corridor-1",
+    "recording_id": "fixed-waves"
+  },
+  "closed_loop": {
+    "model": "lane-following-v1",
+    "demand": "arrivals.json"
+  },
+  "map": "map.json"
+}

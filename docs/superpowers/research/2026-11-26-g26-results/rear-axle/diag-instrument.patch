@@ -1,0 +1,28 @@
+--- a/studio/sandbox/kinematics.js
++++ b/studio/sandbox/kinematics.js
+@@ -529,7 +529,7 @@
+     if (residual <= deltaMax && Math.abs(clone.kappa - feedForwardCurvature(path, clone, geom)) <= settleKappaTol(geom, dt)
+       && Math.abs(clone.vd) <= settleVdTol(lat, dt)) { settled = true; break; }
+   }
+-  if (!settled && ctx.diag) ctx.diag.predictionCaps++;
++  if (!settled && ctx.diag) { ctx.diag.predictionCaps++; const pc = path.pieceAt(kin.sR); const k = (pc.kind === "movement" ? "movement:" + (pc.id ?? pc.movement?.id ?? "?") : pc.kind) + "|" + geom.type; (ctx.diag.capBy ??= {})[k] = (ctx.diag.capBy[k] ?? 0) + 1; }
+   return { leaveExtent, targetExtent, deltaMax, advance: clone.sR - kin.sR, steps, stepsMax, settled };
+ }
+ 
+@@ -671,7 +671,7 @@
+       advance = Math.max(advance, held.advance);
+     }
+   }
+-  if (refuse) world.kinDiag.capRefusals++;
++  if (refuse) { world.kinDiag.capRefusals++; const pc = agent.route.path.pieceAt(agent.s); const k = (pc.kind === "movement" ? "movement:" + (pc.id ?? pc.movement?.id ?? "?") : pc.kind) + "|" + agent.type; (world.kinDiag.refuseBy ??= {})[k] = (world.kinDiag.refuseBy[k] ?? 0) + 1; }
+   return { ...base, range, reach, leaveGeom, targetGeom, settled: prediction.settled, refuse, advance, prediction, leaveEdge, targetEdge, farEdge };
+ }
+ 
+@@ -800,6 +800,7 @@
+   if (over > 0) { diag.boundaryOverrun.steps++; diag.boundaryOverrun.max_m = Math.max(diag.boundaryOverrun.max_m, over); }
+   if (out.rolloutCapped) diag.rolloutCaps++;
+   if (out.vrClamped) diag.vrClamps[path.pieceAt(agent.s).kind]++;
++  if (Math.abs(kin.thetaE) > geom.psiCap) { const t = (diag.overCap ??= {})[agent.type] ??= { steps: 0, maxDeg: 0, agents: new Set() }; t.steps++; t.maxDeg = Math.max(t.maxDeg, Math.abs(kin.thetaE) * 180 / Math.PI); t.agents.add(agent.id); }
+   if (out.fanJump > 0) { diag.fanJump.steps++; diag.fanJump.max_m = Math.max(diag.fanJump.max_m, out.fanJump); }
+   return out;
+ }

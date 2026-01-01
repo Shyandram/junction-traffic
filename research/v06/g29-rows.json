@@ -1,0 +1,1014 @@
+{
+ "schema": "v06-g29-rows-v1",
+ "cpp": "cpp",
+ "rows": [
+  {
+   "scenario": "junction",
+   "seed": 1,
+   "metric": "completed",
+   "js": 186,
+   "cpp": 116,
+   "within": false
+  },
+  {
+   "scenario": "junction",
+   "seed": 1,
+   "metric": "meanTravelS",
+   "js": 66.98440860215051,
+   "cpp": 148.57844827586203,
+   "within": false
+  },
+  {
+   "scenario": "junction",
+   "seed": 1,
+   "metric": "headwayP5",
+   "js": 0.7955390334572493,
+   "cpp": 2.1782942352663075,
+   "within": false
+  },
+  {
+   "scenario": "junction",
+   "seed": 1,
+   "metric": "headwayP50",
+   "js": 3.187499999999998,
+   "cpp": 4.114493547918891,
+   "within": false
+  },
+  {
+   "scenario": "junction",
+   "seed": 1,
+   "metric": "headwayP95",
+   "js": 7.573375262054509,
+   "cpp": 10.268328211807615,
+   "within": false
+  },
+  {
+   "scenario": "junction",
+   "seed": 1,
+   "metric": "startupDelayS",
+   "js": 0.7162790697674395,
+   "cpp": 6.9538461538461505,
+   "within": false
+  },
+  {
+   "scenario": "junction",
+   "seed": 2,
+   "metric": "completed",
+   "js": 196,
+   "cpp": 103,
+   "within": false
+  },
+  {
+   "scenario": "junction",
+   "seed": 2,
+   "metric": "meanTravelS",
+   "js": 58.502806122449,
+   "cpp": 181.8611650485436,
+   "within": false
+  },
+  {
+   "scenario": "junction",
+   "seed": 2,
+   "metric": "headwayP5",
+   "js": 0.9609992352791221,
+   "cpp": 2.3383941178200396,
+   "within": false
+  },
+  {
+   "scenario": "junction",
+   "seed": 2,
+   "metric": "headwayP50",
+   "js": 3.3691183188670624,
+   "cpp": 4.542857142857143,
+   "within": false
+  },
+  {
+   "scenario": "junction",
+   "seed": 2,
+   "metric": "headwayP95",
+   "js": 7.541528239202656,
+   "cpp": 9.238252484827889,
+   "within": false
+  },
+  {
+   "scenario": "junction",
+   "seed": 2,
+   "metric": "startupDelayS",
+   "js": 1.3348837209302296,
+   "cpp": 8.244117647058816,
+   "within": false
+  },
+  {
+   "scenario": "junction",
+   "seed": 3,
+   "metric": "completed",
+   "js": 189,
+   "cpp": 119,
+   "within": false
+  },
+  {
+   "scenario": "junction",
+   "seed": 3,
+   "metric": "meanTravelS",
+   "js": 71.57116402116402,
+   "cpp": 162.8605042016807,
+   "within": false
+  },
+  {
+   "scenario": "junction",
+   "seed": 3,
+   "metric": "headwayP5",
+   "js": 0.8934049079754595,
+   "cpp": 2.2418730761958456,
+   "within": false
+  },
+  {
+   "scenario": "junction",
+   "seed": 3,
+   "metric": "headwayP50",
+   "js": 3.1447846393357564,
+   "cpp": 4.1935857717652025,
+   "within": false
+  },
+  {
+   "scenario": "junction",
+   "seed": 3,
+   "metric": "headwayP95",
+   "js": 7.349857006673016,
+   "cpp": 9.641421257799648,
+   "within": false
+  },
+  {
+   "scenario": "junction",
+   "seed": 3,
+   "metric": "startupDelayS",
+   "js": 0.6736842105263152,
+   "cpp": 6.197435897435893,
+   "within": false
+  },
+  {
+   "scenario": "junction",
+   "seed": 4,
+   "metric": "completed",
+   "js": 179,
+   "cpp": 129,
+   "within": false
+  },
+  {
+   "scenario": "junction",
+   "seed": 4,
+   "metric": "meanTravelS",
+   "js": 59.0427374301676,
+   "cpp": 121.5348837209303,
+   "within": false
+  },
+  {
+   "scenario": "junction",
+   "seed": 4,
+   "metric": "headwayP5",
+   "js": 0.40138109624514445,
+   "cpp": 2.1730506800541596,
+   "within": false
+  },
+  {
+   "scenario": "junction",
+   "seed": 4,
+   "metric": "headwayP50",
+   "js": 2.913645352669743,
+   "cpp": 4.310925042767143,
+   "within": false
+  },
+  {
+   "scenario": "junction",
+   "seed": 4,
+   "metric": "headwayP95",
+   "js": 7.167487684729068,
+   "cpp": 11.229136756548485,
+   "within": false
+  },
+  {
+   "scenario": "junction",
+   "seed": 4,
+   "metric": "startupDelayS",
+   "js": 0.5684210526315799,
+   "cpp": 5.461538461538458,
+   "within": false
+  },
+  {
+   "scenario": "junction",
+   "seed": 5,
+   "metric": "completed",
+   "js": 181,
+   "cpp": 123,
+   "within": false
+  },
+  {
+   "scenario": "junction",
+   "seed": 5,
+   "metric": "meanTravelS",
+   "js": 48.54696132596684,
+   "cpp": 173.49918699186992,
+   "within": false
+  },
+  {
+   "scenario": "junction",
+   "seed": 5,
+   "metric": "headwayP5",
+   "js": 1.1473146486262602,
+   "cpp": 2.154260092859399,
+   "within": false
+  },
+  {
+   "scenario": "junction",
+   "seed": 5,
+   "metric": "headwayP50",
+   "js": 3.456486042692934,
+   "cpp": 3.99290079583127,
+   "within": false
+  },
+  {
+   "scenario": "junction",
+   "seed": 5,
+   "metric": "headwayP95",
+   "js": 7.424731182795699,
+   "cpp": 10.451923076882913,
+   "within": false
+  },
+  {
+   "scenario": "junction",
+   "seed": 5,
+   "metric": "startupDelayS",
+   "js": 1.3840909090909077,
+   "cpp": 4.286111111111111,
+   "within": false
+  },
+  {
+   "scenario": "junction",
+   "seed": 6,
+   "metric": "completed",
+   "js": 192,
+   "cpp": 124,
+   "within": false
+  },
+  {
+   "scenario": "junction",
+   "seed": 6,
+   "metric": "meanTravelS",
+   "js": 34.85729166666666,
+   "cpp": 173.81129032258062,
+   "within": false
+  },
+  {
+   "scenario": "junction",
+   "seed": 6,
+   "metric": "headwayP5",
+   "js": 0.9969377339231054,
+   "cpp": 2.3545251219108607,
+   "within": false
+  },
+  {
+   "scenario": "junction",
+   "seed": 6,
+   "metric": "headwayP50",
+   "js": 3.1730266596968115,
+   "cpp": 4.432405349194906,
+   "within": false
+  },
+  {
+   "scenario": "junction",
+   "seed": 6,
+   "metric": "headwayP95",
+   "js": 7.492077464788733,
+   "cpp": 8.693964273685733,
+   "within": false
+  },
+  {
+   "scenario": "junction",
+   "seed": 6,
+   "metric": "startupDelayS",
+   "js": 0.4604651162790674,
+   "cpp": 6.29767441860465,
+   "within": false
+  },
+  {
+   "scenario": "narrow",
+   "seed": 1,
+   "metric": "completed",
+   "js": 23,
+   "cpp": 7,
+   "within": false
+  },
+  {
+   "scenario": "narrow",
+   "seed": 1,
+   "metric": "meanTravelS",
+   "js": 110.1239130434783,
+   "cpp": 177.90000000000003,
+   "within": false
+  },
+  {
+   "scenario": "narrow",
+   "seed": 1,
+   "metric": "headwayP5",
+   "js": 1.5444849466720667,
+   "cpp": 2.263483308861738,
+   "within": false
+  },
+  {
+   "scenario": "narrow",
+   "seed": 1,
+   "metric": "headwayP50",
+   "js": 5.442578302315029,
+   "cpp": 3.6187461282885516,
+   "within": false
+  },
+  {
+   "scenario": "narrow",
+   "seed": 1,
+   "metric": "headwayP95",
+   "js": 33.99183256763655,
+   "cpp": 11.57187903229556,
+   "within": false
+  },
+  {
+   "scenario": "narrow",
+   "seed": 2,
+   "metric": "completed",
+   "js": 33,
+   "cpp": 8,
+   "within": false
+  },
+  {
+   "scenario": "narrow",
+   "seed": 2,
+   "metric": "meanTravelS",
+   "js": 73.50454545454545,
+   "cpp": 149.9375,
+   "within": false
+  },
+  {
+   "scenario": "narrow",
+   "seed": 2,
+   "metric": "headwayP5",
+   "js": 1.8590449494443908,
+   "cpp": 2.363958164191221,
+   "within": false
+  },
+  {
+   "scenario": "narrow",
+   "seed": 2,
+   "metric": "headwayP50",
+   "js": 3.286044873729751,
+   "cpp": 3.6187461282885516,
+   "within": true
+  },
+  {
+   "scenario": "narrow",
+   "seed": 2,
+   "metric": "headwayP95",
+   "js": 18.047708725674827,
+   "cpp": 11.57187903229556,
+   "within": false
+  },
+  {
+   "scenario": "narrow",
+   "seed": 3,
+   "metric": "completed",
+   "js": 26,
+   "cpp": 8,
+   "within": false
+  },
+  {
+   "scenario": "narrow",
+   "seed": 3,
+   "metric": "meanTravelS",
+   "js": 90.2326923076923,
+   "cpp": 161.71249999999998,
+   "within": false
+  },
+  {
+   "scenario": "narrow",
+   "seed": 3,
+   "metric": "headwayP5",
+   "js": 2.0571254937708905,
+   "cpp": 1.7669594139746725,
+   "within": true
+  },
+  {
+   "scenario": "narrow",
+   "seed": 3,
+   "metric": "headwayP50",
+   "js": 4.099361643075218,
+   "cpp": 2.921677053853453,
+   "within": false
+  },
+  {
+   "scenario": "narrow",
+   "seed": 3,
+   "metric": "headwayP95",
+   "js": 25.155667616750712,
+   "cpp": 8.366989797445994,
+   "within": false
+  },
+  {
+   "scenario": "narrow",
+   "seed": 4,
+   "metric": "completed",
+   "js": 30,
+   "cpp": 7,
+   "within": false
+  },
+  {
+   "scenario": "narrow",
+   "seed": 4,
+   "metric": "meanTravelS",
+   "js": 88.15000000000002,
+   "cpp": 177.9857142857143,
+   "within": false
+  },
+  {
+   "scenario": "narrow",
+   "seed": 4,
+   "metric": "headwayP5",
+   "js": 1.9046540595629027,
+   "cpp": 2.132527408370424,
+   "within": true
+  },
+  {
+   "scenario": "narrow",
+   "seed": 4,
+   "metric": "headwayP50",
+   "js": 3.8401639344262315,
+   "cpp": 3.664379636860656,
+   "within": true
+  },
+  {
+   "scenario": "narrow",
+   "seed": 4,
+   "metric": "headwayP95",
+   "js": 17.37864077669903,
+   "cpp": 8.366989797445994,
+   "within": false
+  },
+  {
+   "scenario": "narrow",
+   "seed": 5,
+   "metric": "completed",
+   "js": 23,
+   "cpp": 8,
+   "within": false
+  },
+  {
+   "scenario": "narrow",
+   "seed": 5,
+   "metric": "meanTravelS",
+   "js": 61.682608695652185,
+   "cpp": 144.8375,
+   "within": false
+  },
+  {
+   "scenario": "narrow",
+   "seed": 5,
+   "metric": "headwayP5",
+   "js": 2.138297872340427,
+   "cpp": 2.263483308861738,
+   "within": true
+  },
+  {
+   "scenario": "narrow",
+   "seed": 5,
+   "metric": "headwayP50",
+   "js": 9.224511930585683,
+   "cpp": 3.948395584575281,
+   "within": false
+  },
+  {
+   "scenario": "narrow",
+   "seed": 5,
+   "metric": "headwayP95",
+   "js": 20.91858823529412,
+   "cpp": 8.366989797445994,
+   "within": false
+  },
+  {
+   "scenario": "narrow",
+   "seed": 6,
+   "metric": "completed",
+   "js": 27,
+   "cpp": 8,
+   "within": false
+  },
+  {
+   "scenario": "narrow",
+   "seed": 6,
+   "metric": "meanTravelS",
+   "js": 93.84814814814816,
+   "cpp": 181.09999999999997,
+   "within": false
+  },
+  {
+   "scenario": "narrow",
+   "seed": 6,
+   "metric": "headwayP5",
+   "js": 1.5888844568541411,
+   "cpp": 2.263483308861738,
+   "within": false
+  },
+  {
+   "scenario": "narrow",
+   "seed": 6,
+   "metric": "headwayP50",
+   "js": 4.0411840411840325,
+   "cpp": 3.4270833333333246,
+   "within": false
+  },
+  {
+   "scenario": "narrow",
+   "seed": 6,
+   "metric": "headwayP95",
+   "js": 42.22471910112359,
+   "cpp": 6.389777043266027,
+   "within": false
+  },
+  {
+   "scenario": "obstacle",
+   "seed": 1,
+   "metric": "completed",
+   "js": 69,
+   "cpp": 75,
+   "within": true
+  },
+  {
+   "scenario": "obstacle",
+   "seed": 1,
+   "metric": "meanTravelS",
+   "js": 102.75362318840581,
+   "cpp": 29.99866666666662,
+   "within": false
+  },
+  {
+   "scenario": "obstacle",
+   "seed": 1,
+   "metric": "headwayP5",
+   "js": 1.732903687790907,
+   "cpp": 2.0228057553956766,
+   "within": true
+  },
+  {
+   "scenario": "obstacle",
+   "seed": 1,
+   "metric": "headwayP50",
+   "js": 5.546697994461694,
+   "cpp": 5.699999999999944,
+   "within": true
+  },
+  {
+   "scenario": "obstacle",
+   "seed": 1,
+   "metric": "headwayP95",
+   "js": 30.614285714285707,
+   "cpp": 24.512434560074862,
+   "within": false
+  },
+  {
+   "scenario": "obstacle",
+   "seed": 2,
+   "metric": "completed",
+   "js": 74,
+   "cpp": 54,
+   "within": false
+  },
+  {
+   "scenario": "obstacle",
+   "seed": 2,
+   "metric": "meanTravelS",
+   "js": 112.75945945945946,
+   "cpp": 30.187037037037026,
+   "within": false
+  },
+  {
+   "scenario": "obstacle",
+   "seed": 2,
+   "metric": "headwayP5",
+   "js": 1.487562189054724,
+   "cpp": 1.8228057553956702,
+   "within": true
+  },
+  {
+   "scenario": "obstacle",
+   "seed": 2,
+   "metric": "headwayP50",
+   "js": 5.169628432956386,
+   "cpp": 5.699999999999948,
+   "within": false
+  },
+  {
+   "scenario": "obstacle",
+   "seed": 2,
+   "metric": "headwayP95",
+   "js": 24.025741866285305,
+   "cpp": 30.60706521739121,
+   "within": false
+  },
+  {
+   "scenario": "obstacle",
+   "seed": 3,
+   "metric": "completed",
+   "js": 71,
+   "cpp": 58,
+   "within": false
+  },
+  {
+   "scenario": "obstacle",
+   "seed": 3,
+   "metric": "meanTravelS",
+   "js": 122.46408450704222,
+   "cpp": 30.005172413793083,
+   "within": false
+  },
+  {
+   "scenario": "obstacle",
+   "seed": 3,
+   "metric": "headwayP5",
+   "js": 1.4712250712250716,
+   "cpp": 1.973736110628685,
+   "within": false
+  },
+  {
+   "scenario": "obstacle",
+   "seed": 3,
+   "metric": "headwayP50",
+   "js": 5.952063914780291,
+   "cpp": 3.9789473684210517,
+   "within": false
+  },
+  {
+   "scenario": "obstacle",
+   "seed": 3,
+   "metric": "headwayP95",
+   "js": 27.964999999999996,
+   "cpp": 29.068659420289638,
+   "within": false
+  },
+  {
+   "scenario": "obstacle",
+   "seed": 4,
+   "metric": "completed",
+   "js": 75,
+   "cpp": 53,
+   "within": false
+  },
+  {
+   "scenario": "obstacle",
+   "seed": 4,
+   "metric": "meanTravelS",
+   "js": 105.02266666666665,
+   "cpp": 30.177358490566014,
+   "within": false
+  },
+  {
+   "scenario": "obstacle",
+   "seed": 4,
+   "metric": "headwayP5",
+   "js": 1.096121416526148,
+   "cpp": 1.678844528933621,
+   "within": false
+  },
+  {
+   "scenario": "obstacle",
+   "seed": 4,
+   "metric": "headwayP50",
+   "js": 4.805929919137466,
+   "cpp": 5.799999999999943,
+   "within": false
+  },
+  {
+   "scenario": "obstacle",
+   "seed": 4,
+   "metric": "headwayP95",
+   "js": 35.57793345008758,
+   "cpp": 29.486197916666573,
+   "within": false
+  },
+  {
+   "scenario": "obstacle",
+   "seed": 5,
+   "metric": "completed",
+   "js": 53,
+   "cpp": 60,
+   "within": true
+  },
+  {
+   "scenario": "obstacle",
+   "seed": 5,
+   "metric": "meanTravelS",
+   "js": 35.53301886792454,
+   "cpp": 30.068333333333303,
+   "within": true
+  },
+  {
+   "scenario": "obstacle",
+   "seed": 5,
+   "metric": "headwayP5",
+   "js": 1.9506462984723816,
+   "cpp": 2.0727855444433203,
+   "within": true
+  },
+  {
+   "scenario": "obstacle",
+   "seed": 5,
+   "metric": "headwayP50",
+   "js": 7.155793067616717,
+   "cpp": 5.544064748189517,
+   "within": false
+  },
+  {
+   "scenario": "obstacle",
+   "seed": 5,
+   "metric": "headwayP95",
+   "js": 21.706816463217024,
+   "cpp": 29.130555555555567,
+   "within": false
+  },
+  {
+   "scenario": "obstacle",
+   "seed": 6,
+   "metric": "completed",
+   "js": 64,
+   "cpp": 63,
+   "within": true
+  },
+  {
+   "scenario": "obstacle",
+   "seed": 6,
+   "metric": "meanTravelS",
+   "js": 62.224218749999984,
+   "cpp": 30.149206349206313,
+   "within": false
+  },
+  {
+   "scenario": "obstacle",
+   "seed": 6,
+   "metric": "headwayP5",
+   "js": 1.9377074291549665,
+   "cpp": 2.3817635534769908,
+   "within": true
+  },
+  {
+   "scenario": "obstacle",
+   "seed": 6,
+   "metric": "headwayP50",
+   "js": 5.8630316965018885,
+   "cpp": 5.717374100719362,
+   "within": true
+  },
+  {
+   "scenario": "obstacle",
+   "seed": 6,
+   "metric": "headwayP95",
+   "js": 31.4868491680086,
+   "cpp": 24.460476190476193,
+   "within": false
+  },
+  {
+   "scenario": "crash",
+   "seed": 1,
+   "metric": "completed",
+   "js": 179,
+   "cpp": 88,
+   "within": false
+  },
+  {
+   "scenario": "crash",
+   "seed": 1,
+   "metric": "meanTravelS",
+   "js": 56.58240223463685,
+   "cpp": 46.45113636363637,
+   "within": true
+  },
+  {
+   "scenario": "crash",
+   "seed": 1,
+   "metric": "headwayP5",
+   "js": 1.4075216311145335,
+   "cpp": 1.5290906231431347,
+   "within": true
+  },
+  {
+   "scenario": "crash",
+   "seed": 1,
+   "metric": "headwayP50",
+   "js": 3.6390004462293626,
+   "cpp": 4.588922155688507,
+   "within": false
+  },
+  {
+   "scenario": "crash",
+   "seed": 1,
+   "metric": "headwayP95",
+   "js": 15.139012725946344,
+   "cpp": 19.5110778443114,
+   "within": false
+  },
+  {
+   "scenario": "crash",
+   "seed": 2,
+   "metric": "completed",
+   "js": 188,
+   "cpp": 94,
+   "within": false
+  },
+  {
+   "scenario": "crash",
+   "seed": 2,
+   "metric": "meanTravelS",
+   "js": 59.01382978723402,
+   "cpp": 46.44042553191491,
+   "within": false
+  },
+  {
+   "scenario": "crash",
+   "seed": 2,
+   "metric": "headwayP5",
+   "js": 1.3486254908961084,
+   "cpp": 1.9990151515151526,
+   "within": false
+  },
+  {
+   "scenario": "crash",
+   "seed": 2,
+   "metric": "headwayP50",
+   "js": 3.3480215034810974,
+   "cpp": 4.011077844311347,
+   "within": false
+  },
+  {
+   "scenario": "crash",
+   "seed": 2,
+   "metric": "headwayP95",
+   "js": 13.566444409986046,
+   "cpp": 16.56451514925719,
+   "within": false
+  },
+  {
+   "scenario": "crash",
+   "seed": 3,
+   "metric": "completed",
+   "js": 174,
+   "cpp": 89,
+   "within": false
+  },
+  {
+   "scenario": "crash",
+   "seed": 3,
+   "metric": "meanTravelS",
+   "js": 58.230459770114926,
+   "cpp": 46.34157303370788,
+   "within": false
+  },
+  {
+   "scenario": "crash",
+   "seed": 3,
+   "metric": "headwayP5",
+   "js": 1.1896998578714169,
+   "cpp": 2.288922155688563,
+   "within": false
+  },
+  {
+   "scenario": "crash",
+   "seed": 3,
+   "metric": "headwayP50",
+   "js": 3.792933036817392,
+   "cpp": 4.558735202665077,
+   "within": false
+  },
+  {
+   "scenario": "crash",
+   "seed": 3,
+   "metric": "headwayP95",
+   "js": 14.286125227730368,
+   "cpp": 16.61107784431149,
+   "within": false
+  },
+  {
+   "scenario": "crash",
+   "seed": 4,
+   "metric": "completed",
+   "js": 198,
+   "cpp": 70,
+   "within": false
+  },
+  {
+   "scenario": "crash",
+   "seed": 4,
+   "metric": "meanTravelS",
+   "js": 59.01919191919193,
+   "cpp": 46.58571428571429,
+   "within": false
+  },
+  {
+   "scenario": "crash",
+   "seed": 4,
+   "metric": "headwayP5",
+   "js": 1.3836582330982954,
+   "cpp": 1.4903074942591514,
+   "within": true
+  },
+  {
+   "scenario": "crash",
+   "seed": 4,
+   "metric": "headwayP50",
+   "js": 3.0304693933571234,
+   "cpp": 3.300000000000032,
+   "within": true
+  },
+  {
+   "scenario": "crash",
+   "seed": 4,
+   "metric": "headwayP95",
+   "js": 15.392221010541622,
+   "cpp": 22.48111443754812,
+   "within": false
+  },
+  {
+   "scenario": "crash",
+   "seed": 5,
+   "metric": "completed",
+   "js": 170,
+   "cpp": 92,
+   "within": false
+  },
+  {
+   "scenario": "crash",
+   "seed": 5,
+   "metric": "meanTravelS",
+   "js": 57.54617647058826,
+   "cpp": 46.58695652173914,
+   "within": true
+  },
+  {
+   "scenario": "crash",
+   "seed": 5,
+   "metric": "headwayP5",
+   "js": 1.3112766326000433,
+   "cpp": 1.4716077056796844,
+   "within": true
+  },
+  {
+   "scenario": "crash",
+   "seed": 5,
+   "metric": "headwayP50",
+   "js": 3.18219672434533,
+   "cpp": 4.000000000000038,
+   "within": false
+  },
+  {
+   "scenario": "crash",
+   "seed": 5,
+   "metric": "headwayP95",
+   "js": 16.55930602078502,
+   "cpp": 18.999999999999925,
+   "within": false
+  },
+  {
+   "scenario": "crash",
+   "seed": 6,
+   "metric": "completed",
+   "js": 180,
+   "cpp": 97,
+   "within": false
+  },
+  {
+   "scenario": "crash",
+   "seed": 6,
+   "metric": "meanTravelS",
+   "js": 56.75888888888887,
+   "cpp": 46.59278350515465,
+   "within": true
+  },
+  {
+   "scenario": "crash",
+   "seed": 6,
+   "metric": "headwayP5",
+   "js": 1.225185832968959,
+   "cpp": 1.5224426141930658,
+   "within": true
+  },
+  {
+   "scenario": "crash",
+   "seed": 6,
+   "metric": "headwayP50",
+   "js": 3.4095991742645784,
+   "cpp": 3.511111111111111,
+   "within": true
+  },
+  {
+   "scenario": "crash",
+   "seed": 6,
+   "metric": "headwayP95",
+   "js": 14.668814007267923,
+   "cpp": 15.152172459843648,
+   "within": true
+  }
+ ]
+}

@@ -1,0 +1,26 @@
+release=3 bStart=80 vB=7: kerbHold 92 starts 4.65 B min acc -5.4 minClear 3.29 contacts 0
+release=3 bStart=85 vB=5: kerbHold 92 starts 4.65 B min acc -7.5 minClear 3.30 contacts 0
+release=3 bStart=85 vB=7: kerbHold 92 starts 4.65 B min acc -8.0 minClear 3.33 contacts 0
+release=3 bStart=90 vB=5: kerbHold 92 starts 4.65 B min acc -8.0 minClear 3.29 contacts 0
+release=3 bStart=90 vB=7: kerbHold 92 starts 4.65 B min acc -8.0 minClear 3.29 contacts 0
+release=4 bStart=75 vB=5: kerbHold 112 starts 5.65 B min acc -8.0 minClear 3.28 contacts 0
+release=4 bStart=75 vB=7: kerbHold 112 starts 5.65 B min acc -8.0 minClear 3.28 contacts 0
+release=4 bStart=80 vB=5: kerbHold 112 starts 5.65 B min acc -8.0 minClear 3.29 contacts 0
+release=4 bStart=80 vB=7: kerbHold 112 starts 5.65 B min acc -8.0 minClear 3.29 contacts 0
+release=4 bStart=85 vB=5: kerbHold 112 starts 5.65 B min acc -8.0 minClear 3.32 contacts 0
+release=4 bStart=85 vB=7: kerbHold 112 starts 5.65 B min acc -8.0 minClear 3.29 contacts 0
+release=4 bStart=90 vB=5: kerbHold 112 starts 5.65 B min acc -8.0 minClear 3.29 contacts 0
+release=4 bStart=90 vB=7: kerbHold 112 starts 5.65 B min acc -8.0 minClear 3.29 contacts 0
+release=5 bStart=65 vB=7: kerbHold 132 starts 6.65 B min acc -8.0 minClear 3.28 contacts 0
+release=5 bStart=70 vB=5: kerbHold 132 starts 6.65 B min acc -8.0 minClear 3.29 contacts 0
+release=5 bStart=70 vB=7: kerbHold 132 starts 6.65 B min acc -8.0 minClear 3.32 contacts 0
+release=5 bStart=75 vB=5: kerbHold 132 starts 6.65 B min acc -8.0 minClear 3.30 contacts 0
+release=5 bStart=75 vB=7: kerbHold 132 starts 6.65 B min acc -8.0 minClear 3.30 contacts 0
+release=5 bStart=80 vB=5: kerbHold 132 starts 6.65 B min acc -8.0 minClear 3.33 contacts 0
+release=5 bStart=80 vB=7: kerbHold 132 starts 6.65 B min acc -8.0 minClear 3.31 contacts 0
+release=5 bStart=85 vB=5: kerbHold 132 starts 6.65 B min acc -8.0 minClear 3.31 contacts 0
+release=5 bStart=85 vB=7: kerbHold 132 starts 6.65 B min acc -8.0 minClear 3.32 contacts 0
+release=5 bStart=90 vB=5: kerbHold 132 starts 6.65 B min acc -8.0 minClear 3.30 contacts 0
+release=5 bStart=90 vB=7: kerbHold 132 starts 6.65 B min acc -8.0 minClear 3.30 contacts 0
+runs 42 worst -8.0 minClear 3.02 contacts 0
+release=3 bStart=60 vB=5: kerbHold 92 starts 4.65 B min acc -2.6 minClear 3.02 contacts 0

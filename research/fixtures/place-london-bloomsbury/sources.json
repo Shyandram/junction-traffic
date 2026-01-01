@@ -1,0 +1,28 @@
+{
+  "id": "osm-london-bloomsbury",
+  "selection": {
+    "lat": 51.5238,
+    "lon": -0.1295
+  },
+  "source": {
+    "url": "https://api.openstreetmap.org/api/0.6/map.json?bbox=-0.131,51.522,-0.126,51.525",
+    "response_date_utc": "2026-11-22T04:31:43.000Z",
+    "source_sha256": "5c274fe3ecf0ca6145f8b6e1ccd6ba45db20aaaafaf8db9e2ccc9247bfa0a533",
+    "bounds": {
+      "minlat": 51.522,
+      "minlon": -0.131,
+      "maxlat": 51.525,
+      "maxlon": -0.126
+    },
+    "attribution": "© OpenStreetMap contributors",
+    "license": "ODbL-1.0",
+    "license_url": "https://opendatacommons.org/licenses/odbl/1-0/"
+  },
+  "subset": {
+    "path": "osm.json",
+    "sha256": "bb3768cab051cf2e414b85aef42aad56210a8b299c186054777e29a5fb94abaa",
+    "nodes": 279,
+    "ways": 98,
+    "restriction_relations": 6
+  }
+}

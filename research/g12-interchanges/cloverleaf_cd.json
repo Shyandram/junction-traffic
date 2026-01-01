@@ -1,0 +1,353 @@
+{
+  "_comment": "test fixture, not a model value (G12 F1 plan Task 10). 規範 values are looked up, never typed here. Layout from the plan: four mainline carriageways of 6,000 m with the crossing at 3,000, EB and WB at z 0, NB and SB at z 7; each has xc (exit_parallel, V' 80, cd_road) at 930 and ec (entrance_parallel, V' 70, cd_road) at 5070. Each carriageway has a one-lane CD road at Vd 80, 3,200 m long and 80 m outside its lane 0, at its parent's level (EB at (−1600, −90.25, 0, 0)); the CD road carries x1 (outer exit, V' 50, semi_direct) at 300, e1 (loop entrance, V' 50) at 1450, x2 (loop exit, V' 50) at 1750 and e2 (outer entrance, V' 50, semi_direct) at 2900, and its weave joins e1 and x2 (300 m: fails the recommended 450 m row, passes the minimum 240 m row). Mainline-to-CD reverse curves: xc R 250 Ls 87.15, ec R 190 Ls 73.16; CD outer connectors R 1100 Ls 41.67; CD loops R 180 Ls 41.67. [選擇] Connector speed limits are the design speed in m/s (the diamond convention). [選擇] z follows the default linear profile (the mainline-to-CD curves are level). [選擇] The synthetic demand is the cloverleaf fixture's (300 veh/h per car OD, 100 veh/h heavy vehicles through on lane 0, 180 s), every OD between carriageways leaving through its xc, its CD road and the neighbour's ec. [選擇, 待簽核] Only through-0 has the two carriageway-to-carriageway ODs: from through-1 such a trip needs 5 required transfers and from through-2 6 (1 to 0, 0 to xc, CD exit, CD entrance e2, ec), and the corridor plans at most 4 (corridor-lane-change.mjs:18), so interchangeArrivals rejects them; through-1 and through-2 keep their own through ODs.",
+  "type": "cloverleaf_cd",
+  "rules": {
+    "acceleration_lane": "dead-end"
+  },
+  "params": {
+    "mainline": {
+      "design_speed_kph": 100,
+      "lanes": 3,
+      "length_m": 6000,
+      "road_kind": "freeway",
+      "setting": "rural",
+      "speed_limit_mps": 27.77777777777778,
+      "emax": 0.06
+    },
+    "crossing_station_m": 3000,
+    "median_width_m": 3,
+    "level_separation_m": 7,
+    "stub_length_m": 50,
+    "elements": [
+      {
+        "kind": "exit_parallel",
+        "id": "xc",
+        "side": "right",
+        "at_m": 930,
+        "ramp_lanes": 1,
+        "ramp_design_speed_kph": 80
+      },
+      {
+        "kind": "entrance_parallel",
+        "id": "ec",
+        "side": "right",
+        "at_m": 5070,
+        "ramp_lanes": 1,
+        "ramp_design_speed_kph": 70
+      }
+    ],
+    "cd": {
+      "mainline": {
+        "design_speed_kph": 80,
+        "lanes": 1,
+        "length_m": 3200,
+        "road_kind": "freeway",
+        "setting": "rural",
+        "speed_limit_mps": 22.22222222222222,
+        "emax": 0.06
+      },
+      "offset_m": 80,
+      "elements": [
+        {
+          "kind": "exit_parallel",
+          "id": "x1",
+          "side": "right",
+          "at_m": 300,
+          "ramp_lanes": 1,
+          "ramp_design_speed_kph": 50
+        },
+        {
+          "kind": "entrance_parallel",
+          "id": "e1",
+          "side": "right",
+          "at_m": 1450,
+          "ramp_lanes": 1,
+          "ramp_design_speed_kph": 50
+        },
+        {
+          "kind": "exit_parallel",
+          "id": "x2",
+          "side": "right",
+          "at_m": 1750,
+          "ramp_lanes": 1,
+          "ramp_design_speed_kph": 50
+        },
+        {
+          "kind": "entrance_parallel",
+          "id": "e2",
+          "side": "right",
+          "at_m": 2900,
+          "ramp_lanes": 1,
+          "ramp_design_speed_kph": 50
+        }
+      ]
+    },
+    "connectors": {
+      "eb_xc": {
+        "type": "cd_road",
+        "design_speed_kph": 80,
+        "speed_limit_mps": 22.22222222222222,
+        "radius_m": 250,
+        "spiral_length_m": 87.15
+      },
+      "eb_ec": {
+        "type": "cd_road",
+        "design_speed_kph": 70,
+        "speed_limit_mps": 19.444444444444443,
+        "radius_m": 190,
+        "spiral_length_m": 73.16
+      },
+      "sb_xc": {
+        "type": "cd_road",
+        "design_speed_kph": 80,
+        "speed_limit_mps": 22.22222222222222,
+        "radius_m": 250,
+        "spiral_length_m": 87.15
+      },
+      "sb_ec": {
+        "type": "cd_road",
+        "design_speed_kph": 70,
+        "speed_limit_mps": 19.444444444444443,
+        "radius_m": 190,
+        "spiral_length_m": 73.16
+      },
+      "wb_xc": {
+        "type": "cd_road",
+        "design_speed_kph": 80,
+        "speed_limit_mps": 22.22222222222222,
+        "radius_m": 250,
+        "spiral_length_m": 87.15
+      },
+      "wb_ec": {
+        "type": "cd_road",
+        "design_speed_kph": 70,
+        "speed_limit_mps": 19.444444444444443,
+        "radius_m": 190,
+        "spiral_length_m": 73.16
+      },
+      "nb_xc": {
+        "type": "cd_road",
+        "design_speed_kph": 80,
+        "speed_limit_mps": 22.22222222222222,
+        "radius_m": 250,
+        "spiral_length_m": 87.15
+      },
+      "nb_ec": {
+        "type": "cd_road",
+        "design_speed_kph": 70,
+        "speed_limit_mps": 19.444444444444443,
+        "radius_m": 190,
+        "spiral_length_m": 73.16
+      },
+      "cd_eb_to_sb": {
+        "type": "semi_direct",
+        "design_speed_kph": 50,
+        "speed_limit_mps": 13.88888888888889,
+        "radius_m": 1100,
+        "spiral_length_m": 41.67
+      },
+      "cd_eb_to_nb": {
+        "type": "loop",
+        "design_speed_kph": 50,
+        "speed_limit_mps": 13.88888888888889,
+        "radius_m": 180,
+        "spiral_length_m": 41.67
+      },
+      "cd_sb_to_wb": {
+        "type": "semi_direct",
+        "design_speed_kph": 50,
+        "speed_limit_mps": 13.88888888888889,
+        "radius_m": 1100,
+        "spiral_length_m": 41.67
+      },
+      "cd_sb_to_eb": {
+        "type": "loop",
+        "design_speed_kph": 50,
+        "speed_limit_mps": 13.88888888888889,
+        "radius_m": 180,
+        "spiral_length_m": 41.67
+      },
+      "cd_wb_to_nb": {
+        "type": "semi_direct",
+        "design_speed_kph": 50,
+        "speed_limit_mps": 13.88888888888889,
+        "radius_m": 1100,
+        "spiral_length_m": 41.67
+      },
+      "cd_wb_to_sb": {
+        "type": "loop",
+        "design_speed_kph": 50,
+        "speed_limit_mps": 13.88888888888889,
+        "radius_m": 180,
+        "spiral_length_m": 41.67
+      },
+      "cd_nb_to_eb": {
+        "type": "semi_direct",
+        "design_speed_kph": 50,
+        "speed_limit_mps": 13.88888888888889,
+        "radius_m": 1100,
+        "spiral_length_m": 41.67
+      },
+      "cd_nb_to_wb": {
+        "type": "loop",
+        "design_speed_kph": 50,
+        "speed_limit_mps": 13.88888888888889,
+        "radius_m": 180,
+        "spiral_length_m": 41.67
+      }
+    },
+    "vehicle_types": [
+      "car",
+      "heavy_vehicle"
+    ]
+  },
+  "demand": {
+    "duration_s": 180,
+    "flows": [
+      {
+        "entry_lane_id": "EB-through-0",
+        "exit_lane_id": "EB-through-0",
+        "veh_per_h": 300,
+        "type": "car"
+      },
+      {
+        "entry_lane_id": "EB-through-0",
+        "exit_lane_id": "SB-through-0",
+        "veh_per_h": 300,
+        "type": "car"
+      },
+      {
+        "entry_lane_id": "EB-through-0",
+        "exit_lane_id": "NB-through-0",
+        "veh_per_h": 300,
+        "type": "car"
+      },
+      {
+        "entry_lane_id": "EB-through-1",
+        "exit_lane_id": "EB-through-1",
+        "veh_per_h": 300,
+        "type": "car"
+      },
+      {
+        "entry_lane_id": "EB-through-2",
+        "exit_lane_id": "EB-through-2",
+        "veh_per_h": 300,
+        "type": "car"
+      },
+      {
+        "entry_lane_id": "SB-through-0",
+        "exit_lane_id": "SB-through-0",
+        "veh_per_h": 300,
+        "type": "car"
+      },
+      {
+        "entry_lane_id": "SB-through-0",
+        "exit_lane_id": "WB-through-0",
+        "veh_per_h": 300,
+        "type": "car"
+      },
+      {
+        "entry_lane_id": "SB-through-0",
+        "exit_lane_id": "EB-through-0",
+        "veh_per_h": 300,
+        "type": "car"
+      },
+      {
+        "entry_lane_id": "SB-through-1",
+        "exit_lane_id": "SB-through-1",
+        "veh_per_h": 300,
+        "type": "car"
+      },
+      {
+        "entry_lane_id": "SB-through-2",
+        "exit_lane_id": "SB-through-2",
+        "veh_per_h": 300,
+        "type": "car"
+      },
+      {
+        "entry_lane_id": "WB-through-0",
+        "exit_lane_id": "WB-through-0",
+        "veh_per_h": 300,
+        "type": "car"
+      },
+      {
+        "entry_lane_id": "WB-through-0",
+        "exit_lane_id": "NB-through-0",
+        "veh_per_h": 300,
+        "type": "car"
+      },
+      {
+        "entry_lane_id": "WB-through-0",
+        "exit_lane_id": "SB-through-0",
+        "veh_per_h": 300,
+        "type": "car"
+      },
+      {
+        "entry_lane_id": "WB-through-1",
+        "exit_lane_id": "WB-through-1",
+        "veh_per_h": 300,
+        "type": "car"
+      },
+      {
+        "entry_lane_id": "WB-through-2",
+        "exit_lane_id": "WB-through-2",
+        "veh_per_h": 300,
+        "type": "car"
+      },
+      {
+        "entry_lane_id": "NB-through-0",
+        "exit_lane_id": "NB-through-0",
+        "veh_per_h": 300,
+        "type": "car"
+      },
+      {
+        "entry_lane_id": "NB-through-0",
+        "exit_lane_id": "EB-through-0",
+        "veh_per_h": 300,
+        "type": "car"
+      },
+      {
+        "entry_lane_id": "NB-through-0",
+        "exit_lane_id": "WB-through-0",
+        "veh_per_h": 300,
+        "type": "car"
+      },
+      {
+        "entry_lane_id": "NB-through-1",
+        "exit_lane_id": "NB-through-1",
+        "veh_per_h": 300,
+        "type": "car"
+      },
+      {
+        "entry_lane_id": "NB-through-2",
+        "exit_lane_id": "NB-through-2",
+        "veh_per_h": 300,
+        "type": "car"
+      },
+      {
+        "entry_lane_id": "EB-through-0",
+        "exit_lane_id": "EB-through-0",
+        "veh_per_h": 100,
+        "type": "heavy_vehicle"
+      },
+      {
+        "entry_lane_id": "SB-through-0",
+        "exit_lane_id": "SB-through-0",
+        "veh_per_h": 100,
+        "type": "heavy_vehicle"
+      },
+      {
+        "entry_lane_id": "WB-through-0",
+        "exit_lane_id": "WB-through-0",
+        "veh_per_h": 100,
+        "type": "heavy_vehicle"
+      },
+      {
+        "entry_lane_id": "NB-through-0",
+        "exit_lane_id": "NB-through-0",
+        "veh_per_h": 100,
+        "type": "heavy_vehicle"
+      }
+    ]
+  }
+}

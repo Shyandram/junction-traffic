@@ -1,0 +1,18 @@
+{
+  "part": "C",
+  "version": 1,
+  "acceptance_sha256": "25a1fd0b41e8f69b6486b893d70171c47154b9d431d0297d7dbd7eeb9cc0edb0",
+  "cells_sha256": "25a94dc1d635393aa713aa0129e690849a5db01ffdfb9f70aa621f28a9b6a24e",
+  "grid_sha256": "4aefc8fd700cc1f0493ab22b91b1d5376e997431ef0dd50c75f98c1943ac8d31",
+  "figure_files": {
+    "research/g32/figures/markkula2016-fig10.json": "126cbf4f165a0deaf6f51330477b4748d2ca305330452c62c113e817f0ffca6c",
+    "research/g32/figures/olleja2025.json": "419f496fad5563a87e854898a4c81eddcef7a95e7ac1e0186763ee310f755aba"
+  },
+  "code_files": {
+    "research/g32/acceptance.mjs": "fbfe9ffe853349c1091811a55ee6a9ae487c6080209bb83353b17cb5e58827ee",
+    "research/g32/cells.mjs": "68b82f3d773317d09499bd3d32fa652f1c16ac35d719c3e1821c79df9988ed9e",
+    "research/g32/digitise.mjs": "6b4fc6b10a4aa71281bdb95c8d00d55f62f7f461b82086fcdbefb3704d589a1a",
+    "research/g32/verdicts.mjs": "c194ae444191c21480d27bb3736346dbe31424cc3ef868160fd076c8ae39b2e9",
+    "studio/lab/provenance.mjs": "2fd5273000a807c4c8c8c4be523524d50854acafe02881c8795740ab6206675a"
+  }
+}

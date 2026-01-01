@@ -1,0 +1,405 @@
+{
+ "version": 0.6,
+ "generator": "synthetic hand-written diamond interchange, not OpenStreetMap data",
+ "bounds": {
+  "minlat": 24.99593,
+  "minlon": 121.487511,
+  "maxlat": 25.00407,
+  "maxlon": 121.512489
+ },
+ "source": {
+  "synthetic": true,
+  "note": "Hand-written test fixture. No OpenStreetMap data."
+ },
+ "elements": [
+  {
+   "type": "node",
+   "id": 1,
+   "lat": 24.9998643,
+   "lon": 121.4881059
+  },
+  {
+   "type": "node",
+   "id": 2,
+   "lat": 24.9998643,
+   "lon": 121.4940529
+  },
+  {
+   "type": "node",
+   "id": 3,
+   "lat": 24.9998643,
+   "lon": 121.5
+  },
+  {
+   "type": "node",
+   "id": 4,
+   "lat": 24.9998643,
+   "lon": 121.5059471
+  },
+  {
+   "type": "node",
+   "id": 5,
+   "lat": 24.9998643,
+   "lon": 121.5118941
+  },
+  {
+   "type": "node",
+   "id": 6,
+   "lat": 25.0001357,
+   "lon": 121.5118941
+  },
+  {
+   "type": "node",
+   "id": 7,
+   "lat": 25.0001357,
+   "lon": 121.5059471
+  },
+  {
+   "type": "node",
+   "id": 8,
+   "lat": 25.0001357,
+   "lon": 121.5
+  },
+  {
+   "type": "node",
+   "id": 9,
+   "lat": 25.0001357,
+   "lon": 121.4940529
+  },
+  {
+   "type": "node",
+   "id": 10,
+   "lat": 25.0001357,
+   "lon": 121.4881059
+  },
+  {
+   "type": "node",
+   "id": 11,
+   "lat": 24.9996383,
+   "lon": 121.4955397
+  },
+  {
+   "type": "node",
+   "id": 12,
+   "lat": 24.9990956,
+   "lon": 121.4975221
+  },
+  {
+   "type": "node",
+   "id": 13,
+   "lat": 24.9988243,
+   "lon": 121.4994053
+  },
+  {
+   "type": "node",
+   "id": 14,
+   "lat": 24.9988243,
+   "lon": 121.5
+  },
+  {
+   "type": "node",
+   "id": 15,
+   "lat": 24.9988243,
+   "lon": 121.5005947
+  },
+  {
+   "type": "node",
+   "id": 16,
+   "lat": 24.9990956,
+   "lon": 121.5024779
+  },
+  {
+   "type": "node",
+   "id": 17,
+   "lat": 24.9996383,
+   "lon": 121.5044603
+  },
+  {
+   "type": "node",
+   "id": 18,
+   "lat": 25.0003617,
+   "lon": 121.5044603
+  },
+  {
+   "type": "node",
+   "id": 19,
+   "lat": 25.0009044,
+   "lon": 121.5024779
+  },
+  {
+   "type": "node",
+   "id": 20,
+   "lat": 25.0011757,
+   "lon": 121.5005947
+  },
+  {
+   "type": "node",
+   "id": 21,
+   "lat": 25.0011757,
+   "lon": 121.5
+  },
+  {
+   "type": "node",
+   "id": 22,
+   "lat": 25.0011757,
+   "lon": 121.4994053
+  },
+  {
+   "type": "node",
+   "id": 23,
+   "lat": 25.0009044,
+   "lon": 121.4975221
+  },
+  {
+   "type": "node",
+   "id": 24,
+   "lat": 25.0003617,
+   "lon": 121.4955397
+  },
+  {
+   "type": "node",
+   "id": 25,
+   "lat": 24.9963825,
+   "lon": 121.5
+  },
+  {
+   "type": "node",
+   "id": 26,
+   "lat": 24.9996383,
+   "lon": 121.5
+  },
+  {
+   "type": "node",
+   "id": 27,
+   "lat": 25.0003617,
+   "lon": 121.5
+  },
+  {
+   "type": "node",
+   "id": 28,
+   "lat": 25.0036175,
+   "lon": 121.5
+  },
+  {
+   "type": "way",
+   "id": 100,
+   "nodes": [
+    1,
+    2
+   ],
+   "tags": {
+    "highway": "motorway",
+    "oneway": "yes",
+    "lanes": "2",
+    "maxspeed": "100"
+   }
+  },
+  {
+   "type": "way",
+   "id": 101,
+   "nodes": [
+    2,
+    3,
+    4
+   ],
+   "tags": {
+    "highway": "motorway",
+    "oneway": "yes",
+    "lanes": "2",
+    "maxspeed": "100"
+   }
+  },
+  {
+   "type": "way",
+   "id": 102,
+   "nodes": [
+    4,
+    5
+   ],
+   "tags": {
+    "highway": "motorway",
+    "oneway": "yes",
+    "lanes": "2",
+    "maxspeed": "100"
+   }
+  },
+  {
+   "type": "way",
+   "id": 103,
+   "nodes": [
+    6,
+    7
+   ],
+   "tags": {
+    "highway": "motorway",
+    "oneway": "yes",
+    "lanes": "2",
+    "maxspeed": "100"
+   }
+  },
+  {
+   "type": "way",
+   "id": 104,
+   "nodes": [
+    7,
+    8,
+    9
+   ],
+   "tags": {
+    "highway": "motorway",
+    "oneway": "yes",
+    "lanes": "2",
+    "maxspeed": "100"
+   }
+  },
+  {
+   "type": "way",
+   "id": 105,
+   "nodes": [
+    9,
+    10
+   ],
+   "tags": {
+    "highway": "motorway",
+    "oneway": "yes",
+    "lanes": "2",
+    "maxspeed": "100"
+   }
+  },
+  {
+   "type": "way",
+   "id": 106,
+   "nodes": [
+    2,
+    11,
+    12,
+    13,
+    14
+   ],
+   "tags": {
+    "highway": "motorway_link",
+    "oneway": "yes",
+    "lanes": "1",
+    "maxspeed": "50"
+   }
+  },
+  {
+   "type": "way",
+   "id": 107,
+   "nodes": [
+    14,
+    15,
+    16,
+    17,
+    4
+   ],
+   "tags": {
+    "highway": "motorway_link",
+    "oneway": "yes",
+    "lanes": "1",
+    "maxspeed": "50"
+   }
+  },
+  {
+   "type": "way",
+   "id": 108,
+   "nodes": [
+    7,
+    18,
+    19,
+    20,
+    21
+   ],
+   "tags": {
+    "highway": "motorway_link",
+    "oneway": "yes",
+    "lanes": "1",
+    "maxspeed": "50"
+   }
+  },
+  {
+   "type": "way",
+   "id": 109,
+   "nodes": [
+    21,
+    22,
+    23,
+    24,
+    9
+   ],
+   "tags": {
+    "highway": "motorway_link",
+    "oneway": "yes",
+    "lanes": "1",
+    "maxspeed": "50"
+   }
+  },
+  {
+   "type": "way",
+   "id": 110,
+   "nodes": [
+    25,
+    14
+   ],
+   "tags": {
+    "highway": "secondary",
+    "lanes": "2",
+    "maxspeed": "50"
+   }
+  },
+  {
+   "type": "way",
+   "id": 111,
+   "nodes": [
+    14,
+    26
+   ],
+   "tags": {
+    "highway": "secondary",
+    "lanes": "2",
+    "maxspeed": "50"
+   }
+  },
+  {
+   "type": "way",
+   "id": 112,
+   "nodes": [
+    26,
+    27
+   ],
+   "tags": {
+    "highway": "secondary",
+    "lanes": "2",
+    "maxspeed": "50",
+    "bridge": "yes",
+    "layer": "1"
+   }
+  },
+  {
+   "type": "way",
+   "id": 113,
+   "nodes": [
+    27,
+    21
+   ],
+   "tags": {
+    "highway": "secondary",
+    "lanes": "2",
+    "maxspeed": "50"
+   }
+  },
+  {
+   "type": "way",
+   "id": 114,
+   "nodes": [
+    21,
+    28
+   ],
+   "tags": {
+    "highway": "secondary",
+    "lanes": "2",
+    "maxspeed": "50"
+   }
+  }
+ ]
+}

@@ -1,0 +1,138 @@
+{
+  "topology_version": "connected-3d-v1",
+  "lanes": [
+    {
+      "id": "aux",
+      "centerline_m": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          220,
+          0,
+          0
+        ],
+        [
+          260,
+          3.5,
+          0
+        ]
+      ],
+      "successors": [
+        "out"
+      ],
+      "width_m": 3.5,
+      "allowed_types": [
+        "car",
+        "motorcycle"
+      ]
+    },
+    {
+      "id": "main",
+      "centerline_m": [
+        [
+          -20,
+          3.5,
+          0
+        ],
+        [
+          260,
+          3.5,
+          0
+        ]
+      ],
+      "successors": [
+        "out"
+      ],
+      "width_m": 3.5,
+      "allowed_types": [
+        "car",
+        "motorcycle"
+      ]
+    },
+    {
+      "id": "out",
+      "centerline_m": [
+        [
+          260,
+          3.5,
+          0
+        ],
+        [
+          320,
+          3.5,
+          0
+        ]
+      ],
+      "successors": [],
+      "width_m": 3.5,
+      "allowed_types": [
+        "car",
+        "motorcycle"
+      ]
+    }
+  ],
+  "movements": [],
+  "signal_groups": [],
+  "stop_lines": [],
+  "merge_zones": [
+    {
+      "target_lane_id": "out",
+      "approach_lane_ids": [
+        "aux",
+        "main"
+      ],
+      "hold_distance_m": 45
+    }
+  ],
+  "lane_change_zones": [
+    {
+      "id": "car-solid",
+      "source_lane_id": "aux",
+      "target_lane_id": "main",
+      "source_s_m": [
+        20,
+        188
+      ],
+      "target_s_m": [
+        40,
+        208
+      ],
+      "source": "synthetic solid marking",
+      "allowed_types": [
+        "car"
+      ],
+      "trigger": "slower-leader",
+      "prohibited_crossing": {
+        "seed": 51,
+        "willingness_probability": 0.35,
+        "marking_fraction": 0.5
+      }
+    },
+    {
+      "id": "motorcycle-solid",
+      "source_lane_id": "aux",
+      "target_lane_id": "main",
+      "source_s_m": [
+        20,
+        188
+      ],
+      "target_s_m": [
+        40,
+        208
+      ],
+      "source": "synthetic solid marking",
+      "allowed_types": [
+        "motorcycle"
+      ],
+      "trigger": "slower-leader",
+      "prohibited_crossing": {
+        "seed": 51,
+        "willingness_probability": 0.75,
+        "marking_fraction": 0.5
+      }
+    }
+  ]
+}

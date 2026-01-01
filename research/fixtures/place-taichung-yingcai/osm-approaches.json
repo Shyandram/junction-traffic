@@ -1,0 +1,1065 @@
+{
+  "version": "0.6",
+  "elements": [
+    {
+      "type": "node",
+      "id": 263152657,
+      "lat": 24.1530623,
+      "lon": 120.6668081,
+      "timestamp": "2023-01-02T11:17:28Z",
+      "version": 17,
+      "changeset": 130782808,
+      "user": "mokasaki",
+      "uid": 15399252,
+      "tags": {
+        "highway": "traffic_signals"
+      }
+    },
+    {
+      "type": "node",
+      "id": 297717106,
+      "lat": 24.1531404,
+      "lon": 120.6668931,
+      "timestamp": "2023-01-02T11:17:28Z",
+      "version": 20,
+      "changeset": 130782808,
+      "user": "mokasaki",
+      "uid": 15399252,
+      "tags": {
+        "highway": "traffic_signals"
+      }
+    },
+    {
+      "type": "node",
+      "id": 343353882,
+      "lat": 24.1530009,
+      "lon": 120.6667416,
+      "timestamp": "2023-01-02T11:17:28Z",
+      "version": 10,
+      "changeset": 130782808,
+      "user": "mokasaki",
+      "uid": 15399252,
+      "tags": {
+        "highway": "traffic_signals"
+      }
+    },
+    {
+      "type": "node",
+      "id": 2222553785,
+      "lat": 24.1510758,
+      "lon": 120.669389,
+      "timestamp": "2023-01-06T03:05:29Z",
+      "version": 6,
+      "changeset": 130930453,
+      "user": "mokasaki",
+      "uid": 15399252
+    },
+    {
+      "type": "node",
+      "id": 2222553786,
+      "lat": 24.151103,
+      "lon": 120.669812,
+      "timestamp": "2023-01-06T03:05:29Z",
+      "version": 9,
+      "changeset": 130930453,
+      "user": "mokasaki",
+      "uid": 15399252
+    },
+    {
+      "type": "node",
+      "id": 2222553792,
+      "lat": 24.1517876,
+      "lon": 120.6685175,
+      "timestamp": "2025-08-29T20:03:25Z",
+      "version": 8,
+      "changeset": 171202196,
+      "user": "Littlebtc",
+      "uid": 1439333
+    },
+    {
+      "type": "node",
+      "id": 2222553794,
+      "lat": 24.1518797,
+      "lon": 120.668616,
+      "timestamp": "2017-08-25T05:42:33Z",
+      "version": 7,
+      "changeset": 51424301,
+      "user": "bananatw",
+      "uid": 1215520
+    },
+    {
+      "type": "node",
+      "id": 2222553795,
+      "lat": 24.1519655,
+      "lon": 120.6686433,
+      "timestamp": "2017-08-25T05:42:33Z",
+      "version": 5,
+      "changeset": 51424301,
+      "user": "bananatw",
+      "uid": 1215520
+    },
+    {
+      "type": "node",
+      "id": 2222553796,
+      "lat": 24.1520167,
+      "lon": 120.6687439,
+      "timestamp": "2025-08-29T09:03:25Z",
+      "version": 9,
+      "changeset": 171172448,
+      "user": "Littlebtc",
+      "uid": 1439333
+    },
+    {
+      "type": "node",
+      "id": 2222553805,
+      "lat": 24.1532025,
+      "lon": 120.6669615,
+      "timestamp": "2023-01-02T11:17:28Z",
+      "version": 9,
+      "changeset": 130782808,
+      "user": "mokasaki",
+      "uid": 15399252,
+      "tags": {
+        "highway": "traffic_signals"
+      }
+    },
+    {
+      "type": "node",
+      "id": 2222553810,
+      "lat": 24.1537446,
+      "lon": 120.6654847,
+      "timestamp": "2025-08-29T20:03:25Z",
+      "version": 12,
+      "changeset": 171202196,
+      "user": "Littlebtc",
+      "uid": 1439333,
+      "tags": {
+        "highway": "traffic_signals"
+      }
+    },
+    {
+      "type": "node",
+      "id": 2222553812,
+      "lat": 24.1538167,
+      "lon": 120.6655587,
+      "timestamp": "2025-08-29T08:26:16Z",
+      "version": 12,
+      "changeset": 171170774,
+      "user": "Littlebtc",
+      "uid": 1439333,
+      "tags": {
+        "highway": "traffic_signals"
+      }
+    },
+    {
+      "type": "node",
+      "id": 2222553813,
+      "lat": 24.153876,
+      "lon": 120.6656336,
+      "timestamp": "2025-08-29T08:26:16Z",
+      "version": 12,
+      "changeset": 171170774,
+      "user": "Littlebtc",
+      "uid": 1439333,
+      "tags": {
+        "highway": "traffic_signals"
+      }
+    },
+    {
+      "type": "node",
+      "id": 2222553815,
+      "lat": 24.1539387,
+      "lon": 120.6657152,
+      "timestamp": "2025-08-29T08:26:16Z",
+      "version": 11,
+      "changeset": 171170774,
+      "user": "Littlebtc",
+      "uid": 1439333,
+      "tags": {
+        "highway": "traffic_signals"
+      }
+    },
+    {
+      "type": "node",
+      "id": 2222553818,
+      "lat": 24.1544412,
+      "lon": 120.6642316,
+      "timestamp": "2025-08-29T20:03:25Z",
+      "version": 10,
+      "changeset": 171202196,
+      "user": "Littlebtc",
+      "uid": 1439333,
+      "tags": {
+        "highway": "traffic_signals"
+      }
+    },
+    {
+      "type": "node",
+      "id": 2222553820,
+      "lat": 24.1545774,
+      "lon": 120.6643172,
+      "timestamp": "2025-08-29T20:03:25Z",
+      "version": 8,
+      "changeset": 171202196,
+      "user": "Littlebtc",
+      "uid": 1439333,
+      "tags": {
+        "highway": "traffic_signals"
+      }
+    },
+    {
+      "type": "node",
+      "id": 2222553823,
+      "lat": 24.1546832,
+      "lon": 120.6643838,
+      "timestamp": "2025-08-29T20:03:25Z",
+      "version": 10,
+      "changeset": 171202196,
+      "user": "Littlebtc",
+      "uid": 1439333,
+      "tags": {
+        "highway": "traffic_signals"
+      }
+    },
+    {
+      "type": "node",
+      "id": 2286334586,
+      "lat": 24.1526179,
+      "lon": 120.666332,
+      "timestamp": "2023-01-02T11:17:28Z",
+      "version": 13,
+      "changeset": 130782808,
+      "user": "mokasaki",
+      "uid": 15399252,
+      "tags": {
+        "highway": "traffic_signals",
+        "traffic_signals": "signal"
+      }
+    },
+    {
+      "type": "node",
+      "id": 3053540964,
+      "lat": 24.1525891,
+      "lon": 120.6679195,
+      "timestamp": "2019-04-19T14:29:35Z",
+      "version": 7,
+      "changeset": 69377197,
+      "user": "5R-MFT",
+      "uid": 3417876,
+      "tags": {
+        "highway": "traffic_signals"
+      }
+    },
+    {
+      "type": "node",
+      "id": 3297974068,
+      "lat": 24.152377,
+      "lon": 120.6676712,
+      "timestamp": "2025-08-29T20:03:25Z",
+      "version": 8,
+      "changeset": 171202196,
+      "user": "Littlebtc",
+      "uid": 1439333,
+      "tags": {
+        "highway": "traffic_signals"
+      }
+    },
+    {
+      "type": "node",
+      "id": 3504352683,
+      "lat": 24.1545186,
+      "lon": 120.6642803,
+      "timestamp": "2025-08-29T20:03:25Z",
+      "version": 6,
+      "changeset": 171202196,
+      "user": "Littlebtc",
+      "uid": 1439333,
+      "tags": {
+        "highway": "traffic_signals"
+      }
+    },
+    {
+      "type": "node",
+      "id": 3771967005,
+      "lat": 24.1528895,
+      "lon": 120.6669115,
+      "timestamp": "2023-01-02T11:17:28Z",
+      "version": 5,
+      "changeset": 130782808,
+      "user": "mokasaki",
+      "uid": 15399252
+    },
+    {
+      "type": "node",
+      "id": 3771967008,
+      "lat": 24.1529565,
+      "lon": 120.6669723,
+      "timestamp": "2023-01-02T11:17:28Z",
+      "version": 4,
+      "changeset": 130782808,
+      "user": "mokasaki",
+      "uid": 15399252
+    },
+    {
+      "type": "node",
+      "id": 3771967012,
+      "lat": 24.1530389,
+      "lon": 120.6670466,
+      "timestamp": "2023-01-02T11:17:28Z",
+      "version": 5,
+      "changeset": 130782808,
+      "user": "mokasaki",
+      "uid": 15399252
+    },
+    {
+      "type": "node",
+      "id": 3771967016,
+      "lat": 24.1531049,
+      "lon": 120.667114,
+      "timestamp": "2023-01-02T11:17:28Z",
+      "version": 4,
+      "changeset": 130782808,
+      "user": "mokasaki",
+      "uid": 15399252
+    },
+    {
+      "type": "node",
+      "id": 4685586278,
+      "lat": 24.1524289,
+      "lon": 120.6677914,
+      "timestamp": "2017-08-25T05:42:33Z",
+      "version": 2,
+      "changeset": 51424301,
+      "user": "bananatw",
+      "uid": 1215520
+    },
+    {
+      "type": "node",
+      "id": 5057629951,
+      "lat": 24.1525094,
+      "lon": 120.6678477,
+      "timestamp": "2017-08-25T05:42:24Z",
+      "version": 1,
+      "changeset": 51424301,
+      "user": "bananatw",
+      "uid": 1215520
+    },
+    {
+      "type": "node",
+      "id": 5057629973,
+      "lat": 24.1511276,
+      "lon": 120.6693223,
+      "timestamp": "2025-07-24T23:19:51Z",
+      "version": 5,
+      "changeset": 169425395,
+      "user": "Jaller",
+      "uid": 4292387,
+      "tags": {
+        "highway": "traffic_signals",
+        "traffic_signals": "signal",
+        "traffic_signals:direction": "forward"
+      }
+    },
+    {
+      "type": "node",
+      "id": 5057629974,
+      "lat": 24.1507332,
+      "lon": 120.6699156,
+      "timestamp": "2025-07-24T23:19:51Z",
+      "version": 6,
+      "changeset": 169425395,
+      "user": "Jaller",
+      "uid": 4292387
+    },
+    {
+      "type": "node",
+      "id": 5520441521,
+      "lat": 24.1508212,
+      "lon": 120.6700028,
+      "timestamp": "2025-07-24T23:19:51Z",
+      "version": 4,
+      "changeset": 169425395,
+      "user": "Jaller",
+      "uid": 4292387
+    },
+    {
+      "type": "node",
+      "id": 6184824772,
+      "lat": 24.1512612,
+      "lon": 120.6691504,
+      "timestamp": "2019-01-04T21:07:40Z",
+      "version": 1,
+      "changeset": 66034387,
+      "user": "5R-MFT",
+      "uid": 3417876
+    },
+    {
+      "type": "node",
+      "id": 6184829763,
+      "lat": 24.1514016,
+      "lon": 120.6694522,
+      "timestamp": "2019-01-04T21:09:54Z",
+      "version": 1,
+      "changeset": 66034387,
+      "user": "5R-MFT",
+      "uid": 3417876
+    },
+    {
+      "type": "node",
+      "id": 6348096238,
+      "lat": 24.1532871,
+      "lon": 120.6670504,
+      "timestamp": "2023-03-14T05:56:02Z",
+      "version": 3,
+      "changeset": 133650809,
+      "user": "Lzmxya",
+      "uid": 1925167
+    },
+    {
+      "type": "node",
+      "id": 6348102347,
+      "lat": 24.1530699,
+      "lon": 120.6671686,
+      "timestamp": "2023-01-02T11:17:28Z",
+      "version": 2,
+      "changeset": 130782808,
+      "user": "mokasaki",
+      "uid": 15399252
+    },
+    {
+      "type": "node",
+      "id": 6348103444,
+      "lat": 24.1528448,
+      "lon": 120.6669795,
+      "timestamp": "2023-01-02T11:17:28Z",
+      "version": 2,
+      "changeset": 130782808,
+      "user": "mokasaki",
+      "uid": 15399252
+    },
+    {
+      "type": "node",
+      "id": 6348103475,
+      "lat": 24.1531047,
+      "lon": 120.6665661,
+      "timestamp": "2023-01-02T11:17:28Z",
+      "version": 2,
+      "changeset": 130782808,
+      "user": "mokasaki",
+      "uid": 15399252
+    },
+    {
+      "type": "node",
+      "id": 6348113234,
+      "lat": 24.1533927,
+      "lon": 120.6666584,
+      "timestamp": "2023-01-02T11:17:28Z",
+      "version": 2,
+      "changeset": 130782808,
+      "user": "mokasaki",
+      "uid": 15399252
+    },
+    {
+      "type": "node",
+      "id": 7039968791,
+      "lat": 24.151583,
+      "lon": 120.6692424,
+      "timestamp": "2019-12-07T04:55:47Z",
+      "version": 1,
+      "changeset": 78078619,
+      "user": "Supaplex",
+      "uid": 274857
+    },
+    {
+      "type": "node",
+      "id": 7936102874,
+      "lat": 24.1536559,
+      "lon": 120.6662387,
+      "timestamp": "2020-09-24T03:13:01Z",
+      "version": 1,
+      "changeset": 91397933,
+      "user": "Ching'en",
+      "uid": 11858240
+    },
+    {
+      "type": "node",
+      "id": 7936102876,
+      "lat": 24.1537923,
+      "lon": 120.6675642,
+      "timestamp": "2025-11-27T17:20:36Z",
+      "version": 3,
+      "changeset": 175207991,
+      "user": "Jaller",
+      "uid": 4292387,
+      "tags": {
+        "highway": "traffic_signals",
+        "traffic_signals": "traffic_lights",
+        "traffic_signals:direction": "both"
+      }
+    },
+    {
+      "type": "node",
+      "id": 8166395992,
+      "lat": 24.1524864,
+      "lon": 120.668068,
+      "timestamp": "2026-07-08T16:17:26Z",
+      "version": 2,
+      "changeset": 185352361,
+      "user": "twF6wdEYwL",
+      "uid": 12620959,
+      "tags": {
+        "highway": "crossing"
+      }
+    },
+    {
+      "type": "node",
+      "id": 8166395999,
+      "lat": 24.1525096,
+      "lon": 120.6674907,
+      "timestamp": "2026-07-08T16:17:26Z",
+      "version": 2,
+      "changeset": 185352361,
+      "user": "twF6wdEYwL",
+      "uid": 12620959,
+      "tags": {
+        "highway": "crossing"
+      }
+    },
+    {
+      "type": "node",
+      "id": 10300302868,
+      "lat": 24.153748,
+      "lon": 120.6675175,
+      "timestamp": "2023-01-02T11:17:28Z",
+      "version": 1,
+      "changeset": 130782808,
+      "user": "mokasaki",
+      "uid": 15399252,
+      "tags": {
+        "crossing": "traffic_signals",
+        "highway": "crossing"
+      }
+    },
+    {
+      "type": "node",
+      "id": 10300302870,
+      "lat": 24.15369,
+      "lon": 120.6674596,
+      "timestamp": "2023-01-02T11:17:28Z",
+      "version": 1,
+      "changeset": 130782808,
+      "user": "mokasaki",
+      "uid": 15399252
+    },
+    {
+      "type": "node",
+      "id": 10300302871,
+      "lat": 24.1537074,
+      "lon": 120.6674746,
+      "timestamp": "2023-01-02T11:17:28Z",
+      "version": 1,
+      "changeset": 130782808,
+      "user": "mokasaki",
+      "uid": 15399252
+    },
+    {
+      "type": "node",
+      "id": 10300303029,
+      "lat": 24.1526946,
+      "lon": 120.6664168,
+      "timestamp": "2025-08-29T20:03:25Z",
+      "version": 2,
+      "changeset": 171202196,
+      "user": "Littlebtc",
+      "uid": 1439333,
+      "tags": {
+        "crossing": "traffic_signals",
+        "highway": "crossing"
+      }
+    },
+    {
+      "type": "node",
+      "id": 10300303124,
+      "lat": 24.1535945,
+      "lon": 120.6673621,
+      "timestamp": "2024-10-12T10:31:28Z",
+      "version": 2,
+      "changeset": 157789184,
+      "user": "Lepuse",
+      "uid": 9560399,
+      "tags": {
+        "bus": "yes",
+        "name": "英才臺灣大道口",
+        "name:en": "Yingcai-Taiwan Boulevard Intersection",
+        "name:zh": "英才臺灣大道口",
+        "network": "臺中市市區公車",
+        "network:en": "Taichung City Bus",
+        "network:nan": "Tâi-tiong-chhī Chhī-khu Kong-chhia",
+        "network:nan-Hant": "臺中市市區公車",
+        "network:nan-Latn-pehoeji": "Tâi-tiong-chhī Chhī-khu Kong-chhia",
+        "network:nan-Latn-tailo": "Tâi-tiong-tshī Tshī-khu Kong-tshia",
+        "network:wikidata": "Q3462238",
+        "network:zh": "臺中市市區公車",
+        "operator": "臺中公車聯營管理委員會",
+        "public_transport": "stop_position",
+        "ref": "4531"
+      }
+    },
+    {
+      "type": "node",
+      "id": 10300303125,
+      "lat": 24.1534064,
+      "lon": 120.6671714,
+      "timestamp": "2024-10-12T10:31:28Z",
+      "version": 2,
+      "changeset": 157789184,
+      "user": "Lepuse",
+      "uid": 9560399,
+      "tags": {
+        "bus": "yes",
+        "name": "英才臺灣大道口",
+        "name:en": "Yingcai-Taiwan Boulevard Intersection",
+        "name:zh": "英才臺灣大道口",
+        "network": "臺中市市區公車",
+        "network:en": "Taichung City Bus",
+        "network:nan": "Tâi-tiong-chhī Chhī-khu Kong-chhia",
+        "network:nan-Hant": "臺中市市區公車",
+        "network:nan-Latn-pehoeji": "Tâi-tiong-chhī Chhī-khu Kong-chhia",
+        "network:nan-Latn-tailo": "Tâi-tiong-tshī Tshī-khu Kong-tshia",
+        "network:wikidata": "Q3462238",
+        "network:zh": "臺中市市區公車",
+        "operator": "臺中公車聯營管理委員會",
+        "public_transport": "stop_position",
+        "ref": "4531"
+      }
+    },
+    {
+      "type": "node",
+      "id": 10309974983,
+      "lat": 24.15107,
+      "lon": 120.6695339,
+      "timestamp": "2025-07-24T23:19:51Z",
+      "version": 2,
+      "changeset": 169425395,
+      "user": "Jaller",
+      "uid": 4292387,
+      "tags": {
+        "highway": "traffic_signals",
+        "traffic_signals": "signal",
+        "traffic_signals:direction": "forward"
+      }
+    },
+    {
+      "type": "node",
+      "id": 10734105055,
+      "lat": 24.1529155,
+      "lon": 120.6666502,
+      "timestamp": "2023-03-14T05:56:02Z",
+      "version": 1,
+      "changeset": 133650809,
+      "user": "Lzmxya",
+      "uid": 1925167
+    },
+    {
+      "type": "node",
+      "id": 10734105056,
+      "lat": 24.1530709,
+      "lon": 120.6666233,
+      "timestamp": "2023-03-14T05:56:02Z",
+      "version": 1,
+      "changeset": 133650809,
+      "user": "Lzmxya",
+      "uid": 1925167
+    },
+    {
+      "type": "node",
+      "id": 10734105057,
+      "lat": 24.1529372,
+      "lon": 120.6668388,
+      "timestamp": "2023-03-14T05:56:02Z",
+      "version": 1,
+      "changeset": 133650809,
+      "user": "Lzmxya",
+      "uid": 1925167
+    },
+    {
+      "type": "node",
+      "id": 10734105058,
+      "lat": 24.1532753,
+      "lon": 120.6668455,
+      "timestamp": "2023-03-14T05:56:02Z",
+      "version": 1,
+      "changeset": 133650809,
+      "user": "Lzmxya",
+      "uid": 1925167
+    },
+    {
+      "type": "node",
+      "id": 10734105059,
+      "lat": 24.1531438,
+      "lon": 120.6670532,
+      "timestamp": "2023-03-14T05:56:02Z",
+      "version": 1,
+      "changeset": 133650809,
+      "user": "Lzmxya",
+      "uid": 1925167
+    },
+    {
+      "type": "node",
+      "id": 13021803226,
+      "lat": 24.1508477,
+      "lon": 120.6697858,
+      "timestamp": "2025-07-24T23:19:51Z",
+      "version": 1,
+      "changeset": 169425395,
+      "user": "Jaller",
+      "uid": 4292387
+    },
+    {
+      "type": "node",
+      "id": 13021803229,
+      "lat": 24.1508799,
+      "lon": 120.6700613,
+      "timestamp": "2025-07-24T23:19:51Z",
+      "version": 1,
+      "changeset": 169425395,
+      "user": "Jaller",
+      "uid": 4292387
+    },
+    {
+      "type": "way",
+      "id": 212405155,
+      "timestamp": "2025-07-24T23:19:51Z",
+      "version": 25,
+      "changeset": 169425395,
+      "user": "Jaller",
+      "uid": 4292387,
+      "nodes": [
+        13021803229,
+        2222553786,
+        6184829763,
+        7039968791,
+        2222553796,
+        8166395992,
+        3053540964,
+        6348102347,
+        3771967016,
+        10734105059,
+        2222553805
+      ],
+      "tags": {
+        "highway": "primary",
+        "name": "臺灣大道二段",
+        "name:en": "Section 2, Taiwan Boulevard",
+        "name:nan": "Tâi-oân Tāi-tō 2-tōaⁿ",
+        "name:nan-Hant": "臺灣大道二段",
+        "name:nan-Latn-pehoeji": "Tâi-oân Tāi-tō 2-tōaⁿ",
+        "name:nan-Latn-tailo": "Tâi-uân Tāi-tō 2-tuānn",
+        "name:zh": "臺灣大道二段",
+        "oneway": "yes",
+        "ref": "12",
+        "ref:en": "Provincial Highway 12",
+        "ref:zh": "台12線"
+      }
+    },
+    {
+      "type": "way",
+      "id": 271086447,
+      "timestamp": "2024-10-10T03:18:48Z",
+      "version": 31,
+      "changeset": 157696069,
+      "user": "Supaplex",
+      "uid": 274857,
+      "nodes": [
+        5520441521,
+        2222553795,
+        5057629951,
+        3771967012,
+        297717106
+      ],
+      "tags": {
+        "bicycle": "no",
+        "foot": "no",
+        "highway": "primary",
+        "motorcycle": "no",
+        "name": "臺灣大道二段",
+        "name:en": "Taiwan Boulevard Section 2",
+        "name:nan": "Tâi-oân Tāi-tō 2-tōaⁿ",
+        "name:nan-Hant": "臺灣大道二段",
+        "name:nan-Latn-pehoeji": "Tâi-oân Tāi-tō 2-tōaⁿ",
+        "name:nan-Latn-tailo": "Tâi-uân Tāi-tō 2-tuānn",
+        "name:zh": "臺灣大道二段",
+        "old_name": "台中港路一段",
+        "oneway": "yes",
+        "ref": "12",
+        "ref:en": "Provincial Highway 12",
+        "ref:zh": "台12線",
+        "surface": "asphalt"
+      }
+    },
+    {
+      "type": "way",
+      "id": 292749328,
+      "timestamp": "2024-10-10T03:18:48Z",
+      "version": 22,
+      "changeset": 157696069,
+      "user": "Supaplex",
+      "uid": 274857,
+      "nodes": [
+        2222553805,
+        10734105058,
+        6348113234,
+        7936102874,
+        2222553815,
+        2222553823
+      ],
+      "tags": {
+        "highway": "primary",
+        "name": "臺灣大道二段",
+        "name:en": "Taiwan Boulevard Section 2",
+        "name:nan": "Tâi-oân Tāi-tō 2-tōaⁿ",
+        "name:nan-Hant": "臺灣大道二段",
+        "name:nan-Latn-pehoeji": "Tâi-oân Tāi-tō 2-tōaⁿ",
+        "name:nan-Latn-tailo": "Tâi-uân Tāi-tō 2-tuānn",
+        "name:zh": "臺灣大道二段",
+        "oneway": "yes",
+        "ref": "12",
+        "ref:en": "Provincial Highway 12",
+        "ref:zh": "台12線"
+      }
+    },
+    {
+      "type": "way",
+      "id": 292749329,
+      "timestamp": "2025-07-24T23:19:51Z",
+      "version": 18,
+      "changeset": 169425395,
+      "user": "Jaller",
+      "uid": 4292387,
+      "nodes": [
+        343353882,
+        10734105057,
+        3771967005,
+        6348103444,
+        8166395999,
+        3297974068,
+        2222553792,
+        6184824772,
+        5057629973,
+        2222553785
+      ],
+      "tags": {
+        "bicycle": "yes",
+        "foot": "no",
+        "highway": "primary",
+        "lanes": "2",
+        "name": "臺灣大道二段",
+        "name:en": "Section 2, Taiwan Boulevard",
+        "name:nan": "Tâi-oân Tāi-tō 2-tōaⁿ",
+        "name:nan-Hant": "臺灣大道二段",
+        "name:nan-Latn-pehoeji": "Tâi-oân Tāi-tō 2-tōaⁿ",
+        "name:nan-Latn-tailo": "Tâi-uân Tāi-tō 2-tuānn",
+        "name:zh": "臺灣大道二段",
+        "oneway": "yes",
+        "ref": "12",
+        "ref:en": "Provincial Highway 12",
+        "ref:zh": "台12線",
+        "surface": "asphalt"
+      }
+    },
+    {
+      "type": "way",
+      "id": 292749347,
+      "timestamp": "2025-08-27T07:55:08Z",
+      "version": 12,
+      "changeset": 171065532,
+      "user": "Littlebtc",
+      "uid": 1439333,
+      "nodes": [
+        2222553805,
+        6348096238,
+        10300303125,
+        10300303124,
+        10300302870,
+        10300302871,
+        10300302868,
+        7936102876
+      ],
+      "tags": {
+        "highway": "secondary",
+        "lanes": "2",
+        "lanes:backward": "1",
+        "lanes:forward": "1",
+        "lit": "yes",
+        "maxspeed": "50",
+        "name": "英才路",
+        "name:en": "Yingcai Road",
+        "name:zh": "英才路",
+        "surface": "asphalt"
+      }
+    },
+    {
+      "type": "way",
+      "id": 918046852,
+      "timestamp": "2025-07-24T23:19:51Z",
+      "version": 11,
+      "changeset": 169425395,
+      "user": "Jaller",
+      "uid": 4292387,
+      "nodes": [
+        263152657,
+        3771967008,
+        4685586278,
+        2222553794,
+        10309974983,
+        13021803226,
+        5057629974
+      ],
+      "tags": {
+        "bicycle": "no",
+        "foot": "no",
+        "highway": "primary",
+        "motorcycle": "no",
+        "name": "臺灣大道二段",
+        "name:en": "Taiwan Boulevard Section 2",
+        "name:nan": "Tâi-oân Tāi-tō 2-tōaⁿ",
+        "name:nan-Hant": "臺灣大道二段",
+        "name:nan-Latn-pehoeji": "Tâi-oân Tāi-tō 2-tōaⁿ",
+        "name:nan-Latn-tailo": "Tâi-uân Tāi-tō 2-tuānn",
+        "name:zh": "臺灣大道二段",
+        "old_name": "台中港路一段",
+        "oneway": "yes",
+        "ref": "12",
+        "ref:en": "Provincial Highway 12",
+        "ref:zh": "台12線",
+        "surface": "asphalt"
+      }
+    },
+    {
+      "type": "way",
+      "id": 918046854,
+      "timestamp": "2024-10-10T03:18:48Z",
+      "version": 9,
+      "changeset": 157696069,
+      "user": "Supaplex",
+      "uid": 274857,
+      "nodes": [
+        2222553818,
+        2222553810,
+        6348103475,
+        10734105056,
+        343353882
+      ],
+      "tags": {
+        "bicycle": "yes",
+        "foot": "no",
+        "highway": "primary",
+        "name": "臺灣大道二段",
+        "name:en": "Taiwan Boulevard Section 2",
+        "name:nan": "Tâi-oân Tāi-tō 2-tōaⁿ",
+        "name:nan-Hant": "臺灣大道二段",
+        "name:nan-Latn-pehoeji": "Tâi-oân Tāi-tō 2-tōaⁿ",
+        "name:nan-Latn-tailo": "Tâi-uân Tāi-tō 2-tuānn",
+        "name:zh": "臺灣大道二段",
+        "oneway": "yes",
+        "ref": "12",
+        "ref:en": "Provincial Highway 12",
+        "ref:zh": "台12線",
+        "surface": "asphalt"
+      }
+    },
+    {
+      "type": "way",
+      "id": 988474312,
+      "timestamp": "2024-10-10T03:18:48Z",
+      "version": 8,
+      "changeset": 157696069,
+      "user": "Supaplex",
+      "uid": 274857,
+      "nodes": [
+        3504352683,
+        2222553812,
+        263152657
+      ],
+      "tags": {
+        "bicycle": "no",
+        "foot": "no",
+        "highway": "primary",
+        "motorcycle": "no",
+        "name": "臺灣大道二段",
+        "name:en": "Taiwan Boulevard Section 2",
+        "name:nan": "Tâi-oân Tāi-tō 2-tōaⁿ",
+        "name:nan-Hant": "臺灣大道二段",
+        "name:nan-Latn-pehoeji": "Tâi-oân Tāi-tō 2-tōaⁿ",
+        "name:nan-Latn-tailo": "Tâi-uân Tāi-tō 2-tuānn",
+        "name:zh": "臺灣大道二段",
+        "old_name": "台中港路一段",
+        "oneway": "yes",
+        "ref": "12",
+        "ref:en": "Provincial Highway 12",
+        "ref:zh": "台12線",
+        "surface": "asphalt"
+      }
+    },
+    {
+      "type": "way",
+      "id": 1050553590,
+      "timestamp": "2024-10-10T03:18:48Z",
+      "version": 3,
+      "changeset": 157696069,
+      "user": "Supaplex",
+      "uid": 274857,
+      "nodes": [
+        297717106,
+        2222553813,
+        2222553820
+      ],
+      "tags": {
+        "bicycle": "no",
+        "foot": "no",
+        "highway": "primary",
+        "motorcycle": "no",
+        "name": "臺灣大道二段",
+        "name:en": "Taiwan Boulevard Section 2",
+        "name:nan": "Tâi-oân Tāi-tō 2-tōaⁿ",
+        "name:nan-Hant": "臺灣大道二段",
+        "name:nan-Latn-pehoeji": "Tâi-oân Tāi-tō 2-tōaⁿ",
+        "name:nan-Latn-tailo": "Tâi-uân Tāi-tō 2-tuānn",
+        "name:zh": "臺灣大道二段",
+        "old_name": "台中港路一段",
+        "oneway": "yes",
+        "ref": "12",
+        "ref:en": "Provincial Highway 12",
+        "ref:zh": "台12線",
+        "surface": "asphalt"
+      }
+    },
+    {
+      "type": "way",
+      "id": 1126454847,
+      "timestamp": "2025-08-27T07:55:08Z",
+      "version": 3,
+      "changeset": 171065532,
+      "user": "Littlebtc",
+      "uid": 1439333,
+      "nodes": [
+        2286334586,
+        10300303029,
+        10734105055,
+        343353882
+      ],
+      "tags": {
+        "highway": "secondary",
+        "lanes": "4",
+        "lanes:backward": "2",
+        "lanes:forward": "2",
+        "lit": "yes",
+        "maxspeed": "50",
+        "name": "英才路",
+        "name:en": "Yingcai Road",
+        "name:zh": "英才路",
+        "surface": "asphalt"
+      }
+    }
+  ]
+}

@@ -1,0 +1,395 @@
+[
+  {
+    "id": "receiving-seed",
+    "type": "car",
+    "tick": 1,
+    "start_lane_id": "receiving",
+    "end_lane_id": "east-exit",
+    "desired_mps": 6,
+    "entry_front_s_m": 5.9
+  },
+  {
+    "id": "wave-0-0",
+    "type": "car",
+    "tick": 2,
+    "start_lane_id": "approach",
+    "end_lane_id": "east-exit",
+    "desired_mps": 2.15
+  },
+  {
+    "id": "wave-0-1",
+    "type": "motorcycle",
+    "tick": 10,
+    "start_lane_id": "approach",
+    "end_lane_id": "east-exit",
+    "desired_mps": 6.5
+  },
+  {
+    "id": "wave-0-2",
+    "type": "car",
+    "tick": 18,
+    "start_lane_id": "approach",
+    "end_lane_id": "south-exit",
+    "desired_mps": 6
+  },
+  {
+    "id": "wave-0-3",
+    "type": "motorcycle",
+    "tick": 26,
+    "start_lane_id": "approach",
+    "end_lane_id": "east-exit",
+    "desired_mps": 6.5
+  },
+  {
+    "id": "wave-0-4",
+    "type": "motorcycle",
+    "tick": 34,
+    "start_lane_id": "approach",
+    "end_lane_id": "south-exit",
+    "desired_mps": 6.5
+  },
+  {
+    "id": "wave-0-5",
+    "type": "car",
+    "tick": 42,
+    "start_lane_id": "approach",
+    "end_lane_id": "east-exit",
+    "desired_mps": 6
+  },
+  {
+    "id": "wave-0-6",
+    "type": "motorcycle",
+    "tick": 50,
+    "start_lane_id": "approach",
+    "end_lane_id": "east-exit",
+    "desired_mps": 6.5
+  },
+  {
+    "id": "wave-0-7",
+    "type": "motorcycle",
+    "tick": 58,
+    "start_lane_id": "approach",
+    "end_lane_id": "south-exit",
+    "desired_mps": 6.5
+  },
+  {
+    "id": "wave-0-8",
+    "type": "car",
+    "tick": 66,
+    "start_lane_id": "approach",
+    "end_lane_id": "east-exit",
+    "desired_mps": 6
+  },
+  {
+    "id": "wave-0-9",
+    "type": "motorcycle",
+    "tick": 74,
+    "start_lane_id": "approach",
+    "end_lane_id": "east-exit",
+    "desired_mps": 6.5
+  },
+  {
+    "id": "wave-0-10",
+    "type": "motorcycle",
+    "tick": 82,
+    "start_lane_id": "approach",
+    "end_lane_id": "east-exit",
+    "desired_mps": 6.5
+  },
+  {
+    "id": "wave-0-11",
+    "type": "car",
+    "tick": 90,
+    "start_lane_id": "approach",
+    "end_lane_id": "south-exit",
+    "desired_mps": 6
+  },
+  {
+    "id": "wave-1-0",
+    "type": "car",
+    "tick": 160,
+    "start_lane_id": "approach",
+    "end_lane_id": "east-exit",
+    "desired_mps": 2.15
+  },
+  {
+    "id": "wave-1-1",
+    "type": "motorcycle",
+    "tick": 168,
+    "start_lane_id": "approach",
+    "end_lane_id": "east-exit",
+    "desired_mps": 6.5
+  },
+  {
+    "id": "wave-1-2",
+    "type": "car",
+    "tick": 176,
+    "start_lane_id": "approach",
+    "end_lane_id": "south-exit",
+    "desired_mps": 6
+  },
+  {
+    "id": "wave-1-3",
+    "type": "motorcycle",
+    "tick": 184,
+    "start_lane_id": "approach",
+    "end_lane_id": "east-exit",
+    "desired_mps": 6.5
+  },
+  {
+    "id": "wave-1-4",
+    "type": "motorcycle",
+    "tick": 192,
+    "start_lane_id": "approach",
+    "end_lane_id": "south-exit",
+    "desired_mps": 6.5
+  },
+  {
+    "id": "wave-1-5",
+    "type": "car",
+    "tick": 200,
+    "start_lane_id": "approach",
+    "end_lane_id": "east-exit",
+    "desired_mps": 6
+  },
+  {
+    "id": "wave-1-6",
+    "type": "motorcycle",
+    "tick": 208,
+    "start_lane_id": "approach",
+    "end_lane_id": "east-exit",
+    "desired_mps": 6.5
+  },
+  {
+    "id": "wave-1-7",
+    "type": "motorcycle",
+    "tick": 216,
+    "start_lane_id": "approach",
+    "end_lane_id": "south-exit",
+    "desired_mps": 6.5
+  },
+  {
+    "id": "wave-1-8",
+    "type": "car",
+    "tick": 224,
+    "start_lane_id": "approach",
+    "end_lane_id": "east-exit",
+    "desired_mps": 6
+  },
+  {
+    "id": "wave-1-9",
+    "type": "motorcycle",
+    "tick": 232,
+    "start_lane_id": "approach",
+    "end_lane_id": "east-exit",
+    "desired_mps": 6.5
+  },
+  {
+    "id": "wave-1-10",
+    "type": "motorcycle",
+    "tick": 240,
+    "start_lane_id": "approach",
+    "end_lane_id": "east-exit",
+    "desired_mps": 6.5
+  },
+  {
+    "id": "wave-1-11",
+    "type": "car",
+    "tick": 248,
+    "start_lane_id": "approach",
+    "end_lane_id": "south-exit",
+    "desired_mps": 6
+  },
+  {
+    "id": "wave-2-0",
+    "type": "car",
+    "tick": 425,
+    "start_lane_id": "approach",
+    "end_lane_id": "east-exit",
+    "desired_mps": 2.15
+  },
+  {
+    "id": "wave-2-1",
+    "type": "motorcycle",
+    "tick": 433,
+    "start_lane_id": "approach",
+    "end_lane_id": "east-exit",
+    "desired_mps": 6.5
+  },
+  {
+    "id": "wave-2-2",
+    "type": "car",
+    "tick": 441,
+    "start_lane_id": "approach",
+    "end_lane_id": "south-exit",
+    "desired_mps": 6
+  },
+  {
+    "id": "wave-2-3",
+    "type": "motorcycle",
+    "tick": 449,
+    "start_lane_id": "approach",
+    "end_lane_id": "east-exit",
+    "desired_mps": 6.5
+  },
+  {
+    "id": "wave-2-4",
+    "type": "motorcycle",
+    "tick": 457,
+    "start_lane_id": "approach",
+    "end_lane_id": "south-exit",
+    "desired_mps": 6.5
+  },
+  {
+    "id": "wave-2-5",
+    "type": "car",
+    "tick": 465,
+    "start_lane_id": "approach",
+    "end_lane_id": "east-exit",
+    "desired_mps": 6
+  },
+  {
+    "id": "wave-2-6",
+    "type": "motorcycle",
+    "tick": 473,
+    "start_lane_id": "approach",
+    "end_lane_id": "east-exit",
+    "desired_mps": 6.5
+  },
+  {
+    "id": "wave-2-7",
+    "type": "motorcycle",
+    "tick": 481,
+    "start_lane_id": "approach",
+    "end_lane_id": "south-exit",
+    "desired_mps": 6.5
+  },
+  {
+    "id": "wave-2-8",
+    "type": "car",
+    "tick": 489,
+    "start_lane_id": "approach",
+    "end_lane_id": "east-exit",
+    "desired_mps": 6
+  },
+  {
+    "id": "wave-2-9",
+    "type": "motorcycle",
+    "tick": 497,
+    "start_lane_id": "approach",
+    "end_lane_id": "east-exit",
+    "desired_mps": 6.5
+  },
+  {
+    "id": "wave-2-10",
+    "type": "motorcycle",
+    "tick": 505,
+    "start_lane_id": "approach",
+    "end_lane_id": "east-exit",
+    "desired_mps": 6.5
+  },
+  {
+    "id": "wave-2-11",
+    "type": "car",
+    "tick": 513,
+    "start_lane_id": "approach",
+    "end_lane_id": "south-exit",
+    "desired_mps": 6
+  },
+  {
+    "id": "wave-3-0",
+    "type": "car",
+    "tick": 690,
+    "start_lane_id": "approach",
+    "end_lane_id": "east-exit",
+    "desired_mps": 2.15
+  },
+  {
+    "id": "wave-3-1",
+    "type": "motorcycle",
+    "tick": 698,
+    "start_lane_id": "approach",
+    "end_lane_id": "east-exit",
+    "desired_mps": 6.5
+  },
+  {
+    "id": "wave-3-2",
+    "type": "car",
+    "tick": 706,
+    "start_lane_id": "approach",
+    "end_lane_id": "south-exit",
+    "desired_mps": 6
+  },
+  {
+    "id": "wave-3-3",
+    "type": "motorcycle",
+    "tick": 714,
+    "start_lane_id": "approach",
+    "end_lane_id": "east-exit",
+    "desired_mps": 6.5
+  },
+  {
+    "id": "wave-3-4",
+    "type": "motorcycle",
+    "tick": 722,
+    "start_lane_id": "approach",
+    "end_lane_id": "south-exit",
+    "desired_mps": 6.5
+  },
+  {
+    "id": "wave-3-5",
+    "type": "car",
+    "tick": 730,
+    "start_lane_id": "approach",
+    "end_lane_id": "east-exit",
+    "desired_mps": 6
+  },
+  {
+    "id": "wave-3-6",
+    "type": "motorcycle",
+    "tick": 738,
+    "start_lane_id": "approach",
+    "end_lane_id": "east-exit",
+    "desired_mps": 6.5
+  },
+  {
+    "id": "wave-3-7",
+    "type": "motorcycle",
+    "tick": 746,
+    "start_lane_id": "approach",
+    "end_lane_id": "south-exit",
+    "desired_mps": 6.5
+  },
+  {
+    "id": "wave-3-8",
+    "type": "car",
+    "tick": 754,
+    "start_lane_id": "approach",
+    "end_lane_id": "east-exit",
+    "desired_mps": 6
+  },
+  {
+    "id": "wave-3-9",
+    "type": "motorcycle",
+    "tick": 762,
+    "start_lane_id": "approach",
+    "end_lane_id": "east-exit",
+    "desired_mps": 6.5
+  },
+  {
+    "id": "wave-3-10",
+    "type": "motorcycle",
+    "tick": 770,
+    "start_lane_id": "approach",
+    "end_lane_id": "east-exit",
+    "desired_mps": 6.5
+  },
+  {
+    "id": "wave-3-11",
+    "type": "car",
+    "tick": 778,
+    "start_lane_id": "approach",
+    "end_lane_id": "south-exit",
+    "desired_mps": 6
+  }
+]

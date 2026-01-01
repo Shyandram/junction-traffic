@@ -1,0 +1,18 @@
+{
+  "schema_version": "0.1",
+  "scenario_id": "moving-crash",
+  "site_id": "synthetic-layered-road",
+  "coordinate_frame": {
+    "axes": "ENU"
+  },
+  "step_ns": 100000000,
+  "duration_ticks": 500,
+  "closed_loop": {
+    "model": "lane-following-v1",
+    "external_flow": true,
+    "boundary_exchange": "synchronous-v1",
+    "demand": "arrivals.json",
+    "range_sensors": "range_sensors.json"
+  },
+  "map": "map.json"
+}

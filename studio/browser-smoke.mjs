@@ -1,0 +1,2017 @@
+import assert from "node:assert/strict";
+import { spawn } from "node:child_process";
+import { inflateSync } from "node:zlib";
+import { once } from "node:events";
+import { existsSync } from "node:fs";
+import { mkdir, mkdtemp, readFile, readdir, realpath, rm, writeFile } from "node:fs/promises";
+import { homedir, tmpdir } from "node:os";
+import { basename, dirname, join, resolve } from "node:path";
+import { setTimeout as delay } from "node:timers/promises";
+import { fileURLToPath } from "node:url";
+import { parseArgs } from "node:util";
+
+import { DATA, LIBRARY } from "../library/index.js";
+import { classModels, variantRows } from "./js/ui/library-panel.js";
+import { SCENARIOS as SANDBOX_SCENARIOS } from "./sandbox/scenarios.js";
+
+const root = fileURLToPath(new URL("../", import.meta.url));
+const { values: args, positionals } = parseArgs({ allowPositionals: true, options: {
+  case: { type: "string" }, replay: { type: "string" },
+} });
+assert.ok(positionals.length <= 1, "Provide at most one browser executable.");
+assert.ok(!args.replay || args.case, "Select the matching --case when using --replay.");
+const windowsChrome = [process.env.ProgramFiles, process.env["ProgramFiles(x86)"], process.env.LOCALAPPDATA]
+  .filter(Boolean).map(folder => join(folder, "Google", "Chrome", "Application", "chrome.exe"));
+// Playwright's browser cache (newest revision first); the headless shell needs no display server.
+async function playwrightChrome() {
+  const cache = process.env.PLAYWRIGHT_BROWSERS_PATH ?? join(homedir(), ".cache", "ms-playwright");
+  const folders = (await readdir(cache).catch(() => [])).sort().reverse();
+  return [
+    ...folders.filter(name => name.startsWith("chromium_headless_shell-"))
+      .map(name => join(cache, name, "chrome-headless-shell-linux64", "chrome-headless-shell")),
+    ...folders.filter(name => /^chromium-\d+$/u.test(name)).map(name => join(cache, name, "chrome-linux64", "chrome")),
+  ];
+}
+const candidates = positionals.length ? [resolve(positionals[0])] : [process.env.CHROME, ...windowsChrome,
+  ...(process.platform === "linux" ? await playwrightChrome() : []),
+  "/usr/bin/google-chrome", "/usr/bin/chromium", "/usr/bin/chromium-browser",
+  "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"].filter(Boolean);
+const chrome = candidates.find(path => existsSync(path));
+assert.ok(chrome, "Chrome was not found. Run node studio/browser-smoke.mjs <chrome executable> or set CHROME.");
+const runs = join(root, "studio", "runs");
+const before = new Set(await readdir(runs).catch(() => []));
+const scratch = join(root, ".verification", "studio-browser-smoke");
+await mkdir(scratch, { recursive: true });
+const output = await mkdtemp(join(scratch, "run-"));
+const profile = join(output, "profile");
+// The experiment case runs a real experiment; keep its files out of the developer's studio/experiments.
+const experimentsDir = await mkdtemp(join(tmpdir(), "junction-smoke-experiments-"));
+const scenariosDir = await mkdtemp(join(tmpdir(), "junction-smoke-scenarios-"));
+// The builder and custom-scenario cases count the scenario files on disk and expect their own one. Earlier cases leave
+// scenarios in the shared folder (builder-api saves one, the lab cases more), so those two start from an empty folder.
+async function clearScenarios() {
+  const names = await readdir(scenariosDir).catch(() => []);
+  for (const name of names) await rm(join(scenariosDir, name), { force: true, recursive: true });
+  return names;
+}
+// The editor canvas is "sized" before it has its final size: a late resize moves the world-to-page mapping, and the first stroke of
+// the drawing then lands off the point that was aimed at. Wait until the canvas box and its published view stop changing.
+async function canvasSettled() {
+  const sample = () => evaluate(() => {
+    const canvas = document.querySelector("#builderPanel .bld-canvas"), box = canvas.getBoundingClientRect();
+    return `${canvas.dataset.view}|${box.left},${box.top},${box.width},${box.height}`;
+  });
+  await until(async () => { const before = await sample(); await delay(300); return before === await sample(); }, "the canvas stopped resizing");
+}
+const children = [];
+function start(file, args, env = {}) {
+  const child = spawn(file, args, { cwd: root, windowsHide: true, stdio: ["ignore", "pipe", "pipe"], env: { ...process.env, ...env } });
+  const logs = { stdout: "", stderr: "" };
+  for (const stream of ["stdout", "stderr"]) child[stream].on("data", chunk => { logs[stream] += chunk; });
+  child.on("error", error => { logs.stderr += error.message; });
+  children.push(child);
+  return { child, logs };
+}
+async function until(check, label, timeout = 15_000) {
+  const deadline = Date.now() + timeout;
+  do {
+    const value = await check();
+    if (value) return value;
+    await delay(80);
+  } while (Date.now() < deadline);
+  throw new Error(`Timed out: ${label}`);
+}
+
+let base, socket, browser, studio;
+let latestJob, activeCase;
+const results = [];
+const published = new Set();
+const exceptions = [];
+const consoleErrors = [];
+const externalRequests = new Set();
+const jobRequests = new Set();
+const completedJobRequests = [];
+const failedRequests = [];
+const pending = new Map();
+let commandId = 0;
+async function send(method, params = {}, timeoutMs = 12_000) {
+  const id = ++commandId;
+  const timeout = AbortSignal.timeout(timeoutMs);
+  try {
+    return await new Promise((resolve, reject) => {
+      timeout.addEventListener("abort", () => reject(new Error(`Timed out: ${method}`)), { once: true });
+      pending.set(id, { resolve, reject });
+      socket.send(JSON.stringify({ id, method, params }));
+    });
+  } finally {
+    pending.delete(id);
+  }
+}
+async function evaluate(fn, ...args) {
+  const expression = `(${fn.toString()})(...${JSON.stringify(args)})`;
+  const result = await send("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true, userGesture: true });
+  if (result.exceptionDetails) throw new Error(result.exceptionDetails.exception?.description ?? result.exceptionDetails.text);
+  return result.result.value;
+}
+async function click(selector) {
+  await evaluate(selector => {
+    const element = document.querySelector(selector);
+    if (!element || element.disabled || !element.getClientRects().length) throw new Error(`Unavailable control: ${selector}`);
+    element.focus();
+    element.click();
+  }, selector);
+}
+async function json(path) {
+  const response = await fetch(`${base}${path}`, { signal: AbortSignal.timeout(8000) })
+    .catch(cause => { throw new Error(`Studio request failed: ${path}`, { cause }); });
+  assert.ok(response.ok, `${response.status} ${path}`);
+  return response.json();
+}
+
+async function jobDetails(id) {
+  const job = await json(`/studio-api/jobs/${id}`);
+  for (const name of job.outputs) published.add(basename(name));
+  for (const log of job.logs) {
+    const match = log.match(/^串流 studio\/runs\/([^/]+)\/manifest\.json$/u);
+    if (match) published.add(match[1]);
+  }
+  return job;
+}
+
+const cases = [
+  { entry: "package-waiting-area-corridor", title: "兩段式轉向待轉區", variant: "parallel-four",
+    events: [{ label: "開始第二段轉向", type: "box_release" }] },
+  { entry: "package-right-turn-on-red", title: "紅燈右轉規則對照", variant: "california-circular",
+    events: [{ label: "依規則紅燈右轉", type: "signal_pass", match: { entry_source: "right_turn_on_red" } }] },
+  { entry: "package-stop-compliance", title: "STOP 與閃紅遵守程度", variant: "signed-mixed",
+    events: [{ label: "STOP 未停越線", type: "stop_sign_violation" }] },
+  { entry: "package-stop-compliance", title: "STOP 與閃紅遵守程度", variant: "flashing-mixed",
+    events: [{ label: "閃紅未停越線", type: "stop_sign_violation", match: { signal_group_id: "minor-signal" },
+      chip: { selector: "#signalsBody .signal.flashing_red", text: "minor-signal" } }] },
+  { entry: "package-waiting-transfer", title: "待轉區內跨列調位", variant: "transfer",
+    events: [{ label: "開始待轉區內跨列", type: "box_transfer_start", slots: 2 },
+      { label: "完成待轉區內跨列", type: "box_transfer_end", slots: 1 }] },
+  { entry: "package-bridge-settlement", title: "橋面下陷與隧道改道", option: "variant", variant: "staged",
+    cutaway: true,
+    events: [{ label: "道路事故封閉", type: "road_incident_applied", match: { incident_id: "deck-panel", effect: "closed" },
+      queryTerm: "deck-panel", chip: { selector: "#signalsBody .signal.red", text: "橋面損壞 deck-panel・封閉・span" } },
+    // The C++ replay sends the detour over the span (a detour via "tunnel-entry" was an older replay's route).
+    { label: "進入車道", type: "lane_enter", match: { agent_id: "detour", lane_id: "span" },
+      queryTerm: "detour span", filter: "流量" }] },
+];
+// The experiment flow runs after all replay cases; --case experiment runs only it.
+const experimentOnly = args.case === "experiment";
+const sandboxOnly = args.case === "sandbox";
+const libraryOnly = args.case === "library";
+const interactionOnly = args.case === "interaction";
+const builderApiOnly = args.case === "builder-api";
+const labUserOnly = args.case === "lab-user";
+const builderOnly = args.case === "builder";
+const customOnly = args.case === "custom-scenario";
+const mapHomeOnly = args.case === "map-home";
+const mapAtlasOnly = args.case === "map-atlas";
+const coreErrorOnly = args.case === "core-sandbox-error";
+const coreSandboxOnly = args.case === "core-sandbox";
+// The v1 interaction cells run on the C++ core only, so the unfiltered run includes them when JUNCTION_CORE_CLI is set.
+const runInteraction = interactionOnly || (!args.case && Boolean(process.env.JUNCTION_CORE_CLI));
+const runBuilderApi = builderApiOnly || (!args.case && Boolean(process.env.JUNCTION_CORE_CLI));
+const runLabUser = labUserOnly || (!args.case && Boolean(process.env.JUNCTION_CORE_CLI));
+const runBuilder = builderOnly || (!args.case && Boolean(process.env.JUNCTION_CORE_CLI));
+const runCustom = customOnly || (!args.case && Boolean(process.env.JUNCTION_CORE_CLI));
+// The map-home case reloads the page itself, so it runs last in an unfiltered run.
+const runMapHome = !args.case || mapHomeOnly;
+// v0.6 T4, T13: the core-backed sandbox (the only engine). The error state needs no core (its reply is stubbed); the live path needs JUNCTION_CORE_CLI.
+const runCoreError = !args.case || coreErrorOnly;
+const runCoreSandbox = coreSandboxOnly || (!args.case && Boolean(process.env.JUNCTION_CORE_CLI));
+const runMapAtlas = !args.case || mapAtlasOnly;
+const runExperiment = !args.case || experimentOnly;
+const runSandbox = sandboxOnly || (!args.case && Boolean(process.env.JUNCTION_CORE_CLI)); // the four scenarios run on the core (T13)
+const runLibrary = !args.case || libraryOnly;
+const standalone = experimentOnly || sandboxOnly || libraryOnly || interactionOnly || builderApiOnly || labUserOnly || builderOnly || customOnly || mapHomeOnly || mapAtlasOnly || coreErrorOnly || coreSandboxOnly;
+const selectedCases = standalone ? [] : args.case ? cases.filter(scenario => scenario.variant === args.case) : cases;
+assert.ok(selectedCases.length || standalone, `Unknown smoke case: ${args.case}`);
+assert.ok(!(standalone && args.replay), "--replay does not apply to the experiment, sandbox and library cases.");
+
+async function openReplay(scenario) {
+  if (args.replay) {
+    await click('[data-tab="scenes"]');
+    await send("DOM.enable");
+    const { root: documentRoot } = await send("DOM.getDocument");
+    const { nodeId } = await send("DOM.querySelector", { nodeId: documentRoot.nodeId, selector: "#fileInput" });
+    const path = await realpath(args.replay);
+    await send("DOM.setFileInputFiles", { files: [path], nodeId });
+    return { path, name: basename(path) };
+  }
+
+  const option = scenario.option ?? "case";
+  const found = await evaluate(({ title, variant }) => {
+    const card = [...document.querySelectorAll("#coreHost .core-entry")].find(item => item.querySelector("summary span")?.textContent === title);
+    if (!card) return false;
+    if (!card.open) card.querySelector("summary").click();
+    card.querySelector("select").value = variant;
+    card.querySelector("button.primary").click();
+    return true;
+  }, scenario);
+  assert.ok(found, scenario.title);
+  const jobRequest = await until(() => completedJobRequests.shift(), `Studio submitted ${scenario.title}`);
+  const creation = await send("Network.getResponseBody", { requestId: jobRequest });
+  const started = JSON.parse(creation.body);
+  assert.equal(started.entry, scenario.entry, creation.body);
+  assert.equal(started.options[option], scenario.variant);
+  latestJob = started;
+  const job = await until(async () => {
+    latestJob = await jobDetails(started.id);
+    if (latestJob.status === "running") return false;
+    assert.equal(latestJob.status, "done", JSON.stringify(latestJob.logs));
+    return latestJob;
+  }, `${scenario.entry}/${scenario.variant}`, 90_000);
+  assert.equal(job.outputs.length, 1);
+  const [name] = job.outputs;
+  await until(() => evaluate(name => {
+    const button = [...document.querySelectorAll(".job.done button")].find(item =>
+      item.dataset.runName === name || item.textContent === `開啟 ${name}`);
+    if (!button) return false;
+    button.click();
+    return true;
+  }, name), "replay output button");
+  return { path: join(runs, basename(name)), name,
+    job: { id: job.id, output: name, elapsedMs: job.endedAt - job.startedAt } };
+}
+
+// Design a small sandbox experiment in the 「實驗」 tab, open its results and check the table, plot and downloads.
+async function runExperimentCase() {
+  activeCase = "experiment";
+  // The tab stays hidden until the experiment panel has loaded its targets.
+  await until(() => evaluate(() => {
+    const tab = document.querySelector('[data-tab="experiment"]');
+    if (!tab || tab.hidden) return false;
+    tab.click();
+    return true;
+  }), "experiment tab");
+  await until(() => evaluate(() => Boolean(document.querySelector("#experimentTarget"))), "experiment form");
+  await evaluate(() => {
+    const select = document.querySelector("#experimentTarget");
+    select.value = "sandbox:junction";
+    select.dispatchEvent(new Event("change", { bubbles: true }));
+  });
+  await until(() => evaluate(() => [...document.querySelectorAll(".exp-param-label")].some(node => node.textContent === "需求倍率")), "sandbox parameters");
+  await evaluate(() => {
+    const type = (input, value) => {
+      input.value = value;
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+    };
+    const fieldInput = label => [...document.querySelectorAll("#experimentHost .field")]
+      .find(field => field.querySelector("span")?.textContent.startsWith(label))?.querySelector("input");
+    type(fieldInput("模擬時長"), "30");
+    type(document.querySelector('#experimentHost input[aria-label="種子次數"]'), "2");
+    const param = [...document.querySelectorAll(".exp-param")].find(node => node.querySelector(".exp-param-label").textContent === "需求倍率");
+    param.querySelector('.exp-sweep input[type="checkbox"]').click();
+    type(param.querySelector('input[aria-label="需求倍率掃描值"]'), "0.5, 1");
+  });
+  await until(() => evaluate(() => /^共 \d+ 次執行$/u.test(document.querySelector(".exp-count").textContent)), "valid experiment design");
+  const count = await evaluate(() => document.querySelector(".exp-count").textContent);
+  const requestsBefore = externalRequests.size;
+  // UI-1: the lab runs one run after another, so the form has no concurrency field and the estimate says so.
+  const form = await evaluate(() => ({
+    labels: [...document.querySelectorAll("#experimentHost .field span")].map(node => node.textContent),
+    estimate: document.querySelector(".exp-summary").textContent,
+    presets: [...document.querySelectorAll("#experimentPreset option")].map(node => node.textContent),
+  }));
+  assert.ok(!form.labels.some(label => label.includes("平行")), `a concurrency field is shown: ${form.labels.join("|")}`);
+  assert.match(form.estimate, /依序執行/u);
+  assert.ok(["力學", "天氣", "感測"].every(name => form.presets.some(text => text.includes(name))), form.presets.join("|"));
+  await click("#experimentHost button.primary");
+  const id = await until(() => evaluate(() => document.querySelector(".exp-item")?.dataset.id), "experiment created");
+  await evaluate(() => [...document.querySelectorAll(".exp-item .exp-actions button")].find(node => node.textContent === "結果").click());
+  await until(() => evaluate(() => !document.querySelector("#experimentResults").hidden), "results panel");
+  // Wait for the run to finish: the status turns to 完成 and both design points have a mean to plot.
+  await until(() => evaluate(() => document.querySelector("#experimentResults .exr-head .exp-status")?.textContent === "完成"
+    && document.querySelectorAll("#experimentResults svg circle").length === 2), "experiment results", 120_000);
+  const view = await evaluate(() => ({
+    rows: document.querySelectorAll("#experimentResults tbody tr.pt-row").length,
+    circles: document.querySelectorAll("#experimentResults svg circle").length,
+    badge: document.querySelector("#experimentResults .exr-badge")?.textContent,
+    csv: document.querySelector('#experimentResults a[href$="results.csv"]')?.getAttribute("href"),
+  }));
+  assert.equal(view.rows, 2);
+  assert.equal(view.circles, 2);
+  assert.equal(view.badge, "未驗證");
+  // Opening a row shows its runs with the seed and the provenance.
+  await click("#experimentResults tbody tr.pt-row");
+  await until(() => evaluate(() => document.querySelectorAll("#experimentResults .exr-run").length >= 2), "run details");
+  const detail = await evaluate(() => document.querySelector("#experimentResults .exr-run").textContent);
+  assert.match(detail, /種子/u);
+  assert.match(detail, /程式雜湊/u);
+  const csv = await evaluate(async href => {
+    const response = await fetch(href);
+    return { status: response.status, text: (await response.text()).split(/\r?\n/)[0] };
+  }, view.csv);
+  assert.equal(csv.status, 200);
+  assert.ok(csv.text.startsWith("run_id,"), csv.text);
+  // UI-1: the reproduction record is a download that names the seeds and the code versions.
+  const repro = await evaluate(async () => {
+    const link = document.querySelector("#experimentResults a.exr-repro");
+    const response = await fetch(link.getAttribute("href"));
+    return { status: response.status, href: link.getAttribute("href"), body: await response.json() };
+  });
+  assert.equal(repro.status, 200);
+  assert.match(repro.href, /\/repro\.json$/);
+  assert.equal(repro.body.schema, "junction-repro-v1");
+  assert.equal(repro.body.seeds.length, 2); // the sandbox default seed and the next one
+  assert.equal(repro.body.seeds[1], repro.body.seeds[0] + 1);
+  assert.match(repro.body.code.source_sha256, /^[0-9a-f]{64}$/);
+  assert.equal(repro.body.runs.length, 4);
+  // The seed distribution chart draws a dot per finished run (2 design points x 2 seeds).
+  const pick = async (selector, value) => evaluate((selector, value) => {
+    const select = document.querySelector(selector);
+    select.value = value;
+    select.dispatchEvent(new Event("change", { bubbles: true }));
+  }, selector, value);
+  await pick("#experimentResults .exr-chart", "dist");
+  await until(() => evaluate(() => document.querySelectorAll("#experimentResults .exr-svg circle").length === 4), "distribution chart");
+  // Naming the control point adds the paired-difference column and the difference bars.
+  await pick("#experimentResults .exr-baseline", "0");
+  await until(() => evaluate(() => [...document.querySelectorAll("#experimentResults .exr-chart option")].some(node => node.value === "diff")), "difference chart offered");
+  await pick("#experimentResults .exr-chart", "diff");
+  await until(() => evaluate(() => document.querySelectorAll("#experimentResults .exr-svg rect.bar").length === 1), "difference bars");
+  const paired = await evaluate(() => ({
+    header: [...document.querySelectorAll("#experimentResults thead th")].map(node => node.textContent).at(-1),
+    firstRow: document.querySelector("#experimentResults tbody tr.pt-row td:last-child").textContent,
+    download: document.querySelector("#experimentResults a.exr-svg-download")?.getAttribute("href") ?? "",
+    file: document.querySelector("#experimentResults a.exr-svg-download")?.getAttribute("download") ?? "",
+  }));
+  assert.equal(paired.header, "與對照組的配對差值 ± 半寬");
+  assert.equal(paired.firstRow, "對照組");
+  assert.ok(paired.download.startsWith("data:image/svg+xml;charset=utf-8,"), paired.download.slice(0, 40));
+  assert.ok(decodeURIComponent(paired.download.slice("data:image/svg+xml;charset=utf-8,".length)).includes("<svg"));
+  assert.match(paired.file, /\.svg$/);
+  assert.equal(externalRequests.size, requestsBefore, "the experiment pages made no external network request");
+  const image = await send("Page.captureScreenshot", { format: "png", optimizeForSpeed: true }, 20_000);
+  await writeFile(join(output, "experiment.png"), Buffer.from(image.data, "base64"));
+  await evaluate(() => document.querySelector("#experimentResults .exr-close").click());
+  await until(() => evaluate(() => document.querySelector("#experimentResults").hidden), "results panel closed");
+  const deleted = await evaluate(async id => (await fetch(`/studio-api/experiments/${encodeURIComponent(id)}/delete`, {
+    method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" })).status, id);
+  assert.equal(deleted, 200);
+  return { id, runs: count, rows: view.rows, circles: view.circles, csvHeader: csv.text.slice(0, 40), repro: repro.body.schema,
+    pairedColumn: paired.header, screenshot: "experiment.png" };
+}
+
+// v0.6 T13 Step 4 (register K-60): each of the four sandbox scenarios runs for 30 s on the C++ core, through /studio-api/core-sandbox.
+// Checked per scenario: vehicles are drawn and simulated time moves (the frames are the core's, rendered), no browser exception or console
+// error (the rider and body rows included), the JS sandbox worker is never started, and only one core process lives at a time (switching
+// scenario ends the previous session). Then `?engine=legacy` must still give the core, and closing the page must end the core process.
+const SANDBOX_SECONDS = 30; // K-60
+// The junction_core_cli processes below the Studio server, read from /proc (Linux only; null elsewhere).
+async function coreProcesses() {
+  if (process.platform !== "linux" || !studio?.child?.pid) return null;
+  const parent = new Map();
+  const names = new Map();
+  for (const entry of await readdir("/proc").catch(() => [])) {
+    if (!/^\d+$/u.test(entry)) continue;
+    const text = await readFile(`/proc/${entry}/stat`, "utf8").catch(() => null);
+    if (!text) continue;
+    parent.set(Number(entry), Number(text.slice(text.lastIndexOf(")") + 2).split(" ")[1]));
+    names.set(Number(entry), (await readFile(`/proc/${entry}/cmdline`, "utf8").catch(() => "")).replaceAll("\0", " "));
+  }
+  const below = pid => { for (let at = pid; at; at = parent.get(at)) if (at === studio.child.pid) return true; return false; };
+  return [...names].filter(([pid, command]) => command.includes("junction_core_cli") && below(pid)).length;
+}
+const objectCount = () => evaluate(() => Number(/物件 (\d+)/u.exec(document.querySelector("#hud")?.textContent ?? "")?.[1] ?? -1));
+async function runSandboxCase() {
+  activeCase = "sandbox";
+  const errorsBefore = consoleErrors.length;
+  const perScenario = [];
+  let mostCore = 0;
+  await send("Page.navigate", { url: `${base}/` });
+  await until(() => evaluate(() => document.querySelector("#hud")?.textContent.includes("fps") && document.querySelector("#serverStatus")?.classList.contains("ok")), "Studio reloaded");
+  await evaluate(() => {
+    window.__workers = 0;
+    const Original = window.Worker;
+    window.Worker = class extends Original { constructor(...parts) { super(...parts); window.__workers++; } };
+  });
+  for (const scenario of SANDBOX_SCENARIOS) {
+    if (scenario === SANDBOX_SCENARIOS[0]) await click("#openSceneLibrary"); // the empty page offers the library; later the tab is already there
+    await click('[data-tab="scenes"]');
+    await until(() => evaluate(label => {
+      const card = [...document.querySelectorAll("#scenarioList .card")].find(item => item.querySelector("strong")?.textContent === label);
+      if (!card) return false;
+      card.click();
+      return true;
+    }, scenario.label), `${scenario.id} card`);
+    await until(() => evaluate(label => document.querySelector("#sourceName")?.textContent.startsWith(label), scenario.label), `${scenario.id} source opened`);
+    await click('[data-camera="top"]');
+    const director = await evaluate(() => { const tool = [...document.querySelectorAll(".toolbar .tool")].find(button => button.textContent.includes("交通指揮")); return tool ? { disabled: tool.disabled, title: tool.title } : null; });
+    assert.ok(director?.disabled && /延後/u.test(director.title), `${scenario.id}: the director tool is disabled and marked 延後 (${JSON.stringify(director)})`);
+    const started = Date.now();
+    let objects = 0;
+    let lastTime = 0;
+    while (Date.now() - started < SANDBOX_SECONDS * 1000) {
+      assert.deepEqual(exceptions, [], `${scenario.id}: a browser exception`);
+      assert.ok(await evaluate(() => document.querySelector(".core-notice")?.hidden !== false), `${scenario.id}: the core error panel is showing`);
+      objects = Math.max(objects, await objectCount());
+      lastTime = await evaluate(() => Number.parseFloat(document.querySelector("#timeLabel")?.textContent));
+      mostCore = Math.max(mostCore, (await coreProcesses()) ?? 0);
+      await delay(2000);
+    }
+    assert.ok(objects >= 1, `${scenario.id}: vehicles are drawn (most objects seen ${objects})`);
+    assert.ok(lastTime >= 5, `${scenario.id}: simulated time moved (${lastTime} s after ${SANDBOX_SECONDS} s)`);
+    const glError = await evaluate(() => document.querySelector("#view").getContext("webgl2").getError());
+    assert.equal(glError, 0, `${scenario.id}: WebGL error`);
+    perScenario.push({ scenario: scenario.id, objects, simulatedSeconds: lastTime, screenshot: await shotTo(`sandbox-${scenario.id}.png`) });
+  }
+  assert.ok(mostCore <= 2, `a core process per scenario at a time (saw ${mostCore})`);
+  assert.equal(await evaluate(() => window.__workers), 0, "the JS sandbox worker was never started");
+  // ?engine=legacy is not a switch any more: it opens the core like every other URL.
+  await openCoreJunction(null, "?engine=legacy");
+  await until(async () => (await objectCount()) >= 1, "legacy query opens the core junction", 60_000);
+  const legacy = await evaluate(() => ({ workers: window.__workers, notice: document.querySelector(".core-notice")?.hidden !== false,
+    steps: performance.getEntriesByType("resource").filter(entry => entry.name.includes("/core-sandbox/") && entry.name.endsWith("/step")).length }));
+  assert.equal(legacy.workers, 0);
+  assert.ok(legacy.notice && legacy.steps >= 1, JSON.stringify(legacy));
+  // Closing the page ends the session: the core process goes away within a few seconds (pagehide sends the DELETE).
+  const before = await coreProcesses();
+  await send("Page.navigate", { url: "about:blank" });
+  let after = before;
+  if (before !== null) {
+    assert.ok(before >= 1, `a core process was running before the page closed (${before})`);
+    await until(async () => (after = await coreProcesses()) === 0, "the core process ends when the page closes", 15_000);
+  }
+  assert.deepEqual(consoleErrors.slice(errorsBefore).filter(message => !/about:blank/u.test(message)), [], "the sandbox scenarios logged console errors");
+  // The later cases expect the Studio page: load it again.
+  await send("Page.navigate", { url: base });
+  await until(() => evaluate(() => document.querySelector("#hud")?.textContent.includes("fps") && document.querySelector("#serverStatus")?.classList.contains("ok")), "Studio reloaded after the sandbox case");
+  await click("#openSceneLibrary"); // leave the map home, as the replay cases did
+  return { seconds: SANDBOX_SECONDS, scenarios: perScenario, legacyQuery: legacy, coreProcessesBeforeClose: before, coreProcessesAfterClose: after };
+}
+
+// The 「參數庫」 tab: open it, select car.sedan, and check that the table, the source links and the model cards are there.
+async function runLibraryCase() {
+  activeCase = "library";
+  const errorsBefore = consoleErrors.length;
+  await click('[data-tab="library"]');
+  await until(() => evaluate(() => Boolean(document.querySelector('#libraryHost [data-variant="car.sedan"]')?.getClientRects().length)), "library tree");
+  const summary = await evaluate(() => document.querySelector("#libraryHost .lib-summary").textContent);
+  assert.match(summary, /實測 \d+/u);
+  assert.match(summary, /未取得 \d+/u);
+  await evaluate(() => { document.querySelector('#libraryHost [data-class="car"]').open = true; });
+  await click('#libraryHost [data-variant="car.sedan"]');
+  await until(() => evaluate(() => document.querySelectorAll("#libraryHost .lib-table tbody tr").length > 0), "library table");
+  const view = await evaluate(() => {
+    const links = [...document.querySelectorAll("#libraryHost .lib-table a")];
+    return {
+      rows: document.querySelectorAll("#libraryHost .lib-table tbody tr").length,
+      links: links.length,
+      linksSafe: links.every(a => /^https?:\/\//u.test(a.href) && a.target === "_blank" && a.getAttribute("rel") === "noopener"),
+      tags: [...new Set([...document.querySelectorAll("#libraryHost .lib-table .lib-tag")].map(node => node.textContent))],
+      models: [...document.querySelectorAll("#libraryHost .lib-model")].map(node => node.querySelector(".lib-model-status").textContent),
+      // Notes may legitimately say "NaN" (a compiled-value remark), so only the value cells are checked for raw JS values.
+      values: [...document.querySelectorAll("#libraryHost .lib-value")].map(node => node.textContent),
+      selected: document.querySelector('#libraryHost [data-variant="car.sedan"]').getAttribute("aria-pressed"),
+    };
+  });
+  assert.equal(view.rows, variantRows(DATA, "car.sedan").length);
+  assert.ok(view.links >= 1, "no source link in the table");
+  assert.ok(view.linksSafe, "a source link is not http(s) with target=_blank and rel=noopener");
+  assert.ok(view.tags.every(tag => ["實測", "推導", "校正", "假設", "沿用", "未取得"].includes(tag)), view.tags.join());
+  assert.equal(view.models.length, classModels(DATA, "car").length);
+  assert.ok(view.models.every(status => status === "已實作" || status === "規劃中"));
+  assert.equal(view.selected, "true");
+  assert.ok(view.values.length === view.rows && view.values.every(text => !/NaN|undefined|null/u.test(text)), "a value cell shows a raw NaN, undefined or null");
+  // The filter hides the measured rows.
+  await click("#libraryNonMeasured");
+  const shown = await evaluate(() => [...document.querySelectorAll("#libraryHost .lib-table tbody tr")]
+    .filter(row => row.getClientRects().length).map(row => row.dataset.status));
+  assert.ok(shown.length > 0 && shown.every(status => status !== "measured"), shown.join());
+  await click("#libraryNonMeasured");
+  const image = await send("Page.captureScreenshot", { format: "png", optimizeForSpeed: true }, 20_000);
+  await writeFile(join(output, "library.png"), Buffer.from(image.data, "base64"));
+  assert.deepEqual(consoleErrors.slice(errorsBefore), [], "the library tab logged console errors");
+  return { rows: view.rows, links: view.links, tags: view.tags, models: view.models, summary, screenshot: "library.png" };
+}
+
+// G32 v0.3 Task 12: the four v1 interaction cells run through the studio on the C++ core (JUNCTION_CORE_CLI). For each, open the replay
+// from its catalog entry, jump to the key interaction event (stops on that frame), then seek to the frames where the car must visibly
+// have moved (lateral offset, heading, braking) and compare the inspector's readout with the recorded frame.
+const interactionCases = [
+  { entry: "package-v1-e2-nudge", title: "自車側偏（E2）", variant: "on", option: "interaction",
+    probe: { label: "預測側向侵入", type: "interaction_intrusion", match: { agent_id: "adj" } },
+    checks: [
+      { id: "ego", what: "max-lateral", pick: frames => argBest(frames, "ego", agent => Math.abs(agent.lateral_offset_m ?? 0)),
+        data: agent => assert.ok(Math.abs(agent.lateral_offset_m) >= 0.9, `ego offset ${agent.lateral_offset_m}`) },
+      { id: "ego", what: "max-yaw", pick: frames => argBest(frames, "ego", agent => Math.abs(agent.yaw_rad)),
+        data: agent => assert.ok(Math.abs(agent.yaw_rad) >= 0.02, `ego yaw ${agent.yaw_rad}`) }] },
+  { entry: "package-v1-s1-cut-in", title: "臨界切入（S1）", variant: "on", option: "interaction",
+    probe: { label: "預測側向侵入", type: "interaction_intrusion", match: { agent_id: "ego", other_id: "side" } },
+    checks: [
+      { id: "side", what: "cutter-in-lane", pick: frames => frames.at(-1).observation.tick,
+        data: agent => assert.ok(Math.abs(agent.lateral_offset_m + 3.5) <= 0.05, `cutter offset ${agent.lateral_offset_m}`) },
+      { id: "ego", what: "ego-braked", pick: frames => argBest(frames, "ego", agent => -speedOfAgent(agent), 20, 200),
+        data: (agent, frames) => assert.ok(speedOfAgent(agentAt(frames, 20, "ego")) - speedOfAgent(agent) >= 1.5, "ego slowed by 1.5 m/s or more") }] },
+  { entry: "package-v1-l3-hard-brake", title: "前車急煞（L3）", variant: "on", option: "interaction",
+    probe: { label: "駕駛察覺並開始反應", type: "interaction_perceived", match: { agent_id: "ego", other_id: "lead" } },
+    checks: [
+      { id: "lead", what: "lead-brake-6", pick: frames => argBest(frames, "lead", agent => -speedOfAgent(agent), 80, 160),
+        data: (agent, frames) => assert.ok(peakDecel(frames, "lead") >= 5.5, `lead peak deceleration ${peakDecel(frames, "lead")}`) },
+      { id: "ego", what: "ego-near-stop", pick: frames => argBest(frames, "ego", agent => -speedOfAgent(agent)),
+        data: agent => assert.ok(speedOfAgent(agent) < 3, `ego minimum speed ${speedOfAgent(agent)}`) }] },
+  { entry: "package-v1-p7-pedestrian", title: "行人進入車道（P7）", variant: "on", option: "interaction",
+    probe: { label: "駕駛察覺並開始反應", type: "interaction_perceived", match: { agent_id: "ego", other_id: "ped" } },
+    checks: [
+      { id: "ped", what: "ped-in-lane", camera: "follow", pick: frames => argBest(frames, "ped", agent => -Math.abs(agent.position_m[1]), 100, 250),
+        data: agent => assert.ok(Math.abs(agent.position_m[1]) <= 0.1, `pedestrian y ${agent.position_m[1]}`) },
+      { id: "ego", what: "ego-slowed", pick: frames => argBest(frames, "ego", agent => -speedOfAgent(agent), 130, 250),
+        data: (agent, frames) => assert.ok(speedOfAgent(agentAt(frames, 100, "ego")) - speedOfAgent(agent) >= 8, "ego slowed by 8 m/s or more for the pedestrian") }] },
+];
+const frameAt = (frames, tick) => frames.find(frame => frame.observation.tick === tick);
+const agentAt = (frames, tick, id) => frameAt(frames, tick)?.observation.agents.find(agent => agent.id === id);
+const speedOfAgent = agent => Math.hypot(...agent.velocity_mps);
+// The tick in [from, to] where `score` of the agent is largest.
+function argBest(frames, id, score, from = 0, to = Infinity) {
+  let best = null;
+  for (const frame of frames) {
+    const tick = frame.observation.tick;
+    const agent = tick >= from && tick <= to ? frame.observation.agents.find(item => item.id === id) : null;
+    if (agent && (best === null || score(agent) > best.score)) best = { tick, score: score(agent) };
+  }
+  assert.ok(best, `${id} between ticks ${from} and ${to}`);
+  return best.tick;
+}
+// Largest deceleration (m/s2) of a car over one-step speed changes.
+function peakDecel(frames, id) {
+  let peak = 0;
+  for (let i = 1; i < frames.length; i++) {
+    const a = frames[i - 1].observation.agents.find(item => item.id === id), b = frames[i].observation.agents.find(item => item.id === id);
+    if (a && b) peak = Math.max(peak, (speedOfAgent(a) - speedOfAgent(b)) / ((frames[i].observation.time_ns - frames[i - 1].observation.time_ns) / 1e9));
+  }
+  return peak;
+}
+const readout = () => evaluate(() => {
+  const list = document.querySelector("#selectedBody dl.kv");
+  if (!list) return null;
+  const rows = {};
+  for (let i = 0; i + 1 < list.children.length; i += 2) rows[list.children[i].textContent] = list.children[i + 1].textContent;
+  return rows;
+});
+const near = (text, expected, tolerance) => Number.isFinite(parseFloat(text)) && Math.abs(parseFloat(text) - expected) <= tolerance;
+async function runInteractionCase() {
+  assert.ok(process.env.JUNCTION_CORE_CLI, "The interaction case needs JUNCTION_CORE_CLI (the C++ core).");
+  const requestsBefore = externalRequests.size;
+  const errorsBefore = consoleErrors.length;
+  const out = [];
+  for (const scenario of interactionCases) {
+    activeCase = `interaction:${scenario.entry}`;
+    latestJob = undefined;
+    const { path, name, job } = await openReplay(scenario);
+    assert.equal(latestJob.engine, "cpp", `${scenario.entry} ran on the ${latestJob.engine} engine`);
+    const contents = (await readFile(path, "utf8")).trim().split(/\r?\n/).map(line => JSON.parse(line));
+    const frames = contents.filter(line => line.type === "frame");
+    await until(() => evaluate(name => {
+      const header = document.querySelector("#sourceName");
+      return (header.dataset.run === name || header.textContent === name) && !document.querySelector("#loadProgress").textContent.startsWith("讀取中");
+    }, name), "replay loaded");
+    // A small replay loads twice, once when the finished job opens it and once for the button click above; let the second load
+    // finish before touching the timeline, or it restarts playback under the event jump.
+    await delay(1500);
+    await until(() => evaluate(count => document.querySelector("#loadProgress").textContent.startsWith(`${count} 幀`), frames.length),
+      `${scenario.entry} shows all ${frames.length} frames`);
+    const contacts = frames.flatMap(frame => frame.events.filter(event => event.type === "contact"));
+    assert.deepEqual(contacts, [], `${scenario.entry}: the cell is contact-free`);
+    // The key event: the page stops on the frame that carries it.
+    const key = scenario.entry.replace("package-v1-", "");
+    const event = await inspectEvent(frames, scenario.probe, `interaction-${key}-event.png`);
+    const eventFrame = frames.flatMap(frame => frame.events.map(item => ({ item, frame }))).reverse().find(({ item }) =>
+      item.type === scenario.probe.type && Object.entries(scenario.probe.match).every(([field, value]) => item[field] === value));
+    assert.equal(eventFrame.item.tick, eventFrame.frame.observation.tick, "the event is stamped with the tick of its frame");
+    const checks = [];
+    for (const check of scenario.checks) {
+      const tick = check.pick(frames);
+      const frame = frameAt(frames, tick);
+      const agent = frame.observation.agents.find(item => item.id === check.id);
+      check.data(agent, frames);
+      const seconds = frame.observation.time_ns / 1e9;
+      // Select the car from the event's participant buttons, then seek to the frame.
+      await click(`#eventDetail [data-actor=${JSON.stringify(check.id)}]`);
+      await evaluate(seconds => {
+        const scrubber = document.querySelector("#scrubber");
+        scrubber.value = String(seconds);
+        scrubber.dispatchEvent(new Event("input", { bubbles: true }));
+        // A drag ends with "change"; without it the page keeps treating the scrubber as held and stops following playback.
+        scrubber.dispatchEvent(new Event("change", { bubbles: true }));
+      }, seconds);
+      const expected = { speed: speedOfAgent(agent) * 3.6, offset: agent.lateral_offset_m, x: agent.position_m[0], y: agent.position_m[1] };
+      const rows = await until(async () => {
+        const shown = await readout();
+        const scrubbed = await evaluate(seconds => Math.abs(Number(document.querySelector("#scrubber").value) - seconds) <= 0.005, seconds);
+        return scrubbed && shown && shown["編號"] === check.id && near(shown["速度"], expected.speed, 0.2) &&
+          (expected.offset === undefined || near(shown["橫向偏移"], expected.offset, 0.01)) &&
+          near(shown["位置"].split(",")[1], expected.y, 0.06) ? shown : false;
+      }, `${scenario.entry} ${check.what} readout at tick ${tick}`);
+      // The surround camera is a top view centred on the ego car (a check can ask for the follow camera on the selected body); give its move time to settle before the screenshot.
+      await click(`[data-camera="${check.camera ?? "surround"}"]`);
+      await delay(2000);
+      const image = await send("Page.captureScreenshot", { format: "png", optimizeForSpeed: true }, 20_000);
+      const screenshot = `interaction-${key}-${check.what}.png`;
+      await writeFile(join(output, screenshot), Buffer.from(image.data, "base64"));
+      checks.push({ id: check.id, what: check.what, tick, seconds, shown: { 速度: rows["速度"], 位置: rows["位置"], 橫向偏移: rows["橫向偏移"] ?? null },
+        yaw_rad: agent.yaw_rad, lateral_offset_m: agent.lateral_offset_m ?? null, screenshot });
+    }
+    out.push({ entry: scenario.entry, engine: latestJob.engine, frames: frames.length, event, checks, job });
+  }
+  assert.equal(externalRequests.size, requestsBefore, "the interaction replays made no external network request");
+  assert.deepEqual(consoleErrors.slice(errorsBefore), [], "the interaction replays logged console errors");
+  return out;
+}
+
+// 8-bit RGB(A), non-interlaced PNG (what Page.captureScreenshot returns) to { width, height, channels, data }.
+function decodePng(buffer) {
+  assert.equal(buffer.subarray(1, 4).toString(), "PNG");
+  const idat = [];
+  let header;
+  for (let at = 8; at < buffer.length;) {
+    const length = buffer.readUInt32BE(at);
+    const type = buffer.subarray(at + 4, at + 8).toString();
+    const body = buffer.subarray(at + 8, at + 8 + length);
+    if (type === "IHDR") header = { width: body.readUInt32BE(0), height: body.readUInt32BE(4), depth: body[8], color: body[9], interlace: body[12] };
+    if (type === "IDAT") idat.push(body);
+    at += 12 + length;
+  }
+  assert.ok(header.depth === 8 && [2, 6].includes(header.color) && header.interlace === 0, `unsupported PNG ${JSON.stringify(header)}`);
+  const channels = header.color === 6 ? 4 : 3;
+  const stride = header.width * channels;
+  const raw = inflateSync(Buffer.concat(idat));
+  const data = Buffer.alloc(stride * header.height);
+  for (let y = 0; y < header.height; y++) {
+    const filter = raw[y * (stride + 1)];
+    for (let x = 0; x < stride; x++) {
+      const value = raw[y * (stride + 1) + 1 + x];
+      const left = x >= channels ? data[y * stride + x - channels] : 0;
+      const up = y ? data[(y - 1) * stride + x] : 0;
+      const upLeft = y && x >= channels ? data[(y - 1) * stride + x - channels] : 0;
+      const paeth = () => {
+        const p = left + up - upLeft;
+        const [a, b, c] = [Math.abs(p - left), Math.abs(p - up), Math.abs(p - upLeft)];
+        return a <= b && a <= c ? left : b <= c ? up : upLeft;
+      };
+      data[y * stride + x] = (value + [0, left, up, (left + up) >> 1, paeth()][filter]) & 255;
+    }
+  }
+  return { width: header.width, height: header.height, channels, data };
+}
+const pngCount = async () => decodePng(Buffer.from((await send("Page.captureScreenshot", { format: "png" }, 20_000)).data, "base64"));
+// Pixels (of the 7 x 7 blocks around each point) whose colour differs by more than 6 in any channel.
+function differingPixels(a, b, points) {
+  let count = 0;
+  for (const [px, py] of points) {
+    for (let y = Math.round(py) - 3; y <= Math.round(py) + 3; y++) {
+      for (let x = Math.round(px) - 3; x <= Math.round(px) + 3; x++) {
+        const at = (y * a.width + x) * a.channels;
+        const bt = (y * b.width + x) * b.channels;
+        if ([0, 1, 2].some(k => Math.abs(a.data[at + k] - b.data[bt + k]) > 6)) count++;
+      }
+    }
+  }
+  return count;
+}
+
+// UI-6 (G11): the bridge scene has raised lanes (z = 8) right above the "ground" lane. In the top view the deck is
+// translucent by itself; the cut-away slider below the deck's height removes it, and the pixels over the ground lane
+// change. Also: an opaque deck (fade turned off) differs from the cut-away, and a repeated frame is identical.
+async function inspectCutaway(screenshot) {
+  const errorsBefore = consoleErrors.length;
+  await click('[data-tab="display"]');
+  await click("#frameButton");
+  await click('[data-camera="top"]');
+  const settle = () => delay(700);
+  await settle(); // the camera moves to the top view over a few frames; project only once it has arrived
+  const slider = await evaluate(() => { const range = document.querySelector("#cutawayHeight"); return { max: Number(range.max), disabled: range.disabled }; });
+  assert.ok(slider.max >= 8 && !slider.disabled, `the cut-away slider spans the deck: ${JSON.stringify(slider)}`);
+  // The "ground" lane runs along y = 0 at z = 0 under the span (45..125 m, piers every 28 m from 45) and the exit.
+  const lanePoints = await evaluate(() => {
+    const rect = document.querySelector("#view").getBoundingClientRect();
+    return [[73, 0, 0], [87, 0, 0], [101, 0, 0], [150, 0, 0]].map(point => {
+      const screen = globalThis.junctionStudioProbe.project(point);
+      return screen && [rect.left + screen[0], rect.top + screen[1]];
+    });
+  });
+  assert.ok(lanePoints.every(point => point && point[0] > 4 && point[1] > 4 && point[0] < 1430 && point[1] < 990), `lane points on screen: ${JSON.stringify(lanePoints)}`);
+  const translucent = await pngCount();
+  await settle();
+  const repeated = await pngCount();
+  const control = differingPixels(translucent, repeated, lanePoints);
+  assert.equal(control, 0, "a paused top view renders the same frame twice");
+  await evaluate(() => {
+    const range = document.querySelector("#cutawayHeight");
+    range.value = "4";
+    range.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  await settle();
+  const cut = await pngCount();
+  const cutImage = await send("Page.captureScreenshot", { format: "png", optimizeForSpeed: true }, 20_000);
+  await writeFile(join(output, screenshot), Buffer.from(cutImage.data, "base64"));
+  const afterCut = differingPixels(translucent, cut, lanePoints);
+  assert.ok(afterCut > 0, "the pixels over the lower lane change when the cut-away removes the deck");
+  // Slider back to its top (off) and the fade off: an opaque deck differs from both.
+  await evaluate(() => {
+    const range = document.querySelector("#cutawayHeight");
+    range.value = range.max;
+    range.dispatchEvent(new Event("input", { bubbles: true }));
+    const toggle = document.querySelector('[data-toggle="overlapFade"]');
+    if (toggle.checked) toggle.click();
+  });
+  await settle();
+  const opaque = await pngCount();
+  const opaqueVsCut = differingPixels(opaque, cut, lanePoints);
+  const opaqueVsFaded = differingPixels(opaque, translucent, lanePoints);
+  assert.ok(opaqueVsFaded > 0, "the automatic top-down fade changes the pixels over the lower lane");
+  await evaluate(() => { const toggle = document.querySelector('[data-toggle="overlapFade"]'); if (!toggle.checked) toggle.click(); });
+  // Realism mode compiles its own shader variants (deck opacity, clip plane, selection fade): render one top view with it on
+  // and the cut-away set, then turn both back. A shader the GPU rejects is logged as a console error and fails below.
+  await evaluate(() => {
+    const realism = document.querySelector('[data-toggle="realism"]');
+    if (!realism.checked) realism.click();
+    const range = document.querySelector("#cutawayHeight");
+    range.value = "4";
+    range.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  await settle();
+  const realismRendered = await pngCount();
+  assert.ok(realismRendered.width > 0, "realism mode renders a frame with the cut-away set");
+  await evaluate(() => {
+    const range = document.querySelector("#cutawayHeight");
+    range.value = range.max;
+    range.dispatchEvent(new Event("input", { bubbles: true }));
+    const realism = document.querySelector('[data-toggle="realism"]');
+    if (realism.checked) realism.click();
+  });
+  await settle();
+  assert.deepEqual(consoleErrors.slice(errorsBefore), [], "the cut-away check logged console errors");
+  return { sliderMax: slider.max, repeatedFrame: control, translucentVsCutaway: afterCut, opaqueVsCutaway: opaqueVsCut, opaqueVsTranslucent: opaqueVsFaded, screenshot };
+}
+
+async function inspectEvent(frames, probe, screenshot) {
+  const expected = frames.flatMap(frame => frame.events.map(event => ({ event, frame }))).reverse().find(({ event }) =>
+    event.type === probe.type && Object.entries(probe.match ?? {}).every(([key, value]) => event[key] === value));
+  assert.ok(expected, probe.type);
+  const { agent_id: actor, movement_id: movement } = expected.event;
+  if (probe.type !== "road_incident_applied") assert.ok(actor, `Missing actor for ${probe.type}`);
+  const seconds = expected.frame.observation.time_ns / 1e9;
+  const filterVisibility = await evaluate(({ label, queryTerm, filter }) => {
+    const search = document.querySelector("#eventSearch");
+    search.value = queryTerm ? `${label} ${queryTerm}` : label;
+    search.dispatchEvent(new Event("input", { bubbles: true }));
+    if (!filter) return;
+    const toggle = [...document.querySelectorAll("#eventFilters button")].find(button => button.textContent === filter);
+    const hasMatch = () => [...document.querySelectorAll("#eventList .event-row b")].some(row => row.textContent === label);
+    if (toggle.getAttribute("aria-pressed") === "true") toggle.click();
+    const hidden = toggle.getAttribute("aria-pressed") === "false" && !hasMatch();
+    toggle.click();
+    return { hidden, shown: toggle.getAttribute("aria-pressed") === "true" && hasMatch() };
+  }, probe);
+  if (probe.filter) assert.deepEqual(filterVisibility, { hidden: true, shown: true }, `${probe.filter} controls ${probe.label} search results`);
+  await until(() => evaluate(label => document.querySelector("#eventList .event-row b")?.textContent === label, probe.label),
+    `${probe.label} search result`);
+  await click('[data-camera="top"]');
+  await click("#eventList .event-row");
+  const selection = await evaluate(() => ({ heading: document.querySelector("#eventDetail strong").textContent,
+    current: document.querySelector("#eventList .event-row").getAttribute("aria-current") }));
+  assert.deepEqual(selection, { heading: `${seconds.toFixed(2)} s・${probe.label}`, current: "true" });
+  await until(() => evaluate(seconds => {
+    const scrubber = document.querySelector("#scrubber");
+    return Math.abs(Number(scrubber.value) - seconds) <= 0.005 && document.querySelector("#playButton").textContent === "▶" &&
+      document.querySelector('[data-camera="orbit"]').getAttribute("aria-pressed") === "true";
+  }, seconds), "event focus returns to orbit at the paused frame");
+  if (probe.chip) {
+    await until(() => evaluate(({ selector, text }) => [...document.querySelectorAll(selector)].some(node =>
+      node.textContent === text), probe.chip), `${probe.chip.text} scene indicator`);
+  }
+  if (probe.slots !== undefined) {
+    const { waiting_area_id: areaId, target_channel_id: targetChannel, target_slot: targetSlot } = expected.event;
+    const { capacity, slots } = expected.frame.observation.waiting_areas[areaId];
+    const occupied = slots.filter(slot => slot.agent_id !== null);
+    assert.equal(occupied.length, probe.slots);
+    assert.ok(occupied.every(({ agent_id }) => agent_id === actor));
+    await until(() => evaluate(({ text, actor, claims, targetCaption }) => {
+      const box = [...document.querySelectorAll("#signalsBody .signal")].find(node => node.textContent === text);
+      return box?.title.split("\n").filter(line => line.endsWith(`・${actor}`)).length === claims &&
+        document.querySelector("#eventDetail").textContent.includes(targetCaption);
+    }, { text: `${areaId} ${occupied.length}/${capacity}`, actor, claims: probe.slots,
+      targetCaption: `→ ${targetChannel} 第 ${targetSlot + 1} 格` }), "row transfer renders target details and held slots");
+  }
+  if (actor) {
+    const actorButton = `#eventDetail [data-actor=${JSON.stringify(actor)}]`;
+    await evaluate(selector => {
+      document.querySelector(selector).click();
+      document.querySelector('[data-camera="assist"]').click();
+    }, actorButton);
+    await until(() => evaluate((selector, actor) => document.querySelector(selector).getAttribute("aria-pressed") === "true"
+      && [...document.querySelectorAll("#selectedBody dd")].some(node => node.textContent === actor), actorButton, actor), "participant selected in observation");
+    await until(() => evaluate(actor => !document.querySelector("#drivingHud").hidden &&
+      document.querySelector('[data-camera="assist"]').getAttribute("aria-pressed") === "true" &&
+      document.querySelector("#drivingTarget").textContent.endsWith(` · ${actor}`) &&
+      /[細簡] [1-9]\d*/u.test(document.querySelector("#hud").textContent), actor), "driver assist renders the selected participant");
+  }
+  const image = await send("Page.captureScreenshot", { format: "png", optimizeForSpeed: true }, 20_000);
+  await writeFile(join(output, screenshot), Buffer.from(image.data, "base64"));
+  if (movement) {
+    const movementButton = `#eventDetail [data-movement=${JSON.stringify(movement)}]`;
+    await click(movementButton);
+    assert.equal(await evaluate(selector => document.querySelector(selector).getAttribute("aria-pressed"), movementButton), "true");
+    await until(() => evaluate(() => document.querySelector('[data-camera="orbit"]').getAttribute("aria-pressed") === "true"), "movement focus returns to orbit");
+  }
+  return { label: probe.label, type: probe.type, eventTime: seconds, actor, movement, slots: probe.slots, filterVisibility, screenshot };
+}
+
+// UI-2: send a hand-written scenario file to the compile/run API (the studio service, not the page, does the work), then open the
+// replay it produced through the run list and check that it is a C++ replay with vehicles in it. C++ core only.
+async function runBuilderApiCase() {
+  assert.ok(process.env.JUNCTION_CORE_CLI, "The builder-api case needs JUNCTION_CORE_CLI (the C++ core).");
+  activeCase = "builder-api";
+  const requestsBefore = externalRequests.size;
+  const errorsBefore = consoleErrors.length;
+  const scenario = JSON.parse(await readFile(join(root, "studio", "builder", "fixtures", "crossing.scenario.json"), "utf8"));
+  scenario.run.duration_s = 60;
+  const answer = await evaluate(body => fetch("/studio-api/scenarios/run", { method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body) }).then(async response => ({ status: response.status, body: await response.json() })), { scenario });
+  assert.equal(answer.status, 200, JSON.stringify(answer.body));
+  assert.equal(answer.body.ok, true, JSON.stringify(answer.body.run ?? answer.body.report?.issues));
+  assert.equal(answer.body.engine, "cpp");
+  assert.equal(answer.body.stage, "done");
+  const name = answer.body.run.replay;
+  published.add(name);
+  const path = join(runs, name);
+  const frames = (await readFile(path, "utf8")).trim().split(/\r?\n/).map(line => JSON.parse(line)).filter(line => line.type === "frame");
+  assert.equal(frames.length, 601, "the initial frame plus 600 ticks");
+  assert.ok(frames.some(frame => frame.observation.agents.length > 0), "the replay has vehicles");
+  await click('[data-tab="scenes"]');
+  await until(() => evaluate(name => {
+    const button = [...document.querySelectorAll("#runList button")].find(item => item.dataset.runName === name);
+    if (!button) return false;
+    button.click();
+    return true;
+  }, name), "the run list shows the new replay", 20_000);
+  await until(() => evaluate(name => {
+    const header = document.querySelector("#sourceName");
+    return header.dataset.run === name && !document.querySelector("#loadProgress").textContent.startsWith("讀取中");
+  }, name), "replay loaded");
+  const shown = await evaluate(() => ({ title: document.querySelector("#sourceName").textContent, progress: document.querySelector("#loadProgress").textContent }));
+  assert.match(shown.title, /\[C\+\+\]/u, `the replay title says it came from the C++ core: ${shown.title}`);
+  assert.match(shown.progress, new RegExp(`^${frames.length} 幀`));
+  // The page shows vehicles at some moment: step to a frame with agents and read the vehicle count the HUD reports.
+  const withAgents = frames.find(frame => frame.observation.agents.length >= 2);
+  assert.ok(withAgents, "a frame with two or more vehicles");
+  await evaluate(seconds => {
+    const scrubber = document.querySelector("#scrubber");
+    scrubber.value = String(seconds);
+    scrubber.dispatchEvent(new Event("input", { bubbles: true }));
+    scrubber.dispatchEvent(new Event("change", { bubbles: true }));
+  }, withAgents.observation.time_ns / 1e9);
+  await delay(800);
+  const image = await send("Page.captureScreenshot", { format: "png", optimizeForSpeed: true }, 20_000);
+  await writeFile(join(output, "builder-api.png"), Buffer.from(image.data, "base64"));
+  assert.equal(externalRequests.size, requestsBefore, "the builder-api case made no external network request");
+  assert.deepEqual(consoleErrors.slice(errorsBefore), [], "the builder-api case logged console errors");
+  return { replay: name, title: shown.title, frames: frames.length, vehicles_max: Math.max(...frames.map(frame => frame.observation.agents.length)),
+    package_sha256: answer.body.package_sha256, replay_sha256: answer.body.run.replay_sha256 };
+}
+
+// UI-3: draw a crossing on the 蓋路 canvas with real mouse input, make it a signalised junction with two entries, undo an edit, press
+// 模擬 and check that the C++ replay opens, then come back to the editor and check the narrow (390 px) layout. C++ core only.
+async function runBuilderCase() {
+  assert.ok(process.env.JUNCTION_CORE_CLI, "The builder case needs JUNCTION_CORE_CLI (the C++ core).");
+  activeCase = "builder";
+  const clearedScenarios = await clearScenarios();
+  const requestsBefore = externalRequests.size;
+  const errorsBefore = consoleErrors.length;
+  const mouse = (type, x, y, extra = {}) => send("Input.dispatchMouseEvent", { type, x, y, button: "left", buttons: type === "mouseReleased" ? 0 : 1, clickCount: 1, ...extra });
+  // World metres to page pixels, using the view the canvas publishes in data-view.
+  const toPage = async (wx, wy) => evaluate((x, y) => {
+    const canvas = document.querySelector("#builderPanel .bld-canvas");
+    const rect = canvas.getBoundingClientRect(), view = JSON.parse(canvas.dataset.view);
+    return [rect.left + view.width / 2 + (x - view.cx) * view.scale, rect.top + view.height / 2 - (y - view.cy) * view.scale];
+  }, wx, wy);
+  const clickWorld = async (wx, wy, count = 1) => {
+    const [x, y] = await toPage(wx, wy);
+    await send("Input.dispatchMouseEvent", { type: "mouseMoved", x, y, button: "none", buttons: 0 });
+    for (let i = 1; i <= count; i++) { await mouse("mousePressed", x, y, { clickCount: i }); await mouse("mouseReleased", x, y, { clickCount: i }); }
+  };
+  const saved = async () => {
+    await until(() => evaluate(() => document.querySelector("#builderPanel .bld-save")?.dataset.status === "saved"), "the canvas autosaved", 10_000);
+    const { scenarios } = await json("/studio-api/scenarios");
+    assert.equal(scenarios.length, 1, "one scenario file");
+    return (await json(`/studio-api/scenarios/${encodeURIComponent(scenarios[0].id)}`)).scenario;
+  };
+  const tool = name => click(`#builderPanel [data-tool="${name}"]`);
+  const key = async (name, modifiers = 0, extra = {}) => {
+    await send("Input.dispatchKeyEvent", { type: "keyDown", key: name, modifiers, ...extra });
+    await send("Input.dispatchKeyEvent", { type: "keyUp", key: name, modifiers });
+  };
+
+  // open the editor
+  await until(() => evaluate(() => !document.querySelector("#builderMode")?.hidden), "the 蓋路 button appears once the service answers");
+  await click("#builderMode");
+  await until(() => evaluate(() => {
+    const canvas = document.querySelector("#builderPanel .bld-canvas");
+    return !document.querySelector("#builderPanel").hidden && canvas?.style.width && canvas.dataset.view;
+  }), "the canvas is sized");
+  await canvasSettled();
+  assert.equal(await evaluate(() => document.querySelector("#builderMode").getAttribute("aria-pressed")), "true");
+  assert.equal(await evaluate(() => document.querySelector("#viewport").hidden), true, "the 3D stage gives way to the editor");
+
+  // draw west-east, then south-north across it: a double click (a second click on the same point) ends each road
+  await tool("draw");
+  await clickWorld(-100, 0); await clickWorld(100, 0, 2);
+  const afterFirst = await saved();
+  assert.equal(afterFirst.roads.length, 1);
+  await clickWorld(0, -60); await clickWorld(0, 60, 2);
+  const crossing = await saved();
+  assert.equal(crossing.roads.length, 4, "the second road cut the first: four roads meet");
+  assert.equal(crossing.nodes.length, 5);
+  const centre = crossing.nodes.find(node => Math.abs(node.x) < 0.01 && Math.abs(node.y) < 0.01);
+  assert.ok(centre, `a junction node at the crossing: ${JSON.stringify(crossing.nodes)}`);
+  assert.equal(centre.kind, "junction");
+
+  // the junction: signal, plus an entry on the west and the south end
+  await tool("junction");
+  await clickWorld(0, 0);
+  await until(() => evaluate(() => document.querySelector('#builderPanel [data-field="bld-control"]')), "the junction inspector");
+  await evaluate(() => {
+    const select = document.querySelector('#builderPanel [data-field="bld-control"]');
+    select.value = "signal";
+    select.dispatchEvent(new Event("change", { bubbles: true }));
+  });
+  await until(() => evaluate(() => document.querySelector('#builderPanel [data-field="bld-green"]')), "the signal timing rows");
+  await evaluate(() => {
+    const input = document.querySelector('#builderPanel [data-field="bld-green"]');
+    input.value = "18";
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    input.dispatchEvent(new Event("change", { bubbles: true }));
+  });
+  await tool("entry");
+  await clickWorld(-100, 0); await clickWorld(0, -60);
+  const configured = await saved();
+  assert.equal(configured.junctions[0].control.type, "signal");
+  assert.equal(configured.junctions[0].signal.green_s, 18);
+  assert.equal(configured.demand.entries.length, 2);
+  assert.equal(JSON.stringify(configured.roads), JSON.stringify(crossing.roads), "setting controls does not touch the roads");
+
+  // undo: one more road, then Ctrl+Z brings the canvas back to the previous file
+  await tool("draw");
+  await clickWorld(-60, 40); await clickWorld(-60, 80, 2);
+  const extra = await saved();
+  assert.equal(extra.roads.length, 5);
+  await evaluate(() => document.querySelector("#builderPanel .bld-canvas").focus());
+  await key("z", 2, { code: "KeyZ", windowsVirtualKeyCode: 90 });
+  const undone = await until(async () => { const doc = await saved(); return doc.roads.length === 4 ? doc : null; }, "undo removes the road again");
+  assert.equal(JSON.stringify(undone), JSON.stringify(configured), "after undo the file is the one before the extra road");
+  await key("Z", 2 | 8, { code: "KeyZ", windowsVirtualKeyCode: 90 });
+  await until(async () => (await saved()).roads.length === 5, "redo brings it back");
+  await evaluate(() => document.querySelector("#builderPanel .bld-canvas").focus());
+  await key("z", 2, { code: "KeyZ", windowsVirtualKeyCode: 90 });
+  await until(async () => (await saved()).roads.length === 4, "undo again");
+
+  // the check: no blocker, then 模擬 is on; the report is the compiler's own
+  await until(() => evaluate(() => /0 擋住/.test(document.querySelector("#builderPanel .bld-summary")?.textContent ?? "")
+    && !document.querySelector("#builderPanel .bld-simulate").disabled), "the check passes and 模擬 is enabled", 20_000);
+  const summary = await evaluate(() => document.querySelector("#builderPanel .bld-summary").textContent);
+  const assumptions = await evaluate(() => document.querySelector("#builderPanel .bld-assumptions summary")?.textContent ?? "");
+  await send("Page.captureScreenshot", { format: "png", optimizeForSpeed: true }, 20_000).then(image => writeFile(join(output, "builder-editor.png"), Buffer.from(image.data, "base64")));
+
+  // run it
+  await click("#builderPanel .bld-simulate");
+  await until(() => evaluate(() => {
+    const header = document.querySelector("#sourceName");
+    return document.querySelector("#builderPanel").hidden && header.dataset.run && !document.querySelector("#loadProgress").textContent.startsWith("讀取中");
+  }), "the replay opened in the 3D view", 90_000);
+  const shown = await evaluate(() => ({ name: document.querySelector("#sourceName").dataset.run, title: document.querySelector("#sourceName").textContent,
+    progress: document.querySelector("#loadProgress").textContent, button: document.querySelector("#builderMode").textContent, viewportHidden: document.querySelector("#viewport").hidden }));
+  published.add(shown.name);
+  assert.match(shown.title, /\[C\+\+\]/u, `the replay is tagged C++: ${shown.title}`);
+  assert.equal(shown.viewportHidden, false, "the 3D stage is back");
+  assert.equal(shown.button, "回到編輯");
+  const frames = (await readFile(join(runs, shown.name), "utf8")).trim().split(/\r?\n/).map(line => JSON.parse(line)).filter(line => line.type === "frame");
+  assert.ok(frames.length > 100, `${frames.length} frames`);
+  assert.match(shown.progress, new RegExp(`^${frames.length} 幀`));
+  assert.ok(frames.some(frame => frame.observation.agents.length > 0), "the replay has vehicles");
+  const withAgents = frames.find(frame => frame.observation.agents.length >= 2) ?? frames.find(frame => frame.observation.agents.length >= 1);
+  await evaluate(seconds => {
+    const scrubber = document.querySelector("#scrubber");
+    scrubber.value = String(seconds);
+    scrubber.dispatchEvent(new Event("input", { bubbles: true }));
+    scrubber.dispatchEvent(new Event("change", { bubbles: true }));
+  }, withAgents.observation.time_ns / 1e9);
+  await delay(800);
+  await send("Page.captureScreenshot", { format: "png", optimizeForSpeed: true }, 20_000).then(image => writeFile(join(output, "builder-replay.png"), Buffer.from(image.data, "base64")));
+
+  // back to the editor: the drawing is still there
+  await click("#builderMode");
+  await until(() => evaluate(() => !document.querySelector("#builderPanel").hidden), "the editor is back");
+  const again = await saved();
+  assert.equal(JSON.stringify(again), JSON.stringify(undone), "the file did not change while the replay was open");
+  assert.equal(await evaluate(() => document.querySelector("#builderMode").getAttribute("aria-pressed")), "true");
+
+  // reload the page: the editor restores the saved scenario
+  await send("Page.navigate", { url: base });
+  await until(() => evaluate(() => document.querySelector("#hud")?.textContent.includes("fps")), "the page reloaded");
+  await until(() => evaluate(() => !document.querySelector("#builderMode")?.hidden), "the 蓋路 button is back");
+  await click("#builderMode");
+  await until(() => evaluate(() => /4 條道路・2 個入口・1 個路口/.test(document.querySelector('#builderPanel [data-role="stats"]')?.textContent ?? "")), "the saved crossing is restored after a reload");
+
+  // narrow layout: nothing overflows sideways at 390 px
+  await send("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
+  await delay(600);
+  const narrow = await evaluate(() => {
+    const panel = document.querySelector("#builderPanel"), side = panel.querySelector(".bld-side"), canvas = panel.querySelector(".bld-canvas");
+    const wide = [...panel.querySelectorAll("*")].filter(node => node.getClientRects().length && node.getBoundingClientRect().right > window.innerWidth + 1
+      && !node.closest(".bld-scroll")).map(node => `${node.tagName}.${node.className}`).slice(0, 8);
+    return { width: window.innerWidth, doc: document.documentElement.scrollWidth, body: document.body.scrollWidth, panel: panel.scrollWidth, panelClient: panel.clientWidth,
+      side: side.scrollWidth, sideClient: side.clientWidth, canvasWidth: canvas.getBoundingClientRect().width, canvasHeight: canvas.getBoundingClientRect().height, wide };
+  });
+  await send("Page.captureScreenshot", { format: "png", optimizeForSpeed: true }, 20_000).then(image => writeFile(join(output, "builder-narrow.png"), Buffer.from(image.data, "base64")));
+  assert.ok(narrow.doc <= narrow.width && narrow.body <= narrow.width, `the page does not scroll sideways: ${JSON.stringify(narrow)}`);
+  assert.ok(narrow.panel <= narrow.panelClient && narrow.side <= narrow.sideClient, `the editor does not overflow: ${JSON.stringify(narrow)}`);
+  assert.deepEqual(narrow.wide, [], "no control sticks out of the 390 px screen");
+  assert.ok(narrow.canvasWidth > 300 && narrow.canvasHeight > 150, `the canvas is usable: ${JSON.stringify(narrow)}`);
+  await send("Emulation.clearDeviceMetricsOverride");
+  await delay(400);
+
+  assert.equal(externalRequests.size, requestsBefore, "the builder case made no external network request");
+  assert.deepEqual(consoleErrors.slice(errorsBefore), [], "the builder case logged console errors");
+  return { summary, assumptions, frames: frames.length, vehicles_max: Math.max(...frames.map(frame => frame.observation.agents.length)), replay: shown.name, title: shown.title, narrow, clearedScenarios };
+}
+
+// UI-4: custom-scenario mode on the 蓋路 canvas, all with real mouse input. Draw one road, put an entry on its west end (with a
+// vehicle mix), the ego on a lane and a broken-down car further along, drag the car's bar on the time table, run on the C++ core, then
+// find the breakdown in the event list and the ego in the inspector; back in the editor the lanes are coloured by the run's mean
+// speeds, and the package exports as a zip. Self-contained: it does not depend on the `builder` case. C++ core only.
+async function runCustomScenarioCase() {
+  assert.ok(process.env.JUNCTION_CORE_CLI, "The custom-scenario case needs JUNCTION_CORE_CLI (the C++ core).");
+  activeCase = "custom-scenario";
+  const clearedScenarios = await clearScenarios();
+  // A fresh page: the builder case leaves its editor open with its drawing, and a click on 蓋路 would close it instead of opening a new one.
+  await send("Page.navigate", { url: base });
+  await until(() => evaluate(() => document.querySelector("#hud")?.textContent.includes("fps")), "the page reloaded for a fresh editor");
+  const requestsBefore = externalRequests.size;
+  const errorsBefore = consoleErrors.length;
+  const mouse = (type, x, y, extra = {}) => send("Input.dispatchMouseEvent", { type, x, y, button: "left", buttons: type === "mouseReleased" ? 0 : 1, clickCount: 1, ...extra });
+  const toPage = async (wx, wy) => evaluate((x, y) => {
+    const canvas = document.querySelector("#builderPanel .bld-canvas");
+    const rect = canvas.getBoundingClientRect(), view = JSON.parse(canvas.dataset.view);
+    return [rect.left + view.width / 2 + (x - view.cx) * view.scale, rect.top + view.height / 2 - (y - view.cy) * view.scale];
+  }, wx, wy);
+  const clickWorld = async (wx, wy, count = 1) => {
+    const [x, y] = await toPage(wx, wy);
+    await send("Input.dispatchMouseEvent", { type: "mouseMoved", x, y, button: "none", buttons: 0 });
+    for (let i = 1; i <= count; i++) { await mouse("mousePressed", x, y, { clickCount: i }); await mouse("mouseReleased", x, y, { clickCount: i }); }
+  };
+  const saved = async () => {
+    await until(() => evaluate(() => document.querySelector("#builderPanel .bld-save")?.dataset.status === "saved"), "the canvas autosaved", 10_000);
+    const { scenarios } = await json("/studio-api/scenarios");
+    assert.equal(scenarios.length, 1, "one scenario file");
+    return (await json(`/studio-api/scenarios/${encodeURIComponent(scenarios[0].id)}`)).scenario;
+  };
+  const tool = name => click(`#builderPanel [data-tool="${name}"]`);
+  const setField = (field, value) => evaluate((name, text) => {
+    const input = document.querySelector(`#builderPanel [data-field="${name}"]`);
+    input.value = String(text);
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    input.dispatchEvent(new Event("change", { bubbles: true }));
+  }, field, value);
+  const field = name => until(() => evaluate(selector => document.querySelector(`#builderPanel [data-field="${selector}"]`), name), `the ${name} field`);
+
+  await until(() => evaluate(() => !document.querySelector("#builderMode")?.hidden), "the 蓋路 button appears once the service answers");
+  await click("#builderMode");
+  await until(() => evaluate(() => {
+    const canvas = document.querySelector("#builderPanel .bld-canvas");
+    return !document.querySelector("#builderPanel").hidden && canvas?.style.width && canvas.dataset.view;
+  }), "the canvas is sized");
+  await canvasSettled();
+  await field("bld-duration");
+  await setField("bld-duration", 40);
+
+  // one east-west road, an entry on its west end with a car/motorcycle mix
+  await tool("draw");
+  await clickWorld(-100, 0); await clickWorld(100, 0, 2);
+  await tool("entry");
+  await clickWorld(-100, 0);
+  await field("bld-mix-motorcycle");
+  await setField("bld-mix-motorcycle", 1);
+  await until(() => evaluate(() => /機車 50%/.test(document.querySelector('#builderPanel [data-role="mix-shares"]')?.textContent ?? "")), "the mix shares update");
+
+  // the ego on the eastbound lane (south side of the line), with a one-row script
+  await tool("ego");
+  await clickWorld(-60, -1.6);
+  await field("bld-ego-speed");
+  await setField("bld-ego-speed", 5);
+  await click("#builderPanel .bld-script + button");
+  // a broken-down car further along the same lane
+  await tool("event");
+  await evaluate(() => { const select = document.querySelector('#builderPanel [aria-label="事件種類"]'); select.value = "breakdown"; select.dispatchEvent(new Event("change", { bubbles: true })); });
+  await clickWorld(40, -1.6);
+  await field("bld-event-from");
+  const placed = await saved();
+  assert.equal(placed.roads.length, 1);
+  assert.equal(placed.demand.entries.length, 1);
+  assert.deepEqual(placed.demand.entries[0].mix, { car: 1, motorcycle: 1 });
+  assert.equal(placed.ego.road, placed.roads[0].id);
+  assert.equal(placed.ego.direction, "forward");
+  assert.equal(placed.ego.speed_mps, 5);
+  assert.equal(placed.ego.script.length, 1);
+  assert.equal(placed.ego.destination, placed.roads[0].to, "the ego drives on to the east end");
+  assert.deepEqual(placed.events.map(event => [event.kind, event.direction, event.lane_index, event.from_s]), [["breakdown", "forward", 0, 0]]);
+  assert.ok(Math.abs(placed.events[0].s_m - 140) < 2, `the breakdown is 140 m along the road: ${placed.events[0].s_m}`);
+
+  // the time table lists the script row and the breakdown; dragging the breakdown's bar moves its start time
+  await until(() => evaluate(() => document.querySelectorAll("#builderPanel .bld-bar").length === 2), "the time table has two bars");
+  const bar = await evaluate(() => { const rect = document.querySelector('#builderPanel .bld-bar[data-key="event:breakdown-1"]').getBoundingClientRect(); return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2, width: rect.width }; });
+  await send("Input.dispatchMouseEvent", { type: "mouseMoved", x: bar.x, y: bar.y, button: "none", buttons: 0 });
+  await mouse("mousePressed", bar.x, bar.y);
+  for (let i = 1; i <= 5; i++) await send("Input.dispatchMouseEvent", { type: "mouseMoved", x: bar.x + 12 * i, y: bar.y, button: "left", buttons: 1 });
+  await mouse("mouseReleased", bar.x + 60, bar.y);
+  const dragged = await until(async () => { const doc = await saved(); return doc.events[0].from_s > 0 ? doc : null; }, "the drag moved the breakdown's start");
+  assert.ok(dragged.events[0].from_s > 0.5 && dragged.events[0].from_s < 20, `moved to ${dragged.events[0].from_s} s`);
+  await send("Page.captureScreenshot", { format: "png", optimizeForSpeed: true }, 20_000).then(image => writeFile(join(output, "custom-editor.png"), Buffer.from(image.data, "base64")));
+
+  // the check passes, then run it
+  await until(() => evaluate(() => /0 擋住/.test(document.querySelector("#builderPanel .bld-summary")?.textContent ?? "")
+    && !document.querySelector("#builderPanel .bld-simulate").disabled), "the check passes and 模擬 is enabled", 20_000);
+  assert.equal(await evaluate(() => document.querySelector("#builderPanel .bld-export").disabled), false, "export is on once nothing blocks");
+  await click("#builderPanel .bld-simulate");
+  await until(() => evaluate(() => {
+    const header = document.querySelector("#sourceName");
+    return document.querySelector("#builderPanel").hidden && header.dataset.run && !document.querySelector("#loadProgress").textContent.startsWith("讀取中");
+  }), "the replay opened in the 3D view", 90_000);
+  const shown = await evaluate(() => ({ name: document.querySelector("#sourceName").dataset.run, title: document.querySelector("#sourceName").textContent }));
+  published.add(shown.name);
+  assert.match(shown.title, /\[C\+\+\]/u);
+  const frames = (await readFile(join(runs, shown.name), "utf8")).trim().split(/\r?\n/).map(line => JSON.parse(line)).filter(line => line.type === "frame");
+  assert.equal(frames.length, 401, "40 s at 10 ticks per second plus the first frame");
+  const disabled = frames.flatMap(frame => frame.events).find(event => event.type === "vehicle_disabled");
+  assert.equal(disabled?.agent_id, "breakdown-1", "the core disabled the placed car");
+  assert.ok(frames.some(frame => frame.observation.agents.some(agent => agent.id === "ego")), "the ego is in the replay");
+
+  // the event list has the breakdown; picking it selects that car in the observation panel
+  await evaluate(() => { const search = document.querySelector("#eventSearch"); search.value = "車輛失去行駛能力"; search.dispatchEvent(new Event("input", { bubbles: true })); });
+  await until(() => evaluate(() => document.querySelector("#eventList .event-row b")?.textContent === "車輛失去行駛能力"), "the breakdown is in the event list");
+  await evaluate(() => [...document.querySelectorAll("#eventList .event-row")].find(row => row.textContent.includes("breakdown-1")).click());
+  await click('#eventDetail [data-actor="breakdown-1"]');
+  await until(() => evaluate(() => [...document.querySelectorAll("#selectedBody dd")].some(node => node.textContent === "breakdown-1")), "the breakdown car is selected");
+  // the ego can be picked in the inspector from its own event
+  await evaluate(() => { const search = document.querySelector("#eventSearch"); search.value = "ego"; search.dispatchEvent(new Event("input", { bubbles: true })); });
+  await until(() => evaluate(() => document.querySelectorAll("#eventList .event-row").length > 0), "the ego has events");
+  await click("#eventList .event-row");
+  await click('#eventDetail [data-actor="ego"]');
+  await until(() => evaluate(() => [...document.querySelectorAll("#selectedBody dd")].some(node => node.textContent === "ego")), "the ego is selected in the inspector");
+  await send("Page.captureScreenshot", { format: "png", optimizeForSpeed: true }, 20_000).then(image => writeFile(join(output, "custom-replay.png"), Buffer.from(image.data, "base64")));
+
+  // back to the editor: the lanes are coloured by the run (the eastbound lane had traffic, the westbound one none)
+  await click("#builderMode");
+  await until(() => evaluate(() => !document.querySelector("#builderPanel").hidden && document.querySelector("#builderPanel .bld-canvas").dataset.grades), "the lanes are coloured");
+  const grades = Object.fromEntries(JSON.parse(await evaluate(() => document.querySelector("#builderPanel .bld-canvas").dataset.grades)));
+  const road = placed.roads[0].id;
+  assert.ok(["free", "slow", "jam"].includes(grades[`${road}:f0`]), `the eastbound lane has a grade: ${JSON.stringify(grades)}`);
+  assert.equal(grades[`${road}:b0`], "none", "the westbound lane saw no vehicle");
+  assert.equal(await evaluate(() => document.querySelector("#builderPanel .bld-legend").hidden), false, "the legend is shown");
+  await send("Page.captureScreenshot", { format: "png", optimizeForSpeed: true }, 20_000).then(image => writeFile(join(output, "custom-colours.png"), Buffer.from(image.data, "base64")));
+
+  // the package exports as a zip whose hash is the compiler's
+  const exported = await evaluate(async id => {
+    const compile = await fetch("/studio-api/scenarios/compile", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id }) }).then(response => response.json());
+    const response = await fetch(`/studio-api/scenarios/${encodeURIComponent(id)}/package.zip`);
+    const bytes = new Uint8Array(await response.arrayBuffer());
+    return { status: response.status, type: response.headers.get("content-type"), magic: [...bytes.slice(0, 2)], size: bytes.length, sha: response.headers.get("x-package-sha256"), compiled: compile.package_sha256 };
+  }, placed.id);
+  assert.deepEqual([exported.status, exported.type, exported.magic], [200, "application/zip", [0x50, 0x4b]]);
+  assert.equal(exported.sha, exported.compiled);
+
+  // the saved scenario is in the 情境 tab's 自訂場景 category; 直接開始 runs it again on the C++ core and opens the new replay
+  await click("#builderMode");
+  await until(() => evaluate(() => document.querySelector("#builderPanel").hidden), "the editor is closed");
+  await click('[data-tab="scenes"]');
+  await evaluate(() => { const topic = document.querySelector('#scenarioList').closest("section, div").querySelector('select[aria-label="案例類別"]') ?? document.querySelector('select[aria-label="案例類別"]');
+    topic.value = "自訂場景"; topic.dispatchEvent(new Event("change", { bubbles: true })); });
+  await until(() => evaluate(id => document.querySelector(`#scenarioList .card[data-id="user-scenario:${id}"]`) !== null, placed.id), "the saved scenario is listed in the library");
+  await click(`#scenarioList .card[data-id="user-scenario:${placed.id}"]`);
+  const again = await until(() => evaluate(first => {
+    const name = document.querySelector("#sourceName").dataset.run;
+    return name && name !== first && !document.querySelector("#loadProgress").textContent.startsWith("讀取中") ? name : null;
+  }, shown.name), "the library run opened a new replay", 90_000);
+  published.add(again);
+  assert.notEqual(again, shown.name);
+
+  assert.equal(externalRequests.size, requestsBefore, "the custom-scenario case made no external network request");
+  assert.deepEqual(consoleErrors.slice(errorsBefore), [], "the custom-scenario case logged console errors");
+  return { replay: shown.name, title: shown.title, frames: frames.length, grades, zip_bytes: exported.size, library_run: again, package_sha256: exported.sha, breakdown_from_s: dragged.events[0].from_s, clearedScenarios };
+}
+
+// UI-5: a custom-scenario experiment in the 「實驗」 tab. The crossing demo (bundled), corner radius swept over two values and two seeds,
+// 30 s of simulated time, one run after another on the C++ core. Checks the form, the results table, the line chart and the
+// single-run time-series chart, the run hashes, and the CSV, repro.json and series downloads. C++ core only.
+async function runLabUserCase() {
+  assert.ok(process.env.JUNCTION_CORE_CLI, "The lab-user case needs JUNCTION_CORE_CLI (the C++ core).");
+  activeCase = "lab-user";
+  const requestsBefore = externalRequests.size;
+  const errorsBefore = consoleErrors.length;
+  await until(() => evaluate(() => {
+    const tab = document.querySelector('[data-tab="experiment"]');
+    if (!tab || tab.hidden) return false;
+    tab.click();
+    return true;
+  }), "experiment tab");
+  await until(() => evaluate(() => Boolean(document.querySelector("#experimentTarget"))), "experiment form");
+  const pick = (selector, value) => evaluate((selector, value) => {
+    const select = document.querySelector(selector);
+    select.value = value;
+    select.dispatchEvent(new Event("change", { bubbles: true }));
+  }, selector, value);
+  const CORNER = "路口 c 圓角半徑（m）";
+  // The demonstration design fills the form (and starts nothing): 2 corner radii x 2 green times x 2 seeds.
+  await pick("#experimentExample", "crossing-corner-green");
+  await until(() => evaluate(() => document.querySelector(".exp-count")?.textContent === "共 8 次執行"), "demonstration design in the form");
+  const demo = await evaluate(() => ({ target: document.querySelector("#experimentTarget").value, note: document.querySelector(".experiment-panel .hint")?.textContent }));
+  assert.equal(demo.target, "user-scenario:crossing-demo");
+  // The design of this case: the target again (a fresh form), corner radius 6 and 12, two seeds, 30 s.
+  await pick("#experimentTarget", "user-scenario:crossing-demo");
+  await until(() => evaluate(label => [...document.querySelectorAll(".exp-param-label")].some(node => node.textContent === label), CORNER), "scenario parameters");
+  await evaluate(label => {
+    const type = (input, value) => {
+      input.value = value;
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+    };
+    const fieldInput = text => [...document.querySelectorAll("#experimentHost .field")].find(field => field.querySelector("span")?.textContent.startsWith(text))?.querySelector("input");
+    type(fieldInput("模擬時長"), "30");
+    type(document.querySelector('#experimentHost input[aria-label="種子次數"]'), "2");
+    const param = [...document.querySelectorAll(".exp-param")].find(node => node.querySelector(".exp-param-label").textContent === label);
+    param.querySelector('.exp-sweep input[type="checkbox"]').click();
+    type(param.querySelector(`input[aria-label="${label}掃描值"]`), "6, 12");
+  }, CORNER);
+  await until(() => evaluate(() => document.querySelector(".exp-count")?.textContent === "共 4 次執行"), "valid custom-scenario design");
+  const form = await evaluate(() => ({
+    estimate: document.querySelector(".exp-summary").textContent,
+    labels: [...document.querySelectorAll("#experimentHost .field span")].map(node => node.textContent),
+    group: [...document.querySelectorAll("#experimentTarget optgroup")].map(node => node.label),
+  }));
+  assert.match(form.estimate, /依序執行/u);
+  assert.ok(!form.labels.some(label => label.includes("平行")), form.labels.join("|"));
+  assert.ok(form.group.includes("自訂場景"), form.group.join("|"));
+  await click("#experimentHost button.primary");
+  const id = await until(() => evaluate(() => document.querySelector(".exp-item")?.dataset.id), "experiment created");
+  await evaluate(() => [...document.querySelectorAll(".exp-item .exp-actions button")].find(node => node.textContent === "結果").click());
+  await until(() => evaluate(() => !document.querySelector("#experimentResults").hidden), "results panel");
+  await until(() => evaluate(() => document.querySelector("#experimentResults .exr-head .exp-status")?.textContent === "完成"
+    && document.querySelectorAll("#experimentResults svg circle").length === 2), "custom-scenario experiment results", 120_000);
+  const view = await evaluate(() => ({
+    rows: document.querySelectorAll("#experimentResults tbody tr.pt-row").length,
+    metrics: [...document.querySelectorAll("#experimentResults .exr-metric option")].map(node => node.textContent),
+    charts: [...document.querySelectorAll("#experimentResults .exr-chart option")].map(node => node.value),
+    csv: document.querySelector('#experimentResults a[href$="results.csv"]')?.getAttribute("href"),
+  }));
+  assert.equal(view.rows, 2);
+  assert.ok(view.metrics.some(text => text.startsWith("traffic.throughput_veh_h・交通指標")), view.metrics.slice(0, 5).join("|"));
+  assert.ok(view.metrics.some(text => text.startsWith("traffic.queue_max_m")));
+  assert.ok(view.charts.includes("series"), view.charts.join("|"));
+  // The single-run time series: one line per design point (the chart waits for the series files of the two runs).
+  await pick("#experimentResults .exr-chart", "series");
+  await until(() => evaluate(() => document.querySelectorAll("#experimentResults .exr-svg polyline").length === 2), "time-series chart");
+  await pick("#experimentResults .exr-series-key", "queue_m");
+  await until(() => evaluate(() => /最大排隊長度（m）/u.test(document.querySelector("#experimentResults .exr-svg")?.textContent ?? "")), "queue time series");
+  const series = await evaluate(() => ({
+    legend: [...document.querySelectorAll("#experimentResults .exr-svg .legend text")].map(node => node.textContent),
+    download: document.querySelector("#experimentResults a.exr-svg-download")?.getAttribute("href") ?? "",
+  }));
+  assert.deepEqual(series.legend, ["corner.c = 6", "corner.c = 12"]);
+  assert.ok(series.download.startsWith("data:image/svg+xml;charset=utf-8,"));
+  // The run details carry the scenario and package hashes.
+  await pick("#experimentResults .exr-chart", "line");
+  await click("#experimentResults tbody tr.pt-row");
+  await until(() => evaluate(() => document.querySelectorAll("#experimentResults .exr-run").length >= 2), "run details");
+  const detail = await evaluate(() => document.querySelector("#experimentResults .exr-run").textContent);
+  assert.match(detail, /場景雜湊/u);
+  assert.match(detail, /套件雜湊/u);
+  // Downloads: the CSV, repro.json (scenario file hash, package hash per run) and the series of one run.
+  const downloads = await evaluate(async (csvHref, id) => {
+    const csv = await fetch(csvHref);
+    const repro = await fetch(document.querySelector("#experimentResults a.exr-repro").getAttribute("href"));
+    const series = await fetch(`/studio-api/experiments/${encodeURIComponent(id)}/series/r0000.json`);
+    return { csvStatus: csv.status, csvHead: (await csv.text()).split(/\r?\n/)[0], reproStatus: repro.status, repro: await repro.json(), seriesStatus: series.status, series: await series.json() };
+  }, view.csv, id);
+  assert.equal(downloads.csvStatus, 200);
+  assert.ok(downloads.csvHead.startsWith("run_id,") && downloads.csvHead.includes("corner.c") && downloads.csvHead.includes("traffic.throughput_veh_h"), downloads.csvHead.slice(0, 200));
+  assert.equal(downloads.reproStatus, 200);
+  assert.equal(downloads.repro.engine, "cpp");
+  assert.equal(downloads.repro.seeds.length, 2);
+  assert.match(downloads.repro.scenario.file_sha256, /^[0-9a-f]{64}$/);
+  assert.equal(downloads.repro.runs.length, 4);
+  assert.ok(downloads.repro.runs.every(run => /^[0-9a-f]{64}$/.test(run.package_sha256) && /^[0-9a-f]{64}$/.test(run.scenario_sha256)));
+  assert.equal(new Set(downloads.repro.runs.map(run => run.package_sha256)).size, 4, "every design point and seed compiles to its own package");
+  assert.equal(downloads.seriesStatus, 200);
+  assert.equal(downloads.series.schema, "junction-traffic-series-v1");
+  assert.equal(externalRequests.size, requestsBefore, "the lab-user case made no external network request");
+  const image = await send("Page.captureScreenshot", { format: "png", optimizeForSpeed: true }, 20_000);
+  await writeFile(join(output, "lab-user.png"), Buffer.from(image.data, "base64"));
+  await evaluate(() => document.querySelector("#experimentResults .exr-close").click());
+  await until(() => evaluate(() => document.querySelector("#experimentResults").hidden), "results panel closed");
+  const deleted = await evaluate(async id => (await fetch(`/studio-api/experiments/${encodeURIComponent(id)}/delete`, {
+    method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" })).status, id);
+  assert.equal(deleted, 200);
+  assert.deepEqual(consoleErrors.slice(errorsBefore), [], "the lab-user case logged console errors");
+  return { id, rows: view.rows, metrics: view.metrics.length, seriesLines: 2, csvHeader: downloads.csvHead.slice(0, 40), repro: downloads.repro.schema,
+    scenario_file_sha256: downloads.repro.scenario.file_sha256, screenshot: "lab-user.png" };
+}
+
+// Start page and full-screen map. The suite blocks every non-local request, so the OSM tile requests fail here: that is the
+// "offline" path under test. Blocked loads also write console errors and externalRequests entries; both are filtered by
+// tile host (any other error or request still fails the case) and the tile requests are removed from externalRequests
+// afterwards so the final "no third-party request" assertion keeps its meaning.
+async function runMapHomeCase() {
+  activeCase = "map-home";
+  const tileHost = "tile.openstreetmap.org";
+  const errorsBefore = consoleErrors.length;
+  const press = async (key, vk, text) => {
+    const common = { key, code: key.length === 1 ? undefined : key, windowsVirtualKeyCode: vk, nativeVirtualKeyCode: vk };
+    await send("Input.dispatchKeyEvent", { type: text ? "keyDown" : "rawKeyDown", ...common, ...(text && { text }) });
+    await send("Input.dispatchKeyEvent", { type: "keyUp", ...common });
+  };
+  const shot = async name => {
+    const image = await send("Page.captureScreenshot", { format: "png", optimizeForSpeed: true }, 20_000);
+    await writeFile(join(output, name), Buffer.from(image.data, "base64"));
+    return name;
+  };
+  const ready = async url => {
+    await send("Page.navigate", { url });
+    await until(() => evaluate(() => document.querySelector("#hud")?.textContent.includes("fps") && document.querySelector("#serverStatus")?.classList.contains("ok")), "Studio reloaded");
+  };
+  const mapOpen = () => evaluate(() => !document.querySelector("#mapHome").hidden && document.querySelector(".layout").classList.contains("is-map-home") && Boolean(document.querySelector(".map-surface")));
+  const sheetState = () => evaluate(() => {
+    const sheet = document.querySelector(".map-sheet");
+    return { open: !sheet.hidden, role: sheet.getAttribute("role"), title: sheet.querySelector("h2")?.textContent, focused: document.activeElement?.id || document.activeElement?.dataset?.id || "" };
+  });
+  const tileRequests = () => [...externalRequests].filter(href => new URL(href).host === tileHost);
+
+  // 1. start page: two main cards (examples, world map) plus runs and places, no outgoing request before the map opens, the scene-library button still works
+  const requestsBefore = externalRequests.size;
+  await ready(base);
+  const home = await evaluate(() => ({
+    cards: [...document.querySelectorAll("#homeStart [data-home]")].map(card => card.dataset.home),
+    places: document.querySelectorAll("#homePlaces button").length,
+    hasLibraryButton: Boolean(document.querySelector("#openSceneLibrary")), mapHidden: document.querySelector("#mapHome").hidden,
+  }));
+  assert.deepEqual(home.cards, ["examples", "world", "runs", "places"]);
+  assert.equal(home.places, 8);
+  assert.ok(home.hasLibraryButton && home.mapHidden);
+  await delay(500);
+  assert.equal(externalRequests.size, requestsBefore, "the start page made no outgoing request");
+  const startLayout = () => evaluate(() => {
+    const shown = selector => [...document.querySelectorAll(selector)].some(node => node.getClientRects().length > 0);
+    const cardTops = [...document.querySelectorAll("#homeStart .home-card")].map(card => Math.round(card.getBoundingClientRect().top));
+    const stage = document.querySelector(".stage").getBoundingClientRect(), header = document.querySelector("#workspaceHeader").getBoundingClientRect();
+    return { start: document.body.classList.contains("is-start"), sidebar: shown("#workspacePanel"), inspector: shown("#inspectorPanel"), camera: shown(".camera-bar"),
+      transport: shown("#workspaceTransport"), drawerButtons: shown("[data-open-drawer]"), fullWidth: Math.abs(stage.width - innerWidth) <= 2,
+      underHeader: Math.abs(stage.top - header.bottom) <= 2, oneRow: new Set(cardTops).size === 1 };
+  });
+  assert.deepEqual(await startLayout(), { start: true, sidebar: false, inspector: false, camera: false, transport: false, drawerButtons: true, fullWidth: true, underHeader: true, oneRow: true },
+    "the start page is a full-width landing page: no workbench chrome, the drawer buttons stay reachable, the two main cards sit in one row");
+  const homeShot = await shot("map-home-start.png");
+  await click("#openSceneLibrary");
+  assert.equal(await evaluate(() => document.querySelector('[data-tab="scenes"]').getAttribute("aria-selected")), "true", "the scene-library button opens the scenes tab");
+  assert.deepEqual(await startLayout(), { start: false, sidebar: true, inspector: true, camera: true, transport: true, drawerButtons: false, fullWidth: false, underHeader: true, oneRow: true },
+    "the scene library brings the workbench layout back");
+
+  // 2. the world map card: full-screen map, 3D view hidden
+  await click("#openWorld");
+  await until(mapOpen, "map opened");
+  const geometry = await evaluate(() => {
+    const surface = document.querySelector(".map-surface").getBoundingClientRect(), header = document.querySelector("#workspaceHeader").getBoundingClientRect();
+    return { width: surface.width, height: surface.height, top: surface.top, innerWidth, innerHeight, headerBottom: header.bottom,
+      viewportHidden: document.querySelector("#viewport").hidden, transportHidden: document.querySelector("#workspaceTransport").hidden };
+  });
+  assert.ok(Math.abs(geometry.width - geometry.innerWidth) <= 2 && Math.abs(geometry.height - (geometry.innerHeight - geometry.headerBottom)) <= 2, JSON.stringify(geometry));
+  assert.ok(geometry.viewportHidden && geometry.transportHidden, "the 3D view and the transport bar are hidden");
+
+  // 3. blocked tiles: offline fallback, 8 pins, attribution
+  await until(() => evaluate(() => document.querySelector(".map-surface").dataset.tiles === "offline"), "tiles reported offline");
+  const offline = await evaluate(() => {
+    const link = [...document.querySelectorAll(".map-attribution a")].find(node => node.href.endsWith("openstreetmap.org/copyright"));
+    const rect = link?.getBoundingClientRect();
+    return { pins: document.querySelectorAll(".map-pin").length, notice: document.querySelector(".map-notice").textContent, noticeShown: !document.querySelector(".map-notice").hidden,
+      live: document.querySelector('[role="status"].map-sr').textContent, link: link?.textContent, inside: Boolean(rect && rect.width && rect.bottom <= innerHeight && rect.right <= innerWidth),
+      gridShown: !document.querySelector(".map-grid").hidden };
+  });
+  assert.equal(offline.pins, 8);
+  assert.ok(offline.noticeShown && /無底圖/u.test(offline.notice), offline.notice);
+  assert.ok(offline.inside && offline.link === "© OpenStreetMap contributors", JSON.stringify(offline));
+  assert.ok(offline.gridShown, "offline shows the lat/lon grid");
+  assert.ok(tileRequests().length > 0 && tileRequests().length <= 12, `tile requests stay few and only target the tile host (${tileRequests().length})`);
+  assert.deepEqual([...externalRequests].filter(href => new URL(href).host !== tileHost), [], "only tile requests left the page");
+
+  // 4. keyboard on the map: arrows pan, + zooms, Tab reaches the pins in north-to-south order, Enter opens the sheet, Escape closes it
+  await evaluate(() => document.querySelector(".map-surface").focus());
+  const before = await evaluate(() => ({ center: document.querySelector(".map-surface").dataset.center, zoom: Number(document.querySelector(".map-surface").dataset.zoom) }));
+  await press("ArrowRight", 39);
+  await until(() => evaluate(center => document.querySelector(".map-surface").dataset.center !== center, before.center), "arrow key panned");
+  await press("Tab", 9);
+  const firstPin = await evaluate(() => document.activeElement?.dataset?.id);
+  assert.equal(firstPin, "place-oxford-the-plain", "the first pin in Tab order is the northernmost place");
+  await press("Tab", 9);
+  assert.equal(await evaluate(() => document.activeElement?.dataset?.id), "place-london-bloomsbury");
+  await evaluate(() => document.querySelector('.map-pin[data-id="place-oxford-the-plain"]').focus());
+  await press("Enter", 13, "\r");
+  await until(async () => (await sheetState()).open, "sheet opened by Enter");
+  const opened = await sheetState();
+  assert.equal(opened.role, "complementary");
+  assert.match(opened.title, /牛津/u);
+  const mapShot = await shot("map-home-map.png");
+  await press("Escape", 27);
+  const closed = await sheetState();
+  assert.equal(closed.open, false);
+  assert.equal(closed.focused, "place-oxford-the-plain", "Escape returns focus to the pin");
+  await evaluate(() => document.querySelector(".map-surface").focus());
+  await press("+", 187, "+");
+  await until(() => evaluate(zoom => Number(document.querySelector(".map-surface").dataset.zoom) === zoom + 1, before.zoom), "plus zoomed in");
+
+  // 5. the sheet's 開啟 button goes through the site-import path
+  await click('.map-list-items button[data-id="place-a05"]');
+  await until(async () => (await sheetState()).open, "sheet for A05");
+  await until(() => evaluate(() => [...document.querySelectorAll(".map-sheet-actions button")].some(button => !button.disabled)), "snapshot available");
+  const labels = await evaluate(() => [...document.querySelectorAll(".map-sheet-actions button")].map(button => button.textContent));
+  assert.deepEqual(labels, ["開啟（標準）", "開啟（人行道版）"]);
+  await evaluate(() => document.querySelector(".map-sheet-actions button").click());
+  await until(() => evaluate(() => !document.querySelector(".layout").classList.contains("is-map-home")), "map closed after 開啟");
+  const site = await evaluate(() => {
+    const form = document.querySelector("[data-site-import]");
+    const field = text => [...form.querySelectorAll("label.field")].find(label => label.querySelector("span")?.textContent.startsWith(text))?.querySelector("input, select");
+    return { open: form.open, coordinate: field("座標")?.value, snapshot: field("圖資來源")?.value, tab: document.querySelector('[data-tab="core"]').getAttribute("aria-selected") };
+  });
+  assert.deepEqual(site, { open: true, coordinate: "25.006206,121.312167", snapshot: "research/fixtures/place-a05/osm.json", tab: "true" });
+
+  // 6. the map is exclusive with the region and builder screens
+  await click("#mapMode");
+  await until(mapOpen, "map reopened from the top bar");
+  await click("#regionMode");
+  await until(() => evaluate(() => document.querySelector(".layout").classList.contains("is-region-map") && !document.querySelector(".layout").classList.contains("is-map-home") && document.querySelector("#mapHome").hidden), "region map replaced the map");
+  await click("#mapMode");
+  await until(() => evaluate(() => document.querySelector(".layout").classList.contains("is-map-home") && !document.querySelector(".layout").classList.contains("is-region-map") && document.querySelector("#regionPanel").hidden), "map replaced the region map");
+  await click("#builderMode");
+  await until(() => evaluate(() => document.querySelector(".layout").classList.contains("is-builder") && !document.querySelector(".layout").classList.contains("is-map-home")), "the editor replaced the map");
+  await click("#mapMode");
+  await until(() => evaluate(() => document.querySelector(".layout").classList.contains("is-map-home") && !document.querySelector(".layout").classList.contains("is-builder")), "map replaced the editor");
+  await click("#mapBack");
+  await until(() => evaluate(() => !document.querySelector(".layout").classList.contains("is-map-home") && !document.querySelector("#viewport").hidden), "back to the start page");
+  assert.equal(await evaluate(() => document.querySelector("#emptyState").hidden), false, "the start page is shown again");
+
+  // 7. keyboard isolation (review blocker): with a sandbox playing, keys on the map must not drive the 3D scene
+  await click('[data-tab="scenes"]');
+  await until(() => evaluate(() => {
+    const card = [...document.querySelectorAll("#scenarioList .card")].find(item => item.querySelector("strong")?.textContent === "十字號誌路口");
+    if (!card) return false;
+    card.click();
+    return true;
+  }), "sandbox card");
+  await until(() => evaluate(() => document.querySelector("#sourceName")?.textContent.startsWith("十字號誌路口") && document.querySelector("#playButton").textContent === "⏸"), "sandbox playing");
+  const scene = () => evaluate(() => ({ play: document.querySelector("#playButton").textContent, camera: document.querySelector('[data-camera][aria-pressed="true"]')?.dataset.camera,
+    time: document.querySelector("#timeLabel").textContent, seconds: parseFloat(document.querySelector("#timeLabel").textContent), source: document.querySelector("#sourceName").textContent }));
+  await until(async () => (await scene()).seconds >= 3, "the sandbox ran for a few seconds");
+  await click("#mapMode");
+  await until(mapOpen, "map opened over the sandbox");
+  await delay(300);
+  const frozen = await scene();
+  await evaluate(() => document.querySelector(".map-surface").focus());
+  // Each of these would pause, step, reset or re-aim the 3D scene if the global shortcut handler saw it. The UI only
+  // refreshes in the render loop, which is paused too, so look at the scene after the map closes: still playing, same
+  // camera, and the clock moved on from where it was (a reset would send it back to ~0, a pause would stop it).
+  for (const [key, vk, text] of [[" ", 32, " "], ["ArrowRight", 39], ["ArrowLeft", 37], ["3", 51, "3"], ["f", 70, "f"], ["r", 82, "r"], ["+", 187, "+"], ["-", 189, "-"]]) await press(key, vk, text);
+  await delay(700);
+  assert.deepEqual(await scene(), frozen, "the render loop is paused while the map is open");
+  await click("#mapBack");
+  await delay(1500);
+  const resumed = await scene();
+  assert.equal(resumed.play, "⏸", "still playing: Space did not pause it");
+  assert.equal(resumed.camera, frozen.camera, "the camera key did not change the 3D camera");
+  assert.ok(resumed.seconds > frozen.seconds, `the clock moved on (${frozen.time} -> ${resumed.time}): not reset or paused`);
+
+  // 8. a narrow window: the side sheet becomes a bottom drawer
+  await send("Emulation.setDeviceMetricsOverride", { width: 800, height: 900, deviceScaleFactor: 1, mobile: false });
+  await delay(300);
+  await click("#mapMode");
+  await until(mapOpen, "map opened in a narrow window");
+  await click('.map-list-items button[data-id="place-chicago-pilsen"]');
+  await until(async () => (await sheetState()).open, "narrow sheet");
+  const narrow = await evaluate(() => {
+    const sheet = document.querySelector(".map-sheet").getBoundingClientRect();
+    return { left: sheet.left, right: sheet.right, bottom: sheet.bottom, innerWidth, innerHeight, scrollsSideways: document.documentElement.scrollWidth > innerWidth };
+  });
+  assert.ok(narrow.left <= 1 && Math.abs(narrow.right - narrow.innerWidth) <= 1 && Math.abs(narrow.bottom - narrow.innerHeight) <= 1, JSON.stringify(narrow));
+  assert.equal(narrow.scrollsSideways, false);
+  await shot("map-home-narrow.png");
+  await send("Emulation.clearDeviceMetricsOverride");
+  await delay(300);
+
+  // 8b. other ways out of the landing layout: a header drawer button, a loaded scene; a narrow window keeps the workbench layout
+  await ready(base);
+  assert.equal((await startLayout()).start, true, "the start page is shown again after a reload");
+  await click('[data-open-drawer="inspectorPanel"]');
+  assert.deepEqual(await startLayout(), { start: false, sidebar: true, inspector: true, camera: true, transport: true, drawerButtons: false, fullWidth: false, underHeader: true, oneRow: true },
+    "a drawer button brings the workbench layout back");
+  await ready(base);
+  await evaluate(() => document.querySelector("#scenarioList .card").click());
+  await until(() => evaluate(() => document.querySelector("#emptyState").hidden), "a scene loaded from the start page");
+  assert.equal((await startLayout()).start, false, "a loaded scene brings the workbench layout back");
+  assert.equal((await startLayout()).sidebar, true);
+  await send("Emulation.setDeviceMetricsOverride", { width: 800, height: 900, deviceScaleFactor: 1, mobile: false });
+  await ready(base);
+  const narrowStart = await startLayout();
+  assert.equal(narrowStart.transport, true, "narrow windows keep the current layout: the transport bar stays");
+  assert.equal(narrowStart.camera, true);
+  assert.equal(narrowStart.sidebar, false, "the narrow drawers stay closed");
+  await send("Emulation.clearDeviceMetricsOverride");
+  await delay(300);
+
+  // 9. ?home=0 keeps the old plain screen
+  await ready(`${base}/?home=0`);
+  const compact = await evaluate(() => ({ compact: document.querySelector("#emptyState").classList.contains("is-compact"),
+    search: document.querySelector("#homeSearch").getClientRects().length, places: document.querySelector("#homePlaces").getClientRects().length,
+    button: document.querySelector("#openSceneLibrary").getClientRects().length }));
+  assert.deepEqual(compact, { compact: true, search: 0, places: 0, button: 1 });
+  assert.deepEqual([(await startLayout()).start, (await startLayout()).sidebar], [false, true], "?home=0 keeps the workbench layout");
+
+  // blocked tile loads are the expected noise: drop them, then nothing else may remain
+  const tiles = tileRequests().length;
+  for (const href of tileRequests()) externalRequests.delete(href);
+  const unexpected = consoleErrors.slice(errorsBefore).filter(message => !message.includes(tileHost));
+  assert.deepEqual(unexpected, [], "the map-home case logged console errors other than blocked tile loads");
+  assert.deepEqual([...externalRequests], [], "only tile requests left the page");
+  return { cards: home.cards, places: home.places, tileRequests: tiles, tilesStatus: "offline", pins: offline.pins, firstPin, site, narrow,
+    screenshots: [homeShot, mapShot, "map-home-narrow.png"] };
+}
+
+// The example atlas (planar map), the night theme, street vectors, footprints, run badges and smooth zoom. Like map-home it
+// reloads the page itself and blocks no request of its own: tiles fail under the smoke's network block, which is expected.
+async function runMapAtlasCase() {
+  activeCase = "map-atlas";
+  const tileHost = "tile.openstreetmap.org";
+  const errorsBefore = consoleErrors.length;
+  const requestsBefore = externalRequests.size;
+  const press = async (key, vk, text) => {
+    const common = { key, code: key.length === 1 ? undefined : key, windowsVirtualKeyCode: vk, nativeVirtualKeyCode: vk };
+    await send("Input.dispatchKeyEvent", { type: text ? "keyDown" : "rawKeyDown", ...common, ...(text && { text }) });
+    await send("Input.dispatchKeyEvent", { type: "keyUp", ...common });
+  };
+  const shot = async name => {
+    const image = await send("Page.captureScreenshot", { format: "png", optimizeForSpeed: true }, 20_000);
+    await writeFile(join(output, name), Buffer.from(image.data, "base64"));
+    return name;
+  };
+  const ready = async url => {
+    await send("Page.navigate", { url });
+    await until(() => evaluate(() => document.querySelector("#hud")?.textContent.includes("fps") && document.querySelector("#serverStatus")?.classList.contains("ok")), "Studio reloaded");
+  };
+  const mapOpen = mode => () => evaluate(expected => !document.querySelector("#mapHome").hidden && document.querySelector("#mapHome").dataset.mode === expected
+    && document.querySelector(".layout").classList.contains("is-map-home"), mode);
+  const sheet = () => evaluate(() => {
+    const node = document.querySelector(".map-sheet");
+    return { open: !node.hidden, title: node.querySelector("h2")?.textContent, actions: [...node.querySelectorAll("[data-action]")].map(button => button.dataset.action),
+      text: node.textContent, focused: document.activeElement?.dataset?.id || document.activeElement?.id || "" };
+  });
+  const painted = selector => evaluate(query => {
+    const canvas = document.querySelector(query);
+    const data = canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height).data;
+    let count = 0;
+    for (let i = 3; i < data.length; i += 4) if (data[i]) count++;
+    return count;
+  }, selector);
+  const tileRequests = () => [...externalRequests].filter(href => new URL(href).host === tileHost);
+  const world = ".map-surface:not(.is-planar)", planar = ".map-surface.is-planar";
+
+  // 1. start page -> 範例 card -> the atlas, full screen, blueprint, no tiles, the scene library still there
+  await ready(base);
+  assert.deepEqual(await evaluate(() => ({ atlas: Boolean(document.querySelector("#openAtlas")), library: Boolean(document.querySelector("#openSceneLibrary")),
+    inCard: document.querySelector('[data-home="examples"]').contains(document.querySelector("#openAtlas")) })), { atlas: true, library: true, inCard: true });
+  await click("#openAtlas");
+  await until(mapOpen("atlas"), "atlas opened from the start page");
+  await until(() => evaluate(planar => document.querySelectorAll(`${planar} .map-pin-slot`).length > 100, planar), "atlas slots built");
+  const opened = await evaluate(planar => {
+    const surface = document.querySelector(planar).getBoundingClientRect(), header = document.querySelector("#workspaceHeader").getBoundingClientRect();
+    const badge = document.querySelector("#mapBadge");
+    return { width: surface.width, height: surface.height, innerWidth, innerHeight, headerBottom: header.bottom, theme: document.querySelector("#mapHome").dataset.theme,
+      badge: !badge.hidden && badge.textContent, tiles: document.querySelector(planar).dataset.tiles, viewportHidden: document.querySelector("#viewport").hidden,
+      nightShown: document.querySelector("#mapTheme").getClientRects().length, worldSurfaces: document.querySelectorAll(".map-surface:not(.is-planar)").length,
+      slots: document.querySelectorAll(`${planar} .map-pin-slot`).length, listed: document.querySelectorAll(".map-list-items button").length,
+      unlabeled: [...document.querySelectorAll(`${planar} .map-pin`)].filter(pin => !pin.getAttribute("aria-label")).length,
+      districts: document.querySelectorAll(`${planar} .map-pin-district`).length, headings: [...document.querySelectorAll(".map-list-heading")].map(node => node.textContent) };
+  }, planar);
+  assert.ok(Math.abs(opened.width - opened.innerWidth) <= 2 && Math.abs(opened.height - (opened.innerHeight - opened.headerBottom)) <= 2, JSON.stringify(opened));
+  assert.equal(opened.theme, "blueprint");
+  assert.equal(opened.badge, "示意位置");
+  assert.equal(opened.tiles, "none", "the atlas loads no tiles");
+  assert.ok(opened.viewportHidden);
+  assert.equal(opened.nightShown, 0, "the atlas has one fixed theme");
+  assert.equal(opened.worldSurfaces, 0, "the world map is not even built");
+  assert.equal(opened.slots, opened.listed, "every example has a card and a list entry");
+  assert.equal(opened.unlabeled, 0, "every card and district is a labelled button");
+  assert.ok(opened.districts >= 12 && opened.headings.includes("高速公路交流道"), JSON.stringify(opened.headings));
+  assert.equal(externalRequests.size, requestsBefore, "the atlas made no outgoing request");
+  assert.ok(await painted(`${planar} .map-overlay`) > 2000, "glyphs are drawn on the overlay canvas");
+  // the first fit keeps every district clear of the example list and the top bar, and inside the stage
+  await delay(300);
+  const fit = await evaluate(planar => {
+    const surface = document.querySelector(planar).getBoundingClientRect(), list = document.querySelector(".map-list").getBoundingClientRect(), bar = document.querySelector(".map-bar").getBoundingClientRect();
+    return { list: list.right, bar: bar.bottom, surface: { left: surface.left, top: surface.top, right: surface.right, bottom: surface.bottom },
+      districts: JSON.parse(document.querySelector(planar).dataset.districts).map(([group, x, y, w, h]) => ({ group, left: surface.left + x, top: surface.top + y, right: surface.left + x + w, bottom: surface.top + y + h })) };
+  }, planar);
+  assert.ok(fit.districts.length >= 12);
+  for (const d of fit.districts) {
+    assert.ok(d.left >= fit.list && d.top >= fit.bar && d.right <= fit.surface.right && d.bottom <= fit.surface.bottom, `${d.group} sits inside the visible area: ${JSON.stringify({ d, list: fit.list, bar: fit.bar })}`);
+  }
+  const atlasShot = await shot("m2b-atlas.png");
+
+  // 2. the interchange district lists what this branch has and says plainly when nothing can run a type
+  const interchanges = await evaluate(() => [...document.querySelectorAll('.map-list-items button[data-id^="interchange:"]')].map(button => [button.dataset.id, button.textContent]));
+  assert.equal(interchanges.length, 12, JSON.stringify(interchanges));
+  await click('.map-list-items button[data-id="interchange:diamond"]');
+  await until(async () => (await sheet()).open, "interchange sheet");
+  const interchange = await sheet();
+  assert.deepEqual(interchange.actions, [], "no 開啟 for a type nothing can run");
+  assert.match(interchange.text, /沒有可以執行/u);
+  assert.match(interchange.title, /菱形/u);
+  const registry = await json("/studio-api/map/interchanges");
+  assert.deepEqual(registry.runnable, [], "no Studio entry runs an interchange type yet");
+  await press("Escape", 27);
+  assert.deepEqual([(await sheet()).open, (await sheet()).focused], [false, "interchange:diamond"], "Escape closes the sheet and returns focus to the list entry");
+
+  // 3. a card pin: Enter opens the sheet, Escape returns focus to the card
+  // bring the card into view first: the district button flies to its district (a card scrolled off screen is hidden and cannot take focus)
+  await evaluate(() => { const district = [...document.querySelectorAll(".map-pin-district")].find(pin => pin.getAttribute("aria-label")?.startsWith("道路與號誌")); district?.click(); });
+  await until(() => evaluate(() => document.querySelector('.map-pin-slot[data-id="narrow"]') && !document.querySelector('.map-pin-slot[data-id="narrow"]').hidden), "narrow card on screen");
+  await evaluate(() => document.querySelector('.map-pin-slot[data-id="narrow"]').focus());
+  await press("Enter", 13, "\r");
+  await until(async () => (await sheet()).open && (await sheet()).title.includes("窄路"), "sheet from a card");
+  assert.deepEqual((await sheet()).actions, ["open", "configure"]);
+  assert.equal(await evaluate(() => document.querySelector('.map-sheet [data-action="open"]').textContent), "開始模擬", "the primary button says what it does");
+  await press("Escape", 27);
+  assert.deepEqual([(await sheet()).open, (await sheet()).focused], [false, "narrow"], "Escape returns focus to the card");
+
+  // 4. the keyboard guard covers the atlas: with focus on the map, digit and space keys do not reach the 3D camera and transport
+  await evaluate(planar => document.querySelector(planar).focus(), planar);
+  await delay(400); // the flight to the card above finishes painting (data-zoom is written on the next frame)
+  const cameraBefore = await evaluate(() => document.querySelector('[data-camera][aria-pressed="true"]')?.dataset.camera);
+  const zoomBefore = await evaluate(planar => Number(document.querySelector(planar).dataset.zoom), planar);
+  await press("2", 50, "2");
+  await press(" ", 32, " ");
+  assert.equal(await evaluate(() => document.querySelector('[data-camera][aria-pressed="true"]')?.dataset.camera), cameraBefore, "the camera did not change");
+  await press("+", 187, "+");
+  await until(() => evaluate(({ selector, before }) => Number(document.querySelector(selector).dataset.zoom) === before + 1, { selector: planar, before: zoomBefore }), "plus zooms the atlas");
+
+  // 5. choose an example in the list -> one click starts it, as the scene library does (a sandbox scene needs no core)
+  await click('.map-list-items button[data-id="junction"]');
+  await until(() => evaluate(() => !document.querySelector(".layout").classList.contains("is-map-home") && document.querySelector("#sourceKind").textContent === "沙盒"), "the sandbox scene opened with one click");
+  assert.equal(await evaluate(() => document.querySelector("#emptyState").hidden), true);
+
+  // 6. the world map: night theme toggle, remembered across a reload
+  await ready(base);
+  await click("#openWorld");
+  await until(mapOpen("world"), "world map");
+  await until(() => evaluate(() => document.querySelector(".map-surface:not(.is-planar)")?.dataset.tiles === "offline"), "tiles offline");
+  assert.equal(await evaluate(() => document.querySelector("#mapHome").dataset.theme), "ink");
+  await click("#mapTheme");
+  const night = await evaluate(() => ({ theme: document.querySelector("#mapHome").dataset.theme, pressed: document.querySelector("#mapTheme").getAttribute("aria-pressed"),
+    filter: getComputedStyle(document.querySelector(".map-tiles")).filter, stored: localStorage.getItem("junction-studio.map-theme"),
+    paper: getComputedStyle(document.querySelector(".map-surface")).backgroundColor,
+    link: document.querySelector(".map-attribution a")?.getClientRects().length }));
+  assert.deepEqual([night.theme, night.pressed, night.stored], ["night", "true", "night"]);
+  assert.equal(night.filter.replace(/\s+/gu, " "), "invert(1) hue-rotate(180deg) grayscale(0.55) brightness(0.82) contrast(0.95)");
+  assert.equal(night.paper, "rgb(15, 20, 26)");
+  assert.ok(night.link > 0, "the attribution stays visible at night");
+  await ready(base);
+  await click("#openWorld");
+  await until(mapOpen("world"), "world map after reload");
+  assert.equal(await evaluate(() => document.querySelector("#mapHome").dataset.theme), "night", "the choice survives a reload");
+
+  // 7. street level: the A05 snapshot draws road paths; footprints from zoom 15; vectors only from zoom 16
+  await ready(base);
+  await click('.home-place[data-id="place-a05"]');
+  await until(mapOpen("world"), "world map for A05");
+  await until(() => evaluate(world => Number(document.querySelector(world)?.dataset.roads) > 0, world), "road vectors drawn at street level");
+  const street = await evaluate(world => ({ zoom: Number(document.querySelector(world).dataset.zoom), roads: Number(document.querySelector(world).dataset.roads),
+    footprints: Number(document.querySelector(world).dataset.footprints), theme: document.querySelector("#mapHome").dataset.theme }), world);
+  assert.equal(street.zoom, 17);
+  assert.ok(street.footprints >= 1, "the simulable box is drawn at zoom 17");
+  assert.ok(await painted(`${world} .map-overlay`) > 2000, "the overlay canvas holds road pixels");
+  const nightShot = await shot("m2-night.png");
+  // the route only serves manifest paths
+  const refused = await evaluate(async () => (await fetch("/studio-api/map/snapshot?path=" + encodeURIComponent("studio/server.mjs"))).status);
+  assert.equal(refused, 404);
+  // ink at street level, then out to zoom 15 (footprint, no roads) and 14 (neither)
+  await click("#mapTheme");
+  await until(() => evaluate(() => document.querySelector("#mapHome").dataset.theme === "ink"), "ink again");
+  await evaluate(world => document.querySelector(world).focus(), world);
+  await delay(400);
+  const streetShot = await shot("m2-street.png");
+  await press("-", 189, "-");
+  await until(() => evaluate(world => Number(document.querySelector(world).dataset.zoom) === 16, world), "zoom 16");
+  assert.ok(await evaluate(world => Number(document.querySelector(world).dataset.roads) > 0, world), "still vectors at zoom 16");
+  await press("-", 189, "-");
+  await until(() => evaluate(world => Number(document.querySelector(world).dataset.zoom) === 15, world), "zoom 15");
+  await until(() => evaluate(world => Number(document.querySelector(world).dataset.roads) === 0 && Number(document.querySelector(world).dataset.footprints) >= 1, world), "no vectors, footprint kept at zoom 15");
+  await press("-", 189, "-");
+  await until(() => evaluate(world => Number(document.querySelector(world).dataset.zoom) === 14 && Number(document.querySelector(world).dataset.footprints) === 0, world), "no footprint at zoom 14");
+
+  // 8. run badges follow the saved runs whose snapshot belongs to a place
+  const { runs } = await json("/studio-api/status");
+  const expected = {};
+  for (const run of runs ?? []) {
+    const place = run.osm && [["place-a05", "place-a05/"], ["place-a05", "place-a05-walk/"]].find(([, part]) => run.osm.includes(`research/fixtures/${part}`))?.[0];
+    if (place) expected[place] = (expected[place] ?? 0) + 1;
+  }
+  const badged = await evaluate(world => Object.fromEntries([...document.querySelectorAll(`${world} .map-pin-badge`)].map(node => [node.parentElement.dataset.id, node.textContent])), world);
+  for (const [place, count] of Object.entries(expected)) assert.ok(badged[place]?.includes(`${count} 筆執行`), `${place}: ${JSON.stringify(badged)}`);
+  assert.equal(Object.keys(badged).filter(place => place === "place-a05").length, expected["place-a05"] ? 1 : 0, "a badge only where a saved run matches");
+
+  // 9. smooth zoom: 150 ms ease on the layers, none under prefers-reduced-motion
+  const zoomEffect = async () => {
+    await evaluate(world => {
+      const surface = document.querySelector(world);
+      window.__zoomSeen = { animated: false, transition: "" };
+      new MutationObserver(() => {
+        if (surface.classList.contains("is-zooming")) window.__zoomSeen.animated = true;
+        const text = surface.querySelector(".map-overlay").style.transition;
+        if (text) window.__zoomSeen.transition = text;
+      }).observe(surface, { attributes: true, subtree: true, attributeFilter: ["class", "style"] });
+      surface.focus();
+    }, world);
+    await press("+", 187, "+");
+    await delay(350);
+    return evaluate(() => window.__zoomSeen);
+  };
+  const smooth = await zoomEffect();
+  assert.equal(smooth.animated, true, "a zoom step animates");
+  assert.match(smooth.transition, /150ms/u);
+  await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
+  const still = await zoomEffect();
+  assert.deepEqual(still, { animated: false, transition: "" }, "reduced motion: the zoom step does not animate");
+  await send("Emulation.setEmulatedMedia", { features: [] });
+
+  // the atlas via the map page's own switch, and back; tile noise is the only console noise allowed
+  await click("#mapSwitch");
+  await until(mapOpen("atlas"), "switched to the atlas");
+  await click("#mapSwitch");
+  await until(mapOpen("world"), "switched back to the world map");
+
+  const tiles = tileRequests().length;
+  for (const href of tileRequests()) externalRequests.delete(href);
+  // the one refused snapshot request above is deliberate and logs a 404
+  const unexpected = consoleErrors.slice(errorsBefore).filter(message => !message.includes(tileHost) && !message.includes("map/snapshot?path=studio%2Fserver.mjs"));
+  assert.deepEqual(unexpected, [], "the map-atlas case logged console errors other than blocked tile loads");
+  assert.deepEqual([...externalRequests], [], "only tile requests left the page");
+  return { slots: opened.slots, districts: opened.districts, interchanges: interchanges.length, street, tileRequests: tiles, night: night.theme, badged,
+    screenshots: [atlasShot, nightShot, streetShot] };
+}
+
+
+// v0.6 T4, T13 (decision U2): the sandbox runs on the C++ core, display only (the default since T13; there is no engine switch). Two cases, both opening the junction scene.
+// - core-sandbox-error: the core answers 503 (stubbed in the page); the viewport shows the error panel, no JS sandbox worker is
+//   started, and with a real core available the retry button recovers.
+// - core-sandbox (needs JUNCTION_CORE_CLI): the junction runs on the real core through /studio-api/core-sandbox; vehicles are drawn,
+//   the settings panel lists what the core does not honour (unmapped), the session ends with the page, no worker was started.
+const openCoreJunction = async (prepare, query = "") => {
+  await send("Page.navigate", { url: `${base}/${query}` });
+  await until(() => evaluate(() => document.querySelector("#hud")?.textContent.includes("fps") && document.querySelector("#serverStatus")?.classList.contains("ok")), `Studio reloaded${query}`);
+  await evaluate(() => {
+    window.__workers = 0;
+    const Original = window.Worker;
+    window.Worker = class extends Original { constructor(...parts) { super(...parts); window.__workers++; } };
+  });
+  await prepare?.();
+  await click("#openSceneLibrary");
+  await click('[data-tab="scenes"]');
+  await until(() => evaluate(() => {
+    const card = [...document.querySelectorAll("#scenarioList .card")].find(item => item.querySelector("strong")?.textContent === "十字號誌路口");
+    if (!card) return false;
+    card.click();
+    return true;
+  }), "core junction card");
+};
+const shotTo = async name => {
+  const image = await send("Page.captureScreenshot", { format: "png", optimizeForSpeed: true }, 20_000);
+  await writeFile(join(output, name), Buffer.from(image.data, "base64"));
+  return name;
+};
+async function runCoreSandboxErrorCase() {
+  activeCase = "core-sandbox-error";
+  const errorsBefore = consoleErrors.length;
+  await openCoreJunction(() => evaluate(() => {
+    window.__realFetch = window.fetch;
+    window.fetch = (url, init) => String(url).includes("/core-sandbox/open")
+      ? Promise.resolve(new Response(JSON.stringify({ error: "core is down (stub)", code: "core_unavailable" }), { status: 503, headers: { "Content-Type": "application/json" } }))
+      : window.__realFetch(url, init);
+  }));
+  await until(() => evaluate(() => !document.querySelector(".core-notice")?.hidden), "the core error panel");
+  const panel = await evaluate(() => ({ text: document.querySelector(".core-notice").textContent, workers: window.__workers,
+    toast: document.querySelector("#toast")?.textContent ?? "", name: document.querySelector("#sourceName")?.textContent }));
+  assert.match(panel.text, /C\+\+ 核心沒有回應/u);
+  assert.match(panel.text, /core is down \(stub\)/u, "the server's own message is shown");
+  assert.match(panel.text, /JUNCTION_CORE_CLI/u, "the 503 hint says how to fix it");
+  assert.equal(panel.workers, 0, "no JS sandbox worker was started: the error does not fall back");
+  assert.ok(!/離線|JS 沙盒/u.test(panel.text));
+  const screenshot = await shotTo("core-sandbox-error.png");
+  let recovered = null;
+  if (process.env.JUNCTION_CORE_CLI) {
+    await evaluate(() => { window.fetch = window.__realFetch; });
+    await click(".core-notice button");
+    await until(() => evaluate(() => document.querySelector(".core-notice")?.hidden), "the error panel closed after a retry on the live core", 60_000);
+    recovered = await evaluate(() => ({ workers: window.__workers, playing: document.querySelector("#playButton")?.textContent }));
+    assert.equal(recovered.workers, 0);
+  }
+  assert.deepEqual(exceptions, [], "the core error case threw a browser exception");
+  const unexpected = consoleErrors.slice(errorsBefore).filter(message => !message.includes("503"));
+  assert.deepEqual(unexpected, [], "the core error case logged console errors");
+  return { panel: panel.text, workers: panel.workers, recovered, screenshot };
+}
+async function runCoreSandboxCase() {
+  activeCase = "core-sandbox";
+  const errorsBefore = consoleErrors.length;
+  await openCoreJunction();
+  await until(() => evaluate(() => document.querySelector("#sourceName")?.textContent.startsWith("十字號誌路口")), "core sandbox source opened");
+  await click('[data-camera="top"]');
+  await until(async () => {
+    assert.deepEqual(exceptions, [], "the core sandbox threw a browser exception");
+    assert.ok(await evaluate(() => document.querySelector(".core-notice")?.hidden !== false), "the core sandbox showed an error panel");
+    return evaluate(() => Number(/物件 (\d+)/u.exec(document.querySelector("#hud")?.textContent ?? "")?.[1] ?? 0) >= 5);
+  }, "core vehicles rendered", 120_000);
+  const time = await evaluate(() => Number.parseFloat(document.querySelector("#timeLabel")?.textContent));
+  assert.ok(time > 0, "simulation time moves on the core");
+  await click('[data-tab="settings"]');
+  const settings = await evaluate(() => ({ unmapped: [...document.querySelectorAll("#settingsHost .core-unmapped li")].map(item => item.textContent),
+    apply: [...document.querySelectorAll("#settingsHost button")].map(button => button.textContent) }));
+  assert.ok(settings.unmapped.some(text => /反應|擬真/u.test(text)), `unmapped settings are listed: ${settings.unmapped.join(" | ")}`);
+  assert.ok(settings.apply.includes("套用並重新開始"));
+  const evidence = await evaluate(() => ({ workers: window.__workers, opened: performance.getEntriesByType("resource").filter(entry => entry.name.includes("/core-sandbox/open")).length,
+    steps: performance.getEntriesByType("resource").filter(entry => entry.name.includes("/core-sandbox/") && entry.name.endsWith("/step")).length,
+    workerFile: performance.getEntriesByType("resource").some(entry => entry.name.includes("sandbox-worker.js")) }));
+  assert.equal(evidence.workers, 0, "the JS sandbox worker is not started");
+  assert.equal(evidence.workerFile, false);
+  assert.equal(evidence.opened, 1);
+  assert.ok(evidence.steps >= 1, "frames came from /core-sandbox step requests");
+  const glError = await evaluate(() => document.querySelector("#view").getContext("webgl2").getError());
+  assert.equal(glError, 0);
+  const screenshot = await shotTo("core-sandbox.png");
+  assert.deepEqual(consoleErrors.slice(errorsBefore), [], "the core sandbox logged console errors");
+  return { time, unmapped: settings.unmapped.length, ...evidence, screenshot };
+}
+
+try {
+  studio = start(process.execPath, ["studio/server.mjs", "--port", "0"], { JUNCTION_EXPERIMENTS_DIR: experimentsDir, JUNCTION_SCENARIOS_DIR: scenariosDir });
+  base = await until(() => {
+    if (studio.child.exitCode !== null) throw new Error(`Studio exited with ${studio.child.exitCode}.`);
+    return studio.logs.stdout.match(/http:\/\/127\.0\.0\.1:\d+/)?.[0];
+  }, "Studio HTTP");
+  browser = start(chrome, ["--headless=new", "--no-first-run", "--disable-background-networking", "--disable-sync",
+    "--disable-default-apps", "--disable-extensions", "--disable-component-update", "--no-proxy-server",
+    // On Linux an on-disk profile asks the desktop keyring (D-Bus) for the cookie key; on a server without a
+    // responsive keyring every HTTP request then stalls, so keep the throwaway profile's secrets local.
+    "--password-store=basic", "--use-mock-keychain",
+    // Unprivileged Linux hosts often lack the setuid/user-namespace sandbox; the profile is isolated and local-only.
+    ...(process.platform === "linux" ? ["--no-sandbox"] : []),
+    "--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1", "--remote-debugging-address=127.0.0.1",
+    "--remote-debugging-port=0", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--window-size=1440,1000",
+    `--user-data-dir=${profile}`, "about:blank"]);
+  const port = await until(async () => {
+    if (browser.child.exitCode !== null) throw new Error(`Chrome exited with ${browser.child.exitCode}.`);
+    return readFile(join(profile, "DevToolsActivePort"), "utf8").then(info => info.split(/\r?\n/)[0]).catch(() => null);
+  }, "Chrome DevTools");
+  const debug = `http://127.0.0.1:${port}`;
+  const [version, tabs] = await Promise.all(["/json/version", "/json/list"].map(path =>
+    fetch(`${debug}${path}`, { signal: AbortSignal.timeout(3000) }).then(response => response.json())));
+  socket = new WebSocket(tabs.find(tab => tab.type === "page").webSocketDebuggerUrl);
+  await once(socket, "open", { signal: AbortSignal.timeout(3000) });
+  socket.addEventListener("message", ({ data }) => {
+    const message = JSON.parse(data);
+    if (message.method === "Runtime.consoleAPICalled" && ["error", "assert"].includes(message.params.type)) {
+      consoleErrors.push(message.params.args.map(arg => arg.value ?? arg.description).join(" "));
+    }
+    if (message.method === "Log.entryAdded" && message.params.entry.level === "error") {
+      consoleErrors.push(`${message.params.entry.source}: ${message.params.entry.text} ${message.params.entry.url ?? ""}`.trim());
+    }
+    if (message.method === "Runtime.exceptionThrown") exceptions.push(message.params.exceptionDetails.exception?.description ?? message.params.exceptionDetails.text);
+    if (message.method === "Network.requestWillBeSent") {
+      const url = new URL(message.params.request.url);
+      if (["http:", "https:"].includes(url.protocol) && url.origin !== base) externalRequests.add(url.href);
+      if (url.href === `${base}/studio-api/jobs` && message.params.request.method === "POST") jobRequests.add(message.params.requestId);
+    }
+    if (message.method === "Network.loadingFinished" && jobRequests.delete(message.params.requestId)) {
+      completedJobRequests.push(message.params.requestId);
+    }
+    if (message.method === "Network.loadingFailed") failedRequests.push({
+      requestId: message.params.requestId, type: message.params.type, error: message.params.errorText,
+      blocked: message.params.blockedReason,
+    });
+    const request = pending.get(message.id);
+    if (!request) return;
+    if (message.error) request.reject(new Error(message.error.message));
+    else request.resolve(message.result);
+  });
+  await send("Runtime.enable");
+  await send("Page.enable");
+  await send("Log.enable");
+  await send("Network.enable");
+  // The Chrome profile is isolated and a page can only fetch from its own Studio service.
+  await send("Network.setBlockedURLs", { urls: ["https://*", "http://*"], urlPatterns: [{ urlPattern: `${base}/*`, block: false }] });
+  await send("Page.navigate", { url: base });
+  await until(() => evaluate(() => document.querySelector("#hud")?.textContent.includes("fps")), "Studio renderer");
+  // The start page is a full-screen landing page with no sidebar; the scene-library button brings the workbench back.
+  await click("#openSceneLibrary");
+  await click('[data-tab="display"]');
+  await click('[data-setting="displayHz"] [data-value="10"]');
+  if (!args.replay) {
+    await until(async () => {
+      assert.deepEqual(exceptions, [], "Studio startup threw a browser exception");
+      return evaluate(() => document.querySelector("#serverStatus")?.classList.contains("ok"));
+    }, "Studio connected");
+    await click('[data-tab="core"]');
+  }
+  const webgl = await evaluate(() => {
+    const canvas = document.querySelector("#view");
+    const gl = canvas.getContext("webgl2");
+    return { version: gl?.getParameter(gl.VERSION), width: canvas.width, height: canvas.height };
+  });
+  assert.match(webgl.version, /^WebGL 2\.0/);
+  assert.ok(webgl.width >= 100 && webgl.height >= 100, JSON.stringify(webgl));
+  for (const scenario of selectedCases) {
+    activeCase = scenario.variant;
+    latestJob = undefined;
+    const { path, name, job } = await openReplay(scenario);
+    const contents = (await readFile(path, "utf8")).trim().split(/\r?\n/).map(line => JSON.parse(line));
+    const frames = contents.filter(line => line.type === "frame");
+    // Saved runs show a readable title and keep the file name in data-run; local files show the file name.
+    // A finished job also opens its replay by itself, so the same file can load twice; wait until the finished count
+    // ("N 幀") holds on two checks a second apart, rather than for the absence of "讀取中" (true just before a load starts).
+    const loaded = () => evaluate((name, count) => {
+      const header = document.querySelector("#sourceName");
+      return (header.dataset.run === name || header.textContent === name) &&
+        document.querySelector("#loadProgress").textContent.startsWith(`${count} 幀`);
+    }, name, frames.length);
+    await until(async () => (await loaded()) && (await delay(1000), await loaded()), "replay loaded");
+    const progress = await evaluate(() => document.querySelector("#loadProgress").textContent);
+    assert.match(progress, new RegExp(`^${frames.length} 幀`));
+    const events = [];
+    for (const probe of scenario.events) {
+      const screenshot = scenario.events.length === 1 ? `${scenario.variant}.png` : `${scenario.variant}-${probe.type}.png`;
+      events.push(await inspectEvent(frames, probe, screenshot));
+    }
+    const cutaway = scenario.cutaway ? await inspectCutaway(`${scenario.variant}-cutaway.png`) : undefined;
+    results.push({ entry: scenario.entry, variant: scenario.variant, source: job ? "job" : "file", job, frames: frames.length, events, cutaway });
+  }
+  const sandbox = runSandbox ? await runSandboxCase() : undefined;
+  const library = runLibrary ? await runLibraryCase() : undefined;
+  const experiment = runExperiment ? await runExperimentCase() : undefined;
+  const interaction = runInteraction ? await runInteractionCase() : undefined;
+  const builderApi = runBuilderApi ? await runBuilderApiCase() : undefined;
+  const labUser = runLabUser ? await runLabUserCase() : undefined;
+  const builder = runBuilder ? await runBuilderCase() : undefined;
+  const customScenario = runCustom ? await runCustomScenarioCase() : undefined;
+  const coreError = runCoreError ? await runCoreSandboxErrorCase() : undefined;
+  const coreSandbox = runCoreSandbox ? await runCoreSandboxCase() : undefined;
+  const mapHome = runMapHome ? await runMapHomeCase() : undefined;
+  const mapAtlas = runMapAtlas ? await runMapAtlasCase() : undefined;
+  assert.deepEqual(exceptions, [], "Unhandled browser exceptions");
+  assert.deepEqual([...externalRequests], [], "Unexpected third-party browser requests");
+  const report = { browser: version.Browser, webgl, externalRequests: externalRequests.size, results, sandbox, library, experiment, interaction, builderApi, labUser, builder, customScenario, coreError, coreSandbox, mapHome, mapAtlas };
+  await writeFile(join(output, "report.json"), JSON.stringify(report, null, 2));
+  console.log(JSON.stringify({ ...report, output }, null, 2));
+} catch (error) {
+  const page = socket?.readyState === WebSocket.OPEN
+    ? await evaluate(() => ({ url: location.href, status: document.querySelector("#serverStatus")?.textContent,
+      empty: document.querySelector("#emptyState")?.textContent, toast: document.querySelector("#toast")?.textContent,
+      event: document.querySelector("#eventDetail")?.textContent, time: document.querySelector("#scrubber")?.value,
+      selected: document.querySelector("#selectedBody")?.textContent, hud: document.querySelector("#hud")?.textContent,
+      camera: document.querySelector('[data-camera][aria-pressed="true"]')?.dataset.camera,
+      signals: document.querySelector("#signalsBody")?.textContent,
+      search: document.querySelector("#eventSearch")?.value, eventList: document.querySelector("#eventList")?.textContent.slice(0, 200),
+      driver: document.querySelector("#drivingTarget")?.textContent })).catch(() => null)
+    : null;
+  const diagnostic = JSON.stringify({ error: error.stack ?? String(error), activeCase, results, page, latestJob, exceptions, consoleErrors,
+    externalRequests: [...externalRequests], failedRequests: failedRequests.slice(-10), output }, null, 2);
+  await writeFile(join(output, "failure.json"), diagnostic).catch(writeError => console.error(writeError));
+  console.error(diagnostic);
+  console.error(studio?.logs.stderr, browser?.logs.stderr);
+  throw error;
+} finally {
+  if (socket?.readyState === WebSocket.OPEN) {
+    const exited = once(browser.child, "exit", { signal: AbortSignal.timeout(1500) }).catch(() => {});
+    socket.send(JSON.stringify({ id: ++commandId, method: "Browser.close" }));
+    await exited;
+    socket.close();
+  }
+  for (const child of children) child.kill();
+  await rm(experimentsDir, { force: true, recursive: true });
+  await rm(scenariosDir, { force: true, recursive: true });
+  for (const name of published) {
+    if (before.has(name)) continue;
+    const path = await realpath(join(runs, name)).catch(() => null);
+    if (!path || dirname(path).toLowerCase() !== runs.toLowerCase()) continue;
+    await rm(path, { force: true, recursive: true });
+    if (path.endsWith(".jsonl")) {
+      await rm(path.replace(/\.jsonl$/u, ".studio.json"), { force: true });
+      await rm(path.replace(/\.jsonl$/u, ".result.json"), { force: true });
+    }
+  }
+}

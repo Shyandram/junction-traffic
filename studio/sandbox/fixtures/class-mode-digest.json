@@ -1,0 +1,11 @@
+{
+  "procedure": "junction scenario, settingsFor defaults except seed 7 and vehicleDetail 'class'; step 120 s at DT=0.05; every 1 s take observe([]).observation.agents and keep [id, position_m[0], position_m[1], speed_mps]; sha256 of JSON.stringify([[time_s, rows]...])",
+  "scenario": "junction",
+  "seed": 7,
+  "durationS": 120,
+  "sha256": "fef120c57697c3210bf66048dca61bb4229bde73567df8f288c28ceca0dace48",
+  "snapshots": 120,
+  "agentRows": 2204,
+  "sha256_g27_1b": "d58cf5c8de3e06398cb4b9ea86766a7ed1ed40d58ba8c5ec8bbd23c684f73a9e",
+  "agentRows_g27_1b": 2177
+}

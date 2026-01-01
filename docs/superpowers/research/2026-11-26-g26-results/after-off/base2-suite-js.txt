@@ -1,0 +1,6 @@
+# tests 2503
+# pass 2446
+# fail 0
+# cancelled 0
+# skipped 57
+# todo 0

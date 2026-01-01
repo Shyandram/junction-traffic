@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Renderer realism test</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #1b1f21; color: #dfe5e3; font: 12px/1.4 system-ui, sans-serif; overflow: hidden; }
+  #view { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  #panel { position: absolute; top: 8px; left: 8px; width: 270px; max-height: calc(100% - 16px); overflow: auto; background: rgba(20, 24, 26, 0.86);
+    border: 1px solid #39423f; border-radius: 6px; padding: 8px 10px; box-sizing: border-box; }
+  #panel h1 { font-size: 13px; margin: 0 0 6px; }
+  label { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin: 3px 0; }
+  label span { flex: 1; }
+  input[type=range] { width: 120px; }
+  select { max-width: 140px; }
+  fieldset { border: 1px solid #39423f; border-radius: 4px; margin: 6px 0; padding: 4px 6px; }
+  legend { color: #9fb0aa; }
+  #hud { position: absolute; right: 8px; top: 8px; background: rgba(20, 24, 26, 0.86); border: 1px solid #39423f; border-radius: 6px;
+    padding: 6px 8px; white-space: pre; font: 11px/1.35 ui-monospace, monospace; max-width: 300px; }
+  #error { color: #ff8a7a; white-space: pre-wrap; }
+  button { background: #2e3735; color: #dfe5e3; border: 1px solid #4a5551; border-radius: 4px; padding: 3px 8px; cursor: pointer; }
+  @media (max-width: 640px) { #panel { width: calc(100% - 16px); max-height: 45%; } #hud { top: auto; bottom: 8px; } }
+</style>
+</head>
+<body>
+<canvas id="view"></canvas>
+<div id="panel">
+  <h1>Realism / weather / scenery test</h1>
+  <label><span>Scene</span><select id="scene"></select></label>
+  <label><span>Grid size (city)</span><input id="gridSize" type="number" min="2" max="24" value="10" style="width:50px"></label>
+  <label><span>Agents (city)</span><input id="agentCount" type="number" min="0" max="20000" value="3000" style="width:60px"></label>
+  <label><span>Play</span><input id="play" type="checkbox" checked></label>
+  <fieldset><legend>Rendering</legend>
+    <label><span>Realism</span><input id="realism" type="checkbox" checked></label>
+    <label><span>Quality</span><select id="quality"><option>auto</option><option>high</option><option>balanced</option><option>fast</option></select></label>
+    <label><span>Tier</span><select id="tier"><option>detailed</option><option>minimal</option></select></label>
+    <label><span>Colors</span><select id="colorMode"><option>natural</option><option>type</option><option>state</option></select></label>
+    <label><span>Blob shadows</span><input id="shadows" type="checkbox" checked></label>
+    <label><span>Scenery (synthetic OSM)</span><input id="scenery" type="checkbox"></label>
+    <label><span>Buildings / block</span><input id="sceneryDensity" type="number" min="1" max="80" value="12" style="width:50px"></label>
+  </fieldset>
+  <fieldset><legend>Time and weather</legend>
+    <label><span>Time <b id="timeLabel">13:00</b></span><input id="time" type="range" min="0" max="24" step="0.1" value="13"></label>
+    <label><span>Condition</span><select id="condition"><option value="none">(no ambient)</option><option>clear</option><option>cloudy</option><option>rain</option><option>heavy_rain</option><option>fog</option><option>snow</option><option>ice</option></select></label>
+    <label><span>Rain mm/h <b id="rainLabel"></b></span><input id="rain" type="range" min="0" max="60" step="1" value="0"></label>
+    <label><span>Snow mm/h <b id="snowLabel"></b></span><input id="snow" type="range" min="0" max="10" step="0.5" value="0"></label>
+    <label><span>Visibility m <b id="visLabel"></b></span><input id="visibility" type="range" min="50" max="20000" step="50" value="20000"></label>
+    <label><span>Cloud <b id="cloudLabel"></b></span><input id="cloud" type="range" min="0" max="1" step="0.05" value="0.2"></label>
+    <label><span>Wind m/s <b id="windLabel"></b></span><input id="wind" type="range" min="0" max="25" step="1" value="4"></label>
+    <label><span>Surface</span><select id="surface"><option value="">(from condition)</option><option>dry</option><option>damp</option><option>wet</option><option>flooded</option><option>snow</option><option>ice</option></select></label>
+    <label><span>Fog volume near centre</span><input id="volume" type="checkbox"></label>
+  </fieldset>
+  <fieldset><legend>Damage and marks</legend>
+    <label><span>Damage on some vehicles</span><input id="damage" type="checkbox" checked></label>
+    <label><span>Skid marks</span><input id="skids" type="checkbox" checked></label>
+  </fieldset>
+  <label><span>Camera</span><select id="camera"><option>orbit</option><option>top</option><option>follow</option><option>ego</option></select></label>
+  <button id="bench">Benchmark 3 s (realism off/on)</button>
+  <div id="error"></div>
+</div>
+<div id="hud"></div>
+<script type="module" src="./realism-check.js"></script>
+</body>
+</html>

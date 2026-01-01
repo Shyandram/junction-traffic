@@ -1,0 +1,77 @@
+{
+  "schema": "g32-figure-v1",
+  "id": "olleja2025",
+  "status": "unobtainable",
+  "method": "transcribed",
+  "source": {
+    "url": "https://arxiv.org/pdf/2406.09493",
+    "accessed": "2026-12-01",
+    "sha256": "484182c0d7a0d6b465ca1c8d41338dff078f0dc4cc9eda4be1a5104479dbf3cb",
+    "bytes": 559945,
+    "page": 10,
+    "figure": "Fig. 5 (human LDBO histogram, panel A); PDF page 10"
+  },
+  "axes": null,
+  "reading_error_px": null,
+  "values": {},
+  "tolerance": {},
+  "text_values": [
+    {
+      "label": "LDBO_human_median_m",
+      "value": -0.23,
+      "page": 9,
+      "quote": "The median distance was - 0.23 m."
+    },
+    {
+      "label": "LDBO_human_fraction_before_pov_crosses_line",
+      "value": 0.63,
+      "page": 9,
+      "quote": "Fig. 5A shows that 63% of the human drivers reacted while the POV was still entirely in its initial lane."
+    },
+    {
+      "label": "LDBO_CCDM_median_m",
+      "value": 0.24,
+      "page": 9,
+      "quote": "The median of the LDBO for the CCDM was 0.24 m."
+    },
+    {
+      "label": "LDBO_CCDM_fraction_pov_in_own_lane",
+      "value": 0.35,
+      "page": 9,
+      "quote": "reacted when the POV was still in its initial lane in 35% of the events"
+    },
+    {
+      "label": "LDBO_FSM_median_m",
+      "value": -0.3,
+      "page": 9,
+      "quote": "with a median of - 0.30 m."
+    },
+    {
+      "label": "LDBO_FSM_fraction_before_pov_crosses_line",
+      "value": 0.71,
+      "page": 9,
+      "quote": "reacted before the POV started crossing the lane in 71% of the events"
+    },
+    {
+      "label": "tdiff_CCDM_minus_human_median_s",
+      "value": 0.5,
+      "page": 8,
+      "quote": "the median tdiff was 0.5 s."
+    },
+    {
+      "label": "tdiff_FSM_minus_human_median_s",
+      "value": -0.7,
+      "page": 9,
+      "quote": "the median tdiff for the FSM is -0.7 s."
+    },
+    {
+      "label": "human_event_count",
+      "value": 38,
+      "page": 8,
+      "quote": "The two driver models were individually applied to the 38 safety-critical near-crash cut-ins from SHRP2."
+    }
+  ],
+  "fallback": "median_only",
+  "reason": "The paper plots human brake onset only as binned histograms (Fig. 5A LDBO, bin 0.25 m, bar heights as fractions of N=38) and as model-minus-human tdiff histograms (Fig. 4); individual events cannot be told apart, no figure gives per-event brake onset time relative to the line crossing, and no figure or table gives the TTC at the 38 events' reference times, so no per-event values or P5/P95 band can be read; only the text medians and fractions are citable. The Fig. 5A bin fractions of N=38 are recoverable (a coarse 0.25 m band would be possible) but were not used, because the measure is a distance and such a band would be a separate raster record.",
+  "notes": "Olleja, Markkula, Bärgman (2025), arXiv 2406.09493, 19 PDF pages; page numbers are PDF pages (pdftotext page index). Decision rule for Task 18: per-event values give range_band (band = P5 to P95 plus the digitising tolerance, assumed because the spec gives no band width); only a median gives band_median (spec 6.1, median only): simulated median against the reported median, tolerance = reporting precision (digitising tolerance, or half of the last printed digit of the text number) plus the half-width of the 95% confidence interval of the simulated median; neither gives record_only. This record falls in the band_median case, and only for the LDBO metric: the human LDBO median -0.23 m (half last digit 0.005 m) and the 63% fraction (0.005) are the human reference; the tdiff medians (0.5 s, -0.7 s, half last digit 0.05 s) are model minus human, not absolute human brake onsets, so they are not an E2 brake_onset_rel_t0_s reference. The paper's LDBO is a lateral distance of the cut-in vehicle's nearest corner to the lane marking at brake onset, not a time, so converting it to brake_onset_rel_t0_s needs the simulated lateral speed and is a Task 18 decision. Fig. 5 is an embedded raster (1125x1057 px, 200 ppi); the Fig. 5A bars were read visually only to confirm they are binned fractions, and no number was taken from them."
+}

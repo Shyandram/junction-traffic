@@ -1,0 +1,3725 @@
+{
+  "brake-main": {
+    "cells": [
+      "E3",
+      "L3"
+    ],
+    "question": "does an acceleration command on a non-ego agent work, and does it exceed the 4.0 m/s2 car capability; how does the follower react",
+    "js_error": null,
+    "cpp_error": null,
+    "js": {
+      "ticks": 300,
+      "events": {
+        "arrival_requested": 2,
+        "spawn": 2
+      },
+      "agents": {
+        "lead": {
+          "first_tick": 1,
+          "last_tick": 300,
+          "x_end_m": 745.685,
+          "v_min_mps": 20,
+          "v_end_mps": 20,
+          "y_max_m": 0,
+          "peak_decel_mps2": 0,
+          "first_brake_tick": null,
+          "wait_reasons": [],
+          "physics_states": []
+        },
+        "rear": {
+          "first_tick": 2,
+          "last_tick": 300,
+          "x_end_m": 701.182,
+          "v_min_mps": 16.412,
+          "v_end_mps": 20,
+          "y_max_m": 0,
+          "peak_decel_mps2": 0,
+          "first_brake_tick": null,
+          "wait_reasons": [],
+          "physics_states": []
+        }
+      },
+      "pairs": {
+        "rear<-lead": {
+          "min_gap_m": 37.37,
+          "min_ttc_s": null
+        }
+      },
+      "first_contact": null,
+      "first_lane_change": null,
+      "applied_sample": [
+        {
+          "tick": 2,
+          "id": "lead",
+          "speed_mps": 20,
+          "acceleration_mps2": 0
+        },
+        {
+          "tick": 3,
+          "id": "lead",
+          "speed_mps": 20,
+          "acceleration_mps2": 0
+        },
+        {
+          "tick": 3,
+          "id": "rear",
+          "speed_mps": 16.652,
+          "acceleration_mps2": 2.4
+        }
+      ],
+      "lane_change_requests": {}
+    },
+    "cpp": {
+      "ticks": 301,
+      "events": {
+        "arrival_requested": 2,
+        "spawn": 2
+      },
+      "agents": {
+        "lead": {
+          "first_tick": 1,
+          "last_tick": 300,
+          "x_end_m": 592.349,
+          "v_min_mps": 0,
+          "v_end_mps": 20,
+          "y_max_m": 0,
+          "peak_decel_mps2": 4,
+          "first_brake_tick": 80,
+          "wait_reasons": [],
+          "physics_states": []
+        },
+        "rear": {
+          "first_tick": 2,
+          "last_tick": 300,
+          "x_end_m": 567.979,
+          "v_min_mps": 3.699,
+          "v_end_mps": 19.662,
+          "y_max_m": 0,
+          "peak_decel_mps2": 3.379,
+          "first_brake_tick": 90,
+          "wait_reasons": [],
+          "physics_states": []
+        }
+      },
+      "pairs": {
+        "rear<-lead": {
+          "min_gap_m": 5.989,
+          "min_ttc_s": 1.817
+        }
+      },
+      "first_contact": null,
+      "first_lane_change": null,
+      "applied_sample": [
+        {
+          "tick": 2,
+          "id": "lead",
+          "speed_mps": 20,
+          "acceleration_mps2": 0
+        },
+        {
+          "tick": 3,
+          "id": "lead",
+          "speed_mps": 20,
+          "acceleration_mps2": 0
+        },
+        {
+          "tick": 3,
+          "id": "rear",
+          "speed_mps": 16.652,
+          "acceleration_mps2": 2.4
+        }
+      ],
+      "lane_change_requests": {}
+    }
+  },
+  "brake-adjacent": {
+    "cells": [
+      "S3"
+    ],
+    "question": "does an acceleration command on a non-ego agent work, and does it exceed the 4.0 m/s2 car capability; how does the follower react",
+    "js_error": null,
+    "cpp_error": null,
+    "js": {
+      "ticks": 300,
+      "events": {
+        "arrival_requested": 2,
+        "spawn": 2
+      },
+      "agents": {
+        "lead": {
+          "first_tick": 1,
+          "last_tick": 300,
+          "x_end_m": 745.685,
+          "v_min_mps": 20,
+          "v_end_mps": 20,
+          "y_max_m": 3.5,
+          "peak_decel_mps2": 0,
+          "first_brake_tick": null,
+          "wait_reasons": [],
+          "physics_states": []
+        },
+        "rear": {
+          "first_tick": 2,
+          "last_tick": 300,
+          "x_end_m": 701.182,
+          "v_min_mps": 16.412,
+          "v_end_mps": 20,
+          "y_max_m": 3.5,
+          "peak_decel_mps2": 0,
+          "first_brake_tick": null,
+          "wait_reasons": [],
+          "physics_states": []
+        }
+      },
+      "pairs": {
+        "rear<-lead": {
+          "min_gap_m": 37.37,
+          "min_ttc_s": null
+        }
+      },
+      "first_contact": null,
+      "first_lane_change": null,
+      "applied_sample": [
+        {
+          "tick": 2,
+          "id": "lead",
+          "speed_mps": 20,
+          "acceleration_mps2": 0
+        },
+        {
+          "tick": 3,
+          "id": "lead",
+          "speed_mps": 20,
+          "acceleration_mps2": 0
+        },
+        {
+          "tick": 3,
+          "id": "rear",
+          "speed_mps": 16.652,
+          "acceleration_mps2": 2.4
+        }
+      ],
+      "lane_change_requests": {}
+    },
+    "cpp": {
+      "ticks": 301,
+      "events": {
+        "arrival_requested": 2,
+        "spawn": 2
+      },
+      "agents": {
+        "lead": {
+          "first_tick": 1,
+          "last_tick": 300,
+          "x_end_m": 592.349,
+          "v_min_mps": 0,
+          "v_end_mps": 20,
+          "y_max_m": 3.5,
+          "peak_decel_mps2": 4,
+          "first_brake_tick": 80,
+          "wait_reasons": [],
+          "physics_states": []
+        },
+        "rear": {
+          "first_tick": 2,
+          "last_tick": 300,
+          "x_end_m": 567.979,
+          "v_min_mps": 3.699,
+          "v_end_mps": 19.662,
+          "y_max_m": 3.5,
+          "peak_decel_mps2": 3.379,
+          "first_brake_tick": 90,
+          "wait_reasons": [],
+          "physics_states": []
+        }
+      },
+      "pairs": {
+        "rear<-lead": {
+          "min_gap_m": 5.989,
+          "min_ttc_s": 1.817
+        }
+      },
+      "first_contact": null,
+      "first_lane_change": null,
+      "applied_sample": [
+        {
+          "tick": 2,
+          "id": "lead",
+          "speed_mps": 20,
+          "acceleration_mps2": 0
+        },
+        {
+          "tick": 3,
+          "id": "lead",
+          "speed_mps": 20,
+          "acceleration_mps2": 0
+        },
+        {
+          "tick": 3,
+          "id": "rear",
+          "speed_mps": 16.652,
+          "acceleration_mps2": 2.4
+        }
+      ],
+      "lane_change_requests": {}
+    }
+  },
+  "fail-lead": {
+    "cells": [
+      "E4",
+      "L4"
+    ],
+    "question": "does vehicle_failures stop the chosen agent; do followers wait, do others pass",
+    "js_error": null,
+    "cpp_error": null,
+    "js": {
+      "ticks": 400,
+      "events": {
+        "arrival_requested": 3,
+        "spawn": 3,
+        "vehicle_failure": 1,
+        "vehicle_failure_stop": 1
+      },
+      "agents": {
+        "lead": {
+          "first_tick": 1,
+          "last_tick": 400,
+          "x_end_m": 292.065,
+          "v_min_mps": 0,
+          "v_end_mps": 0,
+          "y_max_m": 0,
+          "peak_decel_mps2": 4,
+          "first_brake_tick": 80,
+          "wait_reasons": [
+            "vehicle_failure"
+          ],
+          "physics_states": []
+        },
+        "rear": {
+          "first_tick": 2,
+          "last_tick": 400,
+          "x_end_m": 285.735,
+          "v_min_mps": 0,
+          "v_end_mps": 0,
+          "y_max_m": 0,
+          "peak_decel_mps2": 3.217,
+          "first_brake_tick": 94,
+          "wait_reasons": [
+            "queue"
+          ],
+          "physics_states": []
+        },
+        "adj": {
+          "first_tick": 2,
+          "last_tick": 400,
+          "x_end_m": 704.685,
+          "v_min_mps": 15,
+          "v_end_mps": 15,
+          "y_max_m": 3.5,
+          "peak_decel_mps2": 0,
+          "first_brake_tick": null,
+          "wait_reasons": [],
+          "physics_states": []
+        }
+      },
+      "pairs": {
+        "rear<-lead": {
+          "min_gap_m": 1.7,
+          "min_ttc_s": 1.773
+        }
+      },
+      "first_contact": null,
+      "first_lane_change": null,
+      "applied_sample": [
+        {
+          "tick": 2,
+          "id": "lead",
+          "speed_mps": 15,
+          "acceleration_mps2": 0
+        },
+        {
+          "tick": 3,
+          "id": "lead",
+          "speed_mps": 15,
+          "acceleration_mps2": 0
+        },
+        {
+          "tick": 3,
+          "id": "rear",
+          "speed_mps": 15,
+          "acceleration_mps2": 0
+        }
+      ],
+      "lane_change_requests": {}
+    },
+    "cpp": {
+      "ticks": 401,
+      "events": {
+        "arrival_requested": 3,
+        "spawn": 3,
+        "vehicle_failure": 1,
+        "vehicle_failure_stop": 1
+      },
+      "agents": {
+        "lead": {
+          "first_tick": 1,
+          "last_tick": 400,
+          "x_end_m": 292.065,
+          "v_min_mps": 0,
+          "v_end_mps": 0,
+          "y_max_m": 0,
+          "peak_decel_mps2": 4,
+          "first_brake_tick": 80,
+          "wait_reasons": [],
+          "physics_states": []
+        },
+        "rear": {
+          "first_tick": 2,
+          "last_tick": 400,
+          "x_end_m": 285.735,
+          "v_min_mps": 0,
+          "v_end_mps": 0,
+          "y_max_m": 0,
+          "peak_decel_mps2": 3.217,
+          "first_brake_tick": 94,
+          "wait_reasons": [
+            "queue"
+          ],
+          "physics_states": []
+        },
+        "adj": {
+          "first_tick": 2,
+          "last_tick": 400,
+          "x_end_m": 704.685,
+          "v_min_mps": 15,
+          "v_end_mps": 15,
+          "y_max_m": 3.5,
+          "peak_decel_mps2": 0,
+          "first_brake_tick": null,
+          "wait_reasons": [],
+          "physics_states": []
+        }
+      },
+      "pairs": {
+        "rear<-lead": {
+          "min_gap_m": 1.7,
+          "min_ttc_s": 1.773
+        }
+      },
+      "first_contact": null,
+      "first_lane_change": null,
+      "applied_sample": [
+        {
+          "tick": 2,
+          "id": "lead",
+          "speed_mps": 15,
+          "acceleration_mps2": 0
+        },
+        {
+          "tick": 3,
+          "id": "lead",
+          "speed_mps": 15,
+          "acceleration_mps2": 0
+        },
+        {
+          "tick": 3,
+          "id": "rear",
+          "speed_mps": 15,
+          "acceleration_mps2": 0
+        }
+      ],
+      "lane_change_requests": {}
+    }
+  },
+  "fail-rear": {
+    "cells": [
+      "R4"
+    ],
+    "question": "does vehicle_failures stop the chosen agent; do followers wait, do others pass",
+    "js_error": null,
+    "cpp_error": null,
+    "js": {
+      "ticks": 400,
+      "events": {
+        "arrival_requested": 3,
+        "spawn": 3,
+        "vehicle_failure": 1,
+        "vehicle_failure_stop": 1
+      },
+      "agents": {
+        "lead": {
+          "first_tick": 1,
+          "last_tick": 400,
+          "x_end_m": 746.185,
+          "v_min_mps": 15,
+          "v_end_mps": 15,
+          "y_max_m": 0,
+          "peak_decel_mps2": 0,
+          "first_brake_tick": null,
+          "wait_reasons": [],
+          "physics_states": []
+        },
+        "rear": {
+          "first_tick": 2,
+          "last_tick": 400,
+          "x_end_m": 250.565,
+          "v_min_mps": 0,
+          "v_end_mps": 0,
+          "y_max_m": 0,
+          "peak_decel_mps2": 4,
+          "first_brake_tick": 80,
+          "wait_reasons": [
+            "queue"
+          ],
+          "physics_states": []
+        },
+        "adj": {
+          "first_tick": 2,
+          "last_tick": 400,
+          "x_end_m": 704.685,
+          "v_min_mps": 15,
+          "v_end_mps": 15,
+          "y_max_m": 3.5,
+          "peak_decel_mps2": 0,
+          "first_brake_tick": null,
+          "wait_reasons": [],
+          "physics_states": []
+        }
+      },
+      "pairs": {
+        "rear<-lead": {
+          "min_gap_m": 36.87,
+          "min_ttc_s": null
+        }
+      },
+      "first_contact": null,
+      "first_lane_change": null,
+      "applied_sample": [
+        {
+          "tick": 2,
+          "id": "lead",
+          "speed_mps": 15,
+          "acceleration_mps2": 0
+        },
+        {
+          "tick": 3,
+          "id": "lead",
+          "speed_mps": 15,
+          "acceleration_mps2": 0
+        },
+        {
+          "tick": 3,
+          "id": "rear",
+          "speed_mps": 15,
+          "acceleration_mps2": 0
+        }
+      ],
+      "lane_change_requests": {}
+    },
+    "cpp": {
+      "ticks": 401,
+      "events": {
+        "arrival_requested": 3,
+        "spawn": 3,
+        "vehicle_failure": 1,
+        "vehicle_failure_stop": 1
+      },
+      "agents": {
+        "lead": {
+          "first_tick": 1,
+          "last_tick": 400,
+          "x_end_m": 746.185,
+          "v_min_mps": 15,
+          "v_end_mps": 15,
+          "y_max_m": 0,
+          "peak_decel_mps2": 0,
+          "first_brake_tick": null,
+          "wait_reasons": [],
+          "physics_states": []
+        },
+        "rear": {
+          "first_tick": 2,
+          "last_tick": 400,
+          "x_end_m": 250.565,
+          "v_min_mps": 0,
+          "v_end_mps": 0,
+          "y_max_m": 0,
+          "peak_decel_mps2": 4,
+          "first_brake_tick": 80,
+          "wait_reasons": [
+            "queue"
+          ],
+          "physics_states": []
+        },
+        "adj": {
+          "first_tick": 2,
+          "last_tick": 400,
+          "x_end_m": 704.685,
+          "v_min_mps": 15,
+          "v_end_mps": 15,
+          "y_max_m": 3.5,
+          "peak_decel_mps2": 0,
+          "first_brake_tick": null,
+          "wait_reasons": [],
+          "physics_states": []
+        }
+      },
+      "pairs": {
+        "rear<-lead": {
+          "min_gap_m": 36.87,
+          "min_ttc_s": null
+        }
+      },
+      "first_contact": null,
+      "first_lane_change": null,
+      "applied_sample": [
+        {
+          "tick": 2,
+          "id": "lead",
+          "speed_mps": 15,
+          "acceleration_mps2": 0
+        },
+        {
+          "tick": 3,
+          "id": "lead",
+          "speed_mps": 15,
+          "acceleration_mps2": 0
+        },
+        {
+          "tick": 3,
+          "id": "rear",
+          "speed_mps": 15,
+          "acceleration_mps2": 0
+        }
+      ],
+      "lane_change_requests": {}
+    }
+  },
+  "fail-adjacent": {
+    "cells": [
+      "S4"
+    ],
+    "question": "does vehicle_failures stop the chosen agent; do followers wait, do others pass",
+    "js_error": null,
+    "cpp_error": null,
+    "js": {
+      "ticks": 400,
+      "events": {
+        "arrival_requested": 3,
+        "spawn": 3,
+        "vehicle_failure": 1,
+        "vehicle_failure_stop": 1
+      },
+      "agents": {
+        "lead": {
+          "first_tick": 1,
+          "last_tick": 400,
+          "x_end_m": 746.185,
+          "v_min_mps": 15,
+          "v_end_mps": 15,
+          "y_max_m": 0,
+          "peak_decel_mps2": 0,
+          "first_brake_tick": null,
+          "wait_reasons": [],
+          "physics_states": []
+        },
+        "rear": {
+          "first_tick": 2,
+          "last_tick": 400,
+          "x_end_m": 704.685,
+          "v_min_mps": 15,
+          "v_end_mps": 15,
+          "y_max_m": 0,
+          "peak_decel_mps2": 0,
+          "first_brake_tick": null,
+          "wait_reasons": [],
+          "physics_states": []
+        },
+        "adj": {
+          "first_tick": 2,
+          "last_tick": 400,
+          "x_end_m": 250.565,
+          "v_min_mps": 0,
+          "v_end_mps": 0,
+          "y_max_m": 3.5,
+          "peak_decel_mps2": 4,
+          "first_brake_tick": 80,
+          "wait_reasons": [
+            "vehicle_failure"
+          ],
+          "physics_states": []
+        }
+      },
+      "pairs": {
+        "rear<-lead": {
+          "min_gap_m": 36.87,
+          "min_ttc_s": null
+        }
+      },
+      "first_contact": null,
+      "first_lane_change": null,
+      "applied_sample": [
+        {
+          "tick": 2,
+          "id": "lead",
+          "speed_mps": 15,
+          "acceleration_mps2": 0
+        },
+        {
+          "tick": 3,
+          "id": "lead",
+          "speed_mps": 15,
+          "acceleration_mps2": 0
+        },
+        {
+          "tick": 3,
+          "id": "rear",
+          "speed_mps": 15,
+          "acceleration_mps2": 0
+        }
+      ],
+      "lane_change_requests": {}
+    },
+    "cpp": {
+      "ticks": 401,
+      "events": {
+        "arrival_requested": 3,
+        "spawn": 3,
+        "vehicle_failure": 1,
+        "vehicle_failure_stop": 1
+      },
+      "agents": {
+        "lead": {
+          "first_tick": 1,
+          "last_tick": 400,
+          "x_end_m": 746.185,
+          "v_min_mps": 15,
+          "v_end_mps": 15,
+          "y_max_m": 0,
+          "peak_decel_mps2": 0,
+          "first_brake_tick": null,
+          "wait_reasons": [],
+          "physics_states": []
+        },
+        "rear": {
+          "first_tick": 2,
+          "last_tick": 400,
+          "x_end_m": 704.685,
+          "v_min_mps": 15,
+          "v_end_mps": 15,
+          "y_max_m": 0,
+          "peak_decel_mps2": 0,
+          "first_brake_tick": null,
+          "wait_reasons": [],
+          "physics_states": []
+        },
+        "adj": {
+          "first_tick": 2,
+          "last_tick": 400,
+          "x_end_m": 250.565,
+          "v_min_mps": 0,
+          "v_end_mps": 0,
+          "y_max_m": 3.5,
+          "peak_decel_mps2": 4,
+          "first_brake_tick": 80,
+          "wait_reasons": [],
+          "physics_states": []
+        }
+      },
+      "pairs": {
+        "rear<-lead": {
+          "min_gap_m": 36.87,
+          "min_ttc_s": null
+        }
+      },
+      "first_contact": null,
+      "first_lane_change": null,
+      "applied_sample": [
+        {
+          "tick": 2,
+          "id": "lead",
+          "speed_mps": 15,
+          "acceleration_mps2": 0
+        },
+        {
+          "tick": 3,
+          "id": "lead",
+          "speed_mps": 15,
+          "acceleration_mps2": 0
+        },
+        {
+          "tick": 3,
+          "id": "rear",
+          "speed_mps": 15,
+          "acceleration_mps2": 0
+        }
+      ],
+      "lane_change_requests": {}
+    }
+  },
+  "accel-into-stopped": {
+    "cells": [
+      "E5"
+    ],
+    "question": "an agent commanded to a high target speed toward a stopped car: does the core still stop it, or does contact happen",
+    "js_error": null,
+    "cpp_error": null,
+    "js": {
+      "ticks": 300,
+      "events": {
+        "arrival_requested": 2,
+        "spawn": 2,
+        "vehicle_failure": 1,
+        "vehicle_failure_stop": 1
+      },
+      "agents": {
+        "stopped": {
+          "first_tick": 1,
+          "last_tick": 300,
+          "x_end_m": 247.709,
+          "v_min_mps": 0,
+          "v_end_mps": 0,
+          "y_max_m": 0,
+          "peak_decel_mps2": 2.4,
+          "first_brake_tick": 3,
+          "wait_reasons": [
+            "vehicle_failure"
+          ],
+          "physics_states": []
+        },
+        "driver": {
+          "first_tick": 2,
+          "last_tick": 300,
+          "x_end_m": 241.379,
+          "v_min_mps": 0,
+          "v_end_mps": 0,
+          "y_max_m": 0,
+          "peak_decel_mps2": 2.915,
+          "first_brake_tick": 205,
+          "wait_reasons": [
+            "queue"
+          ],
+          "physics_states": []
+        }
+      },
+      "pairs": {
+        "driver<-stopped": {
+          "min_gap_m": 1.7,
+          "min_ttc_s": 1.773
+        }
+      },
+      "first_contact": null,
+      "first_lane_change": null,
+      "applied_sample": [
+        {
+          "tick": 2,
+          "id": "stopped",
+          "speed_mps": 0.24,
+          "acceleration_mps2": 2.4
+        },
+        {
+          "tick": 3,
+          "id": "stopped",
+          "speed_mps": 0,
+          "acceleration_mps2": -2.4
+        },
+        {
+          "tick": 3,
+          "id": "driver",
+          "speed_mps": 10,
+          "acceleration_mps2": 0
+        }
+      ],
+      "lane_change_requests": {}
+    },
+    "cpp": {
+      "ticks": 301,
+      "events": {
+        "arrival_requested": 2,
+        "spawn": 2,
+        "vehicle_failure": 1,
+        "vehicle_failure_stop": 1,
+        "contact": 1,
+        "vehicle_physics_motion": 49,
+        "action_ignored": 188,
+        "vehicle_disabled": 2
+      },
+      "agents": {
+        "stopped": {
+          "first_tick": 1,
+          "last_tick": 300,
+          "x_end_m": 270.09,
+          "v_min_mps": 0,
+          "v_end_mps": 0,
+          "y_max_m": 0,
+          "peak_decel_mps2": 5.4,
+          "first_brake_tick": 3,
+          "wait_reasons": [
+            "vehicle_disabled"
+          ],
+          "physics_states": [
+            "moving",
+            "settled"
+          ]
+        },
+        "driver": {
+          "first_tick": 2,
+          "last_tick": 300,
+          "x_end_m": 253.04,
+          "v_min_mps": 0,
+          "v_end_mps": 0,
+          "y_max_m": 0,
+          "peak_decel_mps2": 154.4,
+          "first_brake_tick": 112,
+          "wait_reasons": [
+            "vehicle_disabled"
+          ],
+          "physics_states": [
+            "moving",
+            "settled"
+          ]
+        }
+      },
+      "pairs": {
+        "driver<-stopped": {
+          "min_gap_m": 0.394,
+          "min_ttc_s": 0.021
+        }
+      },
+      "first_contact": {
+        "tick": 112,
+        "type": "contact",
+        "agent_id": null
+      },
+      "first_lane_change": null,
+      "applied_sample": [
+        {
+          "tick": 2,
+          "id": "stopped",
+          "speed_mps": 0.24,
+          "acceleration_mps2": 2.4
+        },
+        {
+          "tick": 3,
+          "id": "stopped",
+          "speed_mps": 0,
+          "acceleration_mps2": -2.4
+        },
+        {
+          "tick": 3,
+          "id": "driver",
+          "speed_mps": 10,
+          "acceleration_mps2": 0
+        }
+      ],
+      "lane_change_requests": {}
+    }
+  },
+  "moving-impact-rear": {
+    "cells": [
+      "E5",
+      "L5",
+      "S5",
+      "R5"
+    ],
+    "question": "a scripted physics.moving body driven into a slow traffic car: does the core accept the poses, report contact, take the struck car into physics",
+    "js_error": "tick 53: Physics pose for body overlaps active actor ego",
+    "cpp_error": null,
+    "js": {
+      "ticks": 52,
+      "events": {
+        "arrival_requested": 2,
+        "spawn": 2,
+        "vehicle_physics_motion": 50
+      },
+      "agents": {
+        "ego": {
+          "first_tick": 1,
+          "last_tick": 52,
+          "x_end_m": 163.185,
+          "v_min_mps": 5,
+          "v_end_mps": 5,
+          "y_max_m": 0,
+          "peak_decel_mps2": 0,
+          "first_brake_tick": null,
+          "wait_reasons": [],
+          "physics_states": []
+        },
+        "body": {
+          "first_tick": 2,
+          "last_tick": 52,
+          "x_end_m": 157.685,
+          "v_min_mps": 20,
+          "v_end_mps": 20,
+          "y_max_m": 0,
+          "peak_decel_mps2": 0,
+          "first_brake_tick": null,
+          "wait_reasons": [],
+          "physics_states": [
+            "moving"
+          ]
+        }
+      },
+      "pairs": {},
+      "first_contact": null,
+      "first_lane_change": null,
+      "applied_sample": [
+        {
+          "tick": 2,
+          "id": "ego",
+          "speed_mps": 5,
+          "acceleration_mps2": 0
+        },
+        {
+          "tick": 3,
+          "id": "ego",
+          "speed_mps": 5,
+          "acceleration_mps2": 0
+        },
+        {
+          "tick": 4,
+          "id": "ego",
+          "speed_mps": 5,
+          "acceleration_mps2": 0
+        }
+      ],
+      "lane_change_requests": {}
+    },
+    "cpp": {
+      "ticks": 161,
+      "events": {
+        "arrival_requested": 2,
+        "spawn": 2,
+        "vehicle_physics_motion": 267,
+        "contact": 108
+      },
+      "agents": {
+        "ego": {
+          "first_tick": 1,
+          "last_tick": 160,
+          "x_end_m": 380.045,
+          "v_min_mps": 4.5,
+          "v_end_mps": 19.167,
+          "y_max_m": 0,
+          "peak_decel_mps2": 5,
+          "first_brake_tick": 52,
+          "wait_reasons": [],
+          "physics_states": [
+            "moving"
+          ]
+        },
+        "body": {
+          "first_tick": 2,
+          "last_tick": 160,
+          "x_end_m": 373.685,
+          "v_min_mps": 10.7,
+          "v_end_mps": 19.5,
+          "y_max_m": 0,
+          "peak_decel_mps2": 93,
+          "first_brake_tick": 53,
+          "wait_reasons": [],
+          "physics_states": [
+            "moving"
+          ]
+        }
+      },
+      "pairs": {},
+      "first_contact": {
+        "tick": 53,
+        "type": "contact",
+        "agent_id": null
+      },
+      "first_lane_change": null,
+      "applied_sample": [
+        {
+          "tick": 2,
+          "id": "ego",
+          "speed_mps": 5,
+          "acceleration_mps2": 0
+        },
+        {
+          "tick": 3,
+          "id": "ego",
+          "speed_mps": 5,
+          "acceleration_mps2": 0
+        },
+        {
+          "tick": 4,
+          "id": "ego",
+          "speed_mps": 5,
+          "acceleration_mps2": 0
+        }
+      ],
+      "lane_change_requests": {}
+    }
+  },
+  "moving-impact-head-on": {
+    "cells": [
+      "N5"
+    ],
+    "question": "a scripted physics.moving body driven into a slow traffic car: does the core accept the poses, report contact, take the struck car into physics",
+    "js_error": "tick 105: Physics pose for body overlaps active actor ego",
+    "cpp_error": null,
+    "js": {
+      "ticks": 104,
+      "events": {
+        "arrival_requested": 2,
+        "spawn": 2,
+        "vehicle_physics_motion": 102,
+        "stalled_vehicle_overrun": 1
+      },
+      "agents": {
+        "ego": {
+          "first_tick": 1,
+          "last_tick": 104,
+          "x_end_m": 189.065,
+          "v_min_mps": 4.2,
+          "v_end_mps": 4.2,
+          "y_max_m": 0,
+          "peak_decel_mps2": 4,
+          "first_brake_tick": 103,
+          "wait_reasons": [],
+          "physics_states": []
+        },
+        "body": {
+          "first_tick": 2,
+          "last_tick": 104,
+          "x_end_m": 193.685,
+          "v_min_mps": -20,
+          "v_end_mps": -20,
+          "y_max_m": 0,
+          "peak_decel_mps2": 400,
+          "first_brake_tick": 3,
+          "wait_reasons": [],
+          "physics_states": [
+            "moving"
+          ]
+        }
+      },
+      "pairs": {},
+      "first_contact": null,
+      "first_lane_change": null,
+      "applied_sample": [
+        {
+          "tick": 2,
+          "id": "ego",
+          "speed_mps": 5,
+          "acceleration_mps2": 0
+        },
+        {
+          "tick": 3,
+          "id": "ego",
+          "speed_mps": 5,
+          "acceleration_mps2": 0
+        },
+        {
+          "tick": 4,
+          "id": "ego",
+          "speed_mps": 5,
+          "acceleration_mps2": 0
+        }
+      ],
+      "lane_change_requests": {}
+    },
+    "cpp": {
+      "ticks": 161,
+      "events": {
+        "arrival_requested": 2,
+        "spawn": 2,
+        "vehicle_physics_motion": 215,
+        "stalled_vehicle_overrun": 1,
+        "contact": 57
+      },
+      "agents": {
+        "ego": {
+          "first_tick": 1,
+          "last_tick": 160,
+          "x_end_m": 75.325,
+          "v_min_mps": -19.167,
+          "v_end_mps": -19.167,
+          "y_max_m": 0,
+          "peak_decel_mps2": 147.7,
+          "first_brake_tick": 103,
+          "wait_reasons": [],
+          "physics_states": [
+            "moving"
+          ]
+        },
+        "body": {
+          "first_tick": 2,
+          "last_tick": 160,
+          "x_end_m": 81.685,
+          "v_min_mps": -20,
+          "v_end_mps": -19.5,
+          "y_max_m": 0,
+          "peak_decel_mps2": 400,
+          "first_brake_tick": 3,
+          "wait_reasons": [],
+          "physics_states": [
+            "moving"
+          ]
+        }
+      },
+      "pairs": {},
+      "first_contact": {
+        "tick": 104,
+        "type": "contact",
+        "agent_id": null
+      },
+      "first_lane_change": null,
+      "applied_sample": [
+        {
+          "tick": 2,
+          "id": "ego",
+          "speed_mps": 5,
+          "acceleration_mps2": 0
+        },
+        {
+          "tick": 3,
+          "id": "ego",
+          "speed_mps": 5,
+          "acceleration_mps2": 0
+        },
+        {
+          "tick": 4,
+          "id": "ego",
+          "speed_mps": 5,
+          "acceleration_mps2": 0
+        }
+      ],
+      "lane_change_requests": {}
+    }
+  },
+  "debris-main": {
+    "cells": [
+      "E6",
+      "L6"
+    ],
+    "question": "a settled physics.objects crate injected on a lane: do followers stop, which wait_reason, does anyone bypass",
+    "js_error": null,
+    "cpp_error": null,
+    "js": {
+      "ticks": 300,
+      "events": {
+        "arrival_requested": 2,
+        "spawn": 2,
+        "physics_object_spawned": 1
+      },
+      "agents": {
+        "follower": {
+          "first_tick": 1,
+          "last_tick": 300,
+          "x_end_m": 295.485,
+          "v_min_mps": 0,
+          "v_end_mps": 0,
+          "y_max_m": 0,
+          "peak_decel_mps2": 3.945,
+          "first_brake_tick": 115,
+          "wait_reasons": [
+            "road_object"
+          ],
+          "physics_states": []
+        },
+        "other": {
+          "first_tick": 2,
+          "last_tick": 300,
+          "x_end_m": 544.685,
+          "v_min_mps": 15,
+          "v_end_mps": 15,
+          "y_max_m": 3.5,
+          "peak_decel_mps2": 0,
+          "first_brake_tick": null,
+          "wait_reasons": [],
+          "physics_states": []
+        }
+      },
+      "pairs": {},
+      "first_contact": null,
+      "first_lane_change": null,
+      "applied_sample": [
+        {
+          "tick": 2,
+          "id": "follower",
+          "speed_mps": 15,
+          "acceleration_mps2": 0
+        },
+        {
+          "tick": 3,
+          "id": "follower",
+          "speed_mps": 15,
+          "acceleration_mps2": 0
+        },
+        {
+          "tick": 3,
+          "id": "other",
+          "speed_mps": 15,
+          "acceleration_mps2": 0
+        }
+      ],
+      "lane_change_requests": {}
+    },
+    "cpp": {
+      "ticks": 301,
+      "events": {
+        "arrival_requested": 2,
+        "spawn": 2,
+        "physics_object_spawned": 1
+      },
+      "agents": {
+        "follower": {
+          "first_tick": 1,
+          "last_tick": 300,
+          "x_end_m": 295.485,
+          "v_min_mps": 0,
+          "v_end_mps": 0,
+          "y_max_m": 0,
+          "peak_decel_mps2": 3.945,
+          "first_brake_tick": 115,
+          "wait_reasons": [
+            "road_object"
+          ],
+          "physics_states": []
+        },
+        "other": {
+          "first_tick": 2,
+          "last_tick": 300,
+          "x_end_m": 544.685,
+          "v_min_mps": 15,
+          "v_end_mps": 15,
+          "y_max_m": 3.5,
+          "peak_decel_mps2": 0,
+          "first_brake_tick": null,
+          "wait_reasons": [],
+          "physics_states": []
+        }
+      },
+      "pairs": {},
+      "first_contact": null,
+      "first_lane_change": null,
+      "applied_sample": [
+        {
+          "tick": 2,
+          "id": "follower",
+          "speed_mps": 15,
+          "acceleration_mps2": 0
+        },
+        {
+          "tick": 3,
+          "id": "follower",
+          "speed_mps": 15,
+          "acceleration_mps2": 0
+        },
+        {
+          "tick": 3,
+          "id": "other",
+          "speed_mps": 15,
+          "acceleration_mps2": 0
+        }
+      ],
+      "lane_change_requests": {}
+    }
+  },
+  "debris-adjacent": {
+    "cells": [
+      "S6"
+    ],
+    "question": "a settled physics.objects crate injected on a lane: do followers stop, which wait_reason, does anyone bypass",
+    "js_error": null,
+    "cpp_error": null,
+    "js": {
+      "ticks": 300,
+      "events": {
+        "arrival_requested": 2,
+        "spawn": 2,
+        "physics_object_spawned": 1
+      },
+      "agents": {
+        "follower": {
+          "first_tick": 1,
+          "last_tick": 300,
+          "x_end_m": 295.485,
+          "v_min_mps": 0,
+          "v_end_mps": 0,
+          "y_max_m": 3.5,
+          "peak_decel_mps2": 3.945,
+          "first_brake_tick": 115,
+          "wait_reasons": [
+            "road_object"
+          ],
+          "physics_states": []
+        },
+        "other": {
+          "first_tick": 2,
+          "last_tick": 300,
+          "x_end_m": 544.685,
+          "v_min_mps": 15,
+          "v_end_mps": 15,
+          "y_max_m": 0,
+          "peak_decel_mps2": 0,
+          "first_brake_tick": null,
+          "wait_reasons": [],
+          "physics_states": []
+        }
+      },
+      "pairs": {},
+      "first_contact": null,
+      "first_lane_change": null,
+      "applied_sample": [
+        {
+          "tick": 2,
+          "id": "follower",
+          "speed_mps": 15,
+          "acceleration_mps2": 0
+        },
+        {
+          "tick": 3,
+          "id": "follower",
+          "speed_mps": 15,
+          "acceleration_mps2": 0
+        },
+        {
+          "tick": 3,
+          "id": "other",
+          "speed_mps": 15,
+          "acceleration_mps2": 0
+        }
+      ],
+      "lane_change_requests": {}
+    },
+    "cpp": {
+      "ticks": 301,
+      "events": {
+        "arrival_requested": 2,
+        "spawn": 2,
+        "physics_object_spawned": 1
+      },
+      "agents": {
+        "follower": {
+          "first_tick": 1,
+          "last_tick": 300,
+          "x_end_m": 295.485,
+          "v_min_mps": 0,
+          "v_end_mps": 0,
+          "y_max_m": 3.5,
+          "peak_decel_mps2": 3.945,
+          "first_brake_tick": 115,
+          "wait_reasons": [
+            "road_object"
+          ],
+          "physics_states": []
+        },
+        "other": {
+          "first_tick": 2,
+          "last_tick": 300,
+          "x_end_m": 544.685,
+          "v_min_mps": 15,
+          "v_end_mps": 15,
+          "y_max_m": 0,
+          "peak_decel_mps2": 0,
+          "first_brake_tick": null,
+          "wait_reasons": [],
+          "physics_states": []
+        }
+      },
+      "pairs": {},
+      "first_contact": null,
+      "first_lane_change": null,
+      "applied_sample": [
+        {
+          "tick": 2,
+          "id": "follower",
+          "speed_mps": 15,
+          "acceleration_mps2": 0
+        },
+        {
+          "tick": 3,
+          "id": "follower",
+          "speed_mps": 15,
+          "acceleration_mps2": 0
+        },
+        {
+          "tick": 3,
+          "id": "other",
+          "speed_mps": 15,
+          "acceleration_mps2": 0
+        }
+      ],
+      "lane_change_requests": {}
+    }
+  },
+  "cut-out-reveal": {
+    "cells": [
+      "L1"
+    ],
+    "question": "lead leaves the lane at the roadside-stop zone and reveals a stopped car (G32 E3 geometry)",
+    "js_error": null,
+    "cpp_error": null,
+    "js": {
+      "ticks": 450,
+      "events": {
+        "arrival_requested": 2,
+        "spawn": 2,
+        "lane_change_intent": 1,
+        "lane_change_start": 1,
+        "lane_change_end": 1,
+        "lane_enter": 1
+      },
+      "agents": {
+        "lead": {
+          "first_tick": 1,
+          "last_tick": 450,
+          "x_end_m": 745.694,
+          "v_min_mps": 6.293,
+          "v_end_mps": 15,
+          "y_max_m": 3.5,
+          "peak_decel_mps2": 3.946,
+          "first_brake_tick": 113,
+          "wait_reasons": [],
+          "physics_states": []
+        },
+        "rear": {
+          "first_tick": 2,
+          "last_tick": 450,
+          "x_end_m": 293.67,
+          "v_min_mps": 0,
+          "v_end_mps": 0,
+          "y_max_m": 0,
+          "peak_decel_mps2": 3.936,
+          "first_brake_tick": 121,
+          "wait_reasons": [
+            "roadside_stop"
+          ],
+          "physics_states": []
+        }
+      },
+      "pairs": {
+        "rear<-lead": {
+          "min_gap_m": 15.421,
+          "min_ttc_s": 3.908
+        }
+      },
+      "first_contact": null,
+      "first_lane_change": {
+        "tick": 99,
+        "type": "lane_change_start",
+        "agent_id": "lead"
+      },
+      "applied_sample": [
+        {
+          "tick": 2,
+          "id": "lead",
+          "speed_mps": 15,
+          "acceleration_mps2": 0
+        },
+        {
+          "tick": 3,
+          "id": "lead",
+          "speed_mps": 15,
+          "acceleration_mps2": 0
+        },
+        {
+          "tick": 3,
+          "id": "rear",
+          "speed_mps": 14.001,
+          "acceleration_mps2": 2.4
+        }
+      ],
+      "lane_change_requests": {}
+    },
+    "cpp": {
+      "ticks": 451,
+      "events": {
+        "arrival_requested": 2,
+        "spawn": 2
+      },
+      "agents": {
+        "lead": {
+          "first_tick": 1,
+          "last_tick": 450,
+          "x_end_m": 293.67,
+          "v_min_mps": 0,
+          "v_end_mps": 0,
+          "y_max_m": 0,
+          "peak_decel_mps2": 3.947,
+          "first_brake_tick": 113,
+          "wait_reasons": [
+            "roadside_stop"
+          ],
+          "physics_states": []
+        },
+        "rear": {
+          "first_tick": 2,
+          "last_tick": 450,
+          "x_end_m": 287.34,
+          "v_min_mps": 0,
+          "v_end_mps": 0,
+          "y_max_m": 0,
+          "peak_decel_mps2": 3.175,
+          "first_brake_tick": 121,
+          "wait_reasons": [
+            "queue"
+          ],
+          "physics_states": []
+        }
+      },
+      "pairs": {
+        "rear<-lead": {
+          "min_gap_m": 1.7,
+          "min_ttc_s": 1.772
+        }
+      },
+      "first_contact": null,
+      "first_lane_change": null,
+      "applied_sample": [
+        {
+          "tick": 2,
+          "id": "lead",
+          "speed_mps": 15,
+          "acceleration_mps2": 0
+        },
+        {
+          "tick": 3,
+          "id": "lead",
+          "speed_mps": 15,
+          "acceleration_mps2": 0
+        },
+        {
+          "tick": 3,
+          "id": "rear",
+          "speed_mps": 14.001,
+          "acceleration_mps2": 2.4
+        }
+      ],
+      "lane_change_requests": {}
+    }
+  },
+  "cut-in-policy-ordinary": {
+    "cells": [
+      "E1",
+      "S1"
+    ],
+    "question": "ordinary policy lane change into a gap: is it started or blocked at this gap; how does the target-lane rear car react",
+    "js_error": null,
+    "cpp_error": null,
+    "js": {
+      "ticks": 300,
+      "events": {
+        "arrival_requested": 4,
+        "spawn": 4
+      },
+      "agents": {
+        "changer": {
+          "first_tick": 2,
+          "last_tick": 300,
+          "x_end_m": 504.685,
+          "v_min_mps": 15,
+          "v_end_mps": 15,
+          "y_max_m": 0,
+          "peak_decel_mps2": 0,
+          "first_brake_tick": null,
+          "wait_reasons": [],
+          "physics_states": []
+        },
+        "leader": {
+          "first_tick": 1,
+          "last_tick": 300,
+          "x_end_m": 610.815,
+          "v_min_mps": 15,
+          "v_end_mps": 15,
+          "y_max_m": 3.5,
+          "peak_decel_mps2": 0,
+          "first_brake_tick": null,
+          "wait_reasons": [],
+          "physics_states": []
+        },
+        "target-rear": {
+          "first_tick": 2,
+          "last_tick": 300,
+          "x_end_m": 470.055,
+          "v_min_mps": 15,
+          "v_end_mps": 15,
+          "y_max_m": 3.5,
+          "peak_decel_mps2": 0,
+          "first_brake_tick": null,
+          "wait_reasons": [],
+          "physics_states": []
+        }
+      },
+      "pairs": {
+        "target-rear<-changer": {
+          "min_gap_m": 30,
+          "min_ttc_s": null
+        }
+      },
+      "first_contact": null,
+      "first_lane_change": null,
+      "applied_sample": [
+        {
+          "tick": 2,
+          "id": "source-leader",
+          "speed_mps": 15,
+          "acceleration_mps2": 0
+        },
+        {
+          "tick": 2,
+          "id": "leader",
+          "speed_mps": 15,
+          "acceleration_mps2": 0
+        },
+        {
+          "tick": 3,
+          "id": "source-leader",
+          "speed_mps": 15,
+          "acceleration_mps2": 0
+        }
+      ],
+      "lane_change_requests": {
+        "changer:deferred/target_follower": 297
+      }
+    },
+    "cpp": {
+      "ticks": 301,
+      "events": {
+        "arrival_requested": 4,
+        "spawn": 4
+      },
+      "agents": {
+        "changer": {
+          "first_tick": 2,
+          "last_tick": 300,
+          "x_end_m": 504.685,
+          "v_min_mps": 15,
+          "v_end_mps": 15,
+          "y_max_m": 0,
+          "peak_decel_mps2": 0,
+          "first_brake_tick": null,
+          "wait_reasons": [],
+          "physics_states": []
+        },
+        "leader": {
+          "first_tick": 1,
+          "last_tick": 300,
+          "x_end_m": 610.815,
+          "v_min_mps": 15,
+          "v_end_mps": 15,
+          "y_max_m": 3.5,
+          "peak_decel_mps2": 0,
+          "first_brake_tick": null,
+          "wait_reasons": [],
+          "physics_states": []
+        },
+        "target-rear": {
+          "first_tick": 2,
+          "last_tick": 300,
+          "x_end_m": 470.055,
+          "v_min_mps": 15,
+          "v_end_mps": 15,
+          "y_max_m": 3.5,
+          "peak_decel_mps2": 0,
+          "first_brake_tick": null,
+          "wait_reasons": [],
+          "physics_states": []
+        }
+      },
+      "pairs": {
+        "target-rear<-changer": {
+          "min_gap_m": 30,
+          "min_ttc_s": null
+        }
+      },
+      "first_contact": null,
+      "first_lane_change": null,
+      "applied_sample": [
+        {
+          "tick": 2,
+          "id": "source-leader",
+          "speed_mps": 15,
+          "acceleration_mps2": 0
+        },
+        {
+          "tick": 2,
+          "id": "leader",
+          "speed_mps": 15,
+          "acceleration_mps2": 0
+        },
+        {
+          "tick": 3,
+          "id": "source-leader",
+          "speed_mps": 15,
+          "acceleration_mps2": 0
+        }
+      ],
+      "lane_change_requests": {
+        "changer:deferred/target_follower": 297
+      }
+    }
+  },
+  "cut-in-policy-tight": {
+    "cells": [
+      "E1",
+      "S1"
+    ],
+    "question": "ordinary policy lane change into a gap: is it started or blocked at this gap; how does the target-lane rear car react",
+    "js_error": null,
+    "cpp_error": null,
+    "js": {
+      "ticks": 300,
+      "events": {
+        "arrival_requested": 4,
+        "spawn": 4
+      },
+      "agents": {
+        "changer": {
+          "first_tick": 2,
+          "last_tick": 300,
+          "x_end_m": 504.685,
+          "v_min_mps": 15,
+          "v_end_mps": 15,
+          "y_max_m": 0,
+          "peak_decel_mps2": 0,
+          "first_brake_tick": null,
+          "wait_reasons": [],
+          "physics_states": []
+        },
+        "leader": {
+          "first_tick": 1,
+          "last_tick": 300,
+          "x_end_m": 610.815,
+          "v_min_mps": 15,
+          "v_end_mps": 15,
+          "y_max_m": 3.5,
+          "peak_decel_mps2": 0,
+          "first_brake_tick": null,
+          "wait_reasons": [],
+          "physics_states": []
+        },
+        "target-rear": {
+          "first_tick": 2,
+          "last_tick": 300,
+          "x_end_m": 496.055,
+          "v_min_mps": 15,
+          "v_end_mps": 15,
+          "y_max_m": 3.5,
+          "peak_decel_mps2": 0,
+          "first_brake_tick": null,
+          "wait_reasons": [],
+          "physics_states": []
+        }
+      },
+      "pairs": {
+        "target-rear<-changer": {
+          "min_gap_m": 4,
+          "min_ttc_s": null
+        }
+      },
+      "first_contact": null,
+      "first_lane_change": null,
+      "applied_sample": [
+        {
+          "tick": 2,
+          "id": "source-leader",
+          "speed_mps": 15,
+          "acceleration_mps2": 0
+        },
+        {
+          "tick": 2,
+          "id": "leader",
+          "speed_mps": 15,
+          "acceleration_mps2": 0
+        },
+        {
+          "tick": 3,
+          "id": "source-leader",
+          "speed_mps": 15,
+          "acceleration_mps2": 0
+        }
+      ],
+      "lane_change_requests": {
+        "changer:deferred/target_follower": 297
+      }
+    },
+    "cpp": {
+      "ticks": 301,
+      "events": {
+        "arrival_requested": 4,
+        "spawn": 4
+      },
+      "agents": {
+        "changer": {
+          "first_tick": 2,
+          "last_tick": 300,
+          "x_end_m": 504.685,
+          "v_min_mps": 15,
+          "v_end_mps": 15,
+          "y_max_m": 0,
+          "peak_decel_mps2": 0,
+          "first_brake_tick": null,
+          "wait_reasons": [],
+          "physics_states": []
+        },
+        "leader": {
+          "first_tick": 1,
+          "last_tick": 300,
+          "x_end_m": 610.815,
+          "v_min_mps": 15,
+          "v_end_mps": 15,
+          "y_max_m": 3.5,
+          "peak_decel_mps2": 0,
+          "first_brake_tick": null,
+          "wait_reasons": [],
+          "physics_states": []
+        },
+        "target-rear": {
+          "first_tick": 2,
+          "last_tick": 300,
+          "x_end_m": 496.055,
+          "v_min_mps": 15,
+          "v_end_mps": 15,
+          "y_max_m": 3.5,
+          "peak_decel_mps2": 0,
+          "first_brake_tick": null,
+          "wait_reasons": [],
+          "physics_states": []
+        }
+      },
+      "pairs": {
+        "target-rear<-changer": {
+          "min_gap_m": 4,
+          "min_ttc_s": null
+        }
+      },
+      "first_contact": null,
+      "first_lane_change": null,
+      "applied_sample": [
+        {
+          "tick": 2,
+          "id": "source-leader",
+          "speed_mps": 15,
+          "acceleration_mps2": 0
+        },
+        {
+          "tick": 2,
+          "id": "leader",
+          "speed_mps": 15,
+          "acceleration_mps2": 0
+        },
+        {
+          "tick": 3,
+          "id": "source-leader",
+          "speed_mps": 15,
+          "acceleration_mps2": 0
+        }
+      ],
+      "lane_change_requests": {
+        "changer:deferred/target_follower": 297
+      }
+    }
+  },
+  "cut-in-policy-g45": {
+    "cells": [
+      "E1",
+      "S1"
+    ],
+    "question": "ordinary policy lane change into a gap: is it started or blocked at this gap; how does the target-lane rear car react",
+    "js_error": null,
+    "cpp_error": null,
+    "js": {
+      "ticks": 300,
+      "events": {
+        "arrival_requested": 4,
+        "spawn": 4,
+        "lane_change_intent": 1,
+        "lane_change_start": 1,
+        "lane_change_end": 1,
+        "lane_enter": 1
+      },
+      "agents": {
+        "changer": {
+          "first_tick": 2,
+          "last_tick": 300,
+          "x_end_m": 504.685,
+          "v_min_mps": 15,
+          "v_end_mps": 15,
+          "y_max_m": 3.5,
+          "peak_decel_mps2": 0,
+          "first_brake_tick": null,
+          "wait_reasons": [],
+          "physics_states": []
+        },
+        "leader": {
+          "first_tick": 1,
+          "last_tick": 300,
+          "x_end_m": 610.815,
+          "v_min_mps": 15,
+          "v_end_mps": 15,
+          "y_max_m": 3.5,
+          "peak_decel_mps2": 0,
+          "first_brake_tick": null,
+          "wait_reasons": [],
+          "physics_states": []
+        },
+        "target-rear": {
+          "first_tick": 2,
+          "last_tick": 300,
+          "x_end_m": 455.055,
+          "v_min_mps": 15,
+          "v_end_mps": 15,
+          "y_max_m": 3.5,
+          "peak_decel_mps2": 0,
+          "first_brake_tick": null,
+          "wait_reasons": [],
+          "physics_states": []
+        }
+      },
+      "pairs": {
+        "target-rear<-changer": {
+          "min_gap_m": 45,
+          "min_ttc_s": null
+        }
+      },
+      "first_contact": null,
+      "first_lane_change": {
+        "tick": 4,
+        "type": "lane_change_start",
+        "agent_id": "changer"
+      },
+      "applied_sample": [
+        {
+          "tick": 2,
+          "id": "source-leader",
+          "speed_mps": 15,
+          "acceleration_mps2": 0
+        },
+        {
+          "tick": 2,
+          "id": "leader",
+          "speed_mps": 15,
+          "acceleration_mps2": 0
+        },
+        {
+          "tick": 3,
+          "id": "source-leader",
+          "speed_mps": 15,
+          "acceleration_mps2": 0
+        }
+      ],
+      "lane_change_requests": {
+        "changer:started": 1
+      }
+    },
+    "cpp": {
+      "ticks": 301,
+      "events": {
+        "arrival_requested": 4,
+        "spawn": 4,
+        "lane_change_intent": 1,
+        "lane_change_start": 1,
+        "lane_change_end": 1,
+        "lane_enter": 1
+      },
+      "agents": {
+        "changer": {
+          "first_tick": 2,
+          "last_tick": 300,
+          "x_end_m": 504.685,
+          "v_min_mps": 15,
+          "v_end_mps": 15,
+          "y_max_m": 3.5,
+          "peak_decel_mps2": 0,
+          "first_brake_tick": null,
+          "wait_reasons": [],
+          "physics_states": []
+        },
+        "leader": {
+          "first_tick": 1,
+          "last_tick": 300,
+          "x_end_m": 610.815,
+          "v_min_mps": 15,
+          "v_end_mps": 15,
+          "y_max_m": 3.5,
+          "peak_decel_mps2": 0,
+          "first_brake_tick": null,
+          "wait_reasons": [],
+          "physics_states": []
+        },
+        "target-rear": {
+          "first_tick": 2,
+          "last_tick": 300,
+          "x_end_m": 455.055,
+          "v_min_mps": 15,
+          "v_end_mps": 15,
+          "y_max_m": 3.5,
+          "peak_decel_mps2": 0,
+          "first_brake_tick": null,
+          "wait_reasons": [],
+          "physics_states": []
+        }
+      },
+      "pairs": {
+        "target-rear<-changer": {
+          "min_gap_m": 45,
+          "min_ttc_s": null
+        }
+      },
+      "first_contact": null,
+      "first_lane_change": {
+        "tick": 4,
+        "type": "lane_change_start",
+        "agent_id": "changer"
+      },
+      "applied_sample": [
+        {
+          "tick": 2,
+          "id": "source-leader",
+          "speed_mps": 15,
+          "acceleration_mps2": 0
+        },
+        {
+          "tick": 2,
+          "id": "leader",
+          "speed_mps": 15,
+          "acceleration_mps2": 0
+        },
+        {
+          "tick": 3,
+          "id": "source-leader",
+          "speed_mps": 15,
+          "acceleration_mps2": 0
+        }
+      ],
+      "lane_change_requests": {
+        "changer:started": 1
+      }
+    }
+  },
+  "cut-out-policy": {
+    "cells": [
+      "L1"
+    ],
+    "question": "lead leaves the lane by a policy lane-change request before a stopped obstruction (roadside-stop trigger did not fire in C++)",
+    "js_error": null,
+    "cpp_error": null,
+    "js": {
+      "ticks": 450,
+      "events": {
+        "arrival_requested": 2,
+        "spawn": 2,
+        "lane_change_intent": 1,
+        "lane_change_start": 1,
+        "lane_change_end": 1,
+        "lane_enter": 1
+      },
+      "agents": {
+        "lead": {
+          "first_tick": 1,
+          "last_tick": 450,
+          "x_end_m": 771.185,
+          "v_min_mps": 15,
+          "v_end_mps": 15,
+          "y_max_m": 3.5,
+          "peak_decel_mps2": 0,
+          "first_brake_tick": null,
+          "wait_reasons": [],
+          "physics_states": []
+        },
+        "rear": {
+          "first_tick": 2,
+          "last_tick": 450,
+          "x_end_m": 293.67,
+          "v_min_mps": 0,
+          "v_end_mps": 0,
+          "y_max_m": 0,
+          "peak_decel_mps2": 3.945,
+          "first_brake_tick": 135,
+          "wait_reasons": [
+            "roadside_stop"
+          ],
+          "physics_states": []
+        }
+      },
+      "pairs": {
+        "rear<-lead": {
+          "min_gap_m": 26.87,
+          "min_ttc_s": null
+        }
+      },
+      "first_contact": null,
+      "first_lane_change": {
+        "tick": 72,
+        "type": "lane_change_start",
+        "agent_id": "lead"
+      },
+      "applied_sample": [
+        {
+          "tick": 2,
+          "id": "lead",
+          "speed_mps": 15,
+          "acceleration_mps2": 0
+        },
+        {
+          "tick": 3,
+          "id": "lead",
+          "speed_mps": 15,
+          "acceleration_mps2": 0
+        },
+        {
+          "tick": 3,
+          "id": "rear",
+          "speed_mps": 14.001,
+          "acceleration_mps2": 2.4
+        }
+      ],
+      "lane_change_requests": {}
+    },
+    "cpp": {
+      "ticks": 451,
+      "events": {
+        "arrival_requested": 2,
+        "spawn": 2,
+        "lane_change_intent": 1,
+        "lane_change_start": 1,
+        "lane_change_end": 1,
+        "lane_enter": 1
+      },
+      "agents": {
+        "lead": {
+          "first_tick": 1,
+          "last_tick": 450,
+          "x_end_m": 771.185,
+          "v_min_mps": 15,
+          "v_end_mps": 15,
+          "y_max_m": 3.5,
+          "peak_decel_mps2": 0,
+          "first_brake_tick": null,
+          "wait_reasons": [],
+          "physics_states": []
+        },
+        "rear": {
+          "first_tick": 2,
+          "last_tick": 450,
+          "x_end_m": 293.67,
+          "v_min_mps": 0,
+          "v_end_mps": 0,
+          "y_max_m": 0,
+          "peak_decel_mps2": 3.945,
+          "first_brake_tick": 135,
+          "wait_reasons": [
+            "roadside_stop"
+          ],
+          "physics_states": []
+        }
+      },
+      "pairs": {
+        "rear<-lead": {
+          "min_gap_m": 26.87,
+          "min_ttc_s": null
+        }
+      },
+      "first_contact": null,
+      "first_lane_change": {
+        "tick": 72,
+        "type": "lane_change_start",
+        "agent_id": "lead"
+      },
+      "applied_sample": [
+        {
+          "tick": 2,
+          "id": "lead",
+          "speed_mps": 15,
+          "acceleration_mps2": 0
+        },
+        {
+          "tick": 3,
+          "id": "lead",
+          "speed_mps": 15,
+          "acceleration_mps2": 0
+        },
+        {
+          "tick": 3,
+          "id": "rear",
+          "speed_mps": 14.001,
+          "acceleration_mps2": 2.4
+        }
+      ],
+      "lane_change_requests": {}
+    }
+  },
+  "moving-leader": {
+    "cells": [
+      "R1 question"
+    ],
+    "question": "is a physics.moving body at constant 10 m/s seen as a moving leader or as a speed-0 obstacle by the car behind",
+    "js_error": null,
+    "cpp_error": null,
+    "js": {
+      "ticks": 250,
+      "events": {
+        "arrival_requested": 2,
+        "spawn": 2,
+        "vehicle_physics_motion": 248
+      },
+      "agents": {
+        "mover": {
+          "first_tick": 1,
+          "last_tick": 250,
+          "x_end_m": 446.685,
+          "v_min_mps": 10,
+          "v_end_mps": 10,
+          "y_max_m": 0,
+          "peak_decel_mps2": 0,
+          "first_brake_tick": null,
+          "wait_reasons": [],
+          "physics_states": [
+            "moving"
+          ]
+        },
+        "follower": {
+          "first_tick": 2,
+          "last_tick": 250,
+          "x_end_m": 426.845,
+          "v_min_mps": 10.004,
+          "v_end_mps": 10.004,
+          "y_max_m": 0,
+          "peak_decel_mps2": 1.964,
+          "first_brake_tick": 26,
+          "wait_reasons": [],
+          "physics_states": []
+        }
+      },
+      "pairs": {
+        "follower<-mover": {
+          "min_gap_m": 15.21,
+          "min_ttc_s": 5.272
+        }
+      },
+      "first_contact": null,
+      "first_lane_change": null,
+      "applied_sample": [
+        {
+          "tick": 2,
+          "id": "mover",
+          "speed_mps": 10,
+          "acceleration_mps2": 0
+        },
+        {
+          "tick": 3,
+          "id": "follower",
+          "speed_mps": 20,
+          "acceleration_mps2": 0
+        },
+        {
+          "tick": 4,
+          "id": "follower",
+          "speed_mps": 20,
+          "acceleration_mps2": 0
+        }
+      ],
+      "lane_change_requests": {}
+    },
+    "cpp": {
+      "ticks": 251,
+      "events": {
+        "arrival_requested": 2,
+        "spawn": 2,
+        "vehicle_physics_motion": 248
+      },
+      "agents": {
+        "mover": {
+          "first_tick": 1,
+          "last_tick": 250,
+          "x_end_m": 446.685,
+          "v_min_mps": 10,
+          "v_end_mps": 10,
+          "y_max_m": 0,
+          "peak_decel_mps2": 0,
+          "first_brake_tick": null,
+          "wait_reasons": [],
+          "physics_states": [
+            "moving"
+          ]
+        },
+        "follower": {
+          "first_tick": 2,
+          "last_tick": 250,
+          "x_end_m": 427.845,
+          "v_min_mps": 10.004,
+          "v_end_mps": 10.004,
+          "y_max_m": 0,
+          "peak_decel_mps2": 1.964,
+          "first_brake_tick": 27,
+          "wait_reasons": [],
+          "physics_states": []
+        }
+      },
+      "pairs": {
+        "follower<-mover": {
+          "min_gap_m": 14.21,
+          "min_ttc_s": 5.171
+        }
+      },
+      "first_contact": null,
+      "first_lane_change": null,
+      "applied_sample": [
+        {
+          "tick": 2,
+          "id": "mover",
+          "speed_mps": 10,
+          "acceleration_mps2": 0
+        },
+        {
+          "tick": 3,
+          "id": "follower",
+          "speed_mps": 20,
+          "acceleration_mps2": 0
+        },
+        {
+          "tick": 4,
+          "id": "follower",
+          "speed_mps": 20,
+          "acceleration_mps2": 0
+        }
+      ],
+      "lane_change_requests": {}
+    }
+  },
+  "intrusion-0": {
+    "cells": [
+      "E2",
+      "L2",
+      "S2",
+      "R2",
+      "N2"
+    ],
+    "question": "a scripted body drifts laterally by this centre offset (m) toward the adjacent lane: who reacts, how early",
+    "js_error": null,
+    "cpp_error": null,
+    "js": {
+      "ticks": 153,
+      "events": {
+        "arrival_requested": 3,
+        "spawn": 3,
+        "vehicle_physics_motion": 90,
+        "vehicle_cleared": 1,
+        "despawn": 1
+      },
+      "agents": {
+        "nudger": {
+          "first_tick": 1,
+          "last_tick": 92,
+          "x_end_m": 264.185,
+          "v_min_mps": 15,
+          "v_end_mps": 15,
+          "y_max_m": 0,
+          "peak_decel_mps2": 0,
+          "first_brake_tick": null,
+          "wait_reasons": [],
+          "physics_states": [
+            "moving"
+          ]
+        },
+        "rear": {
+          "first_tick": 2,
+          "last_tick": 153,
+          "x_end_m": 331.83,
+          "v_min_mps": 12.221,
+          "v_end_mps": 17,
+          "y_max_m": 0,
+          "peak_decel_mps2": 0,
+          "first_brake_tick": null,
+          "wait_reasons": [],
+          "physics_states": []
+        },
+        "adj": {
+          "first_tick": 2,
+          "last_tick": 153,
+          "x_end_m": 359.385,
+          "v_min_mps": 17,
+          "v_end_mps": 17,
+          "y_max_m": 3.5,
+          "peak_decel_mps2": 0,
+          "first_brake_tick": null,
+          "wait_reasons": [],
+          "physics_states": []
+        }
+      },
+      "pairs": {
+        "rear<-nudger": {
+          "min_gap_m": 21.87,
+          "min_ttc_s": null
+        },
+        "adj<-nudger": {
+          "min_gap_m": 3.87,
+          "min_ttc_s": 1.935
+        }
+      },
+      "first_contact": null,
+      "first_lane_change": null,
+      "applied_sample": [
+        {
+          "tick": 2,
+          "id": "nudger",
+          "speed_mps": 15,
+          "acceleration_mps2": 0
+        },
+        {
+          "tick": 3,
+          "id": "rear",
+          "speed_mps": 12.309,
+          "acceleration_mps2": 0.878
+        },
+        {
+          "tick": 3,
+          "id": "adj",
+          "speed_mps": 17,
+          "acceleration_mps2": 0
+        }
+      ],
+      "lane_change_requests": {},
+      "edge_crossing_tick": null,
+      "excursion_start_tick": null
+    },
+    "cpp": {
+      "ticks": 154,
+      "events": {
+        "arrival_requested": 3,
+        "spawn": 3,
+        "vehicle_physics_motion": 90,
+        "vehicle_cleared": 1,
+        "despawn": 1
+      },
+      "agents": {
+        "nudger": {
+          "first_tick": 1,
+          "last_tick": 92,
+          "x_end_m": 264.185,
+          "v_min_mps": 15,
+          "v_end_mps": 15,
+          "y_max_m": 0,
+          "peak_decel_mps2": 0,
+          "first_brake_tick": null,
+          "wait_reasons": [],
+          "physics_states": [
+            "moving"
+          ]
+        },
+        "rear": {
+          "first_tick": 2,
+          "last_tick": 153,
+          "x_end_m": 333.236,
+          "v_min_mps": 12.221,
+          "v_end_mps": 17,
+          "y_max_m": 0,
+          "peak_decel_mps2": 0,
+          "first_brake_tick": null,
+          "wait_reasons": [],
+          "physics_states": []
+        },
+        "adj": {
+          "first_tick": 2,
+          "last_tick": 153,
+          "x_end_m": 359.385,
+          "v_min_mps": 17,
+          "v_end_mps": 17,
+          "y_max_m": 3.5,
+          "peak_decel_mps2": 0,
+          "first_brake_tick": null,
+          "wait_reasons": [],
+          "physics_states": []
+        }
+      },
+      "pairs": {
+        "rear<-nudger": {
+          "min_gap_m": 21.87,
+          "min_ttc_s": null
+        },
+        "adj<-nudger": {
+          "min_gap_m": 3.87,
+          "min_ttc_s": 1.935
+        }
+      },
+      "first_contact": null,
+      "first_lane_change": null,
+      "applied_sample": [
+        {
+          "tick": 2,
+          "id": "nudger",
+          "speed_mps": 15,
+          "acceleration_mps2": 0
+        },
+        {
+          "tick": 3,
+          "id": "rear",
+          "speed_mps": 12.461,
+          "acceleration_mps2": 2.4
+        },
+        {
+          "tick": 3,
+          "id": "adj",
+          "speed_mps": 17,
+          "acceleration_mps2": 0
+        }
+      ],
+      "lane_change_requests": {},
+      "edge_crossing_tick": null,
+      "excursion_start_tick": null
+    }
+  },
+  "intrusion-0.3": {
+    "cells": [
+      "E2",
+      "L2",
+      "S2",
+      "R2",
+      "N2"
+    ],
+    "question": "a scripted body drifts laterally by this centre offset (m) toward the adjacent lane: who reacts, how early",
+    "js_error": null,
+    "cpp_error": null,
+    "js": {
+      "ticks": 153,
+      "events": {
+        "arrival_requested": 3,
+        "spawn": 3,
+        "vehicle_physics_motion": 90,
+        "vehicle_cleared": 1,
+        "despawn": 1
+      },
+      "agents": {
+        "nudger": {
+          "first_tick": 1,
+          "last_tick": 92,
+          "x_end_m": 264.185,
+          "v_min_mps": 15,
+          "v_end_mps": 15,
+          "y_max_m": 0.3,
+          "peak_decel_mps2": 0,
+          "first_brake_tick": null,
+          "wait_reasons": [],
+          "physics_states": [
+            "moving"
+          ]
+        },
+        "rear": {
+          "first_tick": 2,
+          "last_tick": 153,
+          "x_end_m": 331.828,
+          "v_min_mps": 12.221,
+          "v_end_mps": 17,
+          "y_max_m": 0,
+          "peak_decel_mps2": 0,
+          "first_brake_tick": null,
+          "wait_reasons": [],
+          "physics_states": []
+        },
+        "adj": {
+          "first_tick": 2,
+          "last_tick": 153,
+          "x_end_m": 359.385,
+          "v_min_mps": 17,
+          "v_end_mps": 17,
+          "y_max_m": 3.5,
+          "peak_decel_mps2": 0,
+          "first_brake_tick": null,
+          "wait_reasons": [],
+          "physics_states": []
+        }
+      },
+      "pairs": {
+        "rear<-nudger": {
+          "min_gap_m": 21.87,
+          "min_ttc_s": null
+        },
+        "adj<-nudger": {
+          "min_gap_m": 3.87,
+          "min_ttc_s": 1.935
+        }
+      },
+      "first_contact": null,
+      "first_lane_change": null,
+      "applied_sample": [
+        {
+          "tick": 2,
+          "id": "nudger",
+          "speed_mps": 15,
+          "acceleration_mps2": 0
+        },
+        {
+          "tick": 3,
+          "id": "rear",
+          "speed_mps": 12.309,
+          "acceleration_mps2": 0.878
+        },
+        {
+          "tick": 3,
+          "id": "adj",
+          "speed_mps": 17,
+          "acceleration_mps2": 0
+        }
+      ],
+      "lane_change_requests": {},
+      "edge_crossing_tick": null,
+      "excursion_start_tick": 7
+    },
+    "cpp": {
+      "ticks": 154,
+      "events": {
+        "arrival_requested": 3,
+        "spawn": 3,
+        "vehicle_physics_motion": 90,
+        "vehicle_cleared": 1,
+        "despawn": 1
+      },
+      "agents": {
+        "nudger": {
+          "first_tick": 1,
+          "last_tick": 92,
+          "x_end_m": 264.185,
+          "v_min_mps": 15,
+          "v_end_mps": 15,
+          "y_max_m": 0.3,
+          "peak_decel_mps2": 0,
+          "first_brake_tick": null,
+          "wait_reasons": [],
+          "physics_states": [
+            "moving"
+          ]
+        },
+        "rear": {
+          "first_tick": 2,
+          "last_tick": 153,
+          "x_end_m": 333.234,
+          "v_min_mps": 12.221,
+          "v_end_mps": 17,
+          "y_max_m": 0,
+          "peak_decel_mps2": 0,
+          "first_brake_tick": null,
+          "wait_reasons": [],
+          "physics_states": []
+        },
+        "adj": {
+          "first_tick": 2,
+          "last_tick": 153,
+          "x_end_m": 359.385,
+          "v_min_mps": 17,
+          "v_end_mps": 17,
+          "y_max_m": 3.5,
+          "peak_decel_mps2": 0,
+          "first_brake_tick": null,
+          "wait_reasons": [],
+          "physics_states": []
+        }
+      },
+      "pairs": {
+        "rear<-nudger": {
+          "min_gap_m": 21.87,
+          "min_ttc_s": null
+        },
+        "adj<-nudger": {
+          "min_gap_m": 3.87,
+          "min_ttc_s": 1.935
+        }
+      },
+      "first_contact": null,
+      "first_lane_change": null,
+      "applied_sample": [
+        {
+          "tick": 2,
+          "id": "nudger",
+          "speed_mps": 15,
+          "acceleration_mps2": 0
+        },
+        {
+          "tick": 3,
+          "id": "rear",
+          "speed_mps": 12.461,
+          "acceleration_mps2": 2.4
+        },
+        {
+          "tick": 3,
+          "id": "adj",
+          "speed_mps": 17,
+          "acceleration_mps2": 0
+        }
+      ],
+      "lane_change_requests": {},
+      "edge_crossing_tick": null,
+      "excursion_start_tick": 7
+    }
+  },
+  "intrusion-0.5": {
+    "cells": [
+      "E2",
+      "L2",
+      "S2",
+      "R2",
+      "N2"
+    ],
+    "question": "a scripted body drifts laterally by this centre offset (m) toward the adjacent lane: who reacts, how early",
+    "js_error": null,
+    "cpp_error": null,
+    "js": {
+      "ticks": 153,
+      "events": {
+        "arrival_requested": 3,
+        "spawn": 3,
+        "vehicle_physics_motion": 90,
+        "vehicle_cleared": 1,
+        "despawn": 1
+      },
+      "agents": {
+        "nudger": {
+          "first_tick": 1,
+          "last_tick": 92,
+          "x_end_m": 264.185,
+          "v_min_mps": 15,
+          "v_end_mps": 15,
+          "y_max_m": 0.5,
+          "peak_decel_mps2": 0,
+          "first_brake_tick": null,
+          "wait_reasons": [],
+          "physics_states": [
+            "moving"
+          ]
+        },
+        "rear": {
+          "first_tick": 2,
+          "last_tick": 153,
+          "x_end_m": 331.826,
+          "v_min_mps": 12.221,
+          "v_end_mps": 17,
+          "y_max_m": 0,
+          "peak_decel_mps2": 0,
+          "first_brake_tick": null,
+          "wait_reasons": [],
+          "physics_states": []
+        },
+        "adj": {
+          "first_tick": 2,
+          "last_tick": 153,
+          "x_end_m": 359.385,
+          "v_min_mps": 17,
+          "v_end_mps": 17,
+          "y_max_m": 3.5,
+          "peak_decel_mps2": 0,
+          "first_brake_tick": null,
+          "wait_reasons": [],
+          "physics_states": []
+        }
+      },
+      "pairs": {
+        "rear<-nudger": {
+          "min_gap_m": 21.87,
+          "min_ttc_s": null
+        },
+        "adj<-nudger": {
+          "min_gap_m": 3.87,
+          "min_ttc_s": 1.935
+        }
+      },
+      "first_contact": null,
+      "first_lane_change": null,
+      "applied_sample": [
+        {
+          "tick": 2,
+          "id": "nudger",
+          "speed_mps": 15,
+          "acceleration_mps2": 0
+        },
+        {
+          "tick": 3,
+          "id": "rear",
+          "speed_mps": 12.309,
+          "acceleration_mps2": 0.878
+        },
+        {
+          "tick": 3,
+          "id": "adj",
+          "speed_mps": 17,
+          "acceleration_mps2": 0
+        }
+      ],
+      "lane_change_requests": {},
+      "edge_crossing_tick": null,
+      "excursion_start_tick": 6
+    },
+    "cpp": {
+      "ticks": 154,
+      "events": {
+        "arrival_requested": 3,
+        "spawn": 3,
+        "vehicle_physics_motion": 90,
+        "vehicle_cleared": 1,
+        "despawn": 1
+      },
+      "agents": {
+        "nudger": {
+          "first_tick": 1,
+          "last_tick": 92,
+          "x_end_m": 264.185,
+          "v_min_mps": 15,
+          "v_end_mps": 15,
+          "y_max_m": 0.5,
+          "peak_decel_mps2": 0,
+          "first_brake_tick": null,
+          "wait_reasons": [],
+          "physics_states": [
+            "moving"
+          ]
+        },
+        "rear": {
+          "first_tick": 2,
+          "last_tick": 153,
+          "x_end_m": 333.233,
+          "v_min_mps": 12.221,
+          "v_end_mps": 17,
+          "y_max_m": 0,
+          "peak_decel_mps2": 0,
+          "first_brake_tick": null,
+          "wait_reasons": [],
+          "physics_states": []
+        },
+        "adj": {
+          "first_tick": 2,
+          "last_tick": 153,
+          "x_end_m": 359.385,
+          "v_min_mps": 17,
+          "v_end_mps": 17,
+          "y_max_m": 3.5,
+          "peak_decel_mps2": 0,
+          "first_brake_tick": null,
+          "wait_reasons": [],
+          "physics_states": []
+        }
+      },
+      "pairs": {
+        "rear<-nudger": {
+          "min_gap_m": 21.87,
+          "min_ttc_s": null
+        },
+        "adj<-nudger": {
+          "min_gap_m": 3.87,
+          "min_ttc_s": 1.935
+        }
+      },
+      "first_contact": null,
+      "first_lane_change": null,
+      "applied_sample": [
+        {
+          "tick": 2,
+          "id": "nudger",
+          "speed_mps": 15,
+          "acceleration_mps2": 0
+        },
+        {
+          "tick": 3,
+          "id": "rear",
+          "speed_mps": 12.461,
+          "acceleration_mps2": 2.4
+        },
+        {
+          "tick": 3,
+          "id": "adj",
+          "speed_mps": 17,
+          "acceleration_mps2": 0
+        }
+      ],
+      "lane_change_requests": {},
+      "edge_crossing_tick": null,
+      "excursion_start_tick": 6
+    }
+  },
+  "intrusion-1": {
+    "cells": [
+      "E2",
+      "L2",
+      "S2",
+      "R2",
+      "N2"
+    ],
+    "question": "a scripted body drifts laterally by this centre offset (m) toward the adjacent lane: who reacts, how early",
+    "js_error": null,
+    "cpp_error": null,
+    "js": {
+      "ticks": 153,
+      "events": {
+        "arrival_requested": 3,
+        "spawn": 3,
+        "vehicle_physics_motion": 90,
+        "vehicle_cleared": 1,
+        "despawn": 1
+      },
+      "agents": {
+        "nudger": {
+          "first_tick": 1,
+          "last_tick": 92,
+          "x_end_m": 264.185,
+          "v_min_mps": 15,
+          "v_end_mps": 15,
+          "y_max_m": 1,
+          "peak_decel_mps2": 0,
+          "first_brake_tick": null,
+          "wait_reasons": [],
+          "physics_states": [
+            "moving"
+          ]
+        },
+        "rear": {
+          "first_tick": 2,
+          "last_tick": 153,
+          "x_end_m": 331.822,
+          "v_min_mps": 12.221,
+          "v_end_mps": 17,
+          "y_max_m": 0,
+          "peak_decel_mps2": 0,
+          "first_brake_tick": null,
+          "wait_reasons": [],
+          "physics_states": []
+        },
+        "adj": {
+          "first_tick": 2,
+          "last_tick": 153,
+          "x_end_m": 340.903,
+          "v_min_mps": 11.742,
+          "v_end_mps": 17,
+          "y_max_m": 3.5,
+          "peak_decel_mps2": 4,
+          "first_brake_tick": 17,
+          "wait_reasons": [],
+          "physics_states": []
+        }
+      },
+      "pairs": {
+        "rear<-nudger": {
+          "min_gap_m": 21.87,
+          "min_ttc_s": null
+        },
+        "adj<-nudger": {
+          "min_gap_m": 18.67,
+          "min_ttc_s": 9.535
+        }
+      },
+      "first_contact": null,
+      "first_lane_change": null,
+      "applied_sample": [
+        {
+          "tick": 2,
+          "id": "nudger",
+          "speed_mps": 15,
+          "acceleration_mps2": 0
+        },
+        {
+          "tick": 3,
+          "id": "rear",
+          "speed_mps": 12.309,
+          "acceleration_mps2": 0.878
+        },
+        {
+          "tick": 3,
+          "id": "adj",
+          "speed_mps": 17,
+          "acceleration_mps2": 0
+        }
+      ],
+      "lane_change_requests": {},
+      "edge_crossing_tick": 19,
+      "excursion_start_tick": 5
+    },
+    "cpp": {
+      "ticks": 154,
+      "events": {
+        "arrival_requested": 3,
+        "spawn": 3,
+        "vehicle_physics_motion": 90,
+        "vehicle_cleared": 1,
+        "despawn": 1
+      },
+      "agents": {
+        "nudger": {
+          "first_tick": 1,
+          "last_tick": 92,
+          "x_end_m": 264.185,
+          "v_min_mps": 15,
+          "v_end_mps": 15,
+          "y_max_m": 1,
+          "peak_decel_mps2": 0,
+          "first_brake_tick": null,
+          "wait_reasons": [],
+          "physics_states": [
+            "moving"
+          ]
+        },
+        "rear": {
+          "first_tick": 2,
+          "last_tick": 153,
+          "x_end_m": 333.229,
+          "v_min_mps": 12.221,
+          "v_end_mps": 17,
+          "y_max_m": 0,
+          "peak_decel_mps2": 0,
+          "first_brake_tick": null,
+          "wait_reasons": [],
+          "physics_states": []
+        },
+        "adj": {
+          "first_tick": 2,
+          "last_tick": 153,
+          "x_end_m": 342.319,
+          "v_min_mps": 12.125,
+          "v_end_mps": 17,
+          "y_max_m": 3.5,
+          "peak_decel_mps2": 4,
+          "first_brake_tick": 17,
+          "wait_reasons": [],
+          "physics_states": []
+        }
+      },
+      "pairs": {
+        "rear<-nudger": {
+          "min_gap_m": 21.87,
+          "min_ttc_s": null
+        },
+        "adj<-nudger": {
+          "min_gap_m": 18.67,
+          "min_ttc_s": 9.535
+        }
+      },
+      "first_contact": null,
+      "first_lane_change": null,
+      "applied_sample": [
+        {
+          "tick": 2,
+          "id": "nudger",
+          "speed_mps": 15,
+          "acceleration_mps2": 0
+        },
+        {
+          "tick": 3,
+          "id": "rear",
+          "speed_mps": 12.461,
+          "acceleration_mps2": 2.4
+        },
+        {
+          "tick": 3,
+          "id": "adj",
+          "speed_mps": 17,
+          "acceleration_mps2": 0
+        }
+      ],
+      "lane_change_requests": {},
+      "edge_crossing_tick": 19,
+      "excursion_start_tick": 5
+    }
+  },
+  "intrusion-1.4": {
+    "cells": [
+      "E2",
+      "L2",
+      "S2",
+      "R2",
+      "N2"
+    ],
+    "question": "a scripted body drifts laterally by this centre offset (m) toward the adjacent lane: who reacts, how early",
+    "js_error": null,
+    "cpp_error": null,
+    "js": {
+      "ticks": 153,
+      "events": {
+        "arrival_requested": 3,
+        "spawn": 3,
+        "vehicle_physics_motion": 90,
+        "vehicle_cleared": 1,
+        "despawn": 1
+      },
+      "agents": {
+        "nudger": {
+          "first_tick": 1,
+          "last_tick": 92,
+          "x_end_m": 264.185,
+          "v_min_mps": 15,
+          "v_end_mps": 15,
+          "y_max_m": 1.4,
+          "peak_decel_mps2": 0,
+          "first_brake_tick": null,
+          "wait_reasons": [],
+          "physics_states": [
+            "moving"
+          ]
+        },
+        "rear": {
+          "first_tick": 2,
+          "last_tick": 153,
+          "x_end_m": 331.819,
+          "v_min_mps": 12.221,
+          "v_end_mps": 17,
+          "y_max_m": 0,
+          "peak_decel_mps2": 0,
+          "first_brake_tick": null,
+          "wait_reasons": [],
+          "physics_states": []
+        },
+        "adj": {
+          "first_tick": 2,
+          "last_tick": 153,
+          "x_end_m": 339.741,
+          "v_min_mps": 11.834,
+          "v_end_mps": 17,
+          "y_max_m": 3.5,
+          "peak_decel_mps2": 4,
+          "first_brake_tick": 14,
+          "wait_reasons": [],
+          "physics_states": []
+        }
+      },
+      "pairs": {
+        "rear<-nudger": {
+          "min_gap_m": 21.87,
+          "min_ttc_s": null
+        },
+        "adj<-nudger": {
+          "min_gap_m": 19.27,
+          "min_ttc_s": 9.835
+        }
+      },
+      "first_contact": null,
+      "first_lane_change": null,
+      "applied_sample": [
+        {
+          "tick": 2,
+          "id": "nudger",
+          "speed_mps": 15,
+          "acceleration_mps2": 0
+        },
+        {
+          "tick": 3,
+          "id": "rear",
+          "speed_mps": 12.309,
+          "acceleration_mps2": 0.878
+        },
+        {
+          "tick": 3,
+          "id": "adj",
+          "speed_mps": 17,
+          "acceleration_mps2": 0
+        }
+      ],
+      "lane_change_requests": {},
+      "edge_crossing_tick": 15,
+      "excursion_start_tick": 5
+    },
+    "cpp": {
+      "ticks": 154,
+      "events": {
+        "arrival_requested": 3,
+        "spawn": 3,
+        "vehicle_physics_motion": 90,
+        "vehicle_cleared": 1,
+        "despawn": 1
+      },
+      "agents": {
+        "nudger": {
+          "first_tick": 1,
+          "last_tick": 92,
+          "x_end_m": 264.185,
+          "v_min_mps": 15,
+          "v_end_mps": 15,
+          "y_max_m": 1.4,
+          "peak_decel_mps2": 0,
+          "first_brake_tick": null,
+          "wait_reasons": [],
+          "physics_states": [
+            "moving"
+          ]
+        },
+        "rear": {
+          "first_tick": 2,
+          "last_tick": 153,
+          "x_end_m": 333.227,
+          "v_min_mps": 12.221,
+          "v_end_mps": 17,
+          "y_max_m": 0,
+          "peak_decel_mps2": 0,
+          "first_brake_tick": null,
+          "wait_reasons": [],
+          "physics_states": []
+        },
+        "adj": {
+          "first_tick": 2,
+          "last_tick": 153,
+          "x_end_m": 341.185,
+          "v_min_mps": 12.227,
+          "v_end_mps": 17,
+          "y_max_m": 3.5,
+          "peak_decel_mps2": 4,
+          "first_brake_tick": 14,
+          "wait_reasons": [],
+          "physics_states": []
+        }
+      },
+      "pairs": {
+        "rear<-nudger": {
+          "min_gap_m": 21.87,
+          "min_ttc_s": null
+        },
+        "adj<-nudger": {
+          "min_gap_m": 19.27,
+          "min_ttc_s": 9.835
+        }
+      },
+      "first_contact": null,
+      "first_lane_change": null,
+      "applied_sample": [
+        {
+          "tick": 2,
+          "id": "nudger",
+          "speed_mps": 15,
+          "acceleration_mps2": 0
+        },
+        {
+          "tick": 3,
+          "id": "rear",
+          "speed_mps": 12.461,
+          "acceleration_mps2": 2.4
+        },
+        {
+          "tick": 3,
+          "id": "adj",
+          "speed_mps": 17,
+          "acceleration_mps2": 0
+        }
+      ],
+      "lane_change_requests": {},
+      "edge_crossing_tick": 15,
+      "excursion_start_tick": 5
+    }
+  },
+  "pedestrian-far": {
+    "cells": [
+      "P7 (scenario walker, not an injection in C++)"
+    ],
+    "question": "an unsignalised mid-block crosswalk walker enters the lane: does the car yield, brake, or touch",
+    "js_error": null,
+    "cpp_error": null,
+    "js": {
+      "ticks": 400,
+      "events": {
+        "arrival_requested": 1,
+        "spawn": 2,
+        "pedestrian_requested": 1,
+        "despawn": 1
+      },
+      "agents": {
+        "car": {
+          "first_tick": 1,
+          "last_tick": 400,
+          "x_end_m": 524.337,
+          "v_min_mps": 0,
+          "v_end_mps": 12,
+          "y_max_m": 0,
+          "peak_decel_mps2": 3.931,
+          "first_brake_tick": 152,
+          "wait_reasons": [],
+          "physics_states": []
+        }
+      },
+      "pairs": {},
+      "first_contact": null,
+      "first_lane_change": null,
+      "applied_sample": [
+        {
+          "tick": 2,
+          "id": "car",
+          "speed_mps": 12,
+          "acceleration_mps2": 0
+        },
+        {
+          "tick": 3,
+          "id": "car",
+          "speed_mps": 12,
+          "acceleration_mps2": 0
+        },
+        {
+          "tick": 4,
+          "id": "car",
+          "speed_mps": 12,
+          "acceleration_mps2": 0
+        }
+      ],
+      "lane_change_requests": {}
+    },
+    "cpp": {
+      "ticks": 401,
+      "events": {
+        "arrival_requested": 1,
+        "spawn": 2,
+        "pedestrian_requested": 1,
+        "despawn": 1
+      },
+      "agents": {
+        "car": {
+          "first_tick": 1,
+          "last_tick": 400,
+          "x_end_m": 576.485,
+          "v_min_mps": 12,
+          "v_end_mps": 12,
+          "y_max_m": 0,
+          "peak_decel_mps2": 0,
+          "first_brake_tick": null,
+          "wait_reasons": [],
+          "physics_states": []
+        }
+      },
+      "pairs": {},
+      "first_contact": null,
+      "first_lane_change": null,
+      "applied_sample": [
+        {
+          "tick": 2,
+          "id": "car",
+          "speed_mps": 12,
+          "acceleration_mps2": 0
+        },
+        {
+          "tick": 3,
+          "id": "car",
+          "speed_mps": 12,
+          "acceleration_mps2": 0
+        },
+        {
+          "tick": 4,
+          "id": "car",
+          "speed_mps": 12,
+          "acceleration_mps2": 0
+        }
+      ],
+      "lane_change_requests": {}
+    }
+  },
+  "pedestrian-near": {
+    "cells": [
+      "P7 (scenario walker, not an injection in C++)"
+    ],
+    "question": "an unsignalised mid-block crosswalk walker enters the lane: does the car yield, brake, or touch",
+    "js_error": null,
+    "cpp_error": null,
+    "js": {
+      "ticks": 400,
+      "events": {
+        "arrival_requested": 1,
+        "spawn": 2,
+        "pedestrian_requested": 1,
+        "gap_intrusion": 1,
+        "pedestrian_overrun": 1,
+        "despawn": 1
+      },
+      "agents": {
+        "car": {
+          "first_tick": 1,
+          "last_tick": 400,
+          "x_end_m": 574.565,
+          "v_min_mps": 9.6,
+          "v_end_mps": 12,
+          "y_max_m": 0,
+          "peak_decel_mps2": 4,
+          "first_brake_tick": 164,
+          "wait_reasons": [],
+          "physics_states": []
+        }
+      },
+      "pairs": {},
+      "first_contact": null,
+      "first_lane_change": null,
+      "applied_sample": [
+        {
+          "tick": 2,
+          "id": "car",
+          "speed_mps": 12,
+          "acceleration_mps2": 0
+        },
+        {
+          "tick": 3,
+          "id": "car",
+          "speed_mps": 12,
+          "acceleration_mps2": 0
+        },
+        {
+          "tick": 4,
+          "id": "car",
+          "speed_mps": 12,
+          "acceleration_mps2": 0
+        }
+      ],
+      "lane_change_requests": {}
+    },
+    "cpp": {
+      "ticks": 401,
+      "events": {
+        "arrival_requested": 1,
+        "spawn": 2,
+        "pedestrian_requested": 1,
+        "despawn": 1
+      },
+      "agents": {
+        "car": {
+          "first_tick": 1,
+          "last_tick": 400,
+          "x_end_m": 576.485,
+          "v_min_mps": 12,
+          "v_end_mps": 12,
+          "y_max_m": 0,
+          "peak_decel_mps2": 0,
+          "first_brake_tick": null,
+          "wait_reasons": [],
+          "physics_states": []
+        }
+      },
+      "pairs": {},
+      "first_contact": null,
+      "first_lane_change": null,
+      "applied_sample": [
+        {
+          "tick": 2,
+          "id": "car",
+          "speed_mps": 12,
+          "acceleration_mps2": 0
+        },
+        {
+          "tick": 3,
+          "id": "car",
+          "speed_mps": 12,
+          "acceleration_mps2": 0
+        },
+        {
+          "tick": 4,
+          "id": "car",
+          "speed_mps": 12,
+          "acceleration_mps2": 0
+        }
+      ],
+      "lane_change_requests": {}
+    }
+  },
+  "pedestrian-ext-avoid": {
+    "cells": [
+      "P7"
+    ],
+    "question": "the same walker driven by external physics.pedestrians poses across the lane: does a car react to an external moving pedestrian",
+    "js_error": null,
+    "cpp_error": null,
+    "js": {
+      "ticks": 400,
+      "events": {
+        "arrival_requested": 1,
+        "spawn": 2,
+        "pedestrian_requested": 1,
+        "pedestrian_physics_motion": 101,
+        "pedestrian_physics_cleared": 1,
+        "despawn": 1
+      },
+      "agents": {
+        "car": {
+          "first_tick": 1,
+          "last_tick": 400,
+          "x_end_m": 542.417,
+          "v_min_mps": 1.977,
+          "v_end_mps": 12,
+          "y_max_m": 0,
+          "peak_decel_mps2": 3.931,
+          "first_brake_tick": 152,
+          "wait_reasons": [],
+          "physics_states": []
+        }
+      },
+      "pairs": {},
+      "first_contact": null,
+      "first_lane_change": null,
+      "applied_sample": [
+        {
+          "tick": 2,
+          "id": "car",
+          "speed_mps": 12,
+          "acceleration_mps2": 0
+        },
+        {
+          "tick": 3,
+          "id": "car",
+          "speed_mps": 12,
+          "acceleration_mps2": 0
+        },
+        {
+          "tick": 4,
+          "id": "car",
+          "speed_mps": 12,
+          "acceleration_mps2": 0
+        }
+      ],
+      "lane_change_requests": {}
+    },
+    "cpp": {
+      "ticks": 401,
+      "events": {
+        "arrival_requested": 1,
+        "spawn": 2,
+        "pedestrian_requested": 1,
+        "pedestrian_physics_motion": 101,
+        "pedestrian_physics_cleared": 1
+      },
+      "agents": {
+        "car": {
+          "first_tick": 1,
+          "last_tick": 400,
+          "x_end_m": 544.902,
+          "v_min_mps": 2.343,
+          "v_end_mps": 12,
+          "y_max_m": 0,
+          "peak_decel_mps2": 3.931,
+          "first_brake_tick": 152,
+          "wait_reasons": [],
+          "physics_states": []
+        }
+      },
+      "pairs": {},
+      "first_contact": null,
+      "first_lane_change": null,
+      "applied_sample": [
+        {
+          "tick": 2,
+          "id": "car",
+          "speed_mps": 12,
+          "acceleration_mps2": 0
+        },
+        {
+          "tick": 3,
+          "id": "car",
+          "speed_mps": 12,
+          "acceleration_mps2": 0
+        },
+        {
+          "tick": 4,
+          "id": "car",
+          "speed_mps": 12,
+          "acceleration_mps2": 0
+        }
+      ],
+      "lane_change_requests": {}
+    }
+  },
+  "pedestrian-ext-hit": {
+    "cells": [
+      "P5"
+    ],
+    "question": "the same walker driven by external physics.pedestrians poses across the lane: does a car react to an external moving pedestrian",
+    "js_error": "tick 171: Physics pedestrian ped overlaps active actor car",
+    "cpp_error": null,
+    "js": {
+      "ticks": 170,
+      "events": {
+        "arrival_requested": 1,
+        "spawn": 2,
+        "pedestrian_requested": 1,
+        "pedestrian_physics_motion": 36,
+        "gap_intrusion": 2,
+        "pedestrian_overrun": 1
+      },
+      "agents": {
+        "car": {
+          "first_tick": 1,
+          "last_tick": 170,
+          "x_end_m": 298.285,
+          "v_min_mps": 8,
+          "v_end_mps": 8,
+          "y_max_m": 0,
+          "peak_decel_mps2": 4,
+          "first_brake_tick": 161,
+          "wait_reasons": [],
+          "physics_states": []
+        }
+      },
+      "pairs": {},
+      "first_contact": null,
+      "first_lane_change": null,
+      "applied_sample": [
+        {
+          "tick": 2,
+          "id": "car",
+          "speed_mps": 12,
+          "acceleration_mps2": 0
+        },
+        {
+          "tick": 3,
+          "id": "car",
+          "speed_mps": 12,
+          "acceleration_mps2": 0
+        },
+        {
+          "tick": 4,
+          "id": "car",
+          "speed_mps": 12,
+          "acceleration_mps2": 0
+        }
+      ],
+      "lane_change_requests": {}
+    },
+    "cpp": {
+      "ticks": 401,
+      "events": {
+        "arrival_requested": 1,
+        "spawn": 2,
+        "pedestrian_requested": 1,
+        "pedestrian_physics_motion": 101,
+        "gap_intrusion": 2,
+        "stalled_vehicle_overrun": 1,
+        "vehicle_physics_motion": 15,
+        "contact": 8,
+        "vehicle_disabled": 1,
+        "pedestrian_physics_cleared": 1
+      },
+      "agents": {
+        "car": {
+          "first_tick": 1,
+          "last_tick": 400,
+          "x_end_m": 303.803,
+          "v_min_mps": 0,
+          "v_end_mps": 0,
+          "y_max_m": 0.659,
+          "peak_decel_mps2": 9,
+          "first_brake_tick": 161,
+          "wait_reasons": [
+            "vehicle_disabled"
+          ],
+          "physics_states": [
+            "moving",
+            "settled"
+          ]
+        }
+      },
+      "pairs": {},
+      "first_contact": {
+        "tick": 171,
+        "type": "contact",
+        "agent_id": null
+      },
+      "first_lane_change": null,
+      "applied_sample": [
+        {
+          "tick": 2,
+          "id": "car",
+          "speed_mps": 12,
+          "acceleration_mps2": 0
+        },
+        {
+          "tick": 3,
+          "id": "car",
+          "speed_mps": 12,
+          "acceleration_mps2": 0
+        },
+        {
+          "tick": 4,
+          "id": "car",
+          "speed_mps": 12,
+          "acceleration_mps2": 0
+        }
+      ],
+      "lane_change_requests": {}
+    }
+  }
+}

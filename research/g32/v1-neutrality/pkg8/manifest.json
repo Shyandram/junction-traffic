@@ -1,0 +1,16 @@
+{
+  "schema_version": "0.1",
+  "scenario_id": "creep-kiss",
+  "site_id": "synthetic-straight-lane",
+  "coordinate_frame": {
+    "axes": "ENU"
+  },
+  "step_ns": 100000000,
+  "duration_ticks": 80,
+  "closed_loop": {
+    "model": "lane-following-v1",
+    "external_flow": true,
+    "boundary_exchange": "synchronous-v1"
+  },
+  "map": "map.json"
+}

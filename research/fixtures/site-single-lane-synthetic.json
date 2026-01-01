@@ -1,0 +1,15 @@
+{
+  "version": "0.6",
+  "bounds": { "minlat": -0.002, "maxlat": 0.002, "minlon": -0.002, "maxlon": 0.002 },
+  "elements": [
+    { "type": "node", "id": 1, "lat": 0, "lon": -0.002 },
+    { "type": "node", "id": 2, "lat": 0, "lon": -0.00024 },
+    { "type": "node", "id": 3, "lat": 0, "lon": 0 },
+    { "type": "node", "id": 4, "lat": 0, "lon": 0.00024 },
+    { "type": "node", "id": 5, "lat": 0, "lon": 0.002 },
+    { "type": "way", "id": 10, "nodes": [1, 2], "tags": { "highway": "secondary", "lanes": "2" } },
+    { "type": "way", "id": 20, "nodes": [2, 3, 4],
+      "tags": { "highway": "unclassified", "bridge": "yes", "lanes": "1", "oneway": "alternating", "width": "3.2", "maxspeed": "20" } },
+    { "type": "way", "id": 30, "nodes": [4, 5], "tags": { "highway": "secondary", "lanes": "2" } }
+  ]
+}

@@ -1,0 +1,152 @@
+[
+  {
+    "id": "probe-0",
+    "tick": 1,
+    "type": "car",
+    "start_lane_id": "aux",
+    "end_lane_id": "out",
+    "entry_front_s_m": 32,
+    "entry_speed_mps": 8,
+    "desired_mps": 8
+  },
+  {
+    "id": "leader-0",
+    "tick": 1,
+    "type": "car",
+    "start_lane_id": "aux",
+    "end_lane_id": "out",
+    "entry_front_s_m": 51,
+    "entry_speed_mps": 5,
+    "desired_mps": 5
+  },
+  {
+    "id": "probe-1",
+    "tick": 601,
+    "type": "motorcycle",
+    "start_lane_id": "aux",
+    "end_lane_id": "out",
+    "entry_front_s_m": 32,
+    "entry_speed_mps": 8,
+    "desired_mps": 8
+  },
+  {
+    "id": "leader-1",
+    "tick": 601,
+    "type": "car",
+    "start_lane_id": "aux",
+    "end_lane_id": "out",
+    "entry_front_s_m": 51,
+    "entry_speed_mps": 5,
+    "desired_mps": 5
+  },
+  {
+    "id": "probe-2",
+    "tick": 1201,
+    "type": "car",
+    "start_lane_id": "aux",
+    "end_lane_id": "out",
+    "entry_front_s_m": 32,
+    "entry_speed_mps": 8,
+    "desired_mps": 8
+  },
+  {
+    "id": "leader-2",
+    "tick": 1201,
+    "type": "car",
+    "start_lane_id": "aux",
+    "end_lane_id": "out",
+    "entry_front_s_m": 51,
+    "entry_speed_mps": 5,
+    "desired_mps": 5
+  },
+  {
+    "id": "fast-follower",
+    "tick": 1201,
+    "type": "car",
+    "start_lane_id": "main",
+    "end_lane_id": "out",
+    "entry_front_s_m": 20,
+    "entry_speed_mps": 14,
+    "desired_mps": 14
+  },
+  {
+    "id": "probe-3",
+    "tick": 1801,
+    "type": "motorcycle",
+    "start_lane_id": "aux",
+    "end_lane_id": "out",
+    "entry_front_s_m": 32,
+    "entry_speed_mps": 8,
+    "desired_mps": 8
+  },
+  {
+    "id": "leader-3",
+    "tick": 1801,
+    "type": "car",
+    "start_lane_id": "aux",
+    "end_lane_id": "out",
+    "entry_front_s_m": 51,
+    "entry_speed_mps": 5,
+    "desired_mps": 5
+  },
+  {
+    "id": "probe-4",
+    "tick": 2401,
+    "type": "car",
+    "start_lane_id": "aux",
+    "end_lane_id": "out",
+    "entry_front_s_m": 32,
+    "entry_speed_mps": 8,
+    "desired_mps": 8
+  },
+  {
+    "id": "leader-4",
+    "tick": 2401,
+    "type": "car",
+    "start_lane_id": "aux",
+    "end_lane_id": "out",
+    "entry_front_s_m": 51,
+    "entry_speed_mps": 5,
+    "desired_mps": 5
+  },
+  {
+    "id": "probe-5",
+    "tick": 3001,
+    "type": "motorcycle",
+    "start_lane_id": "aux",
+    "end_lane_id": "out",
+    "entry_front_s_m": 32,
+    "entry_speed_mps": 8,
+    "desired_mps": 8
+  },
+  {
+    "id": "leader-5",
+    "tick": 3001,
+    "type": "car",
+    "start_lane_id": "aux",
+    "end_lane_id": "out",
+    "entry_front_s_m": 51,
+    "entry_speed_mps": 5,
+    "desired_mps": 5
+  },
+  {
+    "id": "probe-6",
+    "tick": 3601,
+    "type": "car",
+    "start_lane_id": "aux",
+    "end_lane_id": "out",
+    "entry_front_s_m": 32,
+    "entry_speed_mps": 8,
+    "desired_mps": 8
+  },
+  {
+    "id": "leader-6",
+    "tick": 3601,
+    "type": "car",
+    "start_lane_id": "aux",
+    "end_lane_id": "out",
+    "entry_front_s_m": 51,
+    "entry_speed_mps": 5,
+    "desired_mps": 5
+  }
+]

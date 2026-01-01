@@ -1,0 +1,150 @@
+{
+  "physics/impact-effects-package.mjs": [
+    "attenuated",
+    "target_unavailable",
+    "visible",
+    "volumes"
+  ],
+  "research/ankeng-vd-cli.mjs": [
+    "detector_way_id",
+    "mainline-inlet",
+    "max_consecutive_same_approach",
+    "merge-section",
+    "minute_index",
+    "on_road_at_end",
+    "queued_at_end",
+    "ramp-es",
+    "ramp-ws",
+    "start_minute_index",
+    "way_ids"
+  ],
+  "research/corridor-brake-fault-demo.mjs": [
+    "remaining_function"
+  ],
+  "research/corridor-bridge-settlement-demo.mjs": [
+    "approach_timeline"
+  ],
+  "research/corridor-cli.mjs": [
+    "censored",
+    "peak_exit_waiting_for_road",
+    "peak_public_queue",
+    "peak_queue",
+    "peak_road_pending",
+    "peak_stopped_on_bridge",
+    "peak_waiting_inbound",
+    "uncertain_clearance"
+  ],
+  "research/corridor-incident-recovery-demo.mjs": [
+    "peak_exit_deficit"
+  ],
+  "research/corridor-junction-congestion-demo.mjs": [
+    "passed_during_demand",
+    "waiting_to_pass_at_demand_end"
+  ],
+  "research/corridor-marking-demo.mjs": [
+    "lane_id",
+    "section_index",
+    "tick_interval"
+  ],
+  "research/corridor-melbourne-hook.mjs": [
+    "conflict",
+    "pedestrian_crossing"
+  ],
+  "research/corridor-mixed-junction.mjs": [
+    "active_end",
+    "censored",
+    "pending_end",
+    "pending_peak",
+    "uncertain_clearance"
+  ],
+  "research/corridor-motorcycle-impact.mjs": [
+    "front",
+    "left",
+    "rear",
+    "remaining_function",
+    "right"
+  ],
+  "research/corridor-mounted-sensor-experiment.mjs": [
+    "far_visible",
+    "near_visible",
+    "peak_forward_up",
+    "unavailable_after_departure",
+    "unavailable_before_spawn"
+  ],
+  "research/corridor-narrow-rescue-demo.mjs": [
+    "convoy_index"
+  ],
+  "research/corridor-pileup-demo.mjs": [
+    "front",
+    "left",
+    "rear",
+    "remaining_function",
+    "right"
+  ],
+  "research/corridor-radar-clutter-demo.mjs": [
+    "hard_targets",
+    "rain_clutter",
+    "rain_clutter_beyond_portal",
+    "rain_clutter_inside_portal"
+  ],
+  "research/corridor-radar-rain-experiment.mjs": [
+    "bridge",
+    "portal",
+    "tunnel"
+  ],
+  "research/corridor-rescue-priority-demo.mjs": [
+    "convoy_index"
+  ],
+  "research/corridor-response-demo.mjs": [
+    "convoy_index",
+    "reopening"
+  ],
+  "research/corridor-road-incident-demo.mjs": [
+    "peak_waiting"
+  ],
+  "research/corridor-roundabout-crossing.mjs": [
+    "receiving_peak_stopped"
+  ],
+  "research/corridor-sensor-continuity.mjs": [
+    "available_empty",
+    "clutter_outside_rain_window",
+    "far_occluded_by_near",
+    "fog_backscatter",
+    "lower_outside_view",
+    "mount_damaged",
+    "mount_unavailable",
+    "near_attenuated",
+    "rain_clutter",
+    "sheltered_clutter"
+  ],
+  "research/corridor-structural-side-impact.mjs": [
+    "remaining_function"
+  ],
+  "research/corridor-waiting-area-demo.mjs": [
+    "reserved_peak",
+    "slot",
+    "stopped_peak"
+  ],
+  "research/corridor-waiting-contention-demo.mjs": [
+    "peak_reserved_slots",
+    "slot",
+    "target_slot"
+  ],
+  "research/corridor-waiting-transfer-demo.mjs": [
+    "slot",
+    "target_slot"
+  ],
+  "research/corridor-work-zone-demo.mjs": [
+    "tick_interval"
+  ],
+  "research/engine-field-merge-stages.mjs": [
+    "entered_protection"
+  ],
+  "research/exploration-cli.mjs": [
+    "car",
+    "closure_queue_peak",
+    "indexes",
+    "micro_indexes",
+    "motorcycle"
+  ]
+}

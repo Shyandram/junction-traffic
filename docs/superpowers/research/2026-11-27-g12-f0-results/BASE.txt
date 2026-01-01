@@ -1,0 +1,9 @@
+G12 F0 baseline (Task 1), recorded by the controller 2026-11-27
+main commit: 6f5bdd876d9b0de84bc1924ab363412becbcc56a (detached worktree)
+node: v24.22.3
+native build $NB: 73b6318db5879772626b22833e24abcf8baeb307e64a1a27ed8bcb911f7efc11
+.junction-env/native-core: 73b6318db5879772626b22833e24abcf8baeb307e64a1a27ed8bcb911f7efc11
+JS mode: tests 2596, pass 2559, fail 0, cancelled 0, skipped 37, todo 0; not ok: (none)
+native mode: tests 2596, pass 2594, fail 0, cancelled 0, skipped 2, todo 0; not ok: (none)
+1b merged into main: no (pre-g27 runs not needed)
+TAP: .verification/g12-f0/base-js.tap, base-native.tap (not committed)

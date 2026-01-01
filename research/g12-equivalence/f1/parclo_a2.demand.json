@@ -1,0 +1,199 @@
+{
+  "_comment": "test fixture, not a model value: the G12 F1-R12 equivalence demand for the partial cloverleaf A2 [選擇], fixed a priori before any run (plan Task 8). Cars only, 1,200 s. Each mainline through lane starts 1,000 veh/h; each exit (EB.x1, WB.x1) takes 400 veh/h of it, split equally across the three through lanes at the carriageway start (400/3 per lane, so 1000 - 400/3 stays on the lane), and the terminal turning flows equal the ramp flows: each exit share splits equally between the two crossroad directions (off_left and off_right, 200/3 per lane and direction). Each entrance adds 400 veh/h ending on the carriageway last lane-0 piece (through-0), and each entrance has one feeder: e1 by its loop (EB.e1 from CR-SB-in through F_S, WB.e1 from CR-NB-in through F_N) and e2 by the terminal right turn cross_right_to_e2 (EB.e2 from CR-NB-in, WB.e2 from CR-SB-in); these flows enter through a connector and need the U6 (a) engine opt-in on the Junction side. Each crossroad direction carries 300 veh/h through. Total 8,200 veh/h (plan Equivalence sizing). speed_limit_mps is the mainline limit (100 km/h), the one uniform limit of R10.",
+  "duration_s": 1200,
+  "speed_limit_mps": 27.77777777777778,
+  "flows": [
+    {
+      "entry_lane_id": "EB-through-0",
+      "exit_lane_id": "EB-through-0",
+      "veh_per_h": 866.6666666666666,
+      "composition": {
+        "car": 1
+      }
+    },
+    {
+      "entry_lane_id": "EB-through-1",
+      "exit_lane_id": "EB-through-1",
+      "veh_per_h": 866.6666666666666,
+      "composition": {
+        "car": 1
+      }
+    },
+    {
+      "entry_lane_id": "EB-through-2",
+      "exit_lane_id": "EB-through-2",
+      "veh_per_h": 866.6666666666666,
+      "composition": {
+        "car": 1
+      }
+    },
+    {
+      "entry_lane_id": "EB-through-0",
+      "exit_lane_id": "CR-NB-out",
+      "veh_per_h": 66.66666666666667,
+      "composition": {
+        "car": 1
+      }
+    },
+    {
+      "entry_lane_id": "EB-through-0",
+      "exit_lane_id": "CR-SB-out",
+      "veh_per_h": 66.66666666666667,
+      "composition": {
+        "car": 1
+      }
+    },
+    {
+      "entry_lane_id": "EB-through-1",
+      "exit_lane_id": "CR-NB-out",
+      "veh_per_h": 66.66666666666667,
+      "composition": {
+        "car": 1
+      }
+    },
+    {
+      "entry_lane_id": "EB-through-1",
+      "exit_lane_id": "CR-SB-out",
+      "veh_per_h": 66.66666666666667,
+      "composition": {
+        "car": 1
+      }
+    },
+    {
+      "entry_lane_id": "EB-through-2",
+      "exit_lane_id": "CR-NB-out",
+      "veh_per_h": 66.66666666666667,
+      "composition": {
+        "car": 1
+      }
+    },
+    {
+      "entry_lane_id": "EB-through-2",
+      "exit_lane_id": "CR-SB-out",
+      "veh_per_h": 66.66666666666667,
+      "composition": {
+        "car": 1
+      }
+    },
+    {
+      "entry_lane_id": "WB-through-0",
+      "exit_lane_id": "WB-through-0",
+      "veh_per_h": 866.6666666666666,
+      "composition": {
+        "car": 1
+      }
+    },
+    {
+      "entry_lane_id": "WB-through-1",
+      "exit_lane_id": "WB-through-1",
+      "veh_per_h": 866.6666666666666,
+      "composition": {
+        "car": 1
+      }
+    },
+    {
+      "entry_lane_id": "WB-through-2",
+      "exit_lane_id": "WB-through-2",
+      "veh_per_h": 866.6666666666666,
+      "composition": {
+        "car": 1
+      }
+    },
+    {
+      "entry_lane_id": "WB-through-0",
+      "exit_lane_id": "CR-NB-out",
+      "veh_per_h": 66.66666666666667,
+      "composition": {
+        "car": 1
+      }
+    },
+    {
+      "entry_lane_id": "WB-through-0",
+      "exit_lane_id": "CR-SB-out",
+      "veh_per_h": 66.66666666666667,
+      "composition": {
+        "car": 1
+      }
+    },
+    {
+      "entry_lane_id": "WB-through-1",
+      "exit_lane_id": "CR-NB-out",
+      "veh_per_h": 66.66666666666667,
+      "composition": {
+        "car": 1
+      }
+    },
+    {
+      "entry_lane_id": "WB-through-1",
+      "exit_lane_id": "CR-SB-out",
+      "veh_per_h": 66.66666666666667,
+      "composition": {
+        "car": 1
+      }
+    },
+    {
+      "entry_lane_id": "WB-through-2",
+      "exit_lane_id": "CR-NB-out",
+      "veh_per_h": 66.66666666666667,
+      "composition": {
+        "car": 1
+      }
+    },
+    {
+      "entry_lane_id": "WB-through-2",
+      "exit_lane_id": "CR-SB-out",
+      "veh_per_h": 66.66666666666667,
+      "composition": {
+        "car": 1
+      }
+    },
+    {
+      "entry_lane_id": "CR-SB-in",
+      "exit_lane_id": "EB-through-0",
+      "veh_per_h": 400,
+      "composition": {
+        "car": 1
+      }
+    },
+    {
+      "entry_lane_id": "CR-NB-in",
+      "exit_lane_id": "EB-through-0",
+      "veh_per_h": 400,
+      "composition": {
+        "car": 1
+      }
+    },
+    {
+      "entry_lane_id": "CR-NB-in",
+      "exit_lane_id": "WB-through-0",
+      "veh_per_h": 400,
+      "composition": {
+        "car": 1
+      }
+    },
+    {
+      "entry_lane_id": "CR-SB-in",
+      "exit_lane_id": "WB-through-0",
+      "veh_per_h": 400,
+      "composition": {
+        "car": 1
+      }
+    },
+    {
+      "entry_lane_id": "CR-NB-in",
+      "exit_lane_id": "CR-NB-out",
+      "veh_per_h": 300,
+      "composition": {
+        "car": 1
+      }
+    },
+    {
+      "entry_lane_id": "CR-SB-in",
+      "exit_lane_id": "CR-SB-out",
+      "veh_per_h": 300,
+      "composition": {
+        "car": 1
+      }
+    }
+  ]
+}

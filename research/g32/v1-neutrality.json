@@ -1,0 +1,194 @@
+{
+  "schema": "g32-v1-neutrality-0.1",
+  "behaviour_legacy_for_run": "pre-g27",
+  "hash": "sha256 of canonical JSON of line 0 without closed_loop.behaviour_legacy, then the remaining stream bytes",
+  "saved_baseline_dir_note": "local, not in the repo",
+  "packages": {
+    "pkg": {
+      "package_files_sha256": {
+        "manifest.json": "2298e657945d7f9763903c1cf90c7e63dd8164553911f785b6a0b840888da82b",
+        "map.json": "a4cafa1c062f01346cc1859fa06ae7046e3a49d579b6fdad2b92a619b9074210",
+        "arrivals.json": "d3d7c820a924a01e873af67b7d9c9461df6743e7d338fc22c2fef00b960edf66"
+      },
+      "stream_sha256": "2dbd96c1cef61d45536a76c637c4c47434b0683d255b98e50f333e1080bff3f3",
+      "stream_bytes": 64780080,
+      "saved_baselines": [
+        {
+          "file": "re.jsonl",
+          "sha256": "2dbd96c1cef61d45536a76c637c4c47434b0683d255b98e50f333e1080bff3f3",
+          "bytes": 64780051,
+          "matches_current": true
+        },
+        {
+          "file": "cpp.jsonl",
+          "sha256": "2709130fbdd51d0bc513891c371077e28dec56da085ec16d7b6c957514533bc2",
+          "bytes": 64780081,
+          "matches_current": false
+        }
+      ]
+    },
+    "pkg2": {
+      "package_files_sha256": {
+        "manifest.json": "ad1c64a3eceb8c6c78ed8712350cb94945f24d524d264035b991f2cb7fcd9b83",
+        "map.json": "89a1d6e772d73fb26b0ef8e546e2e546fdf9c24310597d910eca29142c1fc239",
+        "arrivals.json": "600b88f24e2bc16fbea2846a90b9bbf24ce023c0b5005cb999f8e868b8a13253",
+        "signals.json": "5869e6c6b5938b14aab1ae0f75377d86bf30ae5caab9b0e85c8162accb392e74"
+      },
+      "stream_sha256": "6b7a75a4f2f9a4768b513ff526a92c792f67e3e942b02df5bae15709e06f89da",
+      "stream_bytes": 13759299,
+      "saved_baselines": [
+        {
+          "file": "re2.jsonl",
+          "sha256": "31b6c42f96a2f371743f3313adb4dd26d20e8b1c0548a2a7e49befd19541ab03",
+          "bytes": 14607028,
+          "matches_current": false
+        },
+        {
+          "file": "r2.jsonl",
+          "sha256": "31b6c42f96a2f371743f3313adb4dd26d20e8b1c0548a2a7e49befd19541ab03",
+          "bytes": 14607028,
+          "matches_current": false
+        },
+        {
+          "file": "w2.jsonl",
+          "sha256": "31b6c42f96a2f371743f3313adb4dd26d20e8b1c0548a2a7e49befd19541ab03",
+          "bytes": 14607028,
+          "matches_current": false
+        },
+        {
+          "file": "cpp2.jsonl",
+          "sha256": "31b6c42f96a2f371743f3313adb4dd26d20e8b1c0548a2a7e49befd19541ab03",
+          "bytes": 14607028,
+          "matches_current": false
+        }
+      ],
+      "note": "Saved baselines differ from the c17c857 build only by the later signals_delta encoding (observation.signals is omitted and signals_delta true on unchanged frames; first difference at line 2). The pin is the c17c857 build."
+    },
+    "pkg3": {
+      "package_files_sha256": {
+        "manifest.json": "affd7aa906742da74c5401b26c4e742ea2d85531e385ef92cc04e7ba726aec32",
+        "map.json": "a5b7f4dcfc1674b49924e3ee0b8c353b053a268397ede99103c71e537a58dd50",
+        "arrivals.json": "8950af86c33d47599acd00a3af43c3295a88a95864af4cfd467ee820e4640fea"
+      },
+      "stream_sha256": "e768514e33d16e0047627735e618a33b7f10bbe11d7f13e77b8bc30587c684fb",
+      "stream_bytes": 3601337,
+      "saved_baselines": [
+        {
+          "file": "re3.jsonl",
+          "sha256": "e768514e33d16e0047627735e618a33b7f10bbe11d7f13e77b8bc30587c684fb",
+          "bytes": 3601308,
+          "matches_current": true
+        },
+        {
+          "file": "cpp3.jsonl",
+          "sha256": "e768514e33d16e0047627735e618a33b7f10bbe11d7f13e77b8bc30587c684fb",
+          "bytes": 3601308,
+          "matches_current": true
+        }
+      ]
+    },
+    "pkg5": {
+      "package_files_sha256": {
+        "manifest.json": "affd7aa906742da74c5401b26c4e742ea2d85531e385ef92cc04e7ba726aec32",
+        "map.json": "a5b7f4dcfc1674b49924e3ee0b8c353b053a268397ede99103c71e537a58dd50",
+        "arrivals.json": "278d77deb544e6de38b02e10038a5eb77a1a175c1827cc766e0e4728cc33204f"
+      },
+      "stream_sha256": "61af23e344b945a65759c1717728963edeebb7a214e256afb561cf8f75c63a1b",
+      "stream_bytes": 126537764,
+      "saved_baselines": [
+        {
+          "file": "re5.jsonl",
+          "sha256": "61af23e344b945a65759c1717728963edeebb7a214e256afb561cf8f75c63a1b",
+          "bytes": 126537735,
+          "matches_current": true
+        },
+        {
+          "file": "r5.jsonl",
+          "sha256": "61af23e344b945a65759c1717728963edeebb7a214e256afb561cf8f75c63a1b",
+          "bytes": 126537735,
+          "matches_current": true
+        },
+        {
+          "file": "w5.jsonl",
+          "sha256": "61af23e344b945a65759c1717728963edeebb7a214e256afb561cf8f75c63a1b",
+          "bytes": 126537735,
+          "matches_current": true
+        },
+        {
+          "file": "cpp5.jsonl",
+          "sha256": "61af23e344b945a65759c1717728963edeebb7a214e256afb561cf8f75c63a1b",
+          "bytes": 126537735,
+          "matches_current": true
+        }
+      ]
+    },
+    "pkg6": {
+      "package_files_sha256": {
+        "manifest.json": "52e215c5022840b836d96c0656a1e9a8da24a179494904e1a7cbedd11238b309",
+        "map.json": "dbd90fb9aea48058e0b814564db7011814f89358f3a2148e97e3374f1ca5c8b8",
+        "arrivals.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+        "range_sensors.json": "c098862b89592b297653040089bb1acf286407ddac252db521fdfc29343b4ae3",
+        "actions.jsonl": "eeb2374379a0150de0f2776c9710f3ff5ab070ce72b8c64b0b08f11ba29b9ee9"
+      },
+      "stream_sha256": "a374eb2919acf15b5b8b9bc2defdf8c9e084b66804e64a9faf1428c7ca0abdbd",
+      "stream_bytes": 814364,
+      "saved_baselines": [
+        {
+          "file": "cpp6b.jsonl",
+          "sha256": "a374eb2919acf15b5b8b9bc2defdf8c9e084b66804e64a9faf1428c7ca0abdbd",
+          "bytes": 814335,
+          "matches_current": true
+        },
+        {
+          "file": "cpp6.jsonl",
+          "sha256": "a374eb2919acf15b5b8b9bc2defdf8c9e084b66804e64a9faf1428c7ca0abdbd",
+          "bytes": 814335,
+          "matches_current": true
+        }
+      ]
+    },
+    "pkg7": {
+      "package_files_sha256": {
+        "manifest.json": "52e215c5022840b836d96c0656a1e9a8da24a179494904e1a7cbedd11238b309",
+        "map.json": "dbd90fb9aea48058e0b814564db7011814f89358f3a2148e97e3374f1ca5c8b8",
+        "arrivals.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+        "range_sensors.json": "c098862b89592b297653040089bb1acf286407ddac252db521fdfc29343b4ae3",
+        "actions.jsonl": "f963a4a9e70519152976535d32557e8e88970a99c3e8bce697b0ac21275c7af6"
+      },
+      "stream_sha256": "c797dd469ed3a72c365d30bdcc8b3e58c5f93d677ed66a78114915dc930bb489",
+      "stream_bytes": 1401878,
+      "saved_baselines": [
+        {
+          "file": "v7.jsonl",
+          "sha256": "c797dd469ed3a72c365d30bdcc8b3e58c5f93d677ed66a78114915dc930bb489",
+          "bytes": 1401849,
+          "matches_current": true
+        },
+        {
+          "file": "cpp7.jsonl",
+          "sha256": "c797dd469ed3a72c365d30bdcc8b3e58c5f93d677ed66a78114915dc930bb489",
+          "bytes": 1401849,
+          "matches_current": true
+        }
+      ]
+    },
+    "pkg8": {
+      "package_files_sha256": {
+        "manifest.json": "a127627bd72f89a4fdf754be22cd153ff92931266a17c081e03aba54c90d945b",
+        "map.json": "afdf0b044ca75e6adb7d309c6248c6145f97df2c9a2b0587f291f193614d5934",
+        "actions.jsonl": "a4a44d3ecd6adb772fb1124d506fd8e45a558ec1132c7850971ed5cef928df56"
+      },
+      "stream_sha256": "330690f23c05987e456b1b0bd9da9f35530744bb14e2350233af3e9d2a9811a3",
+      "stream_bytes": 78506,
+      "saved_baselines": [
+        {
+          "file": "v8.jsonl",
+          "sha256": "330690f23c05987e456b1b0bd9da9f35530744bb14e2350233af3e9d2a9811a3",
+          "bytes": 78477,
+          "matches_current": true
+        }
+      ]
+    }
+  },
+  "pinned_build": "c17c857 (installed .junction-env/native-core)"
+}

@@ -1,0 +1,27 @@
+# Local coordination, verification, and research inputs
+/.claude/
+/.verification/
+/claude-work/
+/AGENTS.md
+/COORDINATION.md
+/.junction-*/
+
+# Local runs and build products
+/cosim/runs/
+/studio/runs/
+/studio/experiments/
+/studio/scenarios/
+/dist/
+/build/
+/native/**/build/
+node_modules/
+
+# Local settings and credentials
+.env
+.env.*
+!.env.example
+Thumbs.db
+.DS_Store
+
+# git worktrees for plan execution
+.worktrees/

@@ -1,0 +1,35 @@
+{
+  "schema_version": "site-vertical-profiles-v1",
+  "snapshot_sha256": "8555f126716ed16ff109d72f8f8cb6338c05a93ee26147ca27a6d8fd88d06114",
+  "origin": { "lat": 24.2203678, "lon": 121.689306, "elevation_m": 0 },
+  "sources": [
+    { "id": "suhua-test", "basis": "synthetic", "reference": "Junction regression anchors for the south portal, bridge and open road" }
+  ],
+  "ways": [
+    {
+      "way_id": 1238863925,
+      "source_ids": ["suhua-test"],
+      "anchors": [
+        { "node_id": 3982105747, "up_m": 17 },
+        { "node_id": 3982105735, "up_m": 9 },
+        { "node_id": 3049754842, "up_m": 8 }
+      ]
+    },
+    {
+      "way_id": 395300460,
+      "source_ids": ["suhua-test"],
+      "anchors": [
+        { "node_id": 3049754842, "up_m": 8 },
+        { "node_id": 3982105734, "up_m": 7 }
+      ]
+    },
+    {
+      "way_id": 762302547,
+      "source_ids": ["suhua-test"],
+      "anchors": [
+        { "node_id": 3982105734, "up_m": 7 },
+        { "node_id": 13460179542, "up_m": 5 }
+      ]
+    }
+  ]
+}

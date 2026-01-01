@@ -1,0 +1,453 @@
+{
+  "_comment": "test fixture, not a model value (G12 F1 plan Task 15, template 8: the turbine). \u898f\u7bc4 values are looked up, never typed here. Layout from the plan (Task 15, rev 3): four carriageways of 3,800 m with the crossing at 2 x 1,900 = station 1,900 (x1's taper start 695 m is above (N-1) x Sd = 630 m); EB and WB at z 0, NB and SB at z 7 (the crossing is a two-level bridge for the carriageways); each carriageway has x1, a two-lane exit_parallel (V' 60, direct) at 1,180 with a 120 m stub and the U7 shift R 1,000, spiral 0 [\u9078\u64c7, U7], and e1, a two-lane entrance_parallel (V' 60, direct) at 2,550 with a 50 m stub, so the stubs end at x = -600 and +600 in the EB frame. The outer ramp lane (lane_index 0) feeds the right turn to the next carriageway clockwise (a right 90\u00b0 fillet, R 140, Ls 59.68 from connectorDefaults('direct', 60, 0.06, 3.5), no via); the inner lane (lane_index 1) feeds the left turn to the previous one. Fractions of z_control are of each connector's computed horizontal length, rounded to 6 decimals (stack left turns 1,165.385 m, turbine left turns 1,390.969 m). Right turns interpolate between their endpoint heights (the default linear profile). [\u9078\u64c7, \u5f85\u7c3d\u6838] vehicle_types is car only (F1-R12 is cars only; the drain demand has no heavy flows). With heavy_vehicle added the map still resets: the option-zone clip follows the engine's per-type padding (F1-C27, task 15 fix round 1), and a test resets both maps with heavy_vehicle allowed. [\u9078\u64c7, \u5f85\u7c3d\u6838] The drain demand follows the diamond fixture's periodic form without its heavy flows: 300 veh/h per car OD (each through lane to its own through lane, to the next carriageway's add-e1 by the right turn and to the previous one's add-e1 by the left turn), admitted for 180 s. Flows that enter by a connector end on the carriageway's add-e1 (the lane the two-lane entrance joins; the engine plans no transfer from add-e1 to through-0), the two-lane mirror of F1-R12's 'last lane-0 piece'. Each left turn is a right 30\u00b0 fillet to the via pose (EB to NB: (-330, -100), heading -30\u00b0; the other three are it rotated with the starting carriageway, position and heading together) and then a left 120\u00b0 fillet, both R 140, Ls 59.68. EB and WB stay at 0 and NB and SB at 7. The left turns use the plan's station and height tables (stations 0, 110, 630, 720, 770, 810, 930 and the end; EB and WB starts 0, 5.25, 11.5, 11.5, 9.05, 7.09, 1.21, 7; NB and SB starts 7, 1.61, 7.84, 4.12, 1.67, 0, 0, 0).",
+  "type": "turbine",
+  "rules": {
+    "acceleration_lane": "dead-end"
+  },
+  "params": {
+    "mainline": {
+      "design_speed_kph": 100,
+      "lanes": 3,
+      "length_m": 3800,
+      "road_kind": "freeway",
+      "setting": "rural",
+      "speed_limit_mps": 27.77777777777778,
+      "emax": 0.06
+    },
+    "crossing_station_m": 1900,
+    "median_width_m": 3,
+    "level_separation_m": 7,
+    "elements": [
+      {
+        "kind": "exit_parallel",
+        "id": "x1",
+        "side": "right",
+        "at_m": 1180,
+        "ramp_lanes": 2,
+        "ramp_design_speed_kph": 60,
+        "ramp_length_m": 120,
+        "ramp_shift": {
+          "radius_m": 1000,
+          "spiral_length_m": 0
+        }
+      },
+      {
+        "kind": "entrance_parallel",
+        "id": "e1",
+        "side": "right",
+        "at_m": 2550,
+        "ramp_lanes": 2,
+        "ramp_design_speed_kph": 60,
+        "ramp_length_m": 50
+      }
+    ],
+    "connectors": {
+      "eb_to_sb": {
+        "type": "direct",
+        "design_speed_kph": 60,
+        "speed_limit_mps": 16.666666666666668
+      },
+      "eb_to_nb": {
+        "type": "direct",
+        "design_speed_kph": 60,
+        "speed_limit_mps": 16.666666666666668,
+        "z_control": [
+          [
+            0.0,
+            0
+          ],
+          [
+            0.079082,
+            5.25
+          ],
+          [
+            0.452922,
+            11.5
+          ],
+          [
+            0.517625,
+            11.5
+          ],
+          [
+            0.553571,
+            9.05
+          ],
+          [
+            0.582328,
+            7.09
+          ],
+          [
+            0.668599,
+            1.21
+          ],
+          [
+            1,
+            7
+          ]
+        ]
+      },
+      "sb_to_wb": {
+        "type": "direct",
+        "design_speed_kph": 60,
+        "speed_limit_mps": 16.666666666666668
+      },
+      "sb_to_eb": {
+        "type": "direct",
+        "design_speed_kph": 60,
+        "speed_limit_mps": 16.666666666666668,
+        "z_control": [
+          [
+            0.0,
+            7
+          ],
+          [
+            0.079082,
+            1.61
+          ],
+          [
+            0.452922,
+            7.84
+          ],
+          [
+            0.517625,
+            4.12
+          ],
+          [
+            0.553571,
+            1.67
+          ],
+          [
+            0.582328,
+            0
+          ],
+          [
+            0.668599,
+            0
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      },
+      "wb_to_nb": {
+        "type": "direct",
+        "design_speed_kph": 60,
+        "speed_limit_mps": 16.666666666666668
+      },
+      "wb_to_sb": {
+        "type": "direct",
+        "design_speed_kph": 60,
+        "speed_limit_mps": 16.666666666666668,
+        "z_control": [
+          [
+            0.0,
+            0
+          ],
+          [
+            0.079082,
+            5.25
+          ],
+          [
+            0.452922,
+            11.5
+          ],
+          [
+            0.517625,
+            11.5
+          ],
+          [
+            0.553571,
+            9.05
+          ],
+          [
+            0.582328,
+            7.09
+          ],
+          [
+            0.668599,
+            1.21
+          ],
+          [
+            1,
+            7
+          ]
+        ]
+      },
+      "nb_to_eb": {
+        "type": "direct",
+        "design_speed_kph": 60,
+        "speed_limit_mps": 16.666666666666668
+      },
+      "nb_to_wb": {
+        "type": "direct",
+        "design_speed_kph": 60,
+        "speed_limit_mps": 16.666666666666668,
+        "z_control": [
+          [
+            0.0,
+            7
+          ],
+          [
+            0.079082,
+            1.61
+          ],
+          [
+            0.452922,
+            7.84
+          ],
+          [
+            0.517625,
+            4.12
+          ],
+          [
+            0.553571,
+            1.67
+          ],
+          [
+            0.582328,
+            0
+          ],
+          [
+            0.668599,
+            0
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      }
+    },
+    "vehicle_types": [
+      "car"
+    ],
+    "left_via": {
+      "x": -330,
+      "y": -100,
+      "heading_rad": -0.5235987755982988,
+      "turn": "right"
+    }
+  },
+  "demand": {
+    "duration_s": 180,
+    "flows": [
+      {
+        "entry_lane_id": "EB-through-0",
+        "exit_lane_id": "EB-through-0",
+        "veh_per_h": 300,
+        "type": "car"
+      },
+      {
+        "entry_lane_id": "EB-through-0",
+        "exit_lane_id": "SB-add-e1",
+        "veh_per_h": 300,
+        "type": "car"
+      },
+      {
+        "entry_lane_id": "EB-through-0",
+        "exit_lane_id": "NB-add-e1",
+        "veh_per_h": 300,
+        "type": "car"
+      },
+      {
+        "entry_lane_id": "EB-through-1",
+        "exit_lane_id": "EB-through-1",
+        "veh_per_h": 300,
+        "type": "car"
+      },
+      {
+        "entry_lane_id": "EB-through-1",
+        "exit_lane_id": "SB-add-e1",
+        "veh_per_h": 300,
+        "type": "car"
+      },
+      {
+        "entry_lane_id": "EB-through-1",
+        "exit_lane_id": "NB-add-e1",
+        "veh_per_h": 300,
+        "type": "car"
+      },
+      {
+        "entry_lane_id": "EB-through-2",
+        "exit_lane_id": "EB-through-2",
+        "veh_per_h": 300,
+        "type": "car"
+      },
+      {
+        "entry_lane_id": "EB-through-2",
+        "exit_lane_id": "SB-add-e1",
+        "veh_per_h": 300,
+        "type": "car"
+      },
+      {
+        "entry_lane_id": "EB-through-2",
+        "exit_lane_id": "NB-add-e1",
+        "veh_per_h": 300,
+        "type": "car"
+      },
+      {
+        "entry_lane_id": "SB-through-0",
+        "exit_lane_id": "SB-through-0",
+        "veh_per_h": 300,
+        "type": "car"
+      },
+      {
+        "entry_lane_id": "SB-through-0",
+        "exit_lane_id": "WB-add-e1",
+        "veh_per_h": 300,
+        "type": "car"
+      },
+      {
+        "entry_lane_id": "SB-through-0",
+        "exit_lane_id": "EB-add-e1",
+        "veh_per_h": 300,
+        "type": "car"
+      },
+      {
+        "entry_lane_id": "SB-through-1",
+        "exit_lane_id": "SB-through-1",
+        "veh_per_h": 300,
+        "type": "car"
+      },
+      {
+        "entry_lane_id": "SB-through-1",
+        "exit_lane_id": "WB-add-e1",
+        "veh_per_h": 300,
+        "type": "car"
+      },
+      {
+        "entry_lane_id": "SB-through-1",
+        "exit_lane_id": "EB-add-e1",
+        "veh_per_h": 300,
+        "type": "car"
+      },
+      {
+        "entry_lane_id": "SB-through-2",
+        "exit_lane_id": "SB-through-2",
+        "veh_per_h": 300,
+        "type": "car"
+      },
+      {
+        "entry_lane_id": "SB-through-2",
+        "exit_lane_id": "WB-add-e1",
+        "veh_per_h": 300,
+        "type": "car"
+      },
+      {
+        "entry_lane_id": "SB-through-2",
+        "exit_lane_id": "EB-add-e1",
+        "veh_per_h": 300,
+        "type": "car"
+      },
+      {
+        "entry_lane_id": "WB-through-0",
+        "exit_lane_id": "WB-through-0",
+        "veh_per_h": 300,
+        "type": "car"
+      },
+      {
+        "entry_lane_id": "WB-through-0",
+        "exit_lane_id": "NB-add-e1",
+        "veh_per_h": 300,
+        "type": "car"
+      },
+      {
+        "entry_lane_id": "WB-through-0",
+        "exit_lane_id": "SB-add-e1",
+        "veh_per_h": 300,
+        "type": "car"
+      },
+      {
+        "entry_lane_id": "WB-through-1",
+        "exit_lane_id": "WB-through-1",
+        "veh_per_h": 300,
+        "type": "car"
+      },
+      {
+        "entry_lane_id": "WB-through-1",
+        "exit_lane_id": "NB-add-e1",
+        "veh_per_h": 300,
+        "type": "car"
+      },
+      {
+        "entry_lane_id": "WB-through-1",
+        "exit_lane_id": "SB-add-e1",
+        "veh_per_h": 300,
+        "type": "car"
+      },
+      {
+        "entry_lane_id": "WB-through-2",
+        "exit_lane_id": "WB-through-2",
+        "veh_per_h": 300,
+        "type": "car"
+      },
+      {
+        "entry_lane_id": "WB-through-2",
+        "exit_lane_id": "NB-add-e1",
+        "veh_per_h": 300,
+        "type": "car"
+      },
+      {
+        "entry_lane_id": "WB-through-2",
+        "exit_lane_id": "SB-add-e1",
+        "veh_per_h": 300,
+        "type": "car"
+      },
+      {
+        "entry_lane_id": "NB-through-0",
+        "exit_lane_id": "NB-through-0",
+        "veh_per_h": 300,
+        "type": "car"
+      },
+      {
+        "entry_lane_id": "NB-through-0",
+        "exit_lane_id": "EB-add-e1",
+        "veh_per_h": 300,
+        "type": "car"
+      },
+      {
+        "entry_lane_id": "NB-through-0",
+        "exit_lane_id": "WB-add-e1",
+        "veh_per_h": 300,
+        "type": "car"
+      },
+      {
+        "entry_lane_id": "NB-through-1",
+        "exit_lane_id": "NB-through-1",
+        "veh_per_h": 300,
+        "type": "car"
+      },
+      {
+        "entry_lane_id": "NB-through-1",
+        "exit_lane_id": "EB-add-e1",
+        "veh_per_h": 300,
+        "type": "car"
+      },
+      {
+        "entry_lane_id": "NB-through-1",
+        "exit_lane_id": "WB-add-e1",
+        "veh_per_h": 300,
+        "type": "car"
+      },
+      {
+        "entry_lane_id": "NB-through-2",
+        "exit_lane_id": "NB-through-2",
+        "veh_per_h": 300,
+        "type": "car"
+      },
+      {
+        "entry_lane_id": "NB-through-2",
+        "exit_lane_id": "EB-add-e1",
+        "veh_per_h": 300,
+        "type": "car"
+      },
+      {
+        "entry_lane_id": "NB-through-2",
+        "exit_lane_id": "WB-add-e1",
+        "veh_per_h": 300,
+        "type": "car"
+      }
+    ]
+  }
+}

@@ -1,0 +1,2857 @@
+{
+  "node": "v24.22.3",
+  "backend": "cpp",
+  "base_commit": "51df84418ff08d7075bf18704e47797f21b53e38",
+  "harness_sha256": "c6d602c4a96fe5596161330b10c42b8b5770b4c12646342821b21f077404615a",
+  "deviations": {
+    "circle_and_step": [
+      "ISO 4138 and ISO 7401 standard texts were not read (spec 5.1); VehicleBody is compared against the linear 2-DOF single-track reference with the preset's parameters.",
+      "Circle reference yaw_gain evaluates steadyYawGain at the settled speed u_mps (proportional speed hold leaves ~0.06-0.8% sag; yaw_gain_at_nominal_speed is also recorded), whereas step_steer evaluates linearStepResponse at nominal speed."
+    ],
+    "iso3888": [
+      "Open-loop single-period sine steer derived from the linear 2-DOF model (rather than a closed-loop human/driver steering controller); ISO 3888-1/-2 specify subjective closed-loop double lane changes.",
+      "ISO 3888-2 section 3 offset_m (1 m) is applied as centreline-to-centreline lateral offset (rather than inner-edge to inner-edge offset).",
+      "Corridor check tests the four CG-centred body rectangle corners (length/2, width/2) against gated section bounds (vertex-in-section rather than cone-in-body); max_lateral_error_m is measured only inside gated sections.",
+      "ISO 3888-1 is also recorded for bus and truck (record_only), although ISO 3888-1 is a passenger-car (M1) test."
+    ],
+    "fmvss126": [
+      "Road-wheel steer angle is used directly (VehicleBody has no steering-wheel angle); the slow-ramp rate 0.0157 rad/s converts the 13.5 deg/s steering-wheel rate using an assumed 15:1 steering ratio.",
+      "Beginning of steering (BOS) is taken as the first non-zero steering input (assumed; K2 does not specify the threshold).",
+      "One steering direction only (positive initial half-cycle, negative dwell) rather than both left and right steering directions.",
+      "No 6 Hz low-pass filter is applied to the yaw-rate time series before finding the first local peak and stability ratios.",
+      "Preset spec.mass is used as a proxy for GVWR when checking the 4536 kg applicability cap and the 3500 kg displacement threshold split.",
+      "The sine-with-dwell amplitude series stops at 6.5 A (omitting the regulation's 'greater of 6.5 A or 270 deg steering-wheel angle, capped at 300 deg' clause).",
+      "When no local maximum of |r| exists after rev_s, judgeSwd falls back to the largest |r| after rev_s (not defined in the regulation)."
+    ],
+    "tyre_deflation": [
+      "No regulatory pass/fail standard is applied (record_only); deflation runs on the car preset at 80 and 100 km/h with residual_pressure 0, start_s 1.0 s, onset_s 0.5 s and fixed open-loop driver control { ax: 0, steer } without driver correction.",
+      "Paired lateral_offset_m difference on both straight and curve paths is measured perpendicular to the paired no-fault vehicle's heading at the same elapsed time (-dx*sin(yaw_0) + dy*cos(yaw_0)), which equals y_f - y_0 on the straight path."
+    ],
+    "mfdd": [
+      "Braking is commanded via longitudinal acceleration ax = -12 m/s^2 with ABS enabled on dry asphalt (same as brake() in physics/check.mjs) rather than engine-disconnected pedal/control-force testing.",
+      "Van (light commercial N1) reuses the M1 80 km/h and 5.8 m/s^2 reference in lock A (UN R13 lists 5.0 m/s^2 for M2/M3/N); bus and truck use v0 = 60 km/h (assumed choice between R13's 60 and 80 km/h); motorcycle uses v0 = 60 km/h (assumed) against UN R78 rows [4.4, 5.1, 6.17] m/s^2; all MFDD records are record_only."
+    ]
+  },
+  "records": [
+    {
+      "test": "circle.car.0.1",
+      "type": "car",
+      "verdict": "pass",
+      "measured": {
+        "yaw_gain": 4.596528573323124,
+        "yaw_rate_rad_s": 0.04430309284711917,
+        "ay_mps2": 0.9843009370757285,
+        "ay_g": 0.1003707623985488,
+        "u_mps": 22.21730054915974,
+        "steer_rad": 0.009638380821614176,
+        "settled": true,
+        "time_s": 2.16
+      },
+      "reference": {
+        "yaw_gain": 4.578452885384262,
+        "yaw_gain_at_nominal_speed": 4.578566664538424,
+        "delta_rad": 0.009638380821614176,
+        "speed_nominal_mps": 22.2222,
+        "yaw_gain_relative_error": 0.003947990378270514,
+        "ay_target_g": 0.1
+      },
+      "tolerance": {
+        "yaw_gain_rel": 0.05
+      },
+      "source": "linear single-track model with the preset's parameters (same formulas as the step-steer check of physics/check.mjs); ISO 4138 and ISO 7401 were not read",
+      "harness_sha256": "c6d602c4a96fe5596161330b10c42b8b5770b4c12646342821b21f077404615a"
+    },
+    {
+      "test": "circle.car.0.3",
+      "type": "car",
+      "verdict": "pass",
+      "measured": {
+        "yaw_gain": 4.586360203842087,
+        "yaw_rate_rad_s": 0.13261525868917817,
+        "ay_mps2": 2.941317445550391,
+        "ay_g": 0.29993090867425587,
+        "u_mps": 22.178414196203715,
+        "steer_rad": 0.02891514246484253,
+        "settled": true,
+        "time_s": 2.165
+      },
+      "reference": {
+        "yaw_gain": 4.5775412370866375,
+        "yaw_gain_at_nominal_speed": 4.578566664538424,
+        "delta_rad": 0.02891514246484253,
+        "speed_nominal_mps": 22.2222,
+        "yaw_gain_relative_error": 0.0019265728692948907,
+        "ay_target_g": 0.3
+      },
+      "tolerance": {
+        "yaw_gain_rel": 0.05
+      },
+      "source": "linear single-track model with the preset's parameters (same formulas as the step-steer check of physics/check.mjs); ISO 4138 and ISO 7401 were not read",
+      "harness_sha256": "c6d602c4a96fe5596161330b10c42b8b5770b4c12646342821b21f077404615a"
+    },
+    {
+      "test": "step_steer.car",
+      "type": "car",
+      "verdict": "pass",
+      "errors": {
+        "gain": 0.003931163680798807,
+        "response_time_s": 0.001591954092907244,
+        "overshoot": 0.008964705253766699
+      },
+      "measured": {
+        "gain": 4.59656575886457,
+        "response_time_s": 0.21015860127644856,
+        "overshoot": 0.061140635084039864,
+        "peak_yaw_rate_rad_s": 0.04701219240170652
+      },
+      "reference": {
+        "gain": 4.578566663885388,
+        "response_time_s": 0.2117505553693558,
+        "overshoot": 0.052175929830273166,
+        "delta_rad": 0.009638380821614176,
+        "ay_target_g": 0.1,
+        "speed_mps": 22.2222,
+        "step_time_s": 0.5
+      },
+      "tolerance": {
+        "gain_rel": 0.05,
+        "response_time_abs": 0.030959332274036,
+        "overshoot_abs": 0.05
+      },
+      "source": "linear single-track model with the preset's parameters (same formulas as the step-steer check of physics/check.mjs); ISO 4138 and ISO 7401 were not read",
+      "harness_sha256": "c6d602c4a96fe5596161330b10c42b8b5770b4c12646342821b21f077404615a"
+    },
+    {
+      "test": "understeer_gradient.car",
+      "type": "car",
+      "verdict": "recorded",
+      "measured": {
+        "deg_per_g": 2.444906681973238,
+        "from_ay_g": [
+          0.1,
+          0.3
+        ]
+      },
+      "reference": {
+        "analytic_deg_per_g": 2.4503022599544497,
+        "secondary_band_deg_per_g": [
+          2,
+          4
+        ],
+        "secondary_band_source": "K2 section 8.3 [secondary], rough sanity band for passenger cars only; test method differs"
+      },
+      "tolerance": null,
+      "source": "linear single-track model with the preset's parameters (same formulas as the step-steer check of physics/check.mjs); ISO 4138 and ISO 7401 were not read",
+      "harness_sha256": "c6d602c4a96fe5596161330b10c42b8b5770b4c12646342821b21f077404615a"
+    },
+    {
+      "test": "iso3888.part1.car.80",
+      "type": "car",
+      "verdict": "recorded",
+      "measured": {
+        "stays_in_corridor": false,
+        "max_ay_mps2": 9.552539826822803,
+        "max_lateral_error_m": 0.479564313440992
+      },
+      "reference": {
+        "entry_kmh": 80,
+        "offset_m": 3.5,
+        "transition1": {
+          "amp_rad": 0.12268852423802491,
+          "period_s": 1.35
+        },
+        "transition2": {
+          "amp_rad": 0.18091713115889838,
+          "period_s": 1.125
+        }
+      },
+      "tolerance": null,
+      "source": "ISO 3888-1:1999 / ISO 3888-2:2011 and FMVSS 126 (49 CFR 571.126) parameters via K2 sections 8.1-8.2 and lock A",
+      "deviations": [
+        "Open-loop single-period sine steer derived from the linear 2-DOF model (rather than a closed-loop human/driver steering controller); ISO 3888-1/-2 specify subjective closed-loop double lane changes.",
+        "ISO 3888-2 section 3 offset_m (1 m) is applied as centreline-to-centreline lateral offset (rather than inner-edge to inner-edge offset).",
+        "Corridor check tests the four CG-centred body rectangle corners (length/2, width/2) against gated section bounds (vertex-in-section rather than cone-in-body); max_lateral_error_m is measured only inside gated sections.",
+        "ISO 3888-1 is also recorded for bus and truck (record_only), although ISO 3888-1 is a passenger-car (M1) test."
+      ],
+      "harness_sha256": "c6d602c4a96fe5596161330b10c42b8b5770b4c12646342821b21f077404615a"
+    },
+    {
+      "test": "iso3888.part2.car.72",
+      "type": "car",
+      "verdict": "recorded",
+      "measured": {
+        "stays_in_corridor": false,
+        "max_ay_mps2": 8.072053986638574,
+        "max_lateral_error_m": 0.8365818044533085
+      },
+      "reference": {
+        "entry_kmh": 72,
+        "offset_m": 1,
+        "transition1": {
+          "amp_rad": 0.18244920706746748,
+          "period_s": 0.675
+        },
+        "transition2": {
+          "amp_rad": 0.21836039165498522,
+          "period_s": 0.625
+        }
+      },
+      "tolerance": null,
+      "source": "ISO 3888-1:1999 / ISO 3888-2:2011 and FMVSS 126 (49 CFR 571.126) parameters via K2 sections 8.1-8.2 and lock A",
+      "deviations": [
+        "Open-loop single-period sine steer derived from the linear 2-DOF model (rather than a closed-loop human/driver steering controller); ISO 3888-1/-2 specify subjective closed-loop double lane changes.",
+        "ISO 3888-2 section 3 offset_m (1 m) is applied as centreline-to-centreline lateral offset (rather than inner-edge to inner-edge offset).",
+        "Corridor check tests the four CG-centred body rectangle corners (length/2, width/2) against gated section bounds (vertex-in-section rather than cone-in-body); max_lateral_error_m is measured only inside gated sections.",
+        "ISO 3888-1 is also recorded for bus and truck (record_only), although ISO 3888-1 is a passenger-car (M1) test."
+      ],
+      "harness_sha256": "c6d602c4a96fe5596161330b10c42b8b5770b4c12646342821b21f077404615a"
+    },
+    {
+      "test": "iso3888.part2.car.80",
+      "type": "car",
+      "verdict": "recorded",
+      "measured": {
+        "stays_in_corridor": false,
+        "max_ay_mps2": 8.17914462908947,
+        "max_lateral_error_m": 1.6982978902487624
+      },
+      "reference": {
+        "entry_kmh": 80,
+        "offset_m": 1,
+        "transition1": {
+          "amp_rad": 0.21151387420345022,
+          "period_s": 0.6075
+        },
+        "transition2": {
+          "amp_rad": 0.25453845657427926,
+          "period_s": 0.5625
+        }
+      },
+      "tolerance": null,
+      "source": "ISO 3888-1:1999 / ISO 3888-2:2011 and FMVSS 126 (49 CFR 571.126) parameters via K2 sections 8.1-8.2 and lock A",
+      "deviations": [
+        "Open-loop single-period sine steer derived from the linear 2-DOF model (rather than a closed-loop human/driver steering controller); ISO 3888-1/-2 specify subjective closed-loop double lane changes.",
+        "ISO 3888-2 section 3 offset_m (1 m) is applied as centreline-to-centreline lateral offset (rather than inner-edge to inner-edge offset).",
+        "Corridor check tests the four CG-centred body rectangle corners (length/2, width/2) against gated section bounds (vertex-in-section rather than cone-in-body); max_lateral_error_m is measured only inside gated sections.",
+        "ISO 3888-1 is also recorded for bus and truck (record_only), although ISO 3888-1 is a passenger-car (M1) test."
+      ],
+      "harness_sha256": "c6d602c4a96fe5596161330b10c42b8b5770b4c12646342821b21f077404615a"
+    },
+    {
+      "test": "fmvss126.car.1.5A",
+      "type": "car",
+      "verdict": "pass",
+      "measured": {
+        "multiplier": 1.5,
+        "A_rad": 0.030987134606136828,
+        "amplitude_rad": 0.04648070190920524,
+        "mass_kg": 1275,
+        "saturated": false,
+        "stability": {
+          "ratio_1s": 0.0006184013512867578,
+          "ratio_1p75s": 0.0000012357852323821293,
+          "pass": true,
+          "peak_time_s": 1.25,
+          "peak_yaw_rate_rad_s": -0.22244711175496737,
+          "yaw_rate_1s_rad_s": -0.00013756159449910825,
+          "yaw_rate_1p75s_rad_s": 2.748968556928458e-7
+        },
+        "responsiveness": null,
+        "entry_speed_mps": 22.22222222222222,
+        "speed_at_cos_mps": 21.540707386794256
+      },
+      "reference": {
+        "A_rad": 0.030987134606136828,
+        "steer_for_ay_rad": 0.028915110294078946,
+        "slow_ramp_target_ay_g": 0.3,
+        "freq_hz": 0.7,
+        "dwell_s": 0.5,
+        "bos_s": 0.005,
+        "cos_s": 1.9285714285714286,
+        "rev_s": 0.7142857142857143
+      },
+      "tolerance": {
+        "yaw_ratio_1s_max": 0.35,
+        "yaw_ratio_1p75s_max": 0.2,
+        "disp_time_s": 1.07,
+        "disp_min_m": null
+      },
+      "source": "ISO 3888-1:1999 / ISO 3888-2:2011 and FMVSS 126 (49 CFR 571.126) parameters via K2 sections 8.1-8.2 and lock A",
+      "deviations": [
+        "Road-wheel steer angle is used directly (VehicleBody has no steering-wheel angle); the slow-ramp rate 0.0157 rad/s converts the 13.5 deg/s steering-wheel rate using an assumed 15:1 steering ratio.",
+        "Beginning of steering (BOS) is taken as the first non-zero steering input (assumed; K2 does not specify the threshold).",
+        "One steering direction only (positive initial half-cycle, negative dwell) rather than both left and right steering directions.",
+        "No 6 Hz low-pass filter is applied to the yaw-rate time series before finding the first local peak and stability ratios.",
+        "Preset spec.mass is used as a proxy for GVWR when checking the 4536 kg applicability cap and the 3500 kg displacement threshold split.",
+        "The sine-with-dwell amplitude series stops at 6.5 A (omitting the regulation's 'greater of 6.5 A or 270 deg steering-wheel angle, capped at 300 deg' clause).",
+        "When no local maximum of |r| exists after rev_s, judgeSwd falls back to the largest |r| after rev_s (not defined in the regulation)."
+      ],
+      "harness_sha256": "c6d602c4a96fe5596161330b10c42b8b5770b4c12646342821b21f077404615a"
+    },
+    {
+      "test": "fmvss126.car.2A",
+      "type": "car",
+      "verdict": "pass",
+      "measured": {
+        "multiplier": 2,
+        "A_rad": 0.030987134606136828,
+        "amplitude_rad": 0.061974269212273655,
+        "mass_kg": 1275,
+        "saturated": false,
+        "stability": {
+          "ratio_1s": 0.000585364081642465,
+          "ratio_1p75s": 0.0000010693625321665478,
+          "pass": true,
+          "peak_time_s": 1.245,
+          "peak_yaw_rate_rad_s": -0.2948712270062808,
+          "yaw_rate_1s_rad_s": -0.0001726070249993184,
+          "yaw_rate_1p75s_rad_s": 3.153242419744934e-7
+        },
+        "responsiveness": null,
+        "entry_speed_mps": 22.22222222222222,
+        "speed_at_cos_mps": 21.40862181225521
+      },
+      "reference": {
+        "A_rad": 0.030987134606136828,
+        "steer_for_ay_rad": 0.028915110294078946,
+        "slow_ramp_target_ay_g": 0.3,
+        "freq_hz": 0.7,
+        "dwell_s": 0.5,
+        "bos_s": 0.005,
+        "cos_s": 1.9285714285714286,
+        "rev_s": 0.7142857142857143
+      },
+      "tolerance": {
+        "yaw_ratio_1s_max": 0.35,
+        "yaw_ratio_1p75s_max": 0.2,
+        "disp_time_s": 1.07,
+        "disp_min_m": null
+      },
+      "source": "ISO 3888-1:1999 / ISO 3888-2:2011 and FMVSS 126 (49 CFR 571.126) parameters via K2 sections 8.1-8.2 and lock A",
+      "deviations": [
+        "Road-wheel steer angle is used directly (VehicleBody has no steering-wheel angle); the slow-ramp rate 0.0157 rad/s converts the 13.5 deg/s steering-wheel rate using an assumed 15:1 steering ratio.",
+        "Beginning of steering (BOS) is taken as the first non-zero steering input (assumed; K2 does not specify the threshold).",
+        "One steering direction only (positive initial half-cycle, negative dwell) rather than both left and right steering directions.",
+        "No 6 Hz low-pass filter is applied to the yaw-rate time series before finding the first local peak and stability ratios.",
+        "Preset spec.mass is used as a proxy for GVWR when checking the 4536 kg applicability cap and the 3500 kg displacement threshold split.",
+        "The sine-with-dwell amplitude series stops at 6.5 A (omitting the regulation's 'greater of 6.5 A or 270 deg steering-wheel angle, capped at 300 deg' clause).",
+        "When no local maximum of |r| exists after rev_s, judgeSwd falls back to the largest |r| after rev_s (not defined in the regulation)."
+      ],
+      "harness_sha256": "c6d602c4a96fe5596161330b10c42b8b5770b4c12646342821b21f077404615a"
+    },
+    {
+      "test": "fmvss126.car.2.5A",
+      "type": "car",
+      "verdict": "pass",
+      "measured": {
+        "multiplier": 2.5,
+        "A_rad": 0.030987134606136828,
+        "amplitude_rad": 0.07746783651534207,
+        "mass_kg": 1275,
+        "saturated": false,
+        "stability": {
+          "ratio_1s": 0.0005458035916985373,
+          "ratio_1p75s": 8.828839187410717e-7,
+          "pass": true,
+          "peak_time_s": 1.24,
+          "peak_yaw_rate_rad_s": -0.3658800182006281,
+          "yaw_rate_1s_rad_s": -0.000199698628064629,
+          "yaw_rate_1p75s_rad_s": 3.2302958425802516e-7
+        },
+        "responsiveness": null,
+        "entry_speed_mps": 22.22222222222222,
+        "speed_at_cos_mps": 21.24293015039294
+      },
+      "reference": {
+        "A_rad": 0.030987134606136828,
+        "steer_for_ay_rad": 0.028915110294078946,
+        "slow_ramp_target_ay_g": 0.3,
+        "freq_hz": 0.7,
+        "dwell_s": 0.5,
+        "bos_s": 0.005,
+        "cos_s": 1.9285714285714286,
+        "rev_s": 0.7142857142857143
+      },
+      "tolerance": {
+        "yaw_ratio_1s_max": 0.35,
+        "yaw_ratio_1p75s_max": 0.2,
+        "disp_time_s": 1.07,
+        "disp_min_m": null
+      },
+      "source": "ISO 3888-1:1999 / ISO 3888-2:2011 and FMVSS 126 (49 CFR 571.126) parameters via K2 sections 8.1-8.2 and lock A",
+      "deviations": [
+        "Road-wheel steer angle is used directly (VehicleBody has no steering-wheel angle); the slow-ramp rate 0.0157 rad/s converts the 13.5 deg/s steering-wheel rate using an assumed 15:1 steering ratio.",
+        "Beginning of steering (BOS) is taken as the first non-zero steering input (assumed; K2 does not specify the threshold).",
+        "One steering direction only (positive initial half-cycle, negative dwell) rather than both left and right steering directions.",
+        "No 6 Hz low-pass filter is applied to the yaw-rate time series before finding the first local peak and stability ratios.",
+        "Preset spec.mass is used as a proxy for GVWR when checking the 4536 kg applicability cap and the 3500 kg displacement threshold split.",
+        "The sine-with-dwell amplitude series stops at 6.5 A (omitting the regulation's 'greater of 6.5 A or 270 deg steering-wheel angle, capped at 300 deg' clause).",
+        "When no local maximum of |r| exists after rev_s, judgeSwd falls back to the largest |r| after rev_s (not defined in the regulation)."
+      ],
+      "harness_sha256": "c6d602c4a96fe5596161330b10c42b8b5770b4c12646342821b21f077404615a"
+    },
+    {
+      "test": "fmvss126.car.3A",
+      "type": "car",
+      "verdict": "pass",
+      "measured": {
+        "multiplier": 3,
+        "A_rad": 0.030987134606136828,
+        "amplitude_rad": 0.09296140381841048,
+        "mass_kg": 1275,
+        "saturated": false,
+        "stability": {
+          "ratio_1s": 0.0005014608307222189,
+          "ratio_1p75s": 6.910454908212441e-7,
+          "pass": true,
+          "peak_time_s": 1.24,
+          "peak_yaw_rate_rad_s": -0.43521082342977147,
+          "yaw_rate_1s_rad_s": -0.00021824118105639412,
+          "yaw_rate_1p75s_rad_s": 3.007504770877442e-7
+        },
+        "responsiveness": null,
+        "entry_speed_mps": 22.22222222222222,
+        "speed_at_cos_mps": 21.046362024773092
+      },
+      "reference": {
+        "A_rad": 0.030987134606136828,
+        "steer_for_ay_rad": 0.028915110294078946,
+        "slow_ramp_target_ay_g": 0.3,
+        "freq_hz": 0.7,
+        "dwell_s": 0.5,
+        "bos_s": 0.005,
+        "cos_s": 1.9285714285714286,
+        "rev_s": 0.7142857142857143
+      },
+      "tolerance": {
+        "yaw_ratio_1s_max": 0.35,
+        "yaw_ratio_1p75s_max": 0.2,
+        "disp_time_s": 1.07,
+        "disp_min_m": null
+      },
+      "source": "ISO 3888-1:1999 / ISO 3888-2:2011 and FMVSS 126 (49 CFR 571.126) parameters via K2 sections 8.1-8.2 and lock A",
+      "deviations": [
+        "Road-wheel steer angle is used directly (VehicleBody has no steering-wheel angle); the slow-ramp rate 0.0157 rad/s converts the 13.5 deg/s steering-wheel rate using an assumed 15:1 steering ratio.",
+        "Beginning of steering (BOS) is taken as the first non-zero steering input (assumed; K2 does not specify the threshold).",
+        "One steering direction only (positive initial half-cycle, negative dwell) rather than both left and right steering directions.",
+        "No 6 Hz low-pass filter is applied to the yaw-rate time series before finding the first local peak and stability ratios.",
+        "Preset spec.mass is used as a proxy for GVWR when checking the 4536 kg applicability cap and the 3500 kg displacement threshold split.",
+        "The sine-with-dwell amplitude series stops at 6.5 A (omitting the regulation's 'greater of 6.5 A or 270 deg steering-wheel angle, capped at 300 deg' clause).",
+        "When no local maximum of |r| exists after rev_s, judgeSwd falls back to the largest |r| after rev_s (not defined in the regulation)."
+      ],
+      "harness_sha256": "c6d602c4a96fe5596161330b10c42b8b5770b4c12646342821b21f077404615a"
+    },
+    {
+      "test": "fmvss126.car.3.5A",
+      "type": "car",
+      "verdict": "fail",
+      "measured": {
+        "multiplier": 3.5,
+        "A_rad": 0.030987134606136828,
+        "amplitude_rad": 0.1084549711214789,
+        "mass_kg": 1275,
+        "saturated": false,
+        "stability": {
+          "ratio_1s": 1.5863100485163464,
+          "ratio_1p75s": 1.638339653568712,
+          "pass": false,
+          "peak_time_s": 1.235,
+          "peak_yaw_rate_rad_s": -0.5026309717706241,
+          "yaw_rate_1s_rad_s": -0.7973285612152771,
+          "yaw_rate_1p75s_rad_s": -0.8234802521635893
+        },
+        "responsiveness": null,
+        "entry_speed_mps": 22.22222222222222,
+        "speed_at_cos_mps": 20.589208276254094
+      },
+      "reference": {
+        "A_rad": 0.030987134606136828,
+        "steer_for_ay_rad": 0.028915110294078946,
+        "slow_ramp_target_ay_g": 0.3,
+        "freq_hz": 0.7,
+        "dwell_s": 0.5,
+        "bos_s": 0.005,
+        "cos_s": 1.9285714285714286,
+        "rev_s": 0.7142857142857143
+      },
+      "tolerance": {
+        "yaw_ratio_1s_max": 0.35,
+        "yaw_ratio_1p75s_max": 0.2,
+        "disp_time_s": 1.07,
+        "disp_min_m": null
+      },
+      "source": "ISO 3888-1:1999 / ISO 3888-2:2011 and FMVSS 126 (49 CFR 571.126) parameters via K2 sections 8.1-8.2 and lock A",
+      "deviations": [
+        "Road-wheel steer angle is used directly (VehicleBody has no steering-wheel angle); the slow-ramp rate 0.0157 rad/s converts the 13.5 deg/s steering-wheel rate using an assumed 15:1 steering ratio.",
+        "Beginning of steering (BOS) is taken as the first non-zero steering input (assumed; K2 does not specify the threshold).",
+        "One steering direction only (positive initial half-cycle, negative dwell) rather than both left and right steering directions.",
+        "No 6 Hz low-pass filter is applied to the yaw-rate time series before finding the first local peak and stability ratios.",
+        "Preset spec.mass is used as a proxy for GVWR when checking the 4536 kg applicability cap and the 3500 kg displacement threshold split.",
+        "The sine-with-dwell amplitude series stops at 6.5 A (omitting the regulation's 'greater of 6.5 A or 270 deg steering-wheel angle, capped at 300 deg' clause).",
+        "When no local maximum of |r| exists after rev_s, judgeSwd falls back to the largest |r| after rev_s (not defined in the regulation)."
+      ],
+      "harness_sha256": "c6d602c4a96fe5596161330b10c42b8b5770b4c12646342821b21f077404615a"
+    },
+    {
+      "test": "fmvss126.car.4A",
+      "type": "car",
+      "verdict": "fail",
+      "measured": {
+        "multiplier": 4,
+        "A_rad": 0.030987134606136828,
+        "amplitude_rad": 0.12394853842454731,
+        "mass_kg": 1275,
+        "saturated": false,
+        "stability": {
+          "ratio_1s": 0.9617936393204154,
+          "ratio_1p75s": 0.9959649512594642,
+          "pass": false,
+          "peak_time_s": 3.7800000000000002,
+          "peak_yaw_rate_rad_s": -0.756521172537863,
+          "yaw_rate_1s_rad_s": -0.7276172517581392,
+          "yaw_rate_1p75s_rad_s": -0.7534685727334254
+        },
+        "responsiveness": null,
+        "entry_speed_mps": 22.22222222222222,
+        "speed_at_cos_mps": 20.245667849924825
+      },
+      "reference": {
+        "A_rad": 0.030987134606136828,
+        "steer_for_ay_rad": 0.028915110294078946,
+        "slow_ramp_target_ay_g": 0.3,
+        "freq_hz": 0.7,
+        "dwell_s": 0.5,
+        "bos_s": 0.005,
+        "cos_s": 1.9285714285714286,
+        "rev_s": 0.7142857142857143
+      },
+      "tolerance": {
+        "yaw_ratio_1s_max": 0.35,
+        "yaw_ratio_1p75s_max": 0.2,
+        "disp_time_s": 1.07,
+        "disp_min_m": null
+      },
+      "source": "ISO 3888-1:1999 / ISO 3888-2:2011 and FMVSS 126 (49 CFR 571.126) parameters via K2 sections 8.1-8.2 and lock A",
+      "deviations": [
+        "Road-wheel steer angle is used directly (VehicleBody has no steering-wheel angle); the slow-ramp rate 0.0157 rad/s converts the 13.5 deg/s steering-wheel rate using an assumed 15:1 steering ratio.",
+        "Beginning of steering (BOS) is taken as the first non-zero steering input (assumed; K2 does not specify the threshold).",
+        "One steering direction only (positive initial half-cycle, negative dwell) rather than both left and right steering directions.",
+        "No 6 Hz low-pass filter is applied to the yaw-rate time series before finding the first local peak and stability ratios.",
+        "Preset spec.mass is used as a proxy for GVWR when checking the 4536 kg applicability cap and the 3500 kg displacement threshold split.",
+        "The sine-with-dwell amplitude series stops at 6.5 A (omitting the regulation's 'greater of 6.5 A or 270 deg steering-wheel angle, capped at 300 deg' clause).",
+        "When no local maximum of |r| exists after rev_s, judgeSwd falls back to the largest |r| after rev_s (not defined in the regulation)."
+      ],
+      "harness_sha256": "c6d602c4a96fe5596161330b10c42b8b5770b4c12646342821b21f077404615a"
+    },
+    {
+      "test": "fmvss126.car.4.5A",
+      "type": "car",
+      "verdict": "fail",
+      "measured": {
+        "multiplier": 4.5,
+        "A_rad": 0.030987134606136828,
+        "amplitude_rad": 0.13944210572761573,
+        "mass_kg": 1275,
+        "saturated": false,
+        "stability": {
+          "ratio_1s": 0.9662385624828979,
+          "ratio_1p75s": 0.996430054659732,
+          "pass": false,
+          "peak_time_s": 3.7800000000000002,
+          "peak_yaw_rate_rad_s": -0.7962383453518603,
+          "yaw_rate_1s_rad_s": -0.7693561942065427,
+          "yaw_rate_1p75s_rad_s": -0.7933958179811288
+        },
+        "responsiveness": null,
+        "entry_speed_mps": 22.22222222222222,
+        "speed_at_cos_mps": 20.005124344424196
+      },
+      "reference": {
+        "A_rad": 0.030987134606136828,
+        "steer_for_ay_rad": 0.028915110294078946,
+        "slow_ramp_target_ay_g": 0.3,
+        "freq_hz": 0.7,
+        "dwell_s": 0.5,
+        "bos_s": 0.005,
+        "cos_s": 1.9285714285714286,
+        "rev_s": 0.7142857142857143
+      },
+      "tolerance": {
+        "yaw_ratio_1s_max": 0.35,
+        "yaw_ratio_1p75s_max": 0.2,
+        "disp_time_s": 1.07,
+        "disp_min_m": null
+      },
+      "source": "ISO 3888-1:1999 / ISO 3888-2:2011 and FMVSS 126 (49 CFR 571.126) parameters via K2 sections 8.1-8.2 and lock A",
+      "deviations": [
+        "Road-wheel steer angle is used directly (VehicleBody has no steering-wheel angle); the slow-ramp rate 0.0157 rad/s converts the 13.5 deg/s steering-wheel rate using an assumed 15:1 steering ratio.",
+        "Beginning of steering (BOS) is taken as the first non-zero steering input (assumed; K2 does not specify the threshold).",
+        "One steering direction only (positive initial half-cycle, negative dwell) rather than both left and right steering directions.",
+        "No 6 Hz low-pass filter is applied to the yaw-rate time series before finding the first local peak and stability ratios.",
+        "Preset spec.mass is used as a proxy for GVWR when checking the 4536 kg applicability cap and the 3500 kg displacement threshold split.",
+        "The sine-with-dwell amplitude series stops at 6.5 A (omitting the regulation's 'greater of 6.5 A or 270 deg steering-wheel angle, capped at 300 deg' clause).",
+        "When no local maximum of |r| exists after rev_s, judgeSwd falls back to the largest |r| after rev_s (not defined in the regulation)."
+      ],
+      "harness_sha256": "c6d602c4a96fe5596161330b10c42b8b5770b4c12646342821b21f077404615a"
+    },
+    {
+      "test": "fmvss126.car.5A",
+      "type": "car",
+      "verdict": "fail",
+      "measured": {
+        "multiplier": 5,
+        "A_rad": 0.030987134606136828,
+        "amplitude_rad": 0.15493567303068415,
+        "mass_kg": 1275,
+        "saturated": false,
+        "stability": {
+          "ratio_1s": 1.0931432541863693,
+          "ratio_1p75s": 1.1373801279876137,
+          "pass": false,
+          "peak_time_s": 1.105,
+          "peak_yaw_rate_rad_s": -0.6166173701847276,
+          "yaw_rate_1s_rad_s": -0.6740511186315743,
+          "yaw_rate_1p75s_rad_s": -0.7013283434200912
+        },
+        "responsiveness": {
+          "disp_m": 3.1503575522224048,
+          "pass": true
+        },
+        "entry_speed_mps": 22.22222222222222,
+        "speed_at_cos_mps": 19.992706080892837
+      },
+      "reference": {
+        "A_rad": 0.030987134606136828,
+        "steer_for_ay_rad": 0.028915110294078946,
+        "slow_ramp_target_ay_g": 0.3,
+        "freq_hz": 0.7,
+        "dwell_s": 0.5,
+        "bos_s": 0.005,
+        "cos_s": 1.9285714285714286,
+        "rev_s": 0.7142857142857143
+      },
+      "tolerance": {
+        "yaw_ratio_1s_max": 0.35,
+        "yaw_ratio_1p75s_max": 0.2,
+        "disp_time_s": 1.07,
+        "disp_min_m": 1.83
+      },
+      "source": "ISO 3888-1:1999 / ISO 3888-2:2011 and FMVSS 126 (49 CFR 571.126) parameters via K2 sections 8.1-8.2 and lock A",
+      "deviations": [
+        "Road-wheel steer angle is used directly (VehicleBody has no steering-wheel angle); the slow-ramp rate 0.0157 rad/s converts the 13.5 deg/s steering-wheel rate using an assumed 15:1 steering ratio.",
+        "Beginning of steering (BOS) is taken as the first non-zero steering input (assumed; K2 does not specify the threshold).",
+        "One steering direction only (positive initial half-cycle, negative dwell) rather than both left and right steering directions.",
+        "No 6 Hz low-pass filter is applied to the yaw-rate time series before finding the first local peak and stability ratios.",
+        "Preset spec.mass is used as a proxy for GVWR when checking the 4536 kg applicability cap and the 3500 kg displacement threshold split.",
+        "The sine-with-dwell amplitude series stops at 6.5 A (omitting the regulation's 'greater of 6.5 A or 270 deg steering-wheel angle, capped at 300 deg' clause).",
+        "When no local maximum of |r| exists after rev_s, judgeSwd falls back to the largest |r| after rev_s (not defined in the regulation)."
+      ],
+      "harness_sha256": "c6d602c4a96fe5596161330b10c42b8b5770b4c12646342821b21f077404615a"
+    },
+    {
+      "test": "fmvss126.car.5.5A",
+      "type": "car",
+      "verdict": "fail",
+      "measured": {
+        "multiplier": 5.5,
+        "A_rad": 0.030987134606136828,
+        "amplitude_rad": 0.17042924033375256,
+        "mass_kg": 1275,
+        "saturated": false,
+        "stability": {
+          "ratio_1s": 1.1982609347787372,
+          "ratio_1p75s": 1.2484126679657883,
+          "pass": false,
+          "peak_time_s": 1.08,
+          "peak_yaw_rate_rad_s": -0.5743416020329304,
+          "yaw_rate_1s_rad_s": -0.6882111049342966,
+          "yaw_rate_1p75s_rad_s": -0.7170153317176756
+        },
+        "responsiveness": {
+          "disp_m": 3.051754190273995,
+          "pass": true
+        },
+        "entry_speed_mps": 22.22222222222222,
+        "speed_at_cos_mps": 20.069838391470526
+      },
+      "reference": {
+        "A_rad": 0.030987134606136828,
+        "steer_for_ay_rad": 0.028915110294078946,
+        "slow_ramp_target_ay_g": 0.3,
+        "freq_hz": 0.7,
+        "dwell_s": 0.5,
+        "bos_s": 0.005,
+        "cos_s": 1.9285714285714286,
+        "rev_s": 0.7142857142857143
+      },
+      "tolerance": {
+        "yaw_ratio_1s_max": 0.35,
+        "yaw_ratio_1p75s_max": 0.2,
+        "disp_time_s": 1.07,
+        "disp_min_m": 1.83
+      },
+      "source": "ISO 3888-1:1999 / ISO 3888-2:2011 and FMVSS 126 (49 CFR 571.126) parameters via K2 sections 8.1-8.2 and lock A",
+      "deviations": [
+        "Road-wheel steer angle is used directly (VehicleBody has no steering-wheel angle); the slow-ramp rate 0.0157 rad/s converts the 13.5 deg/s steering-wheel rate using an assumed 15:1 steering ratio.",
+        "Beginning of steering (BOS) is taken as the first non-zero steering input (assumed; K2 does not specify the threshold).",
+        "One steering direction only (positive initial half-cycle, negative dwell) rather than both left and right steering directions.",
+        "No 6 Hz low-pass filter is applied to the yaw-rate time series before finding the first local peak and stability ratios.",
+        "Preset spec.mass is used as a proxy for GVWR when checking the 4536 kg applicability cap and the 3500 kg displacement threshold split.",
+        "The sine-with-dwell amplitude series stops at 6.5 A (omitting the regulation's 'greater of 6.5 A or 270 deg steering-wheel angle, capped at 300 deg' clause).",
+        "When no local maximum of |r| exists after rev_s, judgeSwd falls back to the largest |r| after rev_s (not defined in the regulation)."
+      ],
+      "harness_sha256": "c6d602c4a96fe5596161330b10c42b8b5770b4c12646342821b21f077404615a"
+    },
+    {
+      "test": "fmvss126.car.6A",
+      "type": "car",
+      "verdict": "fail",
+      "measured": {
+        "multiplier": 6,
+        "A_rad": 0.030987134606136828,
+        "amplitude_rad": 0.18592280763682095,
+        "mass_kg": 1275,
+        "saturated": false,
+        "stability": {
+          "ratio_1s": 1.2849685469560892,
+          "ratio_1p75s": 1.3350207927157496,
+          "pass": false,
+          "peak_time_s": 1.065,
+          "peak_yaw_rate_rad_s": -0.567453388773901,
+          "yaw_rate_1s_rad_s": -0.7291597564381083,
+          "yaw_rate_1p75s_rad_s": -0.7575620729101716
+        },
+        "responsiveness": {
+          "disp_m": 3.038824797755445,
+          "pass": true
+        },
+        "entry_speed_mps": 22.22222222222222,
+        "speed_at_cos_mps": 20.000091757803453
+      },
+      "reference": {
+        "A_rad": 0.030987134606136828,
+        "steer_for_ay_rad": 0.028915110294078946,
+        "slow_ramp_target_ay_g": 0.3,
+        "freq_hz": 0.7,
+        "dwell_s": 0.5,
+        "bos_s": 0.005,
+        "cos_s": 1.9285714285714286,
+        "rev_s": 0.7142857142857143
+      },
+      "tolerance": {
+        "yaw_ratio_1s_max": 0.35,
+        "yaw_ratio_1p75s_max": 0.2,
+        "disp_time_s": 1.07,
+        "disp_min_m": 1.83
+      },
+      "source": "ISO 3888-1:1999 / ISO 3888-2:2011 and FMVSS 126 (49 CFR 571.126) parameters via K2 sections 8.1-8.2 and lock A",
+      "deviations": [
+        "Road-wheel steer angle is used directly (VehicleBody has no steering-wheel angle); the slow-ramp rate 0.0157 rad/s converts the 13.5 deg/s steering-wheel rate using an assumed 15:1 steering ratio.",
+        "Beginning of steering (BOS) is taken as the first non-zero steering input (assumed; K2 does not specify the threshold).",
+        "One steering direction only (positive initial half-cycle, negative dwell) rather than both left and right steering directions.",
+        "No 6 Hz low-pass filter is applied to the yaw-rate time series before finding the first local peak and stability ratios.",
+        "Preset spec.mass is used as a proxy for GVWR when checking the 4536 kg applicability cap and the 3500 kg displacement threshold split.",
+        "The sine-with-dwell amplitude series stops at 6.5 A (omitting the regulation's 'greater of 6.5 A or 270 deg steering-wheel angle, capped at 300 deg' clause).",
+        "When no local maximum of |r| exists after rev_s, judgeSwd falls back to the largest |r| after rev_s (not defined in the regulation)."
+      ],
+      "harness_sha256": "c6d602c4a96fe5596161330b10c42b8b5770b4c12646342821b21f077404615a"
+    },
+    {
+      "test": "fmvss126.car.6.5A",
+      "type": "car",
+      "verdict": "fail",
+      "measured": {
+        "multiplier": 6.5,
+        "A_rad": 0.030987134606136828,
+        "amplitude_rad": 0.20141637493988937,
+        "mass_kg": 1275,
+        "saturated": false,
+        "stability": {
+          "ratio_1s": 1.2976095165515886,
+          "ratio_1p75s": 1.3485990110851684,
+          "pass": false,
+          "peak_time_s": 1.06,
+          "peak_yaw_rate_rad_s": -0.5629131748618987,
+          "yaw_rate_1s_rad_s": -0.7304414926930684,
+          "yaw_rate_1p75s_rad_s": -0.7591441509455692
+        },
+        "responsiveness": {
+          "disp_m": 3.0375297595278647,
+          "pass": true
+        },
+        "entry_speed_mps": 22.22222222222222,
+        "speed_at_cos_mps": 19.914570673770537
+      },
+      "reference": {
+        "A_rad": 0.030987134606136828,
+        "steer_for_ay_rad": 0.028915110294078946,
+        "slow_ramp_target_ay_g": 0.3,
+        "freq_hz": 0.7,
+        "dwell_s": 0.5,
+        "bos_s": 0.005,
+        "cos_s": 1.9285714285714286,
+        "rev_s": 0.7142857142857143
+      },
+      "tolerance": {
+        "yaw_ratio_1s_max": 0.35,
+        "yaw_ratio_1p75s_max": 0.2,
+        "disp_time_s": 1.07,
+        "disp_min_m": 1.83
+      },
+      "source": "ISO 3888-1:1999 / ISO 3888-2:2011 and FMVSS 126 (49 CFR 571.126) parameters via K2 sections 8.1-8.2 and lock A",
+      "deviations": [
+        "Road-wheel steer angle is used directly (VehicleBody has no steering-wheel angle); the slow-ramp rate 0.0157 rad/s converts the 13.5 deg/s steering-wheel rate using an assumed 15:1 steering ratio.",
+        "Beginning of steering (BOS) is taken as the first non-zero steering input (assumed; K2 does not specify the threshold).",
+        "One steering direction only (positive initial half-cycle, negative dwell) rather than both left and right steering directions.",
+        "No 6 Hz low-pass filter is applied to the yaw-rate time series before finding the first local peak and stability ratios.",
+        "Preset spec.mass is used as a proxy for GVWR when checking the 4536 kg applicability cap and the 3500 kg displacement threshold split.",
+        "The sine-with-dwell amplitude series stops at 6.5 A (omitting the regulation's 'greater of 6.5 A or 270 deg steering-wheel angle, capped at 300 deg' clause).",
+        "When no local maximum of |r| exists after rev_s, judgeSwd falls back to the largest |r| after rev_s (not defined in the regulation)."
+      ],
+      "harness_sha256": "c6d602c4a96fe5596161330b10c42b8b5770b4c12646342821b21f077404615a"
+    },
+    {
+      "test": "tyre_deflation.80.straight.wheel-front-left",
+      "type": "car",
+      "verdict": "recorded",
+      "measured": {
+        "component_id": "wheel-front-left",
+        "speed_kmh": 80,
+        "path": "straight",
+        "heading_rad_2s": 0.02448134499420371,
+        "lateral_offset_m_2s": 0.368224027341565,
+        "heading_rad_4s": 0.053680762338138455,
+        "lateral_offset_m_4s": 1.9161066810356686,
+        "peak_yaw_rate_rad_s": 0.017486327025496413,
+        "peak_sideslip_rad": 0.002526228180121224
+      },
+      "reference": {
+        "speed_kmh": 80,
+        "speed_mps": 22.22222222222222,
+        "path": "straight",
+        "steer_rad": 0,
+        "curve_ay_g": 0,
+        "start_s": 1,
+        "onset_s": 0.5,
+        "residual_pressure": 0,
+        "no_fault_heading_rad_2s": 0,
+        "no_fault_heading_rad_4s": 0,
+        "no_fault_lateral_offset_m": 0,
+        "no_fault_peak_yaw_rate_rad_s": 0,
+        "no_fault_peak_sideslip_rad": 0
+      },
+      "tolerance": null,
+      "source": "paired tyre deflation against no-fault run with identical open-loop inputs; lock A tyre_deflation grid (record_only)",
+      "deviations": [
+        "No regulatory pass/fail standard is applied (record_only); deflation runs on the car preset at 80 and 100 km/h with residual_pressure 0, start_s 1.0 s, onset_s 0.5 s and fixed open-loop driver control { ax: 0, steer } without driver correction.",
+        "Paired lateral_offset_m difference on both straight and curve paths is measured perpendicular to the paired no-fault vehicle's heading at the same elapsed time (-dx*sin(yaw_0) + dy*cos(yaw_0)), which equals y_f - y_0 on the straight path."
+      ],
+      "harness_sha256": "c6d602c4a96fe5596161330b10c42b8b5770b4c12646342821b21f077404615a"
+    },
+    {
+      "test": "tyre_deflation.80.straight.wheel-front-right",
+      "type": "car",
+      "verdict": "recorded",
+      "measured": {
+        "component_id": "wheel-front-right",
+        "speed_kmh": 80,
+        "path": "straight",
+        "heading_rad_2s": -0.02448134499420371,
+        "lateral_offset_m_2s": -0.368224027341565,
+        "heading_rad_4s": -0.05368076233813846,
+        "lateral_offset_m_4s": -1.9161066810356686,
+        "peak_yaw_rate_rad_s": 0.017486327025496413,
+        "peak_sideslip_rad": 0.002526228180121224
+      },
+      "reference": {
+        "speed_kmh": 80,
+        "speed_mps": 22.22222222222222,
+        "path": "straight",
+        "steer_rad": 0,
+        "curve_ay_g": 0,
+        "start_s": 1,
+        "onset_s": 0.5,
+        "residual_pressure": 0,
+        "no_fault_heading_rad_2s": 0,
+        "no_fault_heading_rad_4s": 0,
+        "no_fault_lateral_offset_m": 0,
+        "no_fault_peak_yaw_rate_rad_s": 0,
+        "no_fault_peak_sideslip_rad": 0
+      },
+      "tolerance": null,
+      "source": "paired tyre deflation against no-fault run with identical open-loop inputs; lock A tyre_deflation grid (record_only)",
+      "deviations": [
+        "No regulatory pass/fail standard is applied (record_only); deflation runs on the car preset at 80 and 100 km/h with residual_pressure 0, start_s 1.0 s, onset_s 0.5 s and fixed open-loop driver control { ax: 0, steer } without driver correction.",
+        "Paired lateral_offset_m difference on both straight and curve paths is measured perpendicular to the paired no-fault vehicle's heading at the same elapsed time (-dx*sin(yaw_0) + dy*cos(yaw_0)), which equals y_f - y_0 on the straight path."
+      ],
+      "harness_sha256": "c6d602c4a96fe5596161330b10c42b8b5770b4c12646342821b21f077404615a"
+    },
+    {
+      "test": "tyre_deflation.80.straight.wheel-rear-left",
+      "type": "car",
+      "verdict": "recorded",
+      "measured": {
+        "component_id": "wheel-rear-left",
+        "speed_kmh": 80,
+        "path": "straight",
+        "heading_rad_2s": 0.025591845601800892,
+        "lateral_offset_m_2s": 0.34609255370674846,
+        "heading_rad_4s": 0.05799772066467946,
+        "lateral_offset_m_4s": 2.0157059971695657,
+        "peak_yaw_rate_rad_s": 0.0170133924824654,
+        "peak_sideslip_rad": 0.0031657411922604204
+      },
+      "reference": {
+        "speed_kmh": 80,
+        "speed_mps": 22.22222222222222,
+        "path": "straight",
+        "steer_rad": 0,
+        "curve_ay_g": 0,
+        "start_s": 1,
+        "onset_s": 0.5,
+        "residual_pressure": 0,
+        "no_fault_heading_rad_2s": 0,
+        "no_fault_heading_rad_4s": 0,
+        "no_fault_lateral_offset_m": 0,
+        "no_fault_peak_yaw_rate_rad_s": 0,
+        "no_fault_peak_sideslip_rad": 0
+      },
+      "tolerance": null,
+      "source": "paired tyre deflation against no-fault run with identical open-loop inputs; lock A tyre_deflation grid (record_only)",
+      "deviations": [
+        "No regulatory pass/fail standard is applied (record_only); deflation runs on the car preset at 80 and 100 km/h with residual_pressure 0, start_s 1.0 s, onset_s 0.5 s and fixed open-loop driver control { ax: 0, steer } without driver correction.",
+        "Paired lateral_offset_m difference on both straight and curve paths is measured perpendicular to the paired no-fault vehicle's heading at the same elapsed time (-dx*sin(yaw_0) + dy*cos(yaw_0)), which equals y_f - y_0 on the straight path."
+      ],
+      "harness_sha256": "c6d602c4a96fe5596161330b10c42b8b5770b4c12646342821b21f077404615a"
+    },
+    {
+      "test": "tyre_deflation.80.straight.wheel-rear-right",
+      "type": "car",
+      "verdict": "recorded",
+      "measured": {
+        "component_id": "wheel-rear-right",
+        "speed_kmh": 80,
+        "path": "straight",
+        "heading_rad_2s": -0.025591845601800892,
+        "lateral_offset_m_2s": -0.34609255370674846,
+        "heading_rad_4s": -0.05799772066467946,
+        "lateral_offset_m_4s": -2.0157059971695657,
+        "peak_yaw_rate_rad_s": 0.0170133924824654,
+        "peak_sideslip_rad": 0.0031657411922604204
+      },
+      "reference": {
+        "speed_kmh": 80,
+        "speed_mps": 22.22222222222222,
+        "path": "straight",
+        "steer_rad": 0,
+        "curve_ay_g": 0,
+        "start_s": 1,
+        "onset_s": 0.5,
+        "residual_pressure": 0,
+        "no_fault_heading_rad_2s": 0,
+        "no_fault_heading_rad_4s": 0,
+        "no_fault_lateral_offset_m": 0,
+        "no_fault_peak_yaw_rate_rad_s": 0,
+        "no_fault_peak_sideslip_rad": 0
+      },
+      "tolerance": null,
+      "source": "paired tyre deflation against no-fault run with identical open-loop inputs; lock A tyre_deflation grid (record_only)",
+      "deviations": [
+        "No regulatory pass/fail standard is applied (record_only); deflation runs on the car preset at 80 and 100 km/h with residual_pressure 0, start_s 1.0 s, onset_s 0.5 s and fixed open-loop driver control { ax: 0, steer } without driver correction.",
+        "Paired lateral_offset_m difference on both straight and curve paths is measured perpendicular to the paired no-fault vehicle's heading at the same elapsed time (-dx*sin(yaw_0) + dy*cos(yaw_0)), which equals y_f - y_0 on the straight path."
+      ],
+      "harness_sha256": "c6d602c4a96fe5596161330b10c42b8b5770b4c12646342821b21f077404615a"
+    },
+    {
+      "test": "tyre_deflation.80.curve.wheel-front-left",
+      "type": "car",
+      "verdict": "recorded",
+      "measured": {
+        "component_id": "wheel-front-left",
+        "speed_kmh": 80,
+        "path": "curve",
+        "heading_rad_2s": -0.041738608419219066,
+        "lateral_offset_m_2s": -0.7386459711157309,
+        "heading_rad_4s": -0.09010828978300889,
+        "lateral_offset_m_4s": -3.0519217090805535,
+        "peak_yaw_rate_rad_s": 0.13219987932460214,
+        "peak_sideslip_rad": 0.006505690183199865
+      },
+      "reference": {
+        "speed_kmh": 80,
+        "speed_mps": 22.22222222222222,
+        "path": "curve",
+        "steer_rad": 0.028915110294078946,
+        "curve_ay_g": 0.3,
+        "start_s": 1,
+        "onset_s": 0.5,
+        "residual_pressure": 0,
+        "no_fault_heading_rad_2s": 0.38377998778637545,
+        "no_fault_heading_rad_4s": 0.6483671545186773,
+        "no_fault_lateral_offset_m": 33.226377758128294,
+        "no_fault_peak_yaw_rate_rad_s": 0.13242304097862995,
+        "no_fault_peak_sideslip_rad": 0.005927901902482418
+      },
+      "tolerance": null,
+      "source": "paired tyre deflation against no-fault run with identical open-loop inputs; lock A tyre_deflation grid (record_only)",
+      "deviations": [
+        "No regulatory pass/fail standard is applied (record_only); deflation runs on the car preset at 80 and 100 km/h with residual_pressure 0, start_s 1.0 s, onset_s 0.5 s and fixed open-loop driver control { ax: 0, steer } without driver correction.",
+        "Paired lateral_offset_m difference on both straight and curve paths is measured perpendicular to the paired no-fault vehicle's heading at the same elapsed time (-dx*sin(yaw_0) + dy*cos(yaw_0)), which equals y_f - y_0 on the straight path."
+      ],
+      "harness_sha256": "c6d602c4a96fe5596161330b10c42b8b5770b4c12646342821b21f077404615a"
+    },
+    {
+      "test": "tyre_deflation.80.curve.wheel-front-right",
+      "type": "car",
+      "verdict": "recorded",
+      "measured": {
+        "component_id": "wheel-front-right",
+        "speed_kmh": 80,
+        "path": "curve",
+        "heading_rad_2s": -0.10648253915495093,
+        "lateral_offset_m_2s": -1.7459187928113822,
+        "heading_rad_4s": -0.22974115808496054,
+        "lateral_offset_m_4s": -7.789877665651945,
+        "peak_yaw_rate_rad_s": 0.13219987932460214,
+        "peak_sideslip_rad": 0.006166098362544474
+      },
+      "reference": {
+        "speed_kmh": 80,
+        "speed_mps": 22.22222222222222,
+        "path": "curve",
+        "steer_rad": 0.028915110294078946,
+        "curve_ay_g": 0.3,
+        "start_s": 1,
+        "onset_s": 0.5,
+        "residual_pressure": 0,
+        "no_fault_heading_rad_2s": 0.38377998778637545,
+        "no_fault_heading_rad_4s": 0.6483671545186773,
+        "no_fault_lateral_offset_m": 33.226377758128294,
+        "no_fault_peak_yaw_rate_rad_s": 0.13242304097862995,
+        "no_fault_peak_sideslip_rad": 0.005927901902482418
+      },
+      "tolerance": null,
+      "source": "paired tyre deflation against no-fault run with identical open-loop inputs; lock A tyre_deflation grid (record_only)",
+      "deviations": [
+        "No regulatory pass/fail standard is applied (record_only); deflation runs on the car preset at 80 and 100 km/h with residual_pressure 0, start_s 1.0 s, onset_s 0.5 s and fixed open-loop driver control { ax: 0, steer } without driver correction.",
+        "Paired lateral_offset_m difference on both straight and curve paths is measured perpendicular to the paired no-fault vehicle's heading at the same elapsed time (-dx*sin(yaw_0) + dy*cos(yaw_0)), which equals y_f - y_0 on the straight path."
+      ],
+      "harness_sha256": "c6d602c4a96fe5596161330b10c42b8b5770b4c12646342821b21f077404615a"
+    },
+    {
+      "test": "tyre_deflation.80.curve.wheel-rear-left",
+      "type": "car",
+      "verdict": "recorded",
+      "measured": {
+        "component_id": "wheel-rear-left",
+        "speed_kmh": 80,
+        "path": "curve",
+        "heading_rad_2s": 0.057830748133206544,
+        "lateral_offset_m_2s": 0.8259046233296727,
+        "heading_rad_4s": 0.12456792367378046,
+        "lateral_offset_m_4s": 4.572977181050509,
+        "peak_yaw_rate_rad_s": 0.17040375672419034,
+        "peak_sideslip_rad": 0.014080678787635229
+      },
+      "reference": {
+        "speed_kmh": 80,
+        "speed_mps": 22.22222222222222,
+        "path": "curve",
+        "steer_rad": 0.028915110294078946,
+        "curve_ay_g": 0.3,
+        "start_s": 1,
+        "onset_s": 0.5,
+        "residual_pressure": 0,
+        "no_fault_heading_rad_2s": 0.38377998778637545,
+        "no_fault_heading_rad_4s": 0.6483671545186773,
+        "no_fault_lateral_offset_m": 33.226377758128294,
+        "no_fault_peak_yaw_rate_rad_s": 0.13242304097862995,
+        "no_fault_peak_sideslip_rad": 0.005927901902482418
+      },
+      "tolerance": null,
+      "source": "paired tyre deflation against no-fault run with identical open-loop inputs; lock A tyre_deflation grid (record_only)",
+      "deviations": [
+        "No regulatory pass/fail standard is applied (record_only); deflation runs on the car preset at 80 and 100 km/h with residual_pressure 0, start_s 1.0 s, onset_s 0.5 s and fixed open-loop driver control { ax: 0, steer } without driver correction.",
+        "Paired lateral_offset_m difference on both straight and curve paths is measured perpendicular to the paired no-fault vehicle's heading at the same elapsed time (-dx*sin(yaw_0) + dy*cos(yaw_0)), which equals y_f - y_0 on the straight path."
+      ],
+      "harness_sha256": "c6d602c4a96fe5596161330b10c42b8b5770b4c12646342821b21f077404615a"
+    },
+    {
+      "test": "tyre_deflation.80.curve.wheel-rear-right",
+      "type": "car",
+      "verdict": "recorded",
+      "measured": {
+        "component_id": "wheel-rear-right",
+        "speed_kmh": 80,
+        "path": "curve",
+        "heading_rad_2s": 0.09151156533748162,
+        "lateral_offset_m_2s": 1.0815270157393502,
+        "heading_rad_4s": 0.19834967656125568,
+        "lateral_offset_m_4s": 6.928917867790903,
+        "peak_yaw_rate_rad_s": 0.1932478014111685,
+        "peak_sideslip_rad": 0.022687745395238483
+      },
+      "reference": {
+        "speed_kmh": 80,
+        "speed_mps": 22.22222222222222,
+        "path": "curve",
+        "steer_rad": 0.028915110294078946,
+        "curve_ay_g": 0.3,
+        "start_s": 1,
+        "onset_s": 0.5,
+        "residual_pressure": 0,
+        "no_fault_heading_rad_2s": 0.38377998778637545,
+        "no_fault_heading_rad_4s": 0.6483671545186773,
+        "no_fault_lateral_offset_m": 33.226377758128294,
+        "no_fault_peak_yaw_rate_rad_s": 0.13242304097862995,
+        "no_fault_peak_sideslip_rad": 0.005927901902482418
+      },
+      "tolerance": null,
+      "source": "paired tyre deflation against no-fault run with identical open-loop inputs; lock A tyre_deflation grid (record_only)",
+      "deviations": [
+        "No regulatory pass/fail standard is applied (record_only); deflation runs on the car preset at 80 and 100 km/h with residual_pressure 0, start_s 1.0 s, onset_s 0.5 s and fixed open-loop driver control { ax: 0, steer } without driver correction.",
+        "Paired lateral_offset_m difference on both straight and curve paths is measured perpendicular to the paired no-fault vehicle's heading at the same elapsed time (-dx*sin(yaw_0) + dy*cos(yaw_0)), which equals y_f - y_0 on the straight path."
+      ],
+      "harness_sha256": "c6d602c4a96fe5596161330b10c42b8b5770b4c12646342821b21f077404615a"
+    },
+    {
+      "test": "tyre_deflation.100.straight.wheel-front-left",
+      "type": "car",
+      "verdict": "recorded",
+      "measured": {
+        "component_id": "wheel-front-left",
+        "speed_kmh": 100,
+        "path": "straight",
+        "heading_rad_2s": 0.02346772172629638,
+        "lateral_offset_m_2s": 0.4288489883525898,
+        "heading_rad_4s": 0.05060536123108481,
+        "lateral_offset_m_4s": 2.2449405109842253,
+        "peak_yaw_rate_rad_s": 0.01827380465150875,
+        "peak_sideslip_rad": 0.0032267291093965845
+      },
+      "reference": {
+        "speed_kmh": 100,
+        "speed_mps": 27.77777777777778,
+        "path": "straight",
+        "steer_rad": 0,
+        "curve_ay_g": 0,
+        "start_s": 1,
+        "onset_s": 0.5,
+        "residual_pressure": 0,
+        "no_fault_heading_rad_2s": 0,
+        "no_fault_heading_rad_4s": 0,
+        "no_fault_lateral_offset_m": 0,
+        "no_fault_peak_yaw_rate_rad_s": 0,
+        "no_fault_peak_sideslip_rad": 0
+      },
+      "tolerance": null,
+      "source": "paired tyre deflation against no-fault run with identical open-loop inputs; lock A tyre_deflation grid (record_only)",
+      "deviations": [
+        "No regulatory pass/fail standard is applied (record_only); deflation runs on the car preset at 80 and 100 km/h with residual_pressure 0, start_s 1.0 s, onset_s 0.5 s and fixed open-loop driver control { ax: 0, steer } without driver correction.",
+        "Paired lateral_offset_m difference on both straight and curve paths is measured perpendicular to the paired no-fault vehicle's heading at the same elapsed time (-dx*sin(yaw_0) + dy*cos(yaw_0)), which equals y_f - y_0 on the straight path."
+      ],
+      "harness_sha256": "c6d602c4a96fe5596161330b10c42b8b5770b4c12646342821b21f077404615a"
+    },
+    {
+      "test": "tyre_deflation.100.straight.wheel-front-right",
+      "type": "car",
+      "verdict": "recorded",
+      "measured": {
+        "component_id": "wheel-front-right",
+        "speed_kmh": 100,
+        "path": "straight",
+        "heading_rad_2s": -0.023467721726296388,
+        "lateral_offset_m_2s": -0.42884898835258967,
+        "heading_rad_4s": -0.05060536123108481,
+        "lateral_offset_m_4s": -2.2449405109842253,
+        "peak_yaw_rate_rad_s": 0.01827380465150875,
+        "peak_sideslip_rad": 0.003226729109396586
+      },
+      "reference": {
+        "speed_kmh": 100,
+        "speed_mps": 27.77777777777778,
+        "path": "straight",
+        "steer_rad": 0,
+        "curve_ay_g": 0,
+        "start_s": 1,
+        "onset_s": 0.5,
+        "residual_pressure": 0,
+        "no_fault_heading_rad_2s": 0,
+        "no_fault_heading_rad_4s": 0,
+        "no_fault_lateral_offset_m": 0,
+        "no_fault_peak_yaw_rate_rad_s": 0,
+        "no_fault_peak_sideslip_rad": 0
+      },
+      "tolerance": null,
+      "source": "paired tyre deflation against no-fault run with identical open-loop inputs; lock A tyre_deflation grid (record_only)",
+      "deviations": [
+        "No regulatory pass/fail standard is applied (record_only); deflation runs on the car preset at 80 and 100 km/h with residual_pressure 0, start_s 1.0 s, onset_s 0.5 s and fixed open-loop driver control { ax: 0, steer } without driver correction.",
+        "Paired lateral_offset_m difference on both straight and curve paths is measured perpendicular to the paired no-fault vehicle's heading at the same elapsed time (-dx*sin(yaw_0) + dy*cos(yaw_0)), which equals y_f - y_0 on the straight path."
+      ],
+      "harness_sha256": "c6d602c4a96fe5596161330b10c42b8b5770b4c12646342821b21f077404615a"
+    },
+    {
+      "test": "tyre_deflation.100.straight.wheel-rear-left",
+      "type": "car",
+      "verdict": "recorded",
+      "measured": {
+        "component_id": "wheel-rear-left",
+        "speed_kmh": 100,
+        "path": "straight",
+        "heading_rad_2s": 0.027901170898258096,
+        "lateral_offset_m_2s": 0.44635201902695953,
+        "heading_rad_4s": 0.06286170861723867,
+        "lateral_offset_m_4s": 2.679519199694975,
+        "peak_yaw_rate_rad_s": 0.019094471455279757,
+        "peak_sideslip_rad": 0.0043435285991580575
+      },
+      "reference": {
+        "speed_kmh": 100,
+        "speed_mps": 27.77777777777778,
+        "path": "straight",
+        "steer_rad": 0,
+        "curve_ay_g": 0,
+        "start_s": 1,
+        "onset_s": 0.5,
+        "residual_pressure": 0,
+        "no_fault_heading_rad_2s": 0,
+        "no_fault_heading_rad_4s": 0,
+        "no_fault_lateral_offset_m": 0,
+        "no_fault_peak_yaw_rate_rad_s": 0,
+        "no_fault_peak_sideslip_rad": 0
+      },
+      "tolerance": null,
+      "source": "paired tyre deflation against no-fault run with identical open-loop inputs; lock A tyre_deflation grid (record_only)",
+      "deviations": [
+        "No regulatory pass/fail standard is applied (record_only); deflation runs on the car preset at 80 and 100 km/h with residual_pressure 0, start_s 1.0 s, onset_s 0.5 s and fixed open-loop driver control { ax: 0, steer } without driver correction.",
+        "Paired lateral_offset_m difference on both straight and curve paths is measured perpendicular to the paired no-fault vehicle's heading at the same elapsed time (-dx*sin(yaw_0) + dy*cos(yaw_0)), which equals y_f - y_0 on the straight path."
+      ],
+      "harness_sha256": "c6d602c4a96fe5596161330b10c42b8b5770b4c12646342821b21f077404615a"
+    },
+    {
+      "test": "tyre_deflation.100.straight.wheel-rear-right",
+      "type": "car",
+      "verdict": "recorded",
+      "measured": {
+        "component_id": "wheel-rear-right",
+        "speed_kmh": 100,
+        "path": "straight",
+        "heading_rad_2s": -0.02790117089825809,
+        "lateral_offset_m_2s": -0.44635201902695953,
+        "heading_rad_4s": -0.06286170861723855,
+        "lateral_offset_m_4s": -2.679519199694974,
+        "peak_yaw_rate_rad_s": 0.01909447145527976,
+        "peak_sideslip_rad": 0.004343528599158065
+      },
+      "reference": {
+        "speed_kmh": 100,
+        "speed_mps": 27.77777777777778,
+        "path": "straight",
+        "steer_rad": 0,
+        "curve_ay_g": 0,
+        "start_s": 1,
+        "onset_s": 0.5,
+        "residual_pressure": 0,
+        "no_fault_heading_rad_2s": 0,
+        "no_fault_heading_rad_4s": 0,
+        "no_fault_lateral_offset_m": 0,
+        "no_fault_peak_yaw_rate_rad_s": 0,
+        "no_fault_peak_sideslip_rad": 0
+      },
+      "tolerance": null,
+      "source": "paired tyre deflation against no-fault run with identical open-loop inputs; lock A tyre_deflation grid (record_only)",
+      "deviations": [
+        "No regulatory pass/fail standard is applied (record_only); deflation runs on the car preset at 80 and 100 km/h with residual_pressure 0, start_s 1.0 s, onset_s 0.5 s and fixed open-loop driver control { ax: 0, steer } without driver correction.",
+        "Paired lateral_offset_m difference on both straight and curve paths is measured perpendicular to the paired no-fault vehicle's heading at the same elapsed time (-dx*sin(yaw_0) + dy*cos(yaw_0)), which equals y_f - y_0 on the straight path."
+      ],
+      "harness_sha256": "c6d602c4a96fe5596161330b10c42b8b5770b4c12646342821b21f077404615a"
+    },
+    {
+      "test": "tyre_deflation.100.curve.wheel-front-left",
+      "type": "car",
+      "verdict": "recorded",
+      "measured": {
+        "component_id": "wheel-front-left",
+        "speed_kmh": 100,
+        "path": "curve",
+        "heading_rad_2s": -0.03955177535023474,
+        "lateral_offset_m_2s": -0.8706913761180743,
+        "heading_rad_4s": -0.08412803581944105,
+        "lateral_offset_m_4s": -3.7441195430252145,
+        "peak_yaw_rate_rad_s": 0.10532780467389832,
+        "peak_sideslip_rad": 0.009641740039754352
+      },
+      "reference": {
+        "speed_kmh": 100,
+        "speed_mps": 27.77777777777778,
+        "path": "curve",
+        "steer_rad": 0.02312438153557895,
+        "curve_ay_g": 0.3,
+        "start_s": 1,
+        "onset_s": 0.5,
+        "residual_pressure": 0,
+        "no_fault_heading_rad_2s": 0.31122272618617686,
+        "no_fault_heading_rad_4s": 0.5236618272050098,
+        "no_fault_lateral_offset_m": 33.610075341709496,
+        "no_fault_peak_yaw_rate_rad_s": 0.10624560194877375,
+        "no_fault_peak_sideslip_rad": 0.009633912416525413
+      },
+      "tolerance": null,
+      "source": "paired tyre deflation against no-fault run with identical open-loop inputs; lock A tyre_deflation grid (record_only)",
+      "deviations": [
+        "No regulatory pass/fail standard is applied (record_only); deflation runs on the car preset at 80 and 100 km/h with residual_pressure 0, start_s 1.0 s, onset_s 0.5 s and fixed open-loop driver control { ax: 0, steer } without driver correction.",
+        "Paired lateral_offset_m difference on both straight and curve paths is measured perpendicular to the paired no-fault vehicle's heading at the same elapsed time (-dx*sin(yaw_0) + dy*cos(yaw_0)), which equals y_f - y_0 on the straight path."
+      ],
+      "harness_sha256": "c6d602c4a96fe5596161330b10c42b8b5770b4c12646342821b21f077404615a"
+    },
+    {
+      "test": "tyre_deflation.100.curve.wheel-front-right",
+      "type": "car",
+      "verdict": "recorded",
+      "measured": {
+        "component_id": "wheel-front-right",
+        "speed_kmh": 100,
+        "path": "curve",
+        "heading_rad_2s": -0.0999856441597055,
+        "lateral_offset_m_2s": -2.0228569128568497,
+        "heading_rad_4s": -0.2127077912162897,
+        "lateral_offset_m_4s": -9.291925286673953,
+        "peak_yaw_rate_rad_s": 0.10532780467389832,
+        "peak_sideslip_rad": 0.009659705656787062
+      },
+      "reference": {
+        "speed_kmh": 100,
+        "speed_mps": 27.77777777777778,
+        "path": "curve",
+        "steer_rad": 0.02312438153557895,
+        "curve_ay_g": 0.3,
+        "start_s": 1,
+        "onset_s": 0.5,
+        "residual_pressure": 0,
+        "no_fault_heading_rad_2s": 0.31122272618617686,
+        "no_fault_heading_rad_4s": 0.5236618272050098,
+        "no_fault_lateral_offset_m": 33.610075341709496,
+        "no_fault_peak_yaw_rate_rad_s": 0.10624560194877375,
+        "no_fault_peak_sideslip_rad": 0.009633912416525413
+      },
+      "tolerance": null,
+      "source": "paired tyre deflation against no-fault run with identical open-loop inputs; lock A tyre_deflation grid (record_only)",
+      "deviations": [
+        "No regulatory pass/fail standard is applied (record_only); deflation runs on the car preset at 80 and 100 km/h with residual_pressure 0, start_s 1.0 s, onset_s 0.5 s and fixed open-loop driver control { ax: 0, steer } without driver correction.",
+        "Paired lateral_offset_m difference on both straight and curve paths is measured perpendicular to the paired no-fault vehicle's heading at the same elapsed time (-dx*sin(yaw_0) + dy*cos(yaw_0)), which equals y_f - y_0 on the straight path."
+      ],
+      "harness_sha256": "c6d602c4a96fe5596161330b10c42b8b5770b4c12646342821b21f077404615a"
+    },
+    {
+      "test": "tyre_deflation.100.curve.wheel-rear-left",
+      "type": "car",
+      "verdict": "recorded",
+      "measured": {
+        "component_id": "wheel-rear-left",
+        "speed_kmh": 100,
+        "path": "curve",
+        "heading_rad_2s": 0.060594498442774807,
+        "lateral_offset_m_2s": 1.039522250564464,
+        "heading_rad_4s": 0.13018794642103393,
+        "lateral_offset_m_4s": 5.808481512608221,
+        "peak_yaw_rate_rad_s": 0.14799229424436505,
+        "peak_sideslip_rad": 0.019737793832376855
+      },
+      "reference": {
+        "speed_kmh": 100,
+        "speed_mps": 27.77777777777778,
+        "path": "curve",
+        "steer_rad": 0.02312438153557895,
+        "curve_ay_g": 0.3,
+        "start_s": 1,
+        "onset_s": 0.5,
+        "residual_pressure": 0,
+        "no_fault_heading_rad_2s": 0.31122272618617686,
+        "no_fault_heading_rad_4s": 0.5236618272050098,
+        "no_fault_lateral_offset_m": 33.610075341709496,
+        "no_fault_peak_yaw_rate_rad_s": 0.10624560194877375,
+        "no_fault_peak_sideslip_rad": 0.009633912416525413
+      },
+      "tolerance": null,
+      "source": "paired tyre deflation against no-fault run with identical open-loop inputs; lock A tyre_deflation grid (record_only)",
+      "deviations": [
+        "No regulatory pass/fail standard is applied (record_only); deflation runs on the car preset at 80 and 100 km/h with residual_pressure 0, start_s 1.0 s, onset_s 0.5 s and fixed open-loop driver control { ax: 0, steer } without driver correction.",
+        "Paired lateral_offset_m difference on both straight and curve paths is measured perpendicular to the paired no-fault vehicle's heading at the same elapsed time (-dx*sin(yaw_0) + dy*cos(yaw_0)), which equals y_f - y_0 on the straight path."
+      ],
+      "harness_sha256": "c6d602c4a96fe5596161330b10c42b8b5770b4c12646342821b21f077404615a"
+    },
+    {
+      "test": "tyre_deflation.100.curve.wheel-rear-right",
+      "type": "car",
+      "verdict": "recorded",
+      "measured": {
+        "component_id": "wheel-rear-right",
+        "speed_kmh": 100,
+        "path": "curve",
+        "heading_rad_2s": 0.12282931515039663,
+        "lateral_offset_m_2s": 1.5437661867582304,
+        "heading_rad_4s": 0.5835355056489159,
+        "lateral_offset_m_4s": 12.762212903155131,
+        "peak_yaw_rate_rad_s": 0.7111881038223495,
+        "peak_sideslip_rad": 0.21625576828422474
+      },
+      "reference": {
+        "speed_kmh": 100,
+        "speed_mps": 27.77777777777778,
+        "path": "curve",
+        "steer_rad": 0.02312438153557895,
+        "curve_ay_g": 0.3,
+        "start_s": 1,
+        "onset_s": 0.5,
+        "residual_pressure": 0,
+        "no_fault_heading_rad_2s": 0.31122272618617686,
+        "no_fault_heading_rad_4s": 0.5236618272050098,
+        "no_fault_lateral_offset_m": 33.610075341709496,
+        "no_fault_peak_yaw_rate_rad_s": 0.10624560194877375,
+        "no_fault_peak_sideslip_rad": 0.009633912416525413
+      },
+      "tolerance": null,
+      "source": "paired tyre deflation against no-fault run with identical open-loop inputs; lock A tyre_deflation grid (record_only)",
+      "deviations": [
+        "No regulatory pass/fail standard is applied (record_only); deflation runs on the car preset at 80 and 100 km/h with residual_pressure 0, start_s 1.0 s, onset_s 0.5 s and fixed open-loop driver control { ax: 0, steer } without driver correction.",
+        "Paired lateral_offset_m difference on both straight and curve paths is measured perpendicular to the paired no-fault vehicle's heading at the same elapsed time (-dx*sin(yaw_0) + dy*cos(yaw_0)), which equals y_f - y_0 on the straight path."
+      ],
+      "harness_sha256": "c6d602c4a96fe5596161330b10c42b8b5770b4c12646342821b21f077404615a"
+    },
+    {
+      "test": "mfdd.car",
+      "type": "car",
+      "verdict": "recorded",
+      "measured": {
+        "mfdd_mps2": 8.767230197601416,
+        "stopping_distance_m": 28.05626080538084,
+        "stopping_time_s": 2.5299999999999683,
+        "v0_kmh": 80,
+        "meets_reference": true
+      },
+      "reference": {
+        "v0_kmh": 80,
+        "from_fraction": 0.8,
+        "to_fraction": 0.1,
+        "ref_min_mps2": 5.8
+      },
+      "tolerance": null,
+      "source": "UN R13 Annex 4 / UN R78 MFDD via K2 sections 3.1-3.3 and lock A; straight braking from v0 at ax = -12 m/s^2 with ABS (record_only)",
+      "deviations": [
+        "Braking is commanded via longitudinal acceleration ax = -12 m/s^2 with ABS enabled on dry asphalt (same as brake() in physics/check.mjs) rather than engine-disconnected pedal/control-force testing.",
+        "Van (light commercial N1) reuses the M1 80 km/h and 5.8 m/s^2 reference in lock A (UN R13 lists 5.0 m/s^2 for M2/M3/N); bus and truck use v0 = 60 km/h (assumed choice between R13's 60 and 80 km/h); motorcycle uses v0 = 60 km/h (assumed) against UN R78 rows [4.4, 5.1, 6.17] m/s^2; all MFDD records are record_only."
+      ],
+      "harness_sha256": "c6d602c4a96fe5596161330b10c42b8b5770b4c12646342821b21f077404615a"
+    },
+    {
+      "test": "circle.van.0.1",
+      "type": "van",
+      "verdict": "pass",
+      "measured": {
+        "yaw_gain": 5.81192229216328,
+        "yaw_rate_rad_s": 0.0444144522983465,
+        "ay_mps2": 0.9867300944977633,
+        "ay_g": 0.10061846751926125,
+        "u_mps": 22.216703303630553,
+        "steer_rad": 0.007641955632860811,
+        "settled": true,
+        "time_s": 2.1
+      },
+      "reference": {
+        "yaw_gain": 5.774186424333289,
+        "yaw_gain_at_nominal_speed": 5.774695804331543,
+        "delta_rad": 0.007641955632860811,
+        "speed_nominal_mps": 22.2222,
+        "yaw_gain_relative_error": 0.006535270089473884,
+        "ay_target_g": 0.1
+      },
+      "tolerance": {
+        "yaw_gain_rel": 0.05
+      },
+      "source": "linear single-track model with the preset's parameters (same formulas as the step-steer check of physics/check.mjs); ISO 4138 and ISO 7401 were not read",
+      "harness_sha256": "c6d602c4a96fe5596161330b10c42b8b5770b4c12646342821b21f077404615a"
+    },
+    {
+      "test": "circle.van.0.3",
+      "type": "van",
+      "verdict": "pass",
+      "measured": {
+        "yaw_gain": 5.787217822420867,
+        "yaw_rate_rad_s": 0.13267698550992485,
+        "ay_mps2": 2.9420592875492684,
+        "ay_g": 0.30000655550562816,
+        "u_mps": 22.173147100912754,
+        "steer_rad": 0.022925866898582434,
+        "settled": true,
+        "time_s": 2.1350000000000002
+      },
+      "reference": {
+        "yaw_gain": 5.77013627674322,
+        "yaw_gain_at_nominal_speed": 5.774695804331543,
+        "delta_rad": 0.022925866898582434,
+        "speed_nominal_mps": 22.2222,
+        "yaw_gain_relative_error": 0.00296033661223812,
+        "ay_target_g": 0.3
+      },
+      "tolerance": {
+        "yaw_gain_rel": 0.05
+      },
+      "source": "linear single-track model with the preset's parameters (same formulas as the step-steer check of physics/check.mjs); ISO 4138 and ISO 7401 were not read",
+      "harness_sha256": "c6d602c4a96fe5596161330b10c42b8b5770b4c12646342821b21f077404615a"
+    },
+    {
+      "test": "step_steer.van",
+      "type": "van",
+      "verdict": "pass",
+      "errors": {
+        "gain": 0.006446203444786935,
+        "response_time_s": 0.007065970439096458,
+        "overshoot": 0.007591740246998886
+      },
+      "measured": {
+        "gain": 5.8119206404178065,
+        "response_time_s": 0.2432538506717981,
+        "overshoot": 0.05008604284697691,
+        "peak_yaw_rate_rad_s": 0.0466389832044065
+      },
+      "reference": {
+        "gain": 5.774695776610026,
+        "response_time_s": 0.25031982111089457,
+        "overshoot": 0.04249430259997802,
+        "delta_rad": 0.007641955632860811,
+        "ay_target_g": 0.1,
+        "speed_mps": 22.2222,
+        "step_time_s": 0.5
+      },
+      "tolerance": {
+        "gain_rel": 0.05,
+        "response_time_abs": 0.029802464791096262,
+        "overshoot_abs": 0.05
+      },
+      "source": "linear single-track model with the preset's parameters (same formulas as the step-steer check of physics/check.mjs); ISO 4138 and ISO 7401 were not read",
+      "harness_sha256": "c6d602c4a96fe5596161330b10c42b8b5770b4c12646342821b21f077404615a"
+    },
+    {
+      "test": "understeer_gradient.van",
+      "type": "van",
+      "verdict": "recorded",
+      "measured": {
+        "deg_per_g": 1.4032247954873271,
+        "from_ay_g": [
+          0.1,
+          0.3
+        ]
+      },
+      "reference": {
+        "analytic_deg_per_g": 1.4088376578036454,
+        "secondary_band_deg_per_g": [
+          2,
+          4
+        ],
+        "secondary_band_source": "K2 section 8.3 [secondary], rough sanity band for passenger cars only; test method differs"
+      },
+      "tolerance": null,
+      "source": "linear single-track model with the preset's parameters (same formulas as the step-steer check of physics/check.mjs); ISO 4138 and ISO 7401 were not read",
+      "harness_sha256": "c6d602c4a96fe5596161330b10c42b8b5770b4c12646342821b21f077404615a"
+    },
+    {
+      "test": "iso3888.part1.van.80",
+      "type": "van",
+      "verdict": "recorded",
+      "measured": {
+        "stays_in_corridor": false,
+        "max_ay_mps2": 9.546294089840327,
+        "max_lateral_error_m": 5.911131158317044
+      },
+      "reference": {
+        "entry_kmh": 80,
+        "offset_m": 3.5,
+        "transition1": {
+          "amp_rad": 0.10222598938276319,
+          "period_s": 1.35
+        },
+        "transition2": {
+          "amp_rad": 0.1543628892396582,
+          "period_s": 1.125
+        }
+      },
+      "tolerance": null,
+      "source": "ISO 3888-1:1999 / ISO 3888-2:2011 and FMVSS 126 (49 CFR 571.126) parameters via K2 sections 8.1-8.2 and lock A",
+      "deviations": [
+        "Open-loop single-period sine steer derived from the linear 2-DOF model (rather than a closed-loop human/driver steering controller); ISO 3888-1/-2 specify subjective closed-loop double lane changes.",
+        "ISO 3888-2 section 3 offset_m (1 m) is applied as centreline-to-centreline lateral offset (rather than inner-edge to inner-edge offset).",
+        "Corridor check tests the four CG-centred body rectangle corners (length/2, width/2) against gated section bounds (vertex-in-section rather than cone-in-body); max_lateral_error_m is measured only inside gated sections.",
+        "ISO 3888-1 is also recorded for bus and truck (record_only), although ISO 3888-1 is a passenger-car (M1) test."
+      ],
+      "harness_sha256": "c6d602c4a96fe5596161330b10c42b8b5770b4c12646342821b21f077404615a"
+    },
+    {
+      "test": "iso3888.part2.van.72",
+      "type": "van",
+      "verdict": "recorded",
+      "measured": {
+        "stays_in_corridor": false,
+        "max_ay_mps2": 7.567787514757819,
+        "max_lateral_error_m": 1.4826751438390198
+      },
+      "reference": {
+        "entry_kmh": 72,
+        "offset_m": 1,
+        "transition1": {
+          "amp_rad": 0.1701496449318149,
+          "period_s": 0.675
+        },
+        "transition2": {
+          "amp_rad": 0.20623179932814073,
+          "period_s": 0.625
+        }
+      },
+      "tolerance": null,
+      "source": "ISO 3888-1:1999 / ISO 3888-2:2011 and FMVSS 126 (49 CFR 571.126) parameters via K2 sections 8.1-8.2 and lock A",
+      "deviations": [
+        "Open-loop single-period sine steer derived from the linear 2-DOF model (rather than a closed-loop human/driver steering controller); ISO 3888-1/-2 specify subjective closed-loop double lane changes.",
+        "ISO 3888-2 section 3 offset_m (1 m) is applied as centreline-to-centreline lateral offset (rather than inner-edge to inner-edge offset).",
+        "Corridor check tests the four CG-centred body rectangle corners (length/2, width/2) against gated section bounds (vertex-in-section rather than cone-in-body); max_lateral_error_m is measured only inside gated sections.",
+        "ISO 3888-1 is also recorded for bus and truck (record_only), although ISO 3888-1 is a passenger-car (M1) test."
+      ],
+      "harness_sha256": "c6d602c4a96fe5596161330b10c42b8b5770b4c12646342821b21f077404615a"
+    },
+    {
+      "test": "iso3888.part2.van.80",
+      "type": "van",
+      "verdict": "recorded",
+      "measured": {
+        "stays_in_corridor": false,
+        "max_ay_mps2": 7.786434453830386,
+        "max_lateral_error_m": 2.6310116306818894
+      },
+      "reference": {
+        "entry_kmh": 80,
+        "offset_m": 1,
+        "transition1": {
+          "amp_rad": 0.20043001689998707,
+          "period_s": 0.6075
+        },
+        "transition2": {
+          "amp_rad": 0.24448162428963405,
+          "period_s": 0.5625
+        }
+      },
+      "tolerance": null,
+      "source": "ISO 3888-1:1999 / ISO 3888-2:2011 and FMVSS 126 (49 CFR 571.126) parameters via K2 sections 8.1-8.2 and lock A",
+      "deviations": [
+        "Open-loop single-period sine steer derived from the linear 2-DOF model (rather than a closed-loop human/driver steering controller); ISO 3888-1/-2 specify subjective closed-loop double lane changes.",
+        "ISO 3888-2 section 3 offset_m (1 m) is applied as centreline-to-centreline lateral offset (rather than inner-edge to inner-edge offset).",
+        "Corridor check tests the four CG-centred body rectangle corners (length/2, width/2) against gated section bounds (vertex-in-section rather than cone-in-body); max_lateral_error_m is measured only inside gated sections.",
+        "ISO 3888-1 is also recorded for bus and truck (record_only), although ISO 3888-1 is a passenger-car (M1) test."
+      ],
+      "harness_sha256": "c6d602c4a96fe5596161330b10c42b8b5770b4c12646342821b21f077404615a"
+    },
+    {
+      "test": "fmvss126.van.1.5A",
+      "type": "van",
+      "verdict": "pass",
+      "measured": {
+        "multiplier": 1.5,
+        "A_rad": 0.026183220496415905,
+        "amplitude_rad": 0.03927483074462386,
+        "mass_kg": 1235,
+        "saturated": false,
+        "stability": {
+          "ratio_1s": 0.0000695099853187389,
+          "ratio_1p75s": 0.0000029837267191172416,
+          "pass": true,
+          "peak_time_s": 1.305,
+          "peak_yaw_rate_rad_s": -0.2355791273833526,
+          "yaw_rate_1s_rad_s": 0.00001637510168581816,
+          "yaw_rate_1p75s_rad_s": -7.029037368400334e-7
+        },
+        "responsiveness": null,
+        "entry_speed_mps": 22.22222222222222,
+        "speed_at_cos_mps": 21.34854720393438
+      },
+      "reference": {
+        "A_rad": 0.026183220496415905,
+        "steer_for_ay_rad": 0.02292583580017764,
+        "slow_ramp_target_ay_g": 0.3,
+        "freq_hz": 0.7,
+        "dwell_s": 0.5,
+        "bos_s": 0.005,
+        "cos_s": 1.9285714285714286,
+        "rev_s": 0.7142857142857143
+      },
+      "tolerance": {
+        "yaw_ratio_1s_max": 0.35,
+        "yaw_ratio_1p75s_max": 0.2,
+        "disp_time_s": 1.07,
+        "disp_min_m": null
+      },
+      "source": "ISO 3888-1:1999 / ISO 3888-2:2011 and FMVSS 126 (49 CFR 571.126) parameters via K2 sections 8.1-8.2 and lock A",
+      "deviations": [
+        "Road-wheel steer angle is used directly (VehicleBody has no steering-wheel angle); the slow-ramp rate 0.0157 rad/s converts the 13.5 deg/s steering-wheel rate using an assumed 15:1 steering ratio.",
+        "Beginning of steering (BOS) is taken as the first non-zero steering input (assumed; K2 does not specify the threshold).",
+        "One steering direction only (positive initial half-cycle, negative dwell) rather than both left and right steering directions.",
+        "No 6 Hz low-pass filter is applied to the yaw-rate time series before finding the first local peak and stability ratios.",
+        "Preset spec.mass is used as a proxy for GVWR when checking the 4536 kg applicability cap and the 3500 kg displacement threshold split.",
+        "The sine-with-dwell amplitude series stops at 6.5 A (omitting the regulation's 'greater of 6.5 A or 270 deg steering-wheel angle, capped at 300 deg' clause).",
+        "When no local maximum of |r| exists after rev_s, judgeSwd falls back to the largest |r| after rev_s (not defined in the regulation)."
+      ],
+      "harness_sha256": "c6d602c4a96fe5596161330b10c42b8b5770b4c12646342821b21f077404615a"
+    },
+    {
+      "test": "fmvss126.van.2A",
+      "type": "van",
+      "verdict": "pass",
+      "measured": {
+        "multiplier": 2,
+        "A_rad": 0.026183220496415905,
+        "amplitude_rad": 0.05236644099283181,
+        "mass_kg": 1235,
+        "saturated": false,
+        "stability": {
+          "ratio_1s": 0.000059882129403816554,
+          "ratio_1p75s": 0.0000024661961210390063,
+          "pass": true,
+          "peak_time_s": 1.295,
+          "peak_yaw_rate_rad_s": -0.3116896362300071,
+          "yaw_rate_1s_rad_s": 0.000018664639130553795,
+          "yaw_rate_1p75s_rad_s": -7.686877718385025e-7
+        },
+        "responsiveness": null,
+        "entry_speed_mps": 22.22222222222222,
+        "speed_at_cos_mps": 21.20914289233855
+      },
+      "reference": {
+        "A_rad": 0.026183220496415905,
+        "steer_for_ay_rad": 0.02292583580017764,
+        "slow_ramp_target_ay_g": 0.3,
+        "freq_hz": 0.7,
+        "dwell_s": 0.5,
+        "bos_s": 0.005,
+        "cos_s": 1.9285714285714286,
+        "rev_s": 0.7142857142857143
+      },
+      "tolerance": {
+        "yaw_ratio_1s_max": 0.35,
+        "yaw_ratio_1p75s_max": 0.2,
+        "disp_time_s": 1.07,
+        "disp_min_m": null
+      },
+      "source": "ISO 3888-1:1999 / ISO 3888-2:2011 and FMVSS 126 (49 CFR 571.126) parameters via K2 sections 8.1-8.2 and lock A",
+      "deviations": [
+        "Road-wheel steer angle is used directly (VehicleBody has no steering-wheel angle); the slow-ramp rate 0.0157 rad/s converts the 13.5 deg/s steering-wheel rate using an assumed 15:1 steering ratio.",
+        "Beginning of steering (BOS) is taken as the first non-zero steering input (assumed; K2 does not specify the threshold).",
+        "One steering direction only (positive initial half-cycle, negative dwell) rather than both left and right steering directions.",
+        "No 6 Hz low-pass filter is applied to the yaw-rate time series before finding the first local peak and stability ratios.",
+        "Preset spec.mass is used as a proxy for GVWR when checking the 4536 kg applicability cap and the 3500 kg displacement threshold split.",
+        "The sine-with-dwell amplitude series stops at 6.5 A (omitting the regulation's 'greater of 6.5 A or 270 deg steering-wheel angle, capped at 300 deg' clause).",
+        "When no local maximum of |r| exists after rev_s, judgeSwd falls back to the largest |r| after rev_s (not defined in the regulation)."
+      ],
+      "harness_sha256": "c6d602c4a96fe5596161330b10c42b8b5770b4c12646342821b21f077404615a"
+    },
+    {
+      "test": "fmvss126.van.2.5A",
+      "type": "van",
+      "verdict": "pass",
+      "measured": {
+        "multiplier": 2.5,
+        "A_rad": 0.026183220496415905,
+        "amplitude_rad": 0.06545805124103976,
+        "mass_kg": 1235,
+        "saturated": false,
+        "stability": {
+          "ratio_1s": 0.00004863326879676839,
+          "ratio_1p75s": 0.000001902876069074093,
+          "pass": true,
+          "peak_time_s": 1.29,
+          "peak_yaw_rate_rad_s": -0.38591198602123206,
+          "yaw_rate_1s_rad_s": 0.000018768161348065304,
+          "yaw_rate_1p75s_rad_s": -7.343426829686584e-7
+        },
+        "responsiveness": null,
+        "entry_speed_mps": 22.22222222222222,
+        "speed_at_cos_mps": 21.03635213002222
+      },
+      "reference": {
+        "A_rad": 0.026183220496415905,
+        "steer_for_ay_rad": 0.02292583580017764,
+        "slow_ramp_target_ay_g": 0.3,
+        "freq_hz": 0.7,
+        "dwell_s": 0.5,
+        "bos_s": 0.005,
+        "cos_s": 1.9285714285714286,
+        "rev_s": 0.7142857142857143
+      },
+      "tolerance": {
+        "yaw_ratio_1s_max": 0.35,
+        "yaw_ratio_1p75s_max": 0.2,
+        "disp_time_s": 1.07,
+        "disp_min_m": null
+      },
+      "source": "ISO 3888-1:1999 / ISO 3888-2:2011 and FMVSS 126 (49 CFR 571.126) parameters via K2 sections 8.1-8.2 and lock A",
+      "deviations": [
+        "Road-wheel steer angle is used directly (VehicleBody has no steering-wheel angle); the slow-ramp rate 0.0157 rad/s converts the 13.5 deg/s steering-wheel rate using an assumed 15:1 steering ratio.",
+        "Beginning of steering (BOS) is taken as the first non-zero steering input (assumed; K2 does not specify the threshold).",
+        "One steering direction only (positive initial half-cycle, negative dwell) rather than both left and right steering directions.",
+        "No 6 Hz low-pass filter is applied to the yaw-rate time series before finding the first local peak and stability ratios.",
+        "Preset spec.mass is used as a proxy for GVWR when checking the 4536 kg applicability cap and the 3500 kg displacement threshold split.",
+        "The sine-with-dwell amplitude series stops at 6.5 A (omitting the regulation's 'greater of 6.5 A or 270 deg steering-wheel angle, capped at 300 deg' clause).",
+        "When no local maximum of |r| exists after rev_s, judgeSwd falls back to the largest |r| after rev_s (not defined in the regulation)."
+      ],
+      "harness_sha256": "c6d602c4a96fe5596161330b10c42b8b5770b4c12646342821b21f077404615a"
+    },
+    {
+      "test": "fmvss126.van.3A",
+      "type": "van",
+      "verdict": "pass",
+      "measured": {
+        "multiplier": 3,
+        "A_rad": 0.026183220496415905,
+        "amplitude_rad": 0.07854966148924772,
+        "mass_kg": 1235,
+        "saturated": false,
+        "stability": {
+          "ratio_1s": 0.00003636761997292447,
+          "ratio_1p75s": 0.0000013427187524674325,
+          "pass": true,
+          "peak_time_s": 1.28,
+          "peak_yaw_rate_rad_s": -0.45795195779802367,
+          "yaw_rate_1s_rad_s": 0.00001665462276705527,
+          "yaw_rate_1p75s_rad_s": -6.149006814645806e-7
+        },
+        "responsiveness": null,
+        "entry_speed_mps": 22.22222222222222,
+        "speed_at_cos_mps": 20.834251518274602
+      },
+      "reference": {
+        "A_rad": 0.026183220496415905,
+        "steer_for_ay_rad": 0.02292583580017764,
+        "slow_ramp_target_ay_g": 0.3,
+        "freq_hz": 0.7,
+        "dwell_s": 0.5,
+        "bos_s": 0.005,
+        "cos_s": 1.9285714285714286,
+        "rev_s": 0.7142857142857143
+      },
+      "tolerance": {
+        "yaw_ratio_1s_max": 0.35,
+        "yaw_ratio_1p75s_max": 0.2,
+        "disp_time_s": 1.07,
+        "disp_min_m": null
+      },
+      "source": "ISO 3888-1:1999 / ISO 3888-2:2011 and FMVSS 126 (49 CFR 571.126) parameters via K2 sections 8.1-8.2 and lock A",
+      "deviations": [
+        "Road-wheel steer angle is used directly (VehicleBody has no steering-wheel angle); the slow-ramp rate 0.0157 rad/s converts the 13.5 deg/s steering-wheel rate using an assumed 15:1 steering ratio.",
+        "Beginning of steering (BOS) is taken as the first non-zero steering input (assumed; K2 does not specify the threshold).",
+        "One steering direction only (positive initial half-cycle, negative dwell) rather than both left and right steering directions.",
+        "No 6 Hz low-pass filter is applied to the yaw-rate time series before finding the first local peak and stability ratios.",
+        "Preset spec.mass is used as a proxy for GVWR when checking the 4536 kg applicability cap and the 3500 kg displacement threshold split.",
+        "The sine-with-dwell amplitude series stops at 6.5 A (omitting the regulation's 'greater of 6.5 A or 270 deg steering-wheel angle, capped at 300 deg' clause).",
+        "When no local maximum of |r| exists after rev_s, judgeSwd falls back to the largest |r| after rev_s (not defined in the regulation)."
+      ],
+      "harness_sha256": "c6d602c4a96fe5596161330b10c42b8b5770b4c12646342821b21f077404615a"
+    },
+    {
+      "test": "fmvss126.van.3.5A",
+      "type": "van",
+      "verdict": "fail",
+      "measured": {
+        "multiplier": 3.5,
+        "A_rad": 0.026183220496415905,
+        "amplitude_rad": 0.09164127173745566,
+        "mass_kg": 1235,
+        "saturated": false,
+        "stability": {
+          "ratio_1s": 1.6470097909392558,
+          "ratio_1p75s": 1.7336763939467401,
+          "pass": false,
+          "peak_time_s": 1.27,
+          "peak_yaw_rate_rad_s": -0.5275945881959052,
+          "yaw_rate_1s_rad_s": -0.8689534524052206,
+          "yaw_rate_1p75s_rad_s": -0.9146782831292923
+        },
+        "responsiveness": null,
+        "entry_speed_mps": 22.22222222222222,
+        "speed_at_cos_mps": 20.403246015853348
+      },
+      "reference": {
+        "A_rad": 0.026183220496415905,
+        "steer_for_ay_rad": 0.02292583580017764,
+        "slow_ramp_target_ay_g": 0.3,
+        "freq_hz": 0.7,
+        "dwell_s": 0.5,
+        "bos_s": 0.005,
+        "cos_s": 1.9285714285714286,
+        "rev_s": 0.7142857142857143
+      },
+      "tolerance": {
+        "yaw_ratio_1s_max": 0.35,
+        "yaw_ratio_1p75s_max": 0.2,
+        "disp_time_s": 1.07,
+        "disp_min_m": null
+      },
+      "source": "ISO 3888-1:1999 / ISO 3888-2:2011 and FMVSS 126 (49 CFR 571.126) parameters via K2 sections 8.1-8.2 and lock A",
+      "deviations": [
+        "Road-wheel steer angle is used directly (VehicleBody has no steering-wheel angle); the slow-ramp rate 0.0157 rad/s converts the 13.5 deg/s steering-wheel rate using an assumed 15:1 steering ratio.",
+        "Beginning of steering (BOS) is taken as the first non-zero steering input (assumed; K2 does not specify the threshold).",
+        "One steering direction only (positive initial half-cycle, negative dwell) rather than both left and right steering directions.",
+        "No 6 Hz low-pass filter is applied to the yaw-rate time series before finding the first local peak and stability ratios.",
+        "Preset spec.mass is used as a proxy for GVWR when checking the 4536 kg applicability cap and the 3500 kg displacement threshold split.",
+        "The sine-with-dwell amplitude series stops at 6.5 A (omitting the regulation's 'greater of 6.5 A or 270 deg steering-wheel angle, capped at 300 deg' clause).",
+        "When no local maximum of |r| exists after rev_s, judgeSwd falls back to the largest |r| after rev_s (not defined in the regulation)."
+      ],
+      "harness_sha256": "c6d602c4a96fe5596161330b10c42b8b5770b4c12646342821b21f077404615a"
+    },
+    {
+      "test": "fmvss126.van.4A",
+      "type": "van",
+      "verdict": "fail",
+      "measured": {
+        "multiplier": 4,
+        "A_rad": 0.026183220496415905,
+        "amplitude_rad": 0.10473288198566362,
+        "mass_kg": 1235,
+        "saturated": false,
+        "stability": {
+          "ratio_1s": 0.9441803973157599,
+          "ratio_1p75s": 0.994637760344034,
+          "pass": false,
+          "peak_time_s": 3.7800000000000002,
+          "peak_yaw_rate_rad_s": -0.8785696368969194,
+          "yaw_rate_1s_rad_s": -0.8295282288348962,
+          "yaw_rate_1p75s_rad_s": -0.873858535949423
+        },
+        "responsiveness": null,
+        "entry_speed_mps": 22.22222222222222,
+        "speed_at_cos_mps": 20.096090019765814
+      },
+      "reference": {
+        "A_rad": 0.026183220496415905,
+        "steer_for_ay_rad": 0.02292583580017764,
+        "slow_ramp_target_ay_g": 0.3,
+        "freq_hz": 0.7,
+        "dwell_s": 0.5,
+        "bos_s": 0.005,
+        "cos_s": 1.9285714285714286,
+        "rev_s": 0.7142857142857143
+      },
+      "tolerance": {
+        "yaw_ratio_1s_max": 0.35,
+        "yaw_ratio_1p75s_max": 0.2,
+        "disp_time_s": 1.07,
+        "disp_min_m": null
+      },
+      "source": "ISO 3888-1:1999 / ISO 3888-2:2011 and FMVSS 126 (49 CFR 571.126) parameters via K2 sections 8.1-8.2 and lock A",
+      "deviations": [
+        "Road-wheel steer angle is used directly (VehicleBody has no steering-wheel angle); the slow-ramp rate 0.0157 rad/s converts the 13.5 deg/s steering-wheel rate using an assumed 15:1 steering ratio.",
+        "Beginning of steering (BOS) is taken as the first non-zero steering input (assumed; K2 does not specify the threshold).",
+        "One steering direction only (positive initial half-cycle, negative dwell) rather than both left and right steering directions.",
+        "No 6 Hz low-pass filter is applied to the yaw-rate time series before finding the first local peak and stability ratios.",
+        "Preset spec.mass is used as a proxy for GVWR when checking the 4536 kg applicability cap and the 3500 kg displacement threshold split.",
+        "The sine-with-dwell amplitude series stops at 6.5 A (omitting the regulation's 'greater of 6.5 A or 270 deg steering-wheel angle, capped at 300 deg' clause).",
+        "When no local maximum of |r| exists after rev_s, judgeSwd falls back to the largest |r| after rev_s (not defined in the regulation)."
+      ],
+      "harness_sha256": "c6d602c4a96fe5596161330b10c42b8b5770b4c12646342821b21f077404615a"
+    },
+    {
+      "test": "fmvss126.van.4.5A",
+      "type": "van",
+      "verdict": "fail",
+      "measured": {
+        "multiplier": 4.5,
+        "A_rad": 0.026183220496415905,
+        "amplitude_rad": 0.11782449223387158,
+        "mass_kg": 1235,
+        "saturated": false,
+        "stability": {
+          "ratio_1s": 1.2684845039447321,
+          "ratio_1p75s": 1.3258281315982121,
+          "pass": false,
+          "peak_time_s": 1.465,
+          "peak_yaw_rate_rad_s": -0.722724265061243,
+          "yaw_rate_1s_rad_s": -0.9167645308550318,
+          "yaw_rate_1p75s_rad_s": -0.9582081620068388
+        },
+        "responsiveness": null,
+        "entry_speed_mps": 22.22222222222222,
+        "speed_at_cos_mps": 20.212677884680605
+      },
+      "reference": {
+        "A_rad": 0.026183220496415905,
+        "steer_for_ay_rad": 0.02292583580017764,
+        "slow_ramp_target_ay_g": 0.3,
+        "freq_hz": 0.7,
+        "dwell_s": 0.5,
+        "bos_s": 0.005,
+        "cos_s": 1.9285714285714286,
+        "rev_s": 0.7142857142857143
+      },
+      "tolerance": {
+        "yaw_ratio_1s_max": 0.35,
+        "yaw_ratio_1p75s_max": 0.2,
+        "disp_time_s": 1.07,
+        "disp_min_m": null
+      },
+      "source": "ISO 3888-1:1999 / ISO 3888-2:2011 and FMVSS 126 (49 CFR 571.126) parameters via K2 sections 8.1-8.2 and lock A",
+      "deviations": [
+        "Road-wheel steer angle is used directly (VehicleBody has no steering-wheel angle); the slow-ramp rate 0.0157 rad/s converts the 13.5 deg/s steering-wheel rate using an assumed 15:1 steering ratio.",
+        "Beginning of steering (BOS) is taken as the first non-zero steering input (assumed; K2 does not specify the threshold).",
+        "One steering direction only (positive initial half-cycle, negative dwell) rather than both left and right steering directions.",
+        "No 6 Hz low-pass filter is applied to the yaw-rate time series before finding the first local peak and stability ratios.",
+        "Preset spec.mass is used as a proxy for GVWR when checking the 4536 kg applicability cap and the 3500 kg displacement threshold split.",
+        "The sine-with-dwell amplitude series stops at 6.5 A (omitting the regulation's 'greater of 6.5 A or 270 deg steering-wheel angle, capped at 300 deg' clause).",
+        "When no local maximum of |r| exists after rev_s, judgeSwd falls back to the largest |r| after rev_s (not defined in the regulation)."
+      ],
+      "harness_sha256": "c6d602c4a96fe5596161330b10c42b8b5770b4c12646342821b21f077404615a"
+    },
+    {
+      "test": "fmvss126.van.5A",
+      "type": "van",
+      "verdict": "fail",
+      "measured": {
+        "multiplier": 5,
+        "A_rad": 0.026183220496415905,
+        "amplitude_rad": 0.13091610248207952,
+        "mass_kg": 1235,
+        "saturated": false,
+        "stability": {
+          "ratio_1s": 1.4338050207130058,
+          "ratio_1p75s": 0.0008466363172983958,
+          "pass": false,
+          "peak_time_s": 1.61,
+          "peak_yaw_rate_rad_s": -0.7915025308413487,
+          "yaw_rate_1s_rad_s": -1.1348603026273765,
+          "yaw_rate_1p75s_rad_s": -0.0006701147878438794
+        },
+        "responsiveness": {
+          "disp_m": 3.3217323104903764,
+          "pass": true
+        },
+        "entry_speed_mps": 22.22222222222222,
+        "speed_at_cos_mps": 20.193108655095113
+      },
+      "reference": {
+        "A_rad": 0.026183220496415905,
+        "steer_for_ay_rad": 0.02292583580017764,
+        "slow_ramp_target_ay_g": 0.3,
+        "freq_hz": 0.7,
+        "dwell_s": 0.5,
+        "bos_s": 0.005,
+        "cos_s": 1.9285714285714286,
+        "rev_s": 0.7142857142857143
+      },
+      "tolerance": {
+        "yaw_ratio_1s_max": 0.35,
+        "yaw_ratio_1p75s_max": 0.2,
+        "disp_time_s": 1.07,
+        "disp_min_m": 1.83
+      },
+      "source": "ISO 3888-1:1999 / ISO 3888-2:2011 and FMVSS 126 (49 CFR 571.126) parameters via K2 sections 8.1-8.2 and lock A",
+      "deviations": [
+        "Road-wheel steer angle is used directly (VehicleBody has no steering-wheel angle); the slow-ramp rate 0.0157 rad/s converts the 13.5 deg/s steering-wheel rate using an assumed 15:1 steering ratio.",
+        "Beginning of steering (BOS) is taken as the first non-zero steering input (assumed; K2 does not specify the threshold).",
+        "One steering direction only (positive initial half-cycle, negative dwell) rather than both left and right steering directions.",
+        "No 6 Hz low-pass filter is applied to the yaw-rate time series before finding the first local peak and stability ratios.",
+        "Preset spec.mass is used as a proxy for GVWR when checking the 4536 kg applicability cap and the 3500 kg displacement threshold split.",
+        "The sine-with-dwell amplitude series stops at 6.5 A (omitting the regulation's 'greater of 6.5 A or 270 deg steering-wheel angle, capped at 300 deg' clause).",
+        "When no local maximum of |r| exists after rev_s, judgeSwd falls back to the largest |r| after rev_s (not defined in the regulation)."
+      ],
+      "harness_sha256": "c6d602c4a96fe5596161330b10c42b8b5770b4c12646342821b21f077404615a"
+    },
+    {
+      "test": "fmvss126.van.5.5A",
+      "type": "van",
+      "verdict": "fail",
+      "measured": {
+        "multiplier": 5.5,
+        "A_rad": 0.026183220496415905,
+        "amplitude_rad": 0.14400771273028748,
+        "mass_kg": 1235,
+        "saturated": false,
+        "stability": {
+          "ratio_1s": 0.9734483157253185,
+          "ratio_1p75s": 0.0023938646377866064,
+          "pass": false,
+          "peak_time_s": 3.5100000000000002,
+          "peak_yaw_rate_rad_s": -1.0430453560112283,
+          "yaw_rate_1s_rad_s": -1.0153507450342454,
+          "yaw_rate_1p75s_rad_s": -0.002496909393362821
+        },
+        "responsiveness": {
+          "disp_m": 3.3469439905666802,
+          "pass": true
+        },
+        "entry_speed_mps": 22.22222222222222,
+        "speed_at_cos_mps": 19.901868008492137
+      },
+      "reference": {
+        "A_rad": 0.026183220496415905,
+        "steer_for_ay_rad": 0.02292583580017764,
+        "slow_ramp_target_ay_g": 0.3,
+        "freq_hz": 0.7,
+        "dwell_s": 0.5,
+        "bos_s": 0.005,
+        "cos_s": 1.9285714285714286,
+        "rev_s": 0.7142857142857143
+      },
+      "tolerance": {
+        "yaw_ratio_1s_max": 0.35,
+        "yaw_ratio_1p75s_max": 0.2,
+        "disp_time_s": 1.07,
+        "disp_min_m": 1.83
+      },
+      "source": "ISO 3888-1:1999 / ISO 3888-2:2011 and FMVSS 126 (49 CFR 571.126) parameters via K2 sections 8.1-8.2 and lock A",
+      "deviations": [
+        "Road-wheel steer angle is used directly (VehicleBody has no steering-wheel angle); the slow-ramp rate 0.0157 rad/s converts the 13.5 deg/s steering-wheel rate using an assumed 15:1 steering ratio.",
+        "Beginning of steering (BOS) is taken as the first non-zero steering input (assumed; K2 does not specify the threshold).",
+        "One steering direction only (positive initial half-cycle, negative dwell) rather than both left and right steering directions.",
+        "No 6 Hz low-pass filter is applied to the yaw-rate time series before finding the first local peak and stability ratios.",
+        "Preset spec.mass is used as a proxy for GVWR when checking the 4536 kg applicability cap and the 3500 kg displacement threshold split.",
+        "The sine-with-dwell amplitude series stops at 6.5 A (omitting the regulation's 'greater of 6.5 A or 270 deg steering-wheel angle, capped at 300 deg' clause).",
+        "When no local maximum of |r| exists after rev_s, judgeSwd falls back to the largest |r| after rev_s (not defined in the regulation)."
+      ],
+      "harness_sha256": "c6d602c4a96fe5596161330b10c42b8b5770b4c12646342821b21f077404615a"
+    },
+    {
+      "test": "fmvss126.van.6A",
+      "type": "van",
+      "verdict": "fail",
+      "measured": {
+        "multiplier": 6,
+        "A_rad": 0.026183220496415905,
+        "amplitude_rad": 0.15709932297849544,
+        "mass_kg": 1235,
+        "saturated": false,
+        "stability": {
+          "ratio_1s": 0.9858421137030369,
+          "ratio_1p75s": 0.0006434652273529328,
+          "pass": false,
+          "peak_time_s": 3.27,
+          "peak_yaw_rate_rad_s": -1.0648003209160837,
+          "yaw_rate_1s_rad_s": -1.049724999043584,
+          "yaw_rate_1p75s_rad_s": -0.0006851619805837435
+        },
+        "responsiveness": {
+          "disp_m": 3.3165451231936114,
+          "pass": true
+        },
+        "entry_speed_mps": 22.22222222222222,
+        "speed_at_cos_mps": 19.44142014889993
+      },
+      "reference": {
+        "A_rad": 0.026183220496415905,
+        "steer_for_ay_rad": 0.02292583580017764,
+        "slow_ramp_target_ay_g": 0.3,
+        "freq_hz": 0.7,
+        "dwell_s": 0.5,
+        "bos_s": 0.005,
+        "cos_s": 1.9285714285714286,
+        "rev_s": 0.7142857142857143
+      },
+      "tolerance": {
+        "yaw_ratio_1s_max": 0.35,
+        "yaw_ratio_1p75s_max": 0.2,
+        "disp_time_s": 1.07,
+        "disp_min_m": 1.83
+      },
+      "source": "ISO 3888-1:1999 / ISO 3888-2:2011 and FMVSS 126 (49 CFR 571.126) parameters via K2 sections 8.1-8.2 and lock A",
+      "deviations": [
+        "Road-wheel steer angle is used directly (VehicleBody has no steering-wheel angle); the slow-ramp rate 0.0157 rad/s converts the 13.5 deg/s steering-wheel rate using an assumed 15:1 steering ratio.",
+        "Beginning of steering (BOS) is taken as the first non-zero steering input (assumed; K2 does not specify the threshold).",
+        "One steering direction only (positive initial half-cycle, negative dwell) rather than both left and right steering directions.",
+        "No 6 Hz low-pass filter is applied to the yaw-rate time series before finding the first local peak and stability ratios.",
+        "Preset spec.mass is used as a proxy for GVWR when checking the 4536 kg applicability cap and the 3500 kg displacement threshold split.",
+        "The sine-with-dwell amplitude series stops at 6.5 A (omitting the regulation's 'greater of 6.5 A or 270 deg steering-wheel angle, capped at 300 deg' clause).",
+        "When no local maximum of |r| exists after rev_s, judgeSwd falls back to the largest |r| after rev_s (not defined in the regulation)."
+      ],
+      "harness_sha256": "c6d602c4a96fe5596161330b10c42b8b5770b4c12646342821b21f077404615a"
+    },
+    {
+      "test": "fmvss126.van.6.5A",
+      "type": "van",
+      "verdict": "fail",
+      "measured": {
+        "multiplier": 6.5,
+        "A_rad": 0.026183220496415905,
+        "amplitude_rad": 0.1701909332267034,
+        "mass_kg": 1235,
+        "saturated": false,
+        "stability": {
+          "ratio_1s": 1.1379605658456908,
+          "ratio_1p75s": 0.0007550647607999901,
+          "pass": false,
+          "peak_time_s": 1.185,
+          "peak_yaw_rate_rad_s": -0.9114962899594751,
+          "yaw_rate_1s_rad_s": -1.0372468338885321,
+          "yaw_rate_1p75s_rad_s": -0.0006882387281483295
+        },
+        "responsiveness": {
+          "disp_m": 3.2780963861126824,
+          "pass": true
+        },
+        "entry_speed_mps": 22.22222222222222,
+        "speed_at_cos_mps": 19.092698163921465
+      },
+      "reference": {
+        "A_rad": 0.026183220496415905,
+        "steer_for_ay_rad": 0.02292583580017764,
+        "slow_ramp_target_ay_g": 0.3,
+        "freq_hz": 0.7,
+        "dwell_s": 0.5,
+        "bos_s": 0.005,
+        "cos_s": 1.9285714285714286,
+        "rev_s": 0.7142857142857143
+      },
+      "tolerance": {
+        "yaw_ratio_1s_max": 0.35,
+        "yaw_ratio_1p75s_max": 0.2,
+        "disp_time_s": 1.07,
+        "disp_min_m": 1.83
+      },
+      "source": "ISO 3888-1:1999 / ISO 3888-2:2011 and FMVSS 126 (49 CFR 571.126) parameters via K2 sections 8.1-8.2 and lock A",
+      "deviations": [
+        "Road-wheel steer angle is used directly (VehicleBody has no steering-wheel angle); the slow-ramp rate 0.0157 rad/s converts the 13.5 deg/s steering-wheel rate using an assumed 15:1 steering ratio.",
+        "Beginning of steering (BOS) is taken as the first non-zero steering input (assumed; K2 does not specify the threshold).",
+        "One steering direction only (positive initial half-cycle, negative dwell) rather than both left and right steering directions.",
+        "No 6 Hz low-pass filter is applied to the yaw-rate time series before finding the first local peak and stability ratios.",
+        "Preset spec.mass is used as a proxy for GVWR when checking the 4536 kg applicability cap and the 3500 kg displacement threshold split.",
+        "The sine-with-dwell amplitude series stops at 6.5 A (omitting the regulation's 'greater of 6.5 A or 270 deg steering-wheel angle, capped at 300 deg' clause).",
+        "When no local maximum of |r| exists after rev_s, judgeSwd falls back to the largest |r| after rev_s (not defined in the regulation)."
+      ],
+      "harness_sha256": "c6d602c4a96fe5596161330b10c42b8b5770b4c12646342821b21f077404615a"
+    },
+    {
+      "test": "mfdd.van",
+      "type": "van",
+      "verdict": "recorded",
+      "measured": {
+        "mfdd_mps2": 9.205803251238837,
+        "stopping_distance_m": 26.796939352758532,
+        "stopping_time_s": 2.409999999999971,
+        "v0_kmh": 80,
+        "meets_reference": true
+      },
+      "reference": {
+        "v0_kmh": 80,
+        "from_fraction": 0.8,
+        "to_fraction": 0.1,
+        "ref_min_mps2": 5.8
+      },
+      "tolerance": null,
+      "source": "UN R13 Annex 4 / UN R78 MFDD via K2 sections 3.1-3.3 and lock A; straight braking from v0 at ax = -12 m/s^2 with ABS (record_only)",
+      "deviations": [
+        "Braking is commanded via longitudinal acceleration ax = -12 m/s^2 with ABS enabled on dry asphalt (same as brake() in physics/check.mjs) rather than engine-disconnected pedal/control-force testing.",
+        "Van (light commercial N1) reuses the M1 80 km/h and 5.8 m/s^2 reference in lock A (UN R13 lists 5.0 m/s^2 for M2/M3/N); bus and truck use v0 = 60 km/h (assumed choice between R13's 60 and 80 km/h); motorcycle uses v0 = 60 km/h (assumed) against UN R78 rows [4.4, 5.1, 6.17] m/s^2; all MFDD records are record_only."
+      ],
+      "harness_sha256": "c6d602c4a96fe5596161330b10c42b8b5770b4c12646342821b21f077404615a"
+    },
+    {
+      "test": "circle.bus.0.1",
+      "type": "bus",
+      "verdict": "pass",
+      "measured": {
+        "yaw_gain": 2.7508942563891368,
+        "yaw_rate_rad_s": 0.058739389895628505,
+        "ay_mps2": 0.9781711229955005,
+        "ay_g": 0.0997456953185339,
+        "u_mps": 16.65502401206452,
+        "steer_rad": 0.02135283454069611,
+        "settled": true,
+        "time_s": 4.065
+      },
+      "reference": {
+        "yaw_gain": 2.7536324385879354,
+        "yaw_gain_at_nominal_speed": 2.755595853482278,
+        "delta_rad": 0.02135283454069611,
+        "speed_nominal_mps": 16.6667,
+        "yaw_gain_relative_error": 0.000994389142293357,
+        "ay_target_g": 0.1
+      },
+      "tolerance": {
+        "yaw_gain_rel": 0.05
+      },
+      "source": "linear single-track model with the preset's parameters (same formulas as the step-steer check of physics/check.mjs); ISO 4138 and ISO 7401 were not read",
+      "harness_sha256": "c6d602c4a96fe5596161330b10c42b8b5770b4c12646342821b21f077404615a"
+    },
+    {
+      "test": "circle.bus.0.3",
+      "type": "bus",
+      "verdict": "pass",
+      "measured": {
+        "yaw_gain": 2.7161146359699173,
+        "yaw_rate_rad_s": 0.17399023924628607,
+        "ay_mps2": 2.8823246883340046,
+        "ay_g": 0.29391532157607386,
+        "u_mps": 16.56533260774476,
+        "steer_rad": 0.06405850362208833,
+        "settled": true,
+        "time_s": 3.825
+      },
+      "reference": {
+        "yaw_gain": 2.738552412917271,
+        "yaw_gain_at_nominal_speed": 2.755595853482278,
+        "delta_rad": 0.06405850362208833,
+        "speed_nominal_mps": 16.6667,
+        "yaw_gain_relative_error": 0.008193298343138715,
+        "ay_target_g": 0.3
+      },
+      "tolerance": {
+        "yaw_gain_rel": 0.05
+      },
+      "source": "linear single-track model with the preset's parameters (same formulas as the step-steer check of physics/check.mjs); ISO 4138 and ISO 7401 were not read",
+      "harness_sha256": "c6d602c4a96fe5596161330b10c42b8b5770b4c12646342821b21f077404615a"
+    },
+    {
+      "test": "step_steer.bus",
+      "type": "bus",
+      "verdict": "pass",
+      "errors": {
+        "gain": 0.0015365593775419377,
+        "response_time_s": 0.023935785373513596,
+        "overshoot": 0.00003733305244972291
+      },
+      "measured": {
+        "gain": 2.7507320730299725,
+        "response_time_s": 1.0064761894780045,
+        "overshoot": 0.00004872216703780366,
+        "peak_yaw_rate_rad_s": 0.05873878856283271
+      },
+      "reference": {
+        "gain": 2.7549652407053804,
+        "response_time_s": 1.0304119748515181,
+        "overshoot": 0.00008605521948752657,
+        "delta_rad": 0.02135283454069611,
+        "ay_target_g": 0.1,
+        "speed_mps": 16.6667,
+        "step_time_s": 0.5
+      },
+      "tolerance": {
+        "gain_rel": 0.05,
+        "response_time_abs": 0.06258800356793486,
+        "overshoot_abs": 0.05
+      },
+      "source": "linear single-track model with the preset's parameters (same formulas as the step-steer check of physics/check.mjs); ISO 4138 and ISO 7401 were not read",
+      "harness_sha256": "c6d602c4a96fe5596161330b10c42b8b5770b4c12646342821b21f077404615a"
+    },
+    {
+      "test": "understeer_gradient.bus",
+      "type": "bus",
+      "verdict": "recorded",
+      "measured": {
+        "deg_per_g": 0.042414748284575435,
+        "from_ay_g": [
+          0.1,
+          0.3
+        ]
+      },
+      "reference": {
+        "analytic_deg_per_g": -0.10455489572537621,
+        "secondary_band_deg_per_g": [
+          2,
+          4
+        ],
+        "secondary_band_source": "K2 section 8.3 [secondary], rough sanity band for passenger cars only; test method differs"
+      },
+      "tolerance": null,
+      "source": "linear single-track model with the preset's parameters (same formulas as the step-steer check of physics/check.mjs); ISO 4138 and ISO 7401 were not read",
+      "harness_sha256": "c6d602c4a96fe5596161330b10c42b8b5770b4c12646342821b21f077404615a"
+    },
+    {
+      "test": "iso3888.part1.bus.80",
+      "type": "bus",
+      "verdict": "recorded",
+      "measured": {
+        "stays_in_corridor": false,
+        "max_ay_mps2": 5.21859085128494,
+        "max_lateral_error_m": 13.963963597946378
+      },
+      "reference": {
+        "entry_kmh": 80,
+        "offset_m": 3.5,
+        "transition1": {
+          "amp_rad": 0.3355233356077811,
+          "period_s": 1.35
+        },
+        "transition2": {
+          "amp_rad": 0.5582870498236248,
+          "period_s": 1.125
+        }
+      },
+      "tolerance": null,
+      "source": "ISO 3888-1:1999 / ISO 3888-2:2011 and FMVSS 126 (49 CFR 571.126) parameters via K2 sections 8.1-8.2 and lock A",
+      "deviations": [
+        "Open-loop single-period sine steer derived from the linear 2-DOF model (rather than a closed-loop human/driver steering controller); ISO 3888-1/-2 specify subjective closed-loop double lane changes.",
+        "ISO 3888-2 section 3 offset_m (1 m) is applied as centreline-to-centreline lateral offset (rather than inner-edge to inner-edge offset).",
+        "Corridor check tests the four CG-centred body rectangle corners (length/2, width/2) against gated section bounds (vertex-in-section rather than cone-in-body); max_lateral_error_m is measured only inside gated sections.",
+        "ISO 3888-1 is also recorded for bus and truck (record_only), although ISO 3888-1 is a passenger-car (M1) test."
+      ],
+      "harness_sha256": "c6d602c4a96fe5596161330b10c42b8b5770b4c12646342821b21f077404615a"
+    },
+    {
+      "test": "iso3888.part2.bus.72",
+      "type": "bus",
+      "verdict": "outside_scope",
+      "measured": {
+        "mass_kg": 12700
+      },
+      "reference": {
+        "max_mass_kg": 3500,
+        "entry_kmh": 72
+      },
+      "tolerance": null,
+      "source": "ISO 3888-1:1999 / ISO 3888-2:2011 and FMVSS 126 (49 CFR 571.126) parameters via K2 sections 8.1-8.2 and lock A",
+      "notes": "outside_scope: mass 12700 kg > 3500 kg",
+      "deviations": [
+        "Open-loop single-period sine steer derived from the linear 2-DOF model (rather than a closed-loop human/driver steering controller); ISO 3888-1/-2 specify subjective closed-loop double lane changes.",
+        "ISO 3888-2 section 3 offset_m (1 m) is applied as centreline-to-centreline lateral offset (rather than inner-edge to inner-edge offset).",
+        "Corridor check tests the four CG-centred body rectangle corners (length/2, width/2) against gated section bounds (vertex-in-section rather than cone-in-body); max_lateral_error_m is measured only inside gated sections.",
+        "ISO 3888-1 is also recorded for bus and truck (record_only), although ISO 3888-1 is a passenger-car (M1) test."
+      ],
+      "harness_sha256": "c6d602c4a96fe5596161330b10c42b8b5770b4c12646342821b21f077404615a"
+    },
+    {
+      "test": "iso3888.part2.bus.80",
+      "type": "bus",
+      "verdict": "outside_scope",
+      "measured": {
+        "mass_kg": 12700
+      },
+      "reference": {
+        "max_mass_kg": 3500,
+        "entry_kmh": 80
+      },
+      "tolerance": null,
+      "source": "ISO 3888-1:1999 / ISO 3888-2:2011 and FMVSS 126 (49 CFR 571.126) parameters via K2 sections 8.1-8.2 and lock A",
+      "notes": "outside_scope: mass 12700 kg > 3500 kg",
+      "deviations": [
+        "Open-loop single-period sine steer derived from the linear 2-DOF model (rather than a closed-loop human/driver steering controller); ISO 3888-1/-2 specify subjective closed-loop double lane changes.",
+        "ISO 3888-2 section 3 offset_m (1 m) is applied as centreline-to-centreline lateral offset (rather than inner-edge to inner-edge offset).",
+        "Corridor check tests the four CG-centred body rectangle corners (length/2, width/2) against gated section bounds (vertex-in-section rather than cone-in-body); max_lateral_error_m is measured only inside gated sections.",
+        "ISO 3888-1 is also recorded for bus and truck (record_only), although ISO 3888-1 is a passenger-car (M1) test."
+      ],
+      "harness_sha256": "c6d602c4a96fe5596161330b10c42b8b5770b4c12646342821b21f077404615a"
+    },
+    {
+      "test": "fmvss126.bus",
+      "type": "bus",
+      "verdict": "na",
+      "measured": {
+        "mass_kg": 12700
+      },
+      "reference": null,
+      "tolerance": null,
+      "source": "ISO 3888-1:1999 / ISO 3888-2:2011 and FMVSS 126 (49 CFR 571.126) parameters via K2 sections 8.1-8.2 and lock A",
+      "notes": "na: mass 12700 kg exceeds FMVSS 126 limit 4536 kg",
+      "deviations": [
+        "Road-wheel steer angle is used directly (VehicleBody has no steering-wheel angle); the slow-ramp rate 0.0157 rad/s converts the 13.5 deg/s steering-wheel rate using an assumed 15:1 steering ratio.",
+        "Beginning of steering (BOS) is taken as the first non-zero steering input (assumed; K2 does not specify the threshold).",
+        "One steering direction only (positive initial half-cycle, negative dwell) rather than both left and right steering directions.",
+        "No 6 Hz low-pass filter is applied to the yaw-rate time series before finding the first local peak and stability ratios.",
+        "Preset spec.mass is used as a proxy for GVWR when checking the 4536 kg applicability cap and the 3500 kg displacement threshold split.",
+        "The sine-with-dwell amplitude series stops at 6.5 A (omitting the regulation's 'greater of 6.5 A or 270 deg steering-wheel angle, capped at 300 deg' clause).",
+        "When no local maximum of |r| exists after rev_s, judgeSwd falls back to the largest |r| after rev_s (not defined in the regulation)."
+      ],
+      "harness_sha256": "c6d602c4a96fe5596161330b10c42b8b5770b4c12646342821b21f077404615a"
+    },
+    {
+      "test": "mfdd.bus",
+      "type": "bus",
+      "verdict": "recorded",
+      "measured": {
+        "mfdd_mps2": 8.38706151911588,
+        "stopping_distance_m": 16.526353570800854,
+        "stopping_time_s": 1.9799999999999798,
+        "v0_kmh": 60,
+        "meets_reference": true
+      },
+      "reference": {
+        "v0_kmh": 60,
+        "from_fraction": 0.8,
+        "to_fraction": 0.1,
+        "ref_min_mps2": 5
+      },
+      "tolerance": null,
+      "source": "UN R13 Annex 4 / UN R78 MFDD via K2 sections 3.1-3.3 and lock A; straight braking from v0 at ax = -12 m/s^2 with ABS (record_only)",
+      "deviations": [
+        "Braking is commanded via longitudinal acceleration ax = -12 m/s^2 with ABS enabled on dry asphalt (same as brake() in physics/check.mjs) rather than engine-disconnected pedal/control-force testing.",
+        "Van (light commercial N1) reuses the M1 80 km/h and 5.8 m/s^2 reference in lock A (UN R13 lists 5.0 m/s^2 for M2/M3/N); bus and truck use v0 = 60 km/h (assumed choice between R13's 60 and 80 km/h); motorcycle uses v0 = 60 km/h (assumed) against UN R78 rows [4.4, 5.1, 6.17] m/s^2; all MFDD records are record_only."
+      ],
+      "harness_sha256": "c6d602c4a96fe5596161330b10c42b8b5770b4c12646342821b21f077404615a"
+    },
+    {
+      "test": "circle.truck.0.1",
+      "type": "truck",
+      "verdict": "pass",
+      "measured": {
+        "yaw_gain": 2.145171160216658,
+        "yaw_rate_rad_s": 0.05875436510481863,
+        "ay_mps2": 0.9786779369337073,
+        "ay_g": 0.09979737595750918,
+        "u_mps": 16.655805377305917,
+        "steer_rad": 0.02738912688854373,
+        "settled": true,
+        "time_s": 3
+      },
+      "reference": {
+        "yaw_gain": 2.1473659683383235,
+        "yaw_gain_at_nominal_speed": 2.148289814417076,
+        "delta_rad": 0.02738912688854373,
+        "speed_nominal_mps": 16.6667,
+        "yaw_gain_relative_error": 0.0010220931848723396,
+        "ay_target_g": 0.1
+      },
+      "tolerance": {
+        "yaw_gain_rel": 0.05
+      },
+      "source": "linear single-track model with the preset's parameters (same formulas as the step-steer check of physics/check.mjs); ISO 4138 and ISO 7401 were not read",
+      "harness_sha256": "c6d602c4a96fe5596161330b10c42b8b5770b4c12646342821b21f077404615a"
+    },
+    {
+      "test": "circle.truck.0.3",
+      "type": "truck",
+      "verdict": "pass",
+      "measured": {
+        "yaw_gain": 2.120786848845851,
+        "yaw_rate_rad_s": 0.17425950031978146,
+        "ay_mps2": 2.8877858236733416,
+        "ay_g": 0.2944722024007527,
+        "u_mps": 16.56985741312426,
+        "steer_rad": 0.08216738066563119,
+        "settled": true,
+        "time_s": 3.47
+      },
+      "reference": {
+        "yaw_gain": 2.140052199266004,
+        "yaw_gain_at_nominal_speed": 2.148289814417076,
+        "delta_rad": 0.08216738066563119,
+        "speed_nominal_mps": 16.6667,
+        "yaw_gain_relative_error": 0.009002280611080816,
+        "ay_target_g": 0.3
+      },
+      "tolerance": {
+        "yaw_gain_rel": 0.05
+      },
+      "source": "linear single-track model with the preset's parameters (same formulas as the step-steer check of physics/check.mjs); ISO 4138 and ISO 7401 were not read",
+      "harness_sha256": "c6d602c4a96fe5596161330b10c42b8b5770b4c12646342821b21f077404615a"
+    },
+    {
+      "test": "step_steer.truck",
+      "type": "truck",
+      "verdict": "pass",
+      "errors": {
+        "gain": 0.0014550712163818788,
+        "response_time_s": 0.00502490842003156,
+        "overshoot": 0.0011117428546672178
+      },
+      "measured": {
+        "gain": 2.1451593372333706,
+        "response_time_s": 0.5621506712191422,
+        "overshoot": 0.005385515521983725,
+        "peak_yaw_rate_rad_s": 0.05907046208494141
+      },
+      "reference": {
+        "gain": 2.148285245258324,
+        "response_time_s": 0.5671755796391738,
+        "overshoot": 0.004273772667316507,
+        "delta_rad": 0.02738912688854373,
+        "ay_target_g": 0.1,
+        "speed_mps": 16.6667,
+        "step_time_s": 0.5
+      },
+      "tolerance": {
+        "gain_rel": 0.05,
+        "response_time_abs": 0.07264849081434756,
+        "overshoot_abs": 0.05
+      },
+      "source": "linear single-track model with the preset's parameters (same formulas as the step-steer check of physics/check.mjs); ISO 4138 and ISO 7401 were not read",
+      "harness_sha256": "c6d602c4a96fe5596161330b10c42b8b5770b4c12646342821b21f077404615a"
+    },
+    {
+      "test": "understeer_gradient.truck",
+      "type": "truck",
+      "verdict": "recorded",
+      "measured": {
+        "deg_per_g": 2.8938252758527,
+        "from_ay_g": [
+          0.1,
+          0.3
+        ]
+      },
+      "reference": {
+        "analytic_deg_per_g": 2.686475497186154,
+        "secondary_band_deg_per_g": [
+          2,
+          4
+        ],
+        "secondary_band_source": "K2 section 8.3 [secondary], rough sanity band for passenger cars only; test method differs"
+      },
+      "tolerance": null,
+      "source": "linear single-track model with the preset's parameters (same formulas as the step-steer check of physics/check.mjs); ISO 4138 and ISO 7401 were not read",
+      "harness_sha256": "c6d602c4a96fe5596161330b10c42b8b5770b4c12646342821b21f077404615a"
+    },
+    {
+      "test": "iso3888.part1.truck.80",
+      "type": "truck",
+      "verdict": "recorded",
+      "measured": {
+        "stays_in_corridor": false,
+        "max_ay_mps2": 5.9343505032135395,
+        "max_lateral_error_m": 9.73261054407926
+      },
+      "reference": {
+        "entry_kmh": 80,
+        "offset_m": 3.5,
+        "transition1": {
+          "amp_rad": 0.321316651854682,
+          "period_s": 1.35
+        },
+        "transition2": {
+          "amp_rad": 0.5155334058748391,
+          "period_s": 1.125
+        }
+      },
+      "tolerance": null,
+      "source": "ISO 3888-1:1999 / ISO 3888-2:2011 and FMVSS 126 (49 CFR 571.126) parameters via K2 sections 8.1-8.2 and lock A",
+      "deviations": [
+        "Open-loop single-period sine steer derived from the linear 2-DOF model (rather than a closed-loop human/driver steering controller); ISO 3888-1/-2 specify subjective closed-loop double lane changes.",
+        "ISO 3888-2 section 3 offset_m (1 m) is applied as centreline-to-centreline lateral offset (rather than inner-edge to inner-edge offset).",
+        "Corridor check tests the four CG-centred body rectangle corners (length/2, width/2) against gated section bounds (vertex-in-section rather than cone-in-body); max_lateral_error_m is measured only inside gated sections.",
+        "ISO 3888-1 is also recorded for bus and truck (record_only), although ISO 3888-1 is a passenger-car (M1) test."
+      ],
+      "harness_sha256": "c6d602c4a96fe5596161330b10c42b8b5770b4c12646342821b21f077404615a"
+    },
+    {
+      "test": "iso3888.part2.truck.72",
+      "type": "truck",
+      "verdict": "outside_scope",
+      "measured": {
+        "mass_kg": 9580
+      },
+      "reference": {
+        "max_mass_kg": 3500,
+        "entry_kmh": 72
+      },
+      "tolerance": null,
+      "source": "ISO 3888-1:1999 / ISO 3888-2:2011 and FMVSS 126 (49 CFR 571.126) parameters via K2 sections 8.1-8.2 and lock A",
+      "notes": "outside_scope: mass 9580 kg > 3500 kg",
+      "deviations": [
+        "Open-loop single-period sine steer derived from the linear 2-DOF model (rather than a closed-loop human/driver steering controller); ISO 3888-1/-2 specify subjective closed-loop double lane changes.",
+        "ISO 3888-2 section 3 offset_m (1 m) is applied as centreline-to-centreline lateral offset (rather than inner-edge to inner-edge offset).",
+        "Corridor check tests the four CG-centred body rectangle corners (length/2, width/2) against gated section bounds (vertex-in-section rather than cone-in-body); max_lateral_error_m is measured only inside gated sections.",
+        "ISO 3888-1 is also recorded for bus and truck (record_only), although ISO 3888-1 is a passenger-car (M1) test."
+      ],
+      "harness_sha256": "c6d602c4a96fe5596161330b10c42b8b5770b4c12646342821b21f077404615a"
+    },
+    {
+      "test": "iso3888.part2.truck.80",
+      "type": "truck",
+      "verdict": "outside_scope",
+      "measured": {
+        "mass_kg": 9580
+      },
+      "reference": {
+        "max_mass_kg": 3500,
+        "entry_kmh": 80
+      },
+      "tolerance": null,
+      "source": "ISO 3888-1:1999 / ISO 3888-2:2011 and FMVSS 126 (49 CFR 571.126) parameters via K2 sections 8.1-8.2 and lock A",
+      "notes": "outside_scope: mass 9580 kg > 3500 kg",
+      "deviations": [
+        "Open-loop single-period sine steer derived from the linear 2-DOF model (rather than a closed-loop human/driver steering controller); ISO 3888-1/-2 specify subjective closed-loop double lane changes.",
+        "ISO 3888-2 section 3 offset_m (1 m) is applied as centreline-to-centreline lateral offset (rather than inner-edge to inner-edge offset).",
+        "Corridor check tests the four CG-centred body rectangle corners (length/2, width/2) against gated section bounds (vertex-in-section rather than cone-in-body); max_lateral_error_m is measured only inside gated sections.",
+        "ISO 3888-1 is also recorded for bus and truck (record_only), although ISO 3888-1 is a passenger-car (M1) test."
+      ],
+      "harness_sha256": "c6d602c4a96fe5596161330b10c42b8b5770b4c12646342821b21f077404615a"
+    },
+    {
+      "test": "fmvss126.truck",
+      "type": "truck",
+      "verdict": "na",
+      "measured": {
+        "mass_kg": 9580
+      },
+      "reference": null,
+      "tolerance": null,
+      "source": "ISO 3888-1:1999 / ISO 3888-2:2011 and FMVSS 126 (49 CFR 571.126) parameters via K2 sections 8.1-8.2 and lock A",
+      "notes": "na: mass 9580 kg exceeds FMVSS 126 limit 4536 kg",
+      "deviations": [
+        "Road-wheel steer angle is used directly (VehicleBody has no steering-wheel angle); the slow-ramp rate 0.0157 rad/s converts the 13.5 deg/s steering-wheel rate using an assumed 15:1 steering ratio.",
+        "Beginning of steering (BOS) is taken as the first non-zero steering input (assumed; K2 does not specify the threshold).",
+        "One steering direction only (positive initial half-cycle, negative dwell) rather than both left and right steering directions.",
+        "No 6 Hz low-pass filter is applied to the yaw-rate time series before finding the first local peak and stability ratios.",
+        "Preset spec.mass is used as a proxy for GVWR when checking the 4536 kg applicability cap and the 3500 kg displacement threshold split.",
+        "The sine-with-dwell amplitude series stops at 6.5 A (omitting the regulation's 'greater of 6.5 A or 270 deg steering-wheel angle, capped at 300 deg' clause).",
+        "When no local maximum of |r| exists after rev_s, judgeSwd falls back to the largest |r| after rev_s (not defined in the regulation)."
+      ],
+      "harness_sha256": "c6d602c4a96fe5596161330b10c42b8b5770b4c12646342821b21f077404615a"
+    },
+    {
+      "test": "mfdd.truck",
+      "type": "truck",
+      "verdict": "recorded",
+      "measured": {
+        "mfdd_mps2": 8.410696998288456,
+        "stopping_distance_m": 16.450479060099575,
+        "stopping_time_s": 1.9749999999999799,
+        "v0_kmh": 60,
+        "meets_reference": true
+      },
+      "reference": {
+        "v0_kmh": 60,
+        "from_fraction": 0.8,
+        "to_fraction": 0.1,
+        "ref_min_mps2": 5
+      },
+      "tolerance": null,
+      "source": "UN R13 Annex 4 / UN R78 MFDD via K2 sections 3.1-3.3 and lock A; straight braking from v0 at ax = -12 m/s^2 with ABS (record_only)",
+      "deviations": [
+        "Braking is commanded via longitudinal acceleration ax = -12 m/s^2 with ABS enabled on dry asphalt (same as brake() in physics/check.mjs) rather than engine-disconnected pedal/control-force testing.",
+        "Van (light commercial N1) reuses the M1 80 km/h and 5.8 m/s^2 reference in lock A (UN R13 lists 5.0 m/s^2 for M2/M3/N); bus and truck use v0 = 60 km/h (assumed choice between R13's 60 and 80 km/h); motorcycle uses v0 = 60 km/h (assumed) against UN R78 rows [4.4, 5.1, 6.17] m/s^2; all MFDD records are record_only."
+      ],
+      "harness_sha256": "c6d602c4a96fe5596161330b10c42b8b5770b4c12646342821b21f077404615a"
+    },
+    {
+      "test": "circle.motorcycle",
+      "type": "motorcycle",
+      "verdict": "na",
+      "measured": null,
+      "reference": null,
+      "tolerance": null,
+      "source": "linear single-track model with the preset's parameters (same formulas as the step-steer check of physics/check.mjs); ISO 4138 and ISO 7401 were not read",
+      "notes": "na: assumed: motorcycle and bicycle are n/a for layer 1: two-wheeler lean dynamics are not a single-track four-wheel model and no analytic reference was read; set before any model output",
+      "harness_sha256": "c6d602c4a96fe5596161330b10c42b8b5770b4c12646342821b21f077404615a"
+    },
+    {
+      "test": "step_steer.motorcycle",
+      "type": "motorcycle",
+      "verdict": "na",
+      "measured": null,
+      "reference": null,
+      "tolerance": null,
+      "source": "linear single-track model with the preset's parameters (same formulas as the step-steer check of physics/check.mjs); ISO 4138 and ISO 7401 were not read",
+      "notes": "na: assumed: motorcycle and bicycle are n/a for layer 1: two-wheeler lean dynamics are not a single-track four-wheel model and no analytic reference was read; set before any model output",
+      "harness_sha256": "c6d602c4a96fe5596161330b10c42b8b5770b4c12646342821b21f077404615a"
+    },
+    {
+      "test": "iso3888.motorcycle",
+      "type": "motorcycle",
+      "verdict": "na",
+      "measured": null,
+      "reference": null,
+      "tolerance": null,
+      "source": "linear single-track model with the preset's parameters (same formulas as the step-steer check of physics/check.mjs); ISO 4138 and ISO 7401 were not read",
+      "notes": "na: assumed: motorcycle and bicycle are n/a for layer 1: two-wheeler lean dynamics are not a single-track four-wheel model and no analytic reference was read; set before any model output",
+      "harness_sha256": "c6d602c4a96fe5596161330b10c42b8b5770b4c12646342821b21f077404615a"
+    },
+    {
+      "test": "fmvss126.motorcycle",
+      "type": "motorcycle",
+      "verdict": "na",
+      "measured": null,
+      "reference": null,
+      "tolerance": null,
+      "source": "linear single-track model with the preset's parameters (same formulas as the step-steer check of physics/check.mjs); ISO 4138 and ISO 7401 were not read",
+      "notes": "na: assumed: motorcycle and bicycle are n/a for layer 1: two-wheeler lean dynamics are not a single-track four-wheel model and no analytic reference was read; set before any model output",
+      "harness_sha256": "c6d602c4a96fe5596161330b10c42b8b5770b4c12646342821b21f077404615a"
+    },
+    {
+      "test": "mfdd.motorcycle",
+      "type": "motorcycle",
+      "verdict": "recorded",
+      "measured": {
+        "mfdd_mps2": 8.994506806865202,
+        "stopping_distance_m": 15.42854309483588,
+        "stopping_time_s": 1.8499999999999825,
+        "v0_kmh": 60,
+        "meets_reference": true,
+        "meets_reference_rows": [
+          {
+            "min_mps2": 4.4,
+            "meets": true
+          },
+          {
+            "min_mps2": 5.1,
+            "meets": true
+          },
+          {
+            "min_mps2": 6.17,
+            "meets": true
+          }
+        ]
+      },
+      "reference": {
+        "v0_kmh": 60,
+        "from_fraction": 0.8,
+        "to_fraction": 0.1,
+        "ref_rows_mps2": [
+          4.4,
+          5.1,
+          6.17
+        ]
+      },
+      "tolerance": null,
+      "source": "UN R13 Annex 4 / UN R78 MFDD via K2 sections 3.1-3.3 and lock A; straight braking from v0 at ax = -12 m/s^2 with ABS (record_only)",
+      "deviations": [
+        "Braking is commanded via longitudinal acceleration ax = -12 m/s^2 with ABS enabled on dry asphalt (same as brake() in physics/check.mjs) rather than engine-disconnected pedal/control-force testing.",
+        "Van (light commercial N1) reuses the M1 80 km/h and 5.8 m/s^2 reference in lock A (UN R13 lists 5.0 m/s^2 for M2/M3/N); bus and truck use v0 = 60 km/h (assumed choice between R13's 60 and 80 km/h); motorcycle uses v0 = 60 km/h (assumed) against UN R78 rows [4.4, 5.1, 6.17] m/s^2; all MFDD records are record_only."
+      ],
+      "harness_sha256": "c6d602c4a96fe5596161330b10c42b8b5770b4c12646342821b21f077404615a"
+    },
+    {
+      "test": "circle.bicycle",
+      "type": "bicycle",
+      "verdict": "na",
+      "measured": null,
+      "reference": null,
+      "tolerance": null,
+      "source": "linear single-track model with the preset's parameters (same formulas as the step-steer check of physics/check.mjs); ISO 4138 and ISO 7401 were not read",
+      "notes": "na: assumed: motorcycle and bicycle are n/a for layer 1: two-wheeler lean dynamics are not a single-track four-wheel model and no analytic reference was read; set before any model output",
+      "harness_sha256": "c6d602c4a96fe5596161330b10c42b8b5770b4c12646342821b21f077404615a"
+    },
+    {
+      "test": "step_steer.bicycle",
+      "type": "bicycle",
+      "verdict": "na",
+      "measured": null,
+      "reference": null,
+      "tolerance": null,
+      "source": "linear single-track model with the preset's parameters (same formulas as the step-steer check of physics/check.mjs); ISO 4138 and ISO 7401 were not read",
+      "notes": "na: assumed: motorcycle and bicycle are n/a for layer 1: two-wheeler lean dynamics are not a single-track four-wheel model and no analytic reference was read; set before any model output",
+      "harness_sha256": "c6d602c4a96fe5596161330b10c42b8b5770b4c12646342821b21f077404615a"
+    },
+    {
+      "test": "iso3888.bicycle",
+      "type": "bicycle",
+      "verdict": "na",
+      "measured": null,
+      "reference": null,
+      "tolerance": null,
+      "source": "linear single-track model with the preset's parameters (same formulas as the step-steer check of physics/check.mjs); ISO 4138 and ISO 7401 were not read",
+      "notes": "na: assumed: motorcycle and bicycle are n/a for layer 1: two-wheeler lean dynamics are not a single-track four-wheel model and no analytic reference was read; set before any model output",
+      "harness_sha256": "c6d602c4a96fe5596161330b10c42b8b5770b4c12646342821b21f077404615a"
+    },
+    {
+      "test": "fmvss126.bicycle",
+      "type": "bicycle",
+      "verdict": "na",
+      "measured": null,
+      "reference": null,
+      "tolerance": null,
+      "source": "linear single-track model with the preset's parameters (same formulas as the step-steer check of physics/check.mjs); ISO 4138 and ISO 7401 were not read",
+      "notes": "na: assumed: motorcycle and bicycle are n/a for layer 1: two-wheeler lean dynamics are not a single-track four-wheel model and no analytic reference was read; set before any model output",
+      "harness_sha256": "c6d602c4a96fe5596161330b10c42b8b5770b4c12646342821b21f077404615a"
+    },
+    {
+      "test": "mfdd.bicycle",
+      "type": "bicycle",
+      "verdict": "na",
+      "measured": null,
+      "reference": null,
+      "tolerance": null,
+      "source": "UN R13 Annex 4 / UN R78 MFDD via K2 sections 3.1-3.3 and lock A; straight braking from v0 at ax = -12 m/s^2 with ABS (record_only)",
+      "notes": "na: no MFDD configuration in lock A for bicycle",
+      "harness_sha256": "c6d602c4a96fe5596161330b10c42b8b5770b4c12646342821b21f077404615a"
+    }
+  ]
+}

@@ -1,0 +1,203 @@
+{
+  "topology_version": "connected-3d-v1",
+  "lanes": [
+    {
+      "id": "town",
+      "centerline_m": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          120,
+          0,
+          2
+        ]
+      ],
+      "successors": [
+        "ramp"
+      ],
+      "road_class": "town",
+      "allowed_types": [
+        "car",
+        "motorcycle"
+      ]
+    },
+    {
+      "id": "ramp",
+      "centerline_m": [
+        [
+          120,
+          0,
+          2
+        ],
+        [
+          160,
+          0,
+          6
+        ],
+        [
+          210,
+          0,
+          9
+        ]
+      ],
+      "successors": [
+        "bridge"
+      ],
+      "road_class": "ramp",
+      "allowed_types": [
+        "car",
+        "motorcycle"
+      ]
+    },
+    {
+      "id": "bridge",
+      "centerline_m": [
+        [
+          210,
+          0,
+          9
+        ],
+        [
+          360,
+          0,
+          9
+        ]
+      ],
+      "successors": [
+        "rural"
+      ],
+      "road_class": "bridge",
+      "allowed_types": [
+        "car",
+        "motorcycle"
+      ]
+    },
+    {
+      "id": "rural",
+      "centerline_m": [
+        [
+          360,
+          0,
+          9
+        ],
+        [
+          440,
+          20,
+          12
+        ],
+        [
+          515,
+          35,
+          19
+        ]
+      ],
+      "successors": [
+        "tunnel"
+      ],
+      "road_class": "rural",
+      "allowed_types": [
+        "car",
+        "motorcycle"
+      ]
+    },
+    {
+      "id": "tunnel",
+      "centerline_m": [
+        [
+          530,
+          38,
+          20
+        ],
+        [
+          660,
+          52,
+          25
+        ],
+        [
+          790,
+          52,
+          28
+        ]
+      ],
+      "successors": [
+        "mountain"
+      ],
+      "road_class": "tunnel",
+      "allowed_types": [
+        "car",
+        "motorcycle"
+      ]
+    },
+    {
+      "id": "mountain",
+      "centerline_m": [
+        [
+          790,
+          52,
+          28
+        ],
+        [
+          860,
+          52,
+          31
+        ],
+        [
+          910,
+          34,
+          33
+        ]
+      ],
+      "successors": [],
+      "road_class": "mountain",
+      "allowed_types": [
+        "car",
+        "motorcycle"
+      ]
+    },
+    {
+      "id": "lower-road",
+      "centerline_m": [
+        [
+          270,
+          -150,
+          0
+        ],
+        [
+          270,
+          150,
+          0
+        ]
+      ],
+      "successors": [],
+      "road_class": "rural",
+      "allowed_types": [
+        "car",
+        "motorcycle"
+      ]
+    }
+  ],
+  "movements": [
+    {
+      "id": "tunnel-portal",
+      "incoming_lane_id": "rural",
+      "outgoing_lane_id": "tunnel",
+      "path_m": [
+        [
+          515,
+          35,
+          19
+        ],
+        [
+          530,
+          38,
+          20
+        ]
+      ]
+    }
+  ],
+  "signal_groups": [],
+  "stop_lines": []
+}

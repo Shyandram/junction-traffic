@@ -1,0 +1,2049 @@
+{
+  "schema": "junction-bench-compare-v1",
+  "baseline": "A",
+  "axes": {
+    "suite_version": {
+      "a": [
+        "1.0.0",
+        "1.1.0"
+      ],
+      "b": [
+        "1.0.0",
+        "1.1.0"
+      ],
+      "equal": true
+    },
+    "template_provenance_sha256": {
+      "keys_compared": 38,
+      "equal": true
+    },
+    "scenario_sha256": {
+      "keys_compared": 285,
+      "equal": true
+    },
+    "metric_version": {
+      "a": [
+        "v1-0.1.0"
+      ],
+      "b": [
+        "v1-0.1.0"
+      ],
+      "equal": true
+    },
+    "splits_sha256": {
+      "a": [
+        "fa30f64898031ad41bff9ffbe57af896da0ca4ccad76d9482deb3899b99bc40e"
+      ],
+      "b": [
+        "fa30f64898031ad41bff9ffbe57af896da0ca4ccad76d9482deb3899b99bc40e"
+      ],
+      "equal": true
+    },
+    "protocol_version": {
+      "a": [
+        "1.0"
+      ],
+      "b": [
+        "1.0"
+      ],
+      "equal": true
+    },
+    "source_sha256": {
+      "a": [
+        "30a200c5484457541fd8c70fa156ff1cb727eb910066318cbce702c57da69f9d"
+      ],
+      "b": [
+        "30a200c5484457541fd8c70fa156ff1cb727eb910066318cbce702c57da69f9d"
+      ],
+      "equal": true
+    },
+    "native_core_sha256": {
+      "a": [
+        "5d6c6200a05179203372844432dabe32f8b51b4e952e2846b5a17eaafb7c03c6"
+      ],
+      "b": [
+        "5d6c6200a05179203372844432dabe32f8b51b4e952e2846b5a17eaafb7c03c6"
+      ],
+      "equal": true
+    },
+    "core_cli_sha256": {
+      "a": [
+        null
+      ],
+      "b": [
+        null
+      ],
+      "equal": true
+    },
+    "planner": {
+      "a": [
+        {
+          "name": "B-RULE",
+          "version": "0.1.0",
+          "sha256": "a45c2499c0a099eafa14d50aabc354b2882b3e688888ad45ce534f8e4fdda51b"
+        }
+      ],
+      "b": [
+        {
+          "name": "B-CV",
+          "version": "0.2.0",
+          "sha256": "c98114db25ab0aea0dc567aab47b6116a7425cf62ad41c59af6097b8a43154b7"
+        }
+      ]
+    }
+  },
+  "refused": null,
+  "templates": [
+    {
+      "id": "arterial-filtering/mixed-queued",
+      "n_pairs": 20,
+      "mixed_versions": false,
+      "metrics": {
+        "at_fault_collisions": {
+          "n": 20,
+          "mean_diff": 0,
+          "sd": 0,
+          "ci95": null,
+          "p": null,
+          "holm_p": null,
+          "unit": "count"
+        },
+        "collisions": {
+          "n": 20,
+          "mean_diff": 0,
+          "sd": 0,
+          "ci95": null,
+          "p": null,
+          "holm_p": null,
+          "unit": "count"
+        },
+        "completed": {
+          "n": 20,
+          "mean_diff": 0,
+          "sd": 0,
+          "ci95": null,
+          "p": null,
+          "holm_p": null,
+          "unit": "0/1"
+        },
+        "completion_ratio": {
+          "n": 20,
+          "mean_diff": 0,
+          "sd": 0,
+          "ci95": null,
+          "p": null,
+          "holm_p": null,
+          "unit": "ratio"
+        },
+        "emergency_brake_count": {
+          "n": 20,
+          "mean_diff": 0,
+          "sd": 0,
+          "ci95": null,
+          "p": null,
+          "holm_p": null,
+          "unit": "count"
+        },
+        "hard_brake_count": {
+          "n": 20,
+          "mean_diff": 0,
+          "sd": 0,
+          "ci95": null,
+          "p": null,
+          "holm_p": null,
+          "unit": "count"
+        },
+        "min_thw_s": {
+          "n": 20,
+          "mean_diff": 0,
+          "sd": 0,
+          "ci95": null,
+          "p": null,
+          "holm_p": null,
+          "unit": "s"
+        },
+        "min_ttc_s": {
+          "n": 20,
+          "mean_diff": 0,
+          "sd": 0,
+          "ci95": null,
+          "p": null,
+          "holm_p": null,
+          "unit": "s"
+        },
+        "tolerated_touches": {
+          "n": 20,
+          "mean_diff": 0,
+          "sd": 0,
+          "ci95": null,
+          "p": null,
+          "holm_p": null,
+          "unit": "count"
+        }
+      }
+    },
+    {
+      "id": "arterial-filtering/straight-street",
+      "n_pairs": 20,
+      "mixed_versions": false,
+      "metrics": {
+        "at_fault_collisions": {
+          "n": 20,
+          "mean_diff": 0,
+          "sd": 0,
+          "ci95": null,
+          "p": null,
+          "holm_p": null,
+          "unit": "count"
+        },
+        "collisions": {
+          "n": 20,
+          "mean_diff": 0,
+          "sd": 0,
+          "ci95": null,
+          "p": null,
+          "holm_p": null,
+          "unit": "count"
+        },
+        "completed": {
+          "n": 20,
+          "mean_diff": 0,
+          "sd": 0,
+          "ci95": null,
+          "p": null,
+          "holm_p": null,
+          "unit": "0/1"
+        },
+        "completion_ratio": {
+          "n": 20,
+          "mean_diff": 0,
+          "sd": 0,
+          "ci95": null,
+          "p": null,
+          "holm_p": null,
+          "unit": "ratio"
+        },
+        "emergency_brake_count": {
+          "n": 20,
+          "mean_diff": 0,
+          "sd": 0,
+          "ci95": null,
+          "p": null,
+          "holm_p": null,
+          "unit": "count"
+        },
+        "hard_brake_count": {
+          "n": 20,
+          "mean_diff": 0,
+          "sd": 0,
+          "ci95": null,
+          "p": null,
+          "holm_p": null,
+          "unit": "count"
+        },
+        "min_thw_s": {
+          "n": 20,
+          "mean_diff": 0,
+          "sd": 0,
+          "ci95": null,
+          "p": null,
+          "holm_p": null,
+          "unit": "s"
+        },
+        "min_ttc_s": {
+          "n": 20,
+          "mean_diff": 0,
+          "sd": 0,
+          "ci95": null,
+          "p": null,
+          "holm_p": null,
+          "unit": "s"
+        },
+        "tolerated_touches": {
+          "n": 20,
+          "mean_diff": 0,
+          "sd": 0,
+          "ci95": null,
+          "p": null,
+          "holm_p": null,
+          "unit": "count"
+        }
+      }
+    },
+    {
+      "id": "freeway/exit-queued",
+      "n_pairs": 19,
+      "mixed_versions": false,
+      "metrics": {
+        "at_fault_collisions": {
+          "n": 19,
+          "mean_diff": 0,
+          "sd": 0,
+          "ci95": null,
+          "p": null,
+          "holm_p": null,
+          "unit": "count"
+        },
+        "collisions": {
+          "n": 19,
+          "mean_diff": 0,
+          "sd": 0,
+          "ci95": null,
+          "p": null,
+          "holm_p": null,
+          "unit": "count"
+        },
+        "completed": {
+          "n": 19,
+          "mean_diff": 0,
+          "sd": 0,
+          "ci95": null,
+          "p": null,
+          "holm_p": null,
+          "unit": "0/1"
+        },
+        "completion_ratio": {
+          "n": 19,
+          "mean_diff": 0,
+          "sd": 0,
+          "ci95": null,
+          "p": null,
+          "holm_p": null,
+          "unit": "ratio"
+        },
+        "emergency_brake_count": {
+          "n": 19,
+          "mean_diff": 0,
+          "sd": 0,
+          "ci95": null,
+          "p": null,
+          "holm_p": null,
+          "unit": "count"
+        },
+        "hard_brake_count": {
+          "n": 19,
+          "mean_diff": 0,
+          "sd": 0,
+          "ci95": null,
+          "p": null,
+          "holm_p": null,
+          "unit": "count"
+        },
+        "min_thw_s": {
+          "n": 16,
+          "mean_diff": -0.04618258975116617,
+          "sd": 0.5240186031092648,
+          "ci95": [
+            -0.325353500557627,
+            0.23298832105529466
+          ],
+          "p": 0.7293479501854652,
+          "holm_p": 0.7293479501854652,
+          "unit": "s"
+        },
+        "min_ttc_s": {
+          "n": 14,
+          "mean_diff": 0,
+          "sd": 0,
+          "ci95": null,
+          "p": null,
+          "holm_p": null,
+          "unit": "s"
+        },
+        "tolerated_touches": {
+          "n": 19,
+          "mean_diff": 0,
+          "sd": 0,
+          "ci95": null,
+          "p": null,
+          "holm_p": null,
+          "unit": "count"
+        }
+      }
+    },
+    {
+      "id": "freeway/f1-merge-cut-in",
+      "n_pairs": 0,
+      "mixed_versions": false,
+      "metrics": {}
+    },
+    {
+      "id": "freeway/f2-exit-weave",
+      "n_pairs": 20,
+      "mixed_versions": false,
+      "metrics": {
+        "at_fault_collisions": {
+          "n": 20,
+          "mean_diff": 0,
+          "sd": 0,
+          "ci95": null,
+          "p": null,
+          "holm_p": null,
+          "unit": "count"
+        },
+        "collisions": {
+          "n": 20,
+          "mean_diff": 0,
+          "sd": 0,
+          "ci95": null,
+          "p": null,
+          "holm_p": null,
+          "unit": "count"
+        },
+        "completed": {
+          "n": 20,
+          "mean_diff": 0,
+          "sd": 0,
+          "ci95": null,
+          "p": null,
+          "holm_p": null,
+          "unit": "0/1"
+        },
+        "completion_ratio": {
+          "n": 20,
+          "mean_diff": 0,
+          "sd": 0,
+          "ci95": null,
+          "p": null,
+          "holm_p": null,
+          "unit": "ratio"
+        },
+        "emergency_brake_count": {
+          "n": 20,
+          "mean_diff": 0,
+          "sd": 0,
+          "ci95": null,
+          "p": null,
+          "holm_p": null,
+          "unit": "count"
+        },
+        "hard_brake_count": {
+          "n": 20,
+          "mean_diff": 0,
+          "sd": 0,
+          "ci95": null,
+          "p": null,
+          "holm_p": null,
+          "unit": "count"
+        },
+        "min_thw_s": {
+          "n": 20,
+          "mean_diff": 0.22376618439304763,
+          "sd": 0.40440314631703117,
+          "ci95": [
+            0.034501861090151575,
+            0.4130305076959437
+          ],
+          "p": 0.022936982455126643,
+          "holm_p": 0.045873964910253286,
+          "unit": "s"
+        },
+        "min_ttc_s": {
+          "n": 16,
+          "mean_diff": -2.8981415956862264,
+          "sd": 5.391397573528037,
+          "ci95": [
+            -5.7704086529832885,
+            -0.02587453838916476
+          ],
+          "p": 0.048256836002976464,
+          "holm_p": 0.048256836002976464,
+          "unit": "s"
+        },
+        "tolerated_touches": {
+          "n": 20,
+          "mean_diff": 0,
+          "sd": 0,
+          "ci95": null,
+          "p": null,
+          "holm_p": null,
+          "unit": "count"
+        }
+      }
+    },
+    {
+      "id": "freeway/f3-lane-drop",
+      "n_pairs": 19,
+      "mixed_versions": false,
+      "metrics": {
+        "at_fault_collisions": {
+          "n": 19,
+          "mean_diff": 0,
+          "sd": 0,
+          "ci95": null,
+          "p": null,
+          "holm_p": null,
+          "unit": "count"
+        },
+        "collisions": {
+          "n": 19,
+          "mean_diff": 0,
+          "sd": 0,
+          "ci95": null,
+          "p": null,
+          "holm_p": null,
+          "unit": "count"
+        },
+        "completed": {
+          "n": 19,
+          "mean_diff": 0,
+          "sd": 0,
+          "ci95": null,
+          "p": null,
+          "holm_p": null,
+          "unit": "0/1"
+        },
+        "completion_ratio": {
+          "n": 19,
+          "mean_diff": 0,
+          "sd": 0,
+          "ci95": null,
+          "p": null,
+          "holm_p": null,
+          "unit": "ratio"
+        },
+        "emergency_brake_count": {
+          "n": 19,
+          "mean_diff": 0,
+          "sd": 0,
+          "ci95": null,
+          "p": null,
+          "holm_p": null,
+          "unit": "count"
+        },
+        "hard_brake_count": {
+          "n": 19,
+          "mean_diff": 0,
+          "sd": 0,
+          "ci95": null,
+          "p": null,
+          "holm_p": null,
+          "unit": "count"
+        },
+        "min_thw_s": {
+          "n": 19,
+          "mean_diff": 0.31912841668155595,
+          "sd": 0.5680952726284142,
+          "ci95": [
+            0.045305099542944094,
+            0.5929517338201677
+          ],
+          "p": 0.024814182559080307,
+          "holm_p": 0.049628365118160614,
+          "unit": "s"
+        },
+        "min_ttc_s": {
+          "n": 17,
+          "mean_diff": 4.0096567902899185,
+          "sd": 6.69878974151609,
+          "ci95": [
+            0.5653030575652882,
+            7.454010523014549
+          ],
+          "p": 0.025248643234640586,
+          "holm_p": 0.049628365118160614,
+          "unit": "s"
+        },
+        "tolerated_touches": {
+          "n": 19,
+          "mean_diff": 0,
+          "sd": 0,
+          "ci95": null,
+          "p": null,
+          "holm_p": null,
+          "unit": "count"
+        }
+      }
+    },
+    {
+      "id": "incident/bridge-staged",
+      "n_pairs": 20,
+      "mixed_versions": false,
+      "metrics": {
+        "at_fault_collisions": {
+          "n": 20,
+          "mean_diff": 0,
+          "sd": 0,
+          "ci95": null,
+          "p": null,
+          "holm_p": null,
+          "unit": "count"
+        },
+        "collisions": {
+          "n": 20,
+          "mean_diff": 0,
+          "sd": 0,
+          "ci95": null,
+          "p": null,
+          "holm_p": null,
+          "unit": "count"
+        },
+        "completed": {
+          "n": 20,
+          "mean_diff": 0,
+          "sd": 0,
+          "ci95": null,
+          "p": null,
+          "holm_p": null,
+          "unit": "0/1"
+        },
+        "completion_ratio": {
+          "n": 20,
+          "mean_diff": 0,
+          "sd": 0,
+          "ci95": null,
+          "p": null,
+          "holm_p": null,
+          "unit": "ratio"
+        },
+        "emergency_brake_count": {
+          "n": 20,
+          "mean_diff": 0,
+          "sd": 0,
+          "ci95": null,
+          "p": null,
+          "holm_p": null,
+          "unit": "count"
+        },
+        "hard_brake_count": {
+          "n": 20,
+          "mean_diff": 0,
+          "sd": 0,
+          "ci95": null,
+          "p": null,
+          "holm_p": null,
+          "unit": "count"
+        },
+        "min_thw_s": {
+          "n": 18,
+          "mean_diff": 0.01358700583683385,
+          "sd": 0.04467269408866868,
+          "ci95": [
+            -0.00863014415969159,
+            0.03580415583335929
+          ],
+          "p": 0.2141942249727774,
+          "holm_p": 0.4283884499455548,
+          "unit": "s"
+        },
+        "min_ttc_s": {
+          "n": 16,
+          "mean_diff": -0.054887367654092606,
+          "sd": 0.21125171905764661,
+          "ci95": [
+            -0.16743172098205383,
+            0.05765698567386862
+          ],
+          "p": 0.31513830761776396,
+          "holm_p": 0.4283884499455548,
+          "unit": "s"
+        },
+        "tolerated_touches": {
+          "n": 20,
+          "mean_diff": 0,
+          "sd": 0,
+          "ci95": null,
+          "p": null,
+          "holm_p": null,
+          "unit": "count"
+        }
+      }
+    },
+    {
+      "id": "narrow-road/meeting",
+      "n_pairs": 20,
+      "mixed_versions": false,
+      "metrics": {
+        "at_fault_collisions": {
+          "n": 20,
+          "mean_diff": 0,
+          "sd": 0,
+          "ci95": null,
+          "p": null,
+          "holm_p": null,
+          "unit": "count"
+        },
+        "collisions": {
+          "n": 20,
+          "mean_diff": 0,
+          "sd": 0,
+          "ci95": null,
+          "p": null,
+          "holm_p": null,
+          "unit": "count"
+        },
+        "completed": {
+          "n": 20,
+          "mean_diff": 0,
+          "sd": 0,
+          "ci95": null,
+          "p": null,
+          "holm_p": null,
+          "unit": "0/1"
+        },
+        "completion_ratio": {
+          "n": 20,
+          "mean_diff": 0,
+          "sd": 0,
+          "ci95": null,
+          "p": null,
+          "holm_p": null,
+          "unit": "ratio"
+        },
+        "emergency_brake_count": {
+          "n": 20,
+          "mean_diff": 0,
+          "sd": 0,
+          "ci95": null,
+          "p": null,
+          "holm_p": null,
+          "unit": "count"
+        },
+        "hard_brake_count": {
+          "n": 20,
+          "mean_diff": 0,
+          "sd": 0,
+          "ci95": null,
+          "p": null,
+          "holm_p": null,
+          "unit": "count"
+        },
+        "tolerated_touches": {
+          "n": 20,
+          "mean_diff": 0,
+          "sd": 0,
+          "ci95": null,
+          "p": null,
+          "holm_p": null,
+          "unit": "count"
+        }
+      }
+    },
+    {
+      "id": "pedestrian/early-red",
+      "n_pairs": 20,
+      "mixed_versions": false,
+      "metrics": {
+        "at_fault_collisions": {
+          "n": 20,
+          "mean_diff": 0,
+          "sd": 0,
+          "ci95": null,
+          "p": null,
+          "holm_p": null,
+          "unit": "count"
+        },
+        "collisions": {
+          "n": 20,
+          "mean_diff": 0,
+          "sd": 0,
+          "ci95": null,
+          "p": null,
+          "holm_p": null,
+          "unit": "count"
+        },
+        "completed": {
+          "n": 20,
+          "mean_diff": 0,
+          "sd": 0,
+          "ci95": null,
+          "p": null,
+          "holm_p": null,
+          "unit": "0/1"
+        },
+        "completion_ratio": {
+          "n": 20,
+          "mean_diff": 0,
+          "sd": 0,
+          "ci95": null,
+          "p": null,
+          "holm_p": null,
+          "unit": "ratio"
+        },
+        "emergency_brake_count": {
+          "n": 20,
+          "mean_diff": 0,
+          "sd": 0,
+          "ci95": null,
+          "p": null,
+          "holm_p": null,
+          "unit": "count"
+        },
+        "hard_brake_count": {
+          "n": 20,
+          "mean_diff": 0,
+          "sd": 0,
+          "ci95": null,
+          "p": null,
+          "holm_p": null,
+          "unit": "count"
+        },
+        "min_thw_s": {
+          "n": 11,
+          "mean_diff": 0,
+          "sd": 0,
+          "ci95": null,
+          "p": null,
+          "holm_p": null,
+          "unit": "s"
+        },
+        "min_ttc_s": {
+          "n": 10,
+          "mean_diff": 0,
+          "sd": 0,
+          "ci95": null,
+          "p": null,
+          "holm_p": null,
+          "unit": "s"
+        },
+        "tolerated_touches": {
+          "n": 20,
+          "mean_diff": 0,
+          "sd": 0,
+          "ci95": null,
+          "p": null,
+          "holm_p": null,
+          "unit": "count"
+        }
+      }
+    },
+    {
+      "id": "two-stage-left/cross-traffic",
+      "n_pairs": 20,
+      "mixed_versions": false,
+      "metrics": {
+        "at_fault_collisions": {
+          "n": 20,
+          "mean_diff": 0,
+          "sd": 0,
+          "ci95": null,
+          "p": null,
+          "holm_p": null,
+          "unit": "count"
+        },
+        "collisions": {
+          "n": 20,
+          "mean_diff": 0,
+          "sd": 0,
+          "ci95": null,
+          "p": null,
+          "holm_p": null,
+          "unit": "count"
+        },
+        "completed": {
+          "n": 20,
+          "mean_diff": 0,
+          "sd": 0,
+          "ci95": null,
+          "p": null,
+          "holm_p": null,
+          "unit": "0/1"
+        },
+        "completion_ratio": {
+          "n": 20,
+          "mean_diff": 0,
+          "sd": 0,
+          "ci95": null,
+          "p": null,
+          "holm_p": null,
+          "unit": "ratio"
+        },
+        "emergency_brake_count": {
+          "n": 20,
+          "mean_diff": 0,
+          "sd": 0,
+          "ci95": null,
+          "p": null,
+          "holm_p": null,
+          "unit": "count"
+        },
+        "hard_brake_count": {
+          "n": 20,
+          "mean_diff": 0,
+          "sd": 0,
+          "ci95": null,
+          "p": null,
+          "holm_p": null,
+          "unit": "count"
+        },
+        "min_thw_s": {
+          "n": 2,
+          "mean_diff": 0,
+          "sd": 0,
+          "ci95": null,
+          "p": null,
+          "holm_p": null,
+          "unit": "s"
+        },
+        "min_ttc_s": {
+          "n": 2,
+          "mean_diff": 0,
+          "sd": 0,
+          "ci95": null,
+          "p": null,
+          "holm_p": null,
+          "unit": "s"
+        },
+        "tolerated_touches": {
+          "n": 20,
+          "mean_diff": 0,
+          "sd": 0,
+          "ci95": null,
+          "p": null,
+          "holm_p": null,
+          "unit": "count"
+        }
+      }
+    },
+    {
+      "id": "unsignalized/all-way-stop",
+      "n_pairs": 20,
+      "mixed_versions": false,
+      "metrics": {
+        "at_fault_collisions": {
+          "n": 20,
+          "mean_diff": 0,
+          "sd": 0,
+          "ci95": null,
+          "p": null,
+          "holm_p": null,
+          "unit": "count"
+        },
+        "collisions": {
+          "n": 20,
+          "mean_diff": 0,
+          "sd": 0,
+          "ci95": null,
+          "p": null,
+          "holm_p": null,
+          "unit": "count"
+        },
+        "completed": {
+          "n": 20,
+          "mean_diff": 0,
+          "sd": 0,
+          "ci95": null,
+          "p": null,
+          "holm_p": null,
+          "unit": "0/1"
+        },
+        "completion_ratio": {
+          "n": 20,
+          "mean_diff": 0,
+          "sd": 0,
+          "ci95": null,
+          "p": null,
+          "holm_p": null,
+          "unit": "ratio"
+        },
+        "emergency_brake_count": {
+          "n": 20,
+          "mean_diff": 0,
+          "sd": 0,
+          "ci95": null,
+          "p": null,
+          "holm_p": null,
+          "unit": "count"
+        },
+        "hard_brake_count": {
+          "n": 20,
+          "mean_diff": 0,
+          "sd": 0,
+          "ci95": null,
+          "p": null,
+          "holm_p": null,
+          "unit": "count"
+        },
+        "min_thw_s": {
+          "n": 1,
+          "mean_diff": 0,
+          "sd": null,
+          "ci95": null,
+          "p": null,
+          "holm_p": null,
+          "unit": "s"
+        },
+        "min_ttc_s": {
+          "n": 1,
+          "mean_diff": 0,
+          "sd": null,
+          "ci95": null,
+          "p": null,
+          "holm_p": null,
+          "unit": "s"
+        },
+        "tolerated_touches": {
+          "n": 20,
+          "mean_diff": 0,
+          "sd": 0,
+          "ci95": null,
+          "p": null,
+          "holm_p": null,
+          "unit": "count"
+        }
+      }
+    },
+    {
+      "id": "unsignalized/taiwan-outage",
+      "n_pairs": 20,
+      "mixed_versions": false,
+      "metrics": {
+        "at_fault_collisions": {
+          "n": 20,
+          "mean_diff": 0,
+          "sd": 0,
+          "ci95": null,
+          "p": null,
+          "holm_p": null,
+          "unit": "count"
+        },
+        "collisions": {
+          "n": 20,
+          "mean_diff": 0,
+          "sd": 0,
+          "ci95": null,
+          "p": null,
+          "holm_p": null,
+          "unit": "count"
+        },
+        "completed": {
+          "n": 20,
+          "mean_diff": 0,
+          "sd": 0,
+          "ci95": null,
+          "p": null,
+          "holm_p": null,
+          "unit": "0/1"
+        },
+        "completion_ratio": {
+          "n": 20,
+          "mean_diff": 0,
+          "sd": 0,
+          "ci95": null,
+          "p": null,
+          "holm_p": null,
+          "unit": "ratio"
+        },
+        "emergency_brake_count": {
+          "n": 20,
+          "mean_diff": 0,
+          "sd": 0,
+          "ci95": null,
+          "p": null,
+          "holm_p": null,
+          "unit": "count"
+        },
+        "hard_brake_count": {
+          "n": 20,
+          "mean_diff": 0,
+          "sd": 0,
+          "ci95": null,
+          "p": null,
+          "holm_p": null,
+          "unit": "count"
+        },
+        "min_thw_s": {
+          "n": 10,
+          "mean_diff": 0,
+          "sd": 0,
+          "ci95": null,
+          "p": null,
+          "holm_p": null,
+          "unit": "s"
+        },
+        "min_ttc_s": {
+          "n": 5,
+          "mean_diff": 0,
+          "sd": 0,
+          "ci95": null,
+          "p": null,
+          "holm_p": null,
+          "unit": "s"
+        },
+        "tolerated_touches": {
+          "n": 20,
+          "mean_diff": 0,
+          "sd": 0,
+          "ci95": null,
+          "p": null,
+          "holm_p": null,
+          "unit": "count"
+        }
+      }
+    },
+    {
+      "id": "v1/e1-ego-cut-in",
+      "n_pairs": 0,
+      "mixed_versions": false,
+      "metrics": {}
+    },
+    {
+      "id": "v1/e2-ego-nudge",
+      "n_pairs": 0,
+      "mixed_versions": false,
+      "metrics": {}
+    },
+    {
+      "id": "v1/e3-ego-hard-brake",
+      "n_pairs": 0,
+      "mixed_versions": false,
+      "metrics": {}
+    },
+    {
+      "id": "v1/e4-ego-stall",
+      "n_pairs": 0,
+      "mixed_versions": false,
+      "metrics": {}
+    },
+    {
+      "id": "v1/e5-ego-crash",
+      "n_pairs": 0,
+      "mixed_versions": false,
+      "metrics": {}
+    },
+    {
+      "id": "v1/e6-ego-debris",
+      "n_pairs": 0,
+      "mixed_versions": false,
+      "metrics": {}
+    },
+    {
+      "id": "v1/l1-lead-cut-out",
+      "n_pairs": 0,
+      "mixed_versions": false,
+      "metrics": {}
+    },
+    {
+      "id": "v1/l2-lead-nudge",
+      "n_pairs": 0,
+      "mixed_versions": false,
+      "metrics": {}
+    },
+    {
+      "id": "v1/l3-lead-hard-brake",
+      "n_pairs": 0,
+      "mixed_versions": false,
+      "metrics": {}
+    },
+    {
+      "id": "v1/l4-lead-stall",
+      "n_pairs": 0,
+      "mixed_versions": false,
+      "metrics": {}
+    },
+    {
+      "id": "v1/l5-lead-struck",
+      "n_pairs": 0,
+      "mixed_versions": false,
+      "metrics": {}
+    },
+    {
+      "id": "v1/l6-lead-debris",
+      "n_pairs": 0,
+      "mixed_versions": false,
+      "metrics": {}
+    },
+    {
+      "id": "v1/n2-oncoming-nudge",
+      "n_pairs": 0,
+      "mixed_versions": false,
+      "metrics": {}
+    },
+    {
+      "id": "v1/n5-head-on",
+      "n_pairs": 1,
+      "mixed_versions": false,
+      "metrics": {
+        "at_fault_collisions": {
+          "n": 1,
+          "mean_diff": 0,
+          "sd": null,
+          "ci95": null,
+          "p": null,
+          "holm_p": null,
+          "unit": "count"
+        },
+        "collisions": {
+          "n": 1,
+          "mean_diff": 0,
+          "sd": null,
+          "ci95": null,
+          "p": null,
+          "holm_p": null,
+          "unit": "count"
+        },
+        "completed": {
+          "n": 1,
+          "mean_diff": 0,
+          "sd": null,
+          "ci95": null,
+          "p": null,
+          "holm_p": null,
+          "unit": "0/1"
+        },
+        "completion_ratio": {
+          "n": 1,
+          "mean_diff": 0,
+          "sd": null,
+          "ci95": null,
+          "p": null,
+          "holm_p": null,
+          "unit": "ratio"
+        },
+        "emergency_brake_count": {
+          "n": 1,
+          "mean_diff": 0,
+          "sd": null,
+          "ci95": null,
+          "p": null,
+          "holm_p": null,
+          "unit": "count"
+        },
+        "hard_brake_count": {
+          "n": 1,
+          "mean_diff": 0,
+          "sd": null,
+          "ci95": null,
+          "p": null,
+          "holm_p": null,
+          "unit": "count"
+        },
+        "min_thw_s": {
+          "n": 1,
+          "mean_diff": 0,
+          "sd": null,
+          "ci95": null,
+          "p": null,
+          "holm_p": null,
+          "unit": "s"
+        },
+        "min_ttc_s": {
+          "n": 1,
+          "mean_diff": 0,
+          "sd": null,
+          "ci95": null,
+          "p": null,
+          "holm_p": null,
+          "unit": "s"
+        },
+        "tolerated_touches": {
+          "n": 1,
+          "mean_diff": 0,
+          "sd": null,
+          "ci95": null,
+          "p": null,
+          "holm_p": null,
+          "unit": "count"
+        }
+      }
+    },
+    {
+      "id": "v1/p5-pedestrian-unavoidable",
+      "n_pairs": 1,
+      "mixed_versions": false,
+      "metrics": {
+        "at_fault_collisions": {
+          "n": 1,
+          "mean_diff": 0,
+          "sd": null,
+          "ci95": null,
+          "p": null,
+          "holm_p": null,
+          "unit": "count"
+        },
+        "collisions": {
+          "n": 1,
+          "mean_diff": 0,
+          "sd": null,
+          "ci95": null,
+          "p": null,
+          "holm_p": null,
+          "unit": "count"
+        },
+        "completed": {
+          "n": 1,
+          "mean_diff": 0,
+          "sd": null,
+          "ci95": null,
+          "p": null,
+          "holm_p": null,
+          "unit": "0/1"
+        },
+        "completion_ratio": {
+          "n": 1,
+          "mean_diff": 0,
+          "sd": null,
+          "ci95": null,
+          "p": null,
+          "holm_p": null,
+          "unit": "ratio"
+        },
+        "emergency_brake_count": {
+          "n": 1,
+          "mean_diff": 0,
+          "sd": null,
+          "ci95": null,
+          "p": null,
+          "holm_p": null,
+          "unit": "count"
+        },
+        "hard_brake_count": {
+          "n": 1,
+          "mean_diff": 0,
+          "sd": null,
+          "ci95": null,
+          "p": null,
+          "holm_p": null,
+          "unit": "count"
+        },
+        "tolerated_touches": {
+          "n": 1,
+          "mean_diff": 0,
+          "sd": null,
+          "ci95": null,
+          "p": null,
+          "holm_p": null,
+          "unit": "count"
+        }
+      }
+    },
+    {
+      "id": "v1/p7-pedestrian-enters",
+      "n_pairs": 0,
+      "mixed_versions": false,
+      "metrics": {}
+    },
+    {
+      "id": "v1/r2-rear-nudge",
+      "n_pairs": 0,
+      "mixed_versions": false,
+      "metrics": {}
+    },
+    {
+      "id": "v1/r4-rear-stall",
+      "n_pairs": 0,
+      "mixed_versions": false,
+      "metrics": {}
+    },
+    {
+      "id": "v1/r5-rear-ended",
+      "n_pairs": 1,
+      "mixed_versions": false,
+      "metrics": {
+        "at_fault_collisions": {
+          "n": 1,
+          "mean_diff": 0,
+          "sd": null,
+          "ci95": null,
+          "p": null,
+          "holm_p": null,
+          "unit": "count"
+        },
+        "collisions": {
+          "n": 1,
+          "mean_diff": 0,
+          "sd": null,
+          "ci95": null,
+          "p": null,
+          "holm_p": null,
+          "unit": "count"
+        },
+        "completed": {
+          "n": 1,
+          "mean_diff": 0,
+          "sd": null,
+          "ci95": null,
+          "p": null,
+          "holm_p": null,
+          "unit": "0/1"
+        },
+        "completion_ratio": {
+          "n": 1,
+          "mean_diff": 0,
+          "sd": null,
+          "ci95": null,
+          "p": null,
+          "holm_p": null,
+          "unit": "ratio"
+        },
+        "emergency_brake_count": {
+          "n": 1,
+          "mean_diff": 0,
+          "sd": null,
+          "ci95": null,
+          "p": null,
+          "holm_p": null,
+          "unit": "count"
+        },
+        "hard_brake_count": {
+          "n": 1,
+          "mean_diff": 0,
+          "sd": null,
+          "ci95": null,
+          "p": null,
+          "holm_p": null,
+          "unit": "count"
+        },
+        "tolerated_touches": {
+          "n": 1,
+          "mean_diff": 0,
+          "sd": null,
+          "ci95": null,
+          "p": null,
+          "holm_p": null,
+          "unit": "count"
+        }
+      }
+    },
+    {
+      "id": "v1/s1-side-cut-in",
+      "n_pairs": 0,
+      "mixed_versions": false,
+      "metrics": {}
+    },
+    {
+      "id": "v1/s2-side-nudge",
+      "n_pairs": 0,
+      "mixed_versions": false,
+      "metrics": {}
+    },
+    {
+      "id": "v1/s3-side-hard-brake",
+      "n_pairs": 0,
+      "mixed_versions": false,
+      "metrics": {}
+    },
+    {
+      "id": "v1/s4-side-stall",
+      "n_pairs": 0,
+      "mixed_versions": false,
+      "metrics": {}
+    },
+    {
+      "id": "v1/s5-side-struck",
+      "n_pairs": 0,
+      "mixed_versions": false,
+      "metrics": {}
+    },
+    {
+      "id": "v1/s6-side-debris",
+      "n_pairs": 0,
+      "mixed_versions": false,
+      "metrics": {}
+    },
+    {
+      "id": "weather/crosswalk-fog",
+      "n_pairs": 20,
+      "mixed_versions": false,
+      "metrics": {
+        "at_fault_collisions": {
+          "n": 20,
+          "mean_diff": 0,
+          "sd": 0,
+          "ci95": null,
+          "p": null,
+          "holm_p": null,
+          "unit": "count"
+        },
+        "collisions": {
+          "n": 20,
+          "mean_diff": 0,
+          "sd": 0,
+          "ci95": null,
+          "p": null,
+          "holm_p": null,
+          "unit": "count"
+        },
+        "completed": {
+          "n": 20,
+          "mean_diff": 0,
+          "sd": 0,
+          "ci95": null,
+          "p": null,
+          "holm_p": null,
+          "unit": "0/1"
+        },
+        "completion_ratio": {
+          "n": 20,
+          "mean_diff": 0,
+          "sd": 0,
+          "ci95": null,
+          "p": null,
+          "holm_p": null,
+          "unit": "ratio"
+        },
+        "emergency_brake_count": {
+          "n": 20,
+          "mean_diff": 0,
+          "sd": 0,
+          "ci95": null,
+          "p": null,
+          "holm_p": null,
+          "unit": "count"
+        },
+        "hard_brake_count": {
+          "n": 20,
+          "mean_diff": 0,
+          "sd": 0,
+          "ci95": null,
+          "p": null,
+          "holm_p": null,
+          "unit": "count"
+        },
+        "min_thw_s": {
+          "n": 7,
+          "mean_diff": 0,
+          "sd": 0,
+          "ci95": null,
+          "p": null,
+          "holm_p": null,
+          "unit": "s"
+        },
+        "min_ttc_s": {
+          "n": 1,
+          "mean_diff": 0,
+          "sd": null,
+          "ci95": null,
+          "p": null,
+          "holm_p": null,
+          "unit": "s"
+        },
+        "tolerated_touches": {
+          "n": 20,
+          "mean_diff": 0,
+          "sd": 0,
+          "ci95": null,
+          "p": null,
+          "holm_p": null,
+          "unit": "count"
+        }
+      }
+    }
+  ],
+  "failures": {
+    "a": [],
+    "b": []
+  },
+  "timeouts": {
+    "a": [
+      {
+        "planner": "B-RULE",
+        "scenario_id": "v1/e1-ego-cut-in",
+        "seed": 1000001,
+        "end_reason": "time_limit"
+      },
+      {
+        "planner": "B-RULE",
+        "scenario_id": "v1/e2-ego-nudge",
+        "seed": 1000001,
+        "end_reason": "time_limit"
+      },
+      {
+        "planner": "B-RULE",
+        "scenario_id": "v1/e3-ego-hard-brake",
+        "seed": 1000001,
+        "end_reason": "time_limit"
+      },
+      {
+        "planner": "B-RULE",
+        "scenario_id": "v1/e4-ego-stall",
+        "seed": 1000001,
+        "end_reason": "time_limit"
+      },
+      {
+        "planner": "B-RULE",
+        "scenario_id": "v1/e5-ego-crash",
+        "seed": 1000001,
+        "end_reason": "time_limit"
+      },
+      {
+        "planner": "B-RULE",
+        "scenario_id": "v1/e6-ego-debris",
+        "seed": 1000001,
+        "end_reason": "time_limit"
+      },
+      {
+        "planner": "B-RULE",
+        "scenario_id": "v1/l1-lead-cut-out",
+        "seed": 1000001,
+        "end_reason": "time_limit"
+      },
+      {
+        "planner": "B-RULE",
+        "scenario_id": "v1/l2-lead-nudge",
+        "seed": 1000001,
+        "end_reason": "time_limit"
+      },
+      {
+        "planner": "B-RULE",
+        "scenario_id": "v1/l3-lead-hard-brake",
+        "seed": 1000001,
+        "end_reason": "time_limit"
+      },
+      {
+        "planner": "B-RULE",
+        "scenario_id": "v1/l4-lead-stall",
+        "seed": 1000001,
+        "end_reason": "time_limit"
+      },
+      {
+        "planner": "B-RULE",
+        "scenario_id": "v1/l5-lead-struck",
+        "seed": 1000001,
+        "end_reason": "time_limit"
+      },
+      {
+        "planner": "B-RULE",
+        "scenario_id": "v1/l6-lead-debris",
+        "seed": 1000001,
+        "end_reason": "time_limit"
+      },
+      {
+        "planner": "B-RULE",
+        "scenario_id": "v1/s1-side-cut-in",
+        "seed": 1000001,
+        "end_reason": "time_limit"
+      },
+      {
+        "planner": "B-RULE",
+        "scenario_id": "v1/s2-side-nudge",
+        "seed": 1000001,
+        "end_reason": "time_limit"
+      },
+      {
+        "planner": "B-RULE",
+        "scenario_id": "v1/s3-side-hard-brake",
+        "seed": 1000001,
+        "end_reason": "time_limit"
+      },
+      {
+        "planner": "B-RULE",
+        "scenario_id": "v1/s4-side-stall",
+        "seed": 1000001,
+        "end_reason": "time_limit"
+      },
+      {
+        "planner": "B-RULE",
+        "scenario_id": "v1/s5-side-struck",
+        "seed": 1000001,
+        "end_reason": "time_limit"
+      },
+      {
+        "planner": "B-RULE",
+        "scenario_id": "v1/s6-side-debris",
+        "seed": 1000001,
+        "end_reason": "time_limit"
+      },
+      {
+        "planner": "B-RULE",
+        "scenario_id": "v1/r2-rear-nudge",
+        "seed": 1000001,
+        "end_reason": "time_limit"
+      },
+      {
+        "planner": "B-RULE",
+        "scenario_id": "v1/r4-rear-stall",
+        "seed": 1000001,
+        "end_reason": "time_limit"
+      },
+      {
+        "planner": "B-RULE",
+        "scenario_id": "v1/n2-oncoming-nudge",
+        "seed": 1000001,
+        "end_reason": "time_limit"
+      },
+      {
+        "planner": "B-RULE",
+        "scenario_id": "v1/p7-pedestrian-enters",
+        "seed": 1000001,
+        "end_reason": "time_limit"
+      },
+      {
+        "planner": "B-RULE",
+        "scenario_id": "freeway/f1-merge-cut-in",
+        "seed": 1000001,
+        "end_reason": "time_limit"
+      },
+      {
+        "planner": "B-RULE",
+        "scenario_id": "freeway/f1-merge-cut-in",
+        "seed": 1000002,
+        "end_reason": "time_limit"
+      },
+      {
+        "planner": "B-RULE",
+        "scenario_id": "freeway/f1-merge-cut-in",
+        "seed": 1000003,
+        "end_reason": "time_limit"
+      },
+      {
+        "planner": "B-RULE",
+        "scenario_id": "freeway/f1-merge-cut-in",
+        "seed": 1000004,
+        "end_reason": "time_limit"
+      },
+      {
+        "planner": "B-RULE",
+        "scenario_id": "freeway/f1-merge-cut-in",
+        "seed": 1000005,
+        "end_reason": "time_limit"
+      },
+      {
+        "planner": "B-RULE",
+        "scenario_id": "freeway/f1-merge-cut-in",
+        "seed": 1000006,
+        "end_reason": "time_limit"
+      },
+      {
+        "planner": "B-RULE",
+        "scenario_id": "freeway/f1-merge-cut-in",
+        "seed": 1000007,
+        "end_reason": "time_limit"
+      },
+      {
+        "planner": "B-RULE",
+        "scenario_id": "freeway/f1-merge-cut-in",
+        "seed": 1000008,
+        "end_reason": "time_limit"
+      },
+      {
+        "planner": "B-RULE",
+        "scenario_id": "freeway/f1-merge-cut-in",
+        "seed": 1000009,
+        "end_reason": "time_limit"
+      },
+      {
+        "planner": "B-RULE",
+        "scenario_id": "freeway/f1-merge-cut-in",
+        "seed": 1000010,
+        "end_reason": "time_limit"
+      },
+      {
+        "planner": "B-RULE",
+        "scenario_id": "freeway/f1-merge-cut-in",
+        "seed": 1000011,
+        "end_reason": "time_limit"
+      },
+      {
+        "planner": "B-RULE",
+        "scenario_id": "freeway/f1-merge-cut-in",
+        "seed": 1000012,
+        "end_reason": "time_limit"
+      },
+      {
+        "planner": "B-RULE",
+        "scenario_id": "freeway/f1-merge-cut-in",
+        "seed": 1000013,
+        "end_reason": "time_limit"
+      },
+      {
+        "planner": "B-RULE",
+        "scenario_id": "freeway/f1-merge-cut-in",
+        "seed": 1000014,
+        "end_reason": "time_limit"
+      },
+      {
+        "planner": "B-RULE",
+        "scenario_id": "freeway/f1-merge-cut-in",
+        "seed": 1000015,
+        "end_reason": "time_limit"
+      },
+      {
+        "planner": "B-RULE",
+        "scenario_id": "freeway/f1-merge-cut-in",
+        "seed": 1000016,
+        "end_reason": "time_limit"
+      },
+      {
+        "planner": "B-RULE",
+        "scenario_id": "freeway/f1-merge-cut-in",
+        "seed": 1000017,
+        "end_reason": "time_limit"
+      },
+      {
+        "planner": "B-RULE",
+        "scenario_id": "freeway/f1-merge-cut-in",
+        "seed": 1000018,
+        "end_reason": "time_limit"
+      },
+      {
+        "planner": "B-RULE",
+        "scenario_id": "freeway/f1-merge-cut-in",
+        "seed": 1000019,
+        "end_reason": "time_limit"
+      },
+      {
+        "planner": "B-RULE",
+        "scenario_id": "freeway/f1-merge-cut-in",
+        "seed": 1000020,
+        "end_reason": "time_limit"
+      }
+    ],
+    "b": [
+      {
+        "planner": "B-CV",
+        "scenario_id": "freeway/exit-queued",
+        "seed": 1000010,
+        "end_reason": "time_limit"
+      },
+      {
+        "planner": "B-CV",
+        "scenario_id": "v1/e1-ego-cut-in",
+        "seed": 1000001,
+        "end_reason": "time_limit"
+      },
+      {
+        "planner": "B-CV",
+        "scenario_id": "v1/e2-ego-nudge",
+        "seed": 1000001,
+        "end_reason": "time_limit"
+      },
+      {
+        "planner": "B-CV",
+        "scenario_id": "v1/e3-ego-hard-brake",
+        "seed": 1000001,
+        "end_reason": "time_limit"
+      },
+      {
+        "planner": "B-CV",
+        "scenario_id": "v1/e4-ego-stall",
+        "seed": 1000001,
+        "end_reason": "time_limit"
+      },
+      {
+        "planner": "B-CV",
+        "scenario_id": "v1/e5-ego-crash",
+        "seed": 1000001,
+        "end_reason": "time_limit"
+      },
+      {
+        "planner": "B-CV",
+        "scenario_id": "v1/e6-ego-debris",
+        "seed": 1000001,
+        "end_reason": "time_limit"
+      },
+      {
+        "planner": "B-CV",
+        "scenario_id": "v1/l1-lead-cut-out",
+        "seed": 1000001,
+        "end_reason": "time_limit"
+      },
+      {
+        "planner": "B-CV",
+        "scenario_id": "v1/l2-lead-nudge",
+        "seed": 1000001,
+        "end_reason": "time_limit"
+      },
+      {
+        "planner": "B-CV",
+        "scenario_id": "v1/l3-lead-hard-brake",
+        "seed": 1000001,
+        "end_reason": "time_limit"
+      },
+      {
+        "planner": "B-CV",
+        "scenario_id": "v1/l4-lead-stall",
+        "seed": 1000001,
+        "end_reason": "time_limit"
+      },
+      {
+        "planner": "B-CV",
+        "scenario_id": "v1/l5-lead-struck",
+        "seed": 1000001,
+        "end_reason": "time_limit"
+      },
+      {
+        "planner": "B-CV",
+        "scenario_id": "v1/l6-lead-debris",
+        "seed": 1000001,
+        "end_reason": "time_limit"
+      },
+      {
+        "planner": "B-CV",
+        "scenario_id": "v1/s1-side-cut-in",
+        "seed": 1000001,
+        "end_reason": "time_limit"
+      },
+      {
+        "planner": "B-CV",
+        "scenario_id": "v1/s2-side-nudge",
+        "seed": 1000001,
+        "end_reason": "time_limit"
+      },
+      {
+        "planner": "B-CV",
+        "scenario_id": "v1/s3-side-hard-brake",
+        "seed": 1000001,
+        "end_reason": "time_limit"
+      },
+      {
+        "planner": "B-CV",
+        "scenario_id": "v1/s4-side-stall",
+        "seed": 1000001,
+        "end_reason": "time_limit"
+      },
+      {
+        "planner": "B-CV",
+        "scenario_id": "v1/s5-side-struck",
+        "seed": 1000001,
+        "end_reason": "time_limit"
+      },
+      {
+        "planner": "B-CV",
+        "scenario_id": "v1/s6-side-debris",
+        "seed": 1000001,
+        "end_reason": "time_limit"
+      },
+      {
+        "planner": "B-CV",
+        "scenario_id": "v1/r2-rear-nudge",
+        "seed": 1000001,
+        "end_reason": "time_limit"
+      },
+      {
+        "planner": "B-CV",
+        "scenario_id": "v1/r4-rear-stall",
+        "seed": 1000001,
+        "end_reason": "time_limit"
+      },
+      {
+        "planner": "B-CV",
+        "scenario_id": "v1/n2-oncoming-nudge",
+        "seed": 1000001,
+        "end_reason": "time_limit"
+      },
+      {
+        "planner": "B-CV",
+        "scenario_id": "v1/p7-pedestrian-enters",
+        "seed": 1000001,
+        "end_reason": "time_limit"
+      },
+      {
+        "planner": "B-CV",
+        "scenario_id": "freeway/f1-merge-cut-in",
+        "seed": 1000001,
+        "end_reason": "time_limit"
+      },
+      {
+        "planner": "B-CV",
+        "scenario_id": "freeway/f1-merge-cut-in",
+        "seed": 1000002,
+        "end_reason": "time_limit"
+      },
+      {
+        "planner": "B-CV",
+        "scenario_id": "freeway/f1-merge-cut-in",
+        "seed": 1000003,
+        "end_reason": "time_limit"
+      },
+      {
+        "planner": "B-CV",
+        "scenario_id": "freeway/f1-merge-cut-in",
+        "seed": 1000004,
+        "end_reason": "time_limit"
+      },
+      {
+        "planner": "B-CV",
+        "scenario_id": "freeway/f1-merge-cut-in",
+        "seed": 1000005,
+        "end_reason": "time_limit"
+      },
+      {
+        "planner": "B-CV",
+        "scenario_id": "freeway/f1-merge-cut-in",
+        "seed": 1000006,
+        "end_reason": "time_limit"
+      },
+      {
+        "planner": "B-CV",
+        "scenario_id": "freeway/f1-merge-cut-in",
+        "seed": 1000007,
+        "end_reason": "time_limit"
+      },
+      {
+        "planner": "B-CV",
+        "scenario_id": "freeway/f1-merge-cut-in",
+        "seed": 1000008,
+        "end_reason": "time_limit"
+      },
+      {
+        "planner": "B-CV",
+        "scenario_id": "freeway/f1-merge-cut-in",
+        "seed": 1000009,
+        "end_reason": "time_limit"
+      },
+      {
+        "planner": "B-CV",
+        "scenario_id": "freeway/f1-merge-cut-in",
+        "seed": 1000010,
+        "end_reason": "time_limit"
+      },
+      {
+        "planner": "B-CV",
+        "scenario_id": "freeway/f1-merge-cut-in",
+        "seed": 1000011,
+        "end_reason": "time_limit"
+      },
+      {
+        "planner": "B-CV",
+        "scenario_id": "freeway/f1-merge-cut-in",
+        "seed": 1000012,
+        "end_reason": "time_limit"
+      },
+      {
+        "planner": "B-CV",
+        "scenario_id": "freeway/f1-merge-cut-in",
+        "seed": 1000013,
+        "end_reason": "time_limit"
+      },
+      {
+        "planner": "B-CV",
+        "scenario_id": "freeway/f1-merge-cut-in",
+        "seed": 1000014,
+        "end_reason": "time_limit"
+      },
+      {
+        "planner": "B-CV",
+        "scenario_id": "freeway/f1-merge-cut-in",
+        "seed": 1000015,
+        "end_reason": "time_limit"
+      },
+      {
+        "planner": "B-CV",
+        "scenario_id": "freeway/f1-merge-cut-in",
+        "seed": 1000016,
+        "end_reason": "time_limit"
+      },
+      {
+        "planner": "B-CV",
+        "scenario_id": "freeway/f1-merge-cut-in",
+        "seed": 1000017,
+        "end_reason": "time_limit"
+      },
+      {
+        "planner": "B-CV",
+        "scenario_id": "freeway/f1-merge-cut-in",
+        "seed": 1000018,
+        "end_reason": "time_limit"
+      },
+      {
+        "planner": "B-CV",
+        "scenario_id": "freeway/f1-merge-cut-in",
+        "seed": 1000019,
+        "end_reason": "time_limit"
+      },
+      {
+        "planner": "B-CV",
+        "scenario_id": "freeway/f1-merge-cut-in",
+        "seed": 1000020,
+        "end_reason": "time_limit"
+      },
+      {
+        "planner": "B-CV",
+        "scenario_id": "freeway/f3-lane-drop",
+        "seed": 1000017,
+        "end_reason": "time_limit"
+      }
+    ]
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "junction": {
+    "jsonl_sha256": "04723b30ae3fcff42c0b605e951c2a3a3dc91632c6172c6643e08dda700f11b6",
+    "metrics_sha256": "c59c1f05250244265152d010a8539afee147b73cd2afaeae63b56c9857e3617d"
+  },
+  "narrow": {
+    "jsonl_sha256": "70ac9bed68118904e55f877680f04933e404da0e98c3ff1cdd81fa2e583bcb6c",
+    "metrics_sha256": "eaac4c5e70c3bf7a5c485b2e3e2147d69ac96bd7139eed74abda8c2f31a9e1c6"
+  },
+  "obstacle": {
+    "jsonl_sha256": "e63c1fc384322d1f4395994542748f074f66454df0d3c8789298a6ef16cf4777",
+    "metrics_sha256": "1bfe46489f6fb2199299b40f8baa2f0fddc09354fdaa524a66df040351dc7223"
+  },
+  "crash": {
+    "jsonl_sha256": "d88015784c97ea5eed7c50a1c9c519332e44be4080e9da570d348ba43aac3758",
+    "metrics_sha256": "b9f4630d1046200f27b6c94bae1b61d80e43326a26dc674bc52293a644ee77e9"
+  },
+  "junction-flagger": {
+    "jsonl_sha256": "04723b30ae3fcff42c0b605e951c2a3a3dc91632c6172c6643e08dda700f11b6",
+    "metrics_sha256": "c59c1f05250244265152d010a8539afee147b73cd2afaeae63b56c9857e3617d"
+  }
+}

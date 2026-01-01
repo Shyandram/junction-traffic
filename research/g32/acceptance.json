@@ -1,0 +1,2463 @@
+{
+  "schema": "g32-acceptance-v1",
+  "status": "locked",
+  "rows": [
+    {
+      "id": "E1.ego.same_lane_rear#perception_time_s",
+      "cell_id": "E1.ego.same_lane_rear",
+      "cell_status": "active",
+      "quantity": "perception_time_s",
+      "reference_event": "body_edge_crosses_lane_line",
+      "verdict": "record_only",
+      "threshold": {
+        "kind": "none"
+      },
+      "source": "spec 4.2 E1; K2 4.3 has no peer-reviewed threshold [gap]",
+      "min_samples": null,
+      "depends_on": [
+        "R1",
+        "R2"
+      ],
+      "counts_in_overall": false,
+      "counts_in_external": false
+    },
+    {
+      "id": "E1.ego.same_lane_rear#peak_decel_mps2",
+      "cell_id": "E1.ego.same_lane_rear",
+      "cell_status": "active",
+      "quantity": "peak_decel_mps2",
+      "reference_event": "body_edge_crosses_lane_line",
+      "verdict": "record_only",
+      "threshold": {
+        "kind": "none"
+      },
+      "source": "spec 4.2 E1; K2 4.3 has no peer-reviewed threshold [gap]",
+      "min_samples": null,
+      "depends_on": [
+        "R1",
+        "R2"
+      ],
+      "counts_in_overall": false,
+      "counts_in_external": false
+    },
+    {
+      "id": "E1.ego.same_lane_rear#lateral_evasion_m",
+      "cell_id": "E1.ego.same_lane_rear",
+      "cell_status": "active",
+      "quantity": "lateral_evasion_m",
+      "reference_event": "body_edge_crosses_lane_line",
+      "verdict": "record_only",
+      "threshold": {
+        "kind": "none"
+      },
+      "source": "spec 4.2 E1; K2 4.3 has no peer-reviewed threshold [gap]",
+      "min_samples": null,
+      "depends_on": [
+        "R1",
+        "R2"
+      ],
+      "counts_in_overall": false,
+      "counts_in_external": false
+    },
+    {
+      "id": "E1.ego.same_lane_rear#r157_wander_trigger_m",
+      "cell_id": "E1.ego.same_lane_rear",
+      "cell_status": "active",
+      "quantity": "r157_wander_trigger_m",
+      "reference_event": "body_edge_crosses_lane_line",
+      "verdict": "implementation_check",
+      "threshold": {
+        "kind": "value",
+        "value": 0.375,
+        "unit": "m"
+      },
+      "source": "R157 Annex 3 (0.375 m), K2 #1",
+      "min_samples": 1,
+      "depends_on": [
+        "R1",
+        "R2"
+      ],
+      "counts_in_overall": false,
+      "counts_in_external": false
+    },
+    {
+      "id": "E1.ego.adjacent_lane#perception_time_s",
+      "cell_id": "E1.ego.adjacent_lane",
+      "cell_status": "active",
+      "quantity": "perception_time_s",
+      "reference_event": "body_edge_crosses_lane_line",
+      "verdict": "record_only",
+      "threshold": {
+        "kind": "none"
+      },
+      "source": "spec 4.2 E1; K2 4.3 has no peer-reviewed threshold [gap]",
+      "min_samples": null,
+      "depends_on": [
+        "R1",
+        "R2"
+      ],
+      "counts_in_overall": false,
+      "counts_in_external": false
+    },
+    {
+      "id": "E1.ego.adjacent_lane#peak_decel_mps2",
+      "cell_id": "E1.ego.adjacent_lane",
+      "cell_status": "active",
+      "quantity": "peak_decel_mps2",
+      "reference_event": "body_edge_crosses_lane_line",
+      "verdict": "record_only",
+      "threshold": {
+        "kind": "none"
+      },
+      "source": "spec 4.2 E1; K2 4.3 has no peer-reviewed threshold [gap]",
+      "min_samples": null,
+      "depends_on": [
+        "R1",
+        "R2"
+      ],
+      "counts_in_overall": false,
+      "counts_in_external": false
+    },
+    {
+      "id": "E1.ego.adjacent_lane#lateral_evasion_m",
+      "cell_id": "E1.ego.adjacent_lane",
+      "cell_status": "active",
+      "quantity": "lateral_evasion_m",
+      "reference_event": "body_edge_crosses_lane_line",
+      "verdict": "record_only",
+      "threshold": {
+        "kind": "none"
+      },
+      "source": "spec 4.2 E1; K2 4.3 has no peer-reviewed threshold [gap]",
+      "min_samples": null,
+      "depends_on": [
+        "R1",
+        "R2"
+      ],
+      "counts_in_overall": false,
+      "counts_in_external": false
+    },
+    {
+      "id": "E1.ego.adjacent_lane#r157_wander_trigger_m",
+      "cell_id": "E1.ego.adjacent_lane",
+      "cell_status": "active",
+      "quantity": "r157_wander_trigger_m",
+      "reference_event": "body_edge_crosses_lane_line",
+      "verdict": "implementation_check",
+      "threshold": {
+        "kind": "value",
+        "value": 0.375,
+        "unit": "m"
+      },
+      "source": "R157 Annex 3 (0.375 m), K2 #1",
+      "min_samples": 1,
+      "depends_on": [
+        "R1",
+        "R2"
+      ],
+      "counts_in_overall": false,
+      "counts_in_external": false
+    },
+    {
+      "id": "E1.nb_side.same_lane_rear#perception_time_s",
+      "cell_id": "E1.nb_side.same_lane_rear",
+      "cell_status": "active",
+      "quantity": "perception_time_s",
+      "reference_event": "body_edge_crosses_lane_line",
+      "verdict": "record_only",
+      "threshold": {
+        "kind": "none"
+      },
+      "source": "spec 4.2 E1; K2 4.3 has no peer-reviewed threshold [gap]",
+      "min_samples": null,
+      "depends_on": [
+        "R1",
+        "R2"
+      ],
+      "counts_in_overall": false,
+      "counts_in_external": false
+    },
+    {
+      "id": "E1.nb_side.same_lane_rear#peak_decel_mps2",
+      "cell_id": "E1.nb_side.same_lane_rear",
+      "cell_status": "active",
+      "quantity": "peak_decel_mps2",
+      "reference_event": "body_edge_crosses_lane_line",
+      "verdict": "record_only",
+      "threshold": {
+        "kind": "none"
+      },
+      "source": "spec 4.2 E1; K2 4.3 has no peer-reviewed threshold [gap]",
+      "min_samples": null,
+      "depends_on": [
+        "R1",
+        "R2"
+      ],
+      "counts_in_overall": false,
+      "counts_in_external": false
+    },
+    {
+      "id": "E1.nb_side.same_lane_rear#lateral_evasion_m",
+      "cell_id": "E1.nb_side.same_lane_rear",
+      "cell_status": "active",
+      "quantity": "lateral_evasion_m",
+      "reference_event": "body_edge_crosses_lane_line",
+      "verdict": "record_only",
+      "threshold": {
+        "kind": "none"
+      },
+      "source": "spec 4.2 E1; K2 4.3 has no peer-reviewed threshold [gap]",
+      "min_samples": null,
+      "depends_on": [
+        "R1",
+        "R2"
+      ],
+      "counts_in_overall": false,
+      "counts_in_external": false
+    },
+    {
+      "id": "E1.nb_side.same_lane_rear#r157_wander_trigger_m",
+      "cell_id": "E1.nb_side.same_lane_rear",
+      "cell_status": "active",
+      "quantity": "r157_wander_trigger_m",
+      "reference_event": "body_edge_crosses_lane_line",
+      "verdict": "implementation_check",
+      "threshold": {
+        "kind": "value",
+        "value": 0.375,
+        "unit": "m"
+      },
+      "source": "R157 Annex 3 (0.375 m), K2 #1",
+      "min_samples": 1,
+      "depends_on": [
+        "R1",
+        "R2"
+      ],
+      "counts_in_overall": false,
+      "counts_in_external": false
+    },
+    {
+      "id": "E1.nb_side.adjacent_lane#perception_time_s",
+      "cell_id": "E1.nb_side.adjacent_lane",
+      "cell_status": "active",
+      "quantity": "perception_time_s",
+      "reference_event": "body_edge_crosses_lane_line",
+      "verdict": "record_only",
+      "threshold": {
+        "kind": "none"
+      },
+      "source": "spec 4.2 E1; K2 4.3 has no peer-reviewed threshold [gap]",
+      "min_samples": null,
+      "depends_on": [
+        "R1",
+        "R2"
+      ],
+      "counts_in_overall": false,
+      "counts_in_external": false
+    },
+    {
+      "id": "E1.nb_side.adjacent_lane#peak_decel_mps2",
+      "cell_id": "E1.nb_side.adjacent_lane",
+      "cell_status": "active",
+      "quantity": "peak_decel_mps2",
+      "reference_event": "body_edge_crosses_lane_line",
+      "verdict": "record_only",
+      "threshold": {
+        "kind": "none"
+      },
+      "source": "spec 4.2 E1; K2 4.3 has no peer-reviewed threshold [gap]",
+      "min_samples": null,
+      "depends_on": [
+        "R1",
+        "R2"
+      ],
+      "counts_in_overall": false,
+      "counts_in_external": false
+    },
+    {
+      "id": "E1.nb_side.adjacent_lane#lateral_evasion_m",
+      "cell_id": "E1.nb_side.adjacent_lane",
+      "cell_status": "active",
+      "quantity": "lateral_evasion_m",
+      "reference_event": "body_edge_crosses_lane_line",
+      "verdict": "record_only",
+      "threshold": {
+        "kind": "none"
+      },
+      "source": "spec 4.2 E1; K2 4.3 has no peer-reviewed threshold [gap]",
+      "min_samples": null,
+      "depends_on": [
+        "R1",
+        "R2"
+      ],
+      "counts_in_overall": false,
+      "counts_in_external": false
+    },
+    {
+      "id": "E1.nb_side.adjacent_lane#r157_wander_trigger_m",
+      "cell_id": "E1.nb_side.adjacent_lane",
+      "cell_status": "active",
+      "quantity": "r157_wander_trigger_m",
+      "reference_event": "body_edge_crosses_lane_line",
+      "verdict": "implementation_check",
+      "threshold": {
+        "kind": "value",
+        "value": 0.375,
+        "unit": "m"
+      },
+      "source": "R157 Annex 3 (0.375 m), K2 #1",
+      "min_samples": 1,
+      "depends_on": [
+        "R1",
+        "R2"
+      ],
+      "counts_in_overall": false,
+      "counts_in_external": false
+    },
+    {
+      "id": "E2.ego.same_lane_rear#brake_onset_rel_t0_s",
+      "cell_id": "E2.ego.same_lane_rear",
+      "cell_status": "active",
+      "quantity": "brake_onset_rel_t0_s",
+      "reference_event": "body_edge_crosses_lane_line",
+      "verdict": "record_only",
+      "threshold": {
+        "kind": "none"
+      },
+      "source": "Olleja 2025, #10 (critical cut-ins only)",
+      "min_samples": null,
+      "depends_on": [
+        "R1",
+        "R2",
+        "R3",
+        "1b"
+      ],
+      "counts_in_overall": false,
+      "counts_in_external": false,
+      "downgraded_reason": "Olleja 2025 reports lateral distance at brake onset (LDBO, -0.23 m), not time rel t0; per ruling G32A-30, brake_onset_rel_t0_s stays record_only while E2#ldbo_m evaluates LDBO.",
+      "population": "All ok E2 baseline cases (36-case grid: pre-THW >= 3.0 s, cutter_slower_by_mps in {0, 3, 6}); Olleja 2025 references 38 SHRP2 critical near-crash cut-ins, TTC distribution unobtainable so no TTC filter is applied.",
+      "caveat": "G32A-27 I1: under current CorridorWorld, core rear vehicles perceive the physics.moving cutter as a speed-0 roadside_stop, so rear brake onset can precede t0 and cutter_slower_by_mps does not alter rear perception.",
+      "note": "t0BodyEdgeCrossing uses unrotated y + direction * width_m / 2 and ignores yaw (G32A-9)."
+    },
+    {
+      "id": "E2.ego.same_lane_rear#ldbo_m",
+      "cell_id": "E2.ego.same_lane_rear",
+      "cell_status": "active",
+      "quantity": "ldbo_m",
+      "reference_event": "rear_brake_onset",
+      "verdict": "band_median",
+      "threshold": {
+        "kind": "band_median",
+        "median": -0.23,
+        "tolerance_ref": 0.005,
+        "tolerance_basis": "reporting_precision_half_last_digit",
+        "ci": "bootstrap95_of_sim_median",
+        "unit": "m",
+        "reference_metric": "LDBO_human_median_m",
+        "sim_adapter": "verdicts.collectBaselineOutcomes(e2, m => m.ldbo_m)"
+      },
+      "source": "Olleja 2025, #10 (critical cut-ins only)",
+      "min_samples": 5,
+      "depends_on": [
+        "R1",
+        "R2",
+        "R3",
+        "1b"
+      ],
+      "counts_in_overall": true,
+      "counts_in_external": false,
+      "population": "All ok E2 baseline cases (36-case grid: pre-THW >= 3.0 s, cutter_slower_by_mps in {0, 3, 6}); Olleja 2025 references 38 SHRP2 critical near-crash cut-ins, TTC distribution unobtainable so no TTC filter is applied.",
+      "caveat": "G32A-27 I1: under current CorridorWorld, core rear vehicles perceive the physics.moving cutter as a speed-0 roadside_stop, so rear brake onset can precede t0 and cutter_slower_by_mps does not alter rear perception.",
+      "min_samples_rule": "n < min_samples yields not_evaluated (never pass); not_evaluated on a counts_in_overall row is not a pass under spec 6.4.",
+      "note": "Olleja 2025 LDBO: cutter nearest-corner lateral distance to lane line at rear brake onset (negative = before crossing, positive = crossed). tolerance_ref = 0.005 m is reporting precision (half last printed decimal digit of -0.23 m), not a raster digitising tolerance."
+    },
+    {
+      "id": "E2.ego.same_lane_rear#ldbo_fraction_before_crossing",
+      "cell_id": "E2.ego.same_lane_rear",
+      "cell_status": "active",
+      "quantity": "ldbo_fraction_before_crossing",
+      "reference_event": "rear_brake_onset",
+      "verdict": "record_only",
+      "threshold": {
+        "kind": "none"
+      },
+      "source": "Olleja 2025, #10 (critical cut-ins only)",
+      "min_samples": null,
+      "depends_on": [
+        "R1",
+        "R2",
+        "R3",
+        "1b"
+      ],
+      "counts_in_overall": false,
+      "counts_in_external": false,
+      "population": "All ok E2 baseline cases (36-case grid: pre-THW >= 3.0 s, cutter_slower_by_mps in {0, 3, 6}); Olleja 2025 references 38 SHRP2 critical near-crash cut-ins, TTC distribution unobtainable so no TTC filter is applied.",
+      "caveat": "G32A-27 I1: under current CorridorWorld, core rear vehicles perceive the physics.moving cutter as a speed-0 roadside_stop, so rear brake onset can precede t0 and cutter_slower_by_mps does not alter rear perception.",
+      "reference_value": 0.63,
+      "reference_metric": "LDBO_human_fraction_before_pov_crosses_line",
+      "note": "Olleja 2025 Fig. 5A reports 63% (0.63) of 38 human drivers reacted while the POV was still entirely in its initial lane (ldbo_m < 0). Brief verdict types (VERDICTS) have no binomial-proportion verdict, so this row is record_only (ruling G32A-30)."
+    },
+    {
+      "id": "E2.ego.same_lane_rear#max_decel_smoothed_mps2",
+      "cell_id": "E2.ego.same_lane_rear",
+      "cell_status": "active",
+      "quantity": "max_decel_smoothed_mps2",
+      "reference_event": null,
+      "verdict": "external_check",
+      "threshold": {
+        "kind": "no_contradiction",
+        "method": "ngsim.compare"
+      },
+      "source": "NGSIM US-101, K3 §4",
+      "min_samples": 30,
+      "depends_on": [
+        "R1",
+        "R2",
+        "R3",
+        "1b"
+      ],
+      "counts_in_overall": false,
+      "counts_in_external": true
+    },
+    {
+      "id": "E2.ego.same_lane_rear#headway_recovery_s",
+      "cell_id": "E2.ego.same_lane_rear",
+      "cell_status": "active",
+      "quantity": "headway_recovery_s",
+      "reference_event": null,
+      "verdict": "external_check",
+      "threshold": {
+        "kind": "no_contradiction",
+        "method": "ngsim.compare"
+      },
+      "source": "NGSIM US-101, K3 §4",
+      "min_samples": 30,
+      "depends_on": [
+        "R1",
+        "R2",
+        "R3",
+        "1b"
+      ],
+      "counts_in_overall": false,
+      "counts_in_external": true
+    },
+    {
+      "id": "E2.ego.same_lane_rear#decel_vs_capability",
+      "cell_id": "E2.ego.same_lane_rear",
+      "cell_status": "active",
+      "quantity": "decel_vs_capability",
+      "reference_event": null,
+      "verdict": "hard_bound",
+      "threshold": {
+        "kind": "upper",
+        "formula": "min(library_decel_capability_mps2 * grip_scale, 0.92 * mu * 9.80665)",
+        "abs_tol": 1e-9
+      },
+      "source": "spec 4.2 E2 (deceleration within vehicle capability)",
+      "min_samples": 1,
+      "depends_on": [
+        "R1",
+        "R2",
+        "R3",
+        "1b"
+      ],
+      "counts_in_overall": true,
+      "counts_in_external": false
+    },
+    {
+      "id": "E2.nb_side.same_lane_rear#brake_onset_rel_t0_s",
+      "cell_id": "E2.nb_side.same_lane_rear",
+      "cell_status": "active",
+      "quantity": "brake_onset_rel_t0_s",
+      "reference_event": "body_edge_crosses_lane_line",
+      "verdict": "record_only",
+      "threshold": {
+        "kind": "none"
+      },
+      "source": "Olleja 2025, #10 (critical cut-ins only)",
+      "min_samples": null,
+      "depends_on": [
+        "R1",
+        "R2",
+        "R3",
+        "1b"
+      ],
+      "counts_in_overall": false,
+      "counts_in_external": false,
+      "downgraded_reason": "Olleja 2025 reports lateral distance at brake onset (LDBO, -0.23 m), not time rel t0; per ruling G32A-30, brake_onset_rel_t0_s stays record_only while E2#ldbo_m evaluates LDBO.",
+      "population": "All ok E2 baseline cases (36-case grid: pre-THW >= 3.0 s, cutter_slower_by_mps in {0, 3, 6}); Olleja 2025 references 38 SHRP2 critical near-crash cut-ins, TTC distribution unobtainable so no TTC filter is applied.",
+      "caveat": "G32A-27 I1: under current CorridorWorld, core rear vehicles perceive the physics.moving cutter as a speed-0 roadside_stop, so rear brake onset can precede t0 and cutter_slower_by_mps does not alter rear perception.",
+      "note": "t0BodyEdgeCrossing uses unrotated y + direction * width_m / 2 and ignores yaw (G32A-9)."
+    },
+    {
+      "id": "E2.nb_side.same_lane_rear#ldbo_m",
+      "cell_id": "E2.nb_side.same_lane_rear",
+      "cell_status": "active",
+      "quantity": "ldbo_m",
+      "reference_event": "rear_brake_onset",
+      "verdict": "band_median",
+      "threshold": {
+        "kind": "band_median",
+        "median": -0.23,
+        "tolerance_ref": 0.005,
+        "tolerance_basis": "reporting_precision_half_last_digit",
+        "ci": "bootstrap95_of_sim_median",
+        "unit": "m",
+        "reference_metric": "LDBO_human_median_m",
+        "sim_adapter": "verdicts.collectBaselineOutcomes(e2, m => m.ldbo_m)"
+      },
+      "source": "Olleja 2025, #10 (critical cut-ins only)",
+      "min_samples": 5,
+      "depends_on": [
+        "R1",
+        "R2",
+        "R3",
+        "1b"
+      ],
+      "counts_in_overall": true,
+      "counts_in_external": false,
+      "population": "All ok E2 baseline cases (36-case grid: pre-THW >= 3.0 s, cutter_slower_by_mps in {0, 3, 6}); Olleja 2025 references 38 SHRP2 critical near-crash cut-ins, TTC distribution unobtainable so no TTC filter is applied.",
+      "caveat": "G32A-27 I1: under current CorridorWorld, core rear vehicles perceive the physics.moving cutter as a speed-0 roadside_stop, so rear brake onset can precede t0 and cutter_slower_by_mps does not alter rear perception.",
+      "min_samples_rule": "n < min_samples yields not_evaluated (never pass); not_evaluated on a counts_in_overall row is not a pass under spec 6.4.",
+      "note": "Olleja 2025 LDBO: cutter nearest-corner lateral distance to lane line at rear brake onset (negative = before crossing, positive = crossed). tolerance_ref = 0.005 m is reporting precision (half last printed decimal digit of -0.23 m), not a raster digitising tolerance."
+    },
+    {
+      "id": "E2.nb_side.same_lane_rear#ldbo_fraction_before_crossing",
+      "cell_id": "E2.nb_side.same_lane_rear",
+      "cell_status": "active",
+      "quantity": "ldbo_fraction_before_crossing",
+      "reference_event": "rear_brake_onset",
+      "verdict": "record_only",
+      "threshold": {
+        "kind": "none"
+      },
+      "source": "Olleja 2025, #10 (critical cut-ins only)",
+      "min_samples": null,
+      "depends_on": [
+        "R1",
+        "R2",
+        "R3",
+        "1b"
+      ],
+      "counts_in_overall": false,
+      "counts_in_external": false,
+      "population": "All ok E2 baseline cases (36-case grid: pre-THW >= 3.0 s, cutter_slower_by_mps in {0, 3, 6}); Olleja 2025 references 38 SHRP2 critical near-crash cut-ins, TTC distribution unobtainable so no TTC filter is applied.",
+      "caveat": "G32A-27 I1: under current CorridorWorld, core rear vehicles perceive the physics.moving cutter as a speed-0 roadside_stop, so rear brake onset can precede t0 and cutter_slower_by_mps does not alter rear perception.",
+      "reference_value": 0.63,
+      "reference_metric": "LDBO_human_fraction_before_pov_crosses_line",
+      "note": "Olleja 2025 Fig. 5A reports 63% (0.63) of 38 human drivers reacted while the POV was still entirely in its initial lane (ldbo_m < 0). Brief verdict types (VERDICTS) have no binomial-proportion verdict, so this row is record_only (ruling G32A-30)."
+    },
+    {
+      "id": "E2.nb_side.same_lane_rear#max_decel_smoothed_mps2",
+      "cell_id": "E2.nb_side.same_lane_rear",
+      "cell_status": "active",
+      "quantity": "max_decel_smoothed_mps2",
+      "reference_event": null,
+      "verdict": "external_check",
+      "threshold": {
+        "kind": "no_contradiction",
+        "method": "ngsim.compare"
+      },
+      "source": "NGSIM US-101, K3 §4",
+      "min_samples": 30,
+      "depends_on": [
+        "R1",
+        "R2",
+        "R3",
+        "1b"
+      ],
+      "counts_in_overall": false,
+      "counts_in_external": true
+    },
+    {
+      "id": "E2.nb_side.same_lane_rear#headway_recovery_s",
+      "cell_id": "E2.nb_side.same_lane_rear",
+      "cell_status": "active",
+      "quantity": "headway_recovery_s",
+      "reference_event": null,
+      "verdict": "external_check",
+      "threshold": {
+        "kind": "no_contradiction",
+        "method": "ngsim.compare"
+      },
+      "source": "NGSIM US-101, K3 §4",
+      "min_samples": 30,
+      "depends_on": [
+        "R1",
+        "R2",
+        "R3",
+        "1b"
+      ],
+      "counts_in_overall": false,
+      "counts_in_external": true
+    },
+    {
+      "id": "E2.nb_side.same_lane_rear#decel_vs_capability",
+      "cell_id": "E2.nb_side.same_lane_rear",
+      "cell_status": "active",
+      "quantity": "decel_vs_capability",
+      "reference_event": null,
+      "verdict": "hard_bound",
+      "threshold": {
+        "kind": "upper",
+        "formula": "min(library_decel_capability_mps2 * grip_scale, 0.92 * mu * 9.80665)",
+        "abs_tol": 1e-9
+      },
+      "source": "spec 4.2 E2 (deceleration within vehicle capability)",
+      "min_samples": 1,
+      "depends_on": [
+        "R1",
+        "R2",
+        "R3",
+        "1b"
+      ],
+      "counts_in_overall": true,
+      "counts_in_external": false
+    },
+    {
+      "id": "E3.nb_front.same_lane_rear#decel_vs_capability",
+      "cell_id": "E3.nb_front.same_lane_rear",
+      "cell_status": "active",
+      "quantity": "decel_vs_capability",
+      "reference_event": null,
+      "verdict": "hard_bound",
+      "threshold": {
+        "kind": "upper",
+        "formula": "min(library_decel_capability_mps2 * grip_scale, 0.92 * mu * 9.80665)",
+        "abs_tol": 1e-9
+      },
+      "source": "spec 4.2 E3 (deceleration within vehicle capability)",
+      "min_samples": 1,
+      "depends_on": [
+        "R3",
+        "R4",
+        "1b"
+      ],
+      "counts_in_overall": true,
+      "counts_in_external": false
+    },
+    {
+      "id": "E3.nb_front.same_lane_rear#jerk_vs_own_trait",
+      "cell_id": "E3.nb_front.same_lane_rear",
+      "cell_status": "active",
+      "quantity": "jerk_vs_own_trait",
+      "reference_event": null,
+      "verdict": "hard_bound",
+      "threshold": {
+        "kind": "per_vehicle_trait",
+        "depends_on": [
+          "R4",
+          "D54"
+        ],
+        "abs_tol": 1e-9
+      },
+      "source": "spec 4.2 E3 (jerk within the vehicle's own trait, R4)",
+      "min_samples": 1,
+      "depends_on": [
+        "R3",
+        "R4",
+        "1b"
+      ],
+      "counts_in_overall": true,
+      "counts_in_external": false,
+      "note": "Threshold is per_vehicle_trait (depends on R4 and D54); while unresolved it evaluates to not_evaluated, which is not a pass in spec 6.4 overall aggregation."
+    },
+    {
+      "id": "E3.nb_front.same_lane_rear#reaction_time_s",
+      "cell_id": "E3.nb_front.same_lane_rear",
+      "cell_status": "active",
+      "quantity": "reaction_time_s",
+      "reference_event": null,
+      "verdict": "record_only",
+      "threshold": {
+        "kind": "none"
+      },
+      "source": "spec 4.2 E3",
+      "min_samples": null,
+      "depends_on": [
+        "R3",
+        "R4",
+        "1b"
+      ],
+      "counts_in_overall": false,
+      "counts_in_external": false
+    },
+    {
+      "id": "E3.nb_front.same_lane_rear#thw_2s",
+      "cell_id": "E3.nb_front.same_lane_rear",
+      "cell_status": "active",
+      "quantity": "thw_2s",
+      "reference_event": null,
+      "verdict": "implementation_check",
+      "threshold": {
+        "kind": "value",
+        "value": 2,
+        "unit": "s"
+      },
+      "source": "R157 THW 2.0 s",
+      "min_samples": 1,
+      "depends_on": [
+        "R3",
+        "R4",
+        "1b"
+      ],
+      "counts_in_overall": false,
+      "counts_in_external": false
+    },
+    {
+      "id": "E4.ego.same_lane_rear#brake_onset_vs_urgency",
+      "cell_id": "E4.ego.same_lane_rear",
+      "cell_status": "pending_dependency",
+      "quantity": "brake_onset_vs_urgency",
+      "reference_event": null,
+      "verdict": "range_band",
+      "threshold": {
+        "kind": "band",
+        "figure": "markkula2016-fig10",
+        "quantity_measured": "alpha_B",
+        "z_05": -1.6448536269514722,
+        "rule": "Per-stratum P5-P95 from Markkula 2016 Fig. 10 fitted alpha_B distributions with normal quantile z0.05 = -1.6448536269514722: eyes-on-threat uses normal P5 = mu + z0.05*sigma, P95 = mu - z0.05*sigma (tol = tol_mu + |z0.05|*tol_sigma); eyes-off-threat uses log-normal in ln x, P5 = exp(mu + z0.05*sigma), P95 = exp(mu - z0.05*sigma) (bounds widened by +/-tol_mu and +tol_sigma). Top-level low/high use car_eyes_on_threat; stratified checks evaluate threshold.strata[stratum].",
+        "low": -0.2702318199506843,
+        "high": 0.7102318199506843,
+        "tolerance": 0.013224268134757362,
+        "strata": {
+          "car_eyes_on_threat": {
+            "distribution": "normal",
+            "n": 94,
+            "mu": 0.22,
+            "sigma": 0.29,
+            "tol_mu": 0.005,
+            "tol_sigma": 0.005,
+            "p5": -0.25700755181592694,
+            "p95": 0.6970075518159269,
+            "low": -0.2702318199506843,
+            "high": 0.7102318199506843,
+            "tolerance": 0.013224268134757362
+          },
+          "car_eyes_off_threat": {
+            "distribution": "lognormal_of_ln_x",
+            "n": 115,
+            "mu": -1.4,
+            "sigma": 0.71,
+            "tol_mu": 0.005,
+            "tol_sigma": 0.005,
+            "p5": 0.07670057490496295,
+            "p95": 0.7928240785752343,
+            "low": 0.07569294321675875,
+            "high": 0.8033782284179216,
+            "tol_low": 0.001007631688204197,
+            "tol_high": 0.010554149842687321,
+            "tolerance": 0.010554149842687321
+          },
+          "truck_bus_eyes_on_threat": {
+            "distribution": "normal",
+            "n": 11,
+            "mu": 0.27,
+            "sigma": 0.4,
+            "tol_mu": 0.005,
+            "tol_sigma": 0.005,
+            "p5": -0.38794145078058895,
+            "p95": 0.927941450780589,
+            "low": -0.4011657189153463,
+            "high": 0.9411657189153464,
+            "tolerance": 0.013224268134757362
+          },
+          "truck_bus_eyes_off_threat": {
+            "distribution": "lognormal_of_ln_x",
+            "n": 6,
+            "mu": -0.51,
+            "sigma": 0.85,
+            "tol_mu": 0.005,
+            "tol_sigma": 0.005,
+            "p5": 0.14835821130132087,
+            "p95": 2.430569477820793,
+            "low": 0.14640919807556949,
+            "high": 2.462925450810517,
+            "tol_low": 0.0019490132257513892,
+            "tol_high": 0.03235597298972426,
+            "tolerance": 0.03235597298972426
+          }
+        }
+      },
+      "source": "Markkula 2016, #13 (values to be extracted from the figures)",
+      "min_samples": 5,
+      "depends_on": [
+        "G27-1b",
+        "D14",
+        "G7"
+      ],
+      "counts_in_overall": false,
+      "counts_in_external": false,
+      "rule": "Per-stratum P5-P95 from Markkula 2016 Fig. 10 fitted alpha_B distributions with normal quantile z0.05 = -1.6448536269514722: eyes-on-threat uses normal P5 = mu + z0.05*sigma, P95 = mu - z0.05*sigma (tol = tol_mu + |z0.05|*tol_sigma); eyes-off-threat uses log-normal in ln x, P5 = exp(mu + z0.05*sigma), P95 = exp(mu - z0.05*sigma) (bounds widened by +/-tol_mu and +tol_sigma). Top-level low/high use car_eyes_on_threat; stratified checks evaluate threshold.strata[stratum].",
+      "min_samples_rule": "n < min_samples yields not_evaluated (never pass); not_evaluated on a counts_in_overall row is not a pass under spec 6.4."
+    },
+    {
+      "id": "E4.ego.same_lane_rear#decel_vs_capability",
+      "cell_id": "E4.ego.same_lane_rear",
+      "cell_status": "pending_dependency",
+      "quantity": "decel_vs_capability",
+      "reference_event": null,
+      "verdict": "hard_bound",
+      "threshold": {
+        "kind": "upper",
+        "formula": "min(library_decel_capability_mps2 * grip_scale, 0.92 * mu * 9.80665)",
+        "abs_tol": 1e-9
+      },
+      "source": "spec 4.2 E4, #14",
+      "min_samples": 1,
+      "depends_on": [
+        "G27-1b",
+        "D14",
+        "G7"
+      ],
+      "counts_in_overall": false,
+      "counts_in_external": false
+    },
+    {
+      "id": "E4.ego.same_lane_rear#jerk_vs_own_trait",
+      "cell_id": "E4.ego.same_lane_rear",
+      "cell_status": "pending_dependency",
+      "quantity": "jerk_vs_own_trait",
+      "reference_event": null,
+      "verdict": "hard_bound",
+      "threshold": {
+        "kind": "per_vehicle_trait",
+        "depends_on": [
+          "R4",
+          "D54"
+        ],
+        "abs_tol": 1e-9
+      },
+      "source": "spec 4.2 E4, #14",
+      "min_samples": 1,
+      "depends_on": [
+        "G27-1b",
+        "D14",
+        "G7"
+      ],
+      "counts_in_overall": false,
+      "counts_in_external": false,
+      "note": "Threshold is per_vehicle_trait (depends on R4 and D54); while unresolved it evaluates to not_evaluated, which is not a pass in spec 6.4 overall aggregation."
+    },
+    {
+      "id": "E4.nb_front.same_lane_rear#brake_onset_vs_urgency",
+      "cell_id": "E4.nb_front.same_lane_rear",
+      "cell_status": "pending_dependency",
+      "quantity": "brake_onset_vs_urgency",
+      "reference_event": null,
+      "verdict": "range_band",
+      "threshold": {
+        "kind": "band",
+        "figure": "markkula2016-fig10",
+        "quantity_measured": "alpha_B",
+        "z_05": -1.6448536269514722,
+        "rule": "Per-stratum P5-P95 from Markkula 2016 Fig. 10 fitted alpha_B distributions with normal quantile z0.05 = -1.6448536269514722: eyes-on-threat uses normal P5 = mu + z0.05*sigma, P95 = mu - z0.05*sigma (tol = tol_mu + |z0.05|*tol_sigma); eyes-off-threat uses log-normal in ln x, P5 = exp(mu + z0.05*sigma), P95 = exp(mu - z0.05*sigma) (bounds widened by +/-tol_mu and +tol_sigma). Top-level low/high use car_eyes_on_threat; stratified checks evaluate threshold.strata[stratum].",
+        "low": -0.2702318199506843,
+        "high": 0.7102318199506843,
+        "tolerance": 0.013224268134757362,
+        "strata": {
+          "car_eyes_on_threat": {
+            "distribution": "normal",
+            "n": 94,
+            "mu": 0.22,
+            "sigma": 0.29,
+            "tol_mu": 0.005,
+            "tol_sigma": 0.005,
+            "p5": -0.25700755181592694,
+            "p95": 0.6970075518159269,
+            "low": -0.2702318199506843,
+            "high": 0.7102318199506843,
+            "tolerance": 0.013224268134757362
+          },
+          "car_eyes_off_threat": {
+            "distribution": "lognormal_of_ln_x",
+            "n": 115,
+            "mu": -1.4,
+            "sigma": 0.71,
+            "tol_mu": 0.005,
+            "tol_sigma": 0.005,
+            "p5": 0.07670057490496295,
+            "p95": 0.7928240785752343,
+            "low": 0.07569294321675875,
+            "high": 0.8033782284179216,
+            "tol_low": 0.001007631688204197,
+            "tol_high": 0.010554149842687321,
+            "tolerance": 0.010554149842687321
+          },
+          "truck_bus_eyes_on_threat": {
+            "distribution": "normal",
+            "n": 11,
+            "mu": 0.27,
+            "sigma": 0.4,
+            "tol_mu": 0.005,
+            "tol_sigma": 0.005,
+            "p5": -0.38794145078058895,
+            "p95": 0.927941450780589,
+            "low": -0.4011657189153463,
+            "high": 0.9411657189153464,
+            "tolerance": 0.013224268134757362
+          },
+          "truck_bus_eyes_off_threat": {
+            "distribution": "lognormal_of_ln_x",
+            "n": 6,
+            "mu": -0.51,
+            "sigma": 0.85,
+            "tol_mu": 0.005,
+            "tol_sigma": 0.005,
+            "p5": 0.14835821130132087,
+            "p95": 2.430569477820793,
+            "low": 0.14640919807556949,
+            "high": 2.462925450810517,
+            "tol_low": 0.0019490132257513892,
+            "tol_high": 0.03235597298972426,
+            "tolerance": 0.03235597298972426
+          }
+        }
+      },
+      "source": "Markkula 2016, #13 (values to be extracted from the figures)",
+      "min_samples": 5,
+      "depends_on": [
+        "G27-1b",
+        "D14",
+        "G7"
+      ],
+      "counts_in_overall": false,
+      "counts_in_external": false,
+      "rule": "Per-stratum P5-P95 from Markkula 2016 Fig. 10 fitted alpha_B distributions with normal quantile z0.05 = -1.6448536269514722: eyes-on-threat uses normal P5 = mu + z0.05*sigma, P95 = mu - z0.05*sigma (tol = tol_mu + |z0.05|*tol_sigma); eyes-off-threat uses log-normal in ln x, P5 = exp(mu + z0.05*sigma), P95 = exp(mu - z0.05*sigma) (bounds widened by +/-tol_mu and +tol_sigma). Top-level low/high use car_eyes_on_threat; stratified checks evaluate threshold.strata[stratum].",
+      "min_samples_rule": "n < min_samples yields not_evaluated (never pass); not_evaluated on a counts_in_overall row is not a pass under spec 6.4."
+    },
+    {
+      "id": "E4.nb_front.same_lane_rear#decel_vs_capability",
+      "cell_id": "E4.nb_front.same_lane_rear",
+      "cell_status": "pending_dependency",
+      "quantity": "decel_vs_capability",
+      "reference_event": null,
+      "verdict": "hard_bound",
+      "threshold": {
+        "kind": "upper",
+        "formula": "min(library_decel_capability_mps2 * grip_scale, 0.92 * mu * 9.80665)",
+        "abs_tol": 1e-9
+      },
+      "source": "spec 4.2 E4, #14",
+      "min_samples": 1,
+      "depends_on": [
+        "G27-1b",
+        "D14",
+        "G7"
+      ],
+      "counts_in_overall": false,
+      "counts_in_external": false
+    },
+    {
+      "id": "E4.nb_front.same_lane_rear#jerk_vs_own_trait",
+      "cell_id": "E4.nb_front.same_lane_rear",
+      "cell_status": "pending_dependency",
+      "quantity": "jerk_vs_own_trait",
+      "reference_event": null,
+      "verdict": "hard_bound",
+      "threshold": {
+        "kind": "per_vehicle_trait",
+        "depends_on": [
+          "R4",
+          "D54"
+        ],
+        "abs_tol": 1e-9
+      },
+      "source": "spec 4.2 E4, #14",
+      "min_samples": 1,
+      "depends_on": [
+        "G27-1b",
+        "D14",
+        "G7"
+      ],
+      "counts_in_overall": false,
+      "counts_in_external": false,
+      "note": "Threshold is per_vehicle_trait (depends on R4 and D54); while unresolved it evaluates to not_evaluated, which is not a pass in spec 6.4 overall aggregation."
+    },
+    {
+      "id": "E5.ego.same_lane_rear#bypass_or_wait",
+      "cell_id": "E5.ego.same_lane_rear",
+      "cell_status": "active",
+      "quantity": "bypass_or_wait",
+      "reference_event": null,
+      "verdict": "record_only",
+      "threshold": {
+        "kind": "none"
+      },
+      "source": "K2 §7.2 (qualitative only)",
+      "min_samples": null,
+      "depends_on": [
+        "R1",
+        "R5"
+      ],
+      "counts_in_overall": false,
+      "counts_in_external": false
+    },
+    {
+      "id": "E5.ego.same_lane_rear#min_ttc_s",
+      "cell_id": "E5.ego.same_lane_rear",
+      "cell_status": "active",
+      "quantity": "min_ttc_s",
+      "reference_event": null,
+      "verdict": "record_only",
+      "threshold": {
+        "kind": "none"
+      },
+      "source": "K2 §7.2 (qualitative only)",
+      "min_samples": null,
+      "depends_on": [
+        "R1",
+        "R5"
+      ],
+      "counts_in_overall": false,
+      "counts_in_external": false
+    },
+    {
+      "id": "E5.ego.adjacent_lane#bypass_or_wait",
+      "cell_id": "E5.ego.adjacent_lane",
+      "cell_status": "active",
+      "quantity": "bypass_or_wait",
+      "reference_event": null,
+      "verdict": "record_only",
+      "threshold": {
+        "kind": "none"
+      },
+      "source": "K2 §7.2 (qualitative only)",
+      "min_samples": null,
+      "depends_on": [
+        "R1",
+        "R5"
+      ],
+      "counts_in_overall": false,
+      "counts_in_external": false
+    },
+    {
+      "id": "E5.ego.adjacent_lane#min_ttc_s",
+      "cell_id": "E5.ego.adjacent_lane",
+      "cell_status": "active",
+      "quantity": "min_ttc_s",
+      "reference_event": null,
+      "verdict": "record_only",
+      "threshold": {
+        "kind": "none"
+      },
+      "source": "K2 §7.2 (qualitative only)",
+      "min_samples": null,
+      "depends_on": [
+        "R1",
+        "R5"
+      ],
+      "counts_in_overall": false,
+      "counts_in_external": false
+    },
+    {
+      "id": "E5.nb_front.same_lane_rear#bypass_or_wait",
+      "cell_id": "E5.nb_front.same_lane_rear",
+      "cell_status": "active",
+      "quantity": "bypass_or_wait",
+      "reference_event": null,
+      "verdict": "record_only",
+      "threshold": {
+        "kind": "none"
+      },
+      "source": "K2 §7.2 (qualitative only)",
+      "min_samples": null,
+      "depends_on": [
+        "R1",
+        "R5"
+      ],
+      "counts_in_overall": false,
+      "counts_in_external": false
+    },
+    {
+      "id": "E5.nb_front.same_lane_rear#min_ttc_s",
+      "cell_id": "E5.nb_front.same_lane_rear",
+      "cell_status": "active",
+      "quantity": "min_ttc_s",
+      "reference_event": null,
+      "verdict": "record_only",
+      "threshold": {
+        "kind": "none"
+      },
+      "source": "K2 §7.2 (qualitative only)",
+      "min_samples": null,
+      "depends_on": [
+        "R1",
+        "R5"
+      ],
+      "counts_in_overall": false,
+      "counts_in_external": false
+    },
+    {
+      "id": "E5.nb_front.adjacent_lane#bypass_or_wait",
+      "cell_id": "E5.nb_front.adjacent_lane",
+      "cell_status": "active",
+      "quantity": "bypass_or_wait",
+      "reference_event": null,
+      "verdict": "record_only",
+      "threshold": {
+        "kind": "none"
+      },
+      "source": "K2 §7.2 (qualitative only)",
+      "min_samples": null,
+      "depends_on": [
+        "R1",
+        "R5"
+      ],
+      "counts_in_overall": false,
+      "counts_in_external": false
+    },
+    {
+      "id": "E5.nb_front.adjacent_lane#min_ttc_s",
+      "cell_id": "E5.nb_front.adjacent_lane",
+      "cell_status": "active",
+      "quantity": "min_ttc_s",
+      "reference_event": null,
+      "verdict": "record_only",
+      "threshold": {
+        "kind": "none"
+      },
+      "source": "K2 §7.2 (qualitative only)",
+      "min_samples": null,
+      "depends_on": [
+        "R1",
+        "R5"
+      ],
+      "counts_in_overall": false,
+      "counts_in_external": false
+    },
+    {
+      "id": "E5.nb_rear.same_lane_rear#bypass_or_wait",
+      "cell_id": "E5.nb_rear.same_lane_rear",
+      "cell_status": "active",
+      "quantity": "bypass_or_wait",
+      "reference_event": null,
+      "verdict": "record_only",
+      "threshold": {
+        "kind": "none"
+      },
+      "source": "K2 §7.2 (qualitative only)",
+      "min_samples": null,
+      "depends_on": [
+        "R1",
+        "R5"
+      ],
+      "counts_in_overall": false,
+      "counts_in_external": false
+    },
+    {
+      "id": "E5.nb_rear.same_lane_rear#min_ttc_s",
+      "cell_id": "E5.nb_rear.same_lane_rear",
+      "cell_status": "active",
+      "quantity": "min_ttc_s",
+      "reference_event": null,
+      "verdict": "record_only",
+      "threshold": {
+        "kind": "none"
+      },
+      "source": "K2 §7.2 (qualitative only)",
+      "min_samples": null,
+      "depends_on": [
+        "R1",
+        "R5"
+      ],
+      "counts_in_overall": false,
+      "counts_in_external": false
+    },
+    {
+      "id": "E5.nb_rear.adjacent_lane#bypass_or_wait",
+      "cell_id": "E5.nb_rear.adjacent_lane",
+      "cell_status": "active",
+      "quantity": "bypass_or_wait",
+      "reference_event": null,
+      "verdict": "record_only",
+      "threshold": {
+        "kind": "none"
+      },
+      "source": "K2 §7.2 (qualitative only)",
+      "min_samples": null,
+      "depends_on": [
+        "R1",
+        "R5"
+      ],
+      "counts_in_overall": false,
+      "counts_in_external": false
+    },
+    {
+      "id": "E5.nb_rear.adjacent_lane#min_ttc_s",
+      "cell_id": "E5.nb_rear.adjacent_lane",
+      "cell_status": "active",
+      "quantity": "min_ttc_s",
+      "reference_event": null,
+      "verdict": "record_only",
+      "threshold": {
+        "kind": "none"
+      },
+      "source": "K2 §7.2 (qualitative only)",
+      "min_samples": null,
+      "depends_on": [
+        "R1",
+        "R5"
+      ],
+      "counts_in_overall": false,
+      "counts_in_external": false
+    },
+    {
+      "id": "E5.nb_side.same_lane_rear#bypass_or_wait",
+      "cell_id": "E5.nb_side.same_lane_rear",
+      "cell_status": "active",
+      "quantity": "bypass_or_wait",
+      "reference_event": null,
+      "verdict": "record_only",
+      "threshold": {
+        "kind": "none"
+      },
+      "source": "K2 §7.2 (qualitative only)",
+      "min_samples": null,
+      "depends_on": [
+        "R1",
+        "R5"
+      ],
+      "counts_in_overall": false,
+      "counts_in_external": false
+    },
+    {
+      "id": "E5.nb_side.same_lane_rear#min_ttc_s",
+      "cell_id": "E5.nb_side.same_lane_rear",
+      "cell_status": "active",
+      "quantity": "min_ttc_s",
+      "reference_event": null,
+      "verdict": "record_only",
+      "threshold": {
+        "kind": "none"
+      },
+      "source": "K2 §7.2 (qualitative only)",
+      "min_samples": null,
+      "depends_on": [
+        "R1",
+        "R5"
+      ],
+      "counts_in_overall": false,
+      "counts_in_external": false
+    },
+    {
+      "id": "E5.nb_side.adjacent_lane#bypass_or_wait",
+      "cell_id": "E5.nb_side.adjacent_lane",
+      "cell_status": "active",
+      "quantity": "bypass_or_wait",
+      "reference_event": null,
+      "verdict": "record_only",
+      "threshold": {
+        "kind": "none"
+      },
+      "source": "K2 §7.2 (qualitative only)",
+      "min_samples": null,
+      "depends_on": [
+        "R1",
+        "R5"
+      ],
+      "counts_in_overall": false,
+      "counts_in_external": false
+    },
+    {
+      "id": "E5.nb_side.adjacent_lane#min_ttc_s",
+      "cell_id": "E5.nb_side.adjacent_lane",
+      "cell_status": "active",
+      "quantity": "min_ttc_s",
+      "reference_event": null,
+      "verdict": "record_only",
+      "threshold": {
+        "kind": "none"
+      },
+      "source": "K2 §7.2 (qualitative only)",
+      "min_samples": null,
+      "depends_on": [
+        "R1",
+        "R5"
+      ],
+      "counts_in_overall": false,
+      "counts_in_external": false
+    },
+    {
+      "id": "E6.ego.ego#yaw_drift_rad",
+      "cell_id": "E6.ego.ego",
+      "cell_status": "active",
+      "quantity": "yaw_drift_rad",
+      "reference_event": null,
+      "verdict": "record_only",
+      "threshold": {
+        "kind": "none"
+      },
+      "source": "physics/g32-layer1 tyre deflation record",
+      "min_samples": null,
+      "depends_on": [
+        "Layer 1",
+        "R1"
+      ],
+      "counts_in_overall": false,
+      "counts_in_external": false
+    },
+    {
+      "id": "E6.ego.ego#lateral_drift_m",
+      "cell_id": "E6.ego.ego",
+      "cell_status": "active",
+      "quantity": "lateral_drift_m",
+      "reference_event": null,
+      "verdict": "record_only",
+      "threshold": {
+        "kind": "none"
+      },
+      "source": "physics/g32-layer1 tyre deflation record",
+      "min_samples": null,
+      "depends_on": [
+        "Layer 1",
+        "R1"
+      ],
+      "counts_in_overall": false,
+      "counts_in_external": false
+    },
+    {
+      "id": "E6.ego.same_lane_rear#min_ttc_s",
+      "cell_id": "E6.ego.same_lane_rear",
+      "cell_status": "active",
+      "quantity": "min_ttc_s",
+      "reference_event": null,
+      "verdict": "record_only",
+      "threshold": {
+        "kind": "none"
+      },
+      "source": "K2 §7.1 (qualitative only)",
+      "min_samples": null,
+      "depends_on": [
+        "Layer 1",
+        "R1"
+      ],
+      "counts_in_overall": false,
+      "counts_in_external": false
+    },
+    {
+      "id": "E6.ego.same_lane_rear#lateral_drift_m",
+      "cell_id": "E6.ego.same_lane_rear",
+      "cell_status": "active",
+      "quantity": "lateral_drift_m",
+      "reference_event": null,
+      "verdict": "record_only",
+      "threshold": {
+        "kind": "none"
+      },
+      "source": "K2 §7.1 (qualitative only)",
+      "min_samples": null,
+      "depends_on": [
+        "Layer 1",
+        "R1"
+      ],
+      "counts_in_overall": false,
+      "counts_in_external": false
+    },
+    {
+      "id": "E6.ego.adjacent_lane#min_ttc_s",
+      "cell_id": "E6.ego.adjacent_lane",
+      "cell_status": "active",
+      "quantity": "min_ttc_s",
+      "reference_event": null,
+      "verdict": "record_only",
+      "threshold": {
+        "kind": "none"
+      },
+      "source": "K2 §7.1 (qualitative only)",
+      "min_samples": null,
+      "depends_on": [
+        "Layer 1",
+        "R1"
+      ],
+      "counts_in_overall": false,
+      "counts_in_external": false
+    },
+    {
+      "id": "E6.ego.adjacent_lane#lateral_drift_m",
+      "cell_id": "E6.ego.adjacent_lane",
+      "cell_status": "active",
+      "quantity": "lateral_drift_m",
+      "reference_event": null,
+      "verdict": "record_only",
+      "threshold": {
+        "kind": "none"
+      },
+      "source": "K2 §7.1 (qualitative only)",
+      "min_samples": null,
+      "depends_on": [
+        "Layer 1",
+        "R1"
+      ],
+      "counts_in_overall": false,
+      "counts_in_external": false
+    },
+    {
+      "id": "E6.nb_front.same_lane_rear#min_ttc_s",
+      "cell_id": "E6.nb_front.same_lane_rear",
+      "cell_status": "active",
+      "quantity": "min_ttc_s",
+      "reference_event": null,
+      "verdict": "record_only",
+      "threshold": {
+        "kind": "none"
+      },
+      "source": "K2 §7.1 (qualitative only)",
+      "min_samples": null,
+      "depends_on": [
+        "Layer 1",
+        "R1"
+      ],
+      "counts_in_overall": false,
+      "counts_in_external": false
+    },
+    {
+      "id": "E6.nb_front.same_lane_rear#lateral_drift_m",
+      "cell_id": "E6.nb_front.same_lane_rear",
+      "cell_status": "active",
+      "quantity": "lateral_drift_m",
+      "reference_event": null,
+      "verdict": "record_only",
+      "threshold": {
+        "kind": "none"
+      },
+      "source": "K2 §7.1 (qualitative only)",
+      "min_samples": null,
+      "depends_on": [
+        "Layer 1",
+        "R1"
+      ],
+      "counts_in_overall": false,
+      "counts_in_external": false
+    },
+    {
+      "id": "E6.nb_front.adjacent_lane#min_ttc_s",
+      "cell_id": "E6.nb_front.adjacent_lane",
+      "cell_status": "active",
+      "quantity": "min_ttc_s",
+      "reference_event": null,
+      "verdict": "record_only",
+      "threshold": {
+        "kind": "none"
+      },
+      "source": "K2 §7.1 (qualitative only)",
+      "min_samples": null,
+      "depends_on": [
+        "Layer 1",
+        "R1"
+      ],
+      "counts_in_overall": false,
+      "counts_in_external": false
+    },
+    {
+      "id": "E6.nb_front.adjacent_lane#lateral_drift_m",
+      "cell_id": "E6.nb_front.adjacent_lane",
+      "cell_status": "active",
+      "quantity": "lateral_drift_m",
+      "reference_event": null,
+      "verdict": "record_only",
+      "threshold": {
+        "kind": "none"
+      },
+      "source": "K2 §7.1 (qualitative only)",
+      "min_samples": null,
+      "depends_on": [
+        "Layer 1",
+        "R1"
+      ],
+      "counts_in_overall": false,
+      "counts_in_external": false
+    },
+    {
+      "id": "E6.nb_rear.same_lane_rear#min_ttc_s",
+      "cell_id": "E6.nb_rear.same_lane_rear",
+      "cell_status": "active",
+      "quantity": "min_ttc_s",
+      "reference_event": null,
+      "verdict": "record_only",
+      "threshold": {
+        "kind": "none"
+      },
+      "source": "K2 §7.1 (qualitative only)",
+      "min_samples": null,
+      "depends_on": [
+        "Layer 1",
+        "R1"
+      ],
+      "counts_in_overall": false,
+      "counts_in_external": false
+    },
+    {
+      "id": "E6.nb_rear.same_lane_rear#lateral_drift_m",
+      "cell_id": "E6.nb_rear.same_lane_rear",
+      "cell_status": "active",
+      "quantity": "lateral_drift_m",
+      "reference_event": null,
+      "verdict": "record_only",
+      "threshold": {
+        "kind": "none"
+      },
+      "source": "K2 §7.1 (qualitative only)",
+      "min_samples": null,
+      "depends_on": [
+        "Layer 1",
+        "R1"
+      ],
+      "counts_in_overall": false,
+      "counts_in_external": false
+    },
+    {
+      "id": "E6.nb_rear.adjacent_lane#min_ttc_s",
+      "cell_id": "E6.nb_rear.adjacent_lane",
+      "cell_status": "active",
+      "quantity": "min_ttc_s",
+      "reference_event": null,
+      "verdict": "record_only",
+      "threshold": {
+        "kind": "none"
+      },
+      "source": "K2 §7.1 (qualitative only)",
+      "min_samples": null,
+      "depends_on": [
+        "Layer 1",
+        "R1"
+      ],
+      "counts_in_overall": false,
+      "counts_in_external": false
+    },
+    {
+      "id": "E6.nb_rear.adjacent_lane#lateral_drift_m",
+      "cell_id": "E6.nb_rear.adjacent_lane",
+      "cell_status": "active",
+      "quantity": "lateral_drift_m",
+      "reference_event": null,
+      "verdict": "record_only",
+      "threshold": {
+        "kind": "none"
+      },
+      "source": "K2 §7.1 (qualitative only)",
+      "min_samples": null,
+      "depends_on": [
+        "Layer 1",
+        "R1"
+      ],
+      "counts_in_overall": false,
+      "counts_in_external": false
+    },
+    {
+      "id": "E6.nb_side.same_lane_rear#min_ttc_s",
+      "cell_id": "E6.nb_side.same_lane_rear",
+      "cell_status": "active",
+      "quantity": "min_ttc_s",
+      "reference_event": null,
+      "verdict": "record_only",
+      "threshold": {
+        "kind": "none"
+      },
+      "source": "K2 §7.1 (qualitative only)",
+      "min_samples": null,
+      "depends_on": [
+        "Layer 1",
+        "R1"
+      ],
+      "counts_in_overall": false,
+      "counts_in_external": false
+    },
+    {
+      "id": "E6.nb_side.same_lane_rear#lateral_drift_m",
+      "cell_id": "E6.nb_side.same_lane_rear",
+      "cell_status": "active",
+      "quantity": "lateral_drift_m",
+      "reference_event": null,
+      "verdict": "record_only",
+      "threshold": {
+        "kind": "none"
+      },
+      "source": "K2 §7.1 (qualitative only)",
+      "min_samples": null,
+      "depends_on": [
+        "Layer 1",
+        "R1"
+      ],
+      "counts_in_overall": false,
+      "counts_in_external": false
+    },
+    {
+      "id": "E6.nb_side.adjacent_lane#min_ttc_s",
+      "cell_id": "E6.nb_side.adjacent_lane",
+      "cell_status": "active",
+      "quantity": "min_ttc_s",
+      "reference_event": null,
+      "verdict": "record_only",
+      "threshold": {
+        "kind": "none"
+      },
+      "source": "K2 §7.1 (qualitative only)",
+      "min_samples": null,
+      "depends_on": [
+        "Layer 1",
+        "R1"
+      ],
+      "counts_in_overall": false,
+      "counts_in_external": false
+    },
+    {
+      "id": "E6.nb_side.adjacent_lane#lateral_drift_m",
+      "cell_id": "E6.nb_side.adjacent_lane",
+      "cell_status": "active",
+      "quantity": "lateral_drift_m",
+      "reference_event": null,
+      "verdict": "record_only",
+      "threshold": {
+        "kind": "none"
+      },
+      "source": "K2 §7.1 (qualitative only)",
+      "min_samples": null,
+      "depends_on": [
+        "Layer 1",
+        "R1"
+      ],
+      "counts_in_overall": false,
+      "counts_in_external": false
+    },
+    {
+      "id": "E7.nb_front.same_lane_rear#first_contact_count",
+      "cell_id": "E7.nb_front.same_lane_rear",
+      "cell_status": "active",
+      "quantity": "first_contact_count",
+      "reference_event": null,
+      "verdict": "record_only",
+      "threshold": {
+        "kind": "none"
+      },
+      "source": "new measure built in Task 17, starting from the pileup demo's first_contacts and crash outputs (research/corridor-pileup-demo.mjs); spec 4.2 E7; #22, #23 [secondary]",
+      "min_samples": null,
+      "depends_on": [
+        "G8",
+        "R7"
+      ],
+      "counts_in_overall": false,
+      "counts_in_external": false
+    },
+    {
+      "id": "E7.nb_front.same_lane_rear#follower_peak_decel_mps2",
+      "cell_id": "E7.nb_front.same_lane_rear",
+      "cell_status": "active",
+      "quantity": "follower_peak_decel_mps2",
+      "reference_event": null,
+      "verdict": "record_only",
+      "threshold": {
+        "kind": "none"
+      },
+      "source": "new measure built in Task 17, starting from the pileup demo's first_contacts and crash outputs (research/corridor-pileup-demo.mjs); spec 4.2 E7; #22, #23 [secondary]",
+      "min_samples": null,
+      "depends_on": [
+        "G8",
+        "R7"
+      ],
+      "counts_in_overall": false,
+      "counts_in_external": false
+    },
+    {
+      "id": "E7.nb_front.same_lane_rear#follower_first_brake_tick",
+      "cell_id": "E7.nb_front.same_lane_rear",
+      "cell_status": "active",
+      "quantity": "follower_first_brake_tick",
+      "reference_event": null,
+      "verdict": "record_only",
+      "threshold": {
+        "kind": "none"
+      },
+      "source": "new measure built in Task 17, starting from the pileup demo's first_contacts and crash outputs (research/corridor-pileup-demo.mjs); spec 4.2 E7; #22, #23 [secondary]",
+      "min_samples": null,
+      "depends_on": [
+        "G8",
+        "R7"
+      ],
+      "counts_in_overall": false,
+      "counts_in_external": false
+    },
+    {
+      "id": "E7.nb_front.same_lane_rear#recovery_time_s",
+      "cell_id": "E7.nb_front.same_lane_rear",
+      "cell_status": "active",
+      "quantity": "recovery_time_s",
+      "reference_event": null,
+      "verdict": "record_only",
+      "threshold": {
+        "kind": "none"
+      },
+      "source": "new measure built in Task 17, starting from the pileup demo's first_contacts and crash outputs (research/corridor-pileup-demo.mjs); spec 4.2 E7; #22, #23 [secondary]",
+      "min_samples": null,
+      "depends_on": [
+        "G8",
+        "R7"
+      ],
+      "counts_in_overall": false,
+      "counts_in_external": false
+    },
+    {
+      "id": "E7.nb_front.adjacent_lane#first_contact_count",
+      "cell_id": "E7.nb_front.adjacent_lane",
+      "cell_status": "active",
+      "quantity": "first_contact_count",
+      "reference_event": null,
+      "verdict": "record_only",
+      "threshold": {
+        "kind": "none"
+      },
+      "source": "new measure built in Task 17, starting from the pileup demo's first_contacts and crash outputs (research/corridor-pileup-demo.mjs); spec 4.2 E7; #22, #23 [secondary]",
+      "min_samples": null,
+      "depends_on": [
+        "G8",
+        "R7"
+      ],
+      "counts_in_overall": false,
+      "counts_in_external": false
+    },
+    {
+      "id": "E7.nb_front.adjacent_lane#follower_peak_decel_mps2",
+      "cell_id": "E7.nb_front.adjacent_lane",
+      "cell_status": "active",
+      "quantity": "follower_peak_decel_mps2",
+      "reference_event": null,
+      "verdict": "record_only",
+      "threshold": {
+        "kind": "none"
+      },
+      "source": "new measure built in Task 17, starting from the pileup demo's first_contacts and crash outputs (research/corridor-pileup-demo.mjs); spec 4.2 E7; #22, #23 [secondary]",
+      "min_samples": null,
+      "depends_on": [
+        "G8",
+        "R7"
+      ],
+      "counts_in_overall": false,
+      "counts_in_external": false
+    },
+    {
+      "id": "E7.nb_front.adjacent_lane#follower_first_brake_tick",
+      "cell_id": "E7.nb_front.adjacent_lane",
+      "cell_status": "active",
+      "quantity": "follower_first_brake_tick",
+      "reference_event": null,
+      "verdict": "record_only",
+      "threshold": {
+        "kind": "none"
+      },
+      "source": "new measure built in Task 17, starting from the pileup demo's first_contacts and crash outputs (research/corridor-pileup-demo.mjs); spec 4.2 E7; #22, #23 [secondary]",
+      "min_samples": null,
+      "depends_on": [
+        "G8",
+        "R7"
+      ],
+      "counts_in_overall": false,
+      "counts_in_external": false
+    },
+    {
+      "id": "E7.nb_front.adjacent_lane#recovery_time_s",
+      "cell_id": "E7.nb_front.adjacent_lane",
+      "cell_status": "active",
+      "quantity": "recovery_time_s",
+      "reference_event": null,
+      "verdict": "record_only",
+      "threshold": {
+        "kind": "none"
+      },
+      "source": "new measure built in Task 17, starting from the pileup demo's first_contacts and crash outputs (research/corridor-pileup-demo.mjs); spec 4.2 E7; #22, #23 [secondary]",
+      "min_samples": null,
+      "depends_on": [
+        "G8",
+        "R7"
+      ],
+      "counts_in_overall": false,
+      "counts_in_external": false
+    },
+    {
+      "id": "E7.nb_rear.same_lane_rear#first_contact_count",
+      "cell_id": "E7.nb_rear.same_lane_rear",
+      "cell_status": "active",
+      "quantity": "first_contact_count",
+      "reference_event": null,
+      "verdict": "record_only",
+      "threshold": {
+        "kind": "none"
+      },
+      "source": "new measure built in Task 17, starting from the pileup demo's first_contacts and crash outputs (research/corridor-pileup-demo.mjs); spec 4.2 E7; #22, #23 [secondary]",
+      "min_samples": null,
+      "depends_on": [
+        "G8",
+        "R7"
+      ],
+      "counts_in_overall": false,
+      "counts_in_external": false
+    },
+    {
+      "id": "E7.nb_rear.same_lane_rear#follower_peak_decel_mps2",
+      "cell_id": "E7.nb_rear.same_lane_rear",
+      "cell_status": "active",
+      "quantity": "follower_peak_decel_mps2",
+      "reference_event": null,
+      "verdict": "record_only",
+      "threshold": {
+        "kind": "none"
+      },
+      "source": "new measure built in Task 17, starting from the pileup demo's first_contacts and crash outputs (research/corridor-pileup-demo.mjs); spec 4.2 E7; #22, #23 [secondary]",
+      "min_samples": null,
+      "depends_on": [
+        "G8",
+        "R7"
+      ],
+      "counts_in_overall": false,
+      "counts_in_external": false
+    },
+    {
+      "id": "E7.nb_rear.same_lane_rear#follower_first_brake_tick",
+      "cell_id": "E7.nb_rear.same_lane_rear",
+      "cell_status": "active",
+      "quantity": "follower_first_brake_tick",
+      "reference_event": null,
+      "verdict": "record_only",
+      "threshold": {
+        "kind": "none"
+      },
+      "source": "new measure built in Task 17, starting from the pileup demo's first_contacts and crash outputs (research/corridor-pileup-demo.mjs); spec 4.2 E7; #22, #23 [secondary]",
+      "min_samples": null,
+      "depends_on": [
+        "G8",
+        "R7"
+      ],
+      "counts_in_overall": false,
+      "counts_in_external": false
+    },
+    {
+      "id": "E7.nb_rear.same_lane_rear#recovery_time_s",
+      "cell_id": "E7.nb_rear.same_lane_rear",
+      "cell_status": "active",
+      "quantity": "recovery_time_s",
+      "reference_event": null,
+      "verdict": "record_only",
+      "threshold": {
+        "kind": "none"
+      },
+      "source": "new measure built in Task 17, starting from the pileup demo's first_contacts and crash outputs (research/corridor-pileup-demo.mjs); spec 4.2 E7; #22, #23 [secondary]",
+      "min_samples": null,
+      "depends_on": [
+        "G8",
+        "R7"
+      ],
+      "counts_in_overall": false,
+      "counts_in_external": false
+    },
+    {
+      "id": "E7.nb_rear.adjacent_lane#first_contact_count",
+      "cell_id": "E7.nb_rear.adjacent_lane",
+      "cell_status": "active",
+      "quantity": "first_contact_count",
+      "reference_event": null,
+      "verdict": "record_only",
+      "threshold": {
+        "kind": "none"
+      },
+      "source": "new measure built in Task 17, starting from the pileup demo's first_contacts and crash outputs (research/corridor-pileup-demo.mjs); spec 4.2 E7; #22, #23 [secondary]",
+      "min_samples": null,
+      "depends_on": [
+        "G8",
+        "R7"
+      ],
+      "counts_in_overall": false,
+      "counts_in_external": false
+    },
+    {
+      "id": "E7.nb_rear.adjacent_lane#follower_peak_decel_mps2",
+      "cell_id": "E7.nb_rear.adjacent_lane",
+      "cell_status": "active",
+      "quantity": "follower_peak_decel_mps2",
+      "reference_event": null,
+      "verdict": "record_only",
+      "threshold": {
+        "kind": "none"
+      },
+      "source": "new measure built in Task 17, starting from the pileup demo's first_contacts and crash outputs (research/corridor-pileup-demo.mjs); spec 4.2 E7; #22, #23 [secondary]",
+      "min_samples": null,
+      "depends_on": [
+        "G8",
+        "R7"
+      ],
+      "counts_in_overall": false,
+      "counts_in_external": false
+    },
+    {
+      "id": "E7.nb_rear.adjacent_lane#follower_first_brake_tick",
+      "cell_id": "E7.nb_rear.adjacent_lane",
+      "cell_status": "active",
+      "quantity": "follower_first_brake_tick",
+      "reference_event": null,
+      "verdict": "record_only",
+      "threshold": {
+        "kind": "none"
+      },
+      "source": "new measure built in Task 17, starting from the pileup demo's first_contacts and crash outputs (research/corridor-pileup-demo.mjs); spec 4.2 E7; #22, #23 [secondary]",
+      "min_samples": null,
+      "depends_on": [
+        "G8",
+        "R7"
+      ],
+      "counts_in_overall": false,
+      "counts_in_external": false
+    },
+    {
+      "id": "E7.nb_rear.adjacent_lane#recovery_time_s",
+      "cell_id": "E7.nb_rear.adjacent_lane",
+      "cell_status": "active",
+      "quantity": "recovery_time_s",
+      "reference_event": null,
+      "verdict": "record_only",
+      "threshold": {
+        "kind": "none"
+      },
+      "source": "new measure built in Task 17, starting from the pileup demo's first_contacts and crash outputs (research/corridor-pileup-demo.mjs); spec 4.2 E7; #22, #23 [secondary]",
+      "min_samples": null,
+      "depends_on": [
+        "G8",
+        "R7"
+      ],
+      "counts_in_overall": false,
+      "counts_in_external": false
+    },
+    {
+      "id": "E7.nb_side.same_lane_rear#first_contact_count",
+      "cell_id": "E7.nb_side.same_lane_rear",
+      "cell_status": "active",
+      "quantity": "first_contact_count",
+      "reference_event": null,
+      "verdict": "record_only",
+      "threshold": {
+        "kind": "none"
+      },
+      "source": "new measure built in Task 17, starting from the pileup demo's first_contacts and crash outputs (research/corridor-pileup-demo.mjs); spec 4.2 E7; #22, #23 [secondary]",
+      "min_samples": null,
+      "depends_on": [
+        "G8",
+        "R7"
+      ],
+      "counts_in_overall": false,
+      "counts_in_external": false
+    },
+    {
+      "id": "E7.nb_side.same_lane_rear#follower_peak_decel_mps2",
+      "cell_id": "E7.nb_side.same_lane_rear",
+      "cell_status": "active",
+      "quantity": "follower_peak_decel_mps2",
+      "reference_event": null,
+      "verdict": "record_only",
+      "threshold": {
+        "kind": "none"
+      },
+      "source": "new measure built in Task 17, starting from the pileup demo's first_contacts and crash outputs (research/corridor-pileup-demo.mjs); spec 4.2 E7; #22, #23 [secondary]",
+      "min_samples": null,
+      "depends_on": [
+        "G8",
+        "R7"
+      ],
+      "counts_in_overall": false,
+      "counts_in_external": false
+    },
+    {
+      "id": "E7.nb_side.same_lane_rear#follower_first_brake_tick",
+      "cell_id": "E7.nb_side.same_lane_rear",
+      "cell_status": "active",
+      "quantity": "follower_first_brake_tick",
+      "reference_event": null,
+      "verdict": "record_only",
+      "threshold": {
+        "kind": "none"
+      },
+      "source": "new measure built in Task 17, starting from the pileup demo's first_contacts and crash outputs (research/corridor-pileup-demo.mjs); spec 4.2 E7; #22, #23 [secondary]",
+      "min_samples": null,
+      "depends_on": [
+        "G8",
+        "R7"
+      ],
+      "counts_in_overall": false,
+      "counts_in_external": false
+    },
+    {
+      "id": "E7.nb_side.same_lane_rear#recovery_time_s",
+      "cell_id": "E7.nb_side.same_lane_rear",
+      "cell_status": "active",
+      "quantity": "recovery_time_s",
+      "reference_event": null,
+      "verdict": "record_only",
+      "threshold": {
+        "kind": "none"
+      },
+      "source": "new measure built in Task 17, starting from the pileup demo's first_contacts and crash outputs (research/corridor-pileup-demo.mjs); spec 4.2 E7; #22, #23 [secondary]",
+      "min_samples": null,
+      "depends_on": [
+        "G8",
+        "R7"
+      ],
+      "counts_in_overall": false,
+      "counts_in_external": false
+    },
+    {
+      "id": "E7.nb_side.adjacent_lane#first_contact_count",
+      "cell_id": "E7.nb_side.adjacent_lane",
+      "cell_status": "active",
+      "quantity": "first_contact_count",
+      "reference_event": null,
+      "verdict": "record_only",
+      "threshold": {
+        "kind": "none"
+      },
+      "source": "new measure built in Task 17, starting from the pileup demo's first_contacts and crash outputs (research/corridor-pileup-demo.mjs); spec 4.2 E7; #22, #23 [secondary]",
+      "min_samples": null,
+      "depends_on": [
+        "G8",
+        "R7"
+      ],
+      "counts_in_overall": false,
+      "counts_in_external": false
+    },
+    {
+      "id": "E7.nb_side.adjacent_lane#follower_peak_decel_mps2",
+      "cell_id": "E7.nb_side.adjacent_lane",
+      "cell_status": "active",
+      "quantity": "follower_peak_decel_mps2",
+      "reference_event": null,
+      "verdict": "record_only",
+      "threshold": {
+        "kind": "none"
+      },
+      "source": "new measure built in Task 17, starting from the pileup demo's first_contacts and crash outputs (research/corridor-pileup-demo.mjs); spec 4.2 E7; #22, #23 [secondary]",
+      "min_samples": null,
+      "depends_on": [
+        "G8",
+        "R7"
+      ],
+      "counts_in_overall": false,
+      "counts_in_external": false
+    },
+    {
+      "id": "E7.nb_side.adjacent_lane#follower_first_brake_tick",
+      "cell_id": "E7.nb_side.adjacent_lane",
+      "cell_status": "active",
+      "quantity": "follower_first_brake_tick",
+      "reference_event": null,
+      "verdict": "record_only",
+      "threshold": {
+        "kind": "none"
+      },
+      "source": "new measure built in Task 17, starting from the pileup demo's first_contacts and crash outputs (research/corridor-pileup-demo.mjs); spec 4.2 E7; #22, #23 [secondary]",
+      "min_samples": null,
+      "depends_on": [
+        "G8",
+        "R7"
+      ],
+      "counts_in_overall": false,
+      "counts_in_external": false
+    },
+    {
+      "id": "E7.nb_side.adjacent_lane#recovery_time_s",
+      "cell_id": "E7.nb_side.adjacent_lane",
+      "cell_status": "active",
+      "quantity": "recovery_time_s",
+      "reference_event": null,
+      "verdict": "record_only",
+      "threshold": {
+        "kind": "none"
+      },
+      "source": "new measure built in Task 17, starting from the pileup demo's first_contacts and crash outputs (research/corridor-pileup-demo.mjs); spec 4.2 E7; #22, #23 [secondary]",
+      "min_samples": null,
+      "depends_on": [
+        "G8",
+        "R7"
+      ],
+      "counts_in_overall": false,
+      "counts_in_external": false
+    },
+    {
+      "id": "E8.nb_front.same_lane_rear#speed_reduction_mps",
+      "cell_id": "E8.nb_front.same_lane_rear",
+      "cell_status": "active",
+      "quantity": "speed_reduction_mps",
+      "reference_event": null,
+      "verdict": "record_only",
+      "threshold": {
+        "kind": "none"
+      },
+      "source": "#21 [secondary]",
+      "min_samples": null,
+      "depends_on": [
+        "R8"
+      ],
+      "counts_in_overall": false,
+      "counts_in_external": false
+    },
+    {
+      "id": "E8.nb_front.same_lane_rear#detour_count",
+      "cell_id": "E8.nb_front.same_lane_rear",
+      "cell_status": "active",
+      "quantity": "detour_count",
+      "reference_event": null,
+      "verdict": "record_only",
+      "threshold": {
+        "kind": "none"
+      },
+      "source": "#21 [secondary]",
+      "min_samples": null,
+      "depends_on": [
+        "R8"
+      ],
+      "counts_in_overall": false,
+      "counts_in_external": false
+    },
+    {
+      "id": "E8.nb_front.adjacent_lane#speed_reduction_mps",
+      "cell_id": "E8.nb_front.adjacent_lane",
+      "cell_status": "active",
+      "quantity": "speed_reduction_mps",
+      "reference_event": null,
+      "verdict": "record_only",
+      "threshold": {
+        "kind": "none"
+      },
+      "source": "#21 [secondary]",
+      "min_samples": null,
+      "depends_on": [
+        "R8"
+      ],
+      "counts_in_overall": false,
+      "counts_in_external": false
+    },
+    {
+      "id": "E8.nb_front.adjacent_lane#detour_count",
+      "cell_id": "E8.nb_front.adjacent_lane",
+      "cell_status": "active",
+      "quantity": "detour_count",
+      "reference_event": null,
+      "verdict": "record_only",
+      "threshold": {
+        "kind": "none"
+      },
+      "source": "#21 [secondary]",
+      "min_samples": null,
+      "depends_on": [
+        "R8"
+      ],
+      "counts_in_overall": false,
+      "counts_in_external": false
+    },
+    {
+      "id": "E8.nb_front.oncoming#speed_reduction_mps",
+      "cell_id": "E8.nb_front.oncoming",
+      "cell_status": "pending_dependency",
+      "quantity": "speed_reduction_mps",
+      "reference_event": null,
+      "verdict": "record_only",
+      "threshold": {
+        "kind": "none"
+      },
+      "source": "#21 [secondary]",
+      "min_samples": null,
+      "depends_on": [
+        "R8"
+      ],
+      "counts_in_overall": false,
+      "counts_in_external": false
+    },
+    {
+      "id": "E8.nb_front.oncoming#detour_count",
+      "cell_id": "E8.nb_front.oncoming",
+      "cell_status": "pending_dependency",
+      "quantity": "detour_count",
+      "reference_event": null,
+      "verdict": "record_only",
+      "threshold": {
+        "kind": "none"
+      },
+      "source": "#21 [secondary]",
+      "min_samples": null,
+      "depends_on": [
+        "R8"
+      ],
+      "counts_in_overall": false,
+      "counts_in_external": false
+    }
+  ],
+  "baseline_grid": {
+    "corridor_length_m": 900,
+    "lane_width_m": 3.5,
+    "step_ns": 100000000,
+    "e1": {
+      "speeds_mps": [
+        15,
+        25
+      ],
+      "follower_thw_s": [
+        1,
+        2
+      ],
+      "centre_offsets_m": [
+        0.3,
+        0.5,
+        1
+      ],
+      "crossings_m": [
+        0.1,
+        0.3,
+        0.5,
+        1
+      ],
+      "ramp_s": 2,
+      "hold_s": 2,
+      "back_s": 2
+    },
+    "e2": {
+      "speeds_mps": [
+        15,
+        25
+      ],
+      "cutter_slower_by_mps": [
+        0,
+        3,
+        6
+      ],
+      "lane_change_duration_s": [
+        2,
+        4
+      ],
+      "thw_at_t0_s": [
+        0.5,
+        1,
+        2
+      ]
+    },
+    "e3": {
+      "speeds_mps": [
+        8,
+        15,
+        25
+      ],
+      "follower_thw_s": [
+        1,
+        2
+      ],
+      "zone_start_before_obstruction_m": [
+        20,
+        40,
+        80
+      ]
+    },
+    "basis": {
+      "frozen_at": "assumed (definition): this section is locked only at lock C (Task 18); it is written here before any model output so that the grid is fixed in advance",
+      "corridor_length_m": "assumed: 900 m straight corridor, long enough for the slowest case to complete; set before any model output",
+      "lane_width_m": "assumed: 3.5 m, the standard lane width, equal to iso3888.part1 offset_m and the R157 cut-in lane change width (K2 section 1.5, secondary)",
+      "step_ns": "assumed: 100 ms replay step, the 10 Hz of the NGSIM trajectories",
+      "e1": "cited for the parameter types: UN R157 Annex 3 Table 2 (speeds, distances, lateral velocity); the grid values are assumed, set before any model output",
+      "e2": "cited: K3 section 4.1 lane change duration (mean 4.01 s), taken as 2 s and 4 s; the other grid values are assumed",
+      "e3": "assumed: obstruction grid chosen before any model output: speeds 8, 15 and 25 m/s, follower headways 1 and 2 s, zone starts 20, 40 and 80 m before the obstruction"
+    }
+  },
+  "figures": {
+    "markkula2016-fig10": {
+      "schema": "g32-figure-v1",
+      "id": "markkula2016-fig10",
+      "status": "extracted",
+      "method": "transcribed",
+      "source": {
+        "url": "https://eprints.whiterose.ac.uk/id/eprint/102162/1/A%20farewell%20to%20brake%20reaction%20times%20-%202016-06-23%20-%20for%20self-archiving.pdf",
+        "accessed": "2026-12-01",
+        "sha256": "80b6114c7a6211109b5e2b948dec37c7833f6d0214a6d5a765cf703f3d584cb1",
+        "bytes": 1380180,
+        "page": 16,
+        "figure": "Figure 10 (journal page 15 of the author postprint; PDF page 16)"
+      },
+      "axes": null,
+      "reading_error_px": null,
+      "values": {
+        "alpha_B_car_eyes_on_threat_n": 94,
+        "alpha_B_car_eyes_on_threat_mu": 0.22,
+        "alpha_B_car_eyes_on_threat_sigma": 0.29,
+        "alpha_B_car_eyes_off_threat_n": 115,
+        "alpha_B_car_eyes_off_threat_mu": -1.4,
+        "alpha_B_car_eyes_off_threat_sigma": 0.71,
+        "k_B_car_n": 225,
+        "k_B_car_mu": 1.23,
+        "k_B_car_sigma": 0.62,
+        "a1_car_n": 31,
+        "a1_car_mu": -6.68,
+        "a1_car_sigma": 1.69,
+        "alpha_B_truck_bus_eyes_on_threat_n": 11,
+        "alpha_B_truck_bus_eyes_on_threat_mu": 0.27,
+        "alpha_B_truck_bus_eyes_on_threat_sigma": 0.4,
+        "alpha_B_truck_bus_eyes_off_threat_n": 6,
+        "alpha_B_truck_bus_eyes_off_threat_mu": -0.51,
+        "alpha_B_truck_bus_eyes_off_threat_sigma": 0.85,
+        "k_B_truck_bus_n": 24,
+        "k_B_truck_bus_mu": 0.84,
+        "k_B_truck_bus_sigma": 0.71,
+        "a1_truck_bus_n": 17,
+        "a1_truck_bus_mu": -4.7,
+        "a1_truck_bus_sigma": 1.44
+      },
+      "tolerance": {
+        "alpha_B_car_eyes_on_threat_n": 0.5,
+        "alpha_B_car_eyes_on_threat_mu": 0.005,
+        "alpha_B_car_eyes_on_threat_sigma": 0.005,
+        "alpha_B_car_eyes_off_threat_n": 0.5,
+        "alpha_B_car_eyes_off_threat_mu": 0.005,
+        "alpha_B_car_eyes_off_threat_sigma": 0.005,
+        "k_B_car_n": 0.5,
+        "k_B_car_mu": 0.005,
+        "k_B_car_sigma": 0.005,
+        "a1_car_n": 0.5,
+        "a1_car_mu": 0.005,
+        "a1_car_sigma": 0.005,
+        "alpha_B_truck_bus_eyes_on_threat_n": 0.5,
+        "alpha_B_truck_bus_eyes_on_threat_mu": 0.005,
+        "alpha_B_truck_bus_eyes_on_threat_sigma": 0.005,
+        "alpha_B_truck_bus_eyes_off_threat_n": 0.5,
+        "alpha_B_truck_bus_eyes_off_threat_mu": 0.005,
+        "alpha_B_truck_bus_eyes_off_threat_sigma": 0.005,
+        "k_B_truck_bus_n": 0.5,
+        "k_B_truck_bus_mu": 0.005,
+        "k_B_truck_bus_sigma": 0.005,
+        "a1_truck_bus_n": 0.5,
+        "a1_truck_bus_mu": 0.005,
+        "a1_truck_bus_sigma": 0.005
+      },
+      "text_values": [
+        {
+          "label": "alpha_B_car_eyes_off_threat_P_gt_1_fitted",
+          "value": 0.024,
+          "page": 32,
+          "quote": "For example, for the car eyes-off-threat events, the distribution predicts P(αB > 1) = 0.024 whereas the observed fraction is 6/115 = 0.052."
+        },
+        {
+          "label": "alpha_B_car_eyes_off_threat_P_gt_1_observed",
+          "value": 0.052,
+          "page": 32,
+          "quote": "the observed fraction is 6/115 = 0.052"
+        },
+        {
+          "label": "alpha_B_car_eyes_off_threat_P_gt_0.8_fitted",
+          "value": 0.049,
+          "page": 32,
+          "quote": "for the car eyes-off-threat events one gets, for example, P(αB > 0.8) = 0.049."
+        },
+        {
+          "label": "jerk_ceiling_m_s3",
+          "value": 8,
+          "page": 32,
+          "quote": "one could introduce a ceiling, for example jB ≤ 8 m/s3 (cf. Figure 8)."
+        },
+        {
+          "label": "eyes_off_threat_mean_brake_onset_after_t0.2_s",
+          "value": 0.42,
+          "page": 11,
+          "quote": "brake onset came within one second after t0.2 in 141 cases (99 %), and the average was 0.42 s after t0.2."
+        },
+        {
+          "label": "fig9_a1_car_crash_example_m_s2",
+          "value": -5.4,
+          "page": 15,
+          "quote": "one car crash with τB−1 = -0.02 s-1 (a1 = -5.40 m/s2)",
+          "note": "From Fig. 9 (not Fig. 10): a data point not visible in the Fig. 9 plots. Its small negative tau_B^-1 (-0.02 s^-1) matches the car crash that Appendix B.2 says was excluded from the alpha_B and k_B fits ('Also excluded was one car crash with a small negative tau_B^-1', PDF page 31); the text does not say whether it is in the a1 fit, which uses the crash data of Fig. 9."
+        },
+        {
+          "label": "fig9_a1_car_near_crash_example_m_s2",
+          "value": -7.36,
+          "page": 15,
+          "quote": "one car near-crash with τB−1 = 7.26 s-1 (a1 = -7.36 m/s2)",
+          "note": "From Fig. 9 (not Fig. 10): a data point not visible in the Fig. 9 plots. A near-crash; the a1 distributions were fitted to crash events only (Appendix B.2), so it is not in the Fig. 10 a1 fit."
+        }
+      ],
+      "fallback": null,
+      "reason": null,
+      "notes": "Markkula et al. (2016), Accident Analysis & Prevention 95:209-226, author postprint (whiterose eprint 102162), 33 PDF pages; page numbers in this record are PDF pages. Figure 10 is a vector figure (no embedded raster; glyphs and curves are paths). Every number in values is a figure-printed annotation (n, mu, sigma) read from a 400-500 dpi render of the PDF page; no value was read off an axis, so there is no raster pixel reading, axes is null and reading_error_px is null. Tolerance is half of the last printed digit (0.005 for two decimals, 0.5 for the integer n). The printed values -1.40 (alpha_B_car_eyes_off_threat_mu), 0.40 (alpha_B_truck_bus_eyes_on_threat_sigma) and -4.70 (a1_truck_bus_mu) end in a zero that a JSON number drops, so printed_decimals records their two printed decimals and their tolerance is 0.005. Panel layout: rows car events and truck/bus events; columns alpha_B eyes-on-threat (normal fit), alpha_B eyes-off-threat (log-normal fit), k_B (log-normal mirrored to negative values), a1 (normal fit on crash events only, see Appendix B.2). Key suffix: _n sample size, _mu and _sigma the fitted parameters as printed. For the log-normal fits the printed mu and sigma are parameters of ln x (Appendix B.2 density p_LN with (ln x - mu)^2/(2 sigma^2)), not the linear-scale mean and SD. For k_B the fit is a log-normal mirrored to negative values (P(k_B = x) = p_LN(-x)), so the printed k_B mu and sigma (car 1.23 and 0.62, truck/bus 0.84 and 0.71) are parameters of ln(-k_B): mu is positive although the axis is negative. Units: j_B (m/s^3) = k_B x tau_B^-1 (1/s) (Eq. 3), so k_B is in m/s^2 and the figure axis label k_B (m/s^2) is right. Non-braking events are graphed at alpha_B = 1.25 but fitted as alpha_B > 1. text_values are quotes checked against pdftotext of the same file.",
+      "printed_decimals": {
+        "alpha_B_car_eyes_off_threat_mu": 2,
+        "alpha_B_truck_bus_eyes_on_threat_sigma": 2,
+        "a1_truck_bus_mu": 2
+      }
+    },
+    "olleja2025": {
+      "schema": "g32-figure-v1",
+      "id": "olleja2025",
+      "status": "unobtainable",
+      "method": "transcribed",
+      "source": {
+        "url": "https://arxiv.org/pdf/2406.09493",
+        "accessed": "2026-12-01",
+        "sha256": "484182c0d7a0d6b465ca1c8d41338dff078f0dc4cc9eda4be1a5104479dbf3cb",
+        "bytes": 559945,
+        "page": 10,
+        "figure": "Fig. 5 (human LDBO histogram, panel A); PDF page 10"
+      },
+      "axes": null,
+      "reading_error_px": null,
+      "values": {},
+      "tolerance": {},
+      "text_values": [
+        {
+          "label": "LDBO_human_median_m",
+          "value": -0.23,
+          "page": 9,
+          "quote": "The median distance was - 0.23 m."
+        },
+        {
+          "label": "LDBO_human_fraction_before_pov_crosses_line",
+          "value": 0.63,
+          "page": 9,
+          "quote": "Fig. 5A shows that 63% of the human drivers reacted while the POV was still entirely in its initial lane."
+        },
+        {
+          "label": "LDBO_CCDM_median_m",
+          "value": 0.24,
+          "page": 9,
+          "quote": "The median of the LDBO for the CCDM was 0.24 m."
+        },
+        {
+          "label": "LDBO_CCDM_fraction_pov_in_own_lane",
+          "value": 0.35,
+          "page": 9,
+          "quote": "reacted when the POV was still in its initial lane in 35% of the events"
+        },
+        {
+          "label": "LDBO_FSM_median_m",
+          "value": -0.3,
+          "page": 9,
+          "quote": "with a median of - 0.30 m."
+        },
+        {
+          "label": "LDBO_FSM_fraction_before_pov_crosses_line",
+          "value": 0.71,
+          "page": 9,
+          "quote": "reacted before the POV started crossing the lane in 71% of the events"
+        },
+        {
+          "label": "tdiff_CCDM_minus_human_median_s",
+          "value": 0.5,
+          "page": 8,
+          "quote": "the median tdiff was 0.5 s."
+        },
+        {
+          "label": "tdiff_FSM_minus_human_median_s",
+          "value": -0.7,
+          "page": 9,
+          "quote": "the median tdiff for the FSM is -0.7 s."
+        },
+        {
+          "label": "human_event_count",
+          "value": 38,
+          "page": 8,
+          "quote": "The two driver models were individually applied to the 38 safety-critical near-crash cut-ins from SHRP2."
+        }
+      ],
+      "fallback": "median_only",
+      "reason": "The paper plots human brake onset only as binned histograms (Fig. 5A LDBO, bin 0.25 m, bar heights as fractions of N=38) and as model-minus-human tdiff histograms (Fig. 4); individual events cannot be told apart, no figure gives per-event brake onset time relative to the line crossing, and no figure or table gives the TTC at the 38 events' reference times, so no per-event values or P5/P95 band can be read; only the text medians and fractions are citable. The Fig. 5A bin fractions of N=38 are recoverable (a coarse 0.25 m band would be possible) but were not used, because the measure is a distance and such a band would be a separate raster record.",
+      "notes": "Olleja, Markkula, Bärgman (2025), arXiv 2406.09493, 19 PDF pages; page numbers are PDF pages (pdftotext page index). Decision rule for Task 18: per-event values give range_band (band = P5 to P95 plus the digitising tolerance, assumed because the spec gives no band width); only a median gives band_median (spec 6.1, median only): simulated median against the reported median, tolerance = reporting precision (digitising tolerance, or half of the last printed digit of the text number) plus the half-width of the 95% confidence interval of the simulated median; neither gives record_only. This record falls in the band_median case, and only for the LDBO metric: the human LDBO median -0.23 m (half last digit 0.005 m) and the 63% fraction (0.005) are the human reference; the tdiff medians (0.5 s, -0.7 s, half last digit 0.05 s) are model minus human, not absolute human brake onsets, so they are not an E2 brake_onset_rel_t0_s reference. The paper's LDBO is a lateral distance of the cut-in vehicle's nearest corner to the lane marking at brake onset, not a time, so converting it to brake_onset_rel_t0_s needs the simulated lateral speed and is a Task 18 decision. Fig. 5 is an embedded raster (1125x1057 px, 200 ppi); the Fig. 5A bars were read visually only to confirm they are binned fractions, and no number was taken from them."
+    }
+  }
+}

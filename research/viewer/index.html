@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#151916">
+  <title>Junction 場景觀測台</title>
+  <link rel="stylesheet" href="/viewer.css">
+  <script defer src="/viewer.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div><strong>Junction</strong><span>交通研究模擬器</span></div>
+    <p id="connection" class="connection" role="status">正在連線</p>
+  </header>
+  <main>
+    <div class="heading">
+      <div><p id="scenario" hidden></p><h1 id="title">場景觀測台</h1></div>
+      <output id="clock" class="clock" aria-label="模擬時間">00:00.0</output>
+    </div>
+    <div class="layout">
+      <section class="map-panel" aria-labelledby="map-heading">
+        <header class="panel-header">
+          <h2 id="map-heading">路網俯視</h2>
+          <label id="layer-field" hidden>顯示路層 <select id="layer"><option value="all">全部</option></select></label>
+        </header>
+        <canvas id="map" aria-label="路網與用路人的俯視圖"></canvas>
+        <ul class="legend" aria-label="圖例">
+          <li><span class="swatch car"></span>汽車</li>
+          <li><span class="swatch motorcycle"></span>機車</li>
+          <li id="heavy-legend" hidden><span class="swatch heavy"></span>大型車</li>
+          <li id="articulated-legend" hidden><span class="swatch articulated"></span>聯結車</li>
+          <li id="pedestrian-legend" hidden><span class="swatch pedestrian"></span>行人</li>
+          <li id="box-legend" hidden><span class="swatch box"></span>待轉區</li>
+          <li id="bridge-legend" hidden><span class="swatch bridge"></span>橋面</li>
+          <li id="tunnel-legend" hidden><span class="swatch tunnel"></span>隧道</li>
+          <li id="closure-legend" hidden><span class="swatch closure"></span>封閉車道</li>
+        </ul>
+        <p id="map-attribution" class="legend" hidden></p>
+      </section>
+      <aside aria-label="模擬設定和狀態">
+        <section class="panel" aria-labelledby="control-heading">
+          <h2 id="control-heading">模擬控制</h2>
+          <div class="button-row">
+            <button id="play" class="primary" type="button" disabled>播放</button>
+            <button id="step" type="button" disabled>單步</button>
+          </div>
+          <form id="settings">
+            <label id="capacity-field" hidden>待轉區容量
+              <select id="capacity"><option value="1">1 位</option><option value="2">2 位</option></select>
+            </label>
+            <label id="seed-field" hidden>需求種子
+              <input id="seed" type="number" min="0" max="4294967295" step="1" value="42" required>
+            </label>
+            <button id="reset" type="submit" disabled>重設</button>
+          </form>
+          <p id="feedback" role="status" hidden></p>
+        </section>
+        <section id="window-panel" class="panel" aria-labelledby="window-heading" hidden>
+          <h2 id="window-heading">微觀模擬視窗</h2>
+          <div class="button-row">
+            <button id="window-west" type="button" disabled>← 向西移動</button>
+            <button id="window-east" type="button" disabled>向東移動 →</button>
+            <button id="extend-east" type="button" title="新增一個區塊並執行單步" hidden disabled>向東延伸</button>
+          </div>
+          <dl class="metrics" aria-live="polite">
+            <div><dt>目前區塊</dt><dd id="window-range">—</dd></div>
+            <div><dt>待切換起點</dt><dd id="window-pending">—</dd></div>
+          </dl>
+        </section>
+        <section class="panel" aria-labelledby="signal-heading">
+          <h2 id="signal-heading">場景狀態</h2>
+          <dl id="signals" class="signals" aria-label="交通號誌" hidden></dl>
+          <dl class="metrics">
+            <div><dt>場上車輛</dt><dd id="agents">—</dd></div>
+            <div id="pedestrian-count" hidden><dt>場上行人</dt><dd id="pedestrians">—</dd></div>
+            <div id="waiting-count" hidden><dt>待轉停等</dt><dd id="waiting">—</dd></div>
+            <div><dt>待入場</dt><dd id="pending">—</dd></div>
+            <div><dt>模擬步</dt><dd id="tick">—</dd></div>
+          </dl>
+          <dl id="environment" class="environment" hidden>
+            <div id="weather-row" hidden><dt>天候</dt><dd id="weather">—</dd></div>
+            <div id="measurements-row" hidden><dt>感測器</dt><dd id="measurements">—</dd></div>
+          </dl>
+        </section>
+      </aside>
+    </div>
+  </main>
+</body>
+</html>

@@ -1,0 +1,8 @@
+0s Tctl=63 ccd1=46 ccd2=39 load=0.89
+2s Tctl=63 ccd1=38 ccd2=59 load=0.98
+4s Tctl=64 ccd1=35 ccd2=65 load=0.98
+6s Tctl=64 ccd1=35 ccd2=62 load=0.98
+8s Tctl=64 ccd1=36 ccd2=65 load=0.98
+10s Tctl=65 ccd1=36 ccd2=64 load=0.98
+12s Tctl=65 ccd1=35 ccd2=60 load=1.06
+done rc=0 max Tctl 65 C in 14s

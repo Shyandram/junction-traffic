@@ -1,0 +1,5740 @@
+{
+ "schema": "v07-lockup-baseline-1",
+ "plan_task": "T2",
+ "rule": "register K-239 with the K-242 supplement; literal K-239 text in conclusion.literal_k203",
+ "scene": "sandboxPackage junction, Studio defaults (crashPhysics world-v1), 1800 s, seeds 1 to 12, settings default, heavy30, ped2 (K-230)",
+ "core_cli_sha256": "01772e29019a8aca8c52f3822d8ad76517d06d75cdc72aa496a5847252fef99d",
+ "conclusion": {
+  "id": 1,
+  "label": "not_reproduced",
+  "reason": "no countable stall and no mutual wait; 64 stall(s) belong to other mechanisms",
+  "literal_k203": 3,
+  "other_mechanisms": {
+   "wreck_blocked": 63,
+   "ped_starvation": 1,
+   "queue": 0,
+   "other": 0,
+   "exit_blocked": 0,
+   "pedestrian_band_wait": 0
+  },
+  "other_stalls": [
+   {
+    "run": "default-s4",
+    "scope": "global",
+    "id": "all",
+    "length_s": 1118.9,
+    "cause": "queue",
+    "root": "wreck_blocked",
+    "kind": "wreck_blocked"
+   },
+   {
+    "run": "default-s4",
+    "scope": "approach",
+    "id": "north",
+    "length_s": 1118.9,
+    "cause": "queue",
+    "root": "wreck_blocked",
+    "kind": "wreck_blocked"
+   },
+   {
+    "run": "default-s4",
+    "scope": "approach",
+    "id": "south",
+    "length_s": 1267,
+    "cause": "queue",
+    "root": "wreck_blocked",
+    "kind": "wreck_blocked"
+   },
+   {
+    "run": "default-s4",
+    "scope": "approach",
+    "id": "east",
+    "length_s": 1144.6,
+    "cause": "queue",
+    "root": "wreck_blocked",
+    "kind": "wreck_blocked"
+   },
+   {
+    "run": "default-s4",
+    "scope": "approach",
+    "id": "west",
+    "length_s": 1246.8,
+    "cause": "queue",
+    "root": "wreck_blocked",
+    "kind": "wreck_blocked"
+   },
+   {
+    "run": "default-s5",
+    "scope": "global",
+    "id": "all",
+    "length_s": 669.3,
+    "cause": "queue",
+    "root": "wreck_blocked",
+    "kind": "wreck_blocked"
+   },
+   {
+    "run": "default-s5",
+    "scope": "approach",
+    "id": "east",
+    "length_s": 761.8,
+    "cause": "queue",
+    "root": "wreck_blocked",
+    "kind": "wreck_blocked"
+   },
+   {
+    "run": "default-s5",
+    "scope": "approach",
+    "id": "north",
+    "length_s": 672.7,
+    "cause": "queue",
+    "root": "wreck_blocked",
+    "kind": "wreck_blocked"
+   },
+   {
+    "run": "default-s5",
+    "scope": "approach",
+    "id": "south",
+    "length_s": 669.3,
+    "cause": "queue",
+    "root": "wreck_blocked",
+    "kind": "wreck_blocked"
+   },
+   {
+    "run": "default-s5",
+    "scope": "approach",
+    "id": "west",
+    "length_s": 695.6,
+    "cause": "queue",
+    "root": "wreck_blocked",
+    "kind": "wreck_blocked"
+   },
+   {
+    "run": "default-s7",
+    "scope": "global",
+    "id": "all",
+    "length_s": 1373.1,
+    "cause": "queue",
+    "root": "wreck_blocked",
+    "kind": "wreck_blocked"
+   },
+   {
+    "run": "default-s7",
+    "scope": "approach",
+    "id": "south",
+    "length_s": 1373.1,
+    "cause": "queue",
+    "root": "wreck_blocked",
+    "kind": "wreck_blocked"
+   },
+   {
+    "run": "default-s7",
+    "scope": "approach",
+    "id": "west",
+    "length_s": 1495.6,
+    "cause": "queue",
+    "root": "wreck_blocked",
+    "kind": "wreck_blocked"
+   },
+   {
+    "run": "default-s7",
+    "scope": "approach",
+    "id": "north",
+    "length_s": 1473.8,
+    "cause": "queue",
+    "root": "wreck_blocked",
+    "kind": "wreck_blocked"
+   },
+   {
+    "run": "default-s7",
+    "scope": "approach",
+    "id": "east",
+    "length_s": 1395.8,
+    "cause": "queue",
+    "root": "wreck_blocked",
+    "kind": "wreck_blocked"
+   },
+   {
+    "run": "default-s11",
+    "scope": "global",
+    "id": "all",
+    "length_s": 1728,
+    "cause": "queue",
+    "root": "wreck_blocked",
+    "kind": "wreck_blocked"
+   },
+   {
+    "run": "default-s11",
+    "scope": "approach",
+    "id": "south",
+    "length_s": 1728,
+    "cause": "queue",
+    "root": "wreck_blocked",
+    "kind": "wreck_blocked"
+   },
+   {
+    "run": "default-s11",
+    "scope": "approach",
+    "id": "north",
+    "length_s": 1738.8,
+    "cause": "queue",
+    "root": "wreck_blocked",
+    "kind": "wreck_blocked"
+   },
+   {
+    "run": "default-s11",
+    "scope": "approach",
+    "id": "east",
+    "length_s": 1760.2,
+    "cause": "queue",
+    "root": "wreck_blocked",
+    "kind": "wreck_blocked"
+   },
+   {
+    "run": "default-s11",
+    "scope": "approach",
+    "id": "west",
+    "length_s": 1748.4,
+    "cause": "queue",
+    "root": "wreck_blocked",
+    "kind": "wreck_blocked"
+   },
+   {
+    "run": "default-s12",
+    "scope": "approach",
+    "id": "north",
+    "length_s": 313.1,
+    "cause": "pedestrian_band_wait",
+    "root": "pedestrian_band_wait",
+    "kind": "ped_starvation"
+   },
+   {
+    "run": "heavy30-s1",
+    "scope": "global",
+    "id": "all",
+    "length_s": 1074,
+    "cause": "queue",
+    "root": "wreck_blocked",
+    "kind": "wreck_blocked"
+   },
+   {
+    "run": "heavy30-s1",
+    "scope": "approach",
+    "id": "north",
+    "length_s": 1121,
+    "cause": "queue",
+    "root": "wreck_blocked",
+    "kind": "wreck_blocked"
+   },
+   {
+    "run": "heavy30-s1",
+    "scope": "approach",
+    "id": "south",
+    "length_s": 1074,
+    "cause": "queue",
+    "root": "wreck_blocked",
+    "kind": "wreck_blocked"
+   },
+   {
+    "run": "heavy30-s1",
+    "scope": "approach",
+    "id": "east",
+    "length_s": 1093.3,
+    "cause": "queue",
+    "root": "wreck_blocked",
+    "kind": "wreck_blocked"
+   },
+   {
+    "run": "heavy30-s1",
+    "scope": "approach",
+    "id": "west",
+    "length_s": 1100.4,
+    "cause": "queue",
+    "root": "wreck_blocked",
+    "kind": "wreck_blocked"
+   },
+   {
+    "run": "heavy30-s6",
+    "scope": "global",
+    "id": "all",
+    "length_s": 577.2,
+    "cause": "queue",
+    "root": "wreck_blocked",
+    "kind": "wreck_blocked"
+   },
+   {
+    "run": "heavy30-s6",
+    "scope": "approach",
+    "id": "west",
+    "length_s": 594.7,
+    "cause": "queue",
+    "root": "wreck_blocked",
+    "kind": "wreck_blocked"
+   },
+   {
+    "run": "heavy30-s6",
+    "scope": "approach",
+    "id": "east",
+    "length_s": 594.7,
+    "cause": "queue",
+    "root": "wreck_blocked",
+    "kind": "wreck_blocked"
+   },
+   {
+    "run": "heavy30-s6",
+    "scope": "approach",
+    "id": "south",
+    "length_s": 577.2,
+    "cause": "queue",
+    "root": "wreck_blocked",
+    "kind": "wreck_blocked"
+   },
+   {
+    "run": "heavy30-s6",
+    "scope": "approach",
+    "id": "north",
+    "length_s": 619.1,
+    "cause": "queue",
+    "root": "wreck_blocked",
+    "kind": "wreck_blocked"
+   },
+   {
+    "run": "heavy30-s7",
+    "scope": "approach",
+    "id": "west",
+    "length_s": 361.7,
+    "cause": "queue",
+    "root": "wreck_blocked",
+    "kind": "wreck_blocked"
+   },
+   {
+    "run": "heavy30-s10",
+    "scope": "global",
+    "id": "all",
+    "length_s": 524.8,
+    "cause": "queue",
+    "root": "wreck_blocked",
+    "kind": "wreck_blocked"
+   },
+   {
+    "run": "heavy30-s10",
+    "scope": "approach",
+    "id": "west",
+    "length_s": 546.9,
+    "cause": "queue",
+    "root": "wreck_blocked",
+    "kind": "wreck_blocked"
+   },
+   {
+    "run": "heavy30-s10",
+    "scope": "approach",
+    "id": "south",
+    "length_s": 524.8,
+    "cause": "queue",
+    "root": "wreck_blocked",
+    "kind": "wreck_blocked"
+   },
+   {
+    "run": "heavy30-s10",
+    "scope": "approach",
+    "id": "east",
+    "length_s": 552.3,
+    "cause": "queue",
+    "root": "wreck_blocked",
+    "kind": "wreck_blocked"
+   },
+   {
+    "run": "heavy30-s10",
+    "scope": "approach",
+    "id": "north",
+    "length_s": 527.6,
+    "cause": "queue",
+    "root": "wreck_blocked",
+    "kind": "wreck_blocked"
+   },
+   {
+    "run": "heavy30-s12",
+    "scope": "global",
+    "id": "all",
+    "length_s": 389.5,
+    "cause": "queue",
+    "root": "wreck_blocked",
+    "kind": "wreck_blocked"
+   },
+   {
+    "run": "heavy30-s12",
+    "scope": "approach",
+    "id": "east",
+    "length_s": 544.2,
+    "cause": "queue",
+    "root": "wreck_blocked",
+    "kind": "wreck_blocked"
+   },
+   {
+    "run": "heavy30-s12",
+    "scope": "approach",
+    "id": "north",
+    "length_s": 389.5,
+    "cause": "queue",
+    "root": "wreck_blocked",
+    "kind": "wreck_blocked"
+   },
+   {
+    "run": "heavy30-s12",
+    "scope": "approach",
+    "id": "south",
+    "length_s": 521.4,
+    "cause": "queue",
+    "root": "wreck_blocked",
+    "kind": "wreck_blocked"
+   },
+   {
+    "run": "heavy30-s12",
+    "scope": "approach",
+    "id": "west",
+    "length_s": 596.3,
+    "cause": "queue",
+    "root": "wreck_blocked",
+    "kind": "wreck_blocked"
+   },
+   {
+    "run": "ped2-s2",
+    "scope": "global",
+    "id": "all",
+    "length_s": 447.1,
+    "cause": "queue",
+    "root": "wreck_blocked",
+    "kind": "wreck_blocked"
+   },
+   {
+    "run": "ped2-s2",
+    "scope": "approach",
+    "id": "east",
+    "length_s": 447.1,
+    "cause": "queue",
+    "root": "wreck_blocked",
+    "kind": "wreck_blocked"
+   },
+   {
+    "run": "ped2-s2",
+    "scope": "approach",
+    "id": "south",
+    "length_s": 470.4,
+    "cause": "queue",
+    "root": "wreck_blocked",
+    "kind": "wreck_blocked"
+   },
+   {
+    "run": "ped2-s2",
+    "scope": "approach",
+    "id": "west",
+    "length_s": 450.2,
+    "cause": "queue",
+    "root": "wreck_blocked",
+    "kind": "wreck_blocked"
+   },
+   {
+    "run": "ped2-s2",
+    "scope": "approach",
+    "id": "north",
+    "length_s": 470.4,
+    "cause": "queue",
+    "root": "wreck_blocked",
+    "kind": "wreck_blocked"
+   },
+   {
+    "run": "ped2-s6",
+    "scope": "global",
+    "id": "all",
+    "length_s": 1719.6,
+    "cause": "queue",
+    "root": "wreck_blocked",
+    "kind": "wreck_blocked"
+   },
+   {
+    "run": "ped2-s6",
+    "scope": "approach",
+    "id": "west",
+    "length_s": 1749.3,
+    "cause": "queue",
+    "root": "wreck_blocked",
+    "kind": "wreck_blocked"
+   },
+   {
+    "run": "ped2-s6",
+    "scope": "approach",
+    "id": "east",
+    "length_s": 1752.2,
+    "cause": "queue",
+    "root": "wreck_blocked",
+    "kind": "wreck_blocked"
+   },
+   {
+    "run": "ped2-s6",
+    "scope": "approach",
+    "id": "south",
+    "length_s": 1719.6,
+    "cause": "queue",
+    "root": "wreck_blocked",
+    "kind": "wreck_blocked"
+   },
+   {
+    "run": "ped2-s6",
+    "scope": "approach",
+    "id": "north",
+    "length_s": 1791.9,
+    "cause": "queue",
+    "root": "wreck_blocked",
+    "kind": "wreck_blocked"
+   },
+   {
+    "run": "ped2-s7",
+    "scope": "global",
+    "id": "all",
+    "length_s": 1722.4,
+    "cause": "queue",
+    "root": "wreck_blocked",
+    "kind": "wreck_blocked"
+   },
+   {
+    "run": "ped2-s7",
+    "scope": "approach",
+    "id": "south",
+    "length_s": 1797.6,
+    "cause": "queue",
+    "root": "wreck_blocked",
+    "kind": "wreck_blocked"
+   },
+   {
+    "run": "ped2-s7",
+    "scope": "approach",
+    "id": "west",
+    "length_s": 1792.3,
+    "cause": "queue",
+    "root": "wreck_blocked",
+    "kind": "wreck_blocked"
+   },
+   {
+    "run": "ped2-s7",
+    "scope": "approach",
+    "id": "north",
+    "length_s": 1722.4,
+    "cause": "queue",
+    "root": "wreck_blocked",
+    "kind": "wreck_blocked"
+   },
+   {
+    "run": "ped2-s7",
+    "scope": "approach",
+    "id": "east",
+    "length_s": 1789,
+    "cause": "queue",
+    "root": "wreck_blocked",
+    "kind": "wreck_blocked"
+   },
+   {
+    "run": "ped2-s7",
+    "scope": "crosswalk",
+    "id": "cross-south",
+    "length_s": 1771.3,
+    "cause": "pedestrian_band_wait",
+    "root": "wreck_blocked",
+    "kind": "wreck_blocked"
+   },
+   {
+    "run": "ped2-s7",
+    "scope": "crosswalk",
+    "id": "cross-north",
+    "length_s": 1762.8,
+    "cause": "pedestrian_band_wait",
+    "root": "wreck_blocked",
+    "kind": "wreck_blocked"
+   },
+   {
+    "run": "ped2-s12",
+    "scope": "global",
+    "id": "all",
+    "length_s": 574.2,
+    "cause": "queue",
+    "root": "wreck_blocked",
+    "kind": "wreck_blocked"
+   },
+   {
+    "run": "ped2-s12",
+    "scope": "approach",
+    "id": "east",
+    "length_s": 698.5,
+    "cause": "queue",
+    "root": "wreck_blocked",
+    "kind": "wreck_blocked"
+   },
+   {
+    "run": "ped2-s12",
+    "scope": "approach",
+    "id": "north",
+    "length_s": 574.2,
+    "cause": "queue",
+    "root": "wreck_blocked",
+    "kind": "wreck_blocked"
+   },
+   {
+    "run": "ped2-s12",
+    "scope": "approach",
+    "id": "south",
+    "length_s": 719.6,
+    "cause": "queue",
+    "root": "wreck_blocked",
+    "kind": "wreck_blocked"
+   },
+   {
+    "run": "ped2-s12",
+    "scope": "approach",
+    "id": "west",
+    "length_s": 703.4,
+    "cause": "queue",
+    "root": "wreck_blocked",
+    "kind": "wreck_blocked"
+   }
+  ]
+ },
+ "by_setting": {
+  "default": {
+   "runs": 12,
+   "vehicles_completed": 3265,
+   "longest_no_completion_s": 1728,
+   "max_pending_age_s": 883.4,
+   "over_bound_pedestrians": 501,
+   "over_bound_vehicle_limited": 0,
+   "pedestrians_requested": 3157,
+   "pedestrians_completed": 2672,
+   "pedestrians_pending_at_end": 485,
+   "pedestrian_contacts": 0,
+   "stalls": 21,
+   "mutual_wait_pairs": 0,
+   "wait_seconds_by_cause": {
+    "walker_active": 131576,
+    "signal_not_green": 364766,
+    "vehicle_blocked": 1888.3
+   }
+  },
+  "heavy30": {
+   "runs": 12,
+   "vehicles_completed": 3304,
+   "longest_no_completion_s": 1074,
+   "max_pending_age_s": 883.4,
+   "over_bound_pedestrians": 533,
+   "over_bound_vehicle_limited": 0,
+   "pedestrians_requested": 3157,
+   "pedestrians_completed": 2659,
+   "pedestrians_pending_at_end": 498,
+   "pedestrian_contacts": 1,
+   "stalls": 21,
+   "mutual_wait_pairs": 0,
+   "wait_seconds_by_cause": {
+    "walker_active": 134024.7,
+    "signal_not_green": 372875.9,
+    "vehicle_blocked": 3037.5
+   }
+  },
+  "ped2": {
+   "runs": 12,
+   "vehicles_completed": 2981,
+   "longest_no_completion_s": 1722.4,
+   "max_pending_age_s": 1771.3,
+   "over_bound_pedestrians": 4107,
+   "over_bound_vehicle_limited": 0,
+   "pedestrians_requested": 6088,
+   "pedestrians_completed": 2841,
+   "pedestrians_pending_at_end": 3247,
+   "pedestrian_contacts": 0,
+   "stalls": 22,
+   "mutual_wait_pairs": 0,
+   "wait_seconds_by_cause": {
+    "walker_active": 804143.5,
+    "signal_not_green": 2077406.8,
+    "vehicle_blocked": 54469.7
+   }
+  }
+ },
+ "controls": {
+  "age-multilane-heavy30-s1-bare": {
+   "stream_sha256": "f88013937caf08226e933171e88b996bc130a5d7d76a42b5b4ae8f16e2acfdef",
+   "blockers": null,
+   "vehicles_completed": 52,
+   "longest_no_completion_s": 87.9,
+   "max_pending_age_s": 570,
+   "per_approach": [
+    {
+     "id": "east",
+     "longest_no_completion_s": 87.9,
+     "completed": 27
+    },
+    {
+     "id": "north",
+     "longest_no_completion_s": 466.8,
+     "completed": 10
+    },
+    {
+     "id": "south",
+     "longest_no_completion_s": 464.9,
+     "completed": 10
+    },
+    {
+     "id": "west",
+     "longest_no_completion_s": 496.3,
+     "completed": 4
+    }
+   ],
+   "stalls": [
+    {
+     "scope": "approach",
+     "id": "north",
+     "length_s": 466.8,
+     "cause": "queue",
+     "root": "wreck_blocked"
+    },
+    {
+     "scope": "approach",
+     "id": "south",
+     "length_s": 464.9,
+     "cause": "queue",
+     "root": "wreck_blocked"
+    },
+    {
+     "scope": "approach",
+     "id": "west",
+     "length_s": 496.3,
+     "cause": "queue",
+     "root": "wreck_blocked"
+    },
+    {
+     "scope": "crosswalk",
+     "id": "cross-west",
+     "length_s": 486,
+     "cause": "pedestrian_band_wait",
+     "root": "wreck_blocked"
+    },
+    {
+     "scope": "crosswalk",
+     "id": "cross-east",
+     "length_s": 487.1,
+     "cause": "pedestrian_band_wait",
+     "root": "wreck_blocked"
+    }
+   ],
+   "stall_causes": {
+    "exit_blocked": 0,
+    "pedestrian_band_wait": 2,
+    "queue": 3,
+    "other": 0
+   },
+   "max_stationary_walker_s": 0,
+   "max_vehicle_pedestrian_wait_s": 15.3,
+   "mutual_wait_pairs": 0
+  },
+  "pcA": {
+   "stream_sha256": "a852ef84f613308d7405b445ecf8c02ca684d588fec19411292b5c7f4d12cb49",
+   "blockers": {
+    "north-out": {
+     "id": "north-0004",
+     "tick": 600
+    }
+   },
+   "vehicles_completed": 175,
+   "longest_no_completion_s": 26.5,
+   "max_pending_age_s": 308.4,
+   "per_approach": [
+    {
+     "id": "east",
+     "longest_no_completion_s": 101.5,
+     "completed": 34
+    },
+    {
+     "id": "north",
+     "longest_no_completion_s": 97.8,
+     "completed": 46
+    },
+    {
+     "id": "south",
+     "longest_no_completion_s": 51.4,
+     "completed": 57
+    },
+    {
+     "id": "west",
+     "longest_no_completion_s": 92.7,
+     "completed": 38
+    }
+   ],
+   "stalls": [],
+   "stall_causes": {
+    "exit_blocked": 0,
+    "pedestrian_band_wait": 0,
+    "queue": 0,
+    "other": 0
+   },
+   "max_stationary_walker_s": 0,
+   "max_vehicle_pedestrian_wait_s": 20.3,
+   "mutual_wait_pairs": 0
+  },
+  "pcB": {
+   "stream_sha256": "e561ad4e05c6e9c48f9b48f26c15298aedbe9684ba0c175e12def0714084c40c",
+   "blockers": {
+    "north-out": {
+     "id": "north-0004",
+     "tick": 600
+    },
+    "west-out": {
+     "id": "north-0003",
+     "tick": 600
+    },
+    "south-out": {
+     "id": "south-0002",
+     "tick": 607
+    },
+    "east-out": {
+     "id": "north-0005",
+     "tick": 746
+    }
+   },
+   "vehicles_completed": 34,
+   "longest_no_completion_s": 595.7,
+   "max_pending_age_s": 308.4,
+   "per_approach": [
+    {
+     "id": "east",
+     "longest_no_completion_s": 595.7,
+     "completed": 4
+    },
+    {
+     "id": "north",
+     "longest_no_completion_s": 672.5,
+     "completed": 15
+    },
+    {
+     "id": "south",
+     "longest_no_completion_s": 674,
+     "completed": 6
+    },
+    {
+     "id": "west",
+     "longest_no_completion_s": 650,
+     "completed": 9
+    }
+   ],
+   "stalls": [
+    {
+     "scope": "global",
+     "id": "all",
+     "length_s": 595.7,
+     "cause": "queue",
+     "root": "queue"
+    },
+    {
+     "scope": "approach",
+     "id": "north",
+     "length_s": 672.5,
+     "cause": "queue",
+     "root": "queue"
+    },
+    {
+     "scope": "approach",
+     "id": "south",
+     "length_s": 674,
+     "cause": "queue",
+     "root": "queue"
+    },
+    {
+     "scope": "approach",
+     "id": "east",
+     "length_s": 595.7,
+     "cause": "queue",
+     "root": "queue"
+    },
+    {
+     "scope": "approach",
+     "id": "west",
+     "length_s": 650,
+     "cause": "queue",
+     "root": "queue"
+    }
+   ],
+   "stall_causes": {
+    "exit_blocked": 0,
+    "pedestrian_band_wait": 0,
+    "queue": 5,
+    "other": 0
+   },
+   "max_stationary_walker_s": 0,
+   "max_vehicle_pedestrian_wait_s": 20.3,
+   "mutual_wait_pairs": 0
+  },
+  "pcC": {
+   "stream_sha256": "7edfa1a8bff04fbc82676bd93f8d668783339de12628756d30f3c21cc4def933",
+   "blockers": {
+    "cross-west": {
+     "id": "north-0005",
+     "tick": 725
+    }
+   },
+   "vehicles_completed": 73,
+   "longest_no_completion_s": 92.7,
+   "max_pending_age_s": 308.4,
+   "per_approach": [
+    {
+     "id": "east",
+     "longest_no_completion_s": 795.4,
+     "completed": 1
+    },
+    {
+     "id": "north",
+     "longest_no_completion_s": 672.5,
+     "completed": 15
+    },
+    {
+     "id": "south",
+     "longest_no_completion_s": 633.2,
+     "completed": 19
+    },
+    {
+     "id": "west",
+     "longest_no_completion_s": 92.7,
+     "completed": 38
+    }
+   ],
+   "stalls": [
+    {
+     "scope": "approach",
+     "id": "north",
+     "length_s": 672.5,
+     "cause": "queue",
+     "root": "queue"
+    },
+    {
+     "scope": "approach",
+     "id": "south",
+     "length_s": 633.2,
+     "cause": "queue",
+     "root": "queue"
+    },
+    {
+     "scope": "approach",
+     "id": "east",
+     "length_s": 795.4,
+     "cause": "queue",
+     "root": "queue"
+    }
+   ],
+   "stall_causes": {
+    "exit_blocked": 0,
+    "pedestrian_band_wait": 0,
+    "queue": 3,
+    "other": 0
+   },
+   "max_stationary_walker_s": 0,
+   "max_vehicle_pedestrian_wait_s": 20.3,
+   "mutual_wait_pairs": 0
+  }
+ },
+ "runs": [
+  {
+   "name": "default-s1",
+   "setting": "default",
+   "seed": 1,
+   "stream_sha256": "edee323d637e325053142d44d9176fb2f17c85d617d8a56d72a25f717507a1a5",
+   "package_sha256": "3deb91bb751673d583467e5bd442f2d74171d4393fb92d9b95747596919875bd",
+   "vehicles_completed": 338,
+   "longest_no_completion_s": 26.9,
+   "max_pending_age_s": 734.3,
+   "over_bound_pedestrians": 84,
+   "over_bound_vehicle_limited": 0,
+   "pedestrians_requested": 300,
+   "pedestrians_completed": 231,
+   "pedestrians_pending_at_end": 69,
+   "pedestrian_contacts": 0,
+   "mutual_wait_pairs": 0,
+   "max_mutual_wait_s": 0,
+   "max_stationary_walker_s": 0,
+   "max_vehicle_pedestrian_wait_s": 20.3,
+   "per_crosswalk": [
+    {
+     "id": "cross-east",
+     "longest_no_completion_s": 44.2,
+     "max_pending_age_s": 151.5,
+     "requested": 69,
+     "completed": 66,
+     "over_bound": 0,
+     "vehicle_limited": 0,
+     "wait_seconds_by_cause": {
+      "walker_active": 1575.6,
+      "signal_not_green": 3312.4,
+      "vehicle_blocked": 22.9
+     }
+    },
+    {
+     "id": "cross-north",
+     "longest_no_completion_s": 51.8,
+     "max_pending_age_s": 637.7,
+     "requested": 77,
+     "completed": 52,
+     "over_bound": 37,
+     "vehicle_limited": 0,
+     "wait_seconds_by_cause": {
+      "walker_active": 5917.2,
+      "signal_not_green": 17627.4,
+      "vehicle_blocked": 69.4
+     }
+    },
+    {
+     "id": "cross-south",
+     "longest_no_completion_s": 51,
+     "max_pending_age_s": 734.3,
+     "requested": 92,
+     "completed": 54,
+     "over_bound": 47,
+     "vehicle_limited": 0,
+     "wait_seconds_by_cause": {
+      "walker_active": 8383.1,
+      "signal_not_green": 23772.3,
+      "vehicle_blocked": 105.8
+     }
+    },
+    {
+     "id": "cross-west",
+     "longest_no_completion_s": 46.9,
+     "max_pending_age_s": 75.9,
+     "requested": 62,
+     "completed": 59,
+     "over_bound": 0,
+     "vehicle_limited": 0,
+     "wait_seconds_by_cause": {
+      "walker_active": 466.8,
+      "signal_not_green": 1554.6,
+      "vehicle_blocked": 13.2
+     }
+    }
+   ],
+   "per_approach": [
+    {
+     "id": "east",
+     "longest_no_completion_s": 144.1,
+     "completed": 70
+    },
+    {
+     "id": "north",
+     "longest_no_completion_s": 97.8,
+     "completed": 92
+    },
+    {
+     "id": "south",
+     "longest_no_completion_s": 159.6,
+     "completed": 98
+    },
+    {
+     "id": "west",
+     "longest_no_completion_s": 101,
+     "completed": 77
+    }
+   ],
+   "stalls": [],
+   "stall_causes": {
+    "exit_blocked": 0,
+    "pedestrian_band_wait": 0,
+    "queue": 0,
+    "other": 0
+   }
+  },
+  {
+   "name": "default-s2",
+   "setting": "default",
+   "seed": 2,
+   "stream_sha256": "9f606bd262ff7fcc1cb454263724707e0cf1c9d3b09fd62c3befbee460e6bd95",
+   "package_sha256": "d8915b17029373a6fece928c5b0cb498f14949dc378d54143d654fd71c1be9b1",
+   "vehicles_completed": 316,
+   "longest_no_completion_s": 45.9,
+   "max_pending_age_s": 247.6,
+   "over_bound_pedestrians": 0,
+   "over_bound_vehicle_limited": 0,
+   "pedestrians_requested": 255,
+   "pedestrians_completed": 226,
+   "pedestrians_pending_at_end": 29,
+   "pedestrian_contacts": 0,
+   "mutual_wait_pairs": 0,
+   "max_mutual_wait_s": 0,
+   "max_stationary_walker_s": 0,
+   "max_vehicle_pedestrian_wait_s": 20.7,
+   "per_crosswalk": [
+    {
+     "id": "cross-east",
+     "longest_no_completion_s": 47,
+     "max_pending_age_s": 117.9,
+     "requested": 64,
+     "completed": 63,
+     "over_bound": 0,
+     "vehicle_limited": 0,
+     "wait_seconds_by_cause": {
+      "walker_active": 831.7,
+      "signal_not_green": 2167.1,
+      "vehicle_blocked": 32.5
+     }
+    },
+    {
+     "id": "cross-north",
+     "longest_no_completion_s": 50.4,
+     "max_pending_age_s": 246.3,
+     "requested": 59,
+     "completed": 47,
+     "over_bound": 0,
+     "vehicle_limited": 0,
+     "wait_seconds_by_cause": {
+      "walker_active": 2021.6,
+      "signal_not_green": 5499.1,
+      "vehicle_blocked": 26.9
+     }
+    },
+    {
+     "id": "cross-south",
+     "longest_no_completion_s": 51.3,
+     "max_pending_age_s": 217.4,
+     "requested": 60,
+     "completed": 51,
+     "over_bound": 0,
+     "vehicle_limited": 0,
+     "wait_seconds_by_cause": {
+      "walker_active": 1698.8,
+      "signal_not_green": 4882.7,
+      "vehicle_blocked": 22.9
+     }
+    },
+    {
+     "id": "cross-west",
+     "longest_no_completion_s": 43.7,
+     "max_pending_age_s": 247.6,
+     "requested": 72,
+     "completed": 65,
+     "over_bound": 0,
+     "vehicle_limited": 0,
+     "wait_seconds_by_cause": {
+      "walker_active": 1961.7,
+      "signal_not_green": 4135.6,
+      "vehicle_blocked": 28.5
+     }
+    }
+   ],
+   "per_approach": [
+    {
+     "id": "east",
+     "longest_no_completion_s": 100.9,
+     "completed": 75
+    },
+    {
+     "id": "north",
+     "longest_no_completion_s": 296,
+     "completed": 77
+    },
+    {
+     "id": "south",
+     "longest_no_completion_s": 111.3,
+     "completed": 83
+    },
+    {
+     "id": "west",
+     "longest_no_completion_s": 163.9,
+     "completed": 79
+    }
+   ],
+   "stalls": [],
+   "stall_causes": {
+    "exit_blocked": 0,
+    "pedestrian_band_wait": 0,
+    "queue": 0,
+    "other": 0
+   }
+  },
+  {
+   "name": "default-s3",
+   "setting": "default",
+   "seed": 3,
+   "stream_sha256": "3da60242f245de9b2b25f88cd1ec57e13431c0a4a989e66fabc0239dd474a167",
+   "package_sha256": "ff0d003ac69b4592541fee0d1671bfa18f5efb7b9a9727cfb5e99666d552aa00",
+   "vehicles_completed": 373,
+   "longest_no_completion_s": 32.2,
+   "max_pending_age_s": 542.9,
+   "over_bound_pedestrians": 32,
+   "over_bound_vehicle_limited": 0,
+   "pedestrians_requested": 254,
+   "pedestrians_completed": 209,
+   "pedestrians_pending_at_end": 45,
+   "pedestrian_contacts": 0,
+   "mutual_wait_pairs": 0,
+   "max_mutual_wait_s": 0,
+   "max_stationary_walker_s": 0,
+   "max_vehicle_pedestrian_wait_s": 22.4,
+   "per_crosswalk": [
+    {
+     "id": "cross-east",
+     "longest_no_completion_s": 44.3,
+     "max_pending_age_s": 114.2,
+     "requested": 59,
+     "completed": 56,
+     "over_bound": 0,
+     "vehicle_limited": 0,
+     "wait_seconds_by_cause": {
+      "walker_active": 648.1,
+      "signal_not_green": 1660.7,
+      "vehicle_blocked": 11.5
+     }
+    },
+    {
+     "id": "cross-north",
+     "longest_no_completion_s": 50.9,
+     "max_pending_age_s": 333.4,
+     "requested": 62,
+     "completed": 48,
+     "over_bound": 1,
+     "vehicle_limited": 0,
+     "wait_seconds_by_cause": {
+      "walker_active": 1826.5,
+      "signal_not_green": 6025.2,
+      "vehicle_blocked": 49.4
+     }
+    },
+    {
+     "id": "cross-south",
+     "longest_no_completion_s": 51.7,
+     "max_pending_age_s": 542.9,
+     "requested": 63,
+     "completed": 44,
+     "over_bound": 31,
+     "vehicle_limited": 0,
+     "wait_seconds_by_cause": {
+      "walker_active": 4274,
+      "signal_not_green": 14391.2,
+      "vehicle_blocked": 50.2
+     }
+    },
+    {
+     "id": "cross-west",
+     "longest_no_completion_s": 45.8,
+     "max_pending_age_s": 137.8,
+     "requested": 70,
+     "completed": 61,
+     "over_bound": 0,
+     "vehicle_limited": 0,
+     "wait_seconds_by_cause": {
+      "walker_active": 1559,
+      "signal_not_green": 3538.8,
+      "vehicle_blocked": 24.3
+     }
+    }
+   ],
+   "per_approach": [
+    {
+     "id": "east",
+     "longest_no_completion_s": 100.4,
+     "completed": 85
+    },
+    {
+     "id": "north",
+     "longest_no_completion_s": 151,
+     "completed": 101
+    },
+    {
+     "id": "south",
+     "longest_no_completion_s": 118.7,
+     "completed": 107
+    },
+    {
+     "id": "west",
+     "longest_no_completion_s": 152.5,
+     "completed": 80
+    }
+   ],
+   "stalls": [],
+   "stall_causes": {
+    "exit_blocked": 0,
+    "pedestrian_band_wait": 0,
+    "queue": 0,
+    "other": 0
+   }
+  },
+  {
+   "name": "default-s4",
+   "setting": "default",
+   "seed": 4,
+   "stream_sha256": "0fa8d7d5a1807fbe913bdacf7798055ea220af2a3e61ac84acec01a7bb61822a",
+   "package_sha256": "695c66ee03051ac7b4a1274f77c0d9aa10583ca9b04bb9cb3fc5800e5f30e82a",
+   "vehicles_completed": 140,
+   "longest_no_completion_s": 1118.9,
+   "max_pending_age_s": 883.4,
+   "over_bound_pedestrians": 102,
+   "over_bound_vehicle_limited": 0,
+   "pedestrians_requested": 291,
+   "pedestrians_completed": 214,
+   "pedestrians_pending_at_end": 77,
+   "pedestrian_contacts": 0,
+   "mutual_wait_pairs": 0,
+   "max_mutual_wait_s": 0,
+   "max_stationary_walker_s": 0,
+   "max_vehicle_pedestrian_wait_s": 21.5,
+   "per_crosswalk": [
+    {
+     "id": "cross-east",
+     "longest_no_completion_s": 46.9,
+     "max_pending_age_s": 107.2,
+     "requested": 58,
+     "completed": 55,
+     "over_bound": 0,
+     "vehicle_limited": 0,
+     "wait_seconds_by_cause": {
+      "walker_active": 721.2,
+      "signal_not_green": 1780.6,
+      "vehicle_blocked": 12.8
+     }
+    },
+    {
+     "id": "cross-north",
+     "longest_no_completion_s": 51.6,
+     "max_pending_age_s": 609.4,
+     "requested": 75,
+     "completed": 49,
+     "over_bound": 37,
+     "vehicle_limited": 0,
+     "wait_seconds_by_cause": {
+      "walker_active": 6326.9,
+      "signal_not_green": 18479,
+      "vehicle_blocked": 72.1
+     }
+    },
+    {
+     "id": "cross-south",
+     "longest_no_completion_s": 50.9,
+     "max_pending_age_s": 883.4,
+     "requested": 94,
+     "completed": 50,
+     "over_bound": 65,
+     "vehicle_limited": 0,
+     "wait_seconds_by_cause": {
+      "walker_active": 10817.4,
+      "signal_not_green": 32088.4,
+      "vehicle_blocked": 123.9
+     }
+    },
+    {
+     "id": "cross-west",
+     "longest_no_completion_s": 46.2,
+     "max_pending_age_s": 124.3,
+     "requested": 64,
+     "completed": 60,
+     "over_bound": 0,
+     "vehicle_limited": 0,
+     "wait_seconds_by_cause": {
+      "walker_active": 986.6,
+      "signal_not_green": 2381,
+      "vehicle_blocked": 16
+     }
+    }
+   ],
+   "per_approach": [
+    {
+     "id": "east",
+     "longest_no_completion_s": 1144.6,
+     "completed": 23
+    },
+    {
+     "id": "north",
+     "longest_no_completion_s": 1118.9,
+     "completed": 51
+    },
+    {
+     "id": "south",
+     "longest_no_completion_s": 1267,
+     "completed": 39
+    },
+    {
+     "id": "west",
+     "longest_no_completion_s": 1246.8,
+     "completed": 27
+    }
+   ],
+   "stalls": [
+    {
+     "scope": "global",
+     "id": "all",
+     "start_s": 681.1,
+     "end_s": 1800,
+     "length_s": 1118.9,
+     "cause": "queue",
+     "root": "wreck_blocked",
+     "wait_reasons": {}
+    },
+    {
+     "scope": "approach",
+     "id": "north",
+     "start_s": 681.1,
+     "end_s": 1800,
+     "length_s": 1118.9,
+     "cause": "queue",
+     "root": "wreck_blocked",
+     "wait_reasons": {
+      "pedestrian_crossing": 6637,
+      "queue": 230119,
+      "signal": 3437,
+      "downstream_queue": 1116
+     }
+    },
+    {
+     "scope": "approach",
+     "id": "south",
+     "start_s": 533,
+     "end_s": 1800,
+     "length_s": 1267,
+     "cause": "queue",
+     "root": "wreck_blocked",
+     "wait_reasons": {
+      "pedestrian_crossing": 7405,
+      "queue": 239159,
+      "signal": 3853,
+      "downstream_queue": 1413
+     }
+    },
+    {
+     "scope": "approach",
+     "id": "east",
+     "start_s": 655.4,
+     "end_s": 1800,
+     "length_s": 1144.6,
+     "cause": "queue",
+     "root": "wreck_blocked",
+     "wait_reasons": {
+      "pedestrian_crossing": 4254,
+      "queue": 226974,
+      "vehicle_disabled": 11447,
+      "signal": 3053,
+      "downstream_queue": 4140
+     }
+    },
+    {
+     "scope": "approach",
+     "id": "west",
+     "start_s": 553.2,
+     "end_s": 1800,
+     "length_s": 1246.8,
+     "cause": "queue",
+     "root": "wreck_blocked",
+     "wait_reasons": {
+      "pedestrian_crossing": 4637,
+      "queue": 295544,
+      "vehicle_disabled": 12469,
+      "signal": 3332,
+      "downstream_queue": 4500
+     }
+    }
+   ],
+   "stall_causes": {
+    "exit_blocked": 0,
+    "pedestrian_band_wait": 0,
+    "queue": 5,
+    "other": 0
+   }
+  },
+  {
+   "name": "default-s5",
+   "setting": "default",
+   "seed": 5,
+   "stream_sha256": "05658d610971745b91518a3f864951d3546bd67e89b246f860144196a21fec7d",
+   "package_sha256": "ab42dbed44d81941d8feb91433112f0a94fdc5af0569af42bb4176e2c93b5bb7",
+   "vehicles_completed": 236,
+   "longest_no_completion_s": 669.3,
+   "max_pending_age_s": 693.8,
+   "over_bound_pedestrians": 65,
+   "over_bound_vehicle_limited": 0,
+   "pedestrians_requested": 268,
+   "pedestrians_completed": 228,
+   "pedestrians_pending_at_end": 40,
+   "pedestrian_contacts": 0,
+   "mutual_wait_pairs": 0,
+   "max_mutual_wait_s": 0,
+   "max_stationary_walker_s": 0,
+   "max_vehicle_pedestrian_wait_s": 21.8,
+   "per_crosswalk": [
+    {
+     "id": "cross-east",
+     "longest_no_completion_s": 47.9,
+     "max_pending_age_s": 164.9,
+     "requested": 64,
+     "completed": 63,
+     "over_bound": 0,
+     "vehicle_limited": 0,
+     "wait_seconds_by_cause": {
+      "walker_active": 1718.8,
+      "signal_not_green": 3642.2,
+      "vehicle_blocked": 27.6
+     }
+    },
+    {
+     "id": "cross-north",
+     "longest_no_completion_s": 51,
+     "max_pending_age_s": 634,
+     "requested": 72,
+     "completed": 55,
+     "over_bound": 37,
+     "vehicle_limited": 0,
+     "wait_seconds_by_cause": {
+      "walker_active": 5972.8,
+      "signal_not_green": 16486.8,
+      "vehicle_blocked": 72.8
+     }
+    },
+    {
+     "id": "cross-south",
+     "longest_no_completion_s": 51,
+     "max_pending_age_s": 693.8,
+     "requested": 69,
+     "completed": 49,
+     "over_bound": 28,
+     "vehicle_limited": 0,
+     "wait_seconds_by_cause": {
+      "walker_active": 4724.9,
+      "signal_not_green": 14717.1,
+      "vehicle_blocked": 58.1
+     }
+    },
+    {
+     "id": "cross-west",
+     "longest_no_completion_s": 47.5,
+     "max_pending_age_s": 144.6,
+     "requested": 63,
+     "completed": 61,
+     "over_bound": 0,
+     "vehicle_limited": 0,
+     "wait_seconds_by_cause": {
+      "walker_active": 1062.7,
+      "signal_not_green": 2340.4,
+      "vehicle_blocked": 25.4
+     }
+    }
+   ],
+   "per_approach": [
+    {
+     "id": "east",
+     "longest_no_completion_s": 761.8,
+     "completed": 44
+    },
+    {
+     "id": "north",
+     "longest_no_completion_s": 672.7,
+     "completed": 69
+    },
+    {
+     "id": "south",
+     "longest_no_completion_s": 669.3,
+     "completed": 68
+    },
+    {
+     "id": "west",
+     "longest_no_completion_s": 695.6,
+     "completed": 55
+    }
+   ],
+   "stalls": [
+    {
+     "scope": "global",
+     "id": "all",
+     "start_s": 1130.7,
+     "end_s": 1800,
+     "length_s": 669.3,
+     "cause": "queue",
+     "root": "wreck_blocked",
+     "wait_reasons": {}
+    },
+    {
+     "scope": "approach",
+     "id": "east",
+     "start_s": 1038.2,
+     "end_s": 1800,
+     "length_s": 761.8,
+     "cause": "queue",
+     "root": "wreck_blocked",
+     "wait_reasons": {
+      "pedestrian_crossing": 4557,
+      "queue": 135682,
+      "conflict": 21,
+      "signal": 2100,
+      "downstream_queue": 941
+     }
+    },
+    {
+     "scope": "approach",
+     "id": "north",
+     "start_s": 1127.3,
+     "end_s": 1800,
+     "length_s": 672.7,
+     "cause": "queue",
+     "root": "wreck_blocked",
+     "wait_reasons": {
+      "pedestrian_crossing": 2128,
+      "queue": 125635,
+      "vehicle_disabled": 6728,
+      "signal": 1740,
+      "downstream_queue": 2860
+     }
+    },
+    {
+     "scope": "approach",
+     "id": "south",
+     "start_s": 1130.7,
+     "end_s": 1800,
+     "length_s": 669.3,
+     "cause": "queue",
+     "root": "wreck_blocked",
+     "wait_reasons": {
+      "pedestrian_crossing": 2094,
+      "queue": 151261,
+      "vehicle_disabled": 6694,
+      "signal": 1740,
+      "downstream_queue": 2860
+     }
+    },
+    {
+     "scope": "approach",
+     "id": "west",
+     "start_s": 1104.4,
+     "end_s": 1800,
+     "length_s": 695.6,
+     "cause": "queue",
+     "root": "wreck_blocked",
+     "wait_reasons": {
+      "pedestrian_crossing": 2619,
+      "queue": 170772,
+      "signal": 1818,
+      "downstream_queue": 2520
+     }
+    }
+   ],
+   "stall_causes": {
+    "exit_blocked": 0,
+    "pedestrian_band_wait": 0,
+    "queue": 5,
+    "other": 0
+   }
+  },
+  {
+   "name": "default-s6",
+   "setting": "default",
+   "seed": 6,
+   "stream_sha256": "4521765b28759b6da10277378b4668d18a2d918c7f7df257509cdea0d152f06d",
+   "package_sha256": "a26c0165a4b7fb4792dd049b1e297285833e3ea1116feb2ae65cc509d18ebb02",
+   "vehicles_completed": 367,
+   "longest_no_completion_s": 27.8,
+   "max_pending_age_s": 406.4,
+   "over_bound_pedestrians": 28,
+   "over_bound_vehicle_limited": 0,
+   "pedestrians_requested": 264,
+   "pedestrians_completed": 233,
+   "pedestrians_pending_at_end": 31,
+   "pedestrian_contacts": 0,
+   "mutual_wait_pairs": 0,
+   "max_mutual_wait_s": 0,
+   "max_stationary_walker_s": 0,
+   "max_vehicle_pedestrian_wait_s": 21.5,
+   "per_crosswalk": [
+    {
+     "id": "cross-east",
+     "longest_no_completion_s": 48.9,
+     "max_pending_age_s": 314.5,
+     "requested": 77,
+     "completed": 69,
+     "over_bound": 3,
+     "vehicle_limited": 0,
+     "wait_seconds_by_cause": {
+      "walker_active": 4819,
+      "signal_not_green": 9332.5,
+      "vehicle_blocked": 75.3
+     }
+    },
+    {
+     "id": "cross-north",
+     "longest_no_completion_s": 51.2,
+     "max_pending_age_s": 375.9,
+     "requested": 60,
+     "completed": 53,
+     "over_bound": 15,
+     "vehicle_limited": 0,
+     "wait_seconds_by_cause": {
+      "walker_active": 2945,
+      "signal_not_green": 8689.3,
+      "vehicle_blocked": 51.2
+     }
+    },
+    {
+     "id": "cross-south",
+     "longest_no_completion_s": 50.6,
+     "max_pending_age_s": 406.4,
+     "requested": 63,
+     "completed": 48,
+     "over_bound": 10,
+     "vehicle_limited": 0,
+     "wait_seconds_by_cause": {
+      "walker_active": 3024.5,
+      "signal_not_green": 9877.9,
+      "vehicle_blocked": 74.1
+     }
+    },
+    {
+     "id": "cross-west",
+     "longest_no_completion_s": 45.4,
+     "max_pending_age_s": 126.2,
+     "requested": 64,
+     "completed": 63,
+     "over_bound": 0,
+     "vehicle_limited": 0,
+     "wait_seconds_by_cause": {
+      "walker_active": 1124.6,
+      "signal_not_green": 2613.8,
+      "vehicle_blocked": 20.5
+     }
+    }
+   ],
+   "per_approach": [
+    {
+     "id": "east",
+     "longest_no_completion_s": 144.8,
+     "completed": 91
+    },
+    {
+     "id": "north",
+     "longest_no_completion_s": 69,
+     "completed": 100
+    },
+    {
+     "id": "south",
+     "longest_no_completion_s": 169.6,
+     "completed": 93
+    },
+    {
+     "id": "west",
+     "longest_no_completion_s": 108,
+     "completed": 83
+    }
+   ],
+   "stalls": [],
+   "stall_causes": {
+    "exit_blocked": 0,
+    "pedestrian_band_wait": 0,
+    "queue": 0,
+    "other": 0
+   }
+  },
+  {
+   "name": "default-s7",
+   "setting": "default",
+   "seed": 7,
+   "stream_sha256": "5f6994fe8932b4d5a4a4e3ff2164fa9b5a3e41176ea7e643748150b6eab30018",
+   "package_sha256": "c908be75955806c076e2fe271c0b7d150387d67da65d53ea727855d0ee375b5d",
+   "vehicles_completed": 79,
+   "longest_no_completion_s": 1373.1,
+   "max_pending_age_s": 633.1,
+   "over_bound_pedestrians": 55,
+   "over_bound_vehicle_limited": 0,
+   "pedestrians_requested": 272,
+   "pedestrians_completed": 232,
+   "pedestrians_pending_at_end": 40,
+   "pedestrian_contacts": 0,
+   "mutual_wait_pairs": 0,
+   "max_mutual_wait_s": 0,
+   "max_stationary_walker_s": 0,
+   "max_vehicle_pedestrian_wait_s": 21.6,
+   "per_crosswalk": [
+    {
+     "id": "cross-east",
+     "longest_no_completion_s": 44.7,
+     "max_pending_age_s": 263.3,
+     "requested": 74,
+     "completed": 68,
+     "over_bound": 0,
+     "vehicle_limited": 0,
+     "wait_seconds_by_cause": {
+      "walker_active": 2823.9,
+      "signal_not_green": 5436.7,
+      "vehicle_blocked": 36.6
+     }
+    },
+    {
+     "id": "cross-north",
+     "longest_no_completion_s": 51,
+     "max_pending_age_s": 633.1,
+     "requested": 77,
+     "completed": 53,
+     "over_bound": 44,
+     "vehicle_limited": 0,
+     "wait_seconds_by_cause": {
+      "walker_active": 7038.3,
+      "signal_not_green": 19193.3,
+      "vehicle_blocked": 82.9
+     }
+    },
+    {
+     "id": "cross-south",
+     "longest_no_completion_s": 51.3,
+     "max_pending_age_s": 379.4,
+     "requested": 61,
+     "completed": 52,
+     "over_bound": 11,
+     "vehicle_limited": 0,
+     "wait_seconds_by_cause": {
+      "walker_active": 3074.7,
+      "signal_not_green": 8323.7,
+      "vehicle_blocked": 38.9
+     }
+    },
+    {
+     "id": "cross-west",
+     "longest_no_completion_s": 46.2,
+     "max_pending_age_s": 131.4,
+     "requested": 60,
+     "completed": 59,
+     "over_bound": 0,
+     "vehicle_limited": 0,
+     "wait_seconds_by_cause": {
+      "walker_active": 809.8,
+      "signal_not_green": 2031.1,
+      "vehicle_blocked": 14.3
+     }
+    }
+   ],
+   "per_approach": [
+    {
+     "id": "east",
+     "longest_no_completion_s": 1395.8,
+     "completed": 21
+    },
+    {
+     "id": "north",
+     "longest_no_completion_s": 1473.8,
+     "completed": 18
+    },
+    {
+     "id": "south",
+     "longest_no_completion_s": 1373.1,
+     "completed": 22
+    },
+    {
+     "id": "west",
+     "longest_no_completion_s": 1495.6,
+     "completed": 18
+    }
+   ],
+   "stalls": [
+    {
+     "scope": "global",
+     "id": "all",
+     "start_s": 426.9,
+     "end_s": 1800,
+     "length_s": 1373.1,
+     "cause": "queue",
+     "root": "wreck_blocked",
+     "wait_reasons": {}
+    },
+    {
+     "scope": "approach",
+     "id": "south",
+     "start_s": 426.9,
+     "end_s": 1800,
+     "length_s": 1373.1,
+     "cause": "queue",
+     "root": "wreck_blocked",
+     "wait_reasons": {
+      "signal": 4032,
+      "queue": 232036,
+      "vehicle_disabled": 13732,
+      "pedestrian_crossing": 7729,
+      "downstream_queue": 1971
+     }
+    },
+    {
+     "scope": "approach",
+     "id": "west",
+     "start_s": 304.4,
+     "end_s": 1800,
+     "length_s": 1495.6,
+     "cause": "queue",
+     "root": "wreck_blocked",
+     "wait_reasons": {
+      "pedestrian_crossing": 8531,
+      "queue": 257999,
+      "signal": 5131,
+      "downstream_queue": 1295
+     }
+    },
+    {
+     "scope": "approach",
+     "id": "north",
+     "start_s": 326.2,
+     "end_s": 1800,
+     "length_s": 1473.8,
+     "cause": "queue",
+     "root": "wreck_blocked",
+     "wait_reasons": {
+      "vehicle_disabled": 14739,
+      "pedestrian_crossing": 4605,
+      "queue": 317119,
+      "signal": 3744,
+      "downstream_queue": 6380
+     }
+    },
+    {
+     "scope": "approach",
+     "id": "east",
+     "start_s": 404.2,
+     "end_s": 1800,
+     "length_s": 1395.8,
+     "cause": "queue",
+     "root": "wreck_blocked",
+     "wait_reasons": {
+      "pedestrian_crossing": 5321,
+      "queue": 275147,
+      "signal": 3598,
+      "downstream_queue": 5040
+     }
+    }
+   ],
+   "stall_causes": {
+    "exit_blocked": 0,
+    "pedestrian_band_wait": 0,
+    "queue": 5,
+    "other": 0
+   }
+  },
+  {
+   "name": "default-s8",
+   "setting": "default",
+   "seed": 8,
+   "stream_sha256": "2c80086033b8bc33ec3593f2887d2d95a1e39b0ba539964727849874cc81010a",
+   "package_sha256": "365d6969b5bb42e86fa60251a1c5c3df93b784771f552b8a6fc13e91a9982219",
+   "vehicles_completed": 316,
+   "longest_no_completion_s": 27.2,
+   "max_pending_age_s": 319.3,
+   "over_bound_pedestrians": 5,
+   "over_bound_vehicle_limited": 0,
+   "pedestrians_requested": 244,
+   "pedestrians_completed": 223,
+   "pedestrians_pending_at_end": 21,
+   "pedestrian_contacts": 0,
+   "mutual_wait_pairs": 0,
+   "max_mutual_wait_s": 0,
+   "max_stationary_walker_s": 0,
+   "max_vehicle_pedestrian_wait_s": 21.4,
+   "per_crosswalk": [
+    {
+     "id": "cross-east",
+     "longest_no_completion_s": 44.1,
+     "max_pending_age_s": 188.1,
+     "requested": 74,
+     "completed": 71,
+     "over_bound": 0,
+     "vehicle_limited": 0,
+     "wait_seconds_by_cause": {
+      "walker_active": 1874,
+      "signal_not_green": 3995.6,
+      "vehicle_blocked": 39.9
+     }
+    },
+    {
+     "id": "cross-north",
+     "longest_no_completion_s": 51.7,
+     "max_pending_age_s": 319.3,
+     "requested": 59,
+     "completed": 50,
+     "over_bound": 5,
+     "vehicle_limited": 0,
+     "wait_seconds_by_cause": {
+      "walker_active": 2854.2,
+      "signal_not_green": 8488.8,
+      "vehicle_blocked": 35.7
+     }
+    },
+    {
+     "id": "cross-south",
+     "longest_no_completion_s": 50.8,
+     "max_pending_age_s": 180.1,
+     "requested": 55,
+     "completed": 49,
+     "over_bound": 0,
+     "vehicle_limited": 0,
+     "wait_seconds_by_cause": {
+      "walker_active": 1137,
+      "signal_not_green": 3916.1,
+      "vehicle_blocked": 20.2
+     }
+    },
+    {
+     "id": "cross-west",
+     "longest_no_completion_s": 44.9,
+     "max_pending_age_s": 96.6,
+     "requested": 56,
+     "completed": 53,
+     "over_bound": 0,
+     "vehicle_limited": 0,
+     "wait_seconds_by_cause": {
+      "walker_active": 517.2,
+      "signal_not_green": 1522.6,
+      "vehicle_blocked": 12.7
+     }
+    }
+   ],
+   "per_approach": [
+    {
+     "id": "east",
+     "longest_no_completion_s": 201.8,
+     "completed": 78
+    },
+    {
+     "id": "north",
+     "longest_no_completion_s": 101.8,
+     "completed": 91
+    },
+    {
+     "id": "south",
+     "longest_no_completion_s": 117.6,
+     "completed": 77
+    },
+    {
+     "id": "west",
+     "longest_no_completion_s": 101.5,
+     "completed": 69
+    }
+   ],
+   "stalls": [],
+   "stall_causes": {
+    "exit_blocked": 0,
+    "pedestrian_band_wait": 0,
+    "queue": 0,
+    "other": 0
+   }
+  },
+  {
+   "name": "default-s9",
+   "setting": "default",
+   "seed": 9,
+   "stream_sha256": "412f19490f96c4cc392e68054c4aaf557f483501623d906c33132322103068ff",
+   "package_sha256": "70cd5dafed64e4afe9ab8dc8cde846d289b9cb7931251ebb6284c921df3fbf8b",
+   "vehicles_completed": 388,
+   "longest_no_completion_s": 31.1,
+   "max_pending_age_s": 565.9,
+   "over_bound_pedestrians": 61,
+   "over_bound_vehicle_limited": 0,
+   "pedestrians_requested": 265,
+   "pedestrians_completed": 216,
+   "pedestrians_pending_at_end": 49,
+   "pedestrian_contacts": 0,
+   "mutual_wait_pairs": 0,
+   "max_mutual_wait_s": 0,
+   "max_stationary_walker_s": 0,
+   "max_vehicle_pedestrian_wait_s": 22.5,
+   "per_crosswalk": [
+    {
+     "id": "cross-east",
+     "longest_no_completion_s": 44.1,
+     "max_pending_age_s": 86.6,
+     "requested": 58,
+     "completed": 56,
+     "over_bound": 0,
+     "vehicle_limited": 0,
+     "wait_seconds_by_cause": {
+      "walker_active": 402.2,
+      "signal_not_green": 1326.2,
+      "vehicle_blocked": 19.4
+     }
+    },
+    {
+     "id": "cross-north",
+     "longest_no_completion_s": 51.8,
+     "max_pending_age_s": 346,
+     "requested": 58,
+     "completed": 46,
+     "over_bound": 10,
+     "vehicle_limited": 0,
+     "wait_seconds_by_cause": {
+      "walker_active": 2203.8,
+      "signal_not_green": 6829.2,
+      "vehicle_blocked": 28
+     }
+    },
+    {
+     "id": "cross-south",
+     "longest_no_completion_s": 51.8,
+     "max_pending_age_s": 565.9,
+     "requested": 82,
+     "completed": 51,
+     "over_bound": 51,
+     "vehicle_limited": 0,
+     "wait_seconds_by_cause": {
+      "walker_active": 6689,
+      "signal_not_green": 19426.4,
+      "vehicle_blocked": 79
+     }
+    },
+    {
+     "id": "cross-west",
+     "longest_no_completion_s": 46.7,
+     "max_pending_age_s": 110.2,
+     "requested": 67,
+     "completed": 63,
+     "over_bound": 0,
+     "vehicle_limited": 0,
+     "wait_seconds_by_cause": {
+      "walker_active": 881.9,
+      "signal_not_green": 2178.1,
+      "vehicle_blocked": 16.4
+     }
+    }
+   ],
+   "per_approach": [
+    {
+     "id": "east",
+     "longest_no_completion_s": 102.8,
+     "completed": 95
+    },
+    {
+     "id": "north",
+     "longest_no_completion_s": 99.7,
+     "completed": 102
+    },
+    {
+     "id": "south",
+     "longest_no_completion_s": 114.6,
+     "completed": 90
+    },
+    {
+     "id": "west",
+     "longest_no_completion_s": 299.1,
+     "completed": 99
+    }
+   ],
+   "stalls": [],
+   "stall_causes": {
+    "exit_blocked": 0,
+    "pedestrian_band_wait": 0,
+    "queue": 0,
+    "other": 0
+   }
+  },
+  {
+   "name": "default-s10",
+   "setting": "default",
+   "seed": 10,
+   "stream_sha256": "24c03014f1b0a7e03ca8b028a031466e805f040460da0bebbdbc88bf8fee4082",
+   "package_sha256": "16e0b29c97e30f47bce2589416b2f22820f23d0d8d8c595bfe6c57a9f0d55833",
+   "vehicles_completed": 372,
+   "longest_no_completion_s": 26.4,
+   "max_pending_age_s": 868,
+   "over_bound_pedestrians": 42,
+   "over_bound_vehicle_limited": 0,
+   "pedestrians_requested": 235,
+   "pedestrians_completed": 208,
+   "pedestrians_pending_at_end": 27,
+   "pedestrian_contacts": 0,
+   "mutual_wait_pairs": 0,
+   "max_mutual_wait_s": 0,
+   "max_stationary_walker_s": 0,
+   "max_vehicle_pedestrian_wait_s": 21.5,
+   "per_crosswalk": [
+    {
+     "id": "cross-east",
+     "longest_no_completion_s": 44,
+     "max_pending_age_s": 197.5,
+     "requested": 56,
+     "completed": 54,
+     "over_bound": 0,
+     "vehicle_limited": 0,
+     "wait_seconds_by_cause": {
+      "walker_active": 1409.5,
+      "signal_not_green": 3138.1,
+      "vehicle_blocked": 26.4
+     }
+    },
+    {
+     "id": "cross-north",
+     "longest_no_completion_s": 50.5,
+     "max_pending_age_s": 187.9,
+     "requested": 54,
+     "completed": 53,
+     "over_bound": 0,
+     "vehicle_limited": 0,
+     "wait_seconds_by_cause": {
+      "walker_active": 976.6,
+      "signal_not_green": 3091.4,
+      "vehicle_blocked": 15.4
+     }
+    },
+    {
+     "id": "cross-south",
+     "longest_no_completion_s": 51.9,
+     "max_pending_age_s": 868,
+     "requested": 66,
+     "completed": 43,
+     "over_bound": 42,
+     "vehicle_limited": 0,
+     "wait_seconds_by_cause": {
+      "walker_active": 6545.5,
+      "signal_not_green": 21170.4,
+      "vehicle_blocked": 87.7
+     }
+    },
+    {
+     "id": "cross-west",
+     "longest_no_completion_s": 47.8,
+     "max_pending_age_s": 120.8,
+     "requested": 59,
+     "completed": 58,
+     "over_bound": 0,
+     "vehicle_limited": 0,
+     "wait_seconds_by_cause": {
+      "walker_active": 838.2,
+      "signal_not_green": 2026.7,
+      "vehicle_blocked": 17.8
+     }
+    }
+   ],
+   "per_approach": [
+    {
+     "id": "east",
+     "longest_no_completion_s": 204,
+     "completed": 84
+    },
+    {
+     "id": "north",
+     "longest_no_completion_s": 118.5,
+     "completed": 96
+    },
+    {
+     "id": "south",
+     "longest_no_completion_s": 237.5,
+     "completed": 101
+    },
+    {
+     "id": "west",
+     "longest_no_completion_s": 143.5,
+     "completed": 88
+    }
+   ],
+   "stalls": [],
+   "stall_causes": {
+    "exit_blocked": 0,
+    "pedestrian_band_wait": 0,
+    "queue": 0,
+    "other": 0
+   }
+  },
+  {
+   "name": "default-s11",
+   "setting": "default",
+   "seed": 11,
+   "stream_sha256": "fa5b7f64b9d0f27736e3b8d7f1e14c22d7a0dcb03b1204b73b3bb4ee2b49e973",
+   "package_sha256": "7a4d71308298f913129d245a2ed73b7a218ebef711c4aaef2f7c51546eb74427",
+   "vehicles_completed": 11,
+   "longest_no_completion_s": 1728,
+   "max_pending_age_s": 471.7,
+   "over_bound_pedestrians": 27,
+   "over_bound_vehicle_limited": 0,
+   "pedestrians_requested": 254,
+   "pedestrians_completed": 224,
+   "pedestrians_pending_at_end": 30,
+   "pedestrian_contacts": 0,
+   "mutual_wait_pairs": 0,
+   "max_mutual_wait_s": 0,
+   "max_stationary_walker_s": 0,
+   "max_vehicle_pedestrian_wait_s": 21.6,
+   "per_crosswalk": [
+    {
+     "id": "cross-east",
+     "longest_no_completion_s": 44.7,
+     "max_pending_age_s": 196.6,
+     "requested": 70,
+     "completed": 68,
+     "over_bound": 0,
+     "vehicle_limited": 0,
+     "wait_seconds_by_cause": {
+      "walker_active": 2188,
+      "signal_not_green": 4363.9,
+      "vehicle_blocked": 29.9
+     }
+    },
+    {
+     "id": "cross-north",
+     "longest_no_completion_s": 51.7,
+     "max_pending_age_s": 471.7,
+     "requested": 65,
+     "completed": 47,
+     "over_bound": 22,
+     "vehicle_limited": 0,
+     "wait_seconds_by_cause": {
+      "walker_active": 3410.5,
+      "signal_not_green": 10104.8,
+      "vehicle_blocked": 42.1
+     }
+    },
+    {
+     "id": "cross-south",
+     "longest_no_completion_s": 51.7,
+     "max_pending_age_s": 336.1,
+     "requested": 62,
+     "completed": 54,
+     "over_bound": 5,
+     "vehicle_limited": 0,
+     "wait_seconds_by_cause": {
+      "walker_active": 2434.9,
+      "signal_not_green": 6720.3,
+      "vehicle_blocked": 31.5
+     }
+    },
+    {
+     "id": "cross-west",
+     "longest_no_completion_s": 45.9,
+     "max_pending_age_s": 130.8,
+     "requested": 57,
+     "completed": 55,
+     "over_bound": 0,
+     "vehicle_limited": 0,
+     "wait_seconds_by_cause": {
+      "walker_active": 694.8,
+      "signal_not_green": 1659.8,
+      "vehicle_blocked": 12.1
+     }
+    }
+   ],
+   "per_approach": [
+    {
+     "id": "east",
+     "longest_no_completion_s": 1760.2,
+     "completed": 1
+    },
+    {
+     "id": "north",
+     "longest_no_completion_s": 1738.8,
+     "completed": 2
+    },
+    {
+     "id": "south",
+     "longest_no_completion_s": 1728,
+     "completed": 5
+    },
+    {
+     "id": "west",
+     "longest_no_completion_s": 1748.4,
+     "completed": 3
+    }
+   ],
+   "stalls": [
+    {
+     "scope": "global",
+     "id": "all",
+     "start_s": 72,
+     "end_s": 1800,
+     "length_s": 1728,
+     "cause": "queue",
+     "root": "wreck_blocked",
+     "wait_reasons": {}
+    },
+    {
+     "scope": "approach",
+     "id": "south",
+     "start_s": 72,
+     "end_s": 1800,
+     "length_s": 1728,
+     "cause": "queue",
+     "root": "wreck_blocked",
+     "wait_reasons": {
+      "vehicle_disabled": 17259,
+      "pedestrian_crossing": 5395,
+      "signal": 4315,
+      "queue": 351660,
+      "downstream_queue": 7480
+     }
+    },
+    {
+     "scope": "approach",
+     "id": "north",
+     "start_s": 61.2,
+     "end_s": 1800,
+     "length_s": 1738.8,
+     "cause": "queue",
+     "root": "wreck_blocked",
+     "wait_reasons": {
+      "pedestrian_crossing": 10368,
+      "signal": 5412,
+      "vehicle_disabled": 17255,
+      "queue": 354383,
+      "downstream_queue": 1571
+     }
+    },
+    {
+     "scope": "approach",
+     "id": "east",
+     "start_s": 39.8,
+     "end_s": 1800,
+     "length_s": 1760.2,
+     "cause": "queue",
+     "root": "wreck_blocked",
+     "wait_reasons": {
+      "pedestrian_crossing": 10977,
+      "queue": 373088,
+      "signal": 5025,
+      "downstream_queue": 1477
+     }
+    },
+    {
+     "scope": "approach",
+     "id": "west",
+     "start_s": 51.6,
+     "end_s": 1800,
+     "length_s": 1748.4,
+     "cause": "queue",
+     "root": "wreck_blocked",
+     "wait_reasons": {
+      "pedestrian_crossing": 6466,
+      "signal": 4621,
+      "queue": 332089,
+      "downstream_queue": 6300
+     }
+    }
+   ],
+   "stall_causes": {
+    "exit_blocked": 0,
+    "pedestrian_band_wait": 0,
+    "queue": 5,
+    "other": 0
+   }
+  },
+  {
+   "name": "default-s12",
+   "setting": "default",
+   "seed": 12,
+   "stream_sha256": "31e8093123f81dab7b4275136abe259c81ef6a986cf050ccdd0bacca8748d27d",
+   "package_sha256": "60b777bf01181af662c5a50cad5b05938c0d1dd588eaf9b6fe6685694e7ce11c",
+   "vehicles_completed": 329,
+   "longest_no_completion_s": 39.4,
+   "max_pending_age_s": 290.6,
+   "over_bound_pedestrians": 0,
+   "over_bound_vehicle_limited": 0,
+   "pedestrians_requested": 255,
+   "pedestrians_completed": 228,
+   "pedestrians_pending_at_end": 27,
+   "pedestrian_contacts": 0,
+   "mutual_wait_pairs": 0,
+   "max_mutual_wait_s": 0,
+   "max_stationary_walker_s": 0,
+   "max_vehicle_pedestrian_wait_s": 21,
+   "per_crosswalk": [
+    {
+     "id": "cross-east",
+     "longest_no_completion_s": 44.7,
+     "max_pending_age_s": 116,
+     "requested": 63,
+     "completed": 62,
+     "over_bound": 0,
+     "vehicle_limited": 0,
+     "wait_seconds_by_cause": {
+      "walker_active": 942.1,
+      "signal_not_green": 2230.8,
+      "vehicle_blocked": 15.5
+     }
+    },
+    {
+     "id": "cross-north",
+     "longest_no_completion_s": 51.2,
+     "max_pending_age_s": 237.2,
+     "requested": 59,
+     "completed": 50,
+     "over_bound": 0,
+     "vehicle_limited": 0,
+     "wait_seconds_by_cause": {
+      "walker_active": 1434,
+      "signal_not_green": 4635.6,
+      "vehicle_blocked": 30.3
+     }
+    },
+    {
+     "id": "cross-south",
+     "longest_no_completion_s": 51,
+     "max_pending_age_s": 240,
+     "requested": 62,
+     "completed": 52,
+     "over_bound": 0,
+     "vehicle_limited": 0,
+     "wait_seconds_by_cause": {
+      "walker_active": 1834.1,
+      "signal_not_green": 5847.4,
+      "vehicle_blocked": 24.6
+     }
+    },
+    {
+     "id": "cross-west",
+     "longest_no_completion_s": 46.7,
+     "max_pending_age_s": 290.6,
+     "requested": 71,
+     "completed": 64,
+     "over_bound": 0,
+     "vehicle_limited": 0,
+     "wait_seconds_by_cause": {
+      "walker_active": 3153.3,
+      "signal_not_green": 6112.9,
+      "vehicle_blocked": 43.7
+     }
+    }
+   ],
+   "per_approach": [
+    {
+     "id": "east",
+     "longest_no_completion_s": 252.1,
+     "completed": 87
+    },
+    {
+     "id": "north",
+     "longest_no_completion_s": 313.1,
+     "completed": 81
+    },
+    {
+     "id": "south",
+     "longest_no_completion_s": 198.1,
+     "completed": 77
+    },
+    {
+     "id": "west",
+     "longest_no_completion_s": 102.6,
+     "completed": 82
+    }
+   ],
+   "stalls": [
+    {
+     "scope": "approach",
+     "id": "north",
+     "start_s": 1066.8,
+     "end_s": 1379.9,
+     "length_s": 313.1,
+     "cause": "pedestrian_band_wait",
+     "root": "pedestrian_band_wait",
+     "wait_reasons": {
+      "pedestrian_crossing": 2042,
+      "queue": 56002,
+      "conflict": 203,
+      "signal": 825,
+      "downstream_queue": 3
+     }
+    }
+   ],
+   "stall_causes": {
+    "exit_blocked": 0,
+    "pedestrian_band_wait": 1,
+    "queue": 0,
+    "other": 0
+   }
+  },
+  {
+   "name": "heavy30-s1",
+   "setting": "heavy30",
+   "seed": 1,
+   "stream_sha256": "9baf4a7207c8a8e80d93c875f79438c7f5cf448d6b6497f2b5745c7ed84ff014",
+   "package_sha256": "3abf664391ba08eb2883707f40efb56aeb5c9fcec2cdf3bbee1f0c69c770c219",
+   "vehicles_completed": 128,
+   "longest_no_completion_s": 1074,
+   "max_pending_age_s": 734.3,
+   "over_bound_pedestrians": 90,
+   "over_bound_vehicle_limited": 0,
+   "pedestrians_requested": 300,
+   "pedestrians_completed": 230,
+   "pedestrians_pending_at_end": 70,
+   "pedestrian_contacts": 0,
+   "mutual_wait_pairs": 0,
+   "max_mutual_wait_s": 0,
+   "max_stationary_walker_s": 0,
+   "max_vehicle_pedestrian_wait_s": 20.8,
+   "per_crosswalk": [
+    {
+     "id": "cross-east",
+     "longest_no_completion_s": 44.2,
+     "max_pending_age_s": 151.5,
+     "requested": 69,
+     "completed": 66,
+     "over_bound": 0,
+     "vehicle_limited": 0,
+     "wait_seconds_by_cause": {
+      "walker_active": 1577.8,
+      "signal_not_green": 3306.1,
+      "vehicle_blocked": 33.3
+     }
+    },
+    {
+     "id": "cross-north",
+     "longest_no_completion_s": 51.8,
+     "max_pending_age_s": 672.3,
+     "requested": 77,
+     "completed": 51,
+     "over_bound": 43,
+     "vehicle_limited": 0,
+     "wait_seconds_by_cause": {
+      "walker_active": 6500.9,
+      "signal_not_green": 19168,
+      "vehicle_blocked": 115.2
+     }
+    },
+    {
+     "id": "cross-south",
+     "longest_no_completion_s": 51,
+     "max_pending_age_s": 734.3,
+     "requested": 92,
+     "completed": 54,
+     "over_bound": 47,
+     "vehicle_limited": 0,
+     "wait_seconds_by_cause": {
+      "walker_active": 8383.1,
+      "signal_not_green": 23772.1,
+      "vehicle_blocked": 106.2
+     }
+    },
+    {
+     "id": "cross-west",
+     "longest_no_completion_s": 46.9,
+     "max_pending_age_s": 75.9,
+     "requested": 62,
+     "completed": 59,
+     "over_bound": 0,
+     "vehicle_limited": 0,
+     "wait_seconds_by_cause": {
+      "walker_active": 474.2,
+      "signal_not_green": 1550.6,
+      "vehicle_blocked": 22.5
+     }
+    }
+   ],
+   "per_approach": [
+    {
+     "id": "east",
+     "longest_no_completion_s": 1093.3,
+     "completed": 23
+    },
+    {
+     "id": "north",
+     "longest_no_completion_s": 1121,
+     "completed": 41
+    },
+    {
+     "id": "south",
+     "longest_no_completion_s": 1074,
+     "completed": 33
+    },
+    {
+     "id": "west",
+     "longest_no_completion_s": 1100.4,
+     "completed": 30
+    }
+   ],
+   "stalls": [
+    {
+     "scope": "global",
+     "id": "all",
+     "start_s": 726,
+     "end_s": 1800,
+     "length_s": 1074,
+     "cause": "queue",
+     "root": "wreck_blocked",
+     "wait_reasons": {}
+    },
+    {
+     "scope": "approach",
+     "id": "north",
+     "start_s": 679,
+     "end_s": 1800,
+     "length_s": 1121,
+     "cause": "queue",
+     "root": "wreck_blocked",
+     "wait_reasons": {
+      "pedestrian_crossing": 3602,
+      "queue": 195701,
+      "signal": 2928,
+      "vehicle_disabled": 10768,
+      "downstream_queue": 4620
+     }
+    },
+    {
+     "scope": "approach",
+     "id": "south",
+     "start_s": 726,
+     "end_s": 1800,
+     "length_s": 1074,
+     "cause": "queue",
+     "root": "wreck_blocked",
+     "wait_reasons": {
+      "signal": 3252,
+      "vehicle_disabled": 10741,
+      "pedestrian_crossing": 5836,
+      "queue": 232728,
+      "downstream_queue": 1653
+     }
+    },
+    {
+     "scope": "approach",
+     "id": "east",
+     "start_s": 706.7,
+     "end_s": 1800,
+     "length_s": 1093.3,
+     "cause": "queue",
+     "root": "wreck_blocked",
+     "wait_reasons": {
+      "pedestrian_crossing": 3971,
+      "queue": 130578,
+      "signal": 3003,
+      "downstream_queue": 3960
+     }
+    },
+    {
+     "scope": "approach",
+     "id": "west",
+     "start_s": 699.6,
+     "end_s": 1800,
+     "length_s": 1100.4,
+     "cause": "queue",
+     "root": "wreck_blocked",
+     "wait_reasons": {
+      "signal": 3008,
+      "queue": 152902,
+      "pedestrian_crossing": 4037,
+      "downstream_queue": 3960
+     }
+    }
+   ],
+   "stall_causes": {
+    "exit_blocked": 0,
+    "pedestrian_band_wait": 0,
+    "queue": 5,
+    "other": 0
+   }
+  },
+  {
+   "name": "heavy30-s2",
+   "setting": "heavy30",
+   "seed": 2,
+   "stream_sha256": "328986b8e9bb0390c482bc0596a2224ba4a01a68ca88f7b0fb1e530c1faf3615",
+   "package_sha256": "8897b2a235aac8e51ce3884f3c90dcd2e630ee6e8c220515cc4e602243bb29e7",
+   "vehicles_completed": 249,
+   "longest_no_completion_s": 148.6,
+   "max_pending_age_s": 247.6,
+   "over_bound_pedestrians": 0,
+   "over_bound_vehicle_limited": 0,
+   "pedestrians_requested": 255,
+   "pedestrians_completed": 224,
+   "pedestrians_pending_at_end": 31,
+   "pedestrian_contacts": 0,
+   "mutual_wait_pairs": 0,
+   "max_mutual_wait_s": 0,
+   "max_stationary_walker_s": 0,
+   "max_vehicle_pedestrian_wait_s": 21.1,
+   "per_crosswalk": [
+    {
+     "id": "cross-east",
+     "longest_no_completion_s": 48.3,
+     "max_pending_age_s": 125.6,
+     "requested": 64,
+     "completed": 63,
+     "over_bound": 0,
+     "vehicle_limited": 0,
+     "wait_seconds_by_cause": {
+      "walker_active": 992,
+      "signal_not_green": 2404.6,
+      "vehicle_blocked": 46.4
+     }
+    },
+    {
+     "id": "cross-north",
+     "longest_no_completion_s": 54.8,
+     "max_pending_age_s": 246.3,
+     "requested": 59,
+     "completed": 47,
+     "over_bound": 0,
+     "vehicle_limited": 0,
+     "wait_seconds_by_cause": {
+      "walker_active": 2090.7,
+      "signal_not_green": 5534.9,
+      "vehicle_blocked": 81.2
+     }
+    },
+    {
+     "id": "cross-south",
+     "longest_no_completion_s": 51.3,
+     "max_pending_age_s": 231.2,
+     "requested": 60,
+     "completed": 49,
+     "over_bound": 0,
+     "vehicle_limited": 0,
+     "wait_seconds_by_cause": {
+      "walker_active": 1688.7,
+      "signal_not_green": 5257.7,
+      "vehicle_blocked": 41.7
+     }
+    },
+    {
+     "id": "cross-west",
+     "longest_no_completion_s": 43.7,
+     "max_pending_age_s": 247.6,
+     "requested": 72,
+     "completed": 65,
+     "over_bound": 0,
+     "vehicle_limited": 0,
+     "wait_seconds_by_cause": {
+      "walker_active": 1965,
+      "signal_not_green": 4106.2,
+      "vehicle_blocked": 60
+     }
+    }
+   ],
+   "per_approach": [
+    {
+     "id": "east",
+     "longest_no_completion_s": 148.8,
+     "completed": 63
+    },
+    {
+     "id": "north",
+     "longest_no_completion_s": 172.1,
+     "completed": 66
+    },
+    {
+     "id": "south",
+     "longest_no_completion_s": 167.6,
+     "completed": 67
+    },
+    {
+     "id": "west",
+     "longest_no_completion_s": 268.3,
+     "completed": 50
+    }
+   ],
+   "stalls": [],
+   "stall_causes": {
+    "exit_blocked": 0,
+    "pedestrian_band_wait": 0,
+    "queue": 0,
+    "other": 0
+   }
+  },
+  {
+   "name": "heavy30-s3",
+   "setting": "heavy30",
+   "seed": 3,
+   "stream_sha256": "24e9c6e0d071335d2e8afa3a6fc82e81cb373895c0236b98cb9c9b744de47480",
+   "package_sha256": "3bfa1c7699c25b451b2464cd66a5e59caf431b3ee0672ae4605fae5544010c25",
+   "vehicles_completed": 338,
+   "longest_no_completion_s": 25.8,
+   "max_pending_age_s": 542.9,
+   "over_bound_pedestrians": 32,
+   "over_bound_vehicle_limited": 0,
+   "pedestrians_requested": 254,
+   "pedestrians_completed": 208,
+   "pedestrians_pending_at_end": 46,
+   "pedestrian_contacts": 0,
+   "mutual_wait_pairs": 0,
+   "max_mutual_wait_s": 0,
+   "max_stationary_walker_s": 0,
+   "max_vehicle_pedestrian_wait_s": 22.4,
+   "per_crosswalk": [
+    {
+     "id": "cross-east",
+     "longest_no_completion_s": 44.3,
+     "max_pending_age_s": 114.2,
+     "requested": 59,
+     "completed": 56,
+     "over_bound": 0,
+     "vehicle_limited": 0,
+     "wait_seconds_by_cause": {
+      "walker_active": 651.2,
+      "signal_not_green": 1657.6,
+      "vehicle_blocked": 15.9
+     }
+    },
+    {
+     "id": "cross-north",
+     "longest_no_completion_s": 51.2,
+     "max_pending_age_s": 333.4,
+     "requested": 62,
+     "completed": 48,
+     "over_bound": 1,
+     "vehicle_limited": 0,
+     "wait_seconds_by_cause": {
+      "walker_active": 1865.4,
+      "signal_not_green": 6082,
+      "vehicle_blocked": 57.7
+     }
+    },
+    {
+     "id": "cross-south",
+     "longest_no_completion_s": 54.9,
+     "max_pending_age_s": 542.9,
+     "requested": 63,
+     "completed": 44,
+     "over_bound": 31,
+     "vehicle_limited": 0,
+     "wait_seconds_by_cause": {
+      "walker_active": 4281.5,
+      "signal_not_green": 14359.5,
+      "vehicle_blocked": 133.2
+     }
+    },
+    {
+     "id": "cross-west",
+     "longest_no_completion_s": 47.2,
+     "max_pending_age_s": 159.4,
+     "requested": 70,
+     "completed": 60,
+     "over_bound": 0,
+     "vehicle_limited": 0,
+     "wait_seconds_by_cause": {
+      "walker_active": 1769.9,
+      "signal_not_green": 3940.3,
+      "vehicle_blocked": 68.5
+     }
+    }
+   ],
+   "per_approach": [
+    {
+     "id": "east",
+     "longest_no_completion_s": 149.7,
+     "completed": 79
+    },
+    {
+     "id": "north",
+     "longest_no_completion_s": 163,
+     "completed": 86
+    },
+    {
+     "id": "south",
+     "longest_no_completion_s": 137.8,
+     "completed": 97
+    },
+    {
+     "id": "west",
+     "longest_no_completion_s": 110.2,
+     "completed": 74
+    }
+   ],
+   "stalls": [],
+   "stall_causes": {
+    "exit_blocked": 0,
+    "pedestrian_band_wait": 0,
+    "queue": 0,
+    "other": 0
+   }
+  },
+  {
+   "name": "heavy30-s4",
+   "setting": "heavy30",
+   "seed": 4,
+   "stream_sha256": "7b050efe489b9412f664d2e8b9397f6d8b9b14e51f831d7ec917412c9c042aa1",
+   "package_sha256": "6445865801874caef66ef6d3838fcf38cfef87929db3171256745b23209afc5c",
+   "vehicles_completed": 316,
+   "longest_no_completion_s": 49.1,
+   "max_pending_age_s": 883.4,
+   "over_bound_pedestrians": 102,
+   "over_bound_vehicle_limited": 0,
+   "pedestrians_requested": 291,
+   "pedestrians_completed": 214,
+   "pedestrians_pending_at_end": 77,
+   "pedestrian_contacts": 0,
+   "mutual_wait_pairs": 0,
+   "max_mutual_wait_s": 0,
+   "max_stationary_walker_s": 0,
+   "max_vehicle_pedestrian_wait_s": 21.5,
+   "per_crosswalk": [
+    {
+     "id": "cross-east",
+     "longest_no_completion_s": 46.9,
+     "max_pending_age_s": 107.2,
+     "requested": 58,
+     "completed": 55,
+     "over_bound": 0,
+     "vehicle_limited": 0,
+     "wait_seconds_by_cause": {
+      "walker_active": 723.9,
+      "signal_not_green": 1775.1,
+      "vehicle_blocked": 25.5
+     }
+    },
+    {
+     "id": "cross-north",
+     "longest_no_completion_s": 51.6,
+     "max_pending_age_s": 609.4,
+     "requested": 75,
+     "completed": 49,
+     "over_bound": 37,
+     "vehicle_limited": 0,
+     "wait_seconds_by_cause": {
+      "walker_active": 6326.9,
+      "signal_not_green": 18479,
+      "vehicle_blocked": 72.1
+     }
+    },
+    {
+     "id": "cross-south",
+     "longest_no_completion_s": 50.8,
+     "max_pending_age_s": 883.4,
+     "requested": 94,
+     "completed": 50,
+     "over_bound": 65,
+     "vehicle_limited": 0,
+     "wait_seconds_by_cause": {
+      "walker_active": 10820.6,
+      "signal_not_green": 32062.8,
+      "vehicle_blocked": 147.5
+     }
+    },
+    {
+     "id": "cross-west",
+     "longest_no_completion_s": 46.2,
+     "max_pending_age_s": 124.3,
+     "requested": 64,
+     "completed": 60,
+     "over_bound": 0,
+     "vehicle_limited": 0,
+     "wait_seconds_by_cause": {
+      "walker_active": 996.2,
+      "signal_not_green": 2362.6,
+      "vehicle_blocked": 39.6
+     }
+    }
+   ],
+   "per_approach": [
+    {
+     "id": "east",
+     "longest_no_completion_s": 241.1,
+     "completed": 61
+    },
+    {
+     "id": "north",
+     "longest_no_completion_s": 151.5,
+     "completed": 88
+    },
+    {
+     "id": "south",
+     "longest_no_completion_s": 120.7,
+     "completed": 98
+    },
+    {
+     "id": "west",
+     "longest_no_completion_s": 192.9,
+     "completed": 67
+    }
+   ],
+   "stalls": [],
+   "stall_causes": {
+    "exit_blocked": 0,
+    "pedestrian_band_wait": 0,
+    "queue": 0,
+    "other": 0
+   }
+  },
+  {
+   "name": "heavy30-s5",
+   "setting": "heavy30",
+   "seed": 5,
+   "stream_sha256": "857702a0bf2474d244c070aabcef72710a4178dd04fa4adea7e7f669c045d132",
+   "package_sha256": "8945dadf8372b6ddfa086dc69c23ce5277802b07623874007a86d2a7175dc4b7",
+   "vehicles_completed": 313,
+   "longest_no_completion_s": 33.2,
+   "max_pending_age_s": 693.8,
+   "over_bound_pedestrians": 65,
+   "over_bound_vehicle_limited": 0,
+   "pedestrians_requested": 268,
+   "pedestrians_completed": 228,
+   "pedestrians_pending_at_end": 40,
+   "pedestrian_contacts": 0,
+   "mutual_wait_pairs": 0,
+   "max_mutual_wait_s": 0,
+   "max_stationary_walker_s": 0,
+   "max_vehicle_pedestrian_wait_s": 21.8,
+   "per_crosswalk": [
+    {
+     "id": "cross-east",
+     "longest_no_completion_s": 47.9,
+     "max_pending_age_s": 164.9,
+     "requested": 64,
+     "completed": 63,
+     "over_bound": 0,
+     "vehicle_limited": 0,
+     "wait_seconds_by_cause": {
+      "walker_active": 1720.8,
+      "signal_not_green": 3633.3,
+      "vehicle_blocked": 38.5
+     }
+    },
+    {
+     "id": "cross-north",
+     "longest_no_completion_s": 51,
+     "max_pending_age_s": 634,
+     "requested": 72,
+     "completed": 55,
+     "over_bound": 37,
+     "vehicle_limited": 0,
+     "wait_seconds_by_cause": {
+      "walker_active": 5972.8,
+      "signal_not_green": 16486.8,
+      "vehicle_blocked": 72.8
+     }
+    },
+    {
+     "id": "cross-south",
+     "longest_no_completion_s": 51,
+     "max_pending_age_s": 693.8,
+     "requested": 69,
+     "completed": 49,
+     "over_bound": 28,
+     "vehicle_limited": 0,
+     "wait_seconds_by_cause": {
+      "walker_active": 4724.9,
+      "signal_not_green": 14717.1,
+      "vehicle_blocked": 58.1
+     }
+    },
+    {
+     "id": "cross-west",
+     "longest_no_completion_s": 46,
+     "max_pending_age_s": 144.6,
+     "requested": 63,
+     "completed": 61,
+     "over_bound": 0,
+     "vehicle_limited": 0,
+     "wait_seconds_by_cause": {
+      "walker_active": 1024.9,
+      "signal_not_green": 2227.6,
+      "vehicle_blocked": 29.9
+     }
+    }
+   ],
+   "per_approach": [
+    {
+     "id": "east",
+     "longest_no_completion_s": 198.2,
+     "completed": 63
+    },
+    {
+     "id": "north",
+     "longest_no_completion_s": 151.2,
+     "completed": 87
+    },
+    {
+     "id": "south",
+     "longest_no_completion_s": 144.8,
+     "completed": 81
+    },
+    {
+     "id": "west",
+     "longest_no_completion_s": 108,
+     "completed": 80
+    }
+   ],
+   "stalls": [],
+   "stall_causes": {
+    "exit_blocked": 0,
+    "pedestrian_band_wait": 0,
+    "queue": 0,
+    "other": 0
+   }
+  },
+  {
+   "name": "heavy30-s6",
+   "setting": "heavy30",
+   "seed": 6,
+   "stream_sha256": "4b20cd3b20af4f586b47190f9f6605771d8251189a28c95d681cce5867c0497e",
+   "package_sha256": "d6219816db018d30a0267a0d174351f23f5e7c60dc0ac7d7dbd0a3ed2a528046",
+   "vehicles_completed": 230,
+   "longest_no_completion_s": 577.2,
+   "max_pending_age_s": 406.4,
+   "over_bound_pedestrians": 32,
+   "over_bound_vehicle_limited": 0,
+   "pedestrians_requested": 264,
+   "pedestrians_completed": 233,
+   "pedestrians_pending_at_end": 31,
+   "pedestrian_contacts": 0,
+   "mutual_wait_pairs": 0,
+   "max_mutual_wait_s": 0,
+   "max_stationary_walker_s": 0,
+   "max_vehicle_pedestrian_wait_s": 21.5,
+   "per_crosswalk": [
+    {
+     "id": "cross-east",
+     "longest_no_completion_s": 48.9,
+     "max_pending_age_s": 314.5,
+     "requested": 77,
+     "completed": 69,
+     "over_bound": 3,
+     "vehicle_limited": 0,
+     "wait_seconds_by_cause": {
+      "walker_active": 4819.1,
+      "signal_not_green": 9336.4,
+      "vehicle_blocked": 70.9
+     }
+    },
+    {
+     "id": "cross-north",
+     "longest_no_completion_s": 57.7,
+     "max_pending_age_s": 375.9,
+     "requested": 60,
+     "completed": 53,
+     "over_bound": 15,
+     "vehicle_limited": 0,
+     "wait_seconds_by_cause": {
+      "walker_active": 2954.1,
+      "signal_not_green": 8667.7,
+      "vehicle_blocked": 72.9
+     }
+    },
+    {
+     "id": "cross-south",
+     "longest_no_completion_s": 50.7,
+     "max_pending_age_s": 406.4,
+     "requested": 63,
+     "completed": 48,
+     "over_bound": 14,
+     "vehicle_limited": 0,
+     "wait_seconds_by_cause": {
+      "walker_active": 3144.4,
+      "signal_not_green": 10227.1,
+      "vehicle_blocked": 49
+     }
+    },
+    {
+     "id": "cross-west",
+     "longest_no_completion_s": 45.4,
+     "max_pending_age_s": 126.2,
+     "requested": 64,
+     "completed": 63,
+     "over_bound": 0,
+     "vehicle_limited": 0,
+     "wait_seconds_by_cause": {
+      "walker_active": 1235.2,
+      "signal_not_green": 2838.8,
+      "vehicle_blocked": 28.3
+     }
+    }
+   ],
+   "per_approach": [
+    {
+     "id": "east",
+     "longest_no_completion_s": 594.7,
+     "completed": 58
+    },
+    {
+     "id": "north",
+     "longest_no_completion_s": 619.1,
+     "completed": 63
+    },
+    {
+     "id": "south",
+     "longest_no_completion_s": 577.2,
+     "completed": 58
+    },
+    {
+     "id": "west",
+     "longest_no_completion_s": 594.7,
+     "completed": 50
+    }
+   ],
+   "stalls": [
+    {
+     "scope": "global",
+     "id": "all",
+     "start_s": 1222.8,
+     "end_s": 1800,
+     "length_s": 577.2,
+     "cause": "queue",
+     "root": "wreck_blocked",
+     "wait_reasons": {}
+    },
+    {
+     "scope": "approach",
+     "id": "west",
+     "start_s": 1205.3,
+     "end_s": 1800,
+     "length_s": 594.7,
+     "cause": "queue",
+     "root": "wreck_blocked",
+     "wait_reasons": {
+      "pedestrian_crossing": 2201,
+      "queue": 70832,
+      "signal": 1587,
+      "downstream_queue": 2160
+     }
+    },
+    {
+     "scope": "approach",
+     "id": "east",
+     "start_s": 1205.3,
+     "end_s": 1800,
+     "length_s": 594.7,
+     "cause": "queue",
+     "root": "wreck_blocked",
+     "wait_reasons": {
+      "pedestrian_crossing": 3618,
+      "queue": 76559,
+      "signal": 1687,
+      "downstream_queue": 643
+     }
+    },
+    {
+     "scope": "approach",
+     "id": "south",
+     "start_s": 1222.8,
+     "end_s": 1800,
+     "length_s": 577.2,
+     "cause": "queue",
+     "root": "wreck_blocked",
+     "wait_reasons": {
+      "signal": 1821,
+      "vehicle_disabled": 5753,
+      "pedestrian_crossing": 3170,
+      "queue": 84257,
+      "downstream_queue": 767
+     }
+    },
+    {
+     "scope": "approach",
+     "id": "north",
+     "start_s": 1180.9,
+     "end_s": 1800,
+     "length_s": 619.1,
+     "cause": "queue",
+     "root": "wreck_blocked",
+     "wait_reasons": {
+      "pedestrian_crossing": 2060,
+      "queue": 71483,
+      "signal": 1651,
+      "vehicle_disabled": 5757,
+      "downstream_queue": 2420
+     }
+    }
+   ],
+   "stall_causes": {
+    "exit_blocked": 0,
+    "pedestrian_band_wait": 0,
+    "queue": 5,
+    "other": 0
+   }
+  },
+  {
+   "name": "heavy30-s7",
+   "setting": "heavy30",
+   "seed": 7,
+   "stream_sha256": "4c6423c0855f7d81ea51cc0b735b12724a79a50289e3c0d7f5ccde53088fa51d",
+   "package_sha256": "b8c30e81581c07806b3f247bf62daeb23fadd6bb5099478f3c12f4d30545f295",
+   "vehicles_completed": 269,
+   "longest_no_completion_s": 171.5,
+   "max_pending_age_s": 671.1,
+   "over_bound_pedestrians": 63,
+   "over_bound_vehicle_limited": 0,
+   "pedestrians_requested": 272,
+   "pedestrians_completed": 228,
+   "pedestrians_pending_at_end": 44,
+   "pedestrian_contacts": 0,
+   "mutual_wait_pairs": 0,
+   "max_mutual_wait_s": 0,
+   "max_stationary_walker_s": 0,
+   "max_vehicle_pedestrian_wait_s": 22.7,
+   "per_crosswalk": [
+    {
+     "id": "cross-east",
+     "longest_no_completion_s": 44.7,
+     "max_pending_age_s": 263.3,
+     "requested": 74,
+     "completed": 68,
+     "over_bound": 0,
+     "vehicle_limited": 0,
+     "wait_seconds_by_cause": {
+      "walker_active": 2839.4,
+      "signal_not_green": 5356.1,
+      "vehicle_blocked": 129.1
+     }
+    },
+    {
+     "id": "cross-north",
+     "longest_no_completion_s": 51.4,
+     "max_pending_age_s": 671.1,
+     "requested": 77,
+     "completed": 51,
+     "over_bound": 46,
+     "vehicle_limited": 0,
+     "wait_seconds_by_cause": {
+      "walker_active": 7212.2,
+      "signal_not_green": 20551.3,
+      "vehicle_blocked": 134.3
+     }
+    },
+    {
+     "id": "cross-south",
+     "longest_no_completion_s": 51.3,
+     "max_pending_age_s": 429.4,
+     "requested": 61,
+     "completed": 50,
+     "over_bound": 17,
+     "vehicle_limited": 0,
+     "wait_seconds_by_cause": {
+      "walker_active": 3472.5,
+      "signal_not_green": 9694.2,
+      "vehicle_blocked": 52.4
+     }
+    },
+    {
+     "id": "cross-west",
+     "longest_no_completion_s": 46.2,
+     "max_pending_age_s": 135.8,
+     "requested": 60,
+     "completed": 59,
+     "over_bound": 0,
+     "vehicle_limited": 0,
+     "wait_seconds_by_cause": {
+      "walker_active": 812.6,
+      "signal_not_green": 2012.2,
+      "vehicle_blocked": 57.1
+     }
+    }
+   ],
+   "per_approach": [
+    {
+     "id": "east",
+     "longest_no_completion_s": 259.1,
+     "completed": 71
+    },
+    {
+     "id": "north",
+     "longest_no_completion_s": 171.5,
+     "completed": 63
+    },
+    {
+     "id": "south",
+     "longest_no_completion_s": 268.9,
+     "completed": 67
+    },
+    {
+     "id": "west",
+     "longest_no_completion_s": 361.7,
+     "completed": 68
+    }
+   ],
+   "stalls": [
+    {
+     "scope": "approach",
+     "id": "west",
+     "start_s": 1438.3,
+     "end_s": 1800,
+     "length_s": 361.7,
+     "cause": "queue",
+     "root": "wreck_blocked",
+     "wait_reasons": {
+      "pedestrian_crossing": 1926,
+      "queue": 59118,
+      "conflict": 31,
+      "signal": 1545,
+      "vehicle_disabled": 2590,
+      "downstream_queue": 55
+     }
+    }
+   ],
+   "stall_causes": {
+    "exit_blocked": 0,
+    "pedestrian_band_wait": 0,
+    "queue": 1,
+    "other": 0
+   }
+  },
+  {
+   "name": "heavy30-s8",
+   "setting": "heavy30",
+   "seed": 8,
+   "stream_sha256": "ab9cf599eb286de05e0ba60d571859e6f2e490e5c362a9a5192f851505738572",
+   "package_sha256": "9b38b46342af8a961c39b070dad2daf54b0dba2eab698d6e24108a47603e0e05",
+   "vehicles_completed": 300,
+   "longest_no_completion_s": 51.5,
+   "max_pending_age_s": 369.3,
+   "over_bound_pedestrians": 17,
+   "over_bound_vehicle_limited": 0,
+   "pedestrians_requested": 244,
+   "pedestrians_completed": 220,
+   "pedestrians_pending_at_end": 24,
+   "pedestrian_contacts": 0,
+   "mutual_wait_pairs": 0,
+   "max_mutual_wait_s": 0,
+   "max_stationary_walker_s": 0,
+   "max_vehicle_pedestrian_wait_s": 21.4,
+   "per_crosswalk": [
+    {
+     "id": "cross-east",
+     "longest_no_completion_s": 47.4,
+     "max_pending_age_s": 188.1,
+     "requested": 74,
+     "completed": 71,
+     "over_bound": 0,
+     "vehicle_limited": 0,
+     "wait_seconds_by_cause": {
+      "walker_active": 1884.6,
+      "signal_not_green": 4019.8,
+      "vehicle_blocked": 65.1
+     }
+    },
+    {
+     "id": "cross-north",
+     "longest_no_completion_s": 56.3,
+     "max_pending_age_s": 369.3,
+     "requested": 59,
+     "completed": 47,
+     "over_bound": 17,
+     "vehicle_limited": 0,
+     "wait_seconds_by_cause": {
+      "walker_active": 3262.1,
+      "signal_not_green": 10235.3,
+      "vehicle_blocked": 190.6
+     }
+    },
+    {
+     "id": "cross-south",
+     "longest_no_completion_s": 52.8,
+     "max_pending_age_s": 230.1,
+     "requested": 55,
+     "completed": 49,
+     "over_bound": 0,
+     "vehicle_limited": 0,
+     "wait_seconds_by_cause": {
+      "walker_active": 1551.8,
+      "signal_not_green": 5203.8,
+      "vehicle_blocked": 65.3
+     }
+    },
+    {
+     "id": "cross-west",
+     "longest_no_completion_s": 44.9,
+     "max_pending_age_s": 96.6,
+     "requested": 56,
+     "completed": 53,
+     "over_bound": 0,
+     "vehicle_limited": 0,
+     "wait_seconds_by_cause": {
+      "walker_active": 516.2,
+      "signal_not_green": 1522.9,
+      "vehicle_blocked": 12.6
+     }
+    }
+   ],
+   "per_approach": [
+    {
+     "id": "east",
+     "longest_no_completion_s": 117.9,
+     "completed": 67
+    },
+    {
+     "id": "north",
+     "longest_no_completion_s": 148.2,
+     "completed": 87
+    },
+    {
+     "id": "south",
+     "longest_no_completion_s": 67.6,
+     "completed": 75
+    },
+    {
+     "id": "west",
+     "longest_no_completion_s": 112.2,
+     "completed": 69
+    }
+   ],
+   "stalls": [],
+   "stall_causes": {
+    "exit_blocked": 0,
+    "pedestrian_band_wait": 0,
+    "queue": 0,
+    "other": 0
+   }
+  },
+  {
+   "name": "heavy30-s9",
+   "setting": "heavy30",
+   "seed": 9,
+   "stream_sha256": "5a3860af041408f5730db95528646f760ecbe3e0de04d013aa2be6fe3ce4e8ff",
+   "package_sha256": "1a4fe73a4aa0e5012f176f60a20a881a93243338bf05138e6e0b815efb845a2a",
+   "vehicles_completed": 346,
+   "longest_no_completion_s": 29.6,
+   "max_pending_age_s": 565.9,
+   "over_bound_pedestrians": 61,
+   "over_bound_vehicle_limited": 0,
+   "pedestrians_requested": 265,
+   "pedestrians_completed": 215,
+   "pedestrians_pending_at_end": 50,
+   "pedestrian_contacts": 1,
+   "mutual_wait_pairs": 0,
+   "max_mutual_wait_s": 0,
+   "max_stationary_walker_s": 0,
+   "max_vehicle_pedestrian_wait_s": 22.5,
+   "per_crosswalk": [
+    {
+     "id": "cross-east",
+     "longest_no_completion_s": 45.3,
+     "max_pending_age_s": 86.6,
+     "requested": 58,
+     "completed": 56,
+     "over_bound": 0,
+     "vehicle_limited": 0,
+     "wait_seconds_by_cause": {
+      "walker_active": 400.9,
+      "signal_not_green": 1329.1,
+      "vehicle_blocked": 14.2
+     }
+    },
+    {
+     "id": "cross-north",
+     "longest_no_completion_s": 51.8,
+     "max_pending_age_s": 346,
+     "requested": 58,
+     "completed": 46,
+     "over_bound": 10,
+     "vehicle_limited": 0,
+     "wait_seconds_by_cause": {
+      "walker_active": 2204.7,
+      "signal_not_green": 6813.4,
+      "vehicle_blocked": 45.2
+     }
+    },
+    {
+     "id": "cross-south",
+     "longest_no_completion_s": 51.8,
+     "max_pending_age_s": 565.9,
+     "requested": 82,
+     "completed": 51,
+     "over_bound": 51,
+     "vehicle_limited": 0,
+     "wait_seconds_by_cause": {
+      "walker_active": 6689.6,
+      "signal_not_green": 19391,
+      "vehicle_blocked": 115.6
+     }
+    },
+    {
+     "id": "cross-west",
+     "longest_no_completion_s": 47.3,
+     "max_pending_age_s": 139.2,
+     "requested": 67,
+     "completed": 62,
+     "over_bound": 0,
+     "vehicle_limited": 0,
+     "wait_seconds_by_cause": {
+      "walker_active": 948.2,
+      "signal_not_green": 2346.4,
+      "vehicle_blocked": 47.2
+     }
+    }
+   ],
+   "per_approach": [
+    {
+     "id": "east",
+     "longest_no_completion_s": 144.4,
+     "completed": 84
+    },
+    {
+     "id": "north",
+     "longest_no_completion_s": 107,
+     "completed": 91
+    },
+    {
+     "id": "south",
+     "longest_no_completion_s": 160,
+     "completed": 70
+    },
+    {
+     "id": "west",
+     "longest_no_completion_s": 163.6,
+     "completed": 98
+    }
+   ],
+   "stalls": [],
+   "stall_causes": {
+    "exit_blocked": 0,
+    "pedestrian_band_wait": 0,
+    "queue": 0,
+    "other": 0
+   }
+  },
+  {
+   "name": "heavy30-s10",
+   "setting": "heavy30",
+   "seed": 10,
+   "stream_sha256": "eb94ae8c88e5f437c31d928f331bf5e5ea727f44816b1bb18c7df643f6d8e28b",
+   "package_sha256": "aa6586fc9a6935ff406c8df17c528aaeae3b8249ca7ba2ec32dedd96718e38de",
+   "vehicles_completed": 233,
+   "longest_no_completion_s": 524.8,
+   "max_pending_age_s": 868,
+   "over_bound_pedestrians": 42,
+   "over_bound_vehicle_limited": 0,
+   "pedestrians_requested": 235,
+   "pedestrians_completed": 208,
+   "pedestrians_pending_at_end": 27,
+   "pedestrian_contacts": 0,
+   "mutual_wait_pairs": 0,
+   "max_mutual_wait_s": 0,
+   "max_stationary_walker_s": 0,
+   "max_vehicle_pedestrian_wait_s": 21.5,
+   "per_crosswalk": [
+    {
+     "id": "cross-east",
+     "longest_no_completion_s": 43.6,
+     "max_pending_age_s": 197.5,
+     "requested": 56,
+     "completed": 54,
+     "over_bound": 0,
+     "vehicle_limited": 0,
+     "wait_seconds_by_cause": {
+      "walker_active": 1409.6,
+      "signal_not_green": 3130.9,
+      "vehicle_blocked": 40.5
+     }
+    },
+    {
+     "id": "cross-north",
+     "longest_no_completion_s": 49.8,
+     "max_pending_age_s": 187.9,
+     "requested": 54,
+     "completed": 53,
+     "over_bound": 0,
+     "vehicle_limited": 0,
+     "wait_seconds_by_cause": {
+      "walker_active": 1009.7,
+      "signal_not_green": 3156.1,
+      "vehicle_blocked": 19.4
+     }
+    },
+    {
+     "id": "cross-south",
+     "longest_no_completion_s": 51.9,
+     "max_pending_age_s": 868,
+     "requested": 66,
+     "completed": 43,
+     "over_bound": 42,
+     "vehicle_limited": 0,
+     "wait_seconds_by_cause": {
+      "walker_active": 6545.5,
+      "signal_not_green": 21145.8,
+      "vehicle_blocked": 113
+     }
+    },
+    {
+     "id": "cross-west",
+     "longest_no_completion_s": 44.4,
+     "max_pending_age_s": 120.8,
+     "requested": 59,
+     "completed": 58,
+     "over_bound": 0,
+     "vehicle_limited": 0,
+     "wait_seconds_by_cause": {
+      "walker_active": 841.9,
+      "signal_not_green": 1980.9,
+      "vehicle_blocked": 32
+     }
+    }
+   ],
+   "per_approach": [
+    {
+     "id": "east",
+     "longest_no_completion_s": 552.3,
+     "completed": 58
+    },
+    {
+     "id": "north",
+     "longest_no_completion_s": 527.6,
+     "completed": 57
+    },
+    {
+     "id": "south",
+     "longest_no_completion_s": 524.8,
+     "completed": 63
+    },
+    {
+     "id": "west",
+     "longest_no_completion_s": 546.9,
+     "completed": 52
+    }
+   ],
+   "stalls": [
+    {
+     "scope": "global",
+     "id": "all",
+     "start_s": 1275.2,
+     "end_s": 1800,
+     "length_s": 524.8,
+     "cause": "queue",
+     "root": "wreck_blocked",
+     "wait_reasons": {}
+    },
+    {
+     "scope": "approach",
+     "id": "west",
+     "start_s": 1253.1,
+     "end_s": 1800,
+     "length_s": 546.9,
+     "cause": "queue",
+     "root": "wreck_blocked",
+     "wait_reasons": {
+      "pedestrian_crossing": 2010,
+      "queue": 70187,
+      "signal": 1480,
+      "downstream_queue": 1980
+     }
+    },
+    {
+     "scope": "approach",
+     "id": "south",
+     "start_s": 1275.2,
+     "end_s": 1800,
+     "length_s": 524.8,
+     "cause": "queue",
+     "root": "wreck_blocked",
+     "wait_reasons": {
+      "signal": 1562,
+      "queue": 62451,
+      "vehicle_disabled": 5249,
+      "pedestrian_crossing": 2615,
+      "downstream_queue": 1072
+     }
+    },
+    {
+     "scope": "approach",
+     "id": "east",
+     "start_s": 1247.7,
+     "end_s": 1800,
+     "length_s": 552.3,
+     "cause": "queue",
+     "root": "wreck_blocked",
+     "wait_reasons": {
+      "signal": 24,
+      "queue": 71021,
+      "pedestrian_crossing": 95,
+      "disabled_vehicle": 5404,
+      "vehicle_disabled": 5403
+     }
+    },
+    {
+     "scope": "approach",
+     "id": "north",
+     "start_s": 1272.4,
+     "end_s": 1800,
+     "length_s": 527.6,
+     "cause": "queue",
+     "root": "wreck_blocked",
+     "wait_reasons": {
+      "signal": 1489,
+      "queue": 78069,
+      "vehicle_disabled": 5277,
+      "pedestrian_crossing": 2716,
+      "downstream_queue": 1072
+     }
+    }
+   ],
+   "stall_causes": {
+    "exit_blocked": 0,
+    "pedestrian_band_wait": 0,
+    "queue": 5,
+    "other": 0
+   }
+  },
+  {
+   "name": "heavy30-s11",
+   "setting": "heavy30",
+   "seed": 11,
+   "stream_sha256": "5b81c9665b91b34effd680a5a9c73f69ef4da9cb8aec6d51f83d35051768cca5",
+   "package_sha256": "7d09cc5a5de0064e52a14442e26d24c493bcd30e2aa7f654f5bcd9078ee28d8a",
+   "vehicles_completed": 341,
+   "longest_no_completion_s": 30.7,
+   "max_pending_age_s": 471.7,
+   "over_bound_pedestrians": 29,
+   "over_bound_vehicle_limited": 0,
+   "pedestrians_requested": 254,
+   "pedestrians_completed": 221,
+   "pedestrians_pending_at_end": 33,
+   "pedestrian_contacts": 0,
+   "mutual_wait_pairs": 0,
+   "max_mutual_wait_s": 0,
+   "max_stationary_walker_s": 0,
+   "max_vehicle_pedestrian_wait_s": 21.6,
+   "per_crosswalk": [
+    {
+     "id": "cross-east",
+     "longest_no_completion_s": 44.7,
+     "max_pending_age_s": 196.6,
+     "requested": 70,
+     "completed": 67,
+     "over_bound": 0,
+     "vehicle_limited": 0,
+     "wait_seconds_by_cause": {
+      "walker_active": 2193.8,
+      "signal_not_green": 4397.4,
+      "vehicle_blocked": 39.5
+     }
+    },
+    {
+     "id": "cross-north",
+     "longest_no_completion_s": 51.7,
+     "max_pending_age_s": 471.7,
+     "requested": 65,
+     "completed": 47,
+     "over_bound": 22,
+     "vehicle_limited": 0,
+     "wait_seconds_by_cause": {
+      "walker_active": 3413.5,
+      "signal_not_green": 10097.3,
+      "vehicle_blocked": 93.8
+     }
+    },
+    {
+     "id": "cross-south",
+     "longest_no_completion_s": 51.7,
+     "max_pending_age_s": 362.8,
+     "requested": 62,
+     "completed": 52,
+     "over_bound": 7,
+     "vehicle_limited": 0,
+     "wait_seconds_by_cause": {
+      "walker_active": 2339.5,
+      "signal_not_green": 7146.4,
+      "vehicle_blocked": 84.3
+     }
+    },
+    {
+     "id": "cross-west",
+     "longest_no_completion_s": 45.9,
+     "max_pending_age_s": 131.1,
+     "requested": 57,
+     "completed": 55,
+     "over_bound": 0,
+     "vehicle_limited": 0,
+     "wait_seconds_by_cause": {
+      "walker_active": 697.6,
+      "signal_not_green": 1651.4,
+      "vehicle_blocked": 24.5
+     }
+    }
+   ],
+   "per_approach": [
+    {
+     "id": "east",
+     "longest_no_completion_s": 154.9,
+     "completed": 87
+    },
+    {
+     "id": "north",
+     "longest_no_completion_s": 166.9,
+     "completed": 77
+    },
+    {
+     "id": "south",
+     "longest_no_completion_s": 114.5,
+     "completed": 95
+    },
+    {
+     "id": "west",
+     "longest_no_completion_s": 109.9,
+     "completed": 81
+    }
+   ],
+   "stalls": [],
+   "stall_causes": {
+    "exit_blocked": 0,
+    "pedestrian_band_wait": 0,
+    "queue": 0,
+    "other": 0
+   }
+  },
+  {
+   "name": "heavy30-s12",
+   "setting": "heavy30",
+   "seed": 12,
+   "stream_sha256": "cb8f17769036720823443607a9efe32f1199199e0df426f1d36acf730a511d0d",
+   "package_sha256": "1fbdd1d7fec3db973563a3b5314176dcb774a33ae614a52b02f15161b08e8d6e",
+   "vehicles_completed": 241,
+   "longest_no_completion_s": 389.5,
+   "max_pending_age_s": 290.6,
+   "over_bound_pedestrians": 0,
+   "over_bound_vehicle_limited": 0,
+   "pedestrians_requested": 255,
+   "pedestrians_completed": 230,
+   "pedestrians_pending_at_end": 25,
+   "pedestrian_contacts": 0,
+   "mutual_wait_pairs": 0,
+   "max_mutual_wait_s": 0,
+   "max_stationary_walker_s": 0,
+   "max_vehicle_pedestrian_wait_s": 21,
+   "per_crosswalk": [
+    {
+     "id": "cross-east",
+     "longest_no_completion_s": 45.9,
+     "max_pending_age_s": 122.3,
+     "requested": 63,
+     "completed": 62,
+     "over_bound": 0,
+     "vehicle_limited": 0,
+     "wait_seconds_by_cause": {
+      "walker_active": 1017.7,
+      "signal_not_green": 2437.6,
+      "vehicle_blocked": 28
+     }
+    },
+    {
+     "id": "cross-north",
+     "longest_no_completion_s": 51.2,
+     "max_pending_age_s": 187.2,
+     "requested": 59,
+     "completed": 52,
+     "over_bound": 0,
+     "vehicle_limited": 0,
+     "wait_seconds_by_cause": {
+      "walker_active": 1063.2,
+      "signal_not_green": 3365.1,
+      "vehicle_blocked": 52.5
+     }
+    },
+    {
+     "id": "cross-south",
+     "longest_no_completion_s": 51.4,
+     "max_pending_age_s": 240.8,
+     "requested": 62,
+     "completed": 52,
+     "over_bound": 0,
+     "vehicle_limited": 0,
+     "wait_seconds_by_cause": {
+      "walker_active": 1834.9,
+      "signal_not_green": 5839.2,
+      "vehicle_blocked": 35
+     }
+    },
+    {
+     "id": "cross-west",
+     "longest_no_completion_s": 46.7,
+     "max_pending_age_s": 290.6,
+     "requested": 71,
+     "completed": 64,
+     "over_bound": 0,
+     "vehicle_limited": 0,
+     "wait_seconds_by_cause": {
+      "walker_active": 3158.8,
+      "signal_not_green": 6098.4,
+      "vehicle_blocked": 59.4
+     }
+    }
+   ],
+   "per_approach": [
+    {
+     "id": "east",
+     "longest_no_completion_s": 544.2,
+     "completed": 60
+    },
+    {
+     "id": "north",
+     "longest_no_completion_s": 389.5,
+     "completed": 71
+    },
+    {
+     "id": "south",
+     "longest_no_completion_s": 521.4,
+     "completed": 61
+    },
+    {
+     "id": "west",
+     "longest_no_completion_s": 596.3,
+     "completed": 48
+    }
+   ],
+   "stalls": [
+    {
+     "scope": "global",
+     "id": "all",
+     "start_s": 1410.5,
+     "end_s": 1800,
+     "length_s": 389.5,
+     "cause": "queue",
+     "root": "wreck_blocked",
+     "wait_reasons": {}
+    },
+    {
+     "scope": "approach",
+     "id": "east",
+     "start_s": 1255.8,
+     "end_s": 1800,
+     "length_s": 544.2,
+     "cause": "queue",
+     "root": "wreck_blocked",
+     "wait_reasons": {
+      "pedestrian_crossing": 2042,
+      "queue": 85961,
+      "signal": 1421,
+      "downstream_queue": 1980
+     }
+    },
+    {
+     "scope": "approach",
+     "id": "north",
+     "start_s": 1410.5,
+     "end_s": 1800,
+     "length_s": 389.5,
+     "cause": "queue",
+     "root": "wreck_blocked",
+     "wait_reasons": {
+      "downstream_queue": 512,
+      "queue": 57726,
+      "vehicle_disabled": 3896,
+      "signal": 1133,
+      "pedestrian_crossing": 2251
+     }
+    },
+    {
+     "scope": "approach",
+     "id": "south",
+     "start_s": 1278.6,
+     "end_s": 1800,
+     "length_s": 521.4,
+     "cause": "queue",
+     "root": "wreck_blocked",
+     "wait_reasons": {
+      "pedestrian_crossing": 2791,
+      "vehicle_disabled": 5215,
+      "queue": 91462,
+      "signal": 1640,
+      "downstream_queue": 784
+     }
+    },
+    {
+     "scope": "approach",
+     "id": "west",
+     "start_s": 1203.7,
+     "end_s": 1800,
+     "length_s": 596.3,
+     "cause": "queue",
+     "root": "wreck_blocked",
+     "wait_reasons": {
+      "pedestrian_crossing": 3887,
+      "queue": 76817,
+      "signal": 1648,
+      "downstream_queue": 429
+     }
+    }
+   ],
+   "stall_causes": {
+    "exit_blocked": 0,
+    "pedestrian_band_wait": 0,
+    "queue": 5,
+    "other": 0
+   }
+  },
+  {
+   "name": "ped2-s1",
+   "setting": "ped2",
+   "seed": 1,
+   "stream_sha256": "4b45a3fc31c6696f5d041576751ffd70d7dc82ff17cb8b232c652d6fca48e317",
+   "package_sha256": "19a9b43eb2c1e7f2ef3a099020542099762e97742e80778680b1d6f930740a9f",
+   "vehicles_completed": 317,
+   "longest_no_completion_s": 29.3,
+   "max_pending_age_s": 1239.7,
+   "over_bound_pedestrians": 384,
+   "over_bound_vehicle_limited": 0,
+   "pedestrians_requested": 549,
+   "pedestrians_completed": 247,
+   "pedestrians_pending_at_end": 302,
+   "pedestrian_contacts": 0,
+   "mutual_wait_pairs": 0,
+   "max_mutual_wait_s": 0,
+   "max_stationary_walker_s": 0,
+   "max_vehicle_pedestrian_wait_s": 20.9,
+   "per_crosswalk": [
+    {
+     "id": "cross-east",
+     "longest_no_completion_s": 44.4,
+     "max_pending_age_s": 828.3,
+     "requested": 122,
+     "completed": 70,
+     "over_bound": 79,
+     "vehicle_limited": 0,
+     "wait_seconds_by_cause": {
+      "walker_active": 17882.9,
+      "signal_not_green": 33251.9,
+      "vehicle_blocked": 258.7
+     }
+    },
+    {
+     "id": "cross-north",
+     "longest_no_completion_s": 51.8,
+     "max_pending_age_s": 1204.3,
+     "requested": 137,
+     "completed": 51,
+     "over_bound": 105,
+     "vehicle_limited": 0,
+     "wait_seconds_by_cause": {
+      "walker_active": 21503.4,
+      "signal_not_green": 63066.3,
+      "vehicle_blocked": 380.9
+     }
+    },
+    {
+     "id": "cross-south",
+     "longest_no_completion_s": 51,
+     "max_pending_age_s": 1239.7,
+     "requested": 155,
+     "completed": 54,
+     "over_bound": 115,
+     "vehicle_limited": 0,
+     "wait_seconds_by_cause": {
+      "walker_active": 26295.4,
+      "signal_not_green": 73169.8,
+      "vehicle_blocked": 484.7
+     }
+    },
+    {
+     "id": "cross-west",
+     "longest_no_completion_s": 44.3,
+     "max_pending_age_s": 714.5,
+     "requested": 135,
+     "completed": 72,
+     "over_bound": 85,
+     "vehicle_limited": 0,
+     "wait_seconds_by_cause": {
+      "walker_active": 17209.5,
+      "signal_not_green": 31713.6,
+      "vehicle_blocked": 259.7
+     }
+    }
+   ],
+   "per_approach": [
+    {
+     "id": "east",
+     "longest_no_completion_s": 146.9,
+     "completed": 75
+    },
+    {
+     "id": "north",
+     "longest_no_completion_s": 108.9,
+     "completed": 78
+    },
+    {
+     "id": "south",
+     "longest_no_completion_s": 151,
+     "completed": 80
+    },
+    {
+     "id": "west",
+     "longest_no_completion_s": 101,
+     "completed": 84
+    }
+   ],
+   "stalls": [],
+   "stall_causes": {
+    "exit_blocked": 0,
+    "pedestrian_band_wait": 0,
+    "queue": 0,
+    "other": 0
+   }
+  },
+  {
+   "name": "ped2-s2",
+   "setting": "ped2",
+   "seed": 2,
+   "stream_sha256": "87f57261c2d547ebebe2e2d54aa3150ea3fd4f9c8c1b0f625a334064c38f6c4b",
+   "package_sha256": "5c1081c5930309c48b807c3c92b7ba9c5e92fcc1e31722c5ffce7bb3bddea3b8",
+   "vehicles_completed": 201,
+   "longest_no_completion_s": 447.1,
+   "max_pending_age_s": 976,
+   "over_bound_pedestrians": 322,
+   "over_bound_vehicle_limited": 0,
+   "pedestrians_requested": 516,
+   "pedestrians_completed": 253,
+   "pedestrians_pending_at_end": 263,
+   "pedestrian_contacts": 0,
+   "mutual_wait_pairs": 0,
+   "max_mutual_wait_s": 0,
+   "max_stationary_walker_s": 0,
+   "max_vehicle_pedestrian_wait_s": 21,
+   "per_crosswalk": [
+    {
+     "id": "cross-east",
+     "longest_no_completion_s": 44.4,
+     "max_pending_age_s": 784.9,
+     "requested": 125,
+     "completed": 72,
+     "over_bound": 74,
+     "vehicle_limited": 0,
+     "wait_seconds_by_cause": {
+      "walker_active": 16623.9,
+      "signal_not_green": 30999,
+      "vehicle_blocked": 271.4
+     }
+    },
+    {
+     "id": "cross-north",
+     "longest_no_completion_s": 50.4,
+     "max_pending_age_s": 892.2,
+     "requested": 121,
+     "completed": 57,
+     "over_bound": 74,
+     "vehicle_limited": 0,
+     "wait_seconds_by_cause": {
+      "walker_active": 14025.8,
+      "signal_not_green": 34582.3,
+      "vehicle_blocked": 162.7
+     }
+    },
+    {
+     "id": "cross-south",
+     "longest_no_completion_s": 51.3,
+     "max_pending_age_s": 976,
+     "requested": 134,
+     "completed": 52,
+     "over_bound": 92,
+     "vehicle_limited": 0,
+     "wait_seconds_by_cause": {
+      "walker_active": 16628,
+      "signal_not_green": 45371.6,
+      "vehicle_blocked": 185
+     }
+    },
+    {
+     "id": "cross-west",
+     "longest_no_completion_s": 45,
+     "max_pending_age_s": 872.3,
+     "requested": 136,
+     "completed": 72,
+     "over_bound": 82,
+     "vehicle_limited": 0,
+     "wait_seconds_by_cause": {
+      "walker_active": 19378.7,
+      "signal_not_green": 36622.7,
+      "vehicle_blocked": 315.7
+     }
+    }
+   ],
+   "per_approach": [
+    {
+     "id": "east",
+     "longest_no_completion_s": 447.1,
+     "completed": 51
+    },
+    {
+     "id": "north",
+     "longest_no_completion_s": 470.4,
+     "completed": 48
+    },
+    {
+     "id": "south",
+     "longest_no_completion_s": 470.4,
+     "completed": 49
+    },
+    {
+     "id": "west",
+     "longest_no_completion_s": 450.2,
+     "completed": 53
+    }
+   ],
+   "stalls": [
+    {
+     "scope": "global",
+     "id": "all",
+     "start_s": 1352.9,
+     "end_s": 1800,
+     "length_s": 447.1,
+     "cause": "queue",
+     "root": "wreck_blocked",
+     "wait_reasons": {}
+    },
+    {
+     "scope": "approach",
+     "id": "east",
+     "start_s": 1352.9,
+     "end_s": 1800,
+     "length_s": 447.1,
+     "cause": "queue",
+     "root": "wreck_blocked",
+     "wait_reasons": {
+      "pedestrian_crossing": 2723,
+      "queue": 107989,
+      "vehicle_disabled": 4472,
+      "signal": 1237,
+      "downstream_queue": 512
+     }
+    },
+    {
+     "scope": "approach",
+     "id": "south",
+     "start_s": 1329.6,
+     "end_s": 1800,
+     "length_s": 470.4,
+     "cause": "queue",
+     "root": "wreck_blocked",
+     "wait_reasons": {
+      "pedestrian_crossing": 1524,
+      "queue": 92220,
+      "signal": 1201,
+      "downstream_queue": 1980
+     }
+    },
+    {
+     "scope": "approach",
+     "id": "west",
+     "start_s": 1349.8,
+     "end_s": 1800,
+     "length_s": 450.2,
+     "cause": "queue",
+     "root": "wreck_blocked",
+     "wait_reasons": {
+      "signal": 1214,
+      "vehicle_disabled": 4503,
+      "pedestrian_crossing": 1669,
+      "queue": 82888,
+      "downstream_queue": 1620
+     }
+    },
+    {
+     "scope": "approach",
+     "id": "north",
+     "start_s": 1329.6,
+     "end_s": 1800,
+     "length_s": 470.4,
+     "cause": "queue",
+     "root": "wreck_blocked",
+     "wait_reasons": {
+      "pedestrian_crossing": 2989,
+      "queue": 92312,
+      "signal": 1379,
+      "downstream_queue": 337
+     }
+    }
+   ],
+   "stall_causes": {
+    "exit_blocked": 0,
+    "pedestrian_band_wait": 0,
+    "queue": 5,
+    "other": 0
+   }
+  },
+  {
+   "name": "ped2-s3",
+   "setting": "ped2",
+   "seed": 3,
+   "stream_sha256": "992e73b6b3e24ff9e8523797563e6e23ee6e0414839be1c9abfb26c26193f9f3",
+   "package_sha256": "47c3feadaec53f4fcdf0aeff0e52c82e9e968f9af5da2236347c2ada57337ebf",
+   "vehicles_completed": 343,
+   "longest_no_completion_s": 26.3,
+   "max_pending_age_s": 1087.9,
+   "over_bound_pedestrians": 321,
+   "over_bound_vehicle_limited": 0,
+   "pedestrians_requested": 505,
+   "pedestrians_completed": 238,
+   "pedestrians_pending_at_end": 267,
+   "pedestrian_contacts": 0,
+   "mutual_wait_pairs": 0,
+   "max_mutual_wait_s": 0,
+   "max_stationary_walker_s": 0,
+   "max_vehicle_pedestrian_wait_s": 20.7,
+   "per_crosswalk": [
+    {
+     "id": "cross-east",
+     "longest_no_completion_s": 44.5,
+     "max_pending_age_s": 721.6,
+     "requested": 138,
+     "completed": 71,
+     "over_bound": 80,
+     "vehicle_limited": 0,
+     "wait_seconds_by_cause": {
+      "walker_active": 16317.3,
+      "signal_not_green": 30610.5,
+      "vehicle_blocked": 193.3
+     }
+    },
+    {
+     "id": "cross-north",
+     "longest_no_completion_s": 51.9,
+     "max_pending_age_s": 971.9,
+     "requested": 116,
+     "completed": 52,
+     "over_bound": 74,
+     "vehicle_limited": 0,
+     "wait_seconds_by_cause": {
+      "walker_active": 13729.7,
+      "signal_not_green": 41076.2,
+      "vehicle_blocked": 177.3
+     }
+    },
+    {
+     "id": "cross-south",
+     "longest_no_completion_s": 51.7,
+     "max_pending_age_s": 1087.9,
+     "requested": 124,
+     "completed": 45,
+     "over_bound": 87,
+     "vehicle_limited": 0,
+     "wait_seconds_by_cause": {
+      "walker_active": 16141.6,
+      "signal_not_green": 52273.1,
+      "vehicle_blocked": 214.2
+     }
+    },
+    {
+     "id": "cross-west",
+     "longest_no_completion_s": 44.3,
+     "max_pending_age_s": 855.6,
+     "requested": 127,
+     "completed": 70,
+     "over_bound": 80,
+     "vehicle_limited": 0,
+     "wait_seconds_by_cause": {
+      "walker_active": 17992.6,
+      "signal_not_green": 33933.6,
+      "vehicle_blocked": 213
+     }
+    }
+   ],
+   "per_approach": [
+    {
+     "id": "east",
+     "longest_no_completion_s": 95.6,
+     "completed": 88
+    },
+    {
+     "id": "north",
+     "longest_no_completion_s": 99,
+     "completed": 96
+    },
+    {
+     "id": "south",
+     "longest_no_completion_s": 98.4,
+     "completed": 83
+    },
+    {
+     "id": "west",
+     "longest_no_completion_s": 109.3,
+     "completed": 76
+    }
+   ],
+   "stalls": [],
+   "stall_causes": {
+    "exit_blocked": 0,
+    "pedestrian_band_wait": 0,
+    "queue": 0,
+    "other": 0
+   }
+  },
+  {
+   "name": "ped2-s4",
+   "setting": "ped2",
+   "seed": 4,
+   "stream_sha256": "a902ff91d918d01d2e70a9e8d07e67234590c3a9273770c5964fbfc3bd6f3540",
+   "package_sha256": "b7302e3619ed106e38b46ff8ac130e76b1db6e7afc9cbb53507196ab26c98c01",
+   "vehicles_completed": 319,
+   "longest_no_completion_s": 39.6,
+   "max_pending_age_s": 1292.7,
+   "over_bound_pedestrians": 370,
+   "over_bound_vehicle_limited": 0,
+   "pedestrians_requested": 526,
+   "pedestrians_completed": 240,
+   "pedestrians_pending_at_end": 286,
+   "pedestrian_contacts": 0,
+   "mutual_wait_pairs": 0,
+   "max_mutual_wait_s": 0,
+   "max_stationary_walker_s": 0,
+   "max_vehicle_pedestrian_wait_s": 21,
+   "per_crosswalk": [
+    {
+     "id": "cross-east",
+     "longest_no_completion_s": 44,
+     "max_pending_age_s": 678.7,
+     "requested": 119,
+     "completed": 70,
+     "over_bound": 65,
+     "vehicle_limited": 0,
+     "wait_seconds_by_cause": {
+      "walker_active": 13334.3,
+      "signal_not_green": 24939.6,
+      "vehicle_blocked": 158.2
+     }
+    },
+    {
+     "id": "cross-north",
+     "longest_no_completion_s": 51.6,
+     "max_pending_age_s": 1118.4,
+     "requested": 136,
+     "completed": 51,
+     "over_bound": 101,
+     "vehicle_limited": 0,
+     "wait_seconds_by_cause": {
+      "walker_active": 20921.9,
+      "signal_not_green": 59637.5,
+      "vehicle_blocked": 234
+     }
+    },
+    {
+     "id": "cross-south",
+     "longest_no_completion_s": 50.9,
+     "max_pending_age_s": 1292.7,
+     "requested": 161,
+     "completed": 48,
+     "over_bound": 128,
+     "vehicle_limited": 0,
+     "wait_seconds_by_cause": {
+      "walker_active": 26703.3,
+      "signal_not_green": 82604.8,
+      "vehicle_blocked": 594.1
+     }
+    },
+    {
+     "id": "cross-west",
+     "longest_no_completion_s": 43.4,
+     "max_pending_age_s": 794.2,
+     "requested": 110,
+     "completed": 71,
+     "over_bound": 76,
+     "vehicle_limited": 0,
+     "wait_seconds_by_cause": {
+      "walker_active": 15674.7,
+      "signal_not_green": 28916.4,
+      "vehicle_blocked": 183.6
+     }
+    }
+   ],
+   "per_approach": [
+    {
+     "id": "east",
+     "longest_no_completion_s": 252.5,
+     "completed": 62
+    },
+    {
+     "id": "north",
+     "longest_no_completion_s": 165.3,
+     "completed": 85
+    },
+    {
+     "id": "south",
+     "longest_no_completion_s": 164.7,
+     "completed": 93
+    },
+    {
+     "id": "west",
+     "longest_no_completion_s": 151.2,
+     "completed": 77
+    }
+   ],
+   "stalls": [],
+   "stall_causes": {
+    "exit_blocked": 0,
+    "pedestrian_band_wait": 0,
+    "queue": 0,
+    "other": 0
+   }
+  },
+  {
+   "name": "ped2-s5",
+   "setting": "ped2",
+   "seed": 5,
+   "stream_sha256": "55e735559c77533a2c12412647d64f5807539d6c231a76a568d273c56c4eaaeb",
+   "package_sha256": "4e68ee9914072cecb85b1cf217d23c10de0fa5bf495a121e275d775895f24d01",
+   "vehicles_completed": 313,
+   "longest_no_completion_s": 29.6,
+   "max_pending_age_s": 1130.8,
+   "over_bound_pedestrians": 360,
+   "over_bound_vehicle_limited": 0,
+   "pedestrians_requested": 538,
+   "pedestrians_completed": 249,
+   "pedestrians_pending_at_end": 289,
+   "pedestrian_contacts": 0,
+   "mutual_wait_pairs": 0,
+   "max_mutual_wait_s": 0,
+   "max_stationary_walker_s": 0,
+   "max_vehicle_pedestrian_wait_s": 21.8,
+   "per_crosswalk": [
+    {
+     "id": "cross-east",
+     "longest_no_completion_s": 45.2,
+     "max_pending_age_s": 774.4,
+     "requested": 122,
+     "completed": 71,
+     "over_bound": 75,
+     "vehicle_limited": 0,
+     "wait_seconds_by_cause": {
+      "walker_active": 16669.8,
+      "signal_not_green": 30502.9,
+      "vehicle_blocked": 194.1
+     }
+    },
+    {
+     "id": "cross-north",
+     "longest_no_completion_s": 51,
+     "max_pending_age_s": 1130.8,
+     "requested": 144,
+     "completed": 57,
+     "over_bound": 106,
+     "vehicle_limited": 0,
+     "wait_seconds_by_cause": {
+      "walker_active": 22608.5,
+      "signal_not_green": 58061.9,
+      "vehicle_blocked": 263
+     }
+    },
+    {
+     "id": "cross-south",
+     "longest_no_completion_s": 51,
+     "max_pending_age_s": 1125.1,
+     "requested": 137,
+     "completed": 51,
+     "over_bound": 105,
+     "vehicle_limited": 0,
+     "wait_seconds_by_cause": {
+      "walker_active": 17989.6,
+      "signal_not_green": 59123.5,
+      "vehicle_blocked": 204.1
+     }
+    },
+    {
+     "id": "cross-west",
+     "longest_no_completion_s": 45.2,
+     "max_pending_age_s": 803.9,
+     "requested": 135,
+     "completed": 70,
+     "over_bound": 74,
+     "vehicle_limited": 0,
+     "wait_seconds_by_cause": {
+      "walker_active": 18521.1,
+      "signal_not_green": 33778.3,
+      "vehicle_blocked": 214.6
+     }
+    }
+   ],
+   "per_approach": [
+    {
+     "id": "east",
+     "longest_no_completion_s": 210.1,
+     "completed": 69
+    },
+    {
+     "id": "north",
+     "longest_no_completion_s": 162.6,
+     "completed": 75
+    },
+    {
+     "id": "south",
+     "longest_no_completion_s": 214.6,
+     "completed": 78
+    },
+    {
+     "id": "west",
+     "longest_no_completion_s": 161.3,
+     "completed": 90
+    }
+   ],
+   "stalls": [],
+   "stall_causes": {
+    "exit_blocked": 0,
+    "pedestrian_band_wait": 0,
+    "queue": 0,
+    "other": 0
+   }
+  },
+  {
+   "name": "ped2-s6",
+   "setting": "ped2",
+   "seed": 6,
+   "stream_sha256": "6dcb61c2a16e137ad84961ef580cbd58a5a305d412c2166d48e2e83aadb3e6ec",
+   "package_sha256": "ca9639881cb2584046f899665d671f68efcbca0e4fbf56286e8d98c69ffeb184",
+   "vehicles_completed": 4,
+   "longest_no_completion_s": 1719.6,
+   "max_pending_age_s": 1030.5,
+   "over_bound_pedestrians": 347,
+   "over_bound_vehicle_limited": 0,
+   "pedestrians_requested": 502,
+   "pedestrians_completed": 247,
+   "pedestrians_pending_at_end": 255,
+   "pedestrian_contacts": 0,
+   "mutual_wait_pairs": 0,
+   "max_mutual_wait_s": 0,
+   "max_stationary_walker_s": 0,
+   "max_vehicle_pedestrian_wait_s": 21.5,
+   "per_crosswalk": [
+    {
+     "id": "cross-east",
+     "longest_no_completion_s": 45.6,
+     "max_pending_age_s": 953.4,
+     "requested": 140,
+     "completed": 71,
+     "over_bound": 101,
+     "vehicle_limited": 0,
+     "wait_seconds_by_cause": {
+      "walker_active": 23263.5,
+      "signal_not_green": 42959.9,
+      "vehicle_blocked": 271.2
+     }
+    },
+    {
+     "id": "cross-north",
+     "longest_no_completion_s": 51,
+     "max_pending_age_s": 1030.5,
+     "requested": 126,
+     "completed": 53,
+     "over_bound": 86,
+     "vehicle_limited": 0,
+     "wait_seconds_by_cause": {
+      "walker_active": 16843.7,
+      "signal_not_green": 45852.9,
+      "vehicle_blocked": 188.4
+     }
+    },
+    {
+     "id": "cross-south",
+     "longest_no_completion_s": 50.6,
+     "max_pending_age_s": 1017.7,
+     "requested": 118,
+     "completed": 52,
+     "over_bound": 87,
+     "vehicle_limited": 0,
+     "wait_seconds_by_cause": {
+      "walker_active": 16360.3,
+      "signal_not_green": 46255,
+      "vehicle_blocked": 186.5
+     }
+    },
+    {
+     "id": "cross-west",
+     "longest_no_completion_s": 43.6,
+     "max_pending_age_s": 767.5,
+     "requested": 118,
+     "completed": 71,
+     "over_bound": 73,
+     "vehicle_limited": 0,
+     "wait_seconds_by_cause": {
+      "walker_active": 16289.3,
+      "signal_not_green": 30250.6,
+      "vehicle_blocked": 191.6
+     }
+    }
+   ],
+   "per_approach": [
+    {
+     "id": "east",
+     "longest_no_completion_s": 1752.2,
+     "completed": 1
+    },
+    {
+     "id": "north",
+     "longest_no_completion_s": 1791.9,
+     "completed": 0
+    },
+    {
+     "id": "south",
+     "longest_no_completion_s": 1719.6,
+     "completed": 1
+    },
+    {
+     "id": "west",
+     "longest_no_completion_s": 1749.3,
+     "completed": 2
+    }
+   ],
+   "stalls": [
+    {
+     "scope": "global",
+     "id": "all",
+     "start_s": 80.4,
+     "end_s": 1800,
+     "length_s": 1719.6,
+     "cause": "queue",
+     "root": "wreck_blocked",
+     "wait_reasons": {}
+    },
+    {
+     "scope": "approach",
+     "id": "west",
+     "start_s": 50.7,
+     "end_s": 1800,
+     "length_s": 1749.3,
+     "cause": "queue",
+     "root": "wreck_blocked",
+     "wait_reasons": {
+      "pedestrian_crossing": 11130,
+      "queue": 289188,
+      "signal": 4777,
+      "downstream_queue": 1587
+     }
+    },
+    {
+     "scope": "approach",
+     "id": "east",
+     "start_s": 47.8,
+     "end_s": 1800,
+     "length_s": 1752.2,
+     "cause": "queue",
+     "root": "wreck_blocked",
+     "wait_reasons": {
+      "signal": 4550,
+      "queue": 334004,
+      "pedestrian_crossing": 6673,
+      "downstream_queue": 6300
+     }
+    },
+    {
+     "scope": "approach",
+     "id": "south",
+     "start_s": 80.4,
+     "end_s": 1800,
+     "length_s": 1719.6,
+     "cause": "queue",
+     "root": "wreck_blocked",
+     "wait_reasons": {
+      "pedestrian_crossing": 5242,
+      "queue": 312754,
+      "vehicle_disabled": 17197,
+      "signal": 4475,
+      "downstream_queue": 7480
+     }
+    },
+    {
+     "scope": "approach",
+     "id": "north",
+     "start_s": 8.1,
+     "end_s": 1800,
+     "length_s": 1791.9,
+     "cause": "queue",
+     "root": "wreck_blocked",
+     "wait_reasons": {
+      "vehicle_disabled": 17807,
+      "signal": 5188,
+      "pedestrian_crossing": 11239,
+      "queue": 306430,
+      "downstream_queue": 1342
+     }
+    }
+   ],
+   "stall_causes": {
+    "exit_blocked": 0,
+    "pedestrian_band_wait": 0,
+    "queue": 5,
+    "other": 0
+   }
+  },
+  {
+   "name": "ped2-s7",
+   "setting": "ped2",
+   "seed": 7,
+   "stream_sha256": "6b59bc08076f7973dc398ef79f1c565865aebd621130146284a9831f08c2a981",
+   "package_sha256": "90866270b8194cafd3428f47ca445f4c7f7089f970e29172da923dcffcc2e3ad",
+   "vehicles_completed": 1,
+   "longest_no_completion_s": 1722.4,
+   "max_pending_age_s": 1771.3,
+   "over_bound_pedestrians": 390,
+   "over_bound_vehicle_limited": 0,
+   "pedestrians_requested": 506,
+   "pedestrians_completed": 142,
+   "pedestrians_pending_at_end": 364,
+   "pedestrian_contacts": 0,
+   "mutual_wait_pairs": 0,
+   "max_mutual_wait_s": 0,
+   "max_stationary_walker_s": 0,
+   "max_vehicle_pedestrian_wait_s": 21.9,
+   "per_crosswalk": [
+    {
+     "id": "cross-east",
+     "longest_no_completion_s": 44.7,
+     "max_pending_age_s": 868.4,
+     "requested": 128,
+     "completed": 71,
+     "over_bound": 90,
+     "vehicle_limited": 0,
+     "wait_seconds_by_cause": {
+      "walker_active": 20914.7,
+      "signal_not_green": 37214,
+      "vehicle_blocked": 238.4
+     }
+    },
+    {
+     "id": "cross-north",
+     "longest_no_completion_s": 1762.8,
+     "max_pending_age_s": 1762.8,
+     "requested": 127,
+     "completed": 0,
+     "over_bound": 115,
+     "vehicle_limited": 0,
+     "wait_seconds_by_cause": {
+      "walker_active": 0,
+      "signal_not_green": 105338.8,
+      "vehicle_blocked": 23324.9
+     }
+    },
+    {
+     "id": "cross-south",
+     "longest_no_completion_s": 1771.3,
+     "max_pending_age_s": 1771.3,
+     "requested": 124,
+     "completed": 0,
+     "over_bound": 106,
+     "vehicle_limited": 0,
+     "wait_seconds_by_cause": {
+      "walker_active": 0,
+      "signal_not_green": 91748.8,
+      "vehicle_blocked": 20324
+     }
+    },
+    {
+     "id": "cross-west",
+     "longest_no_completion_s": 43.5,
+     "max_pending_age_s": 775.1,
+     "requested": 127,
+     "completed": 71,
+     "over_bound": 79,
+     "vehicle_limited": 0,
+     "wait_seconds_by_cause": {
+      "walker_active": 16590.8,
+      "signal_not_green": 31594.5,
+      "vehicle_blocked": 198.8
+     }
+    }
+   ],
+   "per_approach": [
+    {
+     "id": "east",
+     "longest_no_completion_s": 1789,
+     "completed": 0
+    },
+    {
+     "id": "north",
+     "longest_no_completion_s": 1722.4,
+     "completed": 1
+    },
+    {
+     "id": "south",
+     "longest_no_completion_s": 1797.6,
+     "completed": 0
+    },
+    {
+     "id": "west",
+     "longest_no_completion_s": 1792.3,
+     "completed": 0
+    }
+   ],
+   "stalls": [
+    {
+     "scope": "global",
+     "id": "all",
+     "start_s": 77.6,
+     "end_s": 1800,
+     "length_s": 1722.4,
+     "cause": "queue",
+     "root": "wreck_blocked",
+     "wait_reasons": {}
+    },
+    {
+     "scope": "approach",
+     "id": "south",
+     "start_s": 2.4,
+     "end_s": 1800,
+     "length_s": 1797.6,
+     "cause": "queue",
+     "root": "wreck_blocked",
+     "wait_reasons": {
+      "pedestrian_crossing": 33,
+      "vehicle_disabled": 17781,
+      "disabled_vehicle": 17764,
+      "signal": 10024,
+      "queue": 339878,
+      "downstream_queue": 7700
+     }
+    },
+    {
+     "scope": "approach",
+     "id": "west",
+     "start_s": 7.7,
+     "end_s": 1800,
+     "length_s": 1792.3,
+     "cause": "queue",
+     "root": "wreck_blocked",
+     "wait_reasons": {
+      "signal": 4623,
+      "conflict": 6480,
+      "queue": 379228,
+      "pedestrian_crossing": 6697
+     }
+    },
+    {
+     "scope": "approach",
+     "id": "north",
+     "start_s": 77.6,
+     "end_s": 1800,
+     "length_s": 1722.4,
+     "cause": "queue",
+     "root": "wreck_blocked",
+     "wait_reasons": {
+      "signal": 9745,
+      "queue": 253839,
+      "vehicle_disabled": 17225,
+      "pedestrian_crossing": 6298,
+      "conflict": 1182
+     }
+    },
+    {
+     "scope": "approach",
+     "id": "east",
+     "start_s": 11,
+     "end_s": 1800,
+     "length_s": 1789,
+     "cause": "queue",
+     "root": "wreck_blocked",
+     "wait_reasons": {
+      "signal": 4590,
+      "conflict": 6480,
+      "queue": 399050,
+      "pedestrian_crossing": 6697
+     }
+    },
+    {
+     "scope": "crosswalk",
+     "id": "cross-south",
+     "start_s": 28.7,
+     "end_s": 1800,
+     "length_s": 1771.3,
+     "cause": "pedestrian_band_wait",
+     "root": "wreck_blocked",
+     "wait_reasons": {
+      "disabled_vehicle": 17714,
+      "conflict": 14110,
+      "signal": 29116,
+      "vehicle_disabled": 35428,
+      "queue": 1372671,
+      "pedestrian_crossing": 19874,
+      "downstream_queue": 7700
+     }
+    },
+    {
+     "scope": "crosswalk",
+     "id": "cross-north",
+     "start_s": 37.2,
+     "end_s": 1800,
+     "length_s": 1762.8,
+     "cause": "pedestrian_band_wait",
+     "root": "wreck_blocked",
+     "wait_reasons": {
+      "disabled_vehicle": 17629,
+      "conflict": 13940,
+      "queue": 1372550,
+      "signal": 28964,
+      "vehicle_disabled": 35258,
+      "pedestrian_crossing": 19874,
+      "downstream_queue": 7700
+     }
+    }
+   ],
+   "stall_causes": {
+    "exit_blocked": 0,
+    "pedestrian_band_wait": 2,
+    "queue": 5,
+    "other": 0
+   }
+  },
+  {
+   "name": "ped2-s8",
+   "setting": "ped2",
+   "seed": 8,
+   "stream_sha256": "a5048813fedfd023a04fede9ed742d471fa0444a38789ef1afd483f3f4a9dd86",
+   "package_sha256": "f20bbe6326960f1bd88498c1b46965f038baadfdbd90dc602eb2e86d7d28f105",
+   "vehicles_completed": 296,
+   "longest_no_completion_s": 26.3,
+   "max_pending_age_s": 1012.4,
+   "over_bound_pedestrians": 301,
+   "over_bound_vehicle_limited": 0,
+   "pedestrians_requested": 473,
+   "pedestrians_completed": 246,
+   "pedestrians_pending_at_end": 227,
+   "pedestrian_contacts": 0,
+   "mutual_wait_pairs": 0,
+   "max_mutual_wait_s": 0,
+   "max_stationary_walker_s": 0,
+   "max_vehicle_pedestrian_wait_s": 21.2,
+   "per_crosswalk": [
+    {
+     "id": "cross-east",
+     "longest_no_completion_s": 43.6,
+     "max_pending_age_s": 868.5,
+     "requested": 121,
+     "completed": 72,
+     "over_bound": 82,
+     "vehicle_limited": 0,
+     "wait_seconds_by_cause": {
+      "walker_active": 18182.6,
+      "signal_not_green": 34298,
+      "vehicle_blocked": 247.7
+     }
+    },
+    {
+     "id": "cross-north",
+     "longest_no_completion_s": 51.7,
+     "max_pending_age_s": 1012.4,
+     "requested": 119,
+     "completed": 53,
+     "over_bound": 83,
+     "vehicle_limited": 0,
+     "wait_seconds_by_cause": {
+      "walker_active": 15610.6,
+      "signal_not_green": 42624.5,
+      "vehicle_blocked": 176.8
+     }
+    },
+    {
+     "id": "cross-south",
+     "longest_no_completion_s": 50.8,
+     "max_pending_age_s": 926.8,
+     "requested": 116,
+     "completed": 51,
+     "over_bound": 81,
+     "vehicle_limited": 0,
+     "wait_seconds_by_cause": {
+      "walker_active": 13558.4,
+      "signal_not_green": 39345.3,
+      "vehicle_blocked": 149.5
+     }
+    },
+    {
+     "id": "cross-west",
+     "longest_no_completion_s": 43.5,
+     "max_pending_age_s": 632.3,
+     "requested": 117,
+     "completed": 70,
+     "over_bound": 55,
+     "vehicle_limited": 0,
+     "wait_seconds_by_cause": {
+      "walker_active": 12360.4,
+      "signal_not_green": 23495.4,
+      "vehicle_blocked": 174.4
+     }
+    }
+   ],
+   "per_approach": [
+    {
+     "id": "east",
+     "longest_no_completion_s": 260.1,
+     "completed": 62
+    },
+    {
+     "id": "north",
+     "longest_no_completion_s": 213.3,
+     "completed": 87
+    },
+    {
+     "id": "south",
+     "longest_no_completion_s": 98.1,
+     "completed": 78
+    },
+    {
+     "id": "west",
+     "longest_no_completion_s": 158.2,
+     "completed": 69
+    }
+   ],
+   "stalls": [],
+   "stall_causes": {
+    "exit_blocked": 0,
+    "pedestrian_band_wait": 0,
+    "queue": 0,
+    "other": 0
+   }
+  },
+  {
+   "name": "ped2-s9",
+   "setting": "ped2",
+   "seed": 9,
+   "stream_sha256": "01a326db468793315a8c3fa18ddc2dd0a8a9115568f86b829b8a522467373afd",
+   "package_sha256": "da209c35c856c25a1a6a5212d41c59c66ec5add8f95c2fcfa552d15e22d6c1b2",
+   "vehicles_completed": 332,
+   "longest_no_completion_s": 26.1,
+   "max_pending_age_s": 1144.1,
+   "over_bound_pedestrians": 331,
+   "over_bound_vehicle_limited": 0,
+   "pedestrians_requested": 498,
+   "pedestrians_completed": 248,
+   "pedestrians_pending_at_end": 250,
+   "pedestrian_contacts": 0,
+   "mutual_wait_pairs": 0,
+   "max_mutual_wait_s": 0,
+   "max_stationary_walker_s": 0,
+   "max_vehicle_pedestrian_wait_s": 21.3,
+   "per_crosswalk": [
+    {
+     "id": "cross-east",
+     "longest_no_completion_s": 45.6,
+     "max_pending_age_s": 666.8,
+     "requested": 116,
+     "completed": 70,
+     "over_bound": 64,
+     "vehicle_limited": 0,
+     "wait_seconds_by_cause": {
+      "walker_active": 13099.1,
+      "signal_not_green": 25275.5,
+      "vehicle_blocked": 201.4
+     }
+    },
+    {
+     "id": "cross-north",
+     "longest_no_completion_s": 51.8,
+     "max_pending_age_s": 929.4,
+     "requested": 115,
+     "completed": 55,
+     "over_bound": 74,
+     "vehicle_limited": 0,
+     "wait_seconds_by_cause": {
+      "walker_active": 14102.5,
+      "signal_not_green": 38254.5,
+      "vehicle_blocked": 177.3
+     }
+    },
+    {
+     "id": "cross-south",
+     "longest_no_completion_s": 51.8,
+     "max_pending_age_s": 1144.1,
+     "requested": 140,
+     "completed": 52,
+     "over_bound": 112,
+     "vehicle_limited": 0,
+     "wait_seconds_by_cause": {
+      "walker_active": 22374,
+      "signal_not_green": 63701.1,
+      "vehicle_blocked": 274.4
+     }
+    },
+    {
+     "id": "cross-west",
+     "longest_no_completion_s": 45.2,
+     "max_pending_age_s": 794.2,
+     "requested": 127,
+     "completed": 71,
+     "over_bound": 81,
+     "vehicle_limited": 0,
+     "wait_seconds_by_cause": {
+      "walker_active": 17424.4,
+      "signal_not_green": 33305.6,
+      "vehicle_blocked": 414.8
+     }
+    }
+   ],
+   "per_approach": [
+    {
+     "id": "east",
+     "longest_no_completion_s": 100.3,
+     "completed": 88
+    },
+    {
+     "id": "north",
+     "longest_no_completion_s": 136.8,
+     "completed": 82
+    },
+    {
+     "id": "south",
+     "longest_no_completion_s": 170,
+     "completed": 74
+    },
+    {
+     "id": "west",
+     "longest_no_completion_s": 108.8,
+     "completed": 88
+    }
+   ],
+   "stalls": [],
+   "stall_causes": {
+    "exit_blocked": 0,
+    "pedestrian_band_wait": 0,
+    "queue": 0,
+    "other": 0
+   }
+  },
+  {
+   "name": "ped2-s10",
+   "setting": "ped2",
+   "seed": 10,
+   "stream_sha256": "0b3d716f13e734a5b8820eb022df1dd3a4ccf2458093e4141f57f23aa792d053",
+   "package_sha256": "dfcd06685f7380ee7c610120021d6a660fe35be22006269237fcdf70ec6af5f6",
+   "vehicles_completed": 324,
+   "longest_no_completion_s": 32.1,
+   "max_pending_age_s": 1289.1,
+   "over_bound_pedestrians": 304,
+   "over_bound_vehicle_limited": 0,
+   "pedestrians_requested": 477,
+   "pedestrians_completed": 239,
+   "pedestrians_pending_at_end": 238,
+   "pedestrian_contacts": 0,
+   "mutual_wait_pairs": 0,
+   "max_mutual_wait_s": 0,
+   "max_stationary_walker_s": 0,
+   "max_vehicle_pedestrian_wait_s": 20.8,
+   "per_crosswalk": [
+    {
+     "id": "cross-east",
+     "longest_no_completion_s": 45.1,
+     "max_pending_age_s": 634.1,
+     "requested": 111,
+     "completed": 68,
+     "over_bound": 71,
+     "vehicle_limited": 0,
+     "wait_seconds_by_cause": {
+      "walker_active": 13526,
+      "signal_not_green": 26007.6,
+      "vehicle_blocked": 228.1
+     }
+    },
+    {
+     "id": "cross-north",
+     "longest_no_completion_s": 50.5,
+     "max_pending_age_s": 861.8,
+     "requested": 113,
+     "completed": 55,
+     "over_bound": 70,
+     "vehicle_limited": 0,
+     "wait_seconds_by_cause": {
+      "walker_active": 13188.5,
+      "signal_not_green": 34334.5,
+      "vehicle_blocked": 153.7
+     }
+    },
+    {
+     "id": "cross-south",
+     "longest_no_completion_s": 51.9,
+     "max_pending_age_s": 1289.1,
+     "requested": 128,
+     "completed": 45,
+     "over_bound": 94,
+     "vehicle_limited": 0,
+     "wait_seconds_by_cause": {
+      "walker_active": 19678.3,
+      "signal_not_green": 60267.2,
+      "vehicle_blocked": 216.7
+     }
+    },
+    {
+     "id": "cross-west",
+     "longest_no_completion_s": 44.4,
+     "max_pending_age_s": 676.8,
+     "requested": 125,
+     "completed": 71,
+     "over_bound": 69,
+     "vehicle_limited": 0,
+     "wait_seconds_by_cause": {
+      "walker_active": 15315,
+      "signal_not_green": 27618.4,
+      "vehicle_blocked": 177.5
+     }
+    }
+   ],
+   "per_approach": [
+    {
+     "id": "east",
+     "longest_no_completion_s": 153.2,
+     "completed": 76
+    },
+    {
+     "id": "north",
+     "longest_no_completion_s": 70.6,
+     "completed": 82
+    },
+    {
+     "id": "south",
+     "longest_no_completion_s": 113.5,
+     "completed": 77
+    },
+    {
+     "id": "west",
+     "longest_no_completion_s": 113.9,
+     "completed": 89
+    }
+   ],
+   "stalls": [],
+   "stall_causes": {
+    "exit_blocked": 0,
+    "pedestrian_band_wait": 0,
+    "queue": 0,
+    "other": 0
+   }
+  },
+  {
+   "name": "ped2-s11",
+   "setting": "ped2",
+   "seed": 11,
+   "stream_sha256": "885f30781f99461b0b96ea7931e2cde26dd62c2cba53d84cda1afdb5418bb4ad",
+   "package_sha256": "4e3eeeed16c055c91caea32eabcf0a26d7fc483a16b38eb41356cfbec8f748df",
+   "vehicles_completed": 323,
+   "longest_no_completion_s": 40.5,
+   "max_pending_age_s": 1060.6,
+   "over_bound_pedestrians": 341,
+   "over_bound_vehicle_limited": 0,
+   "pedestrians_requested": 516,
+   "pedestrians_completed": 247,
+   "pedestrians_pending_at_end": 269,
+   "pedestrian_contacts": 0,
+   "mutual_wait_pairs": 0,
+   "max_mutual_wait_s": 0,
+   "max_stationary_walker_s": 0,
+   "max_vehicle_pedestrian_wait_s": 21.6,
+   "per_crosswalk": [
+    {
+     "id": "cross-east",
+     "longest_no_completion_s": 44.7,
+     "max_pending_age_s": 823.4,
+     "requested": 130,
+     "completed": 71,
+     "over_bound": 84,
+     "vehicle_limited": 0,
+     "wait_seconds_by_cause": {
+      "walker_active": 18630.4,
+      "signal_not_green": 34377.1,
+      "vehicle_blocked": 217.2
+     }
+    },
+    {
+     "id": "cross-north",
+     "longest_no_completion_s": 51.7,
+     "max_pending_age_s": 1060.6,
+     "requested": 130,
+     "completed": 52,
+     "over_bound": 87,
+     "vehicle_limited": 0,
+     "wait_seconds_by_cause": {
+      "walker_active": 17958,
+      "signal_not_green": 49232.9,
+      "vehicle_blocked": 201.8
+     }
+    },
+    {
+     "id": "cross-south",
+     "longest_no_completion_s": 56,
+     "max_pending_age_s": 1031.6,
+     "requested": 127,
+     "completed": 54,
+     "over_bound": 96,
+     "vehicle_limited": 0,
+     "wait_seconds_by_cause": {
+      "walker_active": 18880.6,
+      "signal_not_green": 46849.2,
+      "vehicle_blocked": 286.1
+     }
+    },
+    {
+     "id": "cross-west",
+     "longest_no_completion_s": 44.5,
+     "max_pending_age_s": 705.8,
+     "requested": 129,
+     "completed": 70,
+     "over_bound": 74,
+     "vehicle_limited": 0,
+     "wait_seconds_by_cause": {
+      "walker_active": 15978.3,
+      "signal_not_green": 29235.2,
+      "vehicle_blocked": 186.3
+     }
+    }
+   ],
+   "per_approach": [
+    {
+     "id": "east",
+     "longest_no_completion_s": 154.1,
+     "completed": 72
+    },
+    {
+     "id": "north",
+     "longest_no_completion_s": 103,
+     "completed": 89
+    },
+    {
+     "id": "south",
+     "longest_no_completion_s": 201.5,
+     "completed": 86
+    },
+    {
+     "id": "west",
+     "longest_no_completion_s": 198.6,
+     "completed": 75
+    }
+   ],
+   "stalls": [],
+   "stall_causes": {
+    "exit_blocked": 0,
+    "pedestrian_band_wait": 0,
+    "queue": 0,
+    "other": 0
+   }
+  },
+  {
+   "name": "ped2-s12",
+   "setting": "ped2",
+   "seed": 12,
+   "stream_sha256": "439c7a29349eb6d2643248a00e652279befe26a5647444a1471536478ddb5c1f",
+   "package_sha256": "082c83e908069bb869ed7a7c372d802c1bfc025775b7c6a30e56f695904495b5",
+   "vehicles_completed": 208,
+   "longest_no_completion_s": 574.2,
+   "max_pending_age_s": 961.6,
+   "over_bound_pedestrians": 336,
+   "over_bound_vehicle_limited": 0,
+   "pedestrians_requested": 482,
+   "pedestrians_completed": 245,
+   "pedestrians_pending_at_end": 237,
+   "pedestrian_contacts": 0,
+   "mutual_wait_pairs": 0,
+   "max_mutual_wait_s": 0,
+   "max_stationary_walker_s": 0,
+   "max_vehicle_pedestrian_wait_s": 21,
+   "per_crosswalk": [
+    {
+     "id": "cross-east",
+     "longest_no_completion_s": 44.7,
+     "max_pending_age_s": 725.2,
+     "requested": 114,
+     "completed": 71,
+     "over_bound": 71,
+     "vehicle_limited": 0,
+     "wait_seconds_by_cause": {
+      "walker_active": 14875.1,
+      "signal_not_green": 28100,
+      "vehicle_blocked": 218.3
+     }
+    },
+    {
+     "id": "cross-north",
+     "longest_no_completion_s": 51.2,
+     "max_pending_age_s": 945.1,
+     "requested": 119,
+     "completed": 52,
+     "over_bound": 87,
+     "vehicle_limited": 0,
+     "wait_seconds_by_cause": {
+      "walker_active": 15969.2,
+      "signal_not_green": 42442.7,
+      "vehicle_blocked": 186.5
+     }
+    },
+    {
+     "id": "cross-south",
+     "longest_no_completion_s": 51,
+     "max_pending_age_s": 961.6,
+     "requested": 130,
+     "completed": 52,
+     "over_bound": 102,
+     "vehicle_limited": 0,
+     "wait_seconds_by_cause": {
+      "walker_active": 18428.4,
+      "signal_not_green": 50123.8,
+      "vehicle_blocked": 207.1
+     }
+    },
+    {
+     "id": "cross-west",
+     "longest_no_completion_s": 43.9,
+     "max_pending_age_s": 870.8,
+     "requested": 119,
+     "completed": 70,
+     "over_bound": 76,
+     "vehicle_limited": 0,
+     "wait_seconds_by_cause": {
+      "walker_active": 18589.4,
+      "signal_not_green": 33068.3,
+      "vehicle_blocked": 288
+     }
+    }
+   ],
+   "per_approach": [
+    {
+     "id": "east",
+     "longest_no_completion_s": 698.5,
+     "completed": 50
+    },
+    {
+     "id": "north",
+     "longest_no_completion_s": 574.2,
+     "completed": 54
+    },
+    {
+     "id": "south",
+     "longest_no_completion_s": 719.6,
+     "completed": 52
+    },
+    {
+     "id": "west",
+     "longest_no_completion_s": 703.4,
+     "completed": 52
+    }
+   ],
+   "stalls": [
+    {
+     "scope": "global",
+     "id": "all",
+     "start_s": 1225.8,
+     "end_s": 1800,
+     "length_s": 574.2,
+     "cause": "queue",
+     "root": "wreck_blocked",
+     "wait_reasons": {}
+    },
+    {
+     "scope": "approach",
+     "id": "east",
+     "start_s": 1101.5,
+     "end_s": 1800,
+     "length_s": 698.5,
+     "cause": "queue",
+     "root": "wreck_blocked",
+     "wait_reasons": {
+      "pedestrian_crossing": 2610,
+      "queue": 151374,
+      "signal": 1856,
+      "downstream_queue": 2520
+     }
+    },
+    {
+     "scope": "approach",
+     "id": "north",
+     "start_s": 1225.8,
+     "end_s": 1800,
+     "length_s": 574.2,
+     "cause": "queue",
+     "root": "wreck_blocked",
+     "wait_reasons": {
+      "signal": 1663,
+      "queue": 113043,
+      "vehicle_disabled": 5743,
+      "pedestrian_crossing": 3673,
+      "downstream_queue": 407
+     }
+    },
+    {
+     "scope": "approach",
+     "id": "south",
+     "start_s": 1080.4,
+     "end_s": 1800,
+     "length_s": 719.6,
+     "cause": "queue",
+     "root": "wreck_blocked",
+     "wait_reasons": {
+      "pedestrian_crossing": 4626,
+      "queue": 141538,
+      "vehicle_disabled": 7197,
+      "signal": 2044,
+      "downstream_queue": 523,
+      "conflict": 4
+     }
+    },
+    {
+     "scope": "approach",
+     "id": "west",
+     "start_s": 1096.6,
+     "end_s": 1800,
+     "length_s": 703.4,
+     "cause": "queue",
+     "root": "wreck_blocked",
+     "wait_reasons": {
+      "disabled_vehicle": 7035,
+      "queue": 139439
+     }
+    }
+   ],
+   "stall_causes": {
+    "exit_blocked": 0,
+    "pedestrian_band_wait": 0,
+    "queue": 5,
+    "other": 0
+   }
+  }
+ ]
+}

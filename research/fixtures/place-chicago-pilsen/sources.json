@@ -1,0 +1,28 @@
+{
+  "id": "osm-chicago-pilsen",
+  "selection": {
+    "lat": 41.8560622,
+    "lon": -87.6612638
+  },
+  "source": {
+    "url": "https://api.openstreetmap.org/api/0.6/map.json?bbox=-87.665,41.8545,-87.6575,41.861",
+    "response_date_utc": "2026-11-22T04:58:44.000Z",
+    "source_sha256": "e7374d9f06eab6a3ef4c9a37a9b1b7a0ec444b43b7035d2afefb627c34e6ace7",
+    "bounds": {
+      "minlat": 41.8545,
+      "minlon": -87.665,
+      "maxlat": 41.861,
+      "maxlon": -87.6575
+    },
+    "attribution": "© OpenStreetMap contributors",
+    "license": "ODbL-1.0",
+    "license_url": "https://opendatacommons.org/licenses/odbl/1-0/"
+  },
+  "subset": {
+    "path": "osm.json",
+    "sha256": "ff20d94a6ecc24892cfa1e81f0f9ffeb2a3086902eb3992dcb015eed94f5dc0b",
+    "nodes": 590,
+    "ways": 148,
+    "restriction_relations": 0
+  }
+}

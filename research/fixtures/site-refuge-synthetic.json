@@ -1,0 +1,27 @@
+{
+  "version": 0.6,
+  "bounds": { "minlat": -0.002, "minlon": -0.003, "maxlat": 0.002, "maxlon": 0.003 },
+  "elements": [
+    { "type": "node", "id": 1, "lat": -0.00005, "lon": -0.002 },
+    { "type": "node", "id": 2, "lat": -0.00005, "lon": 0, "tags": { "highway": "crossing", "crossing": "zebra", "crossing:signals": "no" } },
+    { "type": "node", "id": 3, "lat": -0.00005, "lon": 0.002 },
+    { "type": "node", "id": 4, "lat": 0.00005, "lon": 0.002 },
+    { "type": "node", "id": 5, "lat": 0.00005, "lon": 0.00045, "tags": { "highway": "traffic_signals" } },
+    { "type": "node", "id": 6, "lat": 0.00005, "lon": 0.000015, "tags": { "highway": "crossing", "crossing": "zebra", "crossing:signals": "yes" } },
+    { "type": "node", "id": 7, "lat": 0.00005, "lon": -0.002 },
+    { "type": "node", "id": 11, "lat": -0.00009, "lon": -0.000015 },
+    { "type": "node", "id": 12, "lat": -0.00009, "lon": 0 },
+    { "type": "node", "id": 13, "lat": -0.000025, "lon": 0 },
+    { "type": "node", "id": 14, "lat": 0, "lon": 0.000007 },
+    { "type": "node", "id": 15, "lat": 0.000025, "lon": 0.000015 },
+    { "type": "node", "id": 16, "lat": 0.00009, "lon": 0.000015 },
+    { "type": "node", "id": 17, "lat": 0.00009, "lon": 0.00003 },
+    { "type": "way", "id": 80, "nodes": [1, 2, 3], "tags": { "highway": "secondary", "lanes": "1", "oneway": "yes" } },
+    { "type": "way", "id": 81, "nodes": [4, 5, 6, 7], "tags": { "highway": "secondary", "lanes": "1", "oneway": "yes" } },
+    { "type": "way", "id": 90, "nodes": [11, 12], "tags": { "highway": "footway", "footway": "sidewalk" } },
+    { "type": "way", "id": 91, "nodes": [12, 2, 13], "tags": { "highway": "footway", "footway": "crossing" } },
+    { "type": "way", "id": 92, "nodes": [13, 14, 15], "tags": { "highway": "footway", "footway": "traffic_island" } },
+    { "type": "way", "id": 93, "nodes": [15, 6, 16], "tags": { "highway": "footway", "footway": "crossing" } },
+    { "type": "way", "id": 94, "nodes": [16, 17], "tags": { "highway": "footway", "footway": "sidewalk" } }
+  ]
+}

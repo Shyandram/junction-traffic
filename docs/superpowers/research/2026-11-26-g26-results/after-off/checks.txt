@@ -1,0 +1,48 @@
+# G26 Task 12 Step 3 (BASE = 3163969; g26-impl at the merge b37e19f; main tip f3d604b)
+
+fixtures:  git diff --exit-code 3163969 -- studio/sandbox/fixtures   -> exit 0 (also exit 0 against f3d604b)
+math, kinematics.js:  grep -nE 'Math\.pow|[^/*]\*\*[^/*]' studio/sandbox/kinematics.js
+  -> one match, line 7, a comment: "// no Math.pow and no ** (G31); tan δ = sin δ / cos δ, atan(x) = atan2(x, 1)."
+     No use of Math.pow or ** in code. The brief expects no output; reported as a deviation, not edited at the gate.
+math, engine.js added lines:  git diff 3163969 -- studio/sandbox/engine.js | grep -E '^\+.*(Math\.pow|[^/*]\*\*[^/*])'  -> no output
+
+scope (I3):  git diff -w 3163969 -- studio/sandbox/engine.js | grep '^-[^-]'  -> 27 removed lines, all classified:
+
+D14 Control lines (the added line equals the removed one once this.trackD(agent) / this.trackD(yielder) is put back as agent.d / yielder.d; checked by script):
+  :1188 :1491 :1501 :1526 :1530 :1532 :1968 :2047 :2113 :2293
+:265   constructor signature; the counterpart adds only ", lateralArm = null" (Task 3, M11)
+:2515  agent.s += (agent.v + v) / 2 * DT;  the counterpart adds only the "if (!this.rearAxle) " guard
+:2557  const before = front - agent.v * DT;  the counterpart adds only "this.rearAxle ? frontBefore : "
+:2563  same as :2557
+Consumers wrapped by Tasks 6-9 (the legacy expression is kept verbatim as the else arm of a this.rearAxle ternary; -w cannot hide it):
+  :1169  maneuverRange (D10 ownExtent)
+  :1180  overlap (D10)
+  :1189  overlap with arrival < 3 (D10); the same line's agent.d inside the legacy arm is unchanged
+  :2021  wedged static object: (this.rearAxle ? whollyLeaving(bands, object) : option.target > agent.d ...
+  :2024  same-direction follower: (this.rearAxle ? overlapsOutline(bands, object) : Math.abs(object.d - agent.d) < ...)
+  :2030  leaving gap: this.rearAxle ? leavingGap(bands, object) : <legacy>
+  :2032  gap > (this.rearAxle ? itemLeaveGeom(bands, object) : trailingClosing(agent, object, option.target))
+  :2037  alongside: (this.rearAxle ? inSweptBand(bands, object) : <legacy band test>); "{ safe = false; break; }" moves into a block
+         that first counts kinDiag.passRefusals when this.rearAxle (flag on only)
+  :2071  same-direction follower, as :2024
+  :2118-2119  maneuver.hold: "bands?.refuse === true || " prefix (bands is null with the flag off, so false) and
+         (this.rearAxle ? inSweptBand(bands, item) : <legacy band test>)
+  :2142-2143  blocked: "bands?.refuse === true || " prefix (null with the flag off) and
+         (this.rearAxle ? inHomeCorridor(bands, item, home, ...) : <legacy band test>)
+No other removed lines.
+
+# Step 4: full suites against a fresh BASE at the main tip (f3d604b, worktree $SCR/g26-base2, same Node v24.22.3 and
+# native binary sha 73b6318d…; summaries base2-suite-*.txt here)
+not ok lines (TAP numbers stripped): none in either tree, both modes -> identical.
+JS:     base2 2503 tests / 2446 pass / 0 fail / 0 cancelled / 57 skipped / 0 todo
+        g26   2569 / 2532 / 0 / 0 / 37 / 0
+        new files alone (kinematics*.test.mjs, g26-tools.test.mjs): 66 tests, 66 pass
+        2569 = 2503 + 66.  2532 = 2446 + 66 + 20.  37 = 57 - 20.
+Native: base2 2503 / 2480 / 0 / 0 / 23 / 0
+        g26   2569 / 2567 / 0 / 0 / 2 / 0
+        new files alone: 66 / 66.   2567 = 2480 + 66 + 21.  2 = 23 - 21.
+The 20 (JS) and 21 (native) extra passes are tests that skip in the base2 worktree because it has no .junction-env
+(gitignored: "AMIT data absent", "no .junction-env in this checkout", "G15 field runs absent", plus the native parity CLI
+test in native mode). Each of them is "ok" without SKIP in g26-impl (envskip-*.txt lists them). So pass and skipped
+differ from base2 only by these environment skips; fail, cancelled and todo are equal. Cross-check: Task 1's BASE suite,
+run inside g26-impl, had native skipped 2, as here.

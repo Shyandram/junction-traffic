@@ -1,0 +1,19 @@
+Junction traffic simulator
+Copyright 2026 The Junction contributors
+
+The source code in this repository is licensed under the Apache License,
+Version 2.0 (see LICENSE). Data files keep the licences of their sources and
+are NOT relicensed under Apache-2.0:
+
+- OpenStreetMap-derived map extracts (research/fixtures/place-*, the
+  field-map-source folders and other files that say so in their README):
+  © OpenStreetMap contributors, Open Data Commons Open Database License 1.0
+  (https://opendatacommons.org/licenses/odbl/1-0/). Share-alike applies to
+  derived databases.
+- Freeway Bureau (Taiwan) vehicle detector and related data: Open Government
+  Data License, version 1.0 (https://data.gov.tw/license).
+- AMIT-SI and NGSIM: the repository holds derived summaries only; see
+  docs/amit-replay.md and research/g32 for sources.
+
+Third-party code:
+- yyjson (native/core/third_party/yyjson), MIT License, see its LICENSE file.

@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#141715">
+  <title>Junction · 交通模擬器</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="simulation.js"></script>
+  <script defer src="renderer.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="identity">
+      <span class="mark" aria-hidden="true"></span>
+      <div><h1>Junction</h1><span>交通模擬器</span></div>
+    </div>
+    <div class="run-state" role="status"><span class="status-dot"></span><span id="run-state">模擬中</span></div>
+  </header>
+  <main>
+    <div class="workspace">
+      <section class="viewport-panel" aria-labelledby="map-title">
+        <div class="panel-heading scene-heading">
+          <div><h2 id="map-title">四向號誌路口</h2><span class="subtitle">單一場景 · 雙向市區道路</span></div>
+          <div class="segmented" role="group" aria-label="攝影機視角">
+            <button data-view="iso" aria-pressed="true">斜視</button>
+            <button data-view="top" aria-pressed="false">俯視</button>
+            <button data-view="chase" aria-pressed="false" disabled>跟車</button>
+          </div>
+        </div>
+        <div class="viewport" id="viewport">
+          <canvas id="street" tabindex="-1" aria-label="即時 3D 路口，包含車輛、道路和號誌"></canvas>
+          <div class="camera-tools" role="group" aria-label="攝影機控制">
+            <button id="rotate" aria-label="旋轉視角" title="旋轉視角"><span aria-hidden="true">↻</span></button>
+            <button id="zoom-in" aria-label="放大" title="放大"><span aria-hidden="true">+</span></button>
+            <button id="zoom-out" aria-label="縮小" title="縮小"><span aria-hidden="true">−</span></button>
+          </div>
+          <div class="driver-hud" id="driver-hud" hidden>
+            <div class="driver-reading"><strong id="player-speed">0</strong><span>km/h</span></div>
+            <span id="collision-count">碰撞 0</span>
+          </div>
+          <div class="driver-controls" id="driver-controls" role="group" aria-label="駕駛方向" hidden>
+            <button data-drive="left" aria-label="左轉">←</button>
+            <button data-drive="right" aria-label="右轉">→</button>
+            <button data-drive="reverse" aria-label="倒車">↓</button>
+            <button data-drive="forward" aria-label="前進">↑</button>
+            <button data-drive="brake" aria-label="煞車">煞車</button>
+          </div>
+        </div>
+        <div class="transport">
+          <div class="transport-buttons">
+            <button class="primary" id="toggle-play">暫停</button>
+            <button id="step" title="前進 1/60 秒">單步</button>
+            <button id="reset" title="以目前設定重設">重設</button>
+          </div>
+          <time id="clock" class="mono" aria-label="模擬時間" datetime="PT0S">00:00.00</time>
+          <label class="rate-label" for="rate">速度</label>
+          <select id="rate" aria-label="模擬速度">
+            <option value="0.5">0.5×</option>
+            <option value="1" selected>1×</option>
+            <option value="2">2×</option>
+            <option value="4">4×</option>
+          </select>
+        </div>
+      </section>
+      <aside class="inspector" aria-label="模擬設定和指標">
+        <section class="side-section signal-section" aria-labelledby="signals-title">
+          <div class="section-title"><h2 id="signals-title">路口號誌</h2><span class="mono" id="phase-time">14.0 s</span></div>
+          <div class="phase-track" aria-hidden="true"><span id="phase-progress"></span></div>
+          <div class="signals">
+            <div class="signal"><span>東西向</span><span id="signal-ew" class="signal-state" data-state="green">綠燈</span></div>
+            <div class="signal"><span>南北向</span><span id="signal-ns" class="signal-state" data-state="red">紅燈</span></div>
+          </div>
+        </section>
+        <section class="side-section" aria-labelledby="traffic-title">
+          <div class="section-title"><h2 id="traffic-title">即時交通</h2></div>
+          <dl class="metrics">
+            <div><dt>場上車輛</dt><dd id="count">18</dd></div>
+            <div><dt>停等車輛</dt><dd id="queued">0</dd></div>
+            <div><dt>完成路線</dt><dd id="completed">0</dd></div>
+            <div><dt>平均車速</dt><dd><span id="average">0</span><small>km/h</small></dd></div>
+          </dl>
+          <div class="history">
+            <canvas id="history" aria-label="最近 45 秒平均車速趨勢"></canvas>
+            <div><span>車速趨勢</span><span>最近 45 秒</span></div>
+          </div>
+        </section>
+        <section class="side-section settings" aria-labelledby="settings-title">
+          <div class="section-title"><h2 id="settings-title">場景設定</h2></div>
+          <div class="range-field">
+            <label for="density">目標車輛數</label><output for="density" id="density-value">18 輛</output>
+            <input id="density" type="range" min="0" max="36" value="18">
+          </div>
+          <div class="range-field">
+            <label for="green">綠燈時間</label><output for="green" id="green-value">14 秒</output>
+            <input id="green" type="range" min="6" max="28" value="14">
+          </div>
+          <form id="seed-form" class="seed-field">
+            <label for="seed">亂數種子</label>
+            <input id="seed" type="number" min="0" max="4294967295" value="42" required>
+            <button type="submit">套用</button>
+          </form>
+        </section>
+      </aside>
+    </div>
+    <section class="driver-bar" aria-label="手動駕駛">
+      <div class="driver-text"><h2>手動駕駛</h2><p id="drive-help">駕駛自車穿越路口，其他車輛會跟車和停等。</p></div>
+      <div class="keyboard-hint" aria-label="操作鍵"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><span>駕駛</span><kbd>Space</kbd><span>煞車</span></div>
+      <button id="drive" aria-pressed="false">進入駕駛</button>
+      <p id="drive-message" role="status" hidden></p>
+    </section>
+  </main>
+</body>
+</html>

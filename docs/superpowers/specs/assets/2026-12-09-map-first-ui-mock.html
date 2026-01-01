@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>地圖優先介面示意（非實作）</title>
+<style>
+:root{--bg:#f4f1ea;--ink:#1f2328;--water:#cfd9de;--pin:#c2410c;--panel:#fffdf8;--line:#cfc9bb}
+:root[data-theme="night"]{--bg:#0f141a;--ink:#cdd6df;--water:#16202b;--pin:#ffb454;--panel:#18202a;--line:#3a4654}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 system-ui,"Noto Sans TC",sans-serif;background:var(--bg);color:var(--ink)}
+button{font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 12px;cursor:pointer}
+header{display:flex;gap:12px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--line)}
+header b{flex:1}
+.home{padding:24px 16px;max-width:980px;margin:0 auto}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:16px 0}
+.card{padding:14px;text-align:left;min-height:110px;display:flex;flex-direction:column;gap:4px}
+.card small{opacity:.7}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.chip{padding:8px 12px}
+#map{display:none;position:fixed;inset:0;background:var(--bg)}
+#map canvas{position:absolute;inset:0;width:100%;height:100%}
+.float{position:absolute;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+#bar{top:12px;left:12px;right:12px;display:flex;gap:8px;align-items:center}
+#bar input{flex:1;font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+#sheet{top:72px;right:12px;width:min(300px,calc(100% - 24px));display:none}
+#attr{bottom:8px;right:8px;font-size:12px;padding:2px 8px}
+.pin{position:absolute;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;background:var(--pin);border:2px solid var(--bg);padding:0}
+.note{position:absolute;bottom:8px;left:12px;font-size:12px;opacity:.7}
+</style>
+</head>
+<body>
+<div id="home">
+  <header><b>Junction Studio</b><span>示意頁：不是實作，地圖為程式繪製的假資料</span></header>
+  <main class="home">
+    <h1>你的交通場景地圖</h1>
+    <div class="row"><input id="q" placeholder="搜尋城市或地點…" style="flex:1;font:inherit;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink)" aria-label="搜尋"></div>
+    <div class="cards">
+      <button class="card" id="openWorld"><b>世界地圖</b><small>滿版地圖，8 個真實地點</small></button>
+      <button class="card"><b>真實地點</b><small>6 處有完整快照</small></button>
+      <button class="card"><b>示範地圖</b><small>114 個案例，示意位置</small></button>
+      <button class="card"><b>近期執行</b><small>最近 6 筆</small></button>
+    </div>
+    <h3>真實地點</h3>
+    <div class="row">
+      <button class="chip">桃園 A05 <small id="t1"></small></button>
+      <button class="chip">花蓮 仁水隧道 <small id="t2"></small></button>
+      <button class="chip">倫敦 Bloomsbury <small id="t3"></small></button>
+      <button class="chip">芝加哥 Pilsen <small id="t4"></small></button>
+    </div>
+    <h3>範例類型</h3>
+    <div class="row"><button class="chip">道路與號誌</button><button class="chip">高速公路交流道</button><button class="chip">行人與穿越</button><button class="chip">碰撞與損壞</button><button class="chip">道路事件</button></div>
+  </main>
+</div>
+<div id="map" role="region" aria-label="世界地圖（示意）">
+  <canvas id="c" aria-hidden="true"></canvas>
+  <div class="float" id="bar"><button id="back">返回</button><input placeholder="搜尋城市、地點、範例…" aria-label="搜尋"><button id="theme">墨 / 夜</button></div>
+  <div class="float" id="sheet" role="complementary" aria-label="地點資訊"><b>桃園春日路與民光東路</b><br>25.006206, 121.312167<br>授權 ODbL 1.0<br><button style="margin-top:8px">開啟場景</button></div>
+  <div class="float" id="attr">© OpenStreetMap contributors · 回報地圖問題</div>
+  <div class="note">示意：圖釘為按鈕，可 Tab、Enter</div>
+</div>
+<script>
+const zones={Taipei:"Asia/Taipei",Chicago:"America/Chicago",London:"Europe/London"};
+function tick(){const f=z=>new Date().toLocaleTimeString("zh-TW",{timeZone:z,hour:"2-digit",minute:"2-digit"});
+t1.textContent=t2.textContent=f(zones.Taipei);t3.textContent=f(zones.London);t4.textContent=f(zones.Chicago);}
+tick();setInterval(tick,60000);
+const pins=[[.78,.42,"A05"],[.8,.45,"花蓮"],[.48,.3,"倫敦"],[.49,.32,"倫敦 2"],[.22,.36,"芝加哥"]];
+function draw(){
+  const c=document.getElementById("c"),r=devicePixelRatio||1;c.width=innerWidth*r;c.height=innerHeight*r;
+  const x=c.getContext("2d");x.scale(r,r);const css=getComputedStyle(document.documentElement);
+  x.fillStyle=css.getPropertyValue("--water");x.fillRect(0,0,innerWidth,innerHeight);
+  x.fillStyle=css.getPropertyValue("--bg");
+  for(const [cx,cy,rx,ry] of [[.25,.4,.18,.25],[.5,.35,.1,.2],[.75,.5,.14,.22]]){x.beginPath();x.ellipse(cx*innerWidth,cy*innerHeight,rx*innerWidth,ry*innerHeight,0,0,7);x.fill();}
+  x.strokeStyle=css.getPropertyValue("--line");x.lineWidth=1;
+  for(let i=0;i<=10;i++){x.beginPath();x.moveTo(i*innerWidth/10,0);x.lineTo(i*innerWidth/10,innerHeight);x.stroke();x.beginPath();x.moveTo(0,i*innerHeight/10);x.lineTo(innerWidth,i*innerHeight/10);x.stroke();}
+  document.querySelectorAll(".pin").forEach(p=>p.remove());
+  for(const [px,py,n] of pins){const b=document.createElement("button");b.className="pin";b.setAttribute("aria-label",n);
+    b.style.left=px*innerWidth+"px";b.style.top=py*innerHeight+"px";b.onclick=()=>sheet.style.display="block";map.append(b);}
+}
+openWorld.onclick=()=>{home.style.display="none";map.style.display="block";draw();};
+back.onclick=()=>{map.style.display="none";home.style.display="block";};
+theme.onclick=()=>{const d=document.documentElement;d.dataset.theme=d.dataset.theme==="night"?"":"night";draw();};
+addEventListener("resize",()=>map.style.display==="block"&&draw());
+addEventListener("keydown",e=>{if(e.key==="Escape")sheet.style.display="none";});
+</script>
+</body>
+</html>

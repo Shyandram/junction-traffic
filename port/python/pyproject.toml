@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "junction_gym"
+version = "0.1.0"
+description = "Gymnasium wrapper over the junction-av-v1 stdio server (port/server.mjs)"
+requires-python = ">=3.10"
+dependencies = ["gymnasium>=1.0", "numpy"]
+
+[tool.setuptools]
+packages = ["junction_gym"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

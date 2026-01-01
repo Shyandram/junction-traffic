@@ -1,0 +1,8 @@
+{
+  "tuning": { "flagger": { "obstruction": 0, "same": 0, "approach": 0 }, "none": { "obstruction": 0, "same": 0, "approach": 0 } },
+  "tuningCalm": { "flagger": { "obstruction": 0, "same": 0, "approach": 0 }, "none": { "obstruction": 0, "same": 0, "approach": 0 } },
+  "heldout": { "flagger": { "obstruction": 0, "same": 2, "approach": 0 }, "none": { "obstruction": 1, "same": 0, "approach": 0 } },
+  "heldoutCalm": { "flagger": { "obstruction": 0, "same": 0, "approach": 0 }, "none": { "obstruction": 0, "same": 0, "approach": 0 } },
+  "stress1200": { "flagger": { "obstruction": 0, "same": 0, "approach": 0 }, "none": { "obstruction": 0, "same": 0, "approach": 0 } },
+  "stress1500_600": { "flagger": { "obstruction": 0, "same": 0, "approach": 0 }, "none": { "obstruction": 0, "same": 0, "approach": 0 } }
+}

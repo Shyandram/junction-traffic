@@ -1,0 +1,127 @@
+{
+  "_comment": "test fixture, not a model value (G12 F1 plan Task 7). 規範 values are looked up, never typed here. Layout from the plan: EB x1/e1 at 1220/1780 (V′ 60); WB x1 at 1300 (V′ 50, the loop exit, x = +200) and e1 at 2000 (V′ 60, x = −500); the spur from y = −700 to −250 on x = ±w/2 at z 0. [選擇] connector speed limits are the design speed in m/s (the diamond convention; the loop 50 km/h). [選擇] z_control fractions are fixed from the fitted geometry before any run (6 decimals, rounded so each condition holds): b_to_c climbs from the start of its curve (0.212624, s = a = 217.34 m of L = 1022.19 m) to 7 at the loop midpoint M (0.445216), holds 7 until it has crossed EB-through-0 at y = −10.25 (0.765456, rounded up), and is back to 0 by y = −100 (0.853256, rounded down); c_to_b climbs 7 m over its first 90 m to y = −160 (0.137744 of L = 653.38 m, rounded down), holds 7 to the end of its curve (0.570094, rounded up) and descends to 0 at WB.e1. [選擇] The synthetic demand follows the diamond fixture: 300 veh/h per car OD and 100 veh/h heavy vehicles through on lane 0, admitted for 180 s.",
+  "type": "trumpet",
+  "rules": {
+    "acceleration_lane": "dead-end"
+  },
+  "params": {
+    "mainline": {
+      "design_speed_kph": 100,
+      "lanes": 3,
+      "length_m": 3000,
+      "road_kind": "freeway",
+      "setting": "rural",
+      "speed_limit_mps": 27.77777777777778,
+      "emax": 0.06
+    },
+    "crossing_station_m": 1500,
+    "median_width_m": 3,
+    "level_separation_m": 7,
+    "stub_length_m": 50,
+    "elements": {
+      "EB": [
+        {
+          "kind": "exit_parallel",
+          "id": "x1",
+          "side": "right",
+          "at_m": 1220,
+          "ramp_lanes": 1,
+          "ramp_design_speed_kph": 60
+        },
+        {
+          "kind": "entrance_parallel",
+          "id": "e1",
+          "side": "right",
+          "at_m": 1780,
+          "ramp_lanes": 1,
+          "ramp_design_speed_kph": 60
+        }
+      ],
+      "WB": [
+        {
+          "kind": "exit_parallel",
+          "id": "x1",
+          "side": "right",
+          "at_m": 1300,
+          "ramp_lanes": 1,
+          "ramp_design_speed_kph": 50
+        },
+        {
+          "kind": "entrance_parallel",
+          "id": "e1",
+          "side": "right",
+          "at_m": 2000,
+          "ramp_lanes": 1,
+          "ramp_design_speed_kph": 60
+        }
+      ]
+    },
+    "spur": {
+      "design_speed_kph": 60,
+      "speed_limit_mps": 16.666666666666668,
+      "start_y_m": -700,
+      "end_y_m": -250
+    },
+    "connectors": {
+      "a_to_c": {
+        "type": "direct",
+        "design_speed_kph": 60,
+        "speed_limit_mps": 16.666666666666668
+      },
+      "c_to_a": {
+        "type": "direct",
+        "design_speed_kph": 60,
+        "speed_limit_mps": 16.666666666666668
+      },
+      "b_to_c": {
+        "type": "loop",
+        "design_speed_kph": 50,
+        "speed_limit_mps": 13.88888888888889,
+        "z_control": [
+          [0, 0],
+          [0.212624, 0],
+          [0.445216, 7],
+          [0.765456, 7],
+          [0.853256, 0],
+          [1, 0]
+        ]
+      },
+      "c_to_b": {
+        "type": "semi_direct",
+        "design_speed_kph": 60,
+        "speed_limit_mps": 16.666666666666668,
+        "z_control": [
+          [0, 0],
+          [0.137744, 7],
+          [0.570094, 7],
+          [1, 0]
+        ]
+      }
+    },
+    "vehicle_types": [
+      "car",
+      "heavy_vehicle"
+    ]
+  },
+  "demand": {
+    "duration_s": 180,
+    "flows": [
+      {"entry_lane_id": "EB-through-0", "exit_lane_id": "EB-through-0", "veh_per_h": 300, "type": "car"},
+      {"entry_lane_id": "EB-through-0", "exit_lane_id": "SP-out", "veh_per_h": 300, "type": "car"},
+      {"entry_lane_id": "EB-through-1", "exit_lane_id": "EB-through-1", "veh_per_h": 300, "type": "car"},
+      {"entry_lane_id": "EB-through-1", "exit_lane_id": "SP-out", "veh_per_h": 300, "type": "car"},
+      {"entry_lane_id": "EB-through-2", "exit_lane_id": "EB-through-2", "veh_per_h": 300, "type": "car"},
+      {"entry_lane_id": "EB-through-2", "exit_lane_id": "SP-out", "veh_per_h": 300, "type": "car"},
+      {"entry_lane_id": "WB-through-0", "exit_lane_id": "WB-through-0", "veh_per_h": 300, "type": "car"},
+      {"entry_lane_id": "WB-through-0", "exit_lane_id": "SP-out", "veh_per_h": 300, "type": "car"},
+      {"entry_lane_id": "WB-through-1", "exit_lane_id": "WB-through-1", "veh_per_h": 300, "type": "car"},
+      {"entry_lane_id": "WB-through-1", "exit_lane_id": "SP-out", "veh_per_h": 300, "type": "car"},
+      {"entry_lane_id": "WB-through-2", "exit_lane_id": "WB-through-2", "veh_per_h": 300, "type": "car"},
+      {"entry_lane_id": "WB-through-2", "exit_lane_id": "SP-out", "veh_per_h": 300, "type": "car"},
+      {"entry_lane_id": "SP-in", "exit_lane_id": "EB-through-0", "veh_per_h": 300, "type": "car"},
+      {"entry_lane_id": "SP-in", "exit_lane_id": "WB-through-0", "veh_per_h": 300, "type": "car"},
+      {"entry_lane_id": "EB-through-0", "exit_lane_id": "EB-through-0", "veh_per_h": 100, "type": "heavy_vehicle"},
+      {"entry_lane_id": "WB-through-0", "exit_lane_id": "WB-through-0", "veh_per_h": 100, "type": "heavy_vehicle"}
+    ]
+  }
+}

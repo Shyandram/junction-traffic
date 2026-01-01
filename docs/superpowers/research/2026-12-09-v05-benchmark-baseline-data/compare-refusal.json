@@ -1,0 +1,115 @@
+{
+  "schema": "junction-bench-compare-v1",
+  "baseline": "A",
+  "axes": {
+    "suite_version": {
+      "a": [
+        "1.0.0",
+        "1.1.0",
+        "1.2.0"
+      ],
+      "b": [
+        "1.0.1-doctored"
+      ],
+      "equal": false
+    },
+    "template_provenance_sha256": {
+      "keys_compared": 40,
+      "equal": true
+    },
+    "scenario_sha256": {
+      "keys_compared": 100,
+      "equal": true
+    },
+    "metric_version": {
+      "a": [
+        "v1-0.1.0"
+      ],
+      "b": [
+        "v1-0.1.0"
+      ],
+      "equal": true
+    },
+    "splits_sha256": {
+      "a": [
+        "fa30f64898031ad41bff9ffbe57af896da0ca4ccad76d9482deb3899b99bc40e"
+      ],
+      "b": [
+        "fa30f64898031ad41bff9ffbe57af896da0ca4ccad76d9482deb3899b99bc40e"
+      ],
+      "equal": true
+    },
+    "protocol_version": {
+      "a": [
+        "1.0"
+      ],
+      "b": [
+        "1.0"
+      ],
+      "equal": true
+    },
+    "source_sha256": {
+      "a": [
+        "30a200c5484457541fd8c70fa156ff1cb727eb910066318cbce702c57da69f9d"
+      ],
+      "b": [
+        "30a200c5484457541fd8c70fa156ff1cb727eb910066318cbce702c57da69f9d"
+      ],
+      "equal": true
+    },
+    "native_core_sha256": {
+      "a": [
+        "5d6c6200a05179203372844432dabe32f8b51b4e952e2846b5a17eaafb7c03c6"
+      ],
+      "b": [
+        "5d6c6200a05179203372844432dabe32f8b51b4e952e2846b5a17eaafb7c03c6"
+      ],
+      "equal": true
+    },
+    "core_cli_sha256": {
+      "a": [
+        null
+      ],
+      "b": [
+        null
+      ],
+      "equal": true
+    },
+    "planner": {
+      "a": [
+        {
+          "name": "B-RULE",
+          "version": "0.1.0",
+          "sha256": "a45c2499c0a099eafa14d50aabc354b2882b3e688888ad45ce534f8e4fdda51b"
+        }
+      ],
+      "b": [
+        {
+          "name": "B-CAP",
+          "version": "0.1.0",
+          "sha256": "28361e843017d7291bd4216d99bf0602a5f48552618661396088dbfa9b9c02d1"
+        }
+      ]
+    }
+  },
+  "refused": {
+    "axis": "suite_version",
+    "a": [
+      "1.0.0",
+      "1.1.0",
+      "1.2.0"
+    ],
+    "b": [
+      "1.0.1-doctored"
+    ]
+  },
+  "templates": [],
+  "failures": {
+    "a": [],
+    "b": []
+  },
+  "timeouts": {
+    "a": [],
+    "b": []
+  }
+}

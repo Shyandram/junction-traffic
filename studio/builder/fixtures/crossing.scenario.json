@@ -1,0 +1,36 @@
+{
+  "format": "junction-user-scenario-v1",
+  "id": "crossing-demo",
+  "name": "十字路口示範（每向一車道，號誌）",
+  "nodes": [
+    { "id": "c", "x": 0, "y": 0, "kind": "junction" },
+    { "id": "n", "x": 0, "y": 120, "kind": "end" },
+    { "id": "s", "x": 0, "y": -120, "kind": "end" },
+    { "id": "e", "x": 120, "y": 0, "kind": "end" },
+    { "id": "w", "x": -120, "y": 0, "kind": "end" }
+  ],
+  "roads": [
+    { "id": "rn", "from": "c", "to": "n", "lanes": { "forward": 1, "backward": 1 } },
+    { "id": "rs", "from": "c", "to": "s", "lanes": { "forward": 1, "backward": 1 } },
+    { "id": "re", "from": "c", "to": "e", "lanes": { "forward": 1, "backward": 1 } },
+    { "id": "rw", "from": "c", "to": "w", "lanes": { "forward": 1, "backward": 1 } }
+  ],
+  "junctions": [
+    {
+      "node": "c",
+      "control": { "type": "signal" },
+      "corner_radius_m": 10,
+      "signal": { "green_s": 20, "yellow_s": 3, "all_red_s": 2 }
+    }
+  ],
+  "demand": {
+    "seed": 7,
+    "arrival": "fixed",
+    "entries": [
+      { "id": "from-w", "node": "w", "vehicles_per_hour": 360, "mix": { "car": 1 } },
+      { "id": "from-s", "node": "s", "vehicles_per_hour": 240, "mix": { "car": 0.8, "motorcycle": 0.2 } }
+    ]
+  },
+  "events": [],
+  "run": { "duration_s": 120, "engine": "cpp" }
+}

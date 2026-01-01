@@ -1,0 +1,287 @@
+{
+  "settings": {},
+  "arm": null,
+  "mode": "r2",
+  "runs": [
+    {
+      "seed": 1,
+      "trafficControl": "flagger",
+      "seconds": 600,
+      "completed": 50,
+      "lastCompletion_s": 593.35,
+      "stalled": false,
+      "approach": {
+        "touch": 1,
+        "minor": 0,
+        "severe": 0
+      },
+      "opposing": {
+        "touch": 0,
+        "minor": 0,
+        "severe": 0
+      },
+      "maneuverStalled": 9,
+      "wall_s": 203.764348946
+    },
+    {
+      "seed": 1,
+      "trafficControl": "none",
+      "seconds": 600,
+      "completed": 57,
+      "lastCompletion_s": 561.05,
+      "stalled": false,
+      "approach": {
+        "touch": 0,
+        "minor": 0,
+        "severe": 0
+      },
+      "opposing": {
+        "touch": 0,
+        "minor": 0,
+        "severe": 0
+      },
+      "maneuverStalled": 16,
+      "wall_s": 16.424208853
+    },
+    {
+      "seed": 2,
+      "trafficControl": "flagger",
+      "seconds": 600,
+      "completed": 13,
+      "lastCompletion_s": 159,
+      "stalled": true,
+      "approach": {
+        "touch": 0,
+        "minor": 0,
+        "severe": 0
+      },
+      "opposing": {
+        "touch": 0,
+        "minor": 0,
+        "severe": 0
+      },
+      "maneuverStalled": 40,
+      "wall_s": 45.24210943
+    },
+    {
+      "seed": 2,
+      "trafficControl": "none",
+      "seconds": 600,
+      "completed": 33,
+      "lastCompletion_s": 337.4,
+      "stalled": false,
+      "approach": {
+        "touch": 0,
+        "minor": 0,
+        "severe": 1
+      },
+      "opposing": {
+        "touch": 0,
+        "minor": 0,
+        "severe": 0
+      },
+      "maneuverStalled": 19,
+      "wall_s": 36.642144731
+    },
+    {
+      "seed": 3,
+      "trafficControl": "flagger",
+      "seconds": 600,
+      "completed": 51,
+      "lastCompletion_s": 593.2,
+      "stalled": false,
+      "approach": {
+        "touch": 0,
+        "minor": 0,
+        "severe": 0
+      },
+      "opposing": {
+        "touch": 0,
+        "minor": 0,
+        "severe": 0
+      },
+      "maneuverStalled": 11,
+      "wall_s": 206.401063416
+    },
+    {
+      "seed": 3,
+      "trafficControl": "none",
+      "seconds": 600,
+      "completed": 65,
+      "lastCompletion_s": 594.8,
+      "stalled": false,
+      "approach": {
+        "touch": 0,
+        "minor": 0,
+        "severe": 1
+      },
+      "opposing": {
+        "touch": 0,
+        "minor": 0,
+        "severe": 0
+      },
+      "maneuverStalled": 6,
+      "wall_s": 12.048269055
+    },
+    {
+      "seed": 5,
+      "trafficControl": "flagger",
+      "seconds": 600,
+      "completed": 54,
+      "lastCompletion_s": 595.1,
+      "stalled": false,
+      "approach": {
+        "touch": 0,
+        "minor": 1,
+        "severe": 0
+      },
+      "opposing": {
+        "touch": 0,
+        "minor": 0,
+        "severe": 0
+      },
+      "maneuverStalled": 7,
+      "wall_s": 50.083347829
+    },
+    {
+      "seed": 5,
+      "trafficControl": "none",
+      "seconds": 600,
+      "completed": 47,
+      "lastCompletion_s": 443.95,
+      "stalled": false,
+      "approach": {
+        "touch": 0,
+        "minor": 0,
+        "severe": 0
+      },
+      "opposing": {
+        "touch": 0,
+        "minor": 0,
+        "severe": 1
+      },
+      "maneuverStalled": 7,
+      "wall_s": 9.929586554
+    },
+    {
+      "seed": 7,
+      "trafficControl": "flagger",
+      "seconds": 600,
+      "completed": 52,
+      "lastCompletion_s": 595.05,
+      "stalled": false,
+      "approach": {
+        "touch": 0,
+        "minor": 1,
+        "severe": 0
+      },
+      "opposing": {
+        "touch": 0,
+        "minor": 0,
+        "severe": 0
+      },
+      "maneuverStalled": 11,
+      "wall_s": 43.269202249
+    },
+    {
+      "seed": 7,
+      "trafficControl": "none",
+      "seconds": 600,
+      "completed": 59,
+      "lastCompletion_s": 598,
+      "stalled": false,
+      "approach": {
+        "touch": 0,
+        "minor": 0,
+        "severe": 0
+      },
+      "opposing": {
+        "touch": 0,
+        "minor": 0,
+        "severe": 0
+      },
+      "maneuverStalled": 6,
+      "wall_s": 10.261675985
+    },
+    {
+      "seed": 11,
+      "trafficControl": "flagger",
+      "seconds": 600,
+      "completed": 54,
+      "lastCompletion_s": 597.1,
+      "stalled": false,
+      "approach": {
+        "touch": 0,
+        "minor": 0,
+        "severe": 0
+      },
+      "opposing": {
+        "touch": 0,
+        "minor": 0,
+        "severe": 0
+      },
+      "maneuverStalled": 3,
+      "wall_s": 75.671985819
+    },
+    {
+      "seed": 11,
+      "trafficControl": "none",
+      "seconds": 600,
+      "completed": 68,
+      "lastCompletion_s": 585.3,
+      "stalled": false,
+      "approach": {
+        "touch": 0,
+        "minor": 0,
+        "severe": 0
+      },
+      "opposing": {
+        "touch": 0,
+        "minor": 0,
+        "severe": 0
+      },
+      "maneuverStalled": 11,
+      "wall_s": 9.337114744
+    },
+    {
+      "seed": 2,
+      "trafficControl": "flagger",
+      "seconds": 3600,
+      "completed": 13,
+      "lastCompletion_s": 159,
+      "stalled": true,
+      "approach": {
+        "touch": 0,
+        "minor": 0,
+        "severe": 0
+      },
+      "opposing": {
+        "touch": 0,
+        "minor": 0,
+        "severe": 0
+      },
+      "maneuverStalled": 420,
+      "wall_s": 74.581112276
+    },
+    {
+      "seed": 2,
+      "trafficControl": "none",
+      "seconds": 3600,
+      "completed": 33,
+      "lastCompletion_s": 337.4,
+      "stalled": true,
+      "approach": {
+        "touch": 0,
+        "minor": 0,
+        "severe": 1
+      },
+      "opposing": {
+        "touch": 0,
+        "minor": 0,
+        "severe": 0
+      },
+      "maneuverStalled": 377,
+      "wall_s": 127.039492235
+    }
+  ]
+}

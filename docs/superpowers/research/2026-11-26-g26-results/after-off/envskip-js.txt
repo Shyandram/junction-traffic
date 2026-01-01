@@ -1,0 +1,20 @@
+ok - E3 R2 conforms on the A02-01 and A03-01 packages
+ok - fetch file list mirrors the 2025-04-28 reference
+ok - Junction and SUMO runs share the field request clock
+ok - line-fraction capture leaves AMIT field passages unchanged
+ok - on A02-01 a vehicle is inserted at L iff the probe first saw it at least L upstream of the stop line (R18)
+ok - on A02-02 a vehicle is inserted at L iff the probe first saw it at least L upstream of the stop line (R18)
+ok - on A02-03 a vehicle is inserted at L iff the probe first saw it at least L upstream of the stop line (R18)
+ok - on A03-01 a vehicle is inserted at L iff the probe first saw it at least L upstream of the stop line (R18)
+ok - on A03-02 a vehicle is inserted at L iff the probe first saw it at least L upstream of the stop line (R18)
+ok - on A03-03 a vehicle is inserted at L iff the probe first saw it at least L upstream of the stop line (R18)
+ok - runExperiment writes one valid run and record per planned run, byte-identical on a rerun
+ok - the A03-01 field run is reproducible and covers every known-onset green
+ok - the A03 fit reproduces the field-probe stop distances and the committed fixture byte for byte
+ok - the field CLI writes one valid record per clip
+ok - the locked δ recompute from the gated inputs (canonical equality, pre-flight F7)
+ok - the package CLI builds the I3 upstream package with the field-probes offset (F13)
+ok - the runner refuses when a ledger file changed
+ok - the starts CLI writes the start rows of the named calibration clips as one array (Task 15)
+ok - upstream insertion arrivals use insertion crossings and fall back to the 12 m line
+ok - with the project-local environment present, the suite runs on its Node

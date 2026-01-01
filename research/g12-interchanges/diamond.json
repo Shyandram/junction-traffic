@@ -1,0 +1,134 @@
+{
+  "_comment": "test fixture, not a model value (G12 F1 plan Task 5). 規範 values are looked up, never typed here.",
+  "type": "diamond",
+  "rules": {
+    "acceleration_lane": "dead-end"
+  },
+  "params": {
+    "mainline": {
+      "design_speed_kph": 100,
+      "lanes": 3,
+      "length_m": 3000,
+      "road_kind": "freeway",
+      "setting": "rural",
+      "speed_limit_mps": 27.77777777777778,
+      "emax": 0.06
+    },
+    "crossing_station_m": 1500,
+    "median_width_m": 3.0,
+    "level_separation_m": 7.0,
+    "stub_length_m": 50,
+    "elements": [
+      {
+        "kind": "exit_parallel",
+        "id": "x1",
+        "side": "right",
+        "at_m": 1150,
+        "ramp_lanes": 1,
+        "ramp_design_speed_kph": 60
+      },
+      {
+        "kind": "entrance_parallel",
+        "id": "e1",
+        "side": "right",
+        "at_m": 1850,
+        "ramp_lanes": 1,
+        "ramp_design_speed_kph": 60
+      }
+    ],
+    "connectors": {
+      "off": {
+        "type": "direct",
+        "design_speed_kph": 60,
+        "speed_limit_mps": 16.666666666666668
+      },
+      "on": {
+        "type": "direct",
+        "design_speed_kph": 60,
+        "speed_limit_mps": 16.666666666666668
+      }
+    },
+    "crossroad": {
+      "design_speed_kph": 60,
+      "speed_limit_mps": 16.666666666666668,
+      "half_length_m": 300,
+      "terminal_offset_m": 80,
+      "leg_inner_m": 15,
+      "leg_outer_m": 30
+    },
+    "terminal_plan": {
+      "cycle_s": 75,
+      "offset_s": 0,
+      "phases": [
+        {
+          "movement_ids": [
+            "cross_through_nb",
+            "cross_through_sb",
+            "cross_right_to_on"
+          ],
+          "green_s": 30,
+          "yellow_s": 3,
+          "all_red_s": 2
+        },
+        {
+          "movement_ids": [
+            "cross_left_to_on"
+          ],
+          "green_s": 10,
+          "yellow_s": 3,
+          "all_red_s": 2
+        },
+        {
+          "movement_ids": [
+            "off_left",
+            "off_right"
+          ],
+          "green_s": 20,
+          "yellow_s": 3,
+          "all_red_s": 2
+        }
+      ]
+    },
+    "vehicle_types": [
+      "car",
+      "heavy_vehicle"
+    ]
+  },
+  "demand": {
+    "duration_s": 180,
+    "flows": [
+      {"entry_lane_id": "EB-through-0", "exit_lane_id": "EB-through-0", "veh_per_h": 300, "type": "car"},
+      {"entry_lane_id": "EB-through-0", "exit_lane_id": "CR-NB-out", "veh_per_h": 300, "type": "car"},
+      {"entry_lane_id": "EB-through-0", "exit_lane_id": "CR-SB-out", "veh_per_h": 300, "type": "car"},
+      {"entry_lane_id": "EB-through-0", "exit_lane_id": "WB-through-0", "veh_per_h": 300, "type": "car"},
+      {"entry_lane_id": "EB-through-1", "exit_lane_id": "EB-through-1", "veh_per_h": 300, "type": "car"},
+      {"entry_lane_id": "EB-through-1", "exit_lane_id": "CR-NB-out", "veh_per_h": 300, "type": "car"},
+      {"entry_lane_id": "EB-through-1", "exit_lane_id": "CR-SB-out", "veh_per_h": 300, "type": "car"},
+      {"entry_lane_id": "EB-through-1", "exit_lane_id": "WB-through-0", "veh_per_h": 300, "type": "car"},
+      {"entry_lane_id": "EB-through-2", "exit_lane_id": "EB-through-2", "veh_per_h": 300, "type": "car"},
+      {"entry_lane_id": "EB-through-2", "exit_lane_id": "CR-NB-out", "veh_per_h": 300, "type": "car"},
+      {"entry_lane_id": "EB-through-2", "exit_lane_id": "CR-SB-out", "veh_per_h": 300, "type": "car"},
+      {"entry_lane_id": "EB-through-2", "exit_lane_id": "WB-through-0", "veh_per_h": 300, "type": "car"},
+      {"entry_lane_id": "WB-through-0", "exit_lane_id": "WB-through-0", "veh_per_h": 300, "type": "car"},
+      {"entry_lane_id": "WB-through-0", "exit_lane_id": "CR-NB-out", "veh_per_h": 300, "type": "car"},
+      {"entry_lane_id": "WB-through-0", "exit_lane_id": "CR-SB-out", "veh_per_h": 300, "type": "car"},
+      {"entry_lane_id": "WB-through-0", "exit_lane_id": "EB-through-0", "veh_per_h": 300, "type": "car"},
+      {"entry_lane_id": "WB-through-1", "exit_lane_id": "WB-through-1", "veh_per_h": 300, "type": "car"},
+      {"entry_lane_id": "WB-through-1", "exit_lane_id": "CR-NB-out", "veh_per_h": 300, "type": "car"},
+      {"entry_lane_id": "WB-through-1", "exit_lane_id": "CR-SB-out", "veh_per_h": 300, "type": "car"},
+      {"entry_lane_id": "WB-through-1", "exit_lane_id": "EB-through-0", "veh_per_h": 300, "type": "car"},
+      {"entry_lane_id": "WB-through-2", "exit_lane_id": "WB-through-2", "veh_per_h": 300, "type": "car"},
+      {"entry_lane_id": "WB-through-2", "exit_lane_id": "CR-NB-out", "veh_per_h": 300, "type": "car"},
+      {"entry_lane_id": "WB-through-2", "exit_lane_id": "CR-SB-out", "veh_per_h": 300, "type": "car"},
+      {"entry_lane_id": "WB-through-2", "exit_lane_id": "EB-through-0", "veh_per_h": 300, "type": "car"},
+      {"entry_lane_id": "CR-NB-in", "exit_lane_id": "CR-NB-out", "veh_per_h": 300, "type": "car"},
+      {"entry_lane_id": "CR-NB-in", "exit_lane_id": "EB-through-0", "veh_per_h": 300, "type": "car"},
+      {"entry_lane_id": "CR-NB-in", "exit_lane_id": "WB-through-0", "veh_per_h": 300, "type": "car"},
+      {"entry_lane_id": "CR-SB-in", "exit_lane_id": "CR-SB-out", "veh_per_h": 300, "type": "car"},
+      {"entry_lane_id": "CR-SB-in", "exit_lane_id": "EB-through-0", "veh_per_h": 300, "type": "car"},
+      {"entry_lane_id": "CR-SB-in", "exit_lane_id": "WB-through-0", "veh_per_h": 300, "type": "car"},
+      {"entry_lane_id": "EB-through-0", "exit_lane_id": "EB-through-0", "veh_per_h": 100, "type": "heavy_vehicle"},
+      {"entry_lane_id": "WB-through-0", "exit_lane_id": "WB-through-0", "veh_per_h": 100, "type": "heavy_vehicle"}
+    ]
+  }
+}

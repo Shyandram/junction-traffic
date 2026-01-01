@@ -1,0 +1,28 @@
+{
+  "id": "osm-london-hammersmith",
+  "selection": {
+    "lat": 51.4927889,
+    "lon": -0.2248026
+  },
+  "source": {
+    "url": "https://api.openstreetmap.org/api/0.6/map.json?bbox=-0.226,51.490,-0.220,51.494",
+    "response_date_utc": "2026-11-22T04:47:47.000Z",
+    "source_sha256": "1be83b3d5eca47c09118208d012a1b2e05821101268f520bdf485c7e7a6a68a6",
+    "bounds": {
+      "minlat": 51.49,
+      "minlon": -0.226,
+      "maxlat": 51.494,
+      "maxlon": -0.22
+    },
+    "attribution": "© OpenStreetMap contributors",
+    "license": "ODbL-1.0",
+    "license_url": "https://opendatacommons.org/licenses/odbl/1-0/"
+  },
+  "subset": {
+    "path": "osm.json",
+    "sha256": "a488eb8958ad53cc7f1e04f6c036f7f848736ce73015766b67d0f1679c87a9cb",
+    "nodes": 681,
+    "ways": 215,
+    "restriction_relations": 2
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "schema_version": "0.1",
+  "scenario_id": "synthetic-mixed-junction-queued-centered",
+  "site_id": "synthetic-mixed-junction",
+  "coordinate_frame": {
+    "axes": "ENU",
+    "origin": null
+  },
+  "step_ns": 100000000,
+  "duration_ticks": 3600,
+  "source": {
+    "dataset": "synthetic",
+    "release": "mixed-junction-1",
+    "recording_id": "queued-centered"
+  },
+  "closed_loop": {
+    "model": "lane-following-v1",
+    "demand": "arrivals.json",
+    "signals": "signals.json"
+  },
+  "map": "map.json"
+}

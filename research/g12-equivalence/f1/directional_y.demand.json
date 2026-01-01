@@ -1,0 +1,119 @@
+{
+  "_comment": "test fixture, not a model value: the G12 F1-R12 equivalence demand for the directional Y [\u9078\u64c7], fixed a priori before any run (plan Task 11; U3: no equivalence run for it, only its export, tests and 60 s smoke). Cars only, 1,200 s. Each mainline through lane starts 1,000 veh/h; each exit (EB.xL by eb_to_br, WB.xR by wb_to_br, both to BR-out) takes 400 veh/h of it, split equally across the three through lanes at the carriageway start (400/3 per lane, so 1000 - 400/3 stays on the lane); EB.xL is a left exit, so its lane-0 share needs three required transfers. Each entrance adds 400 veh/h: WB.eR (by br_to_wb) ends on WB's last lane-0 piece (through-0); EB.eL (by br_to_eb) is a left entrance and ends on the last piece of the lane it merges into, EB-through-2 (ruling F1-C17, the left-side mirror of F1-R12). Both are fed from BR-in through the diverge D_br; these flows enter through a connector and need the U6 (a) engine opt-in on the Junction side. The branch has no through movement and no terminal, so F1-R12's surface-through (300 veh/h) and terminal-turning rows add no flow. Total 6,800 veh/h. speed_limit_mps is the mainline limit (100 km/h), the demand limit of R10.",
+  "duration_s": 1200,
+  "speed_limit_mps": 27.77777777777778,
+  "flows": [
+    {
+      "entry_lane_id": "EB-through-0",
+      "exit_lane_id": "EB-through-0",
+      "veh_per_h": 866.6666666666666,
+      "composition": {
+        "car": 1
+      }
+    },
+    {
+      "entry_lane_id": "EB-through-1",
+      "exit_lane_id": "EB-through-1",
+      "veh_per_h": 866.6666666666666,
+      "composition": {
+        "car": 1
+      }
+    },
+    {
+      "entry_lane_id": "EB-through-2",
+      "exit_lane_id": "EB-through-2",
+      "veh_per_h": 866.6666666666666,
+      "composition": {
+        "car": 1
+      }
+    },
+    {
+      "entry_lane_id": "EB-through-0",
+      "exit_lane_id": "BR-out",
+      "veh_per_h": 133.33333333333334,
+      "composition": {
+        "car": 1
+      }
+    },
+    {
+      "entry_lane_id": "EB-through-1",
+      "exit_lane_id": "BR-out",
+      "veh_per_h": 133.33333333333334,
+      "composition": {
+        "car": 1
+      }
+    },
+    {
+      "entry_lane_id": "EB-through-2",
+      "exit_lane_id": "BR-out",
+      "veh_per_h": 133.33333333333334,
+      "composition": {
+        "car": 1
+      }
+    },
+    {
+      "entry_lane_id": "WB-through-0",
+      "exit_lane_id": "WB-through-0",
+      "veh_per_h": 866.6666666666666,
+      "composition": {
+        "car": 1
+      }
+    },
+    {
+      "entry_lane_id": "WB-through-1",
+      "exit_lane_id": "WB-through-1",
+      "veh_per_h": 866.6666666666666,
+      "composition": {
+        "car": 1
+      }
+    },
+    {
+      "entry_lane_id": "WB-through-2",
+      "exit_lane_id": "WB-through-2",
+      "veh_per_h": 866.6666666666666,
+      "composition": {
+        "car": 1
+      }
+    },
+    {
+      "entry_lane_id": "WB-through-0",
+      "exit_lane_id": "BR-out",
+      "veh_per_h": 133.33333333333334,
+      "composition": {
+        "car": 1
+      }
+    },
+    {
+      "entry_lane_id": "WB-through-1",
+      "exit_lane_id": "BR-out",
+      "veh_per_h": 133.33333333333334,
+      "composition": {
+        "car": 1
+      }
+    },
+    {
+      "entry_lane_id": "WB-through-2",
+      "exit_lane_id": "BR-out",
+      "veh_per_h": 133.33333333333334,
+      "composition": {
+        "car": 1
+      }
+    },
+    {
+      "entry_lane_id": "BR-in",
+      "exit_lane_id": "EB-through-2",
+      "veh_per_h": 400,
+      "composition": {
+        "car": 1
+      }
+    },
+    {
+      "entry_lane_id": "BR-in",
+      "exit_lane_id": "WB-through-0",
+      "veh_per_h": 400,
+      "composition": {
+        "car": 1
+      }
+    }
+  ]
+}

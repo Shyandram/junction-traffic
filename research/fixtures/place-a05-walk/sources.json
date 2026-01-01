@@ -1,0 +1,28 @@
+{
+  "id": "a05-footways",
+  "selection": {
+    "lat": 25.006206,
+    "lon": 121.312167
+  },
+  "source": {
+    "url": "https://api.openstreetmap.org/api/0.6/map.json?bbox=121.3101,25.0044,121.3142,25.0080",
+    "response_date_utc": "2026-11-22T05:48:04.000Z",
+    "source_sha256": "f89638fef923592201aafa95b683aae6eeb018c9e223193880329de385f9de33",
+    "bounds": {
+      "minlat": 25.0044,
+      "minlon": 121.3101,
+      "maxlat": 25.008,
+      "maxlon": 121.3142
+    },
+    "attribution": "© OpenStreetMap contributors",
+    "license": "ODbL-1.0",
+    "license_url": "https://opendatacommons.org/licenses/odbl/1-0/"
+  },
+  "subset": {
+    "path": "osm.json",
+    "sha256": "58fef3f4d38bbba269877a29109adf90415885346c239ff3e43248d4da833357",
+    "nodes": 417,
+    "ways": 151,
+    "restriction_relations": 0
+  }
+}

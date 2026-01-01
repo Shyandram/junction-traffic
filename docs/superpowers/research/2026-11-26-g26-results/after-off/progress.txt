@@ -1,0 +1,38 @@
+base-js start load 3.88 6.46 9.59 after 420 s wait 07:48:36
+suite <scratchpad> js 1487 s
+base-native start load 3.94 7.42 10.55 after 30 s wait 08:13:53
+suite <scratchpad> native 1485 s
+base done
+pre porcelain diff exit 0
+native sha equal exit 0
+gateA start load 3.83 7.14 10.20 after 90 s wait 08:40:08
+gateA 472 s rows 48
+gateA vs BASE diff exit 0
+gateA-basetool start load 3.61 9.88 11.10 after 60 s wait 08:49:00
+gateA-basetool 394 s
+gateA basetool diff exit 0
+probe crawl vs BASE exit 0
+probe crawl basetool exit 0
+probe latehold vs BASE exit 0
+probe latehold basetool exit 0
+probe kerb vs BASE exit 0
+probe kerb basetool exit 0
+probe threat-sweep vs BASE exit 0
+probe threat-sweep basetool exit 0
+plaus 1-110-1800 basetool exit 0
+plaus 1-110-1800 base2-root exit 0
+plaus 5-900-1200 basetool exit 0
+plaus 5-900-1200 base2-root exit 0
+plaus 8-900-900 basetool exit 0
+plaus 8-900-900 base2-root exit 0
+plaus 3-5-1800 basetool exit 0
+plaus 3-5-1800 base2-root exit 0
+golden vs BASE exit 0
+golden vs base2 exit 0
+step2 done
+new-js start load 3.69 7.52 10.40 after 210 s wait 09:10:49
+suite <repo>/.worktrees/g26-impl js 1503 s
+new-native start load 3.99 6.70 10.18 after 60 s wait 09:36:52
+suite <repo>/.worktrees/g26-impl native 1549 s
+post porcelain diff exit 0
+all done

@@ -1,0 +1,61 @@
+G27 phase 1b BASE (Task 1, 2026-11-27)
+
+BASE commit:   d5932c1df2965a1704299b055b980f49eb997758  (G27 P1b: share the synthetic G15 package helper)
+main commit:   e202746 (origin/main tip; already an ancestor of g27-p1b, no merge needed)
+BASE contains: e202746 + fda2c50, 93e4330 (inventory gate), ecbddff (inventory S-02 bullet), d5932c1 (helper move).
+               No change to native/, physics/, research/, studio/ or library/ code since e202746.
+
+Native binaries (sha256 of junction_core.node)
+  .junction-env/native-core (read only, start):  73b6318db5879772626b22833e24abcf8baeb307e64a1a27ed8bcb911f7efc11
+  .junction-env/native-core (read only, end):    73b6318db5879772626b22833e24abcf8baeb307e64a1a27ed8bcb911f7efc11
+  NB_BASE=.verification/g27-p1b/nbuild-base-e202746 (built from d5932c1): 73b6318db5879772626b22833e24abcf8baeb307e64a1a27ed8bcb911f7efc11
+  NB=.verification/g27-p1b/nbuild (HEAD build, d5932c1):                 73b6318db5879772626b22833e24abcf8baeb307e64a1a27ed8bcb911f7efc11
+  Build: cmake -S native/core -B $DIR -DCMAKE_BUILD_TYPE=Release && make -C $DIR -j8 (run one after the other).
+
+Environment: node v24.22.3 (.junction-env/activate.sh), shopt -s globstar,
+  JUNCTION_PYTHON=~/miniconda3/bin/python3. SUITE expands to 341 file arguments (336 unique;
+  port/*.test.mjs and port/**/*.test.mjs overlap). Runs were sequential, each started at 1-min load < 4.
+  git status --porcelain before and after every run: only "?? .superpowers/" (untracked SDD notes, pre-existing).
+
+Runs (TAP in .verification/g27-p1b/<name>.tap; stripped results in <name>.results)
+  base-js
+    == base-js: uptime before:  15:48:48 up 94 days, 22:38, 13 users,  load average: 0.99, 2.39, 4.95
+    exit 0, wall 964 s
+    uptime after:  16:04:52 up 94 days, 22:54, 13 users,  load average: 1.43, 3.67, 6.09
+    counts: # tests 2669 # suites 0 # pass 2632 # fail 0 # cancelled 0 # skipped 37 # todo 0 
+  base-native-env
+    == base-native-env: uptime before:  16:04:52 up 94 days, 22:54, 13 users,  load average: 1.43, 3.67, 6.09
+    native bin sha256: 73b6318db5879772626b22833e24abcf8baeb307e64a1a27ed8bcb911f7efc11
+    exit 0, wall 974 s
+    uptime after:  16:21:06 up 94 days, 23:10, 13 users,  load average: 1.29, 3.49, 6.37
+    counts: # tests 2669 # suites 0 # pass 2667 # fail 0 # cancelled 0 # skipped 2 # todo 0 
+  base-native
+    == base-native: uptime before:  16:21:06 up 94 days, 23:10, 13 users,  load average: 1.29, 3.49, 6.37
+    native bin sha256: 73b6318db5879772626b22833e24abcf8baeb307e64a1a27ed8bcb911f7efc11
+    exit 0, wall 971 s
+    uptime after:  16:37:17 up 94 days, 23:27, 13 users,  load average: 1.66, 3.61, 6.54
+    counts: # tests 2669 # suites 0 # pass 2667 # fail 0 # cancelled 0 # skipped 2 # todo 0 
+
+  Modes: base-js = env -u JUNCTION_NATIVE_CORE; base-native-env = JUNCTION_NATIVE_CORE=.junction-env/native-core/junction_core.node;
+         base-native = JUNCTION_NATIVE_CORE=$NB_BASE/junction_core.node.
+
+BASE not ok: none in any run (0 in base-js, 0 in base-native-env, 0 in base-native).
+R21 check: base-native-env and base-native stripped result lists are byte-identical (cmp), and all seven
+  counts are identical (tests 2669, suites 0, pass 2667, fail 0, cancelled 0, skipped 2, todo 0).
+Skips: base-js 37 = 14 "Set JUNCTION_NATIVE_CORE to the built addon", 1 "AMIT data or JUNCTION_NATIVE_CORE absent",
+  20 with an empty skip reason (native-only), 2 "Set TRAFSIM_LIVE_SUMO=1 ...". Native runs skip only the 2 live-SUMO TraCI tests.
+
+base-hashes.json
+  g15_e1_style.frames_sha256.{js,native}: frames_sha256 field of
+    junctionRun(await syntheticPackage(mkdtemp(join(tmpdir(), "junction-g27-"))), SYNTHETIC_RUN)
+    (parity/amit-run.mjs: sha256 over JSON.stringify(world.reset(scenario)) then JSON.stringify of every world.step() frame,
+    until frame.done). Default syntheticPackage options, SYNTHETIC_RUN from parity/test-support.mjs.
+    JS: separate node process with JUNCTION_NATIVE_CORE unset (longitudinalBackend "javascript", nativeCore null).
+    Native: separate process with JUNCTION_NATIVE_CORE=$NB_BASE/junction_core.node (longitudinalBackend "cpp", nativeCore loaded).
+    Each computed twice with different temp dirs: identical (the hash does not depend on the package path).
+    js = native = 026c2ce396d6cc5363df0d498a62fe20d73380eb209738dac35bc94986991cbc
+  sandbox.director_golden: copy of studio/sandbox/fixtures/director-golden.json at d5932c1.
+  sandbox.class_mode_digest: the "sha256" field of studio/sandbox/fixtures/class-mode-digest.json at d5932c1
+    (fef120c57697c3210bf66048dca61bb4229bde73567df8f288c28ceca0dace48).
+  native.junction_env_sha256, native.nbuild_base_sha256: as above.
+  Script: .verification/g27-p1b/base-hash.mjs (not committed): "frames" per mode, then "combine".

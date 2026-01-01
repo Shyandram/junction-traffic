@@ -1,0 +1,48 @@
+{
+  "id": "amit-a05-taoyuan-chunri",
+  "selection": {
+    "lat": 25.006206,
+    "lon": 121.312167
+  },
+  "source": {
+    "url": "https://api.openstreetmap.org/api/0.6/map.json?bbox=121.3101,25.0044,121.3142,25.0080",
+    "response_date_utc": "2026-11-21T15:25:46Z",
+    "source_sha256": "24ca1cadb341eb21feb10718cf481487b9aa6ee506f4c811c4950d8c4ddea36b",
+    "bounds": {
+      "minlat": 25.0044,
+      "minlon": 121.3101,
+      "maxlat": 25.008,
+      "maxlon": 121.3142
+    },
+    "attribution": "© OpenStreetMap contributors",
+    "license": "ODbL-1.0",
+    "license_url": "https://opendatacommons.org/licenses/odbl/1-0/"
+  },
+  "subset": {
+    "path": "osm.json",
+    "sha256": "3e4605a7ac825406ea17062e96659913efc76e499ab8ec2e4d82530eea244ca8",
+    "nodes": 183,
+    "ways": 38,
+    "restriction_relations": 0,
+    "highway_classes": [
+      "primary",
+      "residential",
+      "service",
+      "unclassified",
+      "track"
+    ],
+    "standalone_control_classes": [
+      "traffic_signals",
+      "crossing",
+      "stop",
+      "give_way"
+    ]
+  },
+  "independent_location_check": {
+    "publisher": "桃園市政府警察局",
+    "source_url": "https://www.typd.gov.tw/uploadfile/files/tyhp20/tyhp20_8.pdf",
+    "lat": 25.0064,
+    "lon": 121.31207,
+    "role": "surveillance inventory location, indicative rather than surveyed road center"
+  }
+}

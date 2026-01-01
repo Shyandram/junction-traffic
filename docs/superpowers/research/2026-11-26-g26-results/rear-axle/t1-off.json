@@ -1,0 +1,1823 @@
+{
+  "settings": {},
+  "arm": null,
+  "mode": "t1",
+  "sets": {
+    "tuning": {
+      "contacts": {
+        "flagger": {
+          "obstruction": 2,
+          "same": 0,
+          "approach": 1
+        },
+        "none": {
+          "obstruction": 4,
+          "same": 1,
+          "approach": 0
+        }
+      },
+      "runs": [
+        {
+          "seed": 1,
+          "gates": {
+            "opposing": 0,
+            "attentiveViolations": 0,
+            "badReleases": 0,
+            "bothInZone": 0,
+            "simultaneousGoSteps": 0,
+            "servedBoth": true,
+            "longest": 65.39999999999999,
+            "longestWait": 80.35000000000002,
+            "longestBetweenEntries": 80.8,
+            "deadGo": 0,
+            "shortGo": 0,
+            "releasedClosing": 0,
+            "pass": true
+          },
+          "through": {
+            "flagger": {
+              "A": 25,
+              "B": 29
+            },
+            "none": {
+              "A": 21,
+              "B": 42
+            }
+          },
+          "violations": 0,
+          "distractedViolations": 0,
+          "contacts": {
+            "flagger": {
+              "obstruction": 0,
+              "same": 0,
+              "approach": 0
+            },
+            "none": {
+              "obstruction": 0,
+              "same": 1,
+              "approach": 0
+            }
+          },
+          "wall_s": 134.131670877
+        },
+        {
+          "seed": 2,
+          "gates": {
+            "opposing": 0,
+            "attentiveViolations": 0,
+            "badReleases": 0,
+            "bothInZone": 0,
+            "simultaneousGoSteps": 0,
+            "servedBoth": true,
+            "longest": 72.4,
+            "longestWait": 83.25,
+            "longestBetweenEntries": 89.05,
+            "deadGo": 0,
+            "shortGo": 0,
+            "releasedClosing": 0,
+            "pass": true
+          },
+          "through": {
+            "flagger": {
+              "A": 23,
+              "B": 31
+            },
+            "none": {
+              "A": 28,
+              "B": 22
+            }
+          },
+          "violations": 0,
+          "distractedViolations": 0,
+          "contacts": {
+            "flagger": {
+              "obstruction": 0,
+              "same": 0,
+              "approach": 0
+            },
+            "none": {
+              "obstruction": 0,
+              "same": 0,
+              "approach": 0
+            }
+          },
+          "wall_s": 78.325643724
+        },
+        {
+          "seed": 3,
+          "gates": {
+            "opposing": 0,
+            "attentiveViolations": 0,
+            "badReleases": 0,
+            "bothInZone": 0,
+            "simultaneousGoSteps": 0,
+            "servedBoth": true,
+            "longest": 65.15,
+            "longestWait": 79.1,
+            "longestBetweenEntries": 82.64999999999999,
+            "deadGo": 0,
+            "shortGo": 0,
+            "releasedClosing": 0,
+            "pass": true
+          },
+          "through": {
+            "flagger": {
+              "A": 26,
+              "B": 29
+            },
+            "none": {
+              "A": 47,
+              "B": 16
+            }
+          },
+          "violations": 0,
+          "distractedViolations": 0,
+          "contacts": {
+            "flagger": {
+              "obstruction": 0,
+              "same": 0,
+              "approach": 0
+            },
+            "none": {
+              "obstruction": 1,
+              "same": 0,
+              "approach": 0
+            }
+          },
+          "wall_s": 89.874725038
+        },
+        {
+          "seed": 5,
+          "gates": {
+            "opposing": 0,
+            "attentiveViolations": 0,
+            "badReleases": 0,
+            "bothInZone": 0,
+            "simultaneousGoSteps": 0,
+            "servedBoth": true,
+            "longest": 62.099999999999966,
+            "longestWait": 75.19999999999993,
+            "longestBetweenEntries": 79.00000000000003,
+            "deadGo": 0,
+            "shortGo": 0,
+            "releasedClosing": 0,
+            "pass": true
+          },
+          "through": {
+            "flagger": {
+              "A": 25,
+              "B": 29
+            },
+            "none": {
+              "A": 45,
+              "B": 23
+            }
+          },
+          "violations": 0,
+          "distractedViolations": 0,
+          "contacts": {
+            "flagger": {
+              "obstruction": 0,
+              "same": 0,
+              "approach": 0
+            },
+            "none": {
+              "obstruction": 0,
+              "same": 0,
+              "approach": 0
+            }
+          },
+          "wall_s": 65.518978216
+        },
+        {
+          "seed": 7,
+          "gates": {
+            "opposing": 0,
+            "attentiveViolations": 0,
+            "badReleases": 0,
+            "bothInZone": 0,
+            "simultaneousGoSteps": 0,
+            "servedBoth": true,
+            "longest": 68.94999999999999,
+            "longestWait": 81.94999999999999,
+            "longestBetweenEntries": 86,
+            "deadGo": 0,
+            "shortGo": 0,
+            "releasedClosing": 0,
+            "pass": true
+          },
+          "through": {
+            "flagger": {
+              "A": 27,
+              "B": 29
+            },
+            "none": {
+              "A": 21,
+              "B": 61
+            }
+          },
+          "violations": 0,
+          "distractedViolations": 0,
+          "contacts": {
+            "flagger": {
+              "obstruction": 1,
+              "same": 0,
+              "approach": 1
+            },
+            "none": {
+              "obstruction": 1,
+              "same": 0,
+              "approach": 0
+            }
+          },
+          "wall_s": 104.815935099
+        },
+        {
+          "seed": 11,
+          "gates": {
+            "opposing": 0,
+            "attentiveViolations": 0,
+            "badReleases": 0,
+            "bothInZone": 0,
+            "simultaneousGoSteps": 0,
+            "servedBoth": true,
+            "longest": 89.70000000000005,
+            "longestWait": 102.70000000000002,
+            "longestBetweenEntries": 104.80000000000001,
+            "deadGo": 0,
+            "shortGo": 0,
+            "releasedClosing": 0,
+            "pass": true
+          },
+          "through": {
+            "flagger": {
+              "A": 30,
+              "B": 26
+            },
+            "none": {
+              "A": 35,
+              "B": 43
+            }
+          },
+          "violations": 1,
+          "distractedViolations": 1,
+          "contacts": {
+            "flagger": {
+              "obstruction": 1,
+              "same": 0,
+              "approach": 0
+            },
+            "none": {
+              "obstruction": 2,
+              "same": 0,
+              "approach": 0
+            }
+          },
+          "wall_s": 119.813710647
+        }
+      ]
+    },
+    "tuningCalm": {
+      "contacts": {
+        "flagger": {
+          "obstruction": 0,
+          "same": 0,
+          "approach": 0
+        },
+        "none": {
+          "obstruction": 0,
+          "same": 1,
+          "approach": 0
+        }
+      },
+      "runs": [
+        {
+          "seed": 1,
+          "gates": {
+            "opposing": 0,
+            "attentiveViolations": 0,
+            "badReleases": 0,
+            "bothInZone": 0,
+            "simultaneousGoSteps": 0,
+            "servedBoth": true,
+            "longest": 65.74999999999997,
+            "longestWait": 76.6,
+            "longestBetweenEntries": 82.75000000000003,
+            "deadGo": 0,
+            "shortGo": 0,
+            "releasedClosing": 0,
+            "pass": true
+          },
+          "through": {
+            "flagger": {
+              "A": 26,
+              "B": 28
+            },
+            "none": {
+              "A": 29,
+              "B": 46
+            }
+          },
+          "violations": 0,
+          "distractedViolations": 0,
+          "contacts": {
+            "flagger": {
+              "obstruction": 0,
+              "same": 0,
+              "approach": 0
+            },
+            "none": {
+              "obstruction": 0,
+              "same": 1,
+              "approach": 0
+            }
+          },
+          "wall_s": 74.267300301
+        },
+        {
+          "seed": 2,
+          "gates": {
+            "opposing": 0,
+            "attentiveViolations": 0,
+            "badReleases": 0,
+            "bothInZone": 0,
+            "simultaneousGoSteps": 0,
+            "servedBoth": true,
+            "longest": 60.599999999999966,
+            "longestWait": 75.85000000000002,
+            "longestBetweenEntries": 77.69999999999999,
+            "deadGo": 0,
+            "shortGo": 0,
+            "releasedClosing": 0,
+            "pass": true
+          },
+          "through": {
+            "flagger": {
+              "A": 23,
+              "B": 30
+            },
+            "none": {
+              "A": 33,
+              "B": 32
+            }
+          },
+          "violations": 0,
+          "distractedViolations": 0,
+          "contacts": {
+            "flagger": {
+              "obstruction": 0,
+              "same": 0,
+              "approach": 0
+            },
+            "none": {
+              "obstruction": 0,
+              "same": 0,
+              "approach": 0
+            }
+          },
+          "wall_s": 85.760598244
+        },
+        {
+          "seed": 3,
+          "gates": {
+            "opposing": 0,
+            "attentiveViolations": 0,
+            "badReleases": 0,
+            "bothInZone": 0,
+            "simultaneousGoSteps": 0,
+            "servedBoth": true,
+            "longest": 62,
+            "longestWait": 74.19999999999999,
+            "longestBetweenEntries": 79.5,
+            "deadGo": 0,
+            "shortGo": 0,
+            "releasedClosing": 0,
+            "pass": true
+          },
+          "through": {
+            "flagger": {
+              "A": 24,
+              "B": 32
+            },
+            "none": {
+              "A": 44,
+              "B": 10
+            }
+          },
+          "violations": 0,
+          "distractedViolations": 0,
+          "contacts": {
+            "flagger": {
+              "obstruction": 0,
+              "same": 0,
+              "approach": 0
+            },
+            "none": {
+              "obstruction": 0,
+              "same": 0,
+              "approach": 0
+            }
+          },
+          "wall_s": 79.918150438
+        },
+        {
+          "seed": 5,
+          "gates": {
+            "opposing": 0,
+            "attentiveViolations": 0,
+            "badReleases": 0,
+            "bothInZone": 0,
+            "simultaneousGoSteps": 0,
+            "servedBoth": true,
+            "longest": 61.650000000000034,
+            "longestWait": 72.80000000000007,
+            "longestBetweenEntries": 78.10000000000002,
+            "deadGo": 0,
+            "shortGo": 0,
+            "releasedClosing": 0,
+            "pass": true
+          },
+          "through": {
+            "flagger": {
+              "A": 32,
+              "B": 28
+            },
+            "none": {
+              "A": 43,
+              "B": 19
+            }
+          },
+          "violations": 0,
+          "distractedViolations": 0,
+          "contacts": {
+            "flagger": {
+              "obstruction": 0,
+              "same": 0,
+              "approach": 0
+            },
+            "none": {
+              "obstruction": 0,
+              "same": 0,
+              "approach": 0
+            }
+          },
+          "wall_s": 67.868373357
+        },
+        {
+          "seed": 7,
+          "gates": {
+            "opposing": 0,
+            "attentiveViolations": 0,
+            "badReleases": 0,
+            "bothInZone": 0,
+            "simultaneousGoSteps": 0,
+            "servedBoth": true,
+            "longest": 66.8,
+            "longestWait": 83.40000000000003,
+            "longestBetweenEntries": 82.65,
+            "deadGo": 0,
+            "shortGo": 0,
+            "releasedClosing": 0,
+            "pass": true
+          },
+          "through": {
+            "flagger": {
+              "A": 25,
+              "B": 34
+            },
+            "none": {
+              "A": 35,
+              "B": 48
+            }
+          },
+          "violations": 0,
+          "distractedViolations": 0,
+          "contacts": {
+            "flagger": {
+              "obstruction": 0,
+              "same": 0,
+              "approach": 0
+            },
+            "none": {
+              "obstruction": 0,
+              "same": 0,
+              "approach": 0
+            }
+          },
+          "wall_s": 97.761684045
+        },
+        {
+          "seed": 11,
+          "gates": {
+            "opposing": 0,
+            "attentiveViolations": 0,
+            "badReleases": 0,
+            "bothInZone": 0,
+            "simultaneousGoSteps": 0,
+            "servedBoth": true,
+            "longest": 62.099999999999966,
+            "longestWait": 78.04999999999995,
+            "longestBetweenEntries": 81.10000000000002,
+            "deadGo": 0,
+            "shortGo": 0,
+            "releasedClosing": 0,
+            "pass": true
+          },
+          "through": {
+            "flagger": {
+              "A": 25,
+              "B": 27
+            },
+            "none": {
+              "A": 34,
+              "B": 47
+            }
+          },
+          "violations": 0,
+          "distractedViolations": 0,
+          "contacts": {
+            "flagger": {
+              "obstruction": 0,
+              "same": 0,
+              "approach": 0
+            },
+            "none": {
+              "obstruction": 0,
+              "same": 0,
+              "approach": 0
+            }
+          },
+          "wall_s": 88.189366899
+        }
+      ]
+    },
+    "heldout": {
+      "contacts": {
+        "flagger": {
+          "obstruction": 0,
+          "same": 1,
+          "approach": 0
+        },
+        "none": {
+          "obstruction": 3,
+          "same": 0,
+          "approach": 1
+        }
+      },
+      "runs": [
+        {
+          "seed": 4,
+          "gates": {
+            "opposing": 0,
+            "attentiveViolations": 0,
+            "badReleases": 0,
+            "bothInZone": 0,
+            "simultaneousGoSteps": 0,
+            "servedBoth": true,
+            "longest": 61.19999999999999,
+            "longestWait": 76.30000000000001,
+            "longestBetweenEntries": 79.99999999999994,
+            "deadGo": 0,
+            "shortGo": 0,
+            "releasedClosing": 0,
+            "pass": true
+          },
+          "through": {
+            "flagger": {
+              "A": 25,
+              "B": 31
+            },
+            "none": {
+              "A": 34,
+              "B": 50
+            }
+          },
+          "violations": 0,
+          "distractedViolations": 0,
+          "contacts": {
+            "flagger": {
+              "obstruction": 0,
+              "same": 0,
+              "approach": 0
+            },
+            "none": {
+              "obstruction": 0,
+              "same": 0,
+              "approach": 0
+            }
+          },
+          "wall_s": 133.9858321
+        },
+        {
+          "seed": 6,
+          "gates": {
+            "opposing": 0,
+            "attentiveViolations": 0,
+            "badReleases": 0,
+            "bothInZone": 0,
+            "simultaneousGoSteps": 0,
+            "servedBoth": true,
+            "longest": 61.299999999999955,
+            "longestWait": 75.85000000000002,
+            "longestBetweenEntries": 77.05000000000001,
+            "deadGo": 0,
+            "shortGo": 0,
+            "releasedClosing": 0,
+            "pass": true
+          },
+          "through": {
+            "flagger": {
+              "A": 28,
+              "B": 29
+            },
+            "none": {
+              "A": 32,
+              "B": 48
+            }
+          },
+          "violations": 0,
+          "distractedViolations": 0,
+          "contacts": {
+            "flagger": {
+              "obstruction": 0,
+              "same": 0,
+              "approach": 0
+            },
+            "none": {
+              "obstruction": 1,
+              "same": 0,
+              "approach": 1
+            }
+          },
+          "wall_s": 174.457352429
+        },
+        {
+          "seed": 8,
+          "gates": {
+            "opposing": 0,
+            "attentiveViolations": 0,
+            "badReleases": 0,
+            "bothInZone": 0,
+            "simultaneousGoSteps": 0,
+            "servedBoth": true,
+            "longest": 63,
+            "longestWait": 76.85000000000002,
+            "longestBetweenEntries": 82,
+            "deadGo": 0,
+            "shortGo": 0,
+            "releasedClosing": 0,
+            "pass": true
+          },
+          "through": {
+            "flagger": {
+              "A": 29,
+              "B": 31
+            },
+            "none": {
+              "A": 16,
+              "B": 37
+            }
+          },
+          "violations": 1,
+          "distractedViolations": 1,
+          "contacts": {
+            "flagger": {
+              "obstruction": 0,
+              "same": 0,
+              "approach": 0
+            },
+            "none": {
+              "obstruction": 0,
+              "same": 0,
+              "approach": 0
+            }
+          },
+          "wall_s": 230.715132574
+        },
+        {
+          "seed": 9,
+          "gates": {
+            "opposing": 0,
+            "attentiveViolations": 0,
+            "badReleases": 0,
+            "bothInZone": 0,
+            "simultaneousGoSteps": 0,
+            "servedBoth": true,
+            "longest": 63.89999999999998,
+            "longestWait": 128.8,
+            "longestBetweenEntries": 136.50000000000003,
+            "deadGo": 0,
+            "shortGo": 0,
+            "releasedClosing": 0,
+            "pass": true
+          },
+          "through": {
+            "flagger": {
+              "A": 24,
+              "B": 33
+            },
+            "none": {
+              "A": 36,
+              "B": 5
+            }
+          },
+          "violations": 0,
+          "distractedViolations": 0,
+          "contacts": {
+            "flagger": {
+              "obstruction": 0,
+              "same": 1,
+              "approach": 0
+            },
+            "none": {
+              "obstruction": 0,
+              "same": 0,
+              "approach": 0
+            }
+          },
+          "wall_s": 205.752826139
+        },
+        {
+          "seed": 10,
+          "gates": {
+            "opposing": 0,
+            "attentiveViolations": 0,
+            "badReleases": 0,
+            "bothInZone": 0,
+            "simultaneousGoSteps": 0,
+            "servedBoth": true,
+            "longest": 66.29999999999995,
+            "longestWait": 77,
+            "longestBetweenEntries": 76.89999999999998,
+            "deadGo": 0,
+            "shortGo": 0,
+            "releasedClosing": 0,
+            "pass": true
+          },
+          "through": {
+            "flagger": {
+              "A": 25,
+              "B": 27
+            },
+            "none": {
+              "A": 16,
+              "B": 59
+            }
+          },
+          "violations": 0,
+          "distractedViolations": 0,
+          "contacts": {
+            "flagger": {
+              "obstruction": 0,
+              "same": 0,
+              "approach": 0
+            },
+            "none": {
+              "obstruction": 0,
+              "same": 0,
+              "approach": 0
+            }
+          },
+          "wall_s": 152.04417184
+        },
+        {
+          "seed": 12,
+          "gates": {
+            "opposing": 0,
+            "attentiveViolations": 0,
+            "badReleases": 0,
+            "bothInZone": 0,
+            "simultaneousGoSteps": 0,
+            "servedBoth": true,
+            "longest": 62.45,
+            "longestWait": 76.19999999999999,
+            "longestBetweenEntries": 78.60000000000001,
+            "deadGo": 0,
+            "shortGo": 0,
+            "releasedClosing": 0,
+            "pass": true
+          },
+          "through": {
+            "flagger": {
+              "A": 26,
+              "B": 27
+            },
+            "none": {
+              "A": 60,
+              "B": 5
+            }
+          },
+          "violations": 0,
+          "distractedViolations": 0,
+          "contacts": {
+            "flagger": {
+              "obstruction": 0,
+              "same": 0,
+              "approach": 0
+            },
+            "none": {
+              "obstruction": 1,
+              "same": 0,
+              "approach": 0
+            }
+          },
+          "wall_s": 78.919749531
+        },
+        {
+          "seed": 13,
+          "gates": {
+            "opposing": 0,
+            "attentiveViolations": 0,
+            "badReleases": 0,
+            "bothInZone": 0,
+            "simultaneousGoSteps": 0,
+            "servedBoth": true,
+            "longest": 68.10000000000002,
+            "longestWait": 83.35,
+            "longestBetweenEntries": 82.30000000000001,
+            "deadGo": 0,
+            "shortGo": 0,
+            "releasedClosing": 0,
+            "pass": true
+          },
+          "through": {
+            "flagger": {
+              "A": 28,
+              "B": 31
+            },
+            "none": {
+              "A": 55,
+              "B": 3
+            }
+          },
+          "violations": 1,
+          "distractedViolations": 1,
+          "contacts": {
+            "flagger": {
+              "obstruction": 0,
+              "same": 0,
+              "approach": 0
+            },
+            "none": {
+              "obstruction": 0,
+              "same": 0,
+              "approach": 0
+            }
+          },
+          "wall_s": 101.93912684
+        },
+        {
+          "seed": 14,
+          "gates": {
+            "opposing": 0,
+            "attentiveViolations": 0,
+            "badReleases": 0,
+            "bothInZone": 0,
+            "simultaneousGoSteps": 0,
+            "servedBoth": true,
+            "longest": 63.00000000000006,
+            "longestWait": 77.40000000000002,
+            "longestBetweenEntries": 79.40000000000003,
+            "deadGo": 0,
+            "shortGo": 0,
+            "releasedClosing": 0,
+            "pass": true
+          },
+          "through": {
+            "flagger": {
+              "A": 27,
+              "B": 31
+            },
+            "none": {
+              "A": 50,
+              "B": 18
+            }
+          },
+          "violations": 0,
+          "distractedViolations": 0,
+          "contacts": {
+            "flagger": {
+              "obstruction": 0,
+              "same": 0,
+              "approach": 0
+            },
+            "none": {
+              "obstruction": 1,
+              "same": 0,
+              "approach": 0
+            }
+          },
+          "wall_s": 93.471644848
+        }
+      ]
+    },
+    "heldoutCalm": {
+      "contacts": {
+        "flagger": {
+          "obstruction": 0,
+          "same": 0,
+          "approach": 0
+        },
+        "none": {
+          "obstruction": 0,
+          "same": 0,
+          "approach": 0
+        }
+      },
+      "runs": [
+        {
+          "seed": 4,
+          "gates": {
+            "opposing": 0,
+            "attentiveViolations": 0,
+            "badReleases": 0,
+            "bothInZone": 0,
+            "simultaneousGoSteps": 0,
+            "servedBoth": true,
+            "longest": 61.39999999999998,
+            "longestWait": 73.64999999999998,
+            "longestBetweenEntries": 78.85,
+            "deadGo": 0,
+            "shortGo": 0,
+            "releasedClosing": 0,
+            "pass": true
+          },
+          "through": {
+            "flagger": {
+              "A": 23,
+              "B": 30
+            },
+            "none": {
+              "A": 42,
+              "B": 38
+            }
+          },
+          "violations": 0,
+          "distractedViolations": 0,
+          "contacts": {
+            "flagger": {
+              "obstruction": 0,
+              "same": 0,
+              "approach": 0
+            },
+            "none": {
+              "obstruction": 0,
+              "same": 0,
+              "approach": 0
+            }
+          },
+          "wall_s": 87.764851779
+        },
+        {
+          "seed": 6,
+          "gates": {
+            "opposing": 0,
+            "attentiveViolations": 0,
+            "badReleases": 0,
+            "bothInZone": 0,
+            "simultaneousGoSteps": 0,
+            "servedBoth": true,
+            "longest": 66.59999999999997,
+            "longestWait": 77.59999999999997,
+            "longestBetweenEntries": 82.80000000000001,
+            "deadGo": 0,
+            "shortGo": 0,
+            "releasedClosing": 0,
+            "pass": true
+          },
+          "through": {
+            "flagger": {
+              "A": 26,
+              "B": 30
+            },
+            "none": {
+              "A": 32,
+              "B": 48
+            }
+          },
+          "violations": 0,
+          "distractedViolations": 0,
+          "contacts": {
+            "flagger": {
+              "obstruction": 0,
+              "same": 0,
+              "approach": 0
+            },
+            "none": {
+              "obstruction": 0,
+              "same": 0,
+              "approach": 0
+            }
+          },
+          "wall_s": 74.882043955
+        },
+        {
+          "seed": 8,
+          "gates": {
+            "opposing": 0,
+            "attentiveViolations": 0,
+            "badReleases": 0,
+            "bothInZone": 0,
+            "simultaneousGoSteps": 0,
+            "servedBoth": true,
+            "longest": 65.05000000000001,
+            "longestWait": 78.95000000000005,
+            "longestBetweenEntries": 83.44999999999999,
+            "deadGo": 0,
+            "shortGo": 0,
+            "releasedClosing": 0,
+            "pass": true
+          },
+          "through": {
+            "flagger": {
+              "A": 28,
+              "B": 27
+            },
+            "none": {
+              "A": 37,
+              "B": 41
+            }
+          },
+          "violations": 0,
+          "distractedViolations": 0,
+          "contacts": {
+            "flagger": {
+              "obstruction": 0,
+              "same": 0,
+              "approach": 0
+            },
+            "none": {
+              "obstruction": 0,
+              "same": 0,
+              "approach": 0
+            }
+          },
+          "wall_s": 62.007145587
+        },
+        {
+          "seed": 9,
+          "gates": {
+            "opposing": 0,
+            "attentiveViolations": 0,
+            "badReleases": 0,
+            "bothInZone": 0,
+            "simultaneousGoSteps": 0,
+            "servedBoth": true,
+            "longest": 71.85000000000002,
+            "longestWait": 87.15000000000003,
+            "longestBetweenEntries": 86.35000000000002,
+            "deadGo": 0,
+            "shortGo": 0,
+            "releasedClosing": 0,
+            "pass": true
+          },
+          "through": {
+            "flagger": {
+              "A": 25,
+              "B": 30
+            },
+            "none": {
+              "A": 20,
+              "B": 19
+            }
+          },
+          "violations": 0,
+          "distractedViolations": 0,
+          "contacts": {
+            "flagger": {
+              "obstruction": 0,
+              "same": 0,
+              "approach": 0
+            },
+            "none": {
+              "obstruction": 0,
+              "same": 0,
+              "approach": 0
+            }
+          },
+          "wall_s": 81.267256729
+        },
+        {
+          "seed": 10,
+          "gates": {
+            "opposing": 0,
+            "attentiveViolations": 0,
+            "badReleases": 0,
+            "bothInZone": 0,
+            "simultaneousGoSteps": 0,
+            "servedBoth": true,
+            "longest": 64.75,
+            "longestWait": 74.44999999999999,
+            "longestBetweenEntries": 80.05000000000001,
+            "deadGo": 0,
+            "shortGo": 0,
+            "releasedClosing": 0,
+            "pass": true
+          },
+          "through": {
+            "flagger": {
+              "A": 25,
+              "B": 28
+            },
+            "none": {
+              "A": 48,
+              "B": 21
+            }
+          },
+          "violations": 0,
+          "distractedViolations": 0,
+          "contacts": {
+            "flagger": {
+              "obstruction": 0,
+              "same": 0,
+              "approach": 0
+            },
+            "none": {
+              "obstruction": 0,
+              "same": 0,
+              "approach": 0
+            }
+          },
+          "wall_s": 50.872215513
+        },
+        {
+          "seed": 12,
+          "gates": {
+            "opposing": 0,
+            "attentiveViolations": 0,
+            "badReleases": 0,
+            "bothInZone": 0,
+            "simultaneousGoSteps": 0,
+            "servedBoth": true,
+            "longest": 60.85000000000001,
+            "longestWait": 73.79999999999998,
+            "longestBetweenEntries": 82.2,
+            "deadGo": 0,
+            "shortGo": 0,
+            "releasedClosing": 0,
+            "pass": true
+          },
+          "through": {
+            "flagger": {
+              "A": 25,
+              "B": 29
+            },
+            "none": {
+              "A": 43,
+              "B": 28
+            }
+          },
+          "violations": 0,
+          "distractedViolations": 0,
+          "contacts": {
+            "flagger": {
+              "obstruction": 0,
+              "same": 0,
+              "approach": 0
+            },
+            "none": {
+              "obstruction": 0,
+              "same": 0,
+              "approach": 0
+            }
+          },
+          "wall_s": 63.336400427
+        },
+        {
+          "seed": 13,
+          "gates": {
+            "opposing": 0,
+            "attentiveViolations": 0,
+            "badReleases": 0,
+            "bothInZone": 0,
+            "simultaneousGoSteps": 0,
+            "servedBoth": true,
+            "longest": 60.44999999999999,
+            "longestWait": 75.25,
+            "longestBetweenEntries": 76.80000000000001,
+            "deadGo": 0,
+            "shortGo": 0,
+            "releasedClosing": 0,
+            "pass": true
+          },
+          "through": {
+            "flagger": {
+              "A": 24,
+              "B": 31
+            },
+            "none": {
+              "A": 27,
+              "B": 60
+            }
+          },
+          "violations": 0,
+          "distractedViolations": 0,
+          "contacts": {
+            "flagger": {
+              "obstruction": 0,
+              "same": 0,
+              "approach": 0
+            },
+            "none": {
+              "obstruction": 0,
+              "same": 0,
+              "approach": 0
+            }
+          },
+          "wall_s": 57.635216661
+        },
+        {
+          "seed": 14,
+          "gates": {
+            "opposing": 0,
+            "attentiveViolations": 0,
+            "badReleases": 0,
+            "bothInZone": 0,
+            "simultaneousGoSteps": 0,
+            "servedBoth": true,
+            "longest": 63.200000000000045,
+            "longestWait": 76.30000000000001,
+            "longestBetweenEntries": 76.75,
+            "deadGo": 0,
+            "shortGo": 0,
+            "releasedClosing": 0,
+            "pass": true
+          },
+          "through": {
+            "flagger": {
+              "A": 24,
+              "B": 29
+            },
+            "none": {
+              "A": 20,
+              "B": 48
+            }
+          },
+          "violations": 0,
+          "distractedViolations": 0,
+          "contacts": {
+            "flagger": {
+              "obstruction": 0,
+              "same": 0,
+              "approach": 0
+            },
+            "none": {
+              "obstruction": 0,
+              "same": 0,
+              "approach": 0
+            }
+          },
+          "wall_s": 51.083029193
+        }
+      ]
+    },
+    "stress1200": {
+      "contacts": {
+        "flagger": {
+          "obstruction": 3,
+          "same": 0,
+          "approach": 0
+        },
+        "none": {
+          "obstruction": 1,
+          "same": 0,
+          "approach": 2
+        }
+      },
+      "runs": [
+        {
+          "seed": 1,
+          "gates": {
+            "opposing": 0,
+            "attentiveViolations": 0,
+            "badReleases": 0,
+            "bothInZone": 0,
+            "simultaneousGoSteps": 0,
+            "servedBoth": true,
+            "longest": 66.35000000000002,
+            "longestWait": 76.25,
+            "longestBetweenEntries": 96.59999999999991,
+            "deadGo": 0,
+            "shortGo": 0,
+            "releasedClosing": 0,
+            "pass": true
+          },
+          "through": {
+            "flagger": {
+              "A": 39,
+              "B": 43
+            },
+            "none": {
+              "A": 69,
+              "B": 31
+            }
+          },
+          "violations": 0,
+          "distractedViolations": 0,
+          "contacts": {
+            "flagger": {
+              "obstruction": 0,
+              "same": 0,
+              "approach": 0
+            },
+            "none": {
+              "obstruction": 1,
+              "same": 0,
+              "approach": 0
+            }
+          },
+          "wall_s": 114.708106986
+        },
+        {
+          "seed": 2,
+          "gates": {
+            "opposing": 0,
+            "attentiveViolations": 0,
+            "badReleases": 0,
+            "bothInZone": 0,
+            "simultaneousGoSteps": 0,
+            "servedBoth": true,
+            "longest": 110.35000000000002,
+            "longestWait": 135.75,
+            "longestBetweenEntries": 133.75000000000006,
+            "deadGo": 0,
+            "shortGo": 0,
+            "releasedClosing": 0,
+            "pass": true
+          },
+          "through": {
+            "flagger": {
+              "A": 41,
+              "B": 37
+            },
+            "none": {
+              "A": 51,
+              "B": 15
+            }
+          },
+          "violations": 1,
+          "distractedViolations": 1,
+          "contacts": {
+            "flagger": {
+              "obstruction": 1,
+              "same": 0,
+              "approach": 0
+            },
+            "none": {
+              "obstruction": 0,
+              "same": 0,
+              "approach": 1
+            }
+          },
+          "wall_s": 68.182719421
+        },
+        {
+          "seed": 3,
+          "gates": {
+            "opposing": 0,
+            "attentiveViolations": 0,
+            "badReleases": 0,
+            "bothInZone": 0,
+            "simultaneousGoSteps": 0,
+            "servedBoth": true,
+            "longest": 61.500000000000114,
+            "longestWait": 74.90000000000002,
+            "longestBetweenEntries": 80.80000000000007,
+            "deadGo": 0,
+            "shortGo": 0,
+            "releasedClosing": 0,
+            "pass": true
+          },
+          "through": {
+            "flagger": {
+              "A": 40,
+              "B": 45
+            },
+            "none": {
+              "A": 56,
+              "B": 16
+            }
+          },
+          "violations": 0,
+          "distractedViolations": 0,
+          "contacts": {
+            "flagger": {
+              "obstruction": 0,
+              "same": 0,
+              "approach": 0
+            },
+            "none": {
+              "obstruction": 0,
+              "same": 0,
+              "approach": 0
+            }
+          },
+          "wall_s": 73.355919933
+        },
+        {
+          "seed": 5,
+          "gates": {
+            "opposing": 0,
+            "attentiveViolations": 0,
+            "badReleases": 0,
+            "bothInZone": 0,
+            "simultaneousGoSteps": 0,
+            "servedBoth": true,
+            "longest": 69.05000000000007,
+            "longestWait": 116.05000000000001,
+            "longestBetweenEntries": 127.80000000000001,
+            "deadGo": 0,
+            "shortGo": 0,
+            "releasedClosing": 0,
+            "pass": true
+          },
+          "through": {
+            "flagger": {
+              "A": 45,
+              "B": 40
+            },
+            "none": {
+              "A": 41,
+              "B": 26
+            }
+          },
+          "violations": 0,
+          "distractedViolations": 0,
+          "contacts": {
+            "flagger": {
+              "obstruction": 1,
+              "same": 0,
+              "approach": 0
+            },
+            "none": {
+              "obstruction": 0,
+              "same": 0,
+              "approach": 0
+            }
+          },
+          "wall_s": 84.595272313
+        },
+        {
+          "seed": 7,
+          "gates": {
+            "opposing": 0,
+            "attentiveViolations": 0,
+            "badReleases": 0,
+            "bothInZone": 0,
+            "simultaneousGoSteps": 0,
+            "servedBoth": true,
+            "longest": 65.24999999999997,
+            "longestWait": 82.70000000000005,
+            "longestBetweenEntries": 81.5,
+            "deadGo": 0,
+            "shortGo": 0,
+            "releasedClosing": 0,
+            "pass": true
+          },
+          "through": {
+            "flagger": {
+              "A": 43,
+              "B": 43
+            },
+            "none": {
+              "A": 55,
+              "B": 46
+            }
+          },
+          "violations": 0,
+          "distractedViolations": 0,
+          "contacts": {
+            "flagger": {
+              "obstruction": 1,
+              "same": 0,
+              "approach": 0
+            },
+            "none": {
+              "obstruction": 0,
+              "same": 0,
+              "approach": 0
+            }
+          },
+          "wall_s": 182.963344478
+        },
+        {
+          "seed": 11,
+          "gates": {
+            "opposing": 0,
+            "attentiveViolations": 0,
+            "badReleases": 0,
+            "bothInZone": 0,
+            "simultaneousGoSteps": 0,
+            "servedBoth": true,
+            "longest": 72.05000000000001,
+            "longestWait": 89.80000000000001,
+            "longestBetweenEntries": 88.25,
+            "deadGo": 0,
+            "shortGo": 0,
+            "releasedClosing": 0,
+            "pass": true
+          },
+          "through": {
+            "flagger": {
+              "A": 44,
+              "B": 39
+            },
+            "none": {
+              "A": 81,
+              "B": 22
+            }
+          },
+          "violations": 1,
+          "distractedViolations": 1,
+          "contacts": {
+            "flagger": {
+              "obstruction": 0,
+              "same": 0,
+              "approach": 0
+            },
+            "none": {
+              "obstruction": 0,
+              "same": 0,
+              "approach": 1
+            }
+          },
+          "wall_s": 513.404573498
+        }
+      ]
+    },
+    "stress1500_600": {
+      "contacts": {
+        "flagger": {
+          "obstruction": 1,
+          "same": 0,
+          "approach": 0
+        },
+        "none": {
+          "obstruction": 1,
+          "same": 1,
+          "approach": 1
+        }
+      },
+      "runs": [
+        {
+          "seed": 1,
+          "gates": {
+            "opposing": 0,
+            "attentiveViolations": 0,
+            "badReleases": 0,
+            "bothInZone": 0,
+            "simultaneousGoSteps": 0,
+            "servedBoth": true,
+            "longest": 66.25,
+            "longestWait": 85.05000000000001,
+            "longestBetweenEntries": 86.60000000000002,
+            "deadGo": 0,
+            "shortGo": 0,
+            "releasedClosing": 0,
+            "pass": true
+          },
+          "through": {
+            "flagger": {
+              "A": 43,
+              "B": 42
+            },
+            "none": {
+              "A": 23,
+              "B": 83
+            }
+          },
+          "violations": 0,
+          "distractedViolations": 0,
+          "contacts": {
+            "flagger": {
+              "obstruction": 0,
+              "same": 0,
+              "approach": 0
+            },
+            "none": {
+              "obstruction": 0,
+              "same": 0,
+              "approach": 0
+            }
+          },
+          "wall_s": 614.149116224
+        },
+        {
+          "seed": 2,
+          "gates": {
+            "opposing": 0,
+            "attentiveViolations": 0,
+            "badReleases": 0,
+            "bothInZone": 0,
+            "simultaneousGoSteps": 0,
+            "servedBoth": true,
+            "longest": 60.55000000000007,
+            "longestWait": 72.80000000000007,
+            "longestBetweenEntries": 79,
+            "deadGo": 0,
+            "shortGo": 0,
+            "releasedClosing": 0,
+            "pass": true
+          },
+          "through": {
+            "flagger": {
+              "A": 39,
+              "B": 49
+            },
+            "none": {
+              "A": 40,
+              "B": 80
+            }
+          },
+          "violations": 2,
+          "distractedViolations": 2,
+          "contacts": {
+            "flagger": {
+              "obstruction": 0,
+              "same": 0,
+              "approach": 0
+            },
+            "none": {
+              "obstruction": 0,
+              "same": 0,
+              "approach": 0
+            }
+          },
+          "wall_s": 372.387302375
+        },
+        {
+          "seed": 3,
+          "gates": {
+            "opposing": 0,
+            "attentiveViolations": 0,
+            "badReleases": 0,
+            "bothInZone": 0,
+            "simultaneousGoSteps": 0,
+            "servedBoth": true,
+            "longest": 69.89999999999998,
+            "longestWait": 82.39999999999998,
+            "longestBetweenEntries": 113.55000000000007,
+            "deadGo": 0,
+            "shortGo": 0,
+            "releasedClosing": 0,
+            "pass": true
+          },
+          "through": {
+            "flagger": {
+              "A": 34,
+              "B": 46
+            },
+            "none": {
+              "A": 44,
+              "B": 4
+            }
+          },
+          "violations": 0,
+          "distractedViolations": 0,
+          "contacts": {
+            "flagger": {
+              "obstruction": 0,
+              "same": 0,
+              "approach": 0
+            },
+            "none": {
+              "obstruction": 0,
+              "same": 0,
+              "approach": 0
+            }
+          },
+          "wall_s": 399.423314503
+        },
+        {
+          "seed": 5,
+          "gates": {
+            "opposing": 0,
+            "attentiveViolations": 0,
+            "badReleases": 0,
+            "bothInZone": 0,
+            "simultaneousGoSteps": 0,
+            "servedBoth": true,
+            "longest": 65.70000000000005,
+            "longestWait": 80.10000000000002,
+            "longestBetweenEntries": 81.75,
+            "deadGo": 0,
+            "shortGo": 0,
+            "releasedClosing": 0,
+            "pass": true
+          },
+          "through": {
+            "flagger": {
+              "A": 40,
+              "B": 43
+            },
+            "none": {
+              "A": 69,
+              "B": 29
+            }
+          },
+          "violations": 0,
+          "distractedViolations": 0,
+          "contacts": {
+            "flagger": {
+              "obstruction": 0,
+              "same": 0,
+              "approach": 0
+            },
+            "none": {
+              "obstruction": 0,
+              "same": 1,
+              "approach": 0
+            }
+          },
+          "wall_s": 122.599723636
+        },
+        {
+          "seed": 7,
+          "gates": {
+            "opposing": 0,
+            "attentiveViolations": 0,
+            "badReleases": 0,
+            "bothInZone": 0,
+            "simultaneousGoSteps": 0,
+            "servedBoth": true,
+            "longest": 63.44999999999999,
+            "longestWait": 78.44999999999999,
+            "longestBetweenEntries": 83.10000000000002,
+            "deadGo": 0,
+            "shortGo": 0,
+            "releasedClosing": 0,
+            "pass": true
+          },
+          "through": {
+            "flagger": {
+              "A": 42,
+              "B": 41
+            },
+            "none": {
+              "A": 58,
+              "B": 51
+            }
+          },
+          "violations": 0,
+          "distractedViolations": 0,
+          "contacts": {
+            "flagger": {
+              "obstruction": 0,
+              "same": 0,
+              "approach": 0
+            },
+            "none": {
+              "obstruction": 0,
+              "same": 0,
+              "approach": 0
+            }
+          },
+          "wall_s": 259.425166373
+        },
+        {
+          "seed": 11,
+          "gates": {
+            "opposing": 0,
+            "attentiveViolations": 0,
+            "badReleases": 0,
+            "bothInZone": 0,
+            "simultaneousGoSteps": 0,
+            "servedBoth": true,
+            "longest": 88.54999999999995,
+            "longestWait": 127,
+            "longestBetweenEntries": 133.95000000000005,
+            "deadGo": 0,
+            "shortGo": 0,
+            "releasedClosing": 0,
+            "pass": true
+          },
+          "through": {
+            "flagger": {
+              "A": 46,
+              "B": 38
+            },
+            "none": {
+              "A": 28,
+              "B": 43
+            }
+          },
+          "violations": 0,
+          "distractedViolations": 0,
+          "contacts": {
+            "flagger": {
+              "obstruction": 1,
+              "same": 0,
+              "approach": 0
+            },
+            "none": {
+              "obstruction": 1,
+              "same": 0,
+              "approach": 1
+            }
+          },
+          "wall_s": 194.890728948
+        }
+      ]
+    }
+  }
+}

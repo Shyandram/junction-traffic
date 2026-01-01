@@ -1,0 +1,132 @@
+{
+  "schema": "v04-region-cost-v1",
+  "target_s": 120,
+  "run_s": 1200,
+  "density_per_km_lane": 28,
+  "entry_mps": 25,
+  "lanes": 6,
+  "floor_m": 3000,
+  "limit_m": 20000,
+  "rows": [
+    {
+      "side_m": 2000,
+      "lanes": 6,
+      "initial_vehicles": 336,
+      "fill_s": 5.6,
+      "horizons_s": [
+        16,
+        36
+      ],
+      "wall_s": [
+        0.096,
+        0.208
+      ],
+      "cpu_s": [
+        0.09,
+        0.19
+      ],
+      "wall_per_sim_s": 0.005,
+      "extrapolated_20min_s": 6
+    },
+    {
+      "side_m": 5000,
+      "lanes": 6,
+      "initial_vehicles": 840,
+      "fill_s": 14,
+      "horizons_s": [
+        24,
+        44
+      ],
+      "wall_s": [
+        0.294,
+        0.612
+      ],
+      "cpu_s": [
+        0.29,
+        0.6
+      ],
+      "wall_per_sim_s": 0.0155,
+      "extrapolated_20min_s": 18.5
+    },
+    {
+      "side_m": 10000,
+      "lanes": 6,
+      "initial_vehicles": 1680,
+      "fill_s": 28,
+      "horizons_s": [
+        38,
+        58
+      ],
+      "wall_s": [
+        0.875,
+        1.574
+      ],
+      "cpu_s": [
+        0.86,
+        1.56
+      ],
+      "wall_per_sim_s": 0.035,
+      "extrapolated_20min_s": 41.5
+    },
+    {
+      "side_m": 15000,
+      "lanes": 6,
+      "initial_vehicles": 2520,
+      "fill_s": 42,
+      "horizons_s": [
+        52,
+        72
+      ],
+      "wall_s": [
+        1.829,
+        2.972
+      ],
+      "cpu_s": [
+        1.82,
+        2.96
+      ],
+      "wall_per_sim_s": 0.057,
+      "extrapolated_20min_s": 67.3
+    },
+    {
+      "side_m": 20000,
+      "lanes": 6,
+      "initial_vehicles": 3360,
+      "fill_s": 56,
+      "horizons_s": [
+        66,
+        86
+      ],
+      "wall_s": [
+        4.02,
+        6.025
+      ],
+      "cpu_s": [
+        3.35,
+        5.09
+      ],
+      "wall_per_sim_s": 0.087,
+      "extrapolated_20min_s": 102
+    },
+    {
+      "side_m": 25000,
+      "lanes": 6,
+      "initial_vehicles": 4200,
+      "fill_s": 70,
+      "horizons_s": [
+        80,
+        100
+      ],
+      "wall_s": [
+        5.424,
+        7.98
+      ],
+      "cpu_s": [
+        5.41,
+        7.97
+      ],
+      "wall_per_sim_s": 0.128,
+      "extrapolated_20min_s": 148.8
+    }
+  ]
+}

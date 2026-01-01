@@ -1,0 +1,6179 @@
+[
+  {
+    "id": "E1.ego.ego",
+    "event": "E1",
+    "originator": "ego",
+    "reactor": "ego",
+    "status": "na",
+    "reason": "自車決策是被測演算法，只驗動態（第一層）與接觸（P3）",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E1.ego.same_lane_rear",
+    "event": "E1",
+    "originator": "ego",
+    "reactor": "same_lane_rear",
+    "status": "active",
+    "reason": "P3 之前以腳本姿態代替自車",
+    "depends_on": [
+      "R1",
+      "R2"
+    ],
+    "injection": {
+      "mechanism": "physics.moving-scripted-pose",
+      "existing_script": null
+    },
+    "measures": [
+      {
+        "quantity": "perception_time_s",
+        "reference_event": "body_edge_crosses_lane_line",
+        "verdict": "record_only",
+        "source": "spec 4.2 E1; K2 4.3 has no peer-reviewed threshold [gap]"
+      },
+      {
+        "quantity": "peak_decel_mps2",
+        "reference_event": "body_edge_crosses_lane_line",
+        "verdict": "record_only",
+        "source": "spec 4.2 E1; K2 4.3 has no peer-reviewed threshold [gap]"
+      },
+      {
+        "quantity": "lateral_evasion_m",
+        "reference_event": "body_edge_crosses_lane_line",
+        "verdict": "record_only",
+        "source": "spec 4.2 E1; K2 4.3 has no peer-reviewed threshold [gap]"
+      },
+      {
+        "quantity": "r157_wander_trigger_m",
+        "reference_event": "body_edge_crosses_lane_line",
+        "verdict": "implementation_check",
+        "source": "R157 Annex 3 (0.375 m), K2 #1"
+      }
+    ],
+    "baseline_scenario": "e1-ego-offset",
+    "baseline_note": null
+  },
+  {
+    "id": "E1.ego.adjacent_lane",
+    "event": "E1",
+    "originator": "ego",
+    "reactor": "adjacent_lane",
+    "status": "active",
+    "reason": "P3 之前以腳本姿態代替自車",
+    "depends_on": [
+      "R1",
+      "R2"
+    ],
+    "injection": {
+      "mechanism": "physics.moving-scripted-pose",
+      "existing_script": null
+    },
+    "measures": [
+      {
+        "quantity": "perception_time_s",
+        "reference_event": "body_edge_crosses_lane_line",
+        "verdict": "record_only",
+        "source": "spec 4.2 E1; K2 4.3 has no peer-reviewed threshold [gap]"
+      },
+      {
+        "quantity": "peak_decel_mps2",
+        "reference_event": "body_edge_crosses_lane_line",
+        "verdict": "record_only",
+        "source": "spec 4.2 E1; K2 4.3 has no peer-reviewed threshold [gap]"
+      },
+      {
+        "quantity": "lateral_evasion_m",
+        "reference_event": "body_edge_crosses_lane_line",
+        "verdict": "record_only",
+        "source": "spec 4.2 E1; K2 4.3 has no peer-reviewed threshold [gap]"
+      },
+      {
+        "quantity": "r157_wander_trigger_m",
+        "reference_event": "body_edge_crosses_lane_line",
+        "verdict": "implementation_check",
+        "source": "R157 Annex 3 (0.375 m), K2 #1"
+      }
+    ],
+    "baseline_scenario": "e1-ego-offset",
+    "baseline_note": null
+  },
+  {
+    "id": "E1.ego.oncoming",
+    "event": "E1",
+    "originator": "ego",
+    "reactor": "oncoming",
+    "status": "na",
+    "reason": "不在規格 §4.2 定義的互動內，無依據也無機制",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E1.ego.motorcycle",
+    "event": "E1",
+    "originator": "ego",
+    "reactor": "motorcycle",
+    "status": "pending_dependency",
+    "reason": "待 G6（機車、騎士摔車）",
+    "depends_on": [
+      "G6"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E1.ego.pedestrian",
+    "event": "E1",
+    "originator": "ego",
+    "reactor": "pedestrian",
+    "status": "pending_dependency",
+    "reason": "待 G16（二維行人）",
+    "depends_on": [
+      "G16"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E1.nb_front.ego",
+    "event": "E1",
+    "originator": "nb_front",
+    "reactor": "ego",
+    "status": "na",
+    "reason": "自車決策是被測演算法，只驗動態（第一層）與接觸（P3）",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E1.nb_front.same_lane_rear",
+    "event": "E1",
+    "originator": "nb_front",
+    "reactor": "same_lane_rear",
+    "status": "na",
+    "reason": "不在規格 §4.2 定義的互動內，無依據也無機制",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E1.nb_front.adjacent_lane",
+    "event": "E1",
+    "originator": "nb_front",
+    "reactor": "adjacent_lane",
+    "status": "na",
+    "reason": "不在規格 §4.2 定義的互動內，無依據也無機制",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E1.nb_front.oncoming",
+    "event": "E1",
+    "originator": "nb_front",
+    "reactor": "oncoming",
+    "status": "na",
+    "reason": "不在規格 §4.2 定義的互動內，無依據也無機制",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E1.nb_front.motorcycle",
+    "event": "E1",
+    "originator": "nb_front",
+    "reactor": "motorcycle",
+    "status": "pending_dependency",
+    "reason": "待 G6（機車、騎士摔車）",
+    "depends_on": [
+      "G6"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E1.nb_front.pedestrian",
+    "event": "E1",
+    "originator": "nb_front",
+    "reactor": "pedestrian",
+    "status": "pending_dependency",
+    "reason": "待 G16（二維行人）",
+    "depends_on": [
+      "G16"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E1.nb_rear.ego",
+    "event": "E1",
+    "originator": "nb_rear",
+    "reactor": "ego",
+    "status": "na",
+    "reason": "自車決策是被測演算法，只驗動態（第一層）與接觸（P3）",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E1.nb_rear.same_lane_rear",
+    "event": "E1",
+    "originator": "nb_rear",
+    "reactor": "same_lane_rear",
+    "status": "na",
+    "reason": "不在規格 §4.2 定義的互動內，無依據也無機制",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E1.nb_rear.adjacent_lane",
+    "event": "E1",
+    "originator": "nb_rear",
+    "reactor": "adjacent_lane",
+    "status": "na",
+    "reason": "不在規格 §4.2 定義的互動內，無依據也無機制",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E1.nb_rear.oncoming",
+    "event": "E1",
+    "originator": "nb_rear",
+    "reactor": "oncoming",
+    "status": "na",
+    "reason": "不在規格 §4.2 定義的互動內，無依據也無機制",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E1.nb_rear.motorcycle",
+    "event": "E1",
+    "originator": "nb_rear",
+    "reactor": "motorcycle",
+    "status": "pending_dependency",
+    "reason": "待 G6（機車、騎士摔車）",
+    "depends_on": [
+      "G6"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E1.nb_rear.pedestrian",
+    "event": "E1",
+    "originator": "nb_rear",
+    "reactor": "pedestrian",
+    "status": "pending_dependency",
+    "reason": "待 G16（二維行人）",
+    "depends_on": [
+      "G16"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E1.nb_side.ego",
+    "event": "E1",
+    "originator": "nb_side",
+    "reactor": "ego",
+    "status": "na",
+    "reason": "自車決策是被測演算法，只驗動態（第一層）與接觸（P3）",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E1.nb_side.same_lane_rear",
+    "event": "E1",
+    "originator": "nb_side",
+    "reactor": "same_lane_rear",
+    "status": "active",
+    "reason": null,
+    "depends_on": [
+      "R1",
+      "R2"
+    ],
+    "injection": {
+      "mechanism": "physics.moving-scripted-pose",
+      "existing_script": null
+    },
+    "measures": [
+      {
+        "quantity": "perception_time_s",
+        "reference_event": "body_edge_crosses_lane_line",
+        "verdict": "record_only",
+        "source": "spec 4.2 E1; K2 4.3 has no peer-reviewed threshold [gap]"
+      },
+      {
+        "quantity": "peak_decel_mps2",
+        "reference_event": "body_edge_crosses_lane_line",
+        "verdict": "record_only",
+        "source": "spec 4.2 E1; K2 4.3 has no peer-reviewed threshold [gap]"
+      },
+      {
+        "quantity": "lateral_evasion_m",
+        "reference_event": "body_edge_crosses_lane_line",
+        "verdict": "record_only",
+        "source": "spec 4.2 E1; K2 4.3 has no peer-reviewed threshold [gap]"
+      },
+      {
+        "quantity": "r157_wander_trigger_m",
+        "reference_event": "body_edge_crosses_lane_line",
+        "verdict": "implementation_check",
+        "source": "R157 Annex 3 (0.375 m), K2 #1"
+      }
+    ],
+    "baseline_scenario": null,
+    "baseline_note": "注入機制與自車腳本姿態相同，甲期不另跑"
+  },
+  {
+    "id": "E1.nb_side.adjacent_lane",
+    "event": "E1",
+    "originator": "nb_side",
+    "reactor": "adjacent_lane",
+    "status": "active",
+    "reason": null,
+    "depends_on": [
+      "R1",
+      "R2"
+    ],
+    "injection": {
+      "mechanism": "physics.moving-scripted-pose",
+      "existing_script": null
+    },
+    "measures": [
+      {
+        "quantity": "perception_time_s",
+        "reference_event": "body_edge_crosses_lane_line",
+        "verdict": "record_only",
+        "source": "spec 4.2 E1; K2 4.3 has no peer-reviewed threshold [gap]"
+      },
+      {
+        "quantity": "peak_decel_mps2",
+        "reference_event": "body_edge_crosses_lane_line",
+        "verdict": "record_only",
+        "source": "spec 4.2 E1; K2 4.3 has no peer-reviewed threshold [gap]"
+      },
+      {
+        "quantity": "lateral_evasion_m",
+        "reference_event": "body_edge_crosses_lane_line",
+        "verdict": "record_only",
+        "source": "spec 4.2 E1; K2 4.3 has no peer-reviewed threshold [gap]"
+      },
+      {
+        "quantity": "r157_wander_trigger_m",
+        "reference_event": "body_edge_crosses_lane_line",
+        "verdict": "implementation_check",
+        "source": "R157 Annex 3 (0.375 m), K2 #1"
+      }
+    ],
+    "baseline_scenario": null,
+    "baseline_note": "注入機制與自車腳本姿態相同，甲期不另跑"
+  },
+  {
+    "id": "E1.nb_side.oncoming",
+    "event": "E1",
+    "originator": "nb_side",
+    "reactor": "oncoming",
+    "status": "na",
+    "reason": "不在規格 §4.2 定義的互動內，無依據也無機制",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E1.nb_side.motorcycle",
+    "event": "E1",
+    "originator": "nb_side",
+    "reactor": "motorcycle",
+    "status": "pending_dependency",
+    "reason": "待 G6（機車、騎士摔車）",
+    "depends_on": [
+      "G6"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E1.nb_side.pedestrian",
+    "event": "E1",
+    "originator": "nb_side",
+    "reactor": "pedestrian",
+    "status": "pending_dependency",
+    "reason": "待 G16（二維行人）",
+    "depends_on": [
+      "G16"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E1.oncoming.ego",
+    "event": "E1",
+    "originator": "oncoming",
+    "reactor": "ego",
+    "status": "pending_mechanism",
+    "reason": "無注入機制；K1 只有中央分隔侵入的示範（corridor-median-intrusion.mjs）",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E1.oncoming.same_lane_rear",
+    "event": "E1",
+    "originator": "oncoming",
+    "reactor": "same_lane_rear",
+    "status": "pending_mechanism",
+    "reason": "無注入機制；K1 只有中央分隔侵入的示範（corridor-median-intrusion.mjs）",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E1.oncoming.adjacent_lane",
+    "event": "E1",
+    "originator": "oncoming",
+    "reactor": "adjacent_lane",
+    "status": "pending_mechanism",
+    "reason": "無注入機制；K1 只有中央分隔侵入的示範（corridor-median-intrusion.mjs）",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E1.oncoming.oncoming",
+    "event": "E1",
+    "originator": "oncoming",
+    "reactor": "oncoming",
+    "status": "pending_mechanism",
+    "reason": "無注入機制；K1 只有中央分隔侵入的示範（corridor-median-intrusion.mjs）",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E1.oncoming.motorcycle",
+    "event": "E1",
+    "originator": "oncoming",
+    "reactor": "motorcycle",
+    "status": "pending_mechanism",
+    "reason": "無注入機制；K1 只有中央分隔侵入的示範（corridor-median-intrusion.mjs）",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E1.oncoming.pedestrian",
+    "event": "E1",
+    "originator": "oncoming",
+    "reactor": "pedestrian",
+    "status": "pending_mechanism",
+    "reason": "無注入機制；K1 只有中央分隔侵入的示範（corridor-median-intrusion.mjs）",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E1.ramp_merge.ego",
+    "event": "E1",
+    "originator": "ramp_merge",
+    "reactor": "ego",
+    "status": "pending_mechanism",
+    "reason": "無注入機制；K1 只有中央分隔侵入的示範（corridor-median-intrusion.mjs）",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E1.ramp_merge.same_lane_rear",
+    "event": "E1",
+    "originator": "ramp_merge",
+    "reactor": "same_lane_rear",
+    "status": "pending_mechanism",
+    "reason": "無注入機制；K1 只有中央分隔侵入的示範（corridor-median-intrusion.mjs）",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E1.ramp_merge.adjacent_lane",
+    "event": "E1",
+    "originator": "ramp_merge",
+    "reactor": "adjacent_lane",
+    "status": "pending_mechanism",
+    "reason": "無注入機制；K1 只有中央分隔侵入的示範（corridor-median-intrusion.mjs）",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E1.ramp_merge.oncoming",
+    "event": "E1",
+    "originator": "ramp_merge",
+    "reactor": "oncoming",
+    "status": "pending_mechanism",
+    "reason": "無注入機制；K1 只有中央分隔侵入的示範（corridor-median-intrusion.mjs）",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E1.ramp_merge.motorcycle",
+    "event": "E1",
+    "originator": "ramp_merge",
+    "reactor": "motorcycle",
+    "status": "pending_mechanism",
+    "reason": "無注入機制；K1 只有中央分隔侵入的示範（corridor-median-intrusion.mjs）",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E1.ramp_merge.pedestrian",
+    "event": "E1",
+    "originator": "ramp_merge",
+    "reactor": "pedestrian",
+    "status": "pending_mechanism",
+    "reason": "無注入機制；K1 只有中央分隔侵入的示範（corridor-median-intrusion.mjs）",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E1.motorcycle.ego",
+    "event": "E1",
+    "originator": "motorcycle",
+    "reactor": "ego",
+    "status": "pending_dependency",
+    "reason": "待 G6（機車、騎士摔車）",
+    "depends_on": [
+      "G6"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E1.motorcycle.same_lane_rear",
+    "event": "E1",
+    "originator": "motorcycle",
+    "reactor": "same_lane_rear",
+    "status": "pending_dependency",
+    "reason": "待 G6（機車、騎士摔車）",
+    "depends_on": [
+      "G6"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E1.motorcycle.adjacent_lane",
+    "event": "E1",
+    "originator": "motorcycle",
+    "reactor": "adjacent_lane",
+    "status": "pending_dependency",
+    "reason": "待 G6（機車、騎士摔車）",
+    "depends_on": [
+      "G6"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E1.motorcycle.oncoming",
+    "event": "E1",
+    "originator": "motorcycle",
+    "reactor": "oncoming",
+    "status": "pending_dependency",
+    "reason": "待 G6（機車、騎士摔車）",
+    "depends_on": [
+      "G6"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E1.motorcycle.motorcycle",
+    "event": "E1",
+    "originator": "motorcycle",
+    "reactor": "motorcycle",
+    "status": "pending_dependency",
+    "reason": "待 G6（機車、騎士摔車）",
+    "depends_on": [
+      "G6"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E1.motorcycle.pedestrian",
+    "event": "E1",
+    "originator": "motorcycle",
+    "reactor": "pedestrian",
+    "status": "pending_dependency",
+    "reason": "待 G6、G16（機車、騎士摔車；二維行人）",
+    "depends_on": [
+      "G6",
+      "G16"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E1.pedestrian.ego",
+    "event": "E1",
+    "originator": "pedestrian",
+    "reactor": "ego",
+    "status": "pending_dependency",
+    "reason": "待 G16（二維行人）",
+    "depends_on": [
+      "G16"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E1.pedestrian.same_lane_rear",
+    "event": "E1",
+    "originator": "pedestrian",
+    "reactor": "same_lane_rear",
+    "status": "pending_dependency",
+    "reason": "待 G16（二維行人）",
+    "depends_on": [
+      "G16"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E1.pedestrian.adjacent_lane",
+    "event": "E1",
+    "originator": "pedestrian",
+    "reactor": "adjacent_lane",
+    "status": "pending_dependency",
+    "reason": "待 G16（二維行人）",
+    "depends_on": [
+      "G16"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E1.pedestrian.oncoming",
+    "event": "E1",
+    "originator": "pedestrian",
+    "reactor": "oncoming",
+    "status": "pending_dependency",
+    "reason": "待 G16（二維行人）",
+    "depends_on": [
+      "G16"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E1.pedestrian.motorcycle",
+    "event": "E1",
+    "originator": "pedestrian",
+    "reactor": "motorcycle",
+    "status": "pending_dependency",
+    "reason": "待 G6、G16（機車、騎士摔車；二維行人）",
+    "depends_on": [
+      "G6",
+      "G16"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E1.pedestrian.pedestrian",
+    "event": "E1",
+    "originator": "pedestrian",
+    "reactor": "pedestrian",
+    "status": "pending_dependency",
+    "reason": "待 G16（二維行人）",
+    "depends_on": [
+      "G16"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E2.ego.ego",
+    "event": "E2",
+    "originator": "ego",
+    "reactor": "ego",
+    "status": "na",
+    "reason": "自車決策是被測演算法，只驗動態（第一層）與接觸（P3）",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E2.ego.same_lane_rear",
+    "event": "E2",
+    "originator": "ego",
+    "reactor": "same_lane_rear",
+    "status": "active",
+    "reason": "P3 之前以腳本姿態代替自車",
+    "depends_on": [
+      "R1",
+      "R2",
+      "R3",
+      "1b"
+    ],
+    "injection": {
+      "mechanism": "physics.moving-scripted-pose",
+      "existing_script": null
+    },
+    "measures": [
+      {
+        "quantity": "brake_onset_rel_t0_s",
+        "reference_event": "body_edge_crosses_lane_line",
+        "verdict": "range_band",
+        "source": "Olleja 2025, #10 (critical cut-ins only)"
+      },
+      {
+        "quantity": "max_decel_smoothed_mps2",
+        "reference_event": null,
+        "verdict": "external_check",
+        "source": "NGSIM US-101, K3 §4"
+      },
+      {
+        "quantity": "headway_recovery_s",
+        "reference_event": null,
+        "verdict": "external_check",
+        "source": "NGSIM US-101, K3 §4"
+      },
+      {
+        "quantity": "decel_vs_capability",
+        "reference_event": null,
+        "verdict": "hard_bound",
+        "source": "spec 4.2 E2 (deceleration within vehicle capability)"
+      }
+    ],
+    "baseline_scenario": "e2-cut-in",
+    "baseline_note": null
+  },
+  {
+    "id": "E2.ego.adjacent_lane",
+    "event": "E2",
+    "originator": "ego",
+    "reactor": "adjacent_lane",
+    "status": "na",
+    "reason": "不在規格 §4.2 定義的互動內，無依據也無機制",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E2.ego.oncoming",
+    "event": "E2",
+    "originator": "ego",
+    "reactor": "oncoming",
+    "status": "na",
+    "reason": "不在規格 §4.2 定義的互動內，無依據也無機制",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E2.ego.motorcycle",
+    "event": "E2",
+    "originator": "ego",
+    "reactor": "motorcycle",
+    "status": "pending_dependency",
+    "reason": "待 G6（機車、騎士摔車）",
+    "depends_on": [
+      "G6"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E2.ego.pedestrian",
+    "event": "E2",
+    "originator": "ego",
+    "reactor": "pedestrian",
+    "status": "pending_dependency",
+    "reason": "待 G16（二維行人）",
+    "depends_on": [
+      "G16"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E2.nb_front.ego",
+    "event": "E2",
+    "originator": "nb_front",
+    "reactor": "ego",
+    "status": "na",
+    "reason": "自車決策是被測演算法，只驗動態（第一層）與接觸（P3）",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E2.nb_front.same_lane_rear",
+    "event": "E2",
+    "originator": "nb_front",
+    "reactor": "same_lane_rear",
+    "status": "na",
+    "reason": "不在規格 §4.2 定義的互動內，無依據也無機制",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E2.nb_front.adjacent_lane",
+    "event": "E2",
+    "originator": "nb_front",
+    "reactor": "adjacent_lane",
+    "status": "na",
+    "reason": "不在規格 §4.2 定義的互動內，無依據也無機制",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E2.nb_front.oncoming",
+    "event": "E2",
+    "originator": "nb_front",
+    "reactor": "oncoming",
+    "status": "na",
+    "reason": "不在規格 §4.2 定義的互動內，無依據也無機制",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E2.nb_front.motorcycle",
+    "event": "E2",
+    "originator": "nb_front",
+    "reactor": "motorcycle",
+    "status": "pending_dependency",
+    "reason": "待 G6（機車、騎士摔車）",
+    "depends_on": [
+      "G6"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E2.nb_front.pedestrian",
+    "event": "E2",
+    "originator": "nb_front",
+    "reactor": "pedestrian",
+    "status": "pending_dependency",
+    "reason": "待 G16（二維行人）",
+    "depends_on": [
+      "G16"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E2.nb_rear.ego",
+    "event": "E2",
+    "originator": "nb_rear",
+    "reactor": "ego",
+    "status": "na",
+    "reason": "自車決策是被測演算法，只驗動態（第一層）與接觸（P3）",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E2.nb_rear.same_lane_rear",
+    "event": "E2",
+    "originator": "nb_rear",
+    "reactor": "same_lane_rear",
+    "status": "na",
+    "reason": "不在規格 §4.2 定義的互動內，無依據也無機制",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E2.nb_rear.adjacent_lane",
+    "event": "E2",
+    "originator": "nb_rear",
+    "reactor": "adjacent_lane",
+    "status": "na",
+    "reason": "不在規格 §4.2 定義的互動內，無依據也無機制",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E2.nb_rear.oncoming",
+    "event": "E2",
+    "originator": "nb_rear",
+    "reactor": "oncoming",
+    "status": "na",
+    "reason": "不在規格 §4.2 定義的互動內，無依據也無機制",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E2.nb_rear.motorcycle",
+    "event": "E2",
+    "originator": "nb_rear",
+    "reactor": "motorcycle",
+    "status": "pending_dependency",
+    "reason": "待 G6（機車、騎士摔車）",
+    "depends_on": [
+      "G6"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E2.nb_rear.pedestrian",
+    "event": "E2",
+    "originator": "nb_rear",
+    "reactor": "pedestrian",
+    "status": "pending_dependency",
+    "reason": "待 G16（二維行人）",
+    "depends_on": [
+      "G16"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E2.nb_side.ego",
+    "event": "E2",
+    "originator": "nb_side",
+    "reactor": "ego",
+    "status": "na",
+    "reason": "自車決策是被測演算法，只驗動態（第一層）與接觸（P3）",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E2.nb_side.same_lane_rear",
+    "event": "E2",
+    "originator": "nb_side",
+    "reactor": "same_lane_rear",
+    "status": "active",
+    "reason": null,
+    "depends_on": [
+      "R1",
+      "R2",
+      "R3",
+      "1b"
+    ],
+    "injection": {
+      "mechanism": "physics.moving-scripted-pose",
+      "existing_script": null
+    },
+    "measures": [
+      {
+        "quantity": "brake_onset_rel_t0_s",
+        "reference_event": "body_edge_crosses_lane_line",
+        "verdict": "range_band",
+        "source": "Olleja 2025, #10 (critical cut-ins only)"
+      },
+      {
+        "quantity": "max_decel_smoothed_mps2",
+        "reference_event": null,
+        "verdict": "external_check",
+        "source": "NGSIM US-101, K3 §4"
+      },
+      {
+        "quantity": "headway_recovery_s",
+        "reference_event": null,
+        "verdict": "external_check",
+        "source": "NGSIM US-101, K3 §4"
+      },
+      {
+        "quantity": "decel_vs_capability",
+        "reference_event": null,
+        "verdict": "hard_bound",
+        "source": "spec 4.2 E2 (deceleration within vehicle capability)"
+      }
+    ],
+    "baseline_scenario": null,
+    "baseline_note": "注入機制與自車腳本姿態相同，甲期不另跑"
+  },
+  {
+    "id": "E2.nb_side.adjacent_lane",
+    "event": "E2",
+    "originator": "nb_side",
+    "reactor": "adjacent_lane",
+    "status": "na",
+    "reason": "不在規格 §4.2 定義的互動內，無依據也無機制",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E2.nb_side.oncoming",
+    "event": "E2",
+    "originator": "nb_side",
+    "reactor": "oncoming",
+    "status": "na",
+    "reason": "不在規格 §4.2 定義的互動內，無依據也無機制",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E2.nb_side.motorcycle",
+    "event": "E2",
+    "originator": "nb_side",
+    "reactor": "motorcycle",
+    "status": "pending_dependency",
+    "reason": "待 G6（機車、騎士摔車）",
+    "depends_on": [
+      "G6"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E2.nb_side.pedestrian",
+    "event": "E2",
+    "originator": "nb_side",
+    "reactor": "pedestrian",
+    "status": "pending_dependency",
+    "reason": "待 G16（二維行人）",
+    "depends_on": [
+      "G16"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E2.oncoming.ego",
+    "event": "E2",
+    "originator": "oncoming",
+    "reactor": "ego",
+    "status": "pending_mechanism",
+    "reason": "無注入機制；K1 只有中央分隔侵入的示範（corridor-median-intrusion.mjs）",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E2.oncoming.same_lane_rear",
+    "event": "E2",
+    "originator": "oncoming",
+    "reactor": "same_lane_rear",
+    "status": "pending_mechanism",
+    "reason": "無注入機制；K1 只有中央分隔侵入的示範（corridor-median-intrusion.mjs）",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E2.oncoming.adjacent_lane",
+    "event": "E2",
+    "originator": "oncoming",
+    "reactor": "adjacent_lane",
+    "status": "pending_mechanism",
+    "reason": "無注入機制；K1 只有中央分隔侵入的示範（corridor-median-intrusion.mjs）",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E2.oncoming.oncoming",
+    "event": "E2",
+    "originator": "oncoming",
+    "reactor": "oncoming",
+    "status": "pending_mechanism",
+    "reason": "無注入機制；K1 只有中央分隔侵入的示範（corridor-median-intrusion.mjs）",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E2.oncoming.motorcycle",
+    "event": "E2",
+    "originator": "oncoming",
+    "reactor": "motorcycle",
+    "status": "pending_mechanism",
+    "reason": "無注入機制；K1 只有中央分隔侵入的示範（corridor-median-intrusion.mjs）",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E2.oncoming.pedestrian",
+    "event": "E2",
+    "originator": "oncoming",
+    "reactor": "pedestrian",
+    "status": "pending_mechanism",
+    "reason": "無注入機制；K1 只有中央分隔侵入的示範（corridor-median-intrusion.mjs）",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E2.ramp_merge.ego",
+    "event": "E2",
+    "originator": "ramp_merge",
+    "reactor": "ego",
+    "status": "pending_mechanism",
+    "reason": "無注入機制；K1 只有中央分隔侵入的示範（corridor-median-intrusion.mjs）",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E2.ramp_merge.same_lane_rear",
+    "event": "E2",
+    "originator": "ramp_merge",
+    "reactor": "same_lane_rear",
+    "status": "pending_mechanism",
+    "reason": "無注入機制；K1 只有中央分隔侵入的示範（corridor-median-intrusion.mjs）",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E2.ramp_merge.adjacent_lane",
+    "event": "E2",
+    "originator": "ramp_merge",
+    "reactor": "adjacent_lane",
+    "status": "pending_mechanism",
+    "reason": "無注入機制；K1 只有中央分隔侵入的示範（corridor-median-intrusion.mjs）",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E2.ramp_merge.oncoming",
+    "event": "E2",
+    "originator": "ramp_merge",
+    "reactor": "oncoming",
+    "status": "pending_mechanism",
+    "reason": "無注入機制；K1 只有中央分隔侵入的示範（corridor-median-intrusion.mjs）",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E2.ramp_merge.motorcycle",
+    "event": "E2",
+    "originator": "ramp_merge",
+    "reactor": "motorcycle",
+    "status": "pending_mechanism",
+    "reason": "無注入機制；K1 只有中央分隔侵入的示範（corridor-median-intrusion.mjs）",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E2.ramp_merge.pedestrian",
+    "event": "E2",
+    "originator": "ramp_merge",
+    "reactor": "pedestrian",
+    "status": "pending_mechanism",
+    "reason": "無注入機制；K1 只有中央分隔侵入的示範（corridor-median-intrusion.mjs）",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E2.motorcycle.ego",
+    "event": "E2",
+    "originator": "motorcycle",
+    "reactor": "ego",
+    "status": "pending_dependency",
+    "reason": "待 G6（機車、騎士摔車）",
+    "depends_on": [
+      "G6"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E2.motorcycle.same_lane_rear",
+    "event": "E2",
+    "originator": "motorcycle",
+    "reactor": "same_lane_rear",
+    "status": "pending_dependency",
+    "reason": "待 G6（機車、騎士摔車）",
+    "depends_on": [
+      "G6"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E2.motorcycle.adjacent_lane",
+    "event": "E2",
+    "originator": "motorcycle",
+    "reactor": "adjacent_lane",
+    "status": "pending_dependency",
+    "reason": "待 G6（機車、騎士摔車）",
+    "depends_on": [
+      "G6"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E2.motorcycle.oncoming",
+    "event": "E2",
+    "originator": "motorcycle",
+    "reactor": "oncoming",
+    "status": "pending_dependency",
+    "reason": "待 G6（機車、騎士摔車）",
+    "depends_on": [
+      "G6"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E2.motorcycle.motorcycle",
+    "event": "E2",
+    "originator": "motorcycle",
+    "reactor": "motorcycle",
+    "status": "pending_dependency",
+    "reason": "待 G6（機車、騎士摔車）",
+    "depends_on": [
+      "G6"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E2.motorcycle.pedestrian",
+    "event": "E2",
+    "originator": "motorcycle",
+    "reactor": "pedestrian",
+    "status": "pending_dependency",
+    "reason": "待 G6、G16（機車、騎士摔車；二維行人）",
+    "depends_on": [
+      "G6",
+      "G16"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E2.pedestrian.ego",
+    "event": "E2",
+    "originator": "pedestrian",
+    "reactor": "ego",
+    "status": "pending_dependency",
+    "reason": "待 G16（二維行人）",
+    "depends_on": [
+      "G16"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E2.pedestrian.same_lane_rear",
+    "event": "E2",
+    "originator": "pedestrian",
+    "reactor": "same_lane_rear",
+    "status": "pending_dependency",
+    "reason": "待 G16（二維行人）",
+    "depends_on": [
+      "G16"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E2.pedestrian.adjacent_lane",
+    "event": "E2",
+    "originator": "pedestrian",
+    "reactor": "adjacent_lane",
+    "status": "pending_dependency",
+    "reason": "待 G16（二維行人）",
+    "depends_on": [
+      "G16"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E2.pedestrian.oncoming",
+    "event": "E2",
+    "originator": "pedestrian",
+    "reactor": "oncoming",
+    "status": "pending_dependency",
+    "reason": "待 G16（二維行人）",
+    "depends_on": [
+      "G16"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E2.pedestrian.motorcycle",
+    "event": "E2",
+    "originator": "pedestrian",
+    "reactor": "motorcycle",
+    "status": "pending_dependency",
+    "reason": "待 G6、G16（機車、騎士摔車；二維行人）",
+    "depends_on": [
+      "G6",
+      "G16"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E2.pedestrian.pedestrian",
+    "event": "E2",
+    "originator": "pedestrian",
+    "reactor": "pedestrian",
+    "status": "pending_dependency",
+    "reason": "待 G16（二維行人）",
+    "depends_on": [
+      "G16"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E3.ego.ego",
+    "event": "E3",
+    "originator": "ego",
+    "reactor": "ego",
+    "status": "na",
+    "reason": "自車決策是被測演算法，只驗動態（第一層）與接觸（P3）",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E3.ego.same_lane_rear",
+    "event": "E3",
+    "originator": "ego",
+    "reactor": "same_lane_rear",
+    "status": "na",
+    "reason": "不在規格 §4.2 定義的互動內，無依據也無機制",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E3.ego.adjacent_lane",
+    "event": "E3",
+    "originator": "ego",
+    "reactor": "adjacent_lane",
+    "status": "na",
+    "reason": "不在規格 §4.2 定義的互動內，無依據也無機制",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E3.ego.oncoming",
+    "event": "E3",
+    "originator": "ego",
+    "reactor": "oncoming",
+    "status": "na",
+    "reason": "不在規格 §4.2 定義的互動內，無依據也無機制",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E3.ego.motorcycle",
+    "event": "E3",
+    "originator": "ego",
+    "reactor": "motorcycle",
+    "status": "pending_dependency",
+    "reason": "待 G6（機車、騎士摔車）",
+    "depends_on": [
+      "G6"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E3.ego.pedestrian",
+    "event": "E3",
+    "originator": "ego",
+    "reactor": "pedestrian",
+    "status": "pending_dependency",
+    "reason": "待 G16（二維行人）",
+    "depends_on": [
+      "G16"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E3.nb_front.ego",
+    "event": "E3",
+    "originator": "nb_front",
+    "reactor": "ego",
+    "status": "na",
+    "reason": "自車決策是被測演算法，只驗動態（第一層）與接觸（P3）",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E3.nb_front.same_lane_rear",
+    "event": "E3",
+    "originator": "nb_front",
+    "reactor": "same_lane_rear",
+    "status": "active",
+    "reason": null,
+    "depends_on": [
+      "R3",
+      "R4",
+      "1b"
+    ],
+    "injection": {
+      "mechanism": "roadside_stops+lane-change-zone",
+      "existing_script": "research/corridor-roadside-demo.mjs"
+    },
+    "measures": [
+      {
+        "quantity": "decel_vs_capability",
+        "reference_event": null,
+        "verdict": "hard_bound",
+        "source": "spec 4.2 E3 (deceleration within vehicle capability)"
+      },
+      {
+        "quantity": "jerk_vs_own_trait",
+        "reference_event": null,
+        "verdict": "hard_bound",
+        "source": "spec 4.2 E3 (jerk within the vehicle's own trait, R4)"
+      },
+      {
+        "quantity": "reaction_time_s",
+        "reference_event": null,
+        "verdict": "record_only",
+        "source": "spec 4.2 E3"
+      },
+      {
+        "quantity": "thw_2s",
+        "reference_event": null,
+        "verdict": "implementation_check",
+        "source": "R157 THW 2.0 s"
+      }
+    ],
+    "baseline_scenario": "e3-cut-out",
+    "baseline_note": null
+  },
+  {
+    "id": "E3.nb_front.adjacent_lane",
+    "event": "E3",
+    "originator": "nb_front",
+    "reactor": "adjacent_lane",
+    "status": "na",
+    "reason": "不在規格 §4.2 定義的互動內，無依據也無機制",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E3.nb_front.oncoming",
+    "event": "E3",
+    "originator": "nb_front",
+    "reactor": "oncoming",
+    "status": "na",
+    "reason": "不在規格 §4.2 定義的互動內，無依據也無機制",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E3.nb_front.motorcycle",
+    "event": "E3",
+    "originator": "nb_front",
+    "reactor": "motorcycle",
+    "status": "pending_dependency",
+    "reason": "待 G6（機車、騎士摔車）",
+    "depends_on": [
+      "G6"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E3.nb_front.pedestrian",
+    "event": "E3",
+    "originator": "nb_front",
+    "reactor": "pedestrian",
+    "status": "pending_dependency",
+    "reason": "待 G16（二維行人）",
+    "depends_on": [
+      "G16"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E3.nb_rear.ego",
+    "event": "E3",
+    "originator": "nb_rear",
+    "reactor": "ego",
+    "status": "na",
+    "reason": "自車決策是被測演算法，只驗動態（第一層）與接觸（P3）",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E3.nb_rear.same_lane_rear",
+    "event": "E3",
+    "originator": "nb_rear",
+    "reactor": "same_lane_rear",
+    "status": "na",
+    "reason": "不在規格 §4.2 定義的互動內，無依據也無機制",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E3.nb_rear.adjacent_lane",
+    "event": "E3",
+    "originator": "nb_rear",
+    "reactor": "adjacent_lane",
+    "status": "na",
+    "reason": "不在規格 §4.2 定義的互動內，無依據也無機制",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E3.nb_rear.oncoming",
+    "event": "E3",
+    "originator": "nb_rear",
+    "reactor": "oncoming",
+    "status": "na",
+    "reason": "不在規格 §4.2 定義的互動內，無依據也無機制",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E3.nb_rear.motorcycle",
+    "event": "E3",
+    "originator": "nb_rear",
+    "reactor": "motorcycle",
+    "status": "pending_dependency",
+    "reason": "待 G6（機車、騎士摔車）",
+    "depends_on": [
+      "G6"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E3.nb_rear.pedestrian",
+    "event": "E3",
+    "originator": "nb_rear",
+    "reactor": "pedestrian",
+    "status": "pending_dependency",
+    "reason": "待 G16（二維行人）",
+    "depends_on": [
+      "G16"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E3.nb_side.ego",
+    "event": "E3",
+    "originator": "nb_side",
+    "reactor": "ego",
+    "status": "na",
+    "reason": "自車決策是被測演算法，只驗動態（第一層）與接觸（P3）",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E3.nb_side.same_lane_rear",
+    "event": "E3",
+    "originator": "nb_side",
+    "reactor": "same_lane_rear",
+    "status": "na",
+    "reason": "不在規格 §4.2 定義的互動內，無依據也無機制",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E3.nb_side.adjacent_lane",
+    "event": "E3",
+    "originator": "nb_side",
+    "reactor": "adjacent_lane",
+    "status": "na",
+    "reason": "不在規格 §4.2 定義的互動內，無依據也無機制",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E3.nb_side.oncoming",
+    "event": "E3",
+    "originator": "nb_side",
+    "reactor": "oncoming",
+    "status": "na",
+    "reason": "不在規格 §4.2 定義的互動內，無依據也無機制",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E3.nb_side.motorcycle",
+    "event": "E3",
+    "originator": "nb_side",
+    "reactor": "motorcycle",
+    "status": "pending_dependency",
+    "reason": "待 G6（機車、騎士摔車）",
+    "depends_on": [
+      "G6"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E3.nb_side.pedestrian",
+    "event": "E3",
+    "originator": "nb_side",
+    "reactor": "pedestrian",
+    "status": "pending_dependency",
+    "reason": "待 G16（二維行人）",
+    "depends_on": [
+      "G16"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E3.oncoming.ego",
+    "event": "E3",
+    "originator": "oncoming",
+    "reactor": "ego",
+    "status": "pending_mechanism",
+    "reason": "無注入機制；K1 只有中央分隔侵入的示範（corridor-median-intrusion.mjs）",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E3.oncoming.same_lane_rear",
+    "event": "E3",
+    "originator": "oncoming",
+    "reactor": "same_lane_rear",
+    "status": "pending_mechanism",
+    "reason": "無注入機制；K1 只有中央分隔侵入的示範（corridor-median-intrusion.mjs）",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E3.oncoming.adjacent_lane",
+    "event": "E3",
+    "originator": "oncoming",
+    "reactor": "adjacent_lane",
+    "status": "pending_mechanism",
+    "reason": "無注入機制；K1 只有中央分隔侵入的示範（corridor-median-intrusion.mjs）",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E3.oncoming.oncoming",
+    "event": "E3",
+    "originator": "oncoming",
+    "reactor": "oncoming",
+    "status": "pending_mechanism",
+    "reason": "無注入機制；K1 只有中央分隔侵入的示範（corridor-median-intrusion.mjs）",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E3.oncoming.motorcycle",
+    "event": "E3",
+    "originator": "oncoming",
+    "reactor": "motorcycle",
+    "status": "pending_mechanism",
+    "reason": "無注入機制；K1 只有中央分隔侵入的示範（corridor-median-intrusion.mjs）",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E3.oncoming.pedestrian",
+    "event": "E3",
+    "originator": "oncoming",
+    "reactor": "pedestrian",
+    "status": "pending_mechanism",
+    "reason": "無注入機制；K1 只有中央分隔侵入的示範（corridor-median-intrusion.mjs）",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E3.ramp_merge.ego",
+    "event": "E3",
+    "originator": "ramp_merge",
+    "reactor": "ego",
+    "status": "pending_mechanism",
+    "reason": "無注入機制；K1 只有中央分隔侵入的示範（corridor-median-intrusion.mjs）",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E3.ramp_merge.same_lane_rear",
+    "event": "E3",
+    "originator": "ramp_merge",
+    "reactor": "same_lane_rear",
+    "status": "pending_mechanism",
+    "reason": "無注入機制；K1 只有中央分隔侵入的示範（corridor-median-intrusion.mjs）",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E3.ramp_merge.adjacent_lane",
+    "event": "E3",
+    "originator": "ramp_merge",
+    "reactor": "adjacent_lane",
+    "status": "pending_mechanism",
+    "reason": "無注入機制；K1 只有中央分隔侵入的示範（corridor-median-intrusion.mjs）",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E3.ramp_merge.oncoming",
+    "event": "E3",
+    "originator": "ramp_merge",
+    "reactor": "oncoming",
+    "status": "pending_mechanism",
+    "reason": "無注入機制；K1 只有中央分隔侵入的示範（corridor-median-intrusion.mjs）",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E3.ramp_merge.motorcycle",
+    "event": "E3",
+    "originator": "ramp_merge",
+    "reactor": "motorcycle",
+    "status": "pending_mechanism",
+    "reason": "無注入機制；K1 只有中央分隔侵入的示範（corridor-median-intrusion.mjs）",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E3.ramp_merge.pedestrian",
+    "event": "E3",
+    "originator": "ramp_merge",
+    "reactor": "pedestrian",
+    "status": "pending_mechanism",
+    "reason": "無注入機制；K1 只有中央分隔侵入的示範（corridor-median-intrusion.mjs）",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E3.motorcycle.ego",
+    "event": "E3",
+    "originator": "motorcycle",
+    "reactor": "ego",
+    "status": "pending_dependency",
+    "reason": "待 G6（機車、騎士摔車）",
+    "depends_on": [
+      "G6"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E3.motorcycle.same_lane_rear",
+    "event": "E3",
+    "originator": "motorcycle",
+    "reactor": "same_lane_rear",
+    "status": "pending_dependency",
+    "reason": "待 G6（機車、騎士摔車）",
+    "depends_on": [
+      "G6"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E3.motorcycle.adjacent_lane",
+    "event": "E3",
+    "originator": "motorcycle",
+    "reactor": "adjacent_lane",
+    "status": "pending_dependency",
+    "reason": "待 G6（機車、騎士摔車）",
+    "depends_on": [
+      "G6"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E3.motorcycle.oncoming",
+    "event": "E3",
+    "originator": "motorcycle",
+    "reactor": "oncoming",
+    "status": "pending_dependency",
+    "reason": "待 G6（機車、騎士摔車）",
+    "depends_on": [
+      "G6"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E3.motorcycle.motorcycle",
+    "event": "E3",
+    "originator": "motorcycle",
+    "reactor": "motorcycle",
+    "status": "pending_dependency",
+    "reason": "待 G6（機車、騎士摔車）",
+    "depends_on": [
+      "G6"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E3.motorcycle.pedestrian",
+    "event": "E3",
+    "originator": "motorcycle",
+    "reactor": "pedestrian",
+    "status": "pending_dependency",
+    "reason": "待 G6、G16（機車、騎士摔車；二維行人）",
+    "depends_on": [
+      "G6",
+      "G16"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E3.pedestrian.ego",
+    "event": "E3",
+    "originator": "pedestrian",
+    "reactor": "ego",
+    "status": "pending_dependency",
+    "reason": "待 G16（二維行人）",
+    "depends_on": [
+      "G16"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E3.pedestrian.same_lane_rear",
+    "event": "E3",
+    "originator": "pedestrian",
+    "reactor": "same_lane_rear",
+    "status": "pending_dependency",
+    "reason": "待 G16（二維行人）",
+    "depends_on": [
+      "G16"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E3.pedestrian.adjacent_lane",
+    "event": "E3",
+    "originator": "pedestrian",
+    "reactor": "adjacent_lane",
+    "status": "pending_dependency",
+    "reason": "待 G16（二維行人）",
+    "depends_on": [
+      "G16"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E3.pedestrian.oncoming",
+    "event": "E3",
+    "originator": "pedestrian",
+    "reactor": "oncoming",
+    "status": "pending_dependency",
+    "reason": "待 G16（二維行人）",
+    "depends_on": [
+      "G16"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E3.pedestrian.motorcycle",
+    "event": "E3",
+    "originator": "pedestrian",
+    "reactor": "motorcycle",
+    "status": "pending_dependency",
+    "reason": "待 G6、G16（機車、騎士摔車；二維行人）",
+    "depends_on": [
+      "G6",
+      "G16"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E3.pedestrian.pedestrian",
+    "event": "E3",
+    "originator": "pedestrian",
+    "reactor": "pedestrian",
+    "status": "pending_dependency",
+    "reason": "待 G16（二維行人）",
+    "depends_on": [
+      "G16"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E4.ego.ego",
+    "event": "E4",
+    "originator": "ego",
+    "reactor": "ego",
+    "status": "na",
+    "reason": "自車決策是被測演算法，只驗動態（第一層）與接觸（P3）",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E4.ego.same_lane_rear",
+    "event": "E4",
+    "originator": "ego",
+    "reactor": "same_lane_rear",
+    "status": "pending_dependency",
+    "reason": "核心車煞車上限 4 m/s²，≥ 6 m/s² 要 D14 最大煞車值（G7），或把前車接管進物理",
+    "depends_on": [
+      "G27-1b",
+      "D14",
+      "G7"
+    ],
+    "injection": {
+      "mechanism": "speed-or-takeover-braking",
+      "existing_script": null
+    },
+    "measures": [
+      {
+        "quantity": "brake_onset_vs_urgency",
+        "reference_event": null,
+        "verdict": "range_band",
+        "source": "Markkula 2016, #13 (values to be extracted from the figures)"
+      },
+      {
+        "quantity": "decel_vs_capability",
+        "reference_event": null,
+        "verdict": "hard_bound",
+        "source": "spec 4.2 E4, #14"
+      },
+      {
+        "quantity": "jerk_vs_own_trait",
+        "reference_event": null,
+        "verdict": "hard_bound",
+        "source": "spec 4.2 E4, #14"
+      }
+    ],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E4.ego.adjacent_lane",
+    "event": "E4",
+    "originator": "ego",
+    "reactor": "adjacent_lane",
+    "status": "na",
+    "reason": "不在規格 §4.2 定義的互動內，無依據也無機制",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E4.ego.oncoming",
+    "event": "E4",
+    "originator": "ego",
+    "reactor": "oncoming",
+    "status": "na",
+    "reason": "不在規格 §4.2 定義的互動內，無依據也無機制",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E4.ego.motorcycle",
+    "event": "E4",
+    "originator": "ego",
+    "reactor": "motorcycle",
+    "status": "pending_dependency",
+    "reason": "待 G6（機車、騎士摔車）",
+    "depends_on": [
+      "G6"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E4.ego.pedestrian",
+    "event": "E4",
+    "originator": "ego",
+    "reactor": "pedestrian",
+    "status": "pending_dependency",
+    "reason": "待 G16（二維行人）",
+    "depends_on": [
+      "G16"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E4.nb_front.ego",
+    "event": "E4",
+    "originator": "nb_front",
+    "reactor": "ego",
+    "status": "na",
+    "reason": "自車決策是被測演算法，只驗動態（第一層）與接觸（P3）",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E4.nb_front.same_lane_rear",
+    "event": "E4",
+    "originator": "nb_front",
+    "reactor": "same_lane_rear",
+    "status": "pending_dependency",
+    "reason": "核心車煞車上限 4 m/s²，≥ 6 m/s² 要 D14 最大煞車值（G7），或把前車接管進物理",
+    "depends_on": [
+      "G27-1b",
+      "D14",
+      "G7"
+    ],
+    "injection": {
+      "mechanism": "speed-or-takeover-braking",
+      "existing_script": null
+    },
+    "measures": [
+      {
+        "quantity": "brake_onset_vs_urgency",
+        "reference_event": null,
+        "verdict": "range_band",
+        "source": "Markkula 2016, #13 (values to be extracted from the figures)"
+      },
+      {
+        "quantity": "decel_vs_capability",
+        "reference_event": null,
+        "verdict": "hard_bound",
+        "source": "spec 4.2 E4, #14"
+      },
+      {
+        "quantity": "jerk_vs_own_trait",
+        "reference_event": null,
+        "verdict": "hard_bound",
+        "source": "spec 4.2 E4, #14"
+      }
+    ],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E4.nb_front.adjacent_lane",
+    "event": "E4",
+    "originator": "nb_front",
+    "reactor": "adjacent_lane",
+    "status": "na",
+    "reason": "不在規格 §4.2 定義的互動內，無依據也無機制",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E4.nb_front.oncoming",
+    "event": "E4",
+    "originator": "nb_front",
+    "reactor": "oncoming",
+    "status": "na",
+    "reason": "不在規格 §4.2 定義的互動內，無依據也無機制",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E4.nb_front.motorcycle",
+    "event": "E4",
+    "originator": "nb_front",
+    "reactor": "motorcycle",
+    "status": "pending_dependency",
+    "reason": "待 G6（機車、騎士摔車）",
+    "depends_on": [
+      "G6"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E4.nb_front.pedestrian",
+    "event": "E4",
+    "originator": "nb_front",
+    "reactor": "pedestrian",
+    "status": "pending_dependency",
+    "reason": "待 G16（二維行人）",
+    "depends_on": [
+      "G16"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E4.nb_rear.ego",
+    "event": "E4",
+    "originator": "nb_rear",
+    "reactor": "ego",
+    "status": "na",
+    "reason": "自車決策是被測演算法，只驗動態（第一層）與接觸（P3）",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E4.nb_rear.same_lane_rear",
+    "event": "E4",
+    "originator": "nb_rear",
+    "reactor": "same_lane_rear",
+    "status": "na",
+    "reason": "不在規格 §4.2 定義的互動內，無依據也無機制",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E4.nb_rear.adjacent_lane",
+    "event": "E4",
+    "originator": "nb_rear",
+    "reactor": "adjacent_lane",
+    "status": "na",
+    "reason": "不在規格 §4.2 定義的互動內，無依據也無機制",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E4.nb_rear.oncoming",
+    "event": "E4",
+    "originator": "nb_rear",
+    "reactor": "oncoming",
+    "status": "na",
+    "reason": "不在規格 §4.2 定義的互動內，無依據也無機制",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E4.nb_rear.motorcycle",
+    "event": "E4",
+    "originator": "nb_rear",
+    "reactor": "motorcycle",
+    "status": "pending_dependency",
+    "reason": "待 G6（機車、騎士摔車）",
+    "depends_on": [
+      "G6"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E4.nb_rear.pedestrian",
+    "event": "E4",
+    "originator": "nb_rear",
+    "reactor": "pedestrian",
+    "status": "pending_dependency",
+    "reason": "待 G16（二維行人）",
+    "depends_on": [
+      "G16"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E4.nb_side.ego",
+    "event": "E4",
+    "originator": "nb_side",
+    "reactor": "ego",
+    "status": "na",
+    "reason": "自車決策是被測演算法，只驗動態（第一層）與接觸（P3）",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E4.nb_side.same_lane_rear",
+    "event": "E4",
+    "originator": "nb_side",
+    "reactor": "same_lane_rear",
+    "status": "na",
+    "reason": "不在規格 §4.2 定義的互動內，無依據也無機制",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E4.nb_side.adjacent_lane",
+    "event": "E4",
+    "originator": "nb_side",
+    "reactor": "adjacent_lane",
+    "status": "na",
+    "reason": "不在規格 §4.2 定義的互動內，無依據也無機制",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E4.nb_side.oncoming",
+    "event": "E4",
+    "originator": "nb_side",
+    "reactor": "oncoming",
+    "status": "na",
+    "reason": "不在規格 §4.2 定義的互動內，無依據也無機制",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E4.nb_side.motorcycle",
+    "event": "E4",
+    "originator": "nb_side",
+    "reactor": "motorcycle",
+    "status": "pending_dependency",
+    "reason": "待 G6（機車、騎士摔車）",
+    "depends_on": [
+      "G6"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E4.nb_side.pedestrian",
+    "event": "E4",
+    "originator": "nb_side",
+    "reactor": "pedestrian",
+    "status": "pending_dependency",
+    "reason": "待 G16（二維行人）",
+    "depends_on": [
+      "G16"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E4.oncoming.ego",
+    "event": "E4",
+    "originator": "oncoming",
+    "reactor": "ego",
+    "status": "pending_mechanism",
+    "reason": "無注入機制；K1 只有中央分隔侵入的示範（corridor-median-intrusion.mjs）",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E4.oncoming.same_lane_rear",
+    "event": "E4",
+    "originator": "oncoming",
+    "reactor": "same_lane_rear",
+    "status": "pending_mechanism",
+    "reason": "無注入機制；K1 只有中央分隔侵入的示範（corridor-median-intrusion.mjs）",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E4.oncoming.adjacent_lane",
+    "event": "E4",
+    "originator": "oncoming",
+    "reactor": "adjacent_lane",
+    "status": "pending_mechanism",
+    "reason": "無注入機制；K1 只有中央分隔侵入的示範（corridor-median-intrusion.mjs）",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E4.oncoming.oncoming",
+    "event": "E4",
+    "originator": "oncoming",
+    "reactor": "oncoming",
+    "status": "pending_mechanism",
+    "reason": "無注入機制；K1 只有中央分隔侵入的示範（corridor-median-intrusion.mjs）",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E4.oncoming.motorcycle",
+    "event": "E4",
+    "originator": "oncoming",
+    "reactor": "motorcycle",
+    "status": "pending_mechanism",
+    "reason": "無注入機制；K1 只有中央分隔侵入的示範（corridor-median-intrusion.mjs）",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E4.oncoming.pedestrian",
+    "event": "E4",
+    "originator": "oncoming",
+    "reactor": "pedestrian",
+    "status": "pending_mechanism",
+    "reason": "無注入機制；K1 只有中央分隔侵入的示範（corridor-median-intrusion.mjs）",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E4.ramp_merge.ego",
+    "event": "E4",
+    "originator": "ramp_merge",
+    "reactor": "ego",
+    "status": "pending_mechanism",
+    "reason": "無注入機制；K1 只有中央分隔侵入的示範（corridor-median-intrusion.mjs）",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E4.ramp_merge.same_lane_rear",
+    "event": "E4",
+    "originator": "ramp_merge",
+    "reactor": "same_lane_rear",
+    "status": "pending_mechanism",
+    "reason": "無注入機制；K1 只有中央分隔侵入的示範（corridor-median-intrusion.mjs）",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E4.ramp_merge.adjacent_lane",
+    "event": "E4",
+    "originator": "ramp_merge",
+    "reactor": "adjacent_lane",
+    "status": "pending_mechanism",
+    "reason": "無注入機制；K1 只有中央分隔侵入的示範（corridor-median-intrusion.mjs）",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E4.ramp_merge.oncoming",
+    "event": "E4",
+    "originator": "ramp_merge",
+    "reactor": "oncoming",
+    "status": "pending_mechanism",
+    "reason": "無注入機制；K1 只有中央分隔侵入的示範（corridor-median-intrusion.mjs）",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E4.ramp_merge.motorcycle",
+    "event": "E4",
+    "originator": "ramp_merge",
+    "reactor": "motorcycle",
+    "status": "pending_mechanism",
+    "reason": "無注入機制；K1 只有中央分隔侵入的示範（corridor-median-intrusion.mjs）",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E4.ramp_merge.pedestrian",
+    "event": "E4",
+    "originator": "ramp_merge",
+    "reactor": "pedestrian",
+    "status": "pending_mechanism",
+    "reason": "無注入機制；K1 只有中央分隔侵入的示範（corridor-median-intrusion.mjs）",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E4.motorcycle.ego",
+    "event": "E4",
+    "originator": "motorcycle",
+    "reactor": "ego",
+    "status": "pending_dependency",
+    "reason": "待 G6（機車、騎士摔車）",
+    "depends_on": [
+      "G6"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E4.motorcycle.same_lane_rear",
+    "event": "E4",
+    "originator": "motorcycle",
+    "reactor": "same_lane_rear",
+    "status": "pending_dependency",
+    "reason": "待 G6（機車、騎士摔車）",
+    "depends_on": [
+      "G6"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E4.motorcycle.adjacent_lane",
+    "event": "E4",
+    "originator": "motorcycle",
+    "reactor": "adjacent_lane",
+    "status": "pending_dependency",
+    "reason": "待 G6（機車、騎士摔車）",
+    "depends_on": [
+      "G6"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E4.motorcycle.oncoming",
+    "event": "E4",
+    "originator": "motorcycle",
+    "reactor": "oncoming",
+    "status": "pending_dependency",
+    "reason": "待 G6（機車、騎士摔車）",
+    "depends_on": [
+      "G6"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E4.motorcycle.motorcycle",
+    "event": "E4",
+    "originator": "motorcycle",
+    "reactor": "motorcycle",
+    "status": "pending_dependency",
+    "reason": "待 G6（機車、騎士摔車）",
+    "depends_on": [
+      "G6"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E4.motorcycle.pedestrian",
+    "event": "E4",
+    "originator": "motorcycle",
+    "reactor": "pedestrian",
+    "status": "pending_dependency",
+    "reason": "待 G6、G16（機車、騎士摔車；二維行人）",
+    "depends_on": [
+      "G6",
+      "G16"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E4.pedestrian.ego",
+    "event": "E4",
+    "originator": "pedestrian",
+    "reactor": "ego",
+    "status": "pending_dependency",
+    "reason": "待 G16（二維行人）",
+    "depends_on": [
+      "G16"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E4.pedestrian.same_lane_rear",
+    "event": "E4",
+    "originator": "pedestrian",
+    "reactor": "same_lane_rear",
+    "status": "pending_dependency",
+    "reason": "待 G16（二維行人）",
+    "depends_on": [
+      "G16"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E4.pedestrian.adjacent_lane",
+    "event": "E4",
+    "originator": "pedestrian",
+    "reactor": "adjacent_lane",
+    "status": "pending_dependency",
+    "reason": "待 G16（二維行人）",
+    "depends_on": [
+      "G16"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E4.pedestrian.oncoming",
+    "event": "E4",
+    "originator": "pedestrian",
+    "reactor": "oncoming",
+    "status": "pending_dependency",
+    "reason": "待 G16（二維行人）",
+    "depends_on": [
+      "G16"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E4.pedestrian.motorcycle",
+    "event": "E4",
+    "originator": "pedestrian",
+    "reactor": "motorcycle",
+    "status": "pending_dependency",
+    "reason": "待 G6、G16（機車、騎士摔車；二維行人）",
+    "depends_on": [
+      "G6",
+      "G16"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E4.pedestrian.pedestrian",
+    "event": "E4",
+    "originator": "pedestrian",
+    "reactor": "pedestrian",
+    "status": "pending_dependency",
+    "reason": "待 G16（二維行人）",
+    "depends_on": [
+      "G16"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E5.ego.ego",
+    "event": "E5",
+    "originator": "ego",
+    "reactor": "ego",
+    "status": "na",
+    "reason": "自車決策是被測演算法，只驗動態（第一層）與接觸（P3）",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E5.ego.same_lane_rear",
+    "event": "E5",
+    "originator": "ego",
+    "reactor": "same_lane_rear",
+    "status": "active",
+    "reason": "P3 之前以腳本姿態代替自車",
+    "depends_on": [
+      "R1",
+      "R5"
+    ],
+    "injection": {
+      "mechanism": "physics.moving-scripted-pose",
+      "existing_script": null
+    },
+    "measures": [
+      {
+        "quantity": "bypass_or_wait",
+        "reference_event": null,
+        "verdict": "record_only",
+        "source": "K2 §7.2 (qualitative only)"
+      },
+      {
+        "quantity": "min_ttc_s",
+        "reference_event": null,
+        "verdict": "record_only",
+        "source": "K2 §7.2 (qualitative only)"
+      }
+    ],
+    "baseline_scenario": null,
+    "baseline_note": "甲期尚無基準量測碼"
+  },
+  {
+    "id": "E5.ego.adjacent_lane",
+    "event": "E5",
+    "originator": "ego",
+    "reactor": "adjacent_lane",
+    "status": "active",
+    "reason": "P3 之前以腳本姿態代替自車",
+    "depends_on": [
+      "R1",
+      "R5"
+    ],
+    "injection": {
+      "mechanism": "physics.moving-scripted-pose",
+      "existing_script": null
+    },
+    "measures": [
+      {
+        "quantity": "bypass_or_wait",
+        "reference_event": null,
+        "verdict": "record_only",
+        "source": "K2 §7.2 (qualitative only)"
+      },
+      {
+        "quantity": "min_ttc_s",
+        "reference_event": null,
+        "verdict": "record_only",
+        "source": "K2 §7.2 (qualitative only)"
+      }
+    ],
+    "baseline_scenario": null,
+    "baseline_note": "甲期尚無基準量測碼"
+  },
+  {
+    "id": "E5.ego.oncoming",
+    "event": "E5",
+    "originator": "ego",
+    "reactor": "oncoming",
+    "status": "na",
+    "reason": "不在規格 §4.2 定義的互動內，無依據也無機制",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E5.ego.motorcycle",
+    "event": "E5",
+    "originator": "ego",
+    "reactor": "motorcycle",
+    "status": "pending_dependency",
+    "reason": "待 G6（機車、騎士摔車）",
+    "depends_on": [
+      "G6"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E5.ego.pedestrian",
+    "event": "E5",
+    "originator": "ego",
+    "reactor": "pedestrian",
+    "status": "pending_dependency",
+    "reason": "待 G16（二維行人）",
+    "depends_on": [
+      "G16"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E5.nb_front.ego",
+    "event": "E5",
+    "originator": "nb_front",
+    "reactor": "ego",
+    "status": "na",
+    "reason": "自車決策是被測演算法，只驗動態（第一層）與接觸（P3）",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E5.nb_front.same_lane_rear",
+    "event": "E5",
+    "originator": "nb_front",
+    "reactor": "same_lane_rear",
+    "status": "active",
+    "reason": null,
+    "depends_on": [
+      "R1",
+      "R5"
+    ],
+    "injection": {
+      "mechanism": "vehicle_faults+physics.disabled",
+      "existing_script": "research/corridor-disabled-vehicle-demo.mjs"
+    },
+    "measures": [
+      {
+        "quantity": "bypass_or_wait",
+        "reference_event": null,
+        "verdict": "record_only",
+        "source": "K2 §7.2 (qualitative only)"
+      },
+      {
+        "quantity": "min_ttc_s",
+        "reference_event": null,
+        "verdict": "record_only",
+        "source": "K2 §7.2 (qualitative only)"
+      }
+    ],
+    "baseline_scenario": null,
+    "baseline_note": "甲期尚無基準量測碼"
+  },
+  {
+    "id": "E5.nb_front.adjacent_lane",
+    "event": "E5",
+    "originator": "nb_front",
+    "reactor": "adjacent_lane",
+    "status": "active",
+    "reason": null,
+    "depends_on": [
+      "R1",
+      "R5"
+    ],
+    "injection": {
+      "mechanism": "vehicle_faults+physics.disabled",
+      "existing_script": "research/corridor-disabled-vehicle-demo.mjs"
+    },
+    "measures": [
+      {
+        "quantity": "bypass_or_wait",
+        "reference_event": null,
+        "verdict": "record_only",
+        "source": "K2 §7.2 (qualitative only)"
+      },
+      {
+        "quantity": "min_ttc_s",
+        "reference_event": null,
+        "verdict": "record_only",
+        "source": "K2 §7.2 (qualitative only)"
+      }
+    ],
+    "baseline_scenario": null,
+    "baseline_note": "甲期尚無基準量測碼"
+  },
+  {
+    "id": "E5.nb_front.oncoming",
+    "event": "E5",
+    "originator": "nb_front",
+    "reactor": "oncoming",
+    "status": "na",
+    "reason": "不在規格 §4.2 定義的互動內，無依據也無機制",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E5.nb_front.motorcycle",
+    "event": "E5",
+    "originator": "nb_front",
+    "reactor": "motorcycle",
+    "status": "pending_dependency",
+    "reason": "待 G6（機車、騎士摔車）",
+    "depends_on": [
+      "G6"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E5.nb_front.pedestrian",
+    "event": "E5",
+    "originator": "nb_front",
+    "reactor": "pedestrian",
+    "status": "pending_dependency",
+    "reason": "待 G16（二維行人）",
+    "depends_on": [
+      "G16"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E5.nb_rear.ego",
+    "event": "E5",
+    "originator": "nb_rear",
+    "reactor": "ego",
+    "status": "na",
+    "reason": "自車決策是被測演算法，只驗動態（第一層）與接觸（P3）",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E5.nb_rear.same_lane_rear",
+    "event": "E5",
+    "originator": "nb_rear",
+    "reactor": "same_lane_rear",
+    "status": "active",
+    "reason": null,
+    "depends_on": [
+      "R1",
+      "R5"
+    ],
+    "injection": {
+      "mechanism": "vehicle_faults+physics.disabled",
+      "existing_script": "research/corridor-disabled-vehicle-demo.mjs"
+    },
+    "measures": [
+      {
+        "quantity": "bypass_or_wait",
+        "reference_event": null,
+        "verdict": "record_only",
+        "source": "K2 §7.2 (qualitative only)"
+      },
+      {
+        "quantity": "min_ttc_s",
+        "reference_event": null,
+        "verdict": "record_only",
+        "source": "K2 §7.2 (qualitative only)"
+      }
+    ],
+    "baseline_scenario": null,
+    "baseline_note": "甲期尚無基準量測碼"
+  },
+  {
+    "id": "E5.nb_rear.adjacent_lane",
+    "event": "E5",
+    "originator": "nb_rear",
+    "reactor": "adjacent_lane",
+    "status": "active",
+    "reason": null,
+    "depends_on": [
+      "R1",
+      "R5"
+    ],
+    "injection": {
+      "mechanism": "vehicle_faults+physics.disabled",
+      "existing_script": "research/corridor-disabled-vehicle-demo.mjs"
+    },
+    "measures": [
+      {
+        "quantity": "bypass_or_wait",
+        "reference_event": null,
+        "verdict": "record_only",
+        "source": "K2 §7.2 (qualitative only)"
+      },
+      {
+        "quantity": "min_ttc_s",
+        "reference_event": null,
+        "verdict": "record_only",
+        "source": "K2 §7.2 (qualitative only)"
+      }
+    ],
+    "baseline_scenario": null,
+    "baseline_note": "甲期尚無基準量測碼"
+  },
+  {
+    "id": "E5.nb_rear.oncoming",
+    "event": "E5",
+    "originator": "nb_rear",
+    "reactor": "oncoming",
+    "status": "na",
+    "reason": "不在規格 §4.2 定義的互動內，無依據也無機制",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E5.nb_rear.motorcycle",
+    "event": "E5",
+    "originator": "nb_rear",
+    "reactor": "motorcycle",
+    "status": "pending_dependency",
+    "reason": "待 G6（機車、騎士摔車）",
+    "depends_on": [
+      "G6"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E5.nb_rear.pedestrian",
+    "event": "E5",
+    "originator": "nb_rear",
+    "reactor": "pedestrian",
+    "status": "pending_dependency",
+    "reason": "待 G16（二維行人）",
+    "depends_on": [
+      "G16"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E5.nb_side.ego",
+    "event": "E5",
+    "originator": "nb_side",
+    "reactor": "ego",
+    "status": "na",
+    "reason": "自車決策是被測演算法，只驗動態（第一層）與接觸（P3）",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E5.nb_side.same_lane_rear",
+    "event": "E5",
+    "originator": "nb_side",
+    "reactor": "same_lane_rear",
+    "status": "active",
+    "reason": null,
+    "depends_on": [
+      "R1",
+      "R5"
+    ],
+    "injection": {
+      "mechanism": "vehicle_faults+physics.disabled",
+      "existing_script": "research/corridor-disabled-vehicle-demo.mjs"
+    },
+    "measures": [
+      {
+        "quantity": "bypass_or_wait",
+        "reference_event": null,
+        "verdict": "record_only",
+        "source": "K2 §7.2 (qualitative only)"
+      },
+      {
+        "quantity": "min_ttc_s",
+        "reference_event": null,
+        "verdict": "record_only",
+        "source": "K2 §7.2 (qualitative only)"
+      }
+    ],
+    "baseline_scenario": null,
+    "baseline_note": "甲期尚無基準量測碼"
+  },
+  {
+    "id": "E5.nb_side.adjacent_lane",
+    "event": "E5",
+    "originator": "nb_side",
+    "reactor": "adjacent_lane",
+    "status": "active",
+    "reason": null,
+    "depends_on": [
+      "R1",
+      "R5"
+    ],
+    "injection": {
+      "mechanism": "vehicle_faults+physics.disabled",
+      "existing_script": "research/corridor-disabled-vehicle-demo.mjs"
+    },
+    "measures": [
+      {
+        "quantity": "bypass_or_wait",
+        "reference_event": null,
+        "verdict": "record_only",
+        "source": "K2 §7.2 (qualitative only)"
+      },
+      {
+        "quantity": "min_ttc_s",
+        "reference_event": null,
+        "verdict": "record_only",
+        "source": "K2 §7.2 (qualitative only)"
+      }
+    ],
+    "baseline_scenario": null,
+    "baseline_note": "甲期尚無基準量測碼"
+  },
+  {
+    "id": "E5.nb_side.oncoming",
+    "event": "E5",
+    "originator": "nb_side",
+    "reactor": "oncoming",
+    "status": "na",
+    "reason": "不在規格 §4.2 定義的互動內，無依據也無機制",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E5.nb_side.motorcycle",
+    "event": "E5",
+    "originator": "nb_side",
+    "reactor": "motorcycle",
+    "status": "pending_dependency",
+    "reason": "待 G6（機車、騎士摔車）",
+    "depends_on": [
+      "G6"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E5.nb_side.pedestrian",
+    "event": "E5",
+    "originator": "nb_side",
+    "reactor": "pedestrian",
+    "status": "pending_dependency",
+    "reason": "待 G16（二維行人）",
+    "depends_on": [
+      "G16"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E5.oncoming.ego",
+    "event": "E5",
+    "originator": "oncoming",
+    "reactor": "ego",
+    "status": "pending_mechanism",
+    "reason": "無注入機制；K1 只有中央分隔侵入的示範（corridor-median-intrusion.mjs）",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E5.oncoming.same_lane_rear",
+    "event": "E5",
+    "originator": "oncoming",
+    "reactor": "same_lane_rear",
+    "status": "pending_mechanism",
+    "reason": "無注入機制；K1 只有中央分隔侵入的示範（corridor-median-intrusion.mjs）",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E5.oncoming.adjacent_lane",
+    "event": "E5",
+    "originator": "oncoming",
+    "reactor": "adjacent_lane",
+    "status": "pending_mechanism",
+    "reason": "無注入機制；K1 只有中央分隔侵入的示範（corridor-median-intrusion.mjs）",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E5.oncoming.oncoming",
+    "event": "E5",
+    "originator": "oncoming",
+    "reactor": "oncoming",
+    "status": "pending_mechanism",
+    "reason": "無注入機制；K1 只有中央分隔侵入的示範（corridor-median-intrusion.mjs）",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E5.oncoming.motorcycle",
+    "event": "E5",
+    "originator": "oncoming",
+    "reactor": "motorcycle",
+    "status": "pending_mechanism",
+    "reason": "無注入機制；K1 只有中央分隔侵入的示範（corridor-median-intrusion.mjs）",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E5.oncoming.pedestrian",
+    "event": "E5",
+    "originator": "oncoming",
+    "reactor": "pedestrian",
+    "status": "pending_mechanism",
+    "reason": "無注入機制；K1 只有中央分隔侵入的示範（corridor-median-intrusion.mjs）",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E5.ramp_merge.ego",
+    "event": "E5",
+    "originator": "ramp_merge",
+    "reactor": "ego",
+    "status": "pending_mechanism",
+    "reason": "無注入機制；K1 只有中央分隔侵入的示範（corridor-median-intrusion.mjs）",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E5.ramp_merge.same_lane_rear",
+    "event": "E5",
+    "originator": "ramp_merge",
+    "reactor": "same_lane_rear",
+    "status": "pending_mechanism",
+    "reason": "無注入機制；K1 只有中央分隔侵入的示範（corridor-median-intrusion.mjs）",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E5.ramp_merge.adjacent_lane",
+    "event": "E5",
+    "originator": "ramp_merge",
+    "reactor": "adjacent_lane",
+    "status": "pending_mechanism",
+    "reason": "無注入機制；K1 只有中央分隔侵入的示範（corridor-median-intrusion.mjs）",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E5.ramp_merge.oncoming",
+    "event": "E5",
+    "originator": "ramp_merge",
+    "reactor": "oncoming",
+    "status": "pending_mechanism",
+    "reason": "無注入機制；K1 只有中央分隔侵入的示範（corridor-median-intrusion.mjs）",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E5.ramp_merge.motorcycle",
+    "event": "E5",
+    "originator": "ramp_merge",
+    "reactor": "motorcycle",
+    "status": "pending_mechanism",
+    "reason": "無注入機制；K1 只有中央分隔侵入的示範（corridor-median-intrusion.mjs）",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E5.ramp_merge.pedestrian",
+    "event": "E5",
+    "originator": "ramp_merge",
+    "reactor": "pedestrian",
+    "status": "pending_mechanism",
+    "reason": "無注入機制；K1 只有中央分隔侵入的示範（corridor-median-intrusion.mjs）",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E5.motorcycle.ego",
+    "event": "E5",
+    "originator": "motorcycle",
+    "reactor": "ego",
+    "status": "pending_dependency",
+    "reason": "待 G6（機車、騎士摔車）",
+    "depends_on": [
+      "G6"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E5.motorcycle.same_lane_rear",
+    "event": "E5",
+    "originator": "motorcycle",
+    "reactor": "same_lane_rear",
+    "status": "pending_dependency",
+    "reason": "待 G6（機車、騎士摔車）",
+    "depends_on": [
+      "G6"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E5.motorcycle.adjacent_lane",
+    "event": "E5",
+    "originator": "motorcycle",
+    "reactor": "adjacent_lane",
+    "status": "pending_dependency",
+    "reason": "待 G6（機車、騎士摔車）",
+    "depends_on": [
+      "G6"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E5.motorcycle.oncoming",
+    "event": "E5",
+    "originator": "motorcycle",
+    "reactor": "oncoming",
+    "status": "pending_dependency",
+    "reason": "待 G6（機車、騎士摔車）",
+    "depends_on": [
+      "G6"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E5.motorcycle.motorcycle",
+    "event": "E5",
+    "originator": "motorcycle",
+    "reactor": "motorcycle",
+    "status": "pending_dependency",
+    "reason": "待 G6（機車、騎士摔車）",
+    "depends_on": [
+      "G6"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E5.motorcycle.pedestrian",
+    "event": "E5",
+    "originator": "motorcycle",
+    "reactor": "pedestrian",
+    "status": "pending_dependency",
+    "reason": "待 G6、G16（機車、騎士摔車；二維行人）",
+    "depends_on": [
+      "G6",
+      "G16"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E5.pedestrian.ego",
+    "event": "E5",
+    "originator": "pedestrian",
+    "reactor": "ego",
+    "status": "pending_dependency",
+    "reason": "待 G16（二維行人）",
+    "depends_on": [
+      "G16"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E5.pedestrian.same_lane_rear",
+    "event": "E5",
+    "originator": "pedestrian",
+    "reactor": "same_lane_rear",
+    "status": "pending_dependency",
+    "reason": "待 G16（二維行人）",
+    "depends_on": [
+      "G16"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E5.pedestrian.adjacent_lane",
+    "event": "E5",
+    "originator": "pedestrian",
+    "reactor": "adjacent_lane",
+    "status": "pending_dependency",
+    "reason": "待 G16（二維行人）",
+    "depends_on": [
+      "G16"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E5.pedestrian.oncoming",
+    "event": "E5",
+    "originator": "pedestrian",
+    "reactor": "oncoming",
+    "status": "pending_dependency",
+    "reason": "待 G16（二維行人）",
+    "depends_on": [
+      "G16"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E5.pedestrian.motorcycle",
+    "event": "E5",
+    "originator": "pedestrian",
+    "reactor": "motorcycle",
+    "status": "pending_dependency",
+    "reason": "待 G6、G16（機車、騎士摔車；二維行人）",
+    "depends_on": [
+      "G6",
+      "G16"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E5.pedestrian.pedestrian",
+    "event": "E5",
+    "originator": "pedestrian",
+    "reactor": "pedestrian",
+    "status": "pending_dependency",
+    "reason": "待 G16（二維行人）",
+    "depends_on": [
+      "G16"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E6.ego.ego",
+    "event": "E6",
+    "originator": "ego",
+    "reactor": "ego",
+    "status": "active",
+    "reason": "自車動態，驗第一層（physics/g32-layer1）",
+    "depends_on": [
+      "Layer 1",
+      "R1"
+    ],
+    "injection": {
+      "mechanism": "tyre_deflation",
+      "existing_script": null
+    },
+    "measures": [
+      {
+        "quantity": "yaw_drift_rad",
+        "reference_event": null,
+        "verdict": "record_only",
+        "source": "physics/g32-layer1 tyre deflation record"
+      },
+      {
+        "quantity": "lateral_drift_m",
+        "reference_event": null,
+        "verdict": "record_only",
+        "source": "physics/g32-layer1 tyre deflation record"
+      }
+    ],
+    "baseline_scenario": null,
+    "baseline_note": "甲期尚無基準量測碼"
+  },
+  {
+    "id": "E6.ego.same_lane_rear",
+    "event": "E6",
+    "originator": "ego",
+    "reactor": "same_lane_rear",
+    "status": "active",
+    "reason": "P3 之前以腳本姿態代替自車",
+    "depends_on": [
+      "Layer 1",
+      "R1"
+    ],
+    "injection": {
+      "mechanism": "physics.moving-scripted-pose",
+      "existing_script": null
+    },
+    "measures": [
+      {
+        "quantity": "min_ttc_s",
+        "reference_event": null,
+        "verdict": "record_only",
+        "source": "K2 §7.1 (qualitative only)"
+      },
+      {
+        "quantity": "lateral_drift_m",
+        "reference_event": null,
+        "verdict": "record_only",
+        "source": "K2 §7.1 (qualitative only)"
+      }
+    ],
+    "baseline_scenario": null,
+    "baseline_note": "甲期尚無基準量測碼"
+  },
+  {
+    "id": "E6.ego.adjacent_lane",
+    "event": "E6",
+    "originator": "ego",
+    "reactor": "adjacent_lane",
+    "status": "active",
+    "reason": "P3 之前以腳本姿態代替自車",
+    "depends_on": [
+      "Layer 1",
+      "R1"
+    ],
+    "injection": {
+      "mechanism": "physics.moving-scripted-pose",
+      "existing_script": null
+    },
+    "measures": [
+      {
+        "quantity": "min_ttc_s",
+        "reference_event": null,
+        "verdict": "record_only",
+        "source": "K2 §7.1 (qualitative only)"
+      },
+      {
+        "quantity": "lateral_drift_m",
+        "reference_event": null,
+        "verdict": "record_only",
+        "source": "K2 §7.1 (qualitative only)"
+      }
+    ],
+    "baseline_scenario": null,
+    "baseline_note": "甲期尚無基準量測碼"
+  },
+  {
+    "id": "E6.ego.oncoming",
+    "event": "E6",
+    "originator": "ego",
+    "reactor": "oncoming",
+    "status": "na",
+    "reason": "不在規格 §4.2 定義的互動內，無依據也無機制",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E6.ego.motorcycle",
+    "event": "E6",
+    "originator": "ego",
+    "reactor": "motorcycle",
+    "status": "pending_dependency",
+    "reason": "待 G6（機車、騎士摔車）",
+    "depends_on": [
+      "G6"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E6.ego.pedestrian",
+    "event": "E6",
+    "originator": "ego",
+    "reactor": "pedestrian",
+    "status": "pending_dependency",
+    "reason": "待 G16（二維行人）",
+    "depends_on": [
+      "G16"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E6.nb_front.ego",
+    "event": "E6",
+    "originator": "nb_front",
+    "reactor": "ego",
+    "status": "na",
+    "reason": "自車決策是被測演算法，只驗動態（第一層）與接觸（P3）",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E6.nb_front.same_lane_rear",
+    "event": "E6",
+    "originator": "nb_front",
+    "reactor": "same_lane_rear",
+    "status": "active",
+    "reason": null,
+    "depends_on": [
+      "Layer 1",
+      "R1"
+    ],
+    "injection": {
+      "mechanism": "tyre_deflation",
+      "existing_script": null
+    },
+    "measures": [
+      {
+        "quantity": "min_ttc_s",
+        "reference_event": null,
+        "verdict": "record_only",
+        "source": "K2 §7.1 (qualitative only)"
+      },
+      {
+        "quantity": "lateral_drift_m",
+        "reference_event": null,
+        "verdict": "record_only",
+        "source": "K2 §7.1 (qualitative only)"
+      }
+    ],
+    "baseline_scenario": null,
+    "baseline_note": "甲期尚無基準量測碼"
+  },
+  {
+    "id": "E6.nb_front.adjacent_lane",
+    "event": "E6",
+    "originator": "nb_front",
+    "reactor": "adjacent_lane",
+    "status": "active",
+    "reason": null,
+    "depends_on": [
+      "Layer 1",
+      "R1"
+    ],
+    "injection": {
+      "mechanism": "tyre_deflation",
+      "existing_script": null
+    },
+    "measures": [
+      {
+        "quantity": "min_ttc_s",
+        "reference_event": null,
+        "verdict": "record_only",
+        "source": "K2 §7.1 (qualitative only)"
+      },
+      {
+        "quantity": "lateral_drift_m",
+        "reference_event": null,
+        "verdict": "record_only",
+        "source": "K2 §7.1 (qualitative only)"
+      }
+    ],
+    "baseline_scenario": null,
+    "baseline_note": "甲期尚無基準量測碼"
+  },
+  {
+    "id": "E6.nb_front.oncoming",
+    "event": "E6",
+    "originator": "nb_front",
+    "reactor": "oncoming",
+    "status": "na",
+    "reason": "不在規格 §4.2 定義的互動內，無依據也無機制",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E6.nb_front.motorcycle",
+    "event": "E6",
+    "originator": "nb_front",
+    "reactor": "motorcycle",
+    "status": "pending_dependency",
+    "reason": "待 G6（機車、騎士摔車）",
+    "depends_on": [
+      "G6"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E6.nb_front.pedestrian",
+    "event": "E6",
+    "originator": "nb_front",
+    "reactor": "pedestrian",
+    "status": "pending_dependency",
+    "reason": "待 G16（二維行人）",
+    "depends_on": [
+      "G16"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E6.nb_rear.ego",
+    "event": "E6",
+    "originator": "nb_rear",
+    "reactor": "ego",
+    "status": "na",
+    "reason": "自車決策是被測演算法，只驗動態（第一層）與接觸（P3）",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E6.nb_rear.same_lane_rear",
+    "event": "E6",
+    "originator": "nb_rear",
+    "reactor": "same_lane_rear",
+    "status": "active",
+    "reason": null,
+    "depends_on": [
+      "Layer 1",
+      "R1"
+    ],
+    "injection": {
+      "mechanism": "tyre_deflation",
+      "existing_script": null
+    },
+    "measures": [
+      {
+        "quantity": "min_ttc_s",
+        "reference_event": null,
+        "verdict": "record_only",
+        "source": "K2 §7.1 (qualitative only)"
+      },
+      {
+        "quantity": "lateral_drift_m",
+        "reference_event": null,
+        "verdict": "record_only",
+        "source": "K2 §7.1 (qualitative only)"
+      }
+    ],
+    "baseline_scenario": null,
+    "baseline_note": "甲期尚無基準量測碼"
+  },
+  {
+    "id": "E6.nb_rear.adjacent_lane",
+    "event": "E6",
+    "originator": "nb_rear",
+    "reactor": "adjacent_lane",
+    "status": "active",
+    "reason": null,
+    "depends_on": [
+      "Layer 1",
+      "R1"
+    ],
+    "injection": {
+      "mechanism": "tyre_deflation",
+      "existing_script": null
+    },
+    "measures": [
+      {
+        "quantity": "min_ttc_s",
+        "reference_event": null,
+        "verdict": "record_only",
+        "source": "K2 §7.1 (qualitative only)"
+      },
+      {
+        "quantity": "lateral_drift_m",
+        "reference_event": null,
+        "verdict": "record_only",
+        "source": "K2 §7.1 (qualitative only)"
+      }
+    ],
+    "baseline_scenario": null,
+    "baseline_note": "甲期尚無基準量測碼"
+  },
+  {
+    "id": "E6.nb_rear.oncoming",
+    "event": "E6",
+    "originator": "nb_rear",
+    "reactor": "oncoming",
+    "status": "na",
+    "reason": "不在規格 §4.2 定義的互動內，無依據也無機制",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E6.nb_rear.motorcycle",
+    "event": "E6",
+    "originator": "nb_rear",
+    "reactor": "motorcycle",
+    "status": "pending_dependency",
+    "reason": "待 G6（機車、騎士摔車）",
+    "depends_on": [
+      "G6"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E6.nb_rear.pedestrian",
+    "event": "E6",
+    "originator": "nb_rear",
+    "reactor": "pedestrian",
+    "status": "pending_dependency",
+    "reason": "待 G16（二維行人）",
+    "depends_on": [
+      "G16"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E6.nb_side.ego",
+    "event": "E6",
+    "originator": "nb_side",
+    "reactor": "ego",
+    "status": "na",
+    "reason": "自車決策是被測演算法，只驗動態（第一層）與接觸（P3）",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E6.nb_side.same_lane_rear",
+    "event": "E6",
+    "originator": "nb_side",
+    "reactor": "same_lane_rear",
+    "status": "active",
+    "reason": null,
+    "depends_on": [
+      "Layer 1",
+      "R1"
+    ],
+    "injection": {
+      "mechanism": "tyre_deflation",
+      "existing_script": null
+    },
+    "measures": [
+      {
+        "quantity": "min_ttc_s",
+        "reference_event": null,
+        "verdict": "record_only",
+        "source": "K2 §7.1 (qualitative only)"
+      },
+      {
+        "quantity": "lateral_drift_m",
+        "reference_event": null,
+        "verdict": "record_only",
+        "source": "K2 §7.1 (qualitative only)"
+      }
+    ],
+    "baseline_scenario": null,
+    "baseline_note": "甲期尚無基準量測碼"
+  },
+  {
+    "id": "E6.nb_side.adjacent_lane",
+    "event": "E6",
+    "originator": "nb_side",
+    "reactor": "adjacent_lane",
+    "status": "active",
+    "reason": null,
+    "depends_on": [
+      "Layer 1",
+      "R1"
+    ],
+    "injection": {
+      "mechanism": "tyre_deflation",
+      "existing_script": null
+    },
+    "measures": [
+      {
+        "quantity": "min_ttc_s",
+        "reference_event": null,
+        "verdict": "record_only",
+        "source": "K2 §7.1 (qualitative only)"
+      },
+      {
+        "quantity": "lateral_drift_m",
+        "reference_event": null,
+        "verdict": "record_only",
+        "source": "K2 §7.1 (qualitative only)"
+      }
+    ],
+    "baseline_scenario": null,
+    "baseline_note": "甲期尚無基準量測碼"
+  },
+  {
+    "id": "E6.nb_side.oncoming",
+    "event": "E6",
+    "originator": "nb_side",
+    "reactor": "oncoming",
+    "status": "na",
+    "reason": "不在規格 §4.2 定義的互動內，無依據也無機制",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E6.nb_side.motorcycle",
+    "event": "E6",
+    "originator": "nb_side",
+    "reactor": "motorcycle",
+    "status": "pending_dependency",
+    "reason": "待 G6（機車、騎士摔車）",
+    "depends_on": [
+      "G6"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E6.nb_side.pedestrian",
+    "event": "E6",
+    "originator": "nb_side",
+    "reactor": "pedestrian",
+    "status": "pending_dependency",
+    "reason": "待 G16（二維行人）",
+    "depends_on": [
+      "G16"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E6.oncoming.ego",
+    "event": "E6",
+    "originator": "oncoming",
+    "reactor": "ego",
+    "status": "pending_mechanism",
+    "reason": "無注入機制；K1 只有中央分隔侵入的示範（corridor-median-intrusion.mjs）",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E6.oncoming.same_lane_rear",
+    "event": "E6",
+    "originator": "oncoming",
+    "reactor": "same_lane_rear",
+    "status": "pending_mechanism",
+    "reason": "無注入機制；K1 只有中央分隔侵入的示範（corridor-median-intrusion.mjs）",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E6.oncoming.adjacent_lane",
+    "event": "E6",
+    "originator": "oncoming",
+    "reactor": "adjacent_lane",
+    "status": "pending_mechanism",
+    "reason": "無注入機制；K1 只有中央分隔侵入的示範（corridor-median-intrusion.mjs）",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E6.oncoming.oncoming",
+    "event": "E6",
+    "originator": "oncoming",
+    "reactor": "oncoming",
+    "status": "pending_mechanism",
+    "reason": "無注入機制；K1 只有中央分隔侵入的示範（corridor-median-intrusion.mjs）",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E6.oncoming.motorcycle",
+    "event": "E6",
+    "originator": "oncoming",
+    "reactor": "motorcycle",
+    "status": "pending_mechanism",
+    "reason": "無注入機制；K1 只有中央分隔侵入的示範（corridor-median-intrusion.mjs）",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E6.oncoming.pedestrian",
+    "event": "E6",
+    "originator": "oncoming",
+    "reactor": "pedestrian",
+    "status": "pending_mechanism",
+    "reason": "無注入機制；K1 只有中央分隔侵入的示範（corridor-median-intrusion.mjs）",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E6.ramp_merge.ego",
+    "event": "E6",
+    "originator": "ramp_merge",
+    "reactor": "ego",
+    "status": "pending_mechanism",
+    "reason": "無注入機制；K1 只有中央分隔侵入的示範（corridor-median-intrusion.mjs）",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E6.ramp_merge.same_lane_rear",
+    "event": "E6",
+    "originator": "ramp_merge",
+    "reactor": "same_lane_rear",
+    "status": "pending_mechanism",
+    "reason": "無注入機制；K1 只有中央分隔侵入的示範（corridor-median-intrusion.mjs）",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E6.ramp_merge.adjacent_lane",
+    "event": "E6",
+    "originator": "ramp_merge",
+    "reactor": "adjacent_lane",
+    "status": "pending_mechanism",
+    "reason": "無注入機制；K1 只有中央分隔侵入的示範（corridor-median-intrusion.mjs）",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E6.ramp_merge.oncoming",
+    "event": "E6",
+    "originator": "ramp_merge",
+    "reactor": "oncoming",
+    "status": "pending_mechanism",
+    "reason": "無注入機制；K1 只有中央分隔侵入的示範（corridor-median-intrusion.mjs）",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E6.ramp_merge.motorcycle",
+    "event": "E6",
+    "originator": "ramp_merge",
+    "reactor": "motorcycle",
+    "status": "pending_mechanism",
+    "reason": "無注入機制；K1 只有中央分隔侵入的示範（corridor-median-intrusion.mjs）",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E6.ramp_merge.pedestrian",
+    "event": "E6",
+    "originator": "ramp_merge",
+    "reactor": "pedestrian",
+    "status": "pending_mechanism",
+    "reason": "無注入機制；K1 只有中央分隔侵入的示範（corridor-median-intrusion.mjs）",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E6.motorcycle.ego",
+    "event": "E6",
+    "originator": "motorcycle",
+    "reactor": "ego",
+    "status": "pending_dependency",
+    "reason": "待 G6（機車、騎士摔車）",
+    "depends_on": [
+      "G6"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E6.motorcycle.same_lane_rear",
+    "event": "E6",
+    "originator": "motorcycle",
+    "reactor": "same_lane_rear",
+    "status": "pending_dependency",
+    "reason": "待 G6（機車、騎士摔車）",
+    "depends_on": [
+      "G6"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E6.motorcycle.adjacent_lane",
+    "event": "E6",
+    "originator": "motorcycle",
+    "reactor": "adjacent_lane",
+    "status": "pending_dependency",
+    "reason": "待 G6（機車、騎士摔車）",
+    "depends_on": [
+      "G6"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E6.motorcycle.oncoming",
+    "event": "E6",
+    "originator": "motorcycle",
+    "reactor": "oncoming",
+    "status": "pending_dependency",
+    "reason": "待 G6（機車、騎士摔車）",
+    "depends_on": [
+      "G6"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E6.motorcycle.motorcycle",
+    "event": "E6",
+    "originator": "motorcycle",
+    "reactor": "motorcycle",
+    "status": "pending_dependency",
+    "reason": "待 G6（機車、騎士摔車）",
+    "depends_on": [
+      "G6"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E6.motorcycle.pedestrian",
+    "event": "E6",
+    "originator": "motorcycle",
+    "reactor": "pedestrian",
+    "status": "pending_dependency",
+    "reason": "待 G6、G16（機車、騎士摔車；二維行人）",
+    "depends_on": [
+      "G6",
+      "G16"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E6.pedestrian.ego",
+    "event": "E6",
+    "originator": "pedestrian",
+    "reactor": "ego",
+    "status": "pending_dependency",
+    "reason": "待 G16（二維行人）",
+    "depends_on": [
+      "G16"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E6.pedestrian.same_lane_rear",
+    "event": "E6",
+    "originator": "pedestrian",
+    "reactor": "same_lane_rear",
+    "status": "pending_dependency",
+    "reason": "待 G16（二維行人）",
+    "depends_on": [
+      "G16"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E6.pedestrian.adjacent_lane",
+    "event": "E6",
+    "originator": "pedestrian",
+    "reactor": "adjacent_lane",
+    "status": "pending_dependency",
+    "reason": "待 G16（二維行人）",
+    "depends_on": [
+      "G16"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E6.pedestrian.oncoming",
+    "event": "E6",
+    "originator": "pedestrian",
+    "reactor": "oncoming",
+    "status": "pending_dependency",
+    "reason": "待 G16（二維行人）",
+    "depends_on": [
+      "G16"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E6.pedestrian.motorcycle",
+    "event": "E6",
+    "originator": "pedestrian",
+    "reactor": "motorcycle",
+    "status": "pending_dependency",
+    "reason": "待 G6、G16（機車、騎士摔車；二維行人）",
+    "depends_on": [
+      "G6",
+      "G16"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E6.pedestrian.pedestrian",
+    "event": "E6",
+    "originator": "pedestrian",
+    "reactor": "pedestrian",
+    "status": "pending_dependency",
+    "reason": "待 G16（二維行人）",
+    "depends_on": [
+      "G16"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E7.ego.ego",
+    "event": "E7",
+    "originator": "ego",
+    "reactor": "ego",
+    "status": "pending_dependency",
+    "reason": "待 P3（自車接觸仲裁）",
+    "depends_on": [
+      "P3"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E7.ego.same_lane_rear",
+    "event": "E7",
+    "originator": "ego",
+    "reactor": "same_lane_rear",
+    "status": "pending_dependency",
+    "reason": "待 P3（自車接觸仲裁）",
+    "depends_on": [
+      "P3"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E7.ego.adjacent_lane",
+    "event": "E7",
+    "originator": "ego",
+    "reactor": "adjacent_lane",
+    "status": "pending_dependency",
+    "reason": "待 P3（自車接觸仲裁）",
+    "depends_on": [
+      "P3"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E7.ego.oncoming",
+    "event": "E7",
+    "originator": "ego",
+    "reactor": "oncoming",
+    "status": "na",
+    "reason": "不在規格 §4.2 定義的互動內，無依據也無機制",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E7.ego.motorcycle",
+    "event": "E7",
+    "originator": "ego",
+    "reactor": "motorcycle",
+    "status": "pending_dependency",
+    "reason": "待 G6（機車、騎士摔車）",
+    "depends_on": [
+      "G6"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E7.ego.pedestrian",
+    "event": "E7",
+    "originator": "ego",
+    "reactor": "pedestrian",
+    "status": "pending_dependency",
+    "reason": "待 G16（二維行人）",
+    "depends_on": [
+      "G16"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E7.nb_front.ego",
+    "event": "E7",
+    "originator": "nb_front",
+    "reactor": "ego",
+    "status": "pending_dependency",
+    "reason": "待 P3（自車接觸仲裁）",
+    "depends_on": [
+      "P3"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E7.nb_front.same_lane_rear",
+    "event": "E7",
+    "originator": "nb_front",
+    "reactor": "same_lane_rear",
+    "status": "active",
+    "reason": null,
+    "depends_on": [
+      "G8",
+      "R7"
+    ],
+    "injection": {
+      "mechanism": "scripted-contact-chain",
+      "existing_script": "research/corridor-pileup-demo.mjs"
+    },
+    "measures": [
+      {
+        "quantity": "first_contact_count",
+        "reference_event": null,
+        "verdict": "record_only",
+        "source": "new measure built in Task 17, starting from the pileup demo's first_contacts and crash outputs (research/corridor-pileup-demo.mjs); spec 4.2 E7; #22, #23 [secondary]"
+      },
+      {
+        "quantity": "follower_peak_decel_mps2",
+        "reference_event": null,
+        "verdict": "record_only",
+        "source": "new measure built in Task 17, starting from the pileup demo's first_contacts and crash outputs (research/corridor-pileup-demo.mjs); spec 4.2 E7; #22, #23 [secondary]"
+      },
+      {
+        "quantity": "follower_first_brake_tick",
+        "reference_event": null,
+        "verdict": "record_only",
+        "source": "new measure built in Task 17, starting from the pileup demo's first_contacts and crash outputs (research/corridor-pileup-demo.mjs); spec 4.2 E7; #22, #23 [secondary]"
+      },
+      {
+        "quantity": "recovery_time_s",
+        "reference_event": null,
+        "verdict": "record_only",
+        "source": "new measure built in Task 17, starting from the pileup demo's first_contacts and crash outputs (research/corridor-pileup-demo.mjs); spec 4.2 E7; #22, #23 [secondary]"
+      }
+    ],
+    "baseline_scenario": "pileup",
+    "baseline_note": null
+  },
+  {
+    "id": "E7.nb_front.adjacent_lane",
+    "event": "E7",
+    "originator": "nb_front",
+    "reactor": "adjacent_lane",
+    "status": "active",
+    "reason": null,
+    "depends_on": [
+      "G8",
+      "R7"
+    ],
+    "injection": {
+      "mechanism": "scripted-contact-chain",
+      "existing_script": "research/corridor-pileup-demo.mjs"
+    },
+    "measures": [
+      {
+        "quantity": "first_contact_count",
+        "reference_event": null,
+        "verdict": "record_only",
+        "source": "new measure built in Task 17, starting from the pileup demo's first_contacts and crash outputs (research/corridor-pileup-demo.mjs); spec 4.2 E7; #22, #23 [secondary]"
+      },
+      {
+        "quantity": "follower_peak_decel_mps2",
+        "reference_event": null,
+        "verdict": "record_only",
+        "source": "new measure built in Task 17, starting from the pileup demo's first_contacts and crash outputs (research/corridor-pileup-demo.mjs); spec 4.2 E7; #22, #23 [secondary]"
+      },
+      {
+        "quantity": "follower_first_brake_tick",
+        "reference_event": null,
+        "verdict": "record_only",
+        "source": "new measure built in Task 17, starting from the pileup demo's first_contacts and crash outputs (research/corridor-pileup-demo.mjs); spec 4.2 E7; #22, #23 [secondary]"
+      },
+      {
+        "quantity": "recovery_time_s",
+        "reference_event": null,
+        "verdict": "record_only",
+        "source": "new measure built in Task 17, starting from the pileup demo's first_contacts and crash outputs (research/corridor-pileup-demo.mjs); spec 4.2 E7; #22, #23 [secondary]"
+      }
+    ],
+    "baseline_scenario": "pileup",
+    "baseline_note": null
+  },
+  {
+    "id": "E7.nb_front.oncoming",
+    "event": "E7",
+    "originator": "nb_front",
+    "reactor": "oncoming",
+    "status": "na",
+    "reason": "不在規格 §4.2 定義的互動內，無依據也無機制",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E7.nb_front.motorcycle",
+    "event": "E7",
+    "originator": "nb_front",
+    "reactor": "motorcycle",
+    "status": "pending_dependency",
+    "reason": "待 G6（機車、騎士摔車）",
+    "depends_on": [
+      "G6"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E7.nb_front.pedestrian",
+    "event": "E7",
+    "originator": "nb_front",
+    "reactor": "pedestrian",
+    "status": "pending_dependency",
+    "reason": "待 G16（二維行人）",
+    "depends_on": [
+      "G16"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E7.nb_rear.ego",
+    "event": "E7",
+    "originator": "nb_rear",
+    "reactor": "ego",
+    "status": "pending_dependency",
+    "reason": "待 P3（自車接觸仲裁）",
+    "depends_on": [
+      "P3"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E7.nb_rear.same_lane_rear",
+    "event": "E7",
+    "originator": "nb_rear",
+    "reactor": "same_lane_rear",
+    "status": "active",
+    "reason": null,
+    "depends_on": [
+      "G8",
+      "R7"
+    ],
+    "injection": {
+      "mechanism": "scripted-contact-chain",
+      "existing_script": "research/corridor-pileup-demo.mjs"
+    },
+    "measures": [
+      {
+        "quantity": "first_contact_count",
+        "reference_event": null,
+        "verdict": "record_only",
+        "source": "new measure built in Task 17, starting from the pileup demo's first_contacts and crash outputs (research/corridor-pileup-demo.mjs); spec 4.2 E7; #22, #23 [secondary]"
+      },
+      {
+        "quantity": "follower_peak_decel_mps2",
+        "reference_event": null,
+        "verdict": "record_only",
+        "source": "new measure built in Task 17, starting from the pileup demo's first_contacts and crash outputs (research/corridor-pileup-demo.mjs); spec 4.2 E7; #22, #23 [secondary]"
+      },
+      {
+        "quantity": "follower_first_brake_tick",
+        "reference_event": null,
+        "verdict": "record_only",
+        "source": "new measure built in Task 17, starting from the pileup demo's first_contacts and crash outputs (research/corridor-pileup-demo.mjs); spec 4.2 E7; #22, #23 [secondary]"
+      },
+      {
+        "quantity": "recovery_time_s",
+        "reference_event": null,
+        "verdict": "record_only",
+        "source": "new measure built in Task 17, starting from the pileup demo's first_contacts and crash outputs (research/corridor-pileup-demo.mjs); spec 4.2 E7; #22, #23 [secondary]"
+      }
+    ],
+    "baseline_scenario": "pileup",
+    "baseline_note": null
+  },
+  {
+    "id": "E7.nb_rear.adjacent_lane",
+    "event": "E7",
+    "originator": "nb_rear",
+    "reactor": "adjacent_lane",
+    "status": "active",
+    "reason": null,
+    "depends_on": [
+      "G8",
+      "R7"
+    ],
+    "injection": {
+      "mechanism": "scripted-contact-chain",
+      "existing_script": "research/corridor-pileup-demo.mjs"
+    },
+    "measures": [
+      {
+        "quantity": "first_contact_count",
+        "reference_event": null,
+        "verdict": "record_only",
+        "source": "new measure built in Task 17, starting from the pileup demo's first_contacts and crash outputs (research/corridor-pileup-demo.mjs); spec 4.2 E7; #22, #23 [secondary]"
+      },
+      {
+        "quantity": "follower_peak_decel_mps2",
+        "reference_event": null,
+        "verdict": "record_only",
+        "source": "new measure built in Task 17, starting from the pileup demo's first_contacts and crash outputs (research/corridor-pileup-demo.mjs); spec 4.2 E7; #22, #23 [secondary]"
+      },
+      {
+        "quantity": "follower_first_brake_tick",
+        "reference_event": null,
+        "verdict": "record_only",
+        "source": "new measure built in Task 17, starting from the pileup demo's first_contacts and crash outputs (research/corridor-pileup-demo.mjs); spec 4.2 E7; #22, #23 [secondary]"
+      },
+      {
+        "quantity": "recovery_time_s",
+        "reference_event": null,
+        "verdict": "record_only",
+        "source": "new measure built in Task 17, starting from the pileup demo's first_contacts and crash outputs (research/corridor-pileup-demo.mjs); spec 4.2 E7; #22, #23 [secondary]"
+      }
+    ],
+    "baseline_scenario": "pileup",
+    "baseline_note": null
+  },
+  {
+    "id": "E7.nb_rear.oncoming",
+    "event": "E7",
+    "originator": "nb_rear",
+    "reactor": "oncoming",
+    "status": "na",
+    "reason": "不在規格 §4.2 定義的互動內，無依據也無機制",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E7.nb_rear.motorcycle",
+    "event": "E7",
+    "originator": "nb_rear",
+    "reactor": "motorcycle",
+    "status": "pending_dependency",
+    "reason": "待 G6（機車、騎士摔車）",
+    "depends_on": [
+      "G6"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E7.nb_rear.pedestrian",
+    "event": "E7",
+    "originator": "nb_rear",
+    "reactor": "pedestrian",
+    "status": "pending_dependency",
+    "reason": "待 G16（二維行人）",
+    "depends_on": [
+      "G16"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E7.nb_side.ego",
+    "event": "E7",
+    "originator": "nb_side",
+    "reactor": "ego",
+    "status": "pending_dependency",
+    "reason": "待 P3（自車接觸仲裁）",
+    "depends_on": [
+      "P3"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E7.nb_side.same_lane_rear",
+    "event": "E7",
+    "originator": "nb_side",
+    "reactor": "same_lane_rear",
+    "status": "active",
+    "reason": null,
+    "depends_on": [
+      "G8",
+      "R7"
+    ],
+    "injection": {
+      "mechanism": "scripted-contact-chain",
+      "existing_script": "research/corridor-pileup-demo.mjs"
+    },
+    "measures": [
+      {
+        "quantity": "first_contact_count",
+        "reference_event": null,
+        "verdict": "record_only",
+        "source": "new measure built in Task 17, starting from the pileup demo's first_contacts and crash outputs (research/corridor-pileup-demo.mjs); spec 4.2 E7; #22, #23 [secondary]"
+      },
+      {
+        "quantity": "follower_peak_decel_mps2",
+        "reference_event": null,
+        "verdict": "record_only",
+        "source": "new measure built in Task 17, starting from the pileup demo's first_contacts and crash outputs (research/corridor-pileup-demo.mjs); spec 4.2 E7; #22, #23 [secondary]"
+      },
+      {
+        "quantity": "follower_first_brake_tick",
+        "reference_event": null,
+        "verdict": "record_only",
+        "source": "new measure built in Task 17, starting from the pileup demo's first_contacts and crash outputs (research/corridor-pileup-demo.mjs); spec 4.2 E7; #22, #23 [secondary]"
+      },
+      {
+        "quantity": "recovery_time_s",
+        "reference_event": null,
+        "verdict": "record_only",
+        "source": "new measure built in Task 17, starting from the pileup demo's first_contacts and crash outputs (research/corridor-pileup-demo.mjs); spec 4.2 E7; #22, #23 [secondary]"
+      }
+    ],
+    "baseline_scenario": "pileup",
+    "baseline_note": null
+  },
+  {
+    "id": "E7.nb_side.adjacent_lane",
+    "event": "E7",
+    "originator": "nb_side",
+    "reactor": "adjacent_lane",
+    "status": "active",
+    "reason": null,
+    "depends_on": [
+      "G8",
+      "R7"
+    ],
+    "injection": {
+      "mechanism": "scripted-contact-chain",
+      "existing_script": "research/corridor-pileup-demo.mjs"
+    },
+    "measures": [
+      {
+        "quantity": "first_contact_count",
+        "reference_event": null,
+        "verdict": "record_only",
+        "source": "new measure built in Task 17, starting from the pileup demo's first_contacts and crash outputs (research/corridor-pileup-demo.mjs); spec 4.2 E7; #22, #23 [secondary]"
+      },
+      {
+        "quantity": "follower_peak_decel_mps2",
+        "reference_event": null,
+        "verdict": "record_only",
+        "source": "new measure built in Task 17, starting from the pileup demo's first_contacts and crash outputs (research/corridor-pileup-demo.mjs); spec 4.2 E7; #22, #23 [secondary]"
+      },
+      {
+        "quantity": "follower_first_brake_tick",
+        "reference_event": null,
+        "verdict": "record_only",
+        "source": "new measure built in Task 17, starting from the pileup demo's first_contacts and crash outputs (research/corridor-pileup-demo.mjs); spec 4.2 E7; #22, #23 [secondary]"
+      },
+      {
+        "quantity": "recovery_time_s",
+        "reference_event": null,
+        "verdict": "record_only",
+        "source": "new measure built in Task 17, starting from the pileup demo's first_contacts and crash outputs (research/corridor-pileup-demo.mjs); spec 4.2 E7; #22, #23 [secondary]"
+      }
+    ],
+    "baseline_scenario": "pileup",
+    "baseline_note": null
+  },
+  {
+    "id": "E7.nb_side.oncoming",
+    "event": "E7",
+    "originator": "nb_side",
+    "reactor": "oncoming",
+    "status": "na",
+    "reason": "不在規格 §4.2 定義的互動內，無依據也無機制",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E7.nb_side.motorcycle",
+    "event": "E7",
+    "originator": "nb_side",
+    "reactor": "motorcycle",
+    "status": "pending_dependency",
+    "reason": "待 G6（機車、騎士摔車）",
+    "depends_on": [
+      "G6"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E7.nb_side.pedestrian",
+    "event": "E7",
+    "originator": "nb_side",
+    "reactor": "pedestrian",
+    "status": "pending_dependency",
+    "reason": "待 G16（二維行人）",
+    "depends_on": [
+      "G16"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E7.oncoming.ego",
+    "event": "E7",
+    "originator": "oncoming",
+    "reactor": "ego",
+    "status": "pending_mechanism",
+    "reason": "無注入機制；K1 只有中央分隔侵入的示範（corridor-median-intrusion.mjs）",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E7.oncoming.same_lane_rear",
+    "event": "E7",
+    "originator": "oncoming",
+    "reactor": "same_lane_rear",
+    "status": "pending_mechanism",
+    "reason": "無注入機制；K1 只有中央分隔侵入的示範（corridor-median-intrusion.mjs）",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E7.oncoming.adjacent_lane",
+    "event": "E7",
+    "originator": "oncoming",
+    "reactor": "adjacent_lane",
+    "status": "pending_mechanism",
+    "reason": "無注入機制；K1 只有中央分隔侵入的示範（corridor-median-intrusion.mjs）",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E7.oncoming.oncoming",
+    "event": "E7",
+    "originator": "oncoming",
+    "reactor": "oncoming",
+    "status": "pending_mechanism",
+    "reason": "無注入機制；K1 只有中央分隔侵入的示範（corridor-median-intrusion.mjs）",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E7.oncoming.motorcycle",
+    "event": "E7",
+    "originator": "oncoming",
+    "reactor": "motorcycle",
+    "status": "pending_mechanism",
+    "reason": "無注入機制；K1 只有中央分隔侵入的示範（corridor-median-intrusion.mjs）",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E7.oncoming.pedestrian",
+    "event": "E7",
+    "originator": "oncoming",
+    "reactor": "pedestrian",
+    "status": "pending_mechanism",
+    "reason": "無注入機制；K1 只有中央分隔侵入的示範（corridor-median-intrusion.mjs）",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E7.ramp_merge.ego",
+    "event": "E7",
+    "originator": "ramp_merge",
+    "reactor": "ego",
+    "status": "pending_mechanism",
+    "reason": "無注入機制；K1 只有中央分隔侵入的示範（corridor-median-intrusion.mjs）",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E7.ramp_merge.same_lane_rear",
+    "event": "E7",
+    "originator": "ramp_merge",
+    "reactor": "same_lane_rear",
+    "status": "pending_mechanism",
+    "reason": "無注入機制；K1 只有中央分隔侵入的示範（corridor-median-intrusion.mjs）",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E7.ramp_merge.adjacent_lane",
+    "event": "E7",
+    "originator": "ramp_merge",
+    "reactor": "adjacent_lane",
+    "status": "pending_mechanism",
+    "reason": "無注入機制；K1 只有中央分隔侵入的示範（corridor-median-intrusion.mjs）",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E7.ramp_merge.oncoming",
+    "event": "E7",
+    "originator": "ramp_merge",
+    "reactor": "oncoming",
+    "status": "pending_mechanism",
+    "reason": "無注入機制；K1 只有中央分隔侵入的示範（corridor-median-intrusion.mjs）",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E7.ramp_merge.motorcycle",
+    "event": "E7",
+    "originator": "ramp_merge",
+    "reactor": "motorcycle",
+    "status": "pending_mechanism",
+    "reason": "無注入機制；K1 只有中央分隔侵入的示範（corridor-median-intrusion.mjs）",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E7.ramp_merge.pedestrian",
+    "event": "E7",
+    "originator": "ramp_merge",
+    "reactor": "pedestrian",
+    "status": "pending_mechanism",
+    "reason": "無注入機制；K1 只有中央分隔侵入的示範（corridor-median-intrusion.mjs）",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E7.motorcycle.ego",
+    "event": "E7",
+    "originator": "motorcycle",
+    "reactor": "ego",
+    "status": "pending_dependency",
+    "reason": "待 G6（機車、騎士摔車）",
+    "depends_on": [
+      "G6"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E7.motorcycle.same_lane_rear",
+    "event": "E7",
+    "originator": "motorcycle",
+    "reactor": "same_lane_rear",
+    "status": "pending_dependency",
+    "reason": "待 G6（機車、騎士摔車）",
+    "depends_on": [
+      "G6"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E7.motorcycle.adjacent_lane",
+    "event": "E7",
+    "originator": "motorcycle",
+    "reactor": "adjacent_lane",
+    "status": "pending_dependency",
+    "reason": "待 G6（機車、騎士摔車）",
+    "depends_on": [
+      "G6"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E7.motorcycle.oncoming",
+    "event": "E7",
+    "originator": "motorcycle",
+    "reactor": "oncoming",
+    "status": "pending_dependency",
+    "reason": "待 G6（機車、騎士摔車）",
+    "depends_on": [
+      "G6"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E7.motorcycle.motorcycle",
+    "event": "E7",
+    "originator": "motorcycle",
+    "reactor": "motorcycle",
+    "status": "pending_dependency",
+    "reason": "待 G6（機車、騎士摔車）",
+    "depends_on": [
+      "G6"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E7.motorcycle.pedestrian",
+    "event": "E7",
+    "originator": "motorcycle",
+    "reactor": "pedestrian",
+    "status": "pending_dependency",
+    "reason": "待 G6、G16（機車、騎士摔車；二維行人）",
+    "depends_on": [
+      "G6",
+      "G16"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E7.pedestrian.ego",
+    "event": "E7",
+    "originator": "pedestrian",
+    "reactor": "ego",
+    "status": "pending_dependency",
+    "reason": "待 G16（二維行人）",
+    "depends_on": [
+      "G16"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E7.pedestrian.same_lane_rear",
+    "event": "E7",
+    "originator": "pedestrian",
+    "reactor": "same_lane_rear",
+    "status": "pending_dependency",
+    "reason": "待 G16（二維行人）",
+    "depends_on": [
+      "G16"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E7.pedestrian.adjacent_lane",
+    "event": "E7",
+    "originator": "pedestrian",
+    "reactor": "adjacent_lane",
+    "status": "pending_dependency",
+    "reason": "待 G16（二維行人）",
+    "depends_on": [
+      "G16"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E7.pedestrian.oncoming",
+    "event": "E7",
+    "originator": "pedestrian",
+    "reactor": "oncoming",
+    "status": "pending_dependency",
+    "reason": "待 G16（二維行人）",
+    "depends_on": [
+      "G16"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E7.pedestrian.motorcycle",
+    "event": "E7",
+    "originator": "pedestrian",
+    "reactor": "motorcycle",
+    "status": "pending_dependency",
+    "reason": "待 G6、G16（機車、騎士摔車；二維行人）",
+    "depends_on": [
+      "G6",
+      "G16"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E7.pedestrian.pedestrian",
+    "event": "E7",
+    "originator": "pedestrian",
+    "reactor": "pedestrian",
+    "status": "pending_dependency",
+    "reason": "待 G16（二維行人）",
+    "depends_on": [
+      "G16"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E8.ego.ego",
+    "event": "E8",
+    "originator": "ego",
+    "reactor": "ego",
+    "status": "na",
+    "reason": "自車決策是被測演算法，只驗動態（第一層）與接觸（P3）",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E8.ego.same_lane_rear",
+    "event": "E8",
+    "originator": "ego",
+    "reactor": "same_lane_rear",
+    "status": "na",
+    "reason": "不在規格 §4.2 定義的互動內，無依據也無機制",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E8.ego.adjacent_lane",
+    "event": "E8",
+    "originator": "ego",
+    "reactor": "adjacent_lane",
+    "status": "na",
+    "reason": "不在規格 §4.2 定義的互動內，無依據也無機制",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E8.ego.oncoming",
+    "event": "E8",
+    "originator": "ego",
+    "reactor": "oncoming",
+    "status": "na",
+    "reason": "不在規格 §4.2 定義的互動內，無依據也無機制",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E8.ego.motorcycle",
+    "event": "E8",
+    "originator": "ego",
+    "reactor": "motorcycle",
+    "status": "pending_dependency",
+    "reason": "待 G6（機車、騎士摔車）",
+    "depends_on": [
+      "G6"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E8.ego.pedestrian",
+    "event": "E8",
+    "originator": "ego",
+    "reactor": "pedestrian",
+    "status": "pending_dependency",
+    "reason": "待 G16（二維行人）",
+    "depends_on": [
+      "G16"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E8.nb_front.ego",
+    "event": "E8",
+    "originator": "nb_front",
+    "reactor": "ego",
+    "status": "na",
+    "reason": "自車決策是被測演算法，只驗動態（第一層）與接觸（P3）",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E8.nb_front.same_lane_rear",
+    "event": "E8",
+    "originator": "nb_front",
+    "reactor": "same_lane_rear",
+    "status": "active",
+    "reason": null,
+    "depends_on": [
+      "R8"
+    ],
+    "injection": {
+      "mechanism": "road_incidents-closure",
+      "existing_script": null
+    },
+    "measures": [
+      {
+        "quantity": "speed_reduction_mps",
+        "reference_event": null,
+        "verdict": "record_only",
+        "source": "#21 [secondary]"
+      },
+      {
+        "quantity": "detour_count",
+        "reference_event": null,
+        "verdict": "record_only",
+        "source": "#21 [secondary]"
+      }
+    ],
+    "baseline_scenario": null,
+    "baseline_note": "甲期尚無基準量測碼"
+  },
+  {
+    "id": "E8.nb_front.adjacent_lane",
+    "event": "E8",
+    "originator": "nb_front",
+    "reactor": "adjacent_lane",
+    "status": "active",
+    "reason": null,
+    "depends_on": [
+      "R8"
+    ],
+    "injection": {
+      "mechanism": "road_incidents-closure",
+      "existing_script": null
+    },
+    "measures": [
+      {
+        "quantity": "speed_reduction_mps",
+        "reference_event": null,
+        "verdict": "record_only",
+        "source": "#21 [secondary]"
+      },
+      {
+        "quantity": "detour_count",
+        "reference_event": null,
+        "verdict": "record_only",
+        "source": "#21 [secondary]"
+      }
+    ],
+    "baseline_scenario": null,
+    "baseline_note": "甲期尚無基準量測碼"
+  },
+  {
+    "id": "E8.nb_front.oncoming",
+    "event": "E8",
+    "originator": "nb_front",
+    "reactor": "oncoming",
+    "status": "pending_dependency",
+    "reason": "待 R8（對向車反應規則）",
+    "depends_on": [
+      "R8"
+    ],
+    "injection": {
+      "mechanism": "road_incidents-closure",
+      "existing_script": null
+    },
+    "measures": [
+      {
+        "quantity": "speed_reduction_mps",
+        "reference_event": null,
+        "verdict": "record_only",
+        "source": "#21 [secondary]"
+      },
+      {
+        "quantity": "detour_count",
+        "reference_event": null,
+        "verdict": "record_only",
+        "source": "#21 [secondary]"
+      }
+    ],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E8.nb_front.motorcycle",
+    "event": "E8",
+    "originator": "nb_front",
+    "reactor": "motorcycle",
+    "status": "pending_dependency",
+    "reason": "待 G6（機車、騎士摔車）",
+    "depends_on": [
+      "G6"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E8.nb_front.pedestrian",
+    "event": "E8",
+    "originator": "nb_front",
+    "reactor": "pedestrian",
+    "status": "pending_dependency",
+    "reason": "待 G16（二維行人）",
+    "depends_on": [
+      "G16"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E8.nb_rear.ego",
+    "event": "E8",
+    "originator": "nb_rear",
+    "reactor": "ego",
+    "status": "na",
+    "reason": "自車決策是被測演算法，只驗動態（第一層）與接觸（P3）",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E8.nb_rear.same_lane_rear",
+    "event": "E8",
+    "originator": "nb_rear",
+    "reactor": "same_lane_rear",
+    "status": "na",
+    "reason": "不在規格 §4.2 定義的互動內，無依據也無機制",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E8.nb_rear.adjacent_lane",
+    "event": "E8",
+    "originator": "nb_rear",
+    "reactor": "adjacent_lane",
+    "status": "na",
+    "reason": "不在規格 §4.2 定義的互動內，無依據也無機制",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E8.nb_rear.oncoming",
+    "event": "E8",
+    "originator": "nb_rear",
+    "reactor": "oncoming",
+    "status": "na",
+    "reason": "不在規格 §4.2 定義的互動內，無依據也無機制",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E8.nb_rear.motorcycle",
+    "event": "E8",
+    "originator": "nb_rear",
+    "reactor": "motorcycle",
+    "status": "pending_dependency",
+    "reason": "待 G6（機車、騎士摔車）",
+    "depends_on": [
+      "G6"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E8.nb_rear.pedestrian",
+    "event": "E8",
+    "originator": "nb_rear",
+    "reactor": "pedestrian",
+    "status": "pending_dependency",
+    "reason": "待 G16（二維行人）",
+    "depends_on": [
+      "G16"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E8.nb_side.ego",
+    "event": "E8",
+    "originator": "nb_side",
+    "reactor": "ego",
+    "status": "na",
+    "reason": "自車決策是被測演算法，只驗動態（第一層）與接觸（P3）",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E8.nb_side.same_lane_rear",
+    "event": "E8",
+    "originator": "nb_side",
+    "reactor": "same_lane_rear",
+    "status": "na",
+    "reason": "不在規格 §4.2 定義的互動內，無依據也無機制",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E8.nb_side.adjacent_lane",
+    "event": "E8",
+    "originator": "nb_side",
+    "reactor": "adjacent_lane",
+    "status": "na",
+    "reason": "不在規格 §4.2 定義的互動內，無依據也無機制",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E8.nb_side.oncoming",
+    "event": "E8",
+    "originator": "nb_side",
+    "reactor": "oncoming",
+    "status": "na",
+    "reason": "不在規格 §4.2 定義的互動內，無依據也無機制",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E8.nb_side.motorcycle",
+    "event": "E8",
+    "originator": "nb_side",
+    "reactor": "motorcycle",
+    "status": "pending_dependency",
+    "reason": "待 G6（機車、騎士摔車）",
+    "depends_on": [
+      "G6"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E8.nb_side.pedestrian",
+    "event": "E8",
+    "originator": "nb_side",
+    "reactor": "pedestrian",
+    "status": "pending_dependency",
+    "reason": "待 G16（二維行人）",
+    "depends_on": [
+      "G16"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E8.oncoming.ego",
+    "event": "E8",
+    "originator": "oncoming",
+    "reactor": "ego",
+    "status": "pending_mechanism",
+    "reason": "無注入機制；K1 只有中央分隔侵入的示範（corridor-median-intrusion.mjs）",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E8.oncoming.same_lane_rear",
+    "event": "E8",
+    "originator": "oncoming",
+    "reactor": "same_lane_rear",
+    "status": "pending_mechanism",
+    "reason": "無注入機制；K1 只有中央分隔侵入的示範（corridor-median-intrusion.mjs）",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E8.oncoming.adjacent_lane",
+    "event": "E8",
+    "originator": "oncoming",
+    "reactor": "adjacent_lane",
+    "status": "pending_mechanism",
+    "reason": "無注入機制；K1 只有中央分隔侵入的示範（corridor-median-intrusion.mjs）",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E8.oncoming.oncoming",
+    "event": "E8",
+    "originator": "oncoming",
+    "reactor": "oncoming",
+    "status": "pending_mechanism",
+    "reason": "無注入機制；K1 只有中央分隔侵入的示範（corridor-median-intrusion.mjs）",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E8.oncoming.motorcycle",
+    "event": "E8",
+    "originator": "oncoming",
+    "reactor": "motorcycle",
+    "status": "pending_mechanism",
+    "reason": "無注入機制；K1 只有中央分隔侵入的示範（corridor-median-intrusion.mjs）",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E8.oncoming.pedestrian",
+    "event": "E8",
+    "originator": "oncoming",
+    "reactor": "pedestrian",
+    "status": "pending_mechanism",
+    "reason": "無注入機制；K1 只有中央分隔侵入的示範（corridor-median-intrusion.mjs）",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E8.ramp_merge.ego",
+    "event": "E8",
+    "originator": "ramp_merge",
+    "reactor": "ego",
+    "status": "pending_mechanism",
+    "reason": "無注入機制；K1 只有中央分隔侵入的示範（corridor-median-intrusion.mjs）",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E8.ramp_merge.same_lane_rear",
+    "event": "E8",
+    "originator": "ramp_merge",
+    "reactor": "same_lane_rear",
+    "status": "pending_mechanism",
+    "reason": "無注入機制；K1 只有中央分隔侵入的示範（corridor-median-intrusion.mjs）",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E8.ramp_merge.adjacent_lane",
+    "event": "E8",
+    "originator": "ramp_merge",
+    "reactor": "adjacent_lane",
+    "status": "pending_mechanism",
+    "reason": "無注入機制；K1 只有中央分隔侵入的示範（corridor-median-intrusion.mjs）",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E8.ramp_merge.oncoming",
+    "event": "E8",
+    "originator": "ramp_merge",
+    "reactor": "oncoming",
+    "status": "pending_mechanism",
+    "reason": "無注入機制；K1 只有中央分隔侵入的示範（corridor-median-intrusion.mjs）",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E8.ramp_merge.motorcycle",
+    "event": "E8",
+    "originator": "ramp_merge",
+    "reactor": "motorcycle",
+    "status": "pending_mechanism",
+    "reason": "無注入機制；K1 只有中央分隔侵入的示範（corridor-median-intrusion.mjs）",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E8.ramp_merge.pedestrian",
+    "event": "E8",
+    "originator": "ramp_merge",
+    "reactor": "pedestrian",
+    "status": "pending_mechanism",
+    "reason": "無注入機制；K1 只有中央分隔侵入的示範（corridor-median-intrusion.mjs）",
+    "depends_on": [],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E8.motorcycle.ego",
+    "event": "E8",
+    "originator": "motorcycle",
+    "reactor": "ego",
+    "status": "pending_dependency",
+    "reason": "待 G6（機車、騎士摔車）",
+    "depends_on": [
+      "G6"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E8.motorcycle.same_lane_rear",
+    "event": "E8",
+    "originator": "motorcycle",
+    "reactor": "same_lane_rear",
+    "status": "pending_dependency",
+    "reason": "待 G6（機車、騎士摔車）",
+    "depends_on": [
+      "G6"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E8.motorcycle.adjacent_lane",
+    "event": "E8",
+    "originator": "motorcycle",
+    "reactor": "adjacent_lane",
+    "status": "pending_dependency",
+    "reason": "待 G6（機車、騎士摔車）",
+    "depends_on": [
+      "G6"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E8.motorcycle.oncoming",
+    "event": "E8",
+    "originator": "motorcycle",
+    "reactor": "oncoming",
+    "status": "pending_dependency",
+    "reason": "待 G6（機車、騎士摔車）",
+    "depends_on": [
+      "G6"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E8.motorcycle.motorcycle",
+    "event": "E8",
+    "originator": "motorcycle",
+    "reactor": "motorcycle",
+    "status": "pending_dependency",
+    "reason": "待 G6（機車、騎士摔車）",
+    "depends_on": [
+      "G6"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E8.motorcycle.pedestrian",
+    "event": "E8",
+    "originator": "motorcycle",
+    "reactor": "pedestrian",
+    "status": "pending_dependency",
+    "reason": "待 G6、G16（機車、騎士摔車；二維行人）",
+    "depends_on": [
+      "G6",
+      "G16"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E8.pedestrian.ego",
+    "event": "E8",
+    "originator": "pedestrian",
+    "reactor": "ego",
+    "status": "pending_dependency",
+    "reason": "待 G16（二維行人）",
+    "depends_on": [
+      "G16"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E8.pedestrian.same_lane_rear",
+    "event": "E8",
+    "originator": "pedestrian",
+    "reactor": "same_lane_rear",
+    "status": "pending_dependency",
+    "reason": "待 G16（二維行人）",
+    "depends_on": [
+      "G16"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E8.pedestrian.adjacent_lane",
+    "event": "E8",
+    "originator": "pedestrian",
+    "reactor": "adjacent_lane",
+    "status": "pending_dependency",
+    "reason": "待 G16（二維行人）",
+    "depends_on": [
+      "G16"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E8.pedestrian.oncoming",
+    "event": "E8",
+    "originator": "pedestrian",
+    "reactor": "oncoming",
+    "status": "pending_dependency",
+    "reason": "待 G16（二維行人）",
+    "depends_on": [
+      "G16"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E8.pedestrian.motorcycle",
+    "event": "E8",
+    "originator": "pedestrian",
+    "reactor": "motorcycle",
+    "status": "pending_dependency",
+    "reason": "待 G6、G16（機車、騎士摔車；二維行人）",
+    "depends_on": [
+      "G6",
+      "G16"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  },
+  {
+    "id": "E8.pedestrian.pedestrian",
+    "event": "E8",
+    "originator": "pedestrian",
+    "reactor": "pedestrian",
+    "status": "pending_dependency",
+    "reason": "待 G16（二維行人）",
+    "depends_on": [
+      "G16"
+    ],
+    "injection": null,
+    "measures": [],
+    "baseline_scenario": null,
+    "baseline_note": null
+  }
+]

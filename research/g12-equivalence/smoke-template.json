@@ -1,0 +1,12 @@
+{
+  "_comment": "test fixture, not a model value: the G12 F0 Task 11 smoke template (2 lanes, 1 entrance under acceleration_lane dead-end, 1 exit) for the SUMO smoke test and Task 15 Step 4. The exit taper start (1330 m) lies at least Sd = 315 m (table 3.3.1.3, Vd 100 rural) past the dead-end taper end (515 m), so check.buildable is true (Task 7 review A-1).",
+  "rules": { "acceleration_lane": "dead-end" },
+  "params": {
+    "mainline": { "design_speed_kph": 100, "lanes": 2, "length_m": 2000, "road_kind": "freeway", "setting": "rural", "speed_limit_mps": 27.77777777777778 },
+    "elements": [
+      { "kind": "entrance_parallel", "id": "e1", "side": "right", "at_m": 300, "ramp_lanes": 1, "ramp_design_speed_kph": 60, "ramp_length_m": 150 },
+      { "kind": "exit_parallel", "id": "x1", "side": "right", "at_m": 1500, "ramp_lanes": 1, "ramp_design_speed_kph": 60, "ramp_length_m": 150 }
+    ],
+    "vehicle_types": ["car"]
+  }
+}

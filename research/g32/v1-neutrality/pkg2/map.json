@@ -1,0 +1,261 @@
+{
+  "topology_version": "connected-3d-v1",
+  "lanes": [
+    {
+      "id": "approach",
+      "centerline_m": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          45,
+          0,
+          0
+        ]
+      ],
+      "successors": [
+        "receiving",
+        "south-exit"
+      ],
+      "width_m": 4.5,
+      "allowed_types": [
+        "car",
+        "motorcycle"
+      ]
+    },
+    {
+      "id": "receiving",
+      "centerline_m": [
+        [
+          58,
+          0,
+          0
+        ],
+        [
+          64,
+          0,
+          0
+        ]
+      ],
+      "successors": [
+        "east-exit"
+      ],
+      "width_m": 3.5,
+      "allowed_types": [
+        "car",
+        "motorcycle"
+      ]
+    },
+    {
+      "id": "east-exit",
+      "centerline_m": [
+        [
+          69,
+          0,
+          0
+        ],
+        [
+          110,
+          0,
+          0
+        ]
+      ],
+      "successors": [],
+      "width_m": 3.5,
+      "allowed_types": [
+        "car",
+        "motorcycle"
+      ]
+    },
+    {
+      "id": "south-exit",
+      "centerline_m": [
+        [
+          58,
+          -13,
+          0
+        ],
+        [
+          58,
+          -52,
+          0
+        ]
+      ],
+      "successors": [],
+      "width_m": 3.5,
+      "allowed_types": [
+        "car",
+        "motorcycle"
+      ]
+    }
+  ],
+  "movements": [
+    {
+      "id": "through",
+      "incoming_lane_id": "approach",
+      "outgoing_lane_id": "receiving",
+      "path_m": [
+        [
+          45,
+          0,
+          0
+        ],
+        [
+          58,
+          0,
+          0
+        ]
+      ],
+      "conflict_movement_ids": [
+        "right"
+      ]
+    },
+    {
+      "id": "right",
+      "incoming_lane_id": "approach",
+      "outgoing_lane_id": "south-exit",
+      "speed_limit_mps": 4.5,
+      "path_m": [
+        [
+          45,
+          0,
+          0
+        ],
+        [
+          46.696840498860674,
+          -0.11121680214046503,
+          0
+        ],
+        [
+          48.36464758633277,
+          -0.44296425824211194,
+          0
+        ],
+        [
+          49.97488462074617,
+          -0.9895660773532724,
+          0
+        ],
+        [
+          51.5,
+          -1.7416697508022967,
+          0
+        ],
+        [
+          52.91389857711337,
+          -2.686406576213943,
+          0
+        ],
+        [
+          54.19238815542512,
+          -3.8076118445748817,
+          0
+        ],
+        [
+          55.31359342378606,
+          -5.086101422886632,
+          0
+        ],
+        [
+          56.2583302491977,
+          -6.499999999999998,
+          0
+        ],
+        [
+          57.010433922646726,
+          -8.025115379253831,
+          0
+        ],
+        [
+          57.557035741757886,
+          -9.635352413667231,
+          0
+        ],
+        [
+          57.88878319785954,
+          -11.303159501139328,
+          0
+        ],
+        [
+          58,
+          -13,
+          0
+        ]
+      ]
+    },
+    {
+      "id": "receiving-release",
+      "incoming_lane_id": "receiving",
+      "outgoing_lane_id": "east-exit",
+      "path_m": [
+        [
+          64,
+          0,
+          0
+        ],
+        [
+          69,
+          0,
+          0
+        ]
+      ]
+    }
+  ],
+  "signal_groups": [
+    {
+      "id": "approach-signal",
+      "stop_line_ids": [
+        "approach-stop"
+      ],
+      "movement_ids": [
+        "through",
+        "right"
+      ]
+    },
+    {
+      "id": "receiving-signal",
+      "stop_line_ids": [
+        "receiving-stop"
+      ],
+      "movement_ids": [
+        "receiving-release"
+      ]
+    }
+  ],
+  "stop_lines": [
+    {
+      "id": "approach-stop",
+      "lane_id": "approach",
+      "line_m": [
+        [
+          45,
+          -2.25,
+          0
+        ],
+        [
+          45,
+          2.25,
+          0
+        ]
+      ]
+    },
+    {
+      "id": "receiving-stop",
+      "lane_id": "receiving",
+      "line_m": [
+        [
+          64,
+          -1.75,
+          0
+        ],
+        [
+          64,
+          1.75,
+          0
+        ]
+      ]
+    }
+  ]
+}

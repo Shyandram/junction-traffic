@@ -1,0 +1,6 @@
+heavy_vehicle vA 2 south-out: B crosses stop line at 1.55 s; ticks held 'box' 36
+heavy_vehicle vA 2 west-out: B crosses stop line at 1.55 s; ticks held 'box' 28
+heavy_vehicle vA 1.5 south-out: B crosses stop line at 1.55 s; ticks held 'box' 76
+heavy_vehicle vA 1.5 west-out: B crosses stop line at 1.55 s; ticks held 'box' 68
+car vA 2 south-out: B crosses stop line at 1.55 s; ticks held 'box' 36
+car vA 2 west-out: B crosses stop line at 1.55 s; ticks held 'box' 28

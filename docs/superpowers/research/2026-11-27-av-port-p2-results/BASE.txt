@@ -1,0 +1,46 @@
+AV port P2 BASE (Task 1 Step 1), recorded 2026-11-27 on this host (single host, this date).
+
+BASE 1
+commit: 321f8c6ce7b7ee744c34a96d2cc7f0edbb3d4487 (av-p2; origin/main tip 321f8c6ce7b7ee744c34a96d2cc7f0edbb3d4487, so BASE = main tip, Task 0 / D1 included)
+node: v24.22.3
+NB native build: .verification/av-p2/nbuild/junction_core.node sha256 73b6318db5879772626b22833e24abcf8baeb307e64a1a27ed8bcb911f7efc11
+.junction-env native binary: .junction-env/native-core/junction_core.node sha256 73b6318db5879772626b22833e24abcf8baeb307e64a1a27ed8bcb911f7efc11
+JUNCTION_PYTHON=~/miniconda3/bin/python3
+load (1 min) before each run: JS 4.00, native 1.55, Python 1.19
+
+## js mode (SUITE, TAP in .verification/av-p2/base-js.tap)
+# tests 2603
+# suites 0
+# pass 2566
+# fail 0
+# cancelled 0
+# skipped 37
+# todo 0
+not ok (TAP numbers stripped): none
+
+## native mode (SUITE, TAP in .verification/av-p2/base-native.tap)
+# tests 2603
+# suites 0
+# pass 2601
+# fail 0
+# cancelled 0
+# skipped 2
+# todo 0
+not ok (TAP numbers stripped): none
+
+## Python (port/python)
+`~/miniconda3/bin/python3 -m pytest -q` cannot run here: "No module named pytest" (no Python on this host has pytest; no installs allowed).
+Fallback documented in port/python/tests/test_env.py's docstring: `cd port/python && python3 -I tests/test_env.py` (JS mode):
+  ok   test_check_env
+  ok   test_spaces_follow_the_feature_lists
+  ok   test_same_seed_same_obs
+  ok   test_server_death_raises
+  ok   test_engine_error_keeps_the_client
+  ok   test_non_json_reply_is_protocol_and_close_still_ends_the_server
+  ok   test_unseeded_resets_draw_dev_seeds
+  ok   test_test_split_seed_warns
+  ok   test_discrete_faster_raises_cap
+  ok   test_lane_action_without_options_is_idle_with_a_note
+  ok   test_lane_right_requests_the_zone_on_the_right
+  ok   test_continuous_action_is_the_cap
+  0 failed

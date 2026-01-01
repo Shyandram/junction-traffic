@@ -1,0 +1,2787 @@
+{
+  "type": "f0",
+  "seeds": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "window_s": 600,
+  "provenance": {
+    "sumo_version": "Eclipse SUMO sumo 1.28.0",
+    "sumo_binary": "<repo>/.worktrees/claude-md/.junction-env/sumo/lib/python3.13/site-packages/sumo/bin/sumo",
+    "core_cli": "<repo>/.worktrees/v04/.verification/v04/nbuild/junction_core_cli",
+    "core_commit": "fe3a70d2927cbdd52d711eec283a169cc1d55dae",
+    "core_subject": "Merge v04 T10a: diamond, trumpet, parclo A2 on C++ with gates; successor planner treats own-lane continuation as ordinary; straight_axis tolerance fix",
+    "report_commit": "fe3a70d2927cbdd52d711eec283a169cc1d55dae"
+  },
+  "demand": {
+    "source": "research/g12-equivalence/smoke-demand.json flows, template smoke-template.json",
+    "duration_s": 300,
+    "flows": 4,
+    "veh_per_h": 1800,
+    "speed_factor": "R10 draw, shared by both sides"
+  },
+  "notes": [
+    "Report only. No pass, verdict or tolerance is stated: the table gives each side's numbers and their plain difference.",
+    "Both engines see the same vehicles: the arrivals of the C++ run are the SUMO trips. SUMO seed k is paired with demand seed k.",
+    "lane_flow_veh_h counts station-line crossings over the window divided by the window length; the window is longer than the demand, so it includes the drain.",
+    "Merge position is the fraction of the acceleration lane at which a vehicle's last crossing out of it happens (F0 measures, reference_station basis)."
+  ],
+  "merge_positions": {
+    "unit": "fraction of the acceleration lane length (0 at its start, 1 at its end), pooled over seeds",
+    "junction_cpp": {
+      "n": 81,
+      "mean": 0.432957,
+      "median": 0.5134,
+      "min": 0.1565,
+      "max": 0.5189
+    },
+    "sumo": {
+      "n": 74,
+      "mean": 0.230509,
+      "median": 0.194,
+      "min": 0.1451,
+      "max": 0.5558
+    }
+  },
+  "rows": [
+    {
+      "measure": "mean_speed_mps_samples",
+      "scope": "all",
+      "junction_cpp": {
+        "mean": 19.08612,
+        "sd": 3.419791,
+        "n": 4,
+        "min": 16.110668,
+        "max": 22.710042
+      },
+      "sumo": {
+        "mean": 25.608675,
+        "sd": 0.2297,
+        "n": 4,
+        "min": 25.434179,
+        "max": 25.937303
+      },
+      "junction_minus_sumo": -6.522555
+    },
+    {
+      "measure": "mean_speed_mps_stations",
+      "scope": "all",
+      "junction_cpp": {
+        "mean": 25.360035,
+        "sd": 0.173632,
+        "n": 4,
+        "min": 25.214018,
+        "max": 25.591692
+      },
+      "sumo": {
+        "mean": 25.934207,
+        "sd": 0.182582,
+        "n": 4,
+        "min": 25.744964,
+        "max": 26.183864
+      },
+      "junction_minus_sumo": -0.574172
+    },
+    {
+      "measure": "through_mean_speed_mps_stations",
+      "scope": "all",
+      "junction_cpp": {
+        "mean": 25.716983,
+        "sd": 0.086263,
+        "n": 4,
+        "min": 25.635129,
+        "max": 25.838256
+      },
+      "sumo": {
+        "mean": 25.939175,
+        "sd": 0.185754,
+        "n": 4,
+        "min": 25.74062,
+        "max": 26.189463
+      },
+      "junction_minus_sumo": -0.222192
+    },
+    {
+      "measure": "inserted",
+      "scope": "all",
+      "junction_cpp": {
+        "mean": 147.25,
+        "sd": 8.460693,
+        "n": 4,
+        "min": 138,
+        "max": 158
+      },
+      "sumo": {
+        "mean": 147.25,
+        "sd": 8.460693,
+        "n": 4,
+        "min": 138,
+        "max": 158
+      },
+      "junction_minus_sumo": 0
+    },
+    {
+      "measure": "active_at_end",
+      "scope": "all",
+      "junction_cpp": {
+        "mean": 0,
+        "sd": 0,
+        "n": 4,
+        "min": 0,
+        "max": 0
+      },
+      "sumo": {
+        "mean": 0,
+        "sd": 0,
+        "n": 4,
+        "min": 0,
+        "max": 0
+      },
+      "junction_minus_sumo": 0
+    },
+    {
+      "measure": "merge_count",
+      "scope": "all acceleration lanes",
+      "junction_cpp": {
+        "mean": 20.25,
+        "sd": 1.258306,
+        "n": 4,
+        "min": 19,
+        "max": 22
+      },
+      "sumo": {
+        "mean": 18.5,
+        "sd": 1.732051,
+        "n": 4,
+        "min": 17,
+        "max": 21
+      },
+      "junction_minus_sumo": 1.75
+    },
+    {
+      "measure": "merge_fraction_mean",
+      "scope": "all acceleration lanes",
+      "junction_cpp": {
+        "mean": 0.432103,
+        "sd": 0.028593,
+        "n": 4,
+        "min": 0.4049526315789474,
+        "max": 0.4602449999999999
+      },
+      "sumo": {
+        "mean": 0.230544,
+        "sd": 0.008715,
+        "n": 4,
+        "min": 0.22190000000000001,
+        "max": 0.24232222222222224
+      },
+      "junction_minus_sumo": 0.201559
+    },
+    {
+      "measure": "lane_flow_veh_h",
+      "scope": "decel-x1|3",
+      "junction_cpp": {
+        "mean": 0,
+        "sd": 0,
+        "n": 4,
+        "min": 0,
+        "max": 0
+      },
+      "sumo": {
+        "mean": 0,
+        "sd": 0,
+        "n": 4,
+        "min": 0,
+        "max": 0
+      },
+      "junction_minus_sumo": 0
+    },
+    {
+      "measure": "lane_mean_speed_mps",
+      "scope": "decel-x1|3",
+      "junction_cpp": {
+        "mean": null,
+        "sd": null,
+        "n": 0,
+        "min": null,
+        "max": null
+      },
+      "sumo": {
+        "mean": null,
+        "sd": null,
+        "n": 0,
+        "min": null,
+        "max": null
+      },
+      "junction_minus_sumo": null
+    },
+    {
+      "measure": "lane_flow_veh_h",
+      "scope": "ramp-e1|1",
+      "junction_cpp": {
+        "mean": 81,
+        "sd": 25.21904,
+        "n": 4,
+        "min": 54,
+        "max": 108
+      },
+      "sumo": {
+        "mean": 13.5,
+        "sd": 3,
+        "n": 4,
+        "min": 12,
+        "max": 18
+      },
+      "junction_minus_sumo": 67.5
+    },
+    {
+      "measure": "lane_mean_speed_mps",
+      "scope": "ramp-e1|1",
+      "junction_cpp": {
+        "mean": 7.31202,
+        "sd": 0.045928,
+        "n": 4,
+        "min": 7.257169,
+        "max": 7.352974
+      },
+      "sumo": {
+        "mean": 24.007179,
+        "sd": 2.159911,
+        "n": 4,
+        "min": 21.432843,
+        "max": 26.678896
+      },
+      "junction_minus_sumo": -16.695159
+    },
+    {
+      "measure": "lane_flow_veh_h",
+      "scope": "through-0|0",
+      "junction_cpp": {
+        "mean": 271.5,
+        "sd": 25.632011,
+        "n": 4,
+        "min": 240,
+        "max": 300
+      },
+      "sumo": {
+        "mean": 271.5,
+        "sd": 25.632011,
+        "n": 4,
+        "min": 240,
+        "max": 300
+      },
+      "junction_minus_sumo": 0
+    },
+    {
+      "measure": "lane_mean_speed_mps",
+      "scope": "through-0|0",
+      "junction_cpp": {
+        "mean": 27.081934,
+        "sd": 0.39545,
+        "n": 4,
+        "min": 26.783729,
+        "max": 27.649576
+      },
+      "sumo": {
+        "mean": 27.209768,
+        "sd": 0.358743,
+        "n": 4,
+        "min": 26.991872,
+        "max": 27.741627
+      },
+      "junction_minus_sumo": -0.127834
+    },
+    {
+      "measure": "lane_flow_veh_h",
+      "scope": "through-0|1",
+      "junction_cpp": {
+        "mean": 312,
+        "sd": 25.455844,
+        "n": 4,
+        "min": 288,
+        "max": 348
+      },
+      "sumo": {
+        "mean": 379.5,
+        "sd": 21.563859,
+        "n": 4,
+        "min": 348,
+        "max": 396
+      },
+      "junction_minus_sumo": -67.5
+    },
+    {
+      "measure": "lane_mean_speed_mps",
+      "scope": "through-0|1",
+      "junction_cpp": {
+        "mean": 25.844177,
+        "sd": 0.555407,
+        "n": 4,
+        "min": 25.406601,
+        "max": 26.635555
+      },
+      "sumo": {
+        "mean": 26.634355,
+        "sd": 0.514774,
+        "n": 4,
+        "min": 26.079044,
+        "max": 27.290225
+      },
+      "junction_minus_sumo": -0.790178
+    },
+    {
+      "measure": "lane_flow_veh_h",
+      "scope": "through-0|2",
+      "junction_cpp": {
+        "mean": 393,
+        "sd": 23.2379,
+        "n": 4,
+        "min": 360,
+        "max": 414
+      },
+      "sumo": {
+        "mean": 393,
+        "sd": 23.2379,
+        "n": 4,
+        "min": 360,
+        "max": 414
+      },
+      "junction_minus_sumo": 0
+    },
+    {
+      "measure": "lane_mean_speed_mps",
+      "scope": "through-0|2",
+      "junction_cpp": {
+        "mean": 26.184439,
+        "sd": 0.524332,
+        "n": 4,
+        "min": 25.480566,
+        "max": 26.749716
+      },
+      "sumo": {
+        "mean": 25.603224,
+        "sd": 0.504859,
+        "n": 4,
+        "min": 24.909996,
+        "max": 26.081746
+      },
+      "junction_minus_sumo": 0.581215
+    },
+    {
+      "measure": "lane_flow_veh_h",
+      "scope": "through-0|3",
+      "junction_cpp": {
+        "mean": 541.5,
+        "sd": 29.546573,
+        "n": 4,
+        "min": 498,
+        "max": 564
+      },
+      "sumo": {
+        "mean": 559.5,
+        "sd": 29.137605,
+        "n": 4,
+        "min": 516,
+        "max": 576
+      },
+      "junction_minus_sumo": -18
+    },
+    {
+      "measure": "lane_mean_speed_mps",
+      "scope": "through-0|3",
+      "junction_cpp": {
+        "mean": 24.745759,
+        "sd": 0.418794,
+        "n": 4,
+        "min": 24.202186,
+        "max": 25.204202
+      },
+      "sumo": {
+        "mean": 24.305112,
+        "sd": 0.505003,
+        "n": 4,
+        "min": 23.777781,
+        "max": 24.980649
+      },
+      "junction_minus_sumo": 0.440647
+    },
+    {
+      "measure": "lane_flow_veh_h",
+      "scope": "through-0|4",
+      "junction_cpp": {
+        "mean": 393,
+        "sd": 23.2379,
+        "n": 4,
+        "min": 360,
+        "max": 414
+      },
+      "sumo": {
+        "mean": 411,
+        "sd": 24.248711,
+        "n": 4,
+        "min": 378,
+        "max": 432
+      },
+      "junction_minus_sumo": -18
+    },
+    {
+      "measure": "lane_mean_speed_mps",
+      "scope": "through-0|4",
+      "junction_cpp": {
+        "mean": 24.996115,
+        "sd": 0.569318,
+        "n": 4,
+        "min": 24.208139,
+        "max": 25.568905
+      },
+      "sumo": {
+        "mean": 24.908746,
+        "sd": 0.617403,
+        "n": 4,
+        "min": 24.098878,
+        "max": 25.513133
+      },
+      "junction_minus_sumo": 0.087369
+    },
+    {
+      "measure": "lane_flow_veh_h",
+      "scope": "through-1|0",
+      "junction_cpp": {
+        "mean": 490.5,
+        "sd": 55.290144,
+        "n": 4,
+        "min": 414,
+        "max": 546
+      },
+      "sumo": {
+        "mean": 490.5,
+        "sd": 55.290144,
+        "n": 4,
+        "min": 414,
+        "max": 546
+      },
+      "junction_minus_sumo": 0
+    },
+    {
+      "measure": "lane_mean_speed_mps",
+      "scope": "through-1|0",
+      "junction_cpp": {
+        "mean": 26.894696,
+        "sd": 0.236001,
+        "n": 4,
+        "min": 26.716598,
+        "max": 27.235678
+      },
+      "sumo": {
+        "mean": 27.361879,
+        "sd": 0.196375,
+        "n": 4,
+        "min": 27.168089,
+        "max": 27.609331
+      },
+      "junction_minus_sumo": -0.467183
+    },
+    {
+      "measure": "lane_flow_veh_h",
+      "scope": "through-1|1",
+      "junction_cpp": {
+        "mean": 490.5,
+        "sd": 55.290144,
+        "n": 4,
+        "min": 414,
+        "max": 546
+      },
+      "sumo": {
+        "mean": 490.5,
+        "sd": 55.290144,
+        "n": 4,
+        "min": 414,
+        "max": 546
+      },
+      "junction_minus_sumo": 0
+    },
+    {
+      "measure": "lane_mean_speed_mps",
+      "scope": "through-1|1",
+      "junction_cpp": {
+        "mean": 26.81948,
+        "sd": 0.210824,
+        "n": 4,
+        "min": 26.639459,
+        "max": 27.079398
+      },
+      "sumo": {
+        "mean": 26.395931,
+        "sd": 0.299434,
+        "n": 4,
+        "min": 25.970591,
+        "max": 26.62344
+      },
+      "junction_minus_sumo": 0.423549
+    },
+    {
+      "measure": "lane_flow_veh_h",
+      "scope": "through-1|2",
+      "junction_cpp": {
+        "mean": 490.5,
+        "sd": 55.290144,
+        "n": 4,
+        "min": 414,
+        "max": 546
+      },
+      "sumo": {
+        "mean": 490.5,
+        "sd": 55.290144,
+        "n": 4,
+        "min": 414,
+        "max": 546
+      },
+      "junction_minus_sumo": 0
+    },
+    {
+      "measure": "lane_mean_speed_mps",
+      "scope": "through-1|2",
+      "junction_cpp": {
+        "mean": 25.230284,
+        "sd": 1.079361,
+        "n": 4,
+        "min": 24.045348,
+        "max": 26.386222
+      },
+      "sumo": {
+        "mean": 25.458051,
+        "sd": 0.769312,
+        "n": 4,
+        "min": 24.3475,
+        "max": 26.097139
+      },
+      "junction_minus_sumo": -0.227767
+    },
+    {
+      "measure": "lane_flow_veh_h",
+      "scope": "through-1|3",
+      "junction_cpp": {
+        "mean": 342,
+        "sd": 51.613952,
+        "n": 4,
+        "min": 276,
+        "max": 396
+      },
+      "sumo": {
+        "mean": 324,
+        "sd": 49.234135,
+        "n": 4,
+        "min": 258,
+        "max": 372
+      },
+      "junction_minus_sumo": 18
+    },
+    {
+      "measure": "lane_mean_speed_mps",
+      "scope": "through-1|3",
+      "junction_cpp": {
+        "mean": 23.957199,
+        "sd": 0.783331,
+        "n": 4,
+        "min": 23.228173,
+        "max": 25.015933
+      },
+      "sumo": {
+        "mean": 26.474176,
+        "sd": 0.425169,
+        "n": 4,
+        "min": 25.936129,
+        "max": 26.81567
+      },
+      "junction_minus_sumo": -2.516977
+    },
+    {
+      "measure": "lane_flow_veh_h",
+      "scope": "through-1|4",
+      "junction_cpp": {
+        "mean": 342,
+        "sd": 51.613952,
+        "n": 4,
+        "min": 276,
+        "max": 396
+      },
+      "sumo": {
+        "mean": 324,
+        "sd": 49.234135,
+        "n": 4,
+        "min": 258,
+        "max": 372
+      },
+      "junction_minus_sumo": 18
+    },
+    {
+      "measure": "lane_mean_speed_mps",
+      "scope": "through-1|4",
+      "junction_cpp": {
+        "mean": 25.76477,
+        "sd": 0.446254,
+        "n": 4,
+        "min": 25.334943,
+        "max": 26.367427
+      },
+      "sumo": {
+        "mean": 26.157681,
+        "sd": 0.54587,
+        "n": 4,
+        "min": 25.501019,
+        "max": 26.76443
+      },
+      "junction_minus_sumo": -0.392911
+    },
+    {
+      "measure": "zone_lane_changes",
+      "scope": "req-e1",
+      "junction_cpp": {
+        "mean": 20.25,
+        "sd": 1.258306,
+        "n": 4,
+        "min": 19,
+        "max": 22
+      },
+      "sumo": {
+        "mean": 20.75,
+        "sd": 2.061553,
+        "n": 4,
+        "min": 18,
+        "max": 23
+      },
+      "junction_minus_sumo": -0.5
+    },
+    {
+      "measure": "zone_lane_change_mean_reference_s_m",
+      "scope": "req-e1",
+      "junction_cpp": {
+        "mean": 392.910667,
+        "sd": 6.147379,
+        "n": 4,
+        "min": 387.0735263157894,
+        "max": 398.95965000000007
+      },
+      "sumo": {
+        "mean": 360.344843,
+        "sd": 6.579714,
+        "n": 4,
+        "min": 352.2962222222222,
+        "max": 366.8590476190476
+      },
+      "junction_minus_sumo": 32.565824
+    },
+    {
+      "measure": "zone_lane_changes",
+      "scope": "req-x1-0",
+      "junction_cpp": {
+        "mean": 24.75,
+        "sd": 2.362908,
+        "n": 4,
+        "min": 23,
+        "max": 28
+      },
+      "sumo": {
+        "mean": 24.75,
+        "sd": 2.362908,
+        "n": 4,
+        "min": 23,
+        "max": 28
+      },
+      "junction_minus_sumo": 0
+    },
+    {
+      "measure": "zone_lane_change_mean_reference_s_m",
+      "scope": "req-x1-0",
+      "junction_cpp": {
+        "mean": 1438.590309,
+        "sd": 1.461604,
+        "n": 4,
+        "min": 1437.3605714285713,
+        "max": 1440.3923913043475
+      },
+      "sumo": {
+        "mean": 1434.49826,
+        "sd": 0.29357,
+        "n": 4,
+        "min": 1434.1544799999997,
+        "max": 1434.862608695652
+      },
+      "junction_minus_sumo": 4.092049
+    },
+    {
+      "measure": "zone_lane_changes",
+      "scope": "req-x1-1",
+      "junction_cpp": {
+        "mean": 24.75,
+        "sd": 2.362908,
+        "n": 4,
+        "min": 23,
+        "max": 28
+      },
+      "sumo": {
+        "mean": 27.75,
+        "sd": 2.061553,
+        "n": 4,
+        "min": 26,
+        "max": 30
+      },
+      "junction_minus_sumo": -3
+    },
+    {
+      "measure": "zone_lane_change_mean_reference_s_m",
+      "scope": "req-x1-1",
+      "junction_cpp": {
+        "mean": 1293.410889,
+        "sd": 17.979597,
+        "n": 4,
+        "min": 1276.0276521739127,
+        "max": 1310.4175
+      },
+      "sumo": {
+        "mean": 1110.679703,
+        "sd": 4.649568,
+        "n": 4,
+        "min": 1104.6685333333335,
+        "max": 1114.662423076923
+      },
+      "junction_minus_sumo": 182.731186
+    }
+  ],
+  "per_seed": {
+    "junction_cpp": [
+      {
+        "side": "cpp",
+        "seed": 1,
+        "window_s": 600,
+        "admitted": 144,
+        "inserted": 144,
+        "active_at_end": 0,
+        "mean_speed_mps_samples": 21.300441,
+        "mean_speed_mps_stations": 25.591692,
+        "through_mean_speed_mps_stations": 25.838256,
+        "lanes": [
+          {
+            "key": "decel-x1|3",
+            "lane_id": "decel-x1",
+            "section": 3,
+            "count": 0,
+            "flow_veh_h": 0,
+            "mean_speed_mps": null
+          },
+          {
+            "key": "ramp-e1|1",
+            "lane_id": "ramp-e1",
+            "section": 1,
+            "count": 9,
+            "flow_veh_h": 54,
+            "mean_speed_mps": 7.291167
+          },
+          {
+            "key": "through-0|0",
+            "lane_id": "through-0",
+            "section": 0,
+            "count": 40,
+            "flow_veh_h": 240,
+            "mean_speed_mps": 27.05138
+          },
+          {
+            "key": "through-0|1",
+            "lane_id": "through-0",
+            "section": 1,
+            "count": 51,
+            "flow_veh_h": 306,
+            "mean_speed_mps": 25.517124
+          },
+          {
+            "key": "through-0|2",
+            "lane_id": "through-0",
+            "section": 2,
+            "count": 60,
+            "flow_veh_h": 360,
+            "mean_speed_mps": 26.2439
+          },
+          {
+            "key": "through-0|3",
+            "lane_id": "through-0",
+            "section": 3,
+            "count": 83,
+            "flow_veh_h": 498,
+            "mean_speed_mps": 24.696398
+          },
+          {
+            "key": "through-0|4",
+            "lane_id": "through-0",
+            "section": 4,
+            "count": 60,
+            "flow_veh_h": 360,
+            "mean_speed_mps": 25.114234
+          },
+          {
+            "key": "through-1|0",
+            "lane_id": "through-1",
+            "section": 0,
+            "count": 84,
+            "flow_veh_h": 504,
+            "mean_speed_mps": 27.235678
+          },
+          {
+            "key": "through-1|1",
+            "lane_id": "through-1",
+            "section": 1,
+            "count": 84,
+            "flow_veh_h": 504,
+            "mean_speed_mps": 26.90238
+          },
+          {
+            "key": "through-1|2",
+            "lane_id": "through-1",
+            "section": 2,
+            "count": 84,
+            "flow_veh_h": 504,
+            "mean_speed_mps": 25.858939
+          },
+          {
+            "key": "through-1|3",
+            "lane_id": "through-1",
+            "section": 3,
+            "count": 61,
+            "flow_veh_h": 366,
+            "mean_speed_mps": 24.051259
+          },
+          {
+            "key": "through-1|4",
+            "lane_id": "through-1",
+            "section": 4,
+            "count": 61,
+            "flow_veh_h": 366,
+            "mean_speed_mps": 25.546929
+          }
+        ],
+        "merge_fractions": [
+          0.3798,
+          0.2029,
+          0.1981,
+          0.3846,
+          0.5144,
+          0.5157,
+          0.4605,
+          0.4969,
+          0.2038,
+          0.5143,
+          0.5143,
+          0.5146,
+          0.428,
+          0.1806,
+          0.2584,
+          0.3819,
+          0.5134,
+          0.5138,
+          0.5135,
+          0.513
+        ],
+        "zones": {
+          "req-e1": {
+            "n": 20,
+            "reference_s_m": [
+              381.668,
+              343.632,
+              342.604,
+              382.692,
+              410.613,
+              410.878,
+              399.011,
+              406.838,
+              343.826,
+              410.592,
+              410.579,
+              410.654,
+              392.025,
+              338.822,
+              355.567,
+              382.113,
+              410.388,
+              410.479,
+              410.422,
+              410.295
+            ]
+          },
+          "req-x1-1": {
+            "n": 23,
+            "reference_s_m": [
+              1067.122,
+              1300.424,
+              1305.884,
+              1122.217,
+              1310.664,
+              1311.291,
+              1310.787,
+              1310.685,
+              1189.421,
+              1310.451,
+              1310.573,
+              1310.603,
+              1310.767,
+              1310.834,
+              1310.495,
+              1310.877,
+              1172.795,
+              1310.724,
+              1310.45,
+              1310.599,
+              1310.746,
+              1310.091,
+              1307.948
+            ]
+          },
+          "req-x1-0": {
+            "n": 23,
+            "reference_s_m": [
+              1436.347,
+              1436.542,
+              1437.462,
+              1437.446,
+              1462.43,
+              1435.987,
+              1437.569,
+              1437.467,
+              1437.232,
+              1462.906,
+              1437.355,
+              1437.385,
+              1437.549,
+              1437.615,
+              1437.276,
+              1437.659,
+              1437.506,
+              1458.778,
+              1437.232,
+              1437.38,
+              1437.528,
+              1436.873,
+              1437.501
+            ]
+          }
+        },
+        "end_reason": "duration_reached",
+        "events": [
+          {
+            "event": "arrival_requested",
+            "count": 144
+          },
+          {
+            "event": "despawn",
+            "count": 144
+          },
+          {
+            "event": "gap_intrusion",
+            "count": 24
+          },
+          {
+            "event": "lane_change_blocked",
+            "count": 359
+          },
+          {
+            "event": "lane_change_end",
+            "count": 66
+          },
+          {
+            "event": "lane_change_intent",
+            "count": 66
+          },
+          {
+            "event": "lane_change_start",
+            "count": 66
+          },
+          {
+            "event": "lane_enter",
+            "count": 89
+          },
+          {
+            "event": "spawn",
+            "count": 144
+          }
+        ]
+      },
+      {
+        "side": "cpp",
+        "seed": 2,
+        "window_s": 600,
+        "admitted": 158,
+        "inserted": 158,
+        "active_at_end": 0,
+        "mean_speed_mps_samples": 16.223329,
+        "mean_speed_mps_stations": 25.240434,
+        "through_mean_speed_mps_stations": 25.635129,
+        "lanes": [
+          {
+            "key": "decel-x1|3",
+            "lane_id": "decel-x1",
+            "section": 3,
+            "count": 0,
+            "flow_veh_h": 0,
+            "mean_speed_mps": null
+          },
+          {
+            "key": "ramp-e1|1",
+            "lane_id": "ramp-e1",
+            "section": 1,
+            "count": 16,
+            "flow_veh_h": 96,
+            "mean_speed_mps": 7.257169
+          },
+          {
+            "key": "through-0|0",
+            "lane_id": "through-0",
+            "section": 0,
+            "count": 47,
+            "flow_veh_h": 282,
+            "mean_speed_mps": 27.649576
+          },
+          {
+            "key": "through-0|1",
+            "lane_id": "through-0",
+            "section": 1,
+            "count": 51,
+            "flow_veh_h": 306,
+            "mean_speed_mps": 26.635555
+          },
+          {
+            "key": "through-0|2",
+            "lane_id": "through-0",
+            "section": 2,
+            "count": 67,
+            "flow_veh_h": 402,
+            "mean_speed_mps": 26.263575
+          },
+          {
+            "key": "through-0|3",
+            "lane_id": "through-0",
+            "section": 3,
+            "count": 92,
+            "flow_veh_h": 552,
+            "mean_speed_mps": 24.880249
+          },
+          {
+            "key": "through-0|4",
+            "lane_id": "through-0",
+            "section": 4,
+            "count": 67,
+            "flow_veh_h": 402,
+            "mean_speed_mps": 25.093182
+          },
+          {
+            "key": "through-1|0",
+            "lane_id": "through-1",
+            "section": 0,
+            "count": 91,
+            "flow_veh_h": 546,
+            "mean_speed_mps": 26.716598
+          },
+          {
+            "key": "through-1|1",
+            "lane_id": "through-1",
+            "section": 1,
+            "count": 91,
+            "flow_veh_h": 546,
+            "mean_speed_mps": 26.639459
+          },
+          {
+            "key": "through-1|2",
+            "lane_id": "through-1",
+            "section": 2,
+            "count": 91,
+            "flow_veh_h": 546,
+            "mean_speed_mps": 24.045348
+          },
+          {
+            "key": "through-1|3",
+            "lane_id": "through-1",
+            "section": 3,
+            "count": 66,
+            "flow_veh_h": 396,
+            "mean_speed_mps": 23.533431
+          },
+          {
+            "key": "through-1|4",
+            "lane_id": "through-1",
+            "section": 4,
+            "count": 66,
+            "flow_veh_h": 396,
+            "mean_speed_mps": 25.809781
+          }
+        ],
+        "merge_fractions": [
+          0.2105,
+          0.5156,
+          0.1677,
+          0.5144,
+          0.5137,
+          0.512,
+          0.5153,
+          0.5149,
+          0.5189,
+          0.5152,
+          0.5128,
+          0.5142,
+          0.5127,
+          0.5148,
+          0.5127,
+          0.5151,
+          0.5127,
+          0.5177,
+          0.3841,
+          0.2099
+        ],
+        "zones": {
+          "req-e1": {
+            "n": 20,
+            "reference_s_m": [
+              345.257,
+              410.858,
+              336.055,
+              410.6,
+              410.45,
+              410.089,
+              410.807,
+              410.71,
+              411.57,
+              410.767,
+              410.27,
+              410.564,
+              410.231,
+              410.688,
+              410.242,
+              410.755,
+              410.25,
+              411.318,
+              382.581,
+              345.131
+            ]
+          },
+          "req-x1-1": {
+            "n": 25,
+            "reference_s_m": [
+              1232.381,
+              1311.097,
+              1310.936,
+              1310.252,
+              1310.439,
+              1309.68,
+              1310.013,
+              1310.745,
+              1310.423,
+              1310.405,
+              1310.84,
+              1310.913,
+              1311.148,
+              1310.425,
+              1310.753,
+              1309.12,
+              1310.067,
+              1310.768,
+              1309.969,
+              1310.84,
+              1310.931,
+              1310.407,
+              1310.328,
+              1310.794,
+              1310.147
+            ]
+          },
+          "req-x1-0": {
+            "n": 25,
+            "reference_s_m": [
+              1438.014,
+              1437.879,
+              1437.718,
+              1437.034,
+              1437.22,
+              1436.461,
+              1437.752,
+              1437.526,
+              1437.205,
+              1437.187,
+              1437.621,
+              1437.695,
+              1437.93,
+              1437.207,
+              1437.534,
+              1437.019,
+              1436.849,
+              1437.55,
+              1437.336,
+              1437.621,
+              1437.713,
+              1437.73,
+              1437.754,
+              1437.575,
+              1436.929
+            ]
+          }
+        },
+        "end_reason": "duration_reached",
+        "events": [
+          {
+            "event": "arrival_requested",
+            "count": 158
+          },
+          {
+            "event": "despawn",
+            "count": 158
+          },
+          {
+            "event": "gap_intrusion",
+            "count": 35
+          },
+          {
+            "event": "lane_change_blocked",
+            "count": 578
+          },
+          {
+            "event": "lane_change_end",
+            "count": 70
+          },
+          {
+            "event": "lane_change_intent",
+            "count": 70
+          },
+          {
+            "event": "lane_change_start",
+            "count": 70
+          },
+          {
+            "event": "lane_enter",
+            "count": 95
+          },
+          {
+            "event": "spawn",
+            "count": 158
+          }
+        ]
+      },
+      {
+        "side": "cpp",
+        "seed": 3,
+        "window_s": 600,
+        "admitted": 138,
+        "inserted": 138,
+        "active_at_end": 0,
+        "mean_speed_mps_samples": 22.710042,
+        "mean_speed_mps_stations": 25.393997,
+        "through_mean_speed_mps_stations": 25.705644,
+        "lanes": [
+          {
+            "key": "decel-x1|3",
+            "lane_id": "decel-x1",
+            "section": 3,
+            "count": 0,
+            "flow_veh_h": 0,
+            "mean_speed_mps": null
+          },
+          {
+            "key": "ramp-e1|1",
+            "lane_id": "ramp-e1",
+            "section": 1,
+            "count": 11,
+            "flow_veh_h": 66,
+            "mean_speed_mps": 7.346768
+          },
+          {
+            "key": "through-0|0",
+            "lane_id": "through-0",
+            "section": 0,
+            "count": 50,
+            "flow_veh_h": 300,
+            "mean_speed_mps": 26.783729
+          },
+          {
+            "key": "through-0|1",
+            "lane_id": "through-0",
+            "section": 1,
+            "count": 58,
+            "flow_veh_h": 348,
+            "mean_speed_mps": 25.406601
+          },
+          {
+            "key": "through-0|2",
+            "lane_id": "through-0",
+            "section": 2,
+            "count": 69,
+            "flow_veh_h": 414,
+            "mean_speed_mps": 25.480566
+          },
+          {
+            "key": "through-0|3",
+            "lane_id": "through-0",
+            "section": 3,
+            "count": 92,
+            "flow_veh_h": 552,
+            "mean_speed_mps": 24.202186
+          },
+          {
+            "key": "through-0|4",
+            "lane_id": "through-0",
+            "section": 4,
+            "count": 69,
+            "flow_veh_h": 414,
+            "mean_speed_mps": 24.208139
+          },
+          {
+            "key": "through-1|0",
+            "lane_id": "through-1",
+            "section": 0,
+            "count": 69,
+            "flow_veh_h": 414,
+            "mean_speed_mps": 26.867276
+          },
+          {
+            "key": "through-1|1",
+            "lane_id": "through-1",
+            "section": 1,
+            "count": 69,
+            "flow_veh_h": 414,
+            "mean_speed_mps": 27.079398
+          },
+          {
+            "key": "through-1|2",
+            "lane_id": "through-1",
+            "section": 2,
+            "count": 69,
+            "flow_veh_h": 414,
+            "mean_speed_mps": 26.386222
+          },
+          {
+            "key": "through-1|3",
+            "lane_id": "through-1",
+            "section": 3,
+            "count": 46,
+            "flow_veh_h": 276,
+            "mean_speed_mps": 25.015933
+          },
+          {
+            "key": "through-1|4",
+            "lane_id": "through-1",
+            "section": 4,
+            "count": 46,
+            "flow_veh_h": 276,
+            "mean_speed_mps": 26.367427
+          }
+        ],
+        "merge_fractions": [
+          0.179,
+          0.5147,
+          0.5136,
+          0.514,
+          0.1948,
+          0.2107,
+          0.5145,
+          0.5106,
+          0.2078,
+          0.479,
+          0.5138,
+          0.5162,
+          0.1565,
+          0.5134,
+          0.1797,
+          0.5146,
+          0.5143,
+          0.515,
+          0.4319
+        ],
+        "zones": {
+          "req-e1": {
+            "n": 19,
+            "reference_s_m": [
+              338.487,
+              410.669,
+              410.431,
+              410.518,
+              341.896,
+              345.305,
+              410.625,
+              409.792,
+              344.686,
+              402.989,
+              410.472,
+              410.984,
+              333.648,
+              410.4,
+              338.646,
+              410.644,
+              410.592,
+              410.739,
+              392.874
+            ]
+          },
+          "req-x1-1": {
+            "n": 23,
+            "reference_s_m": [
+              1067.795,
+              1280.263,
+              1275.045,
+              1310.789,
+              1310.822,
+              1310.741,
+              1310.194,
+              1310.402,
+              1310.745,
+              1091.131,
+              1310.639,
+              1310.504,
+              1288.627,
+              1305.287,
+              1310.835,
+              1310.745,
+              1070.458,
+              1310.908,
+              1310.762,
+              1310.721,
+              1310.303,
+              1310.531,
+              1310.389
+            ]
+          },
+          "req-x1-0": {
+            "n": 23,
+            "reference_s_m": [
+              1436.75,
+              1439.253,
+              1437.662,
+              1437.57,
+              1437.604,
+              1437.522,
+              1436.975,
+              1437.183,
+              1437.527,
+              1437.421,
+              1453.702,
+              1437.285,
+              1437.601,
+              1437.804,
+              1437.617,
+              1437.527,
+              1437.207,
+              1459.993,
+              1437.544,
+              1437.502,
+              1437.085,
+              1437.312,
+              1437.17
+            ]
+          }
+        },
+        "end_reason": "duration_reached",
+        "events": [
+          {
+            "event": "arrival_requested",
+            "count": 138
+          },
+          {
+            "event": "despawn",
+            "count": 138
+          },
+          {
+            "event": "gap_intrusion",
+            "count": 21
+          },
+          {
+            "event": "lane_change_blocked",
+            "count": 368
+          },
+          {
+            "event": "lane_change_end",
+            "count": 65
+          },
+          {
+            "event": "lane_change_intent",
+            "count": 65
+          },
+          {
+            "event": "lane_change_start",
+            "count": 65
+          },
+          {
+            "event": "lane_enter",
+            "count": 88
+          },
+          {
+            "event": "spawn",
+            "count": 138
+          }
+        ]
+      },
+      {
+        "side": "cpp",
+        "seed": 4,
+        "window_s": 600,
+        "admitted": 149,
+        "inserted": 149,
+        "active_at_end": 0,
+        "mean_speed_mps_samples": 16.110668,
+        "mean_speed_mps_stations": 25.214018,
+        "through_mean_speed_mps_stations": 25.688905,
+        "lanes": [
+          {
+            "key": "decel-x1|3",
+            "lane_id": "decel-x1",
+            "section": 3,
+            "count": 0,
+            "flow_veh_h": 0,
+            "mean_speed_mps": null
+          },
+          {
+            "key": "ramp-e1|1",
+            "lane_id": "ramp-e1",
+            "section": 1,
+            "count": 18,
+            "flow_veh_h": 108,
+            "mean_speed_mps": 7.352974
+          },
+          {
+            "key": "through-0|0",
+            "lane_id": "through-0",
+            "section": 0,
+            "count": 44,
+            "flow_veh_h": 264,
+            "mean_speed_mps": 26.843049
+          },
+          {
+            "key": "through-0|1",
+            "lane_id": "through-0",
+            "section": 1,
+            "count": 48,
+            "flow_veh_h": 288,
+            "mean_speed_mps": 25.817428
+          },
+          {
+            "key": "through-0|2",
+            "lane_id": "through-0",
+            "section": 2,
+            "count": 66,
+            "flow_veh_h": 396,
+            "mean_speed_mps": 26.749716
+          },
+          {
+            "key": "through-0|3",
+            "lane_id": "through-0",
+            "section": 3,
+            "count": 94,
+            "flow_veh_h": 564,
+            "mean_speed_mps": 25.204202
+          },
+          {
+            "key": "through-0|4",
+            "lane_id": "through-0",
+            "section": 4,
+            "count": 66,
+            "flow_veh_h": 396,
+            "mean_speed_mps": 25.568905
+          },
+          {
+            "key": "through-1|0",
+            "lane_id": "through-1",
+            "section": 0,
+            "count": 83,
+            "flow_veh_h": 498,
+            "mean_speed_mps": 26.759232
+          },
+          {
+            "key": "through-1|1",
+            "lane_id": "through-1",
+            "section": 1,
+            "count": 83,
+            "flow_veh_h": 498,
+            "mean_speed_mps": 26.656682
+          },
+          {
+            "key": "through-1|2",
+            "lane_id": "through-1",
+            "section": 2,
+            "count": 83,
+            "flow_veh_h": 498,
+            "mean_speed_mps": 24.630626
+          },
+          {
+            "key": "through-1|3",
+            "lane_id": "through-1",
+            "section": 3,
+            "count": 55,
+            "flow_veh_h": 330,
+            "mean_speed_mps": 23.228173
+          },
+          {
+            "key": "through-1|4",
+            "lane_id": "through-1",
+            "section": 4,
+            "count": 55,
+            "flow_veh_h": 330,
+            "mean_speed_mps": 25.334943
+          }
+        ],
+        "merge_fractions": [
+          0.5119,
+          0.1732,
+          0.5159,
+          0.5146,
+          0.5141,
+          0.5155,
+          0.5132,
+          0.1631,
+          0.5145,
+          0.5162,
+          0.1728,
+          0.5156,
+          0.5143,
+          0.5137,
+          0.2093,
+          0.5104,
+          0.5116,
+          0.5129,
+          0.5138,
+          0.5141,
+          0.5144,
+          0.5129
+        ],
+        "zones": {
+          "req-e1": {
+            "n": 22,
+            "reference_s_m": [
+              410.077,
+              337.246,
+              410.92,
+              410.652,
+              410.532,
+              410.846,
+              410.352,
+              335.067,
+              410.633,
+              410.99,
+              337.165,
+              410.866,
+              410.583,
+              410.463,
+              344.999,
+              409.752,
+              410.004,
+              410.28,
+              410.484,
+              410.544,
+              410.614,
+              410.272
+            ]
+          },
+          "req-x1-1": {
+            "n": 28,
+            "reference_s_m": [
+              1310.522,
+              1309.09,
+              1310.38,
+              1310.604,
+              1311.1,
+              1310.866,
+              1309.996,
+              1310.582,
+              1309.779,
+              1310.644,
+              1310.945,
+              1310.424,
+              1310.339,
+              1310.459,
+              1309.774,
+              1309.829,
+              1310.933,
+              1310.434,
+              1310.726,
+              1308.817,
+              1310.826,
+              1310.77,
+              1310.371,
+              1310.619,
+              1310.837,
+              1310.563,
+              1310.252,
+              1311.209
+            ]
+          },
+          "req-x1-0": {
+            "n": 28,
+            "reference_s_m": [
+              1437.303,
+              1437.981,
+              1437.162,
+              1437.385,
+              1437.883,
+              1437.647,
+              1436.777,
+              1437.363,
+              1436.56,
+              1437.426,
+              1437.728,
+              1437.206,
+              1437.121,
+              1437.241,
+              1436.274,
+              1437.43,
+              1437.715,
+              1437.215,
+              1437.507,
+              1438.006,
+              1437.607,
+              1437.552,
+              1437.153,
+              1437.4,
+              1437.619,
+              1437.345,
+              1437.034,
+              1437.456
+            ]
+          }
+        },
+        "end_reason": "duration_reached",
+        "events": [
+          {
+            "event": "arrival_requested",
+            "count": 149
+          },
+          {
+            "event": "despawn",
+            "count": 149
+          },
+          {
+            "event": "gap_intrusion",
+            "count": 30
+          },
+          {
+            "event": "lane_change_blocked",
+            "count": 575
+          },
+          {
+            "event": "lane_change_end",
+            "count": 78
+          },
+          {
+            "event": "lane_change_intent",
+            "count": 78
+          },
+          {
+            "event": "lane_change_start",
+            "count": 78
+          },
+          {
+            "event": "lane_enter",
+            "count": 106
+          },
+          {
+            "event": "spawn",
+            "count": 149
+          }
+        ]
+      }
+    ],
+    "sumo": [
+      {
+        "side": "sumo",
+        "seed": 1,
+        "window_s": 600,
+        "admitted": 144,
+        "inserted": 144,
+        "active_at_end": 0,
+        "mean_speed_mps_samples": 25.937303,
+        "mean_speed_mps_stations": 26.183864,
+        "through_mean_speed_mps_stations": 26.189463,
+        "lanes": [
+          {
+            "key": "decel-x1|3",
+            "lane_id": "decel-x1",
+            "section": 3,
+            "count": 0,
+            "flow_veh_h": 0,
+            "mean_speed_mps": null
+          },
+          {
+            "key": "ramp-e1|1",
+            "lane_id": "ramp-e1",
+            "section": 1,
+            "count": 2,
+            "flow_veh_h": 12,
+            "mean_speed_mps": 24.294362
+          },
+          {
+            "key": "through-0|0",
+            "lane_id": "through-0",
+            "section": 0,
+            "count": 40,
+            "flow_veh_h": 240,
+            "mean_speed_mps": 27.10958
+          },
+          {
+            "key": "through-0|1",
+            "lane_id": "through-0",
+            "section": 1,
+            "count": 58,
+            "flow_veh_h": 348,
+            "mean_speed_mps": 26.423789
+          },
+          {
+            "key": "through-0|2",
+            "lane_id": "through-0",
+            "section": 2,
+            "count": 60,
+            "flow_veh_h": 360,
+            "mean_speed_mps": 26.081746
+          },
+          {
+            "key": "through-0|3",
+            "lane_id": "through-0",
+            "section": 3,
+            "count": 86,
+            "flow_veh_h": 516,
+            "mean_speed_mps": 24.980649
+          },
+          {
+            "key": "through-0|4",
+            "lane_id": "through-0",
+            "section": 4,
+            "count": 63,
+            "flow_veh_h": 378,
+            "mean_speed_mps": 25.513133
+          },
+          {
+            "key": "through-1|0",
+            "lane_id": "through-1",
+            "section": 0,
+            "count": 84,
+            "flow_veh_h": 504,
+            "mean_speed_mps": 27.422976
+          },
+          {
+            "key": "through-1|1",
+            "lane_id": "through-1",
+            "section": 1,
+            "count": 84,
+            "flow_veh_h": 504,
+            "mean_speed_mps": 26.62344
+          },
+          {
+            "key": "through-1|2",
+            "lane_id": "through-1",
+            "section": 2,
+            "count": 84,
+            "flow_veh_h": 504,
+            "mean_speed_mps": 25.800146
+          },
+          {
+            "key": "through-1|3",
+            "lane_id": "through-1",
+            "section": 3,
+            "count": 58,
+            "flow_veh_h": 348,
+            "mean_speed_mps": 26.330713
+          },
+          {
+            "key": "through-1|4",
+            "lane_id": "through-1",
+            "section": 4,
+            "count": 58,
+            "flow_veh_h": 348,
+            "mean_speed_mps": 25.966621
+          }
+        ],
+        "merge_fractions": [
+          0.4539,
+          0.1762,
+          0.1731,
+          0.2492,
+          0.1855,
+          0.1868,
+          0.1892,
+          0.1781,
+          0.192,
+          0.2787,
+          0.3521,
+          0.1714,
+          0.1689,
+          0.1787,
+          0.3413,
+          0.1981,
+          0.4863,
+          0.2023
+        ],
+        "zones": {
+          "req-e1": {
+            "n": 21,
+            "reference_s_m": [
+              397.596,
+              337.878,
+              337.219,
+              353.572,
+              339.89,
+              340.157,
+              340.672,
+              460.989,
+              338.286,
+              341.286,
+              359.926,
+              375.698,
+              336.862,
+              336.307,
+              338.426,
+              373.379,
+              342.604,
+              404.566,
+              343.49,
+              448.188,
+              457.049
+            ]
+          },
+          "req-x1-1": {
+            "n": 26,
+            "reference_s_m": [
+              1062.858,
+              1053.224,
+              1079.665,
+              1052.059,
+              1124.391,
+              1115.902,
+              1139.325,
+              1044.26,
+              1136.985,
+              1187.72,
+              1055.005,
+              1083.966,
+              1070.751,
+              1064.635,
+              1133.49,
+              1067.226,
+              1081.283,
+              1115.782,
+              1054.392,
+              1058.094,
+              1353.391,
+              1316.962,
+              1052.473,
+              1075.399,
+              1045.998,
+              1339.23
+            ]
+          },
+          "req-x1-0": {
+            "n": 23,
+            "reference_s_m": [
+              1436.943,
+              1436.481,
+              1431.222,
+              1436.194,
+              1431.253,
+              1430.911,
+              1430.939,
+              1432.786,
+              1433.061,
+              1435.4,
+              1436.696,
+              1434.216,
+              1437.178,
+              1435.588,
+              1437.448,
+              1434.892,
+              1435.977,
+              1437.609,
+              1436.152,
+              1435.613,
+              1437.213,
+              1432.667,
+              1435.401
+            ]
+          }
+        },
+        "sumo_collisions": 0,
+        "sumo_teleports": 0
+      },
+      {
+        "side": "sumo",
+        "seed": 2,
+        "window_s": 600,
+        "admitted": 158,
+        "inserted": 158,
+        "active_at_end": 0,
+        "mean_speed_mps_samples": 25.434179,
+        "mean_speed_mps_stations": 25.908579,
+        "through_mean_speed_mps_stations": 25.920626,
+        "lanes": [
+          {
+            "key": "decel-x1|3",
+            "lane_id": "decel-x1",
+            "section": 3,
+            "count": 0,
+            "flow_veh_h": 0,
+            "mean_speed_mps": null
+          },
+          {
+            "key": "ramp-e1|1",
+            "lane_id": "ramp-e1",
+            "section": 1,
+            "count": 2,
+            "flow_veh_h": 12,
+            "mean_speed_mps": 21.432843
+          },
+          {
+            "key": "through-0|0",
+            "lane_id": "through-0",
+            "section": 0,
+            "count": 47,
+            "flow_veh_h": 282,
+            "mean_speed_mps": 27.741627
+          },
+          {
+            "key": "through-0|1",
+            "lane_id": "through-0",
+            "section": 1,
+            "count": 65,
+            "flow_veh_h": 390,
+            "mean_speed_mps": 27.290225
+          },
+          {
+            "key": "through-0|2",
+            "lane_id": "through-0",
+            "section": 2,
+            "count": 67,
+            "flow_veh_h": 402,
+            "mean_speed_mps": 25.583989
+          },
+          {
+            "key": "through-0|3",
+            "lane_id": "through-0",
+            "section": 3,
+            "count": 96,
+            "flow_veh_h": 576,
+            "mean_speed_mps": 24.131828
+          },
+          {
+            "key": "through-0|4",
+            "lane_id": "through-0",
+            "section": 4,
+            "count": 71,
+            "flow_veh_h": 426,
+            "mean_speed_mps": 24.786453
+          },
+          {
+            "key": "through-1|0",
+            "lane_id": "through-1",
+            "section": 0,
+            "count": 91,
+            "flow_veh_h": 546,
+            "mean_speed_mps": 27.609331
+          },
+          {
+            "key": "through-1|1",
+            "lane_id": "through-1",
+            "section": 1,
+            "count": 91,
+            "flow_veh_h": 546,
+            "mean_speed_mps": 25.970591
+          },
+          {
+            "key": "through-1|2",
+            "lane_id": "through-1",
+            "section": 2,
+            "count": 91,
+            "flow_veh_h": 546,
+            "mean_speed_mps": 24.3475
+          },
+          {
+            "key": "through-1|3",
+            "lane_id": "through-1",
+            "section": 3,
+            "count": 62,
+            "flow_veh_h": 372,
+            "mean_speed_mps": 26.81567
+          },
+          {
+            "key": "through-1|4",
+            "lane_id": "through-1",
+            "section": 4,
+            "count": 62,
+            "flow_veh_h": 372,
+            "mean_speed_mps": 26.398653
+          }
+        ],
+        "merge_fractions": [
+          0.2138,
+          0.1699,
+          0.4152,
+          0.2812,
+          0.1696,
+          0.2223,
+          0.1746,
+          0.401,
+          0.1753,
+          0.2175,
+          0.1872,
+          0.2007,
+          0.339,
+          0.2783,
+          0.2057,
+          0.1451,
+          0.181,
+          0.1834
+        ],
+        "zones": {
+          "req-e1": {
+            "n": 21,
+            "reference_s_m": [
+              345.975,
+              336.542,
+              389.269,
+              360.454,
+              336.473,
+              347.798,
+              337.541,
+              386.22,
+              454.037,
+              337.702,
+              346.759,
+              340.258,
+              447.392,
+              456.102,
+              343.158,
+              372.887,
+              359.845,
+              344.22,
+              331.204,
+              338.92,
+              339.427
+            ]
+          },
+          "req-x1-1": {
+            "n": 29,
+            "reference_s_m": [
+              1088.953,
+              1048.061,
+              1105.516,
+              1099.095,
+              1041.837,
+              1161.16,
+              1196.939,
+              1064.802,
+              1093.118,
+              1095.468,
+              1050.436,
+              1050.587,
+              1251.272,
+              1082.429,
+              1081.151,
+              1072.506,
+              1052.597,
+              1224.67,
+              1316.318,
+              1055.243,
+              1058.838,
+              1086.284,
+              1072.286,
+              1119.346,
+              1069.761,
+              1193.854,
+              1124.889,
+              1120.869,
+              1093.443
+            ]
+          },
+          "req-x1-0": {
+            "n": 25,
+            "reference_s_m": [
+              1434.614,
+              1432.92,
+              1431.874,
+              1434.809,
+              1426.041,
+              1430.487,
+              1437.127,
+              1432.011,
+              1434.4,
+              1435.814,
+              1433.86,
+              1435.099,
+              1433.123,
+              1435.821,
+              1436.945,
+              1437.45,
+              1434.015,
+              1436.755,
+              1437.137,
+              1430.413,
+              1434.955,
+              1436.873,
+              1434.561,
+              1433.251,
+              1433.507
+            ]
+          }
+        },
+        "sumo_collisions": 0,
+        "sumo_teleports": 0
+      },
+      {
+        "side": "sumo",
+        "seed": 3,
+        "window_s": 600,
+        "admitted": 138,
+        "inserted": 138,
+        "active_at_end": 0,
+        "mean_speed_mps_samples": 25.46851,
+        "mean_speed_mps_stations": 25.744964,
+        "through_mean_speed_mps_stations": 25.74062,
+        "lanes": [
+          {
+            "key": "decel-x1|3",
+            "lane_id": "decel-x1",
+            "section": 3,
+            "count": 0,
+            "flow_veh_h": 0,
+            "mean_speed_mps": null
+          },
+          {
+            "key": "ramp-e1|1",
+            "lane_id": "ramp-e1",
+            "section": 1,
+            "count": 3,
+            "flow_veh_h": 18,
+            "mean_speed_mps": 26.678896
+          },
+          {
+            "key": "through-0|0",
+            "lane_id": "through-0",
+            "section": 0,
+            "count": 50,
+            "flow_veh_h": 300,
+            "mean_speed_mps": 26.991872
+          },
+          {
+            "key": "through-0|1",
+            "lane_id": "through-0",
+            "section": 1,
+            "count": 66,
+            "flow_veh_h": 396,
+            "mean_speed_mps": 26.079044
+          },
+          {
+            "key": "through-0|2",
+            "lane_id": "through-0",
+            "section": 2,
+            "count": 69,
+            "flow_veh_h": 414,
+            "mean_speed_mps": 24.909996
+          },
+          {
+            "key": "through-0|3",
+            "lane_id": "through-0",
+            "section": 3,
+            "count": 95,
+            "flow_veh_h": 570,
+            "mean_speed_mps": 23.777781
+          },
+          {
+            "key": "through-0|4",
+            "lane_id": "through-0",
+            "section": 4,
+            "count": 72,
+            "flow_veh_h": 432,
+            "mean_speed_mps": 24.098878
+          },
+          {
+            "key": "through-1|0",
+            "lane_id": "through-1",
+            "section": 0,
+            "count": 69,
+            "flow_veh_h": 414,
+            "mean_speed_mps": 27.247118
+          },
+          {
+            "key": "through-1|1",
+            "lane_id": "through-1",
+            "section": 1,
+            "count": 69,
+            "flow_veh_h": 414,
+            "mean_speed_mps": 26.586332
+          },
+          {
+            "key": "through-1|2",
+            "lane_id": "through-1",
+            "section": 2,
+            "count": 69,
+            "flow_veh_h": 414,
+            "mean_speed_mps": 26.097139
+          },
+          {
+            "key": "through-1|3",
+            "lane_id": "through-1",
+            "section": 3,
+            "count": 43,
+            "flow_veh_h": 258,
+            "mean_speed_mps": 26.814193
+          },
+          {
+            "key": "through-1|4",
+            "lane_id": "through-1",
+            "section": 4,
+            "count": 43,
+            "flow_veh_h": 258,
+            "mean_speed_mps": 26.76443
+          }
+        ],
+        "merge_fractions": [
+          0.1565,
+          0.1989,
+          0.2011,
+          0.1704,
+          0.2143,
+          0.1947,
+          0.1905,
+          0.1901,
+          0.5558,
+          0.2521,
+          0.3661,
+          0.1888,
+          0.192,
+          0.1655,
+          0.1665,
+          0.1844,
+          0.1846
+        ],
+        "zones": {
+          "req-e1": {
+            "n": 18,
+            "reference_s_m": [
+              333.656,
+              342.761,
+              343.236,
+              336.642,
+              346.087,
+              341.865,
+              340.955,
+              340.869,
+              430.219,
+              419.513,
+              354.202,
+              378.717,
+              340.592,
+              341.291,
+              335.593,
+              335.8,
+              339.643,
+              339.691
+            ]
+          },
+          "req-x1-1": {
+            "n": 26,
+            "reference_s_m": [
+              1063.448,
+              1098.355,
+              1046.358,
+              1128.568,
+              1134.819,
+              1117.925,
+              1175.197,
+              1108.226,
+              1087.294,
+              1331.761,
+              1055.426,
+              1057.178,
+              1071.28,
+              1267.642,
+              1071.908,
+              1086.269,
+              1107.564,
+              1060.877,
+              1331.014,
+              1102.322,
+              1050.912,
+              1132.051,
+              1116.086,
+              1052.673,
+              1060.634,
+              1065.436
+            ]
+          },
+          "req-x1-0": {
+            "n": 23,
+            "reference_s_m": [
+              1437.817,
+              1432.07,
+              1431.785,
+              1431.521,
+              1432.768,
+              1437.751,
+              1433.997,
+              1433.188,
+              1434.998,
+              1435.786,
+              1439.985,
+              1435.338,
+              1428.942,
+              1435.757,
+              1434.413,
+              1435.748,
+              1434.257,
+              1434.574,
+              1432.032,
+              1431.963,
+              1437.571,
+              1434.342,
+              1435.221
+            ]
+          }
+        },
+        "sumo_collisions": 0,
+        "sumo_teleports": 0
+      },
+      {
+        "side": "sumo",
+        "seed": 4,
+        "window_s": 600,
+        "admitted": 149,
+        "inserted": 149,
+        "active_at_end": 0,
+        "mean_speed_mps_samples": 25.59471,
+        "mean_speed_mps_stations": 25.899421,
+        "through_mean_speed_mps_stations": 25.905992,
+        "lanes": [
+          {
+            "key": "decel-x1|3",
+            "lane_id": "decel-x1",
+            "section": 3,
+            "count": 0,
+            "flow_veh_h": 0,
+            "mean_speed_mps": null
+          },
+          {
+            "key": "ramp-e1|1",
+            "lane_id": "ramp-e1",
+            "section": 1,
+            "count": 2,
+            "flow_veh_h": 12,
+            "mean_speed_mps": 23.622616
+          },
+          {
+            "key": "through-0|0",
+            "lane_id": "through-0",
+            "section": 0,
+            "count": 44,
+            "flow_veh_h": 264,
+            "mean_speed_mps": 26.995992
+          },
+          {
+            "key": "through-0|1",
+            "lane_id": "through-0",
+            "section": 1,
+            "count": 64,
+            "flow_veh_h": 384,
+            "mean_speed_mps": 26.744363
+          },
+          {
+            "key": "through-0|2",
+            "lane_id": "through-0",
+            "section": 2,
+            "count": 66,
+            "flow_veh_h": 396,
+            "mean_speed_mps": 25.837167
+          },
+          {
+            "key": "through-0|3",
+            "lane_id": "through-0",
+            "section": 3,
+            "count": 96,
+            "flow_veh_h": 576,
+            "mean_speed_mps": 24.33019
+          },
+          {
+            "key": "through-0|4",
+            "lane_id": "through-0",
+            "section": 4,
+            "count": 68,
+            "flow_veh_h": 408,
+            "mean_speed_mps": 25.236519
+          },
+          {
+            "key": "through-1|0",
+            "lane_id": "through-1",
+            "section": 0,
+            "count": 83,
+            "flow_veh_h": 498,
+            "mean_speed_mps": 27.168089
+          },
+          {
+            "key": "through-1|1",
+            "lane_id": "through-1",
+            "section": 1,
+            "count": 83,
+            "flow_veh_h": 498,
+            "mean_speed_mps": 26.40336
+          },
+          {
+            "key": "through-1|2",
+            "lane_id": "through-1",
+            "section": 2,
+            "count": 83,
+            "flow_veh_h": 498,
+            "mean_speed_mps": 25.587417
+          },
+          {
+            "key": "through-1|3",
+            "lane_id": "through-1",
+            "section": 3,
+            "count": 53,
+            "flow_veh_h": 318,
+            "mean_speed_mps": 25.936129
+          },
+          {
+            "key": "through-1|4",
+            "lane_id": "through-1",
+            "section": 4,
+            "count": 53,
+            "flow_veh_h": 318,
+            "mean_speed_mps": 25.501019
+          }
+        ],
+        "merge_fractions": [
+          0.2256,
+          0.1728,
+          0.1865,
+          0.1933,
+          0.1969,
+          0.1738,
+          0.2586,
+          0.3739,
+          0.16,
+          0.2713,
+          0.2073,
+          0.1526,
+          0.1812,
+          0.2039,
+          0.1927,
+          0.1887,
+          0.2186,
+          0.2148,
+          0.1977,
+          0.5162,
+          0.2764
+        ],
+        "zones": {
+          "req-e1": {
+            "n": 23,
+            "reference_s_m": [
+              348.515,
+              337.157,
+              340.106,
+              341.573,
+              342.33,
+              337.366,
+              355.601,
+              380.4,
+              334.413,
+              358.341,
+              344.579,
+              332.814,
+              338.957,
+              343.85,
+              341.437,
+              340.572,
+              347.009,
+              346.184,
+              342.506,
+              410.997,
+              359.435,
+              448.467,
+              457.583
+            ]
+          },
+          "req-x1-1": {
+            "n": 30,
+            "reference_s_m": [
+              1056.367,
+              1070.072,
+              1061.851,
+              1057.639,
+              1048.712,
+              1094.511,
+              1093.561,
+              1198.496,
+              1169.545,
+              1051.434,
+              1287.482,
+              1099.819,
+              1047.016,
+              1057.947,
+              1113.866,
+              1214.217,
+              1105.811,
+              1293.445,
+              1078.84,
+              1051.677,
+              1057.312,
+              1052.312,
+              1069.953,
+              1051.752,
+              1204.27,
+              1054.126,
+              1052.928,
+              1146.613,
+              1099.9,
+              1098.582
+            ]
+          },
+          "req-x1-0": {
+            "n": 28,
+            "reference_s_m": [
+              1436.798,
+              1437.219,
+              1434.365,
+              1436.502,
+              1432.999,
+              1431.964,
+              1431.183,
+              1435.955,
+              1433.845,
+              1437.531,
+              1434.932,
+              1433.86,
+              1433.099,
+              1433.692,
+              1432.275,
+              1432.315,
+              1436.168,
+              1434.4,
+              1435.98,
+              1435.089,
+              1433.36,
+              1434.002,
+              1435.826,
+              1432.509,
+              1436.244,
+              1437.93,
+              1435.092,
+              1432.233
+            ]
+          }
+        },
+        "sumo_collisions": 0,
+        "sumo_teleports": 0
+      }
+    ]
+  },
+  "semantic_differences": [
+    {
+      "id": "F1:lane-limit-semantics",
+      "source": "F1 final-gate, provenance; F1-C6",
+      "applies_to": [
+        "diamond",
+        "f0"
+      ],
+      "note": "Lanes carry different limits (F1-C6: each lane its own fixture limit). SUMO drives speedFactor x the lane speed on every lane (\"factor on road speed limit\", Definition_of_Vehicles,_Vehicle_Types,_and_Routes.md:82-97 per the F0 provenance). Junction has one desired speed per vehicle, factor x the highest limit on its route, capped by each lane's posted limit, so on a lower-limit lane every Junction vehicle whose desired speed is above the limit drives at the limit while SUMO spreads factor x the limit. Terminal movements carry no limit in the Junction map; SUMO internal lanes take the mean of their legs (PlainXML.md:918). Q1 and Q2 on connector and surface midpoints are judged with this difference in place."
+    },
+    {
+      "id": "F1:terminal-yellow-rules",
+      "source": "F1 final-gate",
+      "applies_to": [
+        "diamond"
+      ],
+      "note": "Terminal yellow differs by engine: SUMO \"y\" lets a vehicle near the junction pass and slows a far one (Traffic_Lights.md:230); the corridor yellow is its own rule. Every terminal leg lane is a structural lane: its station cells are reported apart and excluded from Q1 and Q2 (F1-R11)."
+    },
+    {
+      "id": "F1:terminal-internal-lanes",
+      "source": "F1 final-gate",
+      "applies_to": [
+        "diamond"
+      ],
+      "note": "Inside a terminal SUMO drives netconvert internal lanes on the Junction movement path (the connection shape) at the connection speed netconvert sets (PlainXML.md connection \"speed\": by default the mean of the incoming and outgoing lane speeds, or a radius-based limit with --junctions.limit-turn-speed); Junction drives the movement path under its own rules. Covered by the structural terminal leg lanes; not judged."
+    },
+    {
+      "id": "F1:end-merge-no-sumo-form",
+      "source": "F1 final-gate; F0 R26",
+      "applies_to": [],
+      "note": "An end-merge has no documented SUMO form (F0 R26): its node has no type, so netconvert decides the right of way, and every connector lane downstream of it is a structural lane (F1-R11). Neither case of this report has an end-merge (the diamond and F0 use dead-end acceleration lanes); the gap is listed because F1 recorded it for the trumpet, the directional Y and the basketweave."
+    },
+    {
+      "id": "F1-C11",
+      "source": "F1 equivalence-plan section 4 (F1-C11)",
+      "applies_to": [],
+      "note": "In the collector-distributor cloverleaf the engine plans at most four required transfers per vehicle, so the CD exit flows leave only from mainline lane 0 and the inner-lane exits are not compared. Not a case of this report; listed because F1 recorded it as a semantic difference."
+    },
+    {
+      "id": "F1-C13",
+      "source": "F1 equivalence-plan section 4 (F1-C13)",
+      "applies_to": [],
+      "note": "F1 lowered the cloverleaf, cloverleaf_cd, stack and turbine equivalence demand to 12,000 veh/h (from 15,200 and 13,600) so both engines could load it. Not a case of this report; listed because F1 recorded it."
+    },
+    {
+      "id": "F0-T11h:insertion-admission",
+      "source": "F0 structural gap engine:insertion-admission",
+      "applies_to": [
+        "diamond",
+        "f0"
+      ],
+      "note": "Entrance admission differs: Junction admits a blocked vehicle below its requested speed, down to 0 m/s after a delay; SUMO delays the insertion and keeps the speed. This biases the upstream flow and speed of the first interval on each side."
+    },
+    {
+      "id": "F-05:keep-right",
+      "source": "F0 structural gap F-05:keep-right-not-built",
+      "applies_to": [
+        "diamond",
+        "f0"
+      ],
+      "note": "SUMO's lane change model keeps lcKeepRight 1.0 and lcSpeedGainRight 0.1 active, so SUMO vehicles change lane inside and outside the zones for reasons Junction has no rule for (no voluntary keep-right in the C++ core). Lane-change positions on the SUMO side include these."
+    },
+    {
+      "id": "G12-D8:missed-exit-continuation",
+      "source": "F0 structural gap; F1 R31",
+      "applies_to": [
+        "diamond",
+        "f0"
+      ],
+      "note": "The arrivals carry no missed_exit_end_lane_id: a vehicle that cannot make its exit transfer waits for it (Junction at its hold point, SUMO on its wrong lane). Neither side takes a missed-exit continuation here."
+    },
+    {
+      "id": "harness:car-following",
+      "source": "this report",
+      "applies_to": [
+        "diamond",
+        "f0"
+      ],
+      "note": "Junction follows with leader-braking-v1 at a 1 s leader headway; SUMO uses its own car-following model with tau 1 s, sigma 0 and the Junction vehicle profiles for acceleration, deceleration, length, width and minimum gap (sumoVehicleTypes). The two models are not the same law; the comparison reads their outputs."
+    },
+    {
+      "id": "harness:speed-factor",
+      "source": "this report",
+      "applies_to": [
+        "diamond",
+        "f0"
+      ],
+      "note": "The diamond fixture demand carries no speed spread (every vehicle has factor 1, entry speed the entry lane limit, desired speed the highest limit on its route). The F0 case draws the F0 speed factor (R10, an unfitted SUMO default used only for comparison) and hands the same factor to both sides."
+    },
+    {
+      "id": "v04:dead-end-acceleration-lanes",
+      "source": "v0.4 T10a, section 1 (rules.acceleration_lane dead-end)",
+      "applies_to": [
+        "diamond",
+        "f0"
+      ],
+      "note": "In v0.4 every entrance in these cases is a parallel acceleration lane that ends in a dead end, with a required lane change (zones <carriageway>-req-e<n> in the diamond). The C++ core makes the vehicle find a gap and change lane before the lane ends; SUMO changes lane under its own rules, and netconvert frees some change prohibitions near dead ends (F0-T8f). Merge positions are where each engine's lane change happens under different rules, not one rule measured twice."
+    },
+    {
+      "id": "v04:trumpet-exclusive-merge-hold",
+      "source": "v0.4 T10a, section 3 (merge probe)",
+      "applies_to": [],
+      "note": "The trumpet connector (a_to_c and b_to_c into SP-out) is an exclusive end-merge with a 35 m hold (CONFLUENCE_HOLD_M), which discharges about one car per 6 s and so caps that connector at about 600 veh/h (measured 603 veh/h in the T10a merge probe). SUMO has no documented form for it (F1:end-merge-no-sumo-form), so the trumpet is not compared here; a trumpet flow above 600 veh/h on one connector would differ between the engines for this reason alone."
+    },
+    {
+      "id": "v04:diamond-exit-transfer-stalls",
+      "source": "v0.4 T10a, section 3 (gate A4)",
+      "applies_to": [
+        "diamond"
+      ],
+      "note": "On the C++ core the diamond has exit-transfer stalls: cars wait at the hold point of an exit transfer (wait reason required_lane_change) for more than 60 s and the cars behind them queue (T10a gate A4 fails on the diamond; per-seed counts are in per_seed.junction_cpp[].exit_transfer_stalls). A parallel task (T10c) is adding missed-exit continuations; the numbers in this report are those of the commit in provenance.core_commit and move when that lands."
+    }
+  ]
+}

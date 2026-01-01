@@ -1,0 +1,5573 @@
+{
+  "schema": "junction-bench-report-v2",
+  "panel": "v1 metric panel: collisions with nuPlan fault classes, minimum time headway and TTC, hard and emergency brakes, completion; no single score and no ranking (spec §6.3(c)); behavioural realism is unvalidated until G4",
+  "nfs": {
+    "value": null,
+    "reason": "no nuPlan formula score in v0.3 (plan section 8: deferred)"
+  },
+  "suite": {
+    "version": "1.0.0",
+    "multi_suite": {
+      "versions": [
+        "1.0.0",
+        "1.1.0"
+      ],
+      "templates_by_version": {
+        "1.0.0": [
+          "arterial-filtering/mixed-queued",
+          "arterial-filtering/straight-street",
+          "two-stage-left/cross-traffic",
+          "unsignalized/taiwan-outage",
+          "unsignalized/all-way-stop",
+          "narrow-road/meeting",
+          "pedestrian/early-red",
+          "weather/crosswalk-fog",
+          "incident/bridge-staged",
+          "freeway/exit-queued",
+          "v1/e1-ego-cut-in",
+          "v1/e2-ego-nudge",
+          "v1/e3-ego-hard-brake",
+          "v1/e4-ego-stall",
+          "v1/e5-ego-crash",
+          "v1/e6-ego-debris",
+          "v1/l1-lead-cut-out",
+          "v1/l2-lead-nudge",
+          "v1/l3-lead-hard-brake",
+          "v1/l4-lead-stall",
+          "v1/l5-lead-struck",
+          "v1/l6-lead-debris",
+          "v1/s1-side-cut-in",
+          "v1/s2-side-nudge",
+          "v1/s3-side-hard-brake",
+          "v1/s4-side-stall",
+          "v1/s5-side-struck",
+          "v1/s6-side-debris",
+          "v1/r2-rear-nudge",
+          "v1/r4-rear-stall",
+          "v1/r5-rear-ended",
+          "v1/n2-oncoming-nudge",
+          "v1/n5-head-on",
+          "v1/p5-pedestrian-unavoidable",
+          "v1/p7-pedestrian-enters"
+        ],
+        "1.1.0": [
+          "freeway/f1-merge-cut-in",
+          "freeway/f2-exit-weave",
+          "freeway/f3-lane-drop"
+        ]
+      },
+      "note": "suite-v2 list: suite_version is a property of the template (each template keeps the version of the suite it comes from), so the version axis spans several values by design; `suite.version` is the v1 suite's"
+    },
+    "interaction": "off",
+    "backend": "cpp",
+    "note": "OFF group: the v0.3 interaction switch is absent, the C++ core at its status quo (phase 1b on); the Task 9b cells E1, E2, L2, S1, S2, R2 run with only closed_loop.interaction.lateral on (benchmark.interaction \"lateral\"), N2 with the switch absent"
+  },
+  "demand_provenance": "v0 templates: seeded synthetic demand at rates led from the source scenarios' hand-placed arrivals (ledger ruling P2); matrix cells: fixed demonstration scenarios on a synthetic two-lane road (research/g32/v1-probe.mjs geometry), one run per cell; none is measured field data",
+  "version_axes": {
+    "protocol_version": [
+      "1.0"
+    ],
+    "suite_version": [
+      "1.0.0",
+      "1.1.0"
+    ],
+    "metric_version": [
+      "v1-0.1.0"
+    ],
+    "splits_sha256": [
+      "fa30f64898031ad41bff9ffbe57af896da0ca4ccad76d9482deb3899b99bc40e"
+    ],
+    "action_level": [
+      "L0"
+    ],
+    "interaction": [
+      "off",
+      "lateral"
+    ],
+    "code": [
+      {
+        "source_sha256": "30a200c5484457541fd8c70fa156ff1cb727eb910066318cbce702c57da69f9d",
+        "native_core_sha256": "5d6c6200a05179203372844432dabe32f8b51b4e952e2846b5a17eaafb7c03c6"
+      }
+    ]
+  },
+  "planners": [
+    {
+      "name": "B-RULE",
+      "version": "0.1.0",
+      "sha256": "a45c2499c0a099eafa14d50aabc354b2882b3e688888ad45ce534f8e4fdda51b"
+    }
+  ],
+  "splits": [
+    {
+      "split": "test",
+      "splits_sha256": [
+        "fa30f64898031ad41bff9ffbe57af896da0ca4ccad76d9482deb3899b99bc40e"
+      ],
+      "seeds": [
+        1000001,
+        1000002,
+        1000003,
+        1000004,
+        1000005,
+        1000006,
+        1000007,
+        1000008,
+        1000009,
+        1000010,
+        1000011,
+        1000012,
+        1000013,
+        1000014,
+        1000015,
+        1000016,
+        1000017,
+        1000018,
+        1000019,
+        1000020
+      ]
+    }
+  ],
+  "test_split_used": true,
+  "episodes": 285,
+  "templates": [
+    {
+      "planner": "B-RULE",
+      "scenario_id": "arterial-filtering/mixed-queued",
+      "cell": null,
+      "n_records": 20,
+      "n_failed": 0,
+      "n_goal_reached": 20,
+      "end_reasons": {
+        "goal_reached": 20
+      },
+      "seeds": [
+        1000001,
+        1000002,
+        1000003,
+        1000004,
+        1000005,
+        1000006,
+        1000007,
+        1000008,
+        1000009,
+        1000010,
+        1000011,
+        1000012,
+        1000013,
+        1000014,
+        1000015,
+        1000016,
+        1000017,
+        1000018,
+        1000019,
+        1000020
+      ],
+      "collision_incidents": [],
+      "metrics": {
+        "collisions": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 20,
+          "mean": 0,
+          "sd": 0,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "equal_across_seeds"
+        },
+        "at_fault_collisions": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 20,
+          "mean": 0,
+          "sd": 0,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "equal_across_seeds"
+        },
+        "tolerated_touches": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 20,
+          "mean": 0,
+          "sd": 0,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "equal_across_seeds"
+        },
+        "min_thw_s": {
+          "unit": "s",
+          "calibration": "under_validation",
+          "n": 20,
+          "mean": 2.1647391480303027,
+          "sd": 1.032624648689633,
+          "ci95": [
+            1.6814614902276106,
+            2.6480168058329947
+          ],
+          "min": 1.0128708996299207,
+          "max": 3.1678702659798454,
+          "n_null": 0,
+          "ci_absent_reason": null
+        },
+        "min_ttc_s": {
+          "unit": "s",
+          "calibration": "under_validation",
+          "n": 20,
+          "mean": 2.598280528473696,
+          "sd": 0.6332495011163741,
+          "ci95": [
+            2.301914045170597,
+            2.8946470117767946
+          ],
+          "min": 1.772265355914475,
+          "max": 3.1678702659798454,
+          "n_null": 0,
+          "ci_absent_reason": null
+        },
+        "hard_brake_count": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 20,
+          "mean": 0,
+          "sd": 0,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "equal_across_seeds"
+        },
+        "emergency_brake_count": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 20,
+          "mean": 0,
+          "sd": 0,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "equal_across_seeds"
+        },
+        "completed": {
+          "unit": "0/1",
+          "calibration": "under_validation",
+          "n": 20,
+          "mean": 1,
+          "sd": 0,
+          "ci95": null,
+          "min": 1,
+          "max": 1,
+          "n_null": 0,
+          "ci_absent_reason": "equal_across_seeds"
+        },
+        "completion_ratio": {
+          "unit": "ratio",
+          "calibration": "under_validation",
+          "n": 20,
+          "mean": 1,
+          "sd": 0,
+          "ci95": null,
+          "min": 1,
+          "max": 1,
+          "n_null": 0,
+          "ci_absent_reason": "equal_across_seeds"
+        }
+      }
+    },
+    {
+      "planner": "B-RULE",
+      "scenario_id": "arterial-filtering/straight-street",
+      "cell": null,
+      "n_records": 20,
+      "n_failed": 0,
+      "n_goal_reached": 20,
+      "end_reasons": {
+        "goal_reached": 20
+      },
+      "seeds": [
+        1000001,
+        1000002,
+        1000003,
+        1000004,
+        1000005,
+        1000006,
+        1000007,
+        1000008,
+        1000009,
+        1000010,
+        1000011,
+        1000012,
+        1000013,
+        1000014,
+        1000015,
+        1000016,
+        1000017,
+        1000018,
+        1000019,
+        1000020
+      ],
+      "collision_incidents": [],
+      "metrics": {
+        "collisions": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 20,
+          "mean": 0,
+          "sd": 0,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "equal_across_seeds"
+        },
+        "at_fault_collisions": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 20,
+          "mean": 0,
+          "sd": 0,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "equal_across_seeds"
+        },
+        "tolerated_touches": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 20,
+          "mean": 0,
+          "sd": 0,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "equal_across_seeds"
+        },
+        "min_thw_s": {
+          "unit": "s",
+          "calibration": "under_validation",
+          "n": 20,
+          "mean": 0.9570603467638374,
+          "sd": 0.5466155205875675,
+          "ci95": [
+            0.701239348453001,
+            1.212881345074674
+          ],
+          "min": 0.3248109022599557,
+          "max": 1.7420698081108088,
+          "n_null": 0,
+          "ci_absent_reason": null
+        },
+        "min_ttc_s": {
+          "unit": "s",
+          "calibration": "under_validation",
+          "n": 20,
+          "mean": 1.7397836461643084,
+          "sd": 1.058842782944398,
+          "ci95": [
+            1.2442356648411794,
+            2.235331627487437
+          ],
+          "min": 0.4330645525561821,
+          "max": 2.6656376704753058,
+          "n_null": 0,
+          "ci_absent_reason": null
+        },
+        "hard_brake_count": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 20,
+          "mean": 0,
+          "sd": 0,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "equal_across_seeds"
+        },
+        "emergency_brake_count": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 20,
+          "mean": 0,
+          "sd": 0,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "equal_across_seeds"
+        },
+        "completed": {
+          "unit": "0/1",
+          "calibration": "under_validation",
+          "n": 20,
+          "mean": 1,
+          "sd": 0,
+          "ci95": null,
+          "min": 1,
+          "max": 1,
+          "n_null": 0,
+          "ci_absent_reason": "equal_across_seeds"
+        },
+        "completion_ratio": {
+          "unit": "ratio",
+          "calibration": "under_validation",
+          "n": 20,
+          "mean": 1,
+          "sd": 0,
+          "ci95": null,
+          "min": 1,
+          "max": 1,
+          "n_null": 0,
+          "ci_absent_reason": "equal_across_seeds"
+        }
+      }
+    },
+    {
+      "planner": "B-RULE",
+      "scenario_id": "two-stage-left/cross-traffic",
+      "cell": null,
+      "n_records": 20,
+      "n_failed": 0,
+      "n_goal_reached": 20,
+      "end_reasons": {
+        "goal_reached": 20
+      },
+      "seeds": [
+        1000001,
+        1000002,
+        1000003,
+        1000004,
+        1000005,
+        1000006,
+        1000007,
+        1000008,
+        1000009,
+        1000010,
+        1000011,
+        1000012,
+        1000013,
+        1000014,
+        1000015,
+        1000016,
+        1000017,
+        1000018,
+        1000019,
+        1000020
+      ],
+      "collision_incidents": [],
+      "metrics": {
+        "collisions": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 20,
+          "mean": 0,
+          "sd": 0,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "equal_across_seeds"
+        },
+        "at_fault_collisions": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 20,
+          "mean": 0,
+          "sd": 0,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "equal_across_seeds"
+        },
+        "tolerated_touches": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 20,
+          "mean": 0,
+          "sd": 0,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "equal_across_seeds"
+        },
+        "min_thw_s": {
+          "unit": "s",
+          "calibration": "under_validation",
+          "n": 2,
+          "mean": 2.2499658946277767,
+          "sd": 1.602181448808494,
+          "ci95": [
+            -12.144831348301008,
+            16.644763137556563
+          ],
+          "min": 1.1170525274840035,
+          "max": 3.38287926177155,
+          "n_null": 18,
+          "ci_absent_reason": null
+        },
+        "min_ttc_s": {
+          "unit": "s",
+          "calibration": "under_validation",
+          "n": 2,
+          "mean": 2.6947005004518507,
+          "sd": 0.973231737595436,
+          "ci95": [
+            -6.04929884087625,
+            11.43869984177995
+          ],
+          "min": 2.0065217391321513,
+          "max": 3.38287926177155,
+          "n_null": 18,
+          "ci_absent_reason": null
+        },
+        "hard_brake_count": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 20,
+          "mean": 0,
+          "sd": 0,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "equal_across_seeds"
+        },
+        "emergency_brake_count": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 20,
+          "mean": 0,
+          "sd": 0,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "equal_across_seeds"
+        },
+        "completed": {
+          "unit": "0/1",
+          "calibration": "under_validation",
+          "n": 20,
+          "mean": 1,
+          "sd": 0,
+          "ci95": null,
+          "min": 1,
+          "max": 1,
+          "n_null": 0,
+          "ci_absent_reason": "equal_across_seeds"
+        },
+        "completion_ratio": {
+          "unit": "ratio",
+          "calibration": "under_validation",
+          "n": 20,
+          "mean": 1,
+          "sd": 0,
+          "ci95": null,
+          "min": 1,
+          "max": 1,
+          "n_null": 0,
+          "ci_absent_reason": "equal_across_seeds"
+        }
+      }
+    },
+    {
+      "planner": "B-RULE",
+      "scenario_id": "unsignalized/taiwan-outage",
+      "cell": null,
+      "n_records": 20,
+      "n_failed": 0,
+      "n_goal_reached": 20,
+      "end_reasons": {
+        "goal_reached": 20
+      },
+      "seeds": [
+        1000001,
+        1000002,
+        1000003,
+        1000004,
+        1000005,
+        1000006,
+        1000007,
+        1000008,
+        1000009,
+        1000010,
+        1000011,
+        1000012,
+        1000013,
+        1000014,
+        1000015,
+        1000016,
+        1000017,
+        1000018,
+        1000019,
+        1000020
+      ],
+      "collision_incidents": [],
+      "metrics": {
+        "collisions": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 20,
+          "mean": 0,
+          "sd": 0,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "equal_across_seeds"
+        },
+        "at_fault_collisions": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 20,
+          "mean": 0,
+          "sd": 0,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "equal_across_seeds"
+        },
+        "tolerated_touches": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 20,
+          "mean": 0,
+          "sd": 0,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "equal_across_seeds"
+        },
+        "min_thw_s": {
+          "unit": "s",
+          "calibration": "under_validation",
+          "n": 10,
+          "mean": 3.356368585047958,
+          "sd": 2.9417434926644654,
+          "ci95": [
+            1.252118264393728,
+            5.460618905702187
+          ],
+          "min": 1.0393451069621291,
+          "max": 9.372333333332403,
+          "n_null": 10,
+          "ci_absent_reason": null
+        },
+        "min_ttc_s": {
+          "unit": "s",
+          "calibration": "under_validation",
+          "n": 5,
+          "mean": 2.016393060312164,
+          "sd": 0.49440850980278456,
+          "ci95": [
+            1.402602228806614,
+            2.630183891817714
+          ],
+          "min": 1.1693749999999965,
+          "max": 2.376980287226958,
+          "n_null": 15,
+          "ci_absent_reason": null
+        },
+        "hard_brake_count": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 20,
+          "mean": 0,
+          "sd": 0,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "equal_across_seeds"
+        },
+        "emergency_brake_count": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 20,
+          "mean": 0,
+          "sd": 0,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "equal_across_seeds"
+        },
+        "completed": {
+          "unit": "0/1",
+          "calibration": "under_validation",
+          "n": 20,
+          "mean": 1,
+          "sd": 0,
+          "ci95": null,
+          "min": 1,
+          "max": 1,
+          "n_null": 0,
+          "ci_absent_reason": "equal_across_seeds"
+        },
+        "completion_ratio": {
+          "unit": "ratio",
+          "calibration": "under_validation",
+          "n": 20,
+          "mean": 1,
+          "sd": 0,
+          "ci95": null,
+          "min": 1,
+          "max": 1,
+          "n_null": 0,
+          "ci_absent_reason": "equal_across_seeds"
+        }
+      }
+    },
+    {
+      "planner": "B-RULE",
+      "scenario_id": "unsignalized/all-way-stop",
+      "cell": null,
+      "n_records": 20,
+      "n_failed": 0,
+      "n_goal_reached": 20,
+      "end_reasons": {
+        "goal_reached": 20
+      },
+      "seeds": [
+        1000001,
+        1000002,
+        1000003,
+        1000004,
+        1000005,
+        1000006,
+        1000007,
+        1000008,
+        1000009,
+        1000010,
+        1000011,
+        1000012,
+        1000013,
+        1000014,
+        1000015,
+        1000016,
+        1000017,
+        1000018,
+        1000019,
+        1000020
+      ],
+      "collision_incidents": [],
+      "metrics": {
+        "collisions": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 20,
+          "mean": 0,
+          "sd": 0,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "equal_across_seeds"
+        },
+        "at_fault_collisions": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 20,
+          "mean": 0,
+          "sd": 0,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "equal_across_seeds"
+        },
+        "tolerated_touches": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 20,
+          "mean": 0,
+          "sd": 0,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "equal_across_seeds"
+        },
+        "min_thw_s": {
+          "unit": "s",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 1.1711448967069402,
+          "sd": null,
+          "ci95": null,
+          "min": 1.1711448967069402,
+          "max": 1.1711448967069402,
+          "n_null": 19,
+          "ci_absent_reason": "n_below_2"
+        },
+        "min_ttc_s": {
+          "unit": "s",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 1.7730604714755487,
+          "sd": null,
+          "ci95": null,
+          "min": 1.7730604714755487,
+          "max": 1.7730604714755487,
+          "n_null": 19,
+          "ci_absent_reason": "n_below_2"
+        },
+        "hard_brake_count": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 20,
+          "mean": 0,
+          "sd": 0,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "equal_across_seeds"
+        },
+        "emergency_brake_count": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 20,
+          "mean": 0,
+          "sd": 0,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "equal_across_seeds"
+        },
+        "completed": {
+          "unit": "0/1",
+          "calibration": "under_validation",
+          "n": 20,
+          "mean": 1,
+          "sd": 0,
+          "ci95": null,
+          "min": 1,
+          "max": 1,
+          "n_null": 0,
+          "ci_absent_reason": "equal_across_seeds"
+        },
+        "completion_ratio": {
+          "unit": "ratio",
+          "calibration": "under_validation",
+          "n": 20,
+          "mean": 1,
+          "sd": 0,
+          "ci95": null,
+          "min": 1,
+          "max": 1,
+          "n_null": 0,
+          "ci_absent_reason": "equal_across_seeds"
+        }
+      }
+    },
+    {
+      "planner": "B-RULE",
+      "scenario_id": "narrow-road/meeting",
+      "cell": null,
+      "n_records": 20,
+      "n_failed": 0,
+      "n_goal_reached": 20,
+      "end_reasons": {
+        "goal_reached": 20
+      },
+      "seeds": [
+        1000001,
+        1000002,
+        1000003,
+        1000004,
+        1000005,
+        1000006,
+        1000007,
+        1000008,
+        1000009,
+        1000010,
+        1000011,
+        1000012,
+        1000013,
+        1000014,
+        1000015,
+        1000016,
+        1000017,
+        1000018,
+        1000019,
+        1000020
+      ],
+      "collision_incidents": [],
+      "metrics": {
+        "collisions": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 20,
+          "mean": 0,
+          "sd": 0,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "equal_across_seeds"
+        },
+        "at_fault_collisions": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 20,
+          "mean": 0,
+          "sd": 0,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "equal_across_seeds"
+        },
+        "tolerated_touches": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 20,
+          "mean": 0,
+          "sd": 0,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "equal_across_seeds"
+        },
+        "min_thw_s": {
+          "unit": "s",
+          "calibration": "under_validation",
+          "n": 0,
+          "mean": null,
+          "sd": null,
+          "ci95": null,
+          "min": null,
+          "max": null,
+          "n_null": 20,
+          "ci_absent_reason": "n_below_2"
+        },
+        "min_ttc_s": {
+          "unit": "s",
+          "calibration": "under_validation",
+          "n": 0,
+          "mean": null,
+          "sd": null,
+          "ci95": null,
+          "min": null,
+          "max": null,
+          "n_null": 20,
+          "ci_absent_reason": "n_below_2"
+        },
+        "hard_brake_count": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 20,
+          "mean": 0,
+          "sd": 0,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "equal_across_seeds"
+        },
+        "emergency_brake_count": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 20,
+          "mean": 0,
+          "sd": 0,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "equal_across_seeds"
+        },
+        "completed": {
+          "unit": "0/1",
+          "calibration": "under_validation",
+          "n": 20,
+          "mean": 1,
+          "sd": 0,
+          "ci95": null,
+          "min": 1,
+          "max": 1,
+          "n_null": 0,
+          "ci_absent_reason": "equal_across_seeds"
+        },
+        "completion_ratio": {
+          "unit": "ratio",
+          "calibration": "under_validation",
+          "n": 20,
+          "mean": 1,
+          "sd": 0,
+          "ci95": null,
+          "min": 1,
+          "max": 1,
+          "n_null": 0,
+          "ci_absent_reason": "equal_across_seeds"
+        }
+      }
+    },
+    {
+      "planner": "B-RULE",
+      "scenario_id": "pedestrian/early-red",
+      "cell": null,
+      "n_records": 20,
+      "n_failed": 0,
+      "n_goal_reached": 20,
+      "end_reasons": {
+        "goal_reached": 20
+      },
+      "seeds": [
+        1000001,
+        1000002,
+        1000003,
+        1000004,
+        1000005,
+        1000006,
+        1000007,
+        1000008,
+        1000009,
+        1000010,
+        1000011,
+        1000012,
+        1000013,
+        1000014,
+        1000015,
+        1000016,
+        1000017,
+        1000018,
+        1000019,
+        1000020
+      ],
+      "collision_incidents": [],
+      "metrics": {
+        "collisions": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 20,
+          "mean": 0,
+          "sd": 0,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "equal_across_seeds"
+        },
+        "at_fault_collisions": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 20,
+          "mean": 0,
+          "sd": 0,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "equal_across_seeds"
+        },
+        "tolerated_touches": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 20,
+          "mean": 0,
+          "sd": 0,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "equal_across_seeds"
+        },
+        "min_thw_s": {
+          "unit": "s",
+          "calibration": "under_validation",
+          "n": 11,
+          "mean": 1.1415181243168506,
+          "sd": 0.41763575847682155,
+          "ci95": [
+            0.8609640886019305,
+            1.4220721600317707
+          ],
+          "min": 0.23333333333331505,
+          "max": 1.622999999999965,
+          "n_null": 9,
+          "ci_absent_reason": null
+        },
+        "min_ttc_s": {
+          "unit": "s",
+          "calibration": "under_validation",
+          "n": 10,
+          "mean": 3.5579508030053093,
+          "sd": 4.9818544813965016,
+          "ci95": [
+            -0.005605610418190299,
+            7.1215072164288085
+          ],
+          "min": 1.0199999991977644,
+          "max": 17.626322396960976,
+          "n_null": 10,
+          "ci_absent_reason": null
+        },
+        "hard_brake_count": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 20,
+          "mean": 0,
+          "sd": 0,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "equal_across_seeds"
+        },
+        "emergency_brake_count": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 20,
+          "mean": 0,
+          "sd": 0,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "equal_across_seeds"
+        },
+        "completed": {
+          "unit": "0/1",
+          "calibration": "under_validation",
+          "n": 20,
+          "mean": 1,
+          "sd": 0,
+          "ci95": null,
+          "min": 1,
+          "max": 1,
+          "n_null": 0,
+          "ci_absent_reason": "equal_across_seeds"
+        },
+        "completion_ratio": {
+          "unit": "ratio",
+          "calibration": "under_validation",
+          "n": 20,
+          "mean": 1,
+          "sd": 0,
+          "ci95": null,
+          "min": 1,
+          "max": 1,
+          "n_null": 0,
+          "ci_absent_reason": "equal_across_seeds"
+        }
+      }
+    },
+    {
+      "planner": "B-RULE",
+      "scenario_id": "weather/crosswalk-fog",
+      "cell": null,
+      "n_records": 20,
+      "n_failed": 0,
+      "n_goal_reached": 20,
+      "end_reasons": {
+        "goal_reached": 20
+      },
+      "seeds": [
+        1000001,
+        1000002,
+        1000003,
+        1000004,
+        1000005,
+        1000006,
+        1000007,
+        1000008,
+        1000009,
+        1000010,
+        1000011,
+        1000012,
+        1000013,
+        1000014,
+        1000015,
+        1000016,
+        1000017,
+        1000018,
+        1000019,
+        1000020
+      ],
+      "collision_incidents": [],
+      "metrics": {
+        "collisions": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 20,
+          "mean": 0,
+          "sd": 0,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "equal_across_seeds"
+        },
+        "at_fault_collisions": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 20,
+          "mean": 0,
+          "sd": 0,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "equal_across_seeds"
+        },
+        "tolerated_touches": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 20,
+          "mean": 0,
+          "sd": 0,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "equal_across_seeds"
+        },
+        "min_thw_s": {
+          "unit": "s",
+          "calibration": "under_validation",
+          "n": 7,
+          "mean": 2.1098868697167275,
+          "sd": 2.270482387910914,
+          "ci95": [
+            0.0099652406568711,
+            4.209808498776583
+          ],
+          "min": 0.004222222222225212,
+          "max": 5.652000000018685,
+          "n_null": 13,
+          "ci_absent_reason": null
+        },
+        "min_ttc_s": {
+          "unit": "s",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 1.7732686163693336,
+          "sd": null,
+          "ci95": null,
+          "min": 1.7732686163693336,
+          "max": 1.7732686163693336,
+          "n_null": 19,
+          "ci_absent_reason": "n_below_2"
+        },
+        "hard_brake_count": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 20,
+          "mean": 0,
+          "sd": 0,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "equal_across_seeds"
+        },
+        "emergency_brake_count": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 20,
+          "mean": 0,
+          "sd": 0,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "equal_across_seeds"
+        },
+        "completed": {
+          "unit": "0/1",
+          "calibration": "under_validation",
+          "n": 20,
+          "mean": 1,
+          "sd": 0,
+          "ci95": null,
+          "min": 1,
+          "max": 1,
+          "n_null": 0,
+          "ci_absent_reason": "equal_across_seeds"
+        },
+        "completion_ratio": {
+          "unit": "ratio",
+          "calibration": "under_validation",
+          "n": 20,
+          "mean": 1,
+          "sd": 0,
+          "ci95": null,
+          "min": 1,
+          "max": 1,
+          "n_null": 0,
+          "ci_absent_reason": "equal_across_seeds"
+        }
+      }
+    },
+    {
+      "planner": "B-RULE",
+      "scenario_id": "incident/bridge-staged",
+      "cell": null,
+      "n_records": 20,
+      "n_failed": 0,
+      "n_goal_reached": 20,
+      "end_reasons": {
+        "goal_reached": 20
+      },
+      "seeds": [
+        1000001,
+        1000002,
+        1000003,
+        1000004,
+        1000005,
+        1000006,
+        1000007,
+        1000008,
+        1000009,
+        1000010,
+        1000011,
+        1000012,
+        1000013,
+        1000014,
+        1000015,
+        1000016,
+        1000017,
+        1000018,
+        1000019,
+        1000020
+      ],
+      "collision_incidents": [],
+      "metrics": {
+        "collisions": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 20,
+          "mean": 0,
+          "sd": 0,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "equal_across_seeds"
+        },
+        "at_fault_collisions": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 20,
+          "mean": 0,
+          "sd": 0,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "equal_across_seeds"
+        },
+        "tolerated_touches": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 20,
+          "mean": 0,
+          "sd": 0,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "equal_across_seeds"
+        },
+        "min_thw_s": {
+          "unit": "s",
+          "calibration": "under_validation",
+          "n": 18,
+          "mean": 1.6701463005687849,
+          "sd": 2.809553956571666,
+          "ci95": [
+            0.27286586002518987,
+            3.0674267411123797
+          ],
+          "min": 0.004200000000000337,
+          "max": 9.503400000000001,
+          "n_null": 2,
+          "ci_absent_reason": null
+        },
+        "min_ttc_s": {
+          "unit": "s",
+          "calibration": "under_validation",
+          "n": 16,
+          "mean": 2.880407400233318,
+          "sd": 2.73837086830184,
+          "ci95": [
+            1.4215403201455128,
+            4.339274480321123
+          ],
+          "min": 0.0050480769230773275,
+          "max": 11.537,
+          "n_null": 4,
+          "ci_absent_reason": null
+        },
+        "hard_brake_count": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 20,
+          "mean": 0,
+          "sd": 0,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "equal_across_seeds"
+        },
+        "emergency_brake_count": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 20,
+          "mean": 0,
+          "sd": 0,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "equal_across_seeds"
+        },
+        "completed": {
+          "unit": "0/1",
+          "calibration": "under_validation",
+          "n": 20,
+          "mean": 1,
+          "sd": 0,
+          "ci95": null,
+          "min": 1,
+          "max": 1,
+          "n_null": 0,
+          "ci_absent_reason": "equal_across_seeds"
+        },
+        "completion_ratio": {
+          "unit": "ratio",
+          "calibration": "under_validation",
+          "n": 20,
+          "mean": 1,
+          "sd": 0,
+          "ci95": null,
+          "min": 1,
+          "max": 1,
+          "n_null": 0,
+          "ci_absent_reason": "equal_across_seeds"
+        }
+      }
+    },
+    {
+      "planner": "B-RULE",
+      "scenario_id": "freeway/exit-queued",
+      "cell": null,
+      "n_records": 20,
+      "n_failed": 0,
+      "n_goal_reached": 20,
+      "end_reasons": {
+        "goal_reached": 20
+      },
+      "seeds": [
+        1000001,
+        1000002,
+        1000003,
+        1000004,
+        1000005,
+        1000006,
+        1000007,
+        1000008,
+        1000009,
+        1000010,
+        1000011,
+        1000012,
+        1000013,
+        1000014,
+        1000015,
+        1000016,
+        1000017,
+        1000018,
+        1000019,
+        1000020
+      ],
+      "collision_incidents": [],
+      "metrics": {
+        "collisions": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 20,
+          "mean": 0,
+          "sd": 0,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "equal_across_seeds"
+        },
+        "at_fault_collisions": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 20,
+          "mean": 0,
+          "sd": 0,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "equal_across_seeds"
+        },
+        "tolerated_touches": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 20,
+          "mean": 0,
+          "sd": 0,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "equal_across_seeds"
+        },
+        "min_thw_s": {
+          "unit": "s",
+          "calibration": "under_validation",
+          "n": 17,
+          "mean": 4.8054093292835445,
+          "sd": 3.2439979619214014,
+          "ci95": [
+            3.137424973863806,
+            6.473393684703283
+          ],
+          "min": 0.18485976774504087,
+          "max": 7.72279616467977,
+          "n_null": 3,
+          "ci_absent_reason": null
+        },
+        "min_ttc_s": {
+          "unit": "s",
+          "calibration": "under_validation",
+          "n": 17,
+          "mean": 36.77680128773589,
+          "sd": 38.300419356788176,
+          "ci95": [
+            17.083663054289044,
+            56.46993952118274
+          ],
+          "min": 7.72279616467977,
+          "max": 112.81127078605657,
+          "n_null": 3,
+          "ci_absent_reason": null
+        },
+        "hard_brake_count": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 20,
+          "mean": 0,
+          "sd": 0,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "equal_across_seeds"
+        },
+        "emergency_brake_count": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 20,
+          "mean": 0,
+          "sd": 0,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "equal_across_seeds"
+        },
+        "completed": {
+          "unit": "0/1",
+          "calibration": "under_validation",
+          "n": 20,
+          "mean": 1,
+          "sd": 0,
+          "ci95": null,
+          "min": 1,
+          "max": 1,
+          "n_null": 0,
+          "ci_absent_reason": "equal_across_seeds"
+        },
+        "completion_ratio": {
+          "unit": "ratio",
+          "calibration": "under_validation",
+          "n": 20,
+          "mean": 1,
+          "sd": 0,
+          "ci95": null,
+          "min": 1,
+          "max": 1,
+          "n_null": 0,
+          "ci_absent_reason": "equal_across_seeds"
+        }
+      }
+    },
+    {
+      "planner": "B-RULE",
+      "scenario_id": "v1/e1-ego-cut-in",
+      "cell": "E1",
+      "n_records": 1,
+      "n_failed": 0,
+      "n_goal_reached": 0,
+      "end_reasons": {
+        "time_limit": 1
+      },
+      "seeds": [
+        1000001
+      ],
+      "collision_incidents": [],
+      "metrics": {
+        "collisions": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0,
+          "sd": null,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "at_fault_collisions": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0,
+          "sd": null,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "tolerated_touches": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0,
+          "sd": null,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "min_thw_s": {
+          "unit": "s",
+          "calibration": "under_validation",
+          "n": 0,
+          "mean": null,
+          "sd": null,
+          "ci95": null,
+          "min": null,
+          "max": null,
+          "n_null": 1,
+          "ci_absent_reason": "n_below_2"
+        },
+        "min_ttc_s": {
+          "unit": "s",
+          "calibration": "under_validation",
+          "n": 0,
+          "mean": null,
+          "sd": null,
+          "ci95": null,
+          "min": null,
+          "max": null,
+          "n_null": 1,
+          "ci_absent_reason": "n_below_2"
+        },
+        "hard_brake_count": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0,
+          "sd": null,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "emergency_brake_count": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0,
+          "sd": null,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "completed": {
+          "unit": "0/1",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0,
+          "sd": null,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "completion_ratio": {
+          "unit": "ratio",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0.415,
+          "sd": null,
+          "ci95": null,
+          "min": 0.415,
+          "max": 0.415,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        }
+      }
+    },
+    {
+      "planner": "B-RULE",
+      "scenario_id": "v1/e2-ego-nudge",
+      "cell": "E2",
+      "n_records": 1,
+      "n_failed": 0,
+      "n_goal_reached": 0,
+      "end_reasons": {
+        "time_limit": 1
+      },
+      "seeds": [
+        1000001
+      ],
+      "collision_incidents": [],
+      "metrics": {
+        "collisions": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0,
+          "sd": null,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "at_fault_collisions": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0,
+          "sd": null,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "tolerated_touches": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0,
+          "sd": null,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "min_thw_s": {
+          "unit": "s",
+          "calibration": "under_validation",
+          "n": 0,
+          "mean": null,
+          "sd": null,
+          "ci95": null,
+          "min": null,
+          "max": null,
+          "n_null": 1,
+          "ci_absent_reason": "n_below_2"
+        },
+        "min_ttc_s": {
+          "unit": "s",
+          "calibration": "under_validation",
+          "n": 0,
+          "mean": null,
+          "sd": null,
+          "ci95": null,
+          "min": null,
+          "max": null,
+          "n_null": 1,
+          "ci_absent_reason": "n_below_2"
+        },
+        "hard_brake_count": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0,
+          "sd": null,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "emergency_brake_count": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0,
+          "sd": null,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "completed": {
+          "unit": "0/1",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0,
+          "sd": null,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "completion_ratio": {
+          "unit": "ratio",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0.24833333333333332,
+          "sd": null,
+          "ci95": null,
+          "min": 0.24833333333333332,
+          "max": 0.24833333333333332,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        }
+      }
+    },
+    {
+      "planner": "B-RULE",
+      "scenario_id": "v1/e3-ego-hard-brake",
+      "cell": "E3",
+      "n_records": 1,
+      "n_failed": 0,
+      "n_goal_reached": 0,
+      "end_reasons": {
+        "time_limit": 1
+      },
+      "seeds": [
+        1000001
+      ],
+      "collision_incidents": [],
+      "metrics": {
+        "collisions": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0,
+          "sd": null,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "at_fault_collisions": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0,
+          "sd": null,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "tolerated_touches": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0,
+          "sd": null,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "min_thw_s": {
+          "unit": "s",
+          "calibration": "under_validation",
+          "n": 0,
+          "mean": null,
+          "sd": null,
+          "ci95": null,
+          "min": null,
+          "max": null,
+          "n_null": 1,
+          "ci_absent_reason": "n_below_2"
+        },
+        "min_ttc_s": {
+          "unit": "s",
+          "calibration": "under_validation",
+          "n": 0,
+          "mean": null,
+          "sd": null,
+          "ci95": null,
+          "min": null,
+          "max": null,
+          "n_null": 1,
+          "ci_absent_reason": "n_below_2"
+        },
+        "hard_brake_count": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0,
+          "sd": null,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "emergency_brake_count": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0,
+          "sd": null,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "completed": {
+          "unit": "0/1",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0,
+          "sd": null,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "completion_ratio": {
+          "unit": "ratio",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0.6644444444444444,
+          "sd": null,
+          "ci95": null,
+          "min": 0.6644444444444444,
+          "max": 0.6644444444444444,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        }
+      }
+    },
+    {
+      "planner": "B-RULE",
+      "scenario_id": "v1/e4-ego-stall",
+      "cell": "E4",
+      "n_records": 1,
+      "n_failed": 0,
+      "n_goal_reached": 0,
+      "end_reasons": {
+        "time_limit": 1
+      },
+      "seeds": [
+        1000001
+      ],
+      "collision_incidents": [],
+      "metrics": {
+        "collisions": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0,
+          "sd": null,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "at_fault_collisions": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0,
+          "sd": null,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "tolerated_touches": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0,
+          "sd": null,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "min_thw_s": {
+          "unit": "s",
+          "calibration": "under_validation",
+          "n": 0,
+          "mean": null,
+          "sd": null,
+          "ci95": null,
+          "min": null,
+          "max": null,
+          "n_null": 1,
+          "ci_absent_reason": "n_below_2"
+        },
+        "min_ttc_s": {
+          "unit": "s",
+          "calibration": "under_validation",
+          "n": 0,
+          "mean": null,
+          "sd": null,
+          "ci95": null,
+          "min": null,
+          "max": null,
+          "n_null": 1,
+          "ci_absent_reason": "n_below_2"
+        },
+        "hard_brake_count": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0,
+          "sd": null,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "emergency_brake_count": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0,
+          "sd": null,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "completed": {
+          "unit": "0/1",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0,
+          "sd": null,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "completion_ratio": {
+          "unit": "ratio",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0.16042222222222222,
+          "sd": null,
+          "ci95": null,
+          "min": 0.16042222222222222,
+          "max": 0.16042222222222222,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        }
+      }
+    },
+    {
+      "planner": "B-RULE",
+      "scenario_id": "v1/e5-ego-crash",
+      "cell": "E5",
+      "n_records": 1,
+      "n_failed": 0,
+      "n_goal_reached": 0,
+      "end_reasons": {
+        "time_limit": 1
+      },
+      "seeds": [
+        1000001
+      ],
+      "collision_incidents": [],
+      "metrics": {
+        "collisions": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0,
+          "sd": null,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "at_fault_collisions": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0,
+          "sd": null,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "tolerated_touches": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0,
+          "sd": null,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "min_thw_s": {
+          "unit": "s",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 1.7726512076405858,
+          "sd": null,
+          "ci95": null,
+          "min": 1.7726512076405858,
+          "max": 1.7726512076405858,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "min_ttc_s": {
+          "unit": "s",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 1.7726512076405858,
+          "sd": null,
+          "ci95": null,
+          "min": 1.7726512076405858,
+          "max": 1.7726512076405858,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "hard_brake_count": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0,
+          "sd": null,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "emergency_brake_count": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0,
+          "sd": null,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "completed": {
+          "unit": "0/1",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0,
+          "sd": null,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "completion_ratio": {
+          "unit": "ratio",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0.2485488888888889,
+          "sd": null,
+          "ci95": null,
+          "min": 0.2485488888888889,
+          "max": 0.2485488888888889,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        }
+      }
+    },
+    {
+      "planner": "B-RULE",
+      "scenario_id": "v1/e6-ego-debris",
+      "cell": "E6",
+      "n_records": 1,
+      "n_failed": 0,
+      "n_goal_reached": 0,
+      "end_reasons": {
+        "time_limit": 1
+      },
+      "seeds": [
+        1000001
+      ],
+      "collision_incidents": [],
+      "metrics": {
+        "collisions": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0,
+          "sd": null,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "at_fault_collisions": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0,
+          "sd": null,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "tolerated_touches": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0,
+          "sd": null,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "min_thw_s": {
+          "unit": "s",
+          "calibration": "under_validation",
+          "n": 0,
+          "mean": null,
+          "sd": null,
+          "ci95": null,
+          "min": null,
+          "max": null,
+          "n_null": 1,
+          "ci_absent_reason": "n_below_2"
+        },
+        "min_ttc_s": {
+          "unit": "s",
+          "calibration": "under_validation",
+          "n": 0,
+          "mean": null,
+          "sd": null,
+          "ci95": null,
+          "min": null,
+          "max": null,
+          "n_null": 1,
+          "ci_absent_reason": "n_below_2"
+        },
+        "hard_brake_count": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0,
+          "sd": null,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "emergency_brake_count": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0,
+          "sd": null,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "completed": {
+          "unit": "0/1",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0,
+          "sd": null,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "completion_ratio": {
+          "unit": "ratio",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0.49833333333333335,
+          "sd": null,
+          "ci95": null,
+          "min": 0.49833333333333335,
+          "max": 0.49833333333333335,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        }
+      }
+    },
+    {
+      "planner": "B-RULE",
+      "scenario_id": "v1/l1-lead-cut-out",
+      "cell": "L1",
+      "n_records": 1,
+      "n_failed": 0,
+      "n_goal_reached": 0,
+      "end_reasons": {
+        "time_limit": 1
+      },
+      "seeds": [
+        1000001
+      ],
+      "collision_incidents": [],
+      "metrics": {
+        "collisions": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0,
+          "sd": null,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "at_fault_collisions": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0,
+          "sd": null,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "tolerated_touches": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0,
+          "sd": null,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "min_thw_s": {
+          "unit": "s",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0.9219733655067067,
+          "sd": null,
+          "ci95": null,
+          "min": 0.9219733655067067,
+          "max": 0.9219733655067067,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "min_ttc_s": {
+          "unit": "s",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0.9219733655067067,
+          "sd": null,
+          "ci95": null,
+          "min": 0.9219733655067067,
+          "max": 0.9219733655067067,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "hard_brake_count": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0,
+          "sd": null,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "emergency_brake_count": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0,
+          "sd": null,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "completed": {
+          "unit": "0/1",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0,
+          "sd": null,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "completion_ratio": {
+          "unit": "ratio",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0.25109444444416956,
+          "sd": null,
+          "ci95": null,
+          "min": 0.25109444444416956,
+          "max": 0.25109444444416956,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        }
+      }
+    },
+    {
+      "planner": "B-RULE",
+      "scenario_id": "v1/l2-lead-nudge",
+      "cell": "L2",
+      "n_records": 1,
+      "n_failed": 0,
+      "n_goal_reached": 0,
+      "end_reasons": {
+        "time_limit": 1
+      },
+      "seeds": [
+        1000001
+      ],
+      "collision_incidents": [],
+      "metrics": {
+        "collisions": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0,
+          "sd": null,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "at_fault_collisions": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0,
+          "sd": null,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "tolerated_touches": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0,
+          "sd": null,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "min_thw_s": {
+          "unit": "s",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 1.2221263945611731,
+          "sd": null,
+          "ci95": null,
+          "min": 1.2221263945611731,
+          "max": 1.2221263945611731,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "min_ttc_s": {
+          "unit": "s",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 13.235191981929887,
+          "sd": null,
+          "ci95": null,
+          "min": 13.235191981929887,
+          "max": 13.235191981929887,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "hard_brake_count": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0,
+          "sd": null,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "emergency_brake_count": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0,
+          "sd": null,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "completed": {
+          "unit": "0/1",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0,
+          "sd": null,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "completion_ratio": {
+          "unit": "ratio",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0.27217514265042625,
+          "sd": null,
+          "ci95": null,
+          "min": 0.27217514265042625,
+          "max": 0.27217514265042625,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        }
+      }
+    },
+    {
+      "planner": "B-RULE",
+      "scenario_id": "v1/l3-lead-hard-brake",
+      "cell": "L3",
+      "n_records": 1,
+      "n_failed": 0,
+      "n_goal_reached": 0,
+      "end_reasons": {
+        "time_limit": 1
+      },
+      "seeds": [
+        1000001
+      ],
+      "collision_incidents": [],
+      "metrics": {
+        "collisions": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0,
+          "sd": null,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "at_fault_collisions": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0,
+          "sd": null,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "tolerated_touches": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0,
+          "sd": null,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "min_thw_s": {
+          "unit": "s",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0.7685102162323675,
+          "sd": null,
+          "ci95": null,
+          "min": 0.7685102162323675,
+          "max": 0.7685102162323675,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "min_ttc_s": {
+          "unit": "s",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 1.8167628568132845,
+          "sd": null,
+          "ci95": null,
+          "min": 1.8167628568132845,
+          "max": 1.8167628568132845,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "hard_brake_count": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0,
+          "sd": null,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "emergency_brake_count": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0,
+          "sd": null,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "completed": {
+          "unit": "0/1",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0,
+          "sd": null,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "completion_ratio": {
+          "unit": "ratio",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0.5114382249006938,
+          "sd": null,
+          "ci95": null,
+          "min": 0.5114382249006938,
+          "max": 0.5114382249006938,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        }
+      }
+    },
+    {
+      "planner": "B-RULE",
+      "scenario_id": "v1/l4-lead-stall",
+      "cell": "L4",
+      "n_records": 1,
+      "n_failed": 0,
+      "n_goal_reached": 0,
+      "end_reasons": {
+        "time_limit": 1
+      },
+      "seeds": [
+        1000001
+      ],
+      "collision_incidents": [],
+      "metrics": {
+        "collisions": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0,
+          "sd": null,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "at_fault_collisions": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0,
+          "sd": null,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "tolerated_touches": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0,
+          "sd": null,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "min_thw_s": {
+          "unit": "s",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 1.7730439134479925,
+          "sd": null,
+          "ci95": null,
+          "min": 1.7730439134479925,
+          "max": 1.7730439134479925,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "min_ttc_s": {
+          "unit": "s",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 1.7730439134479925,
+          "sd": null,
+          "ci95": null,
+          "min": 1.7730439134479925,
+          "max": 1.7730439134479925,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "hard_brake_count": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0,
+          "sd": null,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "emergency_brake_count": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0,
+          "sd": null,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "completed": {
+          "unit": "0/1",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0,
+          "sd": null,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "completion_ratio": {
+          "unit": "ratio",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0.1978333333333334,
+          "sd": null,
+          "ci95": null,
+          "min": 0.1978333333333334,
+          "max": 0.1978333333333334,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        }
+      }
+    },
+    {
+      "planner": "B-RULE",
+      "scenario_id": "v1/l5-lead-struck",
+      "cell": "L5",
+      "n_records": 1,
+      "n_failed": 0,
+      "n_goal_reached": 0,
+      "end_reasons": {
+        "time_limit": 1
+      },
+      "seeds": [
+        1000001
+      ],
+      "collision_incidents": [],
+      "metrics": {
+        "collisions": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0,
+          "sd": null,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "at_fault_collisions": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0,
+          "sd": null,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "tolerated_touches": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0,
+          "sd": null,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "min_thw_s": {
+          "unit": "s",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 2.618499999999997,
+          "sd": null,
+          "ci95": null,
+          "min": 2.618499999999997,
+          "max": 2.618499999999997,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "min_ttc_s": {
+          "unit": "s",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 5.631182795698925,
+          "sd": null,
+          "ci95": null,
+          "min": 5.631182795698925,
+          "max": 5.631182795698925,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "hard_brake_count": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0,
+          "sd": null,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "emergency_brake_count": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0,
+          "sd": null,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "completed": {
+          "unit": "0/1",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0,
+          "sd": null,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "completion_ratio": {
+          "unit": "ratio",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0.66,
+          "sd": null,
+          "ci95": null,
+          "min": 0.66,
+          "max": 0.66,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        }
+      }
+    },
+    {
+      "planner": "B-RULE",
+      "scenario_id": "v1/l6-lead-debris",
+      "cell": "L6",
+      "n_records": 1,
+      "n_failed": 0,
+      "n_goal_reached": 0,
+      "end_reasons": {
+        "time_limit": 1
+      },
+      "seeds": [
+        1000001
+      ],
+      "collision_incidents": [],
+      "metrics": {
+        "collisions": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0,
+          "sd": null,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "at_fault_collisions": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0,
+          "sd": null,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "tolerated_touches": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0,
+          "sd": null,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "min_thw_s": {
+          "unit": "s",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 3.791333333333333,
+          "sd": null,
+          "ci95": null,
+          "min": 3.791333333333333,
+          "max": 3.791333333333333,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "min_ttc_s": {
+          "unit": "s",
+          "calibration": "under_validation",
+          "n": 0,
+          "mean": null,
+          "sd": null,
+          "ci95": null,
+          "min": null,
+          "max": null,
+          "n_null": 1,
+          "ci_absent_reason": "n_below_2"
+        },
+        "hard_brake_count": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0,
+          "sd": null,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "emergency_brake_count": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0,
+          "sd": null,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "completed": {
+          "unit": "0/1",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0,
+          "sd": null,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "completion_ratio": {
+          "unit": "ratio",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0.21533333333333293,
+          "sd": null,
+          "ci95": null,
+          "min": 0.21533333333333293,
+          "max": 0.21533333333333293,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        }
+      }
+    },
+    {
+      "planner": "B-RULE",
+      "scenario_id": "v1/s1-side-cut-in",
+      "cell": "S1",
+      "n_records": 1,
+      "n_failed": 0,
+      "n_goal_reached": 0,
+      "end_reasons": {
+        "time_limit": 1
+      },
+      "seeds": [
+        1000001
+      ],
+      "collision_incidents": [],
+      "metrics": {
+        "collisions": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0,
+          "sd": null,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "at_fault_collisions": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0,
+          "sd": null,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "tolerated_touches": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0,
+          "sd": null,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "min_thw_s": {
+          "unit": "s",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0.82097756269732,
+          "sd": null,
+          "ci95": null,
+          "min": 0.82097756269732,
+          "max": 0.82097756269732,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "min_ttc_s": {
+          "unit": "s",
+          "calibration": "under_validation",
+          "n": 0,
+          "mean": null,
+          "sd": null,
+          "ci95": null,
+          "min": null,
+          "max": null,
+          "n_null": 1,
+          "ci_absent_reason": "n_below_2"
+        },
+        "hard_brake_count": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0,
+          "sd": null,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "emergency_brake_count": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0,
+          "sd": null,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "completed": {
+          "unit": "0/1",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0,
+          "sd": null,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "completion_ratio": {
+          "unit": "ratio",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0.41716271517989284,
+          "sd": null,
+          "ci95": null,
+          "min": 0.41716271517989284,
+          "max": 0.41716271517989284,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        }
+      }
+    },
+    {
+      "planner": "B-RULE",
+      "scenario_id": "v1/s2-side-nudge",
+      "cell": "S2",
+      "n_records": 1,
+      "n_failed": 0,
+      "n_goal_reached": 0,
+      "end_reasons": {
+        "time_limit": 1
+      },
+      "seeds": [
+        1000001
+      ],
+      "collision_incidents": [],
+      "metrics": {
+        "collisions": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0,
+          "sd": null,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "at_fault_collisions": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0,
+          "sd": null,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "tolerated_touches": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0,
+          "sd": null,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "min_thw_s": {
+          "unit": "s",
+          "calibration": "under_validation",
+          "n": 0,
+          "mean": null,
+          "sd": null,
+          "ci95": null,
+          "min": null,
+          "max": null,
+          "n_null": 1,
+          "ci_absent_reason": "n_below_2"
+        },
+        "min_ttc_s": {
+          "unit": "s",
+          "calibration": "under_validation",
+          "n": 0,
+          "mean": null,
+          "sd": null,
+          "ci95": null,
+          "min": null,
+          "max": null,
+          "n_null": 1,
+          "ci_absent_reason": "n_below_2"
+        },
+        "hard_brake_count": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0,
+          "sd": null,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "emergency_brake_count": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0,
+          "sd": null,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "completed": {
+          "unit": "0/1",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0,
+          "sd": null,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "completion_ratio": {
+          "unit": "ratio",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0.27188667522458504,
+          "sd": null,
+          "ci95": null,
+          "min": 0.27188667522458504,
+          "max": 0.27188667522458504,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        }
+      }
+    },
+    {
+      "planner": "B-RULE",
+      "scenario_id": "v1/s3-side-hard-brake",
+      "cell": "S3",
+      "n_records": 1,
+      "n_failed": 0,
+      "n_goal_reached": 0,
+      "end_reasons": {
+        "time_limit": 1
+      },
+      "seeds": [
+        1000001
+      ],
+      "collision_incidents": [],
+      "metrics": {
+        "collisions": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0,
+          "sd": null,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "at_fault_collisions": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0,
+          "sd": null,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "tolerated_touches": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0,
+          "sd": null,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "min_thw_s": {
+          "unit": "s",
+          "calibration": "under_validation",
+          "n": 0,
+          "mean": null,
+          "sd": null,
+          "ci95": null,
+          "min": null,
+          "max": null,
+          "n_null": 1,
+          "ci_absent_reason": "n_below_2"
+        },
+        "min_ttc_s": {
+          "unit": "s",
+          "calibration": "under_validation",
+          "n": 0,
+          "mean": null,
+          "sd": null,
+          "ci95": null,
+          "min": null,
+          "max": null,
+          "n_null": 1,
+          "ci_absent_reason": "n_below_2"
+        },
+        "hard_brake_count": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0,
+          "sd": null,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "emergency_brake_count": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0,
+          "sd": null,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "completed": {
+          "unit": "0/1",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0,
+          "sd": null,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "completion_ratio": {
+          "unit": "ratio",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0.66,
+          "sd": null,
+          "ci95": null,
+          "min": 0.66,
+          "max": 0.66,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        }
+      }
+    },
+    {
+      "planner": "B-RULE",
+      "scenario_id": "v1/s4-side-stall",
+      "cell": "S4",
+      "n_records": 1,
+      "n_failed": 0,
+      "n_goal_reached": 0,
+      "end_reasons": {
+        "time_limit": 1
+      },
+      "seeds": [
+        1000001
+      ],
+      "collision_incidents": [],
+      "metrics": {
+        "collisions": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0,
+          "sd": null,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "at_fault_collisions": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0,
+          "sd": null,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "tolerated_touches": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0,
+          "sd": null,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "min_thw_s": {
+          "unit": "s",
+          "calibration": "under_validation",
+          "n": 0,
+          "mean": null,
+          "sd": null,
+          "ci95": null,
+          "min": null,
+          "max": null,
+          "n_null": 1,
+          "ci_absent_reason": "n_below_2"
+        },
+        "min_ttc_s": {
+          "unit": "s",
+          "calibration": "under_validation",
+          "n": 0,
+          "mean": null,
+          "sd": null,
+          "ci95": null,
+          "min": null,
+          "max": null,
+          "n_null": 1,
+          "ci_absent_reason": "n_below_2"
+        },
+        "hard_brake_count": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0,
+          "sd": null,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "emergency_brake_count": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0,
+          "sd": null,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "completed": {
+          "unit": "0/1",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0,
+          "sd": null,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "completion_ratio": {
+          "unit": "ratio",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0.6633333333333333,
+          "sd": null,
+          "ci95": null,
+          "min": 0.6633333333333333,
+          "max": 0.6633333333333333,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        }
+      }
+    },
+    {
+      "planner": "B-RULE",
+      "scenario_id": "v1/s5-side-struck",
+      "cell": "S5",
+      "n_records": 1,
+      "n_failed": 0,
+      "n_goal_reached": 0,
+      "end_reasons": {
+        "time_limit": 1
+      },
+      "seeds": [
+        1000001
+      ],
+      "collision_incidents": [],
+      "metrics": {
+        "collisions": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0,
+          "sd": null,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "at_fault_collisions": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0,
+          "sd": null,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "tolerated_touches": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0,
+          "sd": null,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "min_thw_s": {
+          "unit": "s",
+          "calibration": "under_validation",
+          "n": 0,
+          "mean": null,
+          "sd": null,
+          "ci95": null,
+          "min": null,
+          "max": null,
+          "n_null": 1,
+          "ci_absent_reason": "n_below_2"
+        },
+        "min_ttc_s": {
+          "unit": "s",
+          "calibration": "under_validation",
+          "n": 0,
+          "mean": null,
+          "sd": null,
+          "ci95": null,
+          "min": null,
+          "max": null,
+          "n_null": 1,
+          "ci_absent_reason": "n_below_2"
+        },
+        "hard_brake_count": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0,
+          "sd": null,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "emergency_brake_count": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0,
+          "sd": null,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "completed": {
+          "unit": "0/1",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0,
+          "sd": null,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "completion_ratio": {
+          "unit": "ratio",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0.495,
+          "sd": null,
+          "ci95": null,
+          "min": 0.495,
+          "max": 0.495,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        }
+      }
+    },
+    {
+      "planner": "B-RULE",
+      "scenario_id": "v1/s6-side-debris",
+      "cell": "S6",
+      "n_records": 1,
+      "n_failed": 0,
+      "n_goal_reached": 0,
+      "end_reasons": {
+        "time_limit": 1
+      },
+      "seeds": [
+        1000001
+      ],
+      "collision_incidents": [],
+      "metrics": {
+        "collisions": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0,
+          "sd": null,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "at_fault_collisions": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0,
+          "sd": null,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "tolerated_touches": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0,
+          "sd": null,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "min_thw_s": {
+          "unit": "s",
+          "calibration": "under_validation",
+          "n": 0,
+          "mean": null,
+          "sd": null,
+          "ci95": null,
+          "min": null,
+          "max": null,
+          "n_null": 1,
+          "ci_absent_reason": "n_below_2"
+        },
+        "min_ttc_s": {
+          "unit": "s",
+          "calibration": "under_validation",
+          "n": 0,
+          "mean": null,
+          "sd": null,
+          "ci95": null,
+          "min": null,
+          "max": null,
+          "n_null": 1,
+          "ci_absent_reason": "n_below_2"
+        },
+        "hard_brake_count": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0,
+          "sd": null,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "emergency_brake_count": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0,
+          "sd": null,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "completed": {
+          "unit": "0/1",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0,
+          "sd": null,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "completion_ratio": {
+          "unit": "ratio",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0.49666666666666665,
+          "sd": null,
+          "ci95": null,
+          "min": 0.49666666666666665,
+          "max": 0.49666666666666665,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        }
+      }
+    },
+    {
+      "planner": "B-RULE",
+      "scenario_id": "v1/r2-rear-nudge",
+      "cell": "R2",
+      "n_records": 1,
+      "n_failed": 0,
+      "n_goal_reached": 0,
+      "end_reasons": {
+        "time_limit": 1
+      },
+      "seeds": [
+        1000001
+      ],
+      "collision_incidents": [],
+      "metrics": {
+        "collisions": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0,
+          "sd": null,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "at_fault_collisions": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0,
+          "sd": null,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "tolerated_touches": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0,
+          "sd": null,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "min_thw_s": {
+          "unit": "s",
+          "calibration": "under_validation",
+          "n": 0,
+          "mean": null,
+          "sd": null,
+          "ci95": null,
+          "min": null,
+          "max": null,
+          "n_null": 1,
+          "ci_absent_reason": "n_below_2"
+        },
+        "min_ttc_s": {
+          "unit": "s",
+          "calibration": "under_validation",
+          "n": 0,
+          "mean": null,
+          "sd": null,
+          "ci95": null,
+          "min": null,
+          "max": null,
+          "n_null": 1,
+          "ci_absent_reason": "n_below_2"
+        },
+        "hard_brake_count": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0,
+          "sd": null,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "emergency_brake_count": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0,
+          "sd": null,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "completed": {
+          "unit": "0/1",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0,
+          "sd": null,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "completion_ratio": {
+          "unit": "ratio",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0.24833333333333332,
+          "sd": null,
+          "ci95": null,
+          "min": 0.24833333333333332,
+          "max": 0.24833333333333332,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        }
+      }
+    },
+    {
+      "planner": "B-RULE",
+      "scenario_id": "v1/r4-rear-stall",
+      "cell": "R4",
+      "n_records": 1,
+      "n_failed": 0,
+      "n_goal_reached": 0,
+      "end_reasons": {
+        "time_limit": 1
+      },
+      "seeds": [
+        1000001
+      ],
+      "collision_incidents": [],
+      "metrics": {
+        "collisions": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0,
+          "sd": null,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "at_fault_collisions": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0,
+          "sd": null,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "tolerated_touches": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0,
+          "sd": null,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "min_thw_s": {
+          "unit": "s",
+          "calibration": "under_validation",
+          "n": 0,
+          "mean": null,
+          "sd": null,
+          "ci95": null,
+          "min": null,
+          "max": null,
+          "n_null": 1,
+          "ci_absent_reason": "n_below_2"
+        },
+        "min_ttc_s": {
+          "unit": "s",
+          "calibration": "under_validation",
+          "n": 0,
+          "mean": null,
+          "sd": null,
+          "ci95": null,
+          "min": null,
+          "max": null,
+          "n_null": 1,
+          "ci_absent_reason": "n_below_2"
+        },
+        "hard_brake_count": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0,
+          "sd": null,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "emergency_brake_count": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0,
+          "sd": null,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "completed": {
+          "unit": "0/1",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0,
+          "sd": null,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "completion_ratio": {
+          "unit": "ratio",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0.665,
+          "sd": null,
+          "ci95": null,
+          "min": 0.665,
+          "max": 0.665,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        }
+      }
+    },
+    {
+      "planner": "B-RULE",
+      "scenario_id": "v1/r5-rear-ended",
+      "cell": "R5",
+      "n_records": 1,
+      "n_failed": 0,
+      "n_goal_reached": 0,
+      "end_reasons": {
+        "ego_collision": 1
+      },
+      "seeds": [
+        1000001
+      ],
+      "collision_incidents": [
+        {
+          "seed": 1000001,
+          "other_id": "body",
+          "first_tick": 53,
+          "type": "ACTIVE_REAR",
+          "zone": "rear",
+          "at_fault": false
+        }
+      ],
+      "metrics": {
+        "collisions": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 1,
+          "sd": null,
+          "ci95": null,
+          "min": 1,
+          "max": 1,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "at_fault_collisions": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0,
+          "sd": null,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "tolerated_touches": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0,
+          "sd": null,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "min_thw_s": {
+          "unit": "s",
+          "calibration": "under_validation",
+          "n": 0,
+          "mean": null,
+          "sd": null,
+          "ci95": null,
+          "min": null,
+          "max": null,
+          "n_null": 1,
+          "ci_absent_reason": "n_below_2"
+        },
+        "min_ttc_s": {
+          "unit": "s",
+          "calibration": "under_validation",
+          "n": 0,
+          "mean": null,
+          "sd": null,
+          "ci95": null,
+          "min": null,
+          "max": null,
+          "n_null": 1,
+          "ci_absent_reason": "n_below_2"
+        },
+        "hard_brake_count": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0,
+          "sd": null,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "emergency_brake_count": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0,
+          "sd": null,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "completed": {
+          "unit": "0/1",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0,
+          "sd": null,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "completion_ratio": {
+          "unit": "ratio",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0.029755555555555556,
+          "sd": null,
+          "ci95": null,
+          "min": 0.029755555555555556,
+          "max": 0.029755555555555556,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        }
+      }
+    },
+    {
+      "planner": "B-RULE",
+      "scenario_id": "v1/n2-oncoming-nudge",
+      "cell": "N2",
+      "n_records": 1,
+      "n_failed": 0,
+      "n_goal_reached": 0,
+      "end_reasons": {
+        "time_limit": 1
+      },
+      "seeds": [
+        1000001
+      ],
+      "collision_incidents": [],
+      "metrics": {
+        "collisions": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0,
+          "sd": null,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "at_fault_collisions": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0,
+          "sd": null,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "tolerated_touches": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0,
+          "sd": null,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "min_thw_s": {
+          "unit": "s",
+          "calibration": "under_validation",
+          "n": 0,
+          "mean": null,
+          "sd": null,
+          "ci95": null,
+          "min": null,
+          "max": null,
+          "n_null": 1,
+          "ci_absent_reason": "n_below_2"
+        },
+        "min_ttc_s": {
+          "unit": "s",
+          "calibration": "under_validation",
+          "n": 0,
+          "mean": null,
+          "sd": null,
+          "ci95": null,
+          "min": null,
+          "max": null,
+          "n_null": 1,
+          "ci_absent_reason": "n_below_2"
+        },
+        "hard_brake_count": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0,
+          "sd": null,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "emergency_brake_count": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0,
+          "sd": null,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "completed": {
+          "unit": "0/1",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0,
+          "sd": null,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "completion_ratio": {
+          "unit": "ratio",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0.2389161434737421,
+          "sd": null,
+          "ci95": null,
+          "min": 0.2389161434737421,
+          "max": 0.2389161434737421,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        }
+      }
+    },
+    {
+      "planner": "B-RULE",
+      "scenario_id": "v1/n5-head-on",
+      "cell": "N5",
+      "n_records": 1,
+      "n_failed": 0,
+      "n_goal_reached": 0,
+      "end_reasons": {
+        "ego_collision": 1
+      },
+      "seeds": [
+        1000001
+      ],
+      "collision_incidents": [
+        {
+          "seed": 1000001,
+          "other_id": "body",
+          "first_tick": 104,
+          "type": "ACTIVE_FRONT",
+          "zone": "front",
+          "at_fault": true
+        }
+      ],
+      "metrics": {
+        "collisions": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 1,
+          "sd": null,
+          "ci95": null,
+          "min": 1,
+          "max": 1,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "at_fault_collisions": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 1,
+          "sd": null,
+          "ci95": null,
+          "min": 1,
+          "max": 1,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "tolerated_touches": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0,
+          "sd": null,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "min_thw_s": {
+          "unit": "s",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0.5239130434782592,
+          "sd": null,
+          "ci95": null,
+          "min": 0.5239130434782592,
+          "max": 0.5239130434782592,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "min_ttc_s": {
+          "unit": "s",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0.09796747967479642,
+          "sd": null,
+          "ci95": null,
+          "min": 0.09796747967479642,
+          "max": 0.09796747967479642,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "hard_brake_count": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0,
+          "sd": null,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "emergency_brake_count": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0,
+          "sd": null,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "completed": {
+          "unit": "0/1",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0,
+          "sd": null,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "completion_ratio": {
+          "unit": "ratio",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0.057752222222222226,
+          "sd": null,
+          "ci95": null,
+          "min": 0.057752222222222226,
+          "max": 0.057752222222222226,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        }
+      }
+    },
+    {
+      "planner": "B-RULE",
+      "scenario_id": "v1/p5-pedestrian-unavoidable",
+      "cell": "P5",
+      "n_records": 1,
+      "n_failed": 0,
+      "n_goal_reached": 0,
+      "end_reasons": {
+        "ego_collision": 1
+      },
+      "seeds": [
+        1000001
+      ],
+      "collision_incidents": [
+        {
+          "seed": 1000001,
+          "other_id": "ped",
+          "first_tick": 171,
+          "type": "ACTIVE_FRONT",
+          "zone": "front",
+          "at_fault": true
+        }
+      ],
+      "metrics": {
+        "collisions": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 1,
+          "sd": null,
+          "ci95": null,
+          "min": 1,
+          "max": 1,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "at_fault_collisions": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 1,
+          "sd": null,
+          "ci95": null,
+          "min": 1,
+          "max": 1,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "tolerated_touches": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0,
+          "sd": null,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "min_thw_s": {
+          "unit": "s",
+          "calibration": "under_validation",
+          "n": 0,
+          "mean": null,
+          "sd": null,
+          "ci95": null,
+          "min": null,
+          "max": null,
+          "n_null": 1,
+          "ci_absent_reason": "n_below_2"
+        },
+        "min_ttc_s": {
+          "unit": "s",
+          "calibration": "under_validation",
+          "n": 0,
+          "mean": null,
+          "sd": null,
+          "ci95": null,
+          "min": null,
+          "max": null,
+          "n_null": 1,
+          "ci_absent_reason": "n_below_2"
+        },
+        "hard_brake_count": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0,
+          "sd": null,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "emergency_brake_count": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0,
+          "sd": null,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "completed": {
+          "unit": "0/1",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0,
+          "sd": null,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "completion_ratio": {
+          "unit": "ratio",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0.2236094857923,
+          "sd": null,
+          "ci95": null,
+          "min": 0.2236094857923,
+          "max": 0.2236094857923,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        }
+      }
+    },
+    {
+      "planner": "B-RULE",
+      "scenario_id": "v1/p7-pedestrian-enters",
+      "cell": "P7",
+      "n_records": 1,
+      "n_failed": 0,
+      "n_goal_reached": 0,
+      "end_reasons": {
+        "time_limit": 1
+      },
+      "seeds": [
+        1000001
+      ],
+      "collision_incidents": [],
+      "metrics": {
+        "collisions": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0,
+          "sd": null,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "at_fault_collisions": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0,
+          "sd": null,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "tolerated_touches": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0,
+          "sd": null,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "min_thw_s": {
+          "unit": "s",
+          "calibration": "under_validation",
+          "n": 0,
+          "mean": null,
+          "sd": null,
+          "ci95": null,
+          "min": null,
+          "max": null,
+          "n_null": 1,
+          "ci_absent_reason": "n_below_2"
+        },
+        "min_ttc_s": {
+          "unit": "s",
+          "calibration": "under_validation",
+          "n": 0,
+          "mean": null,
+          "sd": null,
+          "ci95": null,
+          "min": null,
+          "max": null,
+          "n_null": 1,
+          "ci_absent_reason": "n_below_2"
+        },
+        "hard_brake_count": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0,
+          "sd": null,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "emergency_brake_count": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0,
+          "sd": null,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "completed": {
+          "unit": "0/1",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0,
+          "sd": null,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        },
+        "completion_ratio": {
+          "unit": "ratio",
+          "calibration": "under_validation",
+          "n": 1,
+          "mean": 0.4969079044445581,
+          "sd": null,
+          "ci95": null,
+          "min": 0.4969079044445581,
+          "max": 0.4969079044445581,
+          "n_null": 0,
+          "ci_absent_reason": "n_below_2"
+        }
+      }
+    },
+    {
+      "planner": "B-RULE",
+      "scenario_id": "freeway/f1-merge-cut-in",
+      "cell": null,
+      "n_records": 20,
+      "n_failed": 0,
+      "n_goal_reached": 0,
+      "end_reasons": {
+        "time_limit": 20
+      },
+      "seeds": [
+        1000001,
+        1000002,
+        1000003,
+        1000004,
+        1000005,
+        1000006,
+        1000007,
+        1000008,
+        1000009,
+        1000010,
+        1000011,
+        1000012,
+        1000013,
+        1000014,
+        1000015,
+        1000016,
+        1000017,
+        1000018,
+        1000019,
+        1000020
+      ],
+      "collision_incidents": [],
+      "metrics": {
+        "collisions": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 20,
+          "mean": 0,
+          "sd": 0,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "equal_across_seeds"
+        },
+        "at_fault_collisions": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 20,
+          "mean": 0,
+          "sd": 0,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "equal_across_seeds"
+        },
+        "tolerated_touches": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 20,
+          "mean": 0,
+          "sd": 0,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "equal_across_seeds"
+        },
+        "min_thw_s": {
+          "unit": "s",
+          "calibration": "under_validation",
+          "n": 20,
+          "mean": 0.8209775626973017,
+          "sd": 0,
+          "ci95": null,
+          "min": 0.8209775626973017,
+          "max": 0.8209775626973017,
+          "n_null": 0,
+          "ci_absent_reason": "equal_across_seeds"
+        },
+        "min_ttc_s": {
+          "unit": "s",
+          "calibration": "under_validation",
+          "n": 0,
+          "mean": null,
+          "sd": null,
+          "ci95": null,
+          "min": null,
+          "max": null,
+          "n_null": 20,
+          "ci_absent_reason": "n_below_2"
+        },
+        "hard_brake_count": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 20,
+          "mean": 0,
+          "sd": 0,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "equal_across_seeds"
+        },
+        "emergency_brake_count": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 20,
+          "mean": 0,
+          "sd": 0,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "equal_across_seeds"
+        },
+        "completed": {
+          "unit": "0/1",
+          "calibration": "under_validation",
+          "n": 20,
+          "mean": 0,
+          "sd": 0,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "equal_across_seeds"
+        },
+        "completion_ratio": {
+          "unit": "ratio",
+          "calibration": "under_validation",
+          "n": 20,
+          "mean": 0.06916047619699246,
+          "sd": 0,
+          "ci95": null,
+          "min": 0.06916047619699246,
+          "max": 0.06916047619699246,
+          "n_null": 0,
+          "ci_absent_reason": "equal_across_seeds"
+        }
+      }
+    },
+    {
+      "planner": "B-RULE",
+      "scenario_id": "freeway/f2-exit-weave",
+      "cell": null,
+      "n_records": 20,
+      "n_failed": 0,
+      "n_goal_reached": 20,
+      "end_reasons": {
+        "goal_reached": 20
+      },
+      "seeds": [
+        1000001,
+        1000002,
+        1000003,
+        1000004,
+        1000005,
+        1000006,
+        1000007,
+        1000008,
+        1000009,
+        1000010,
+        1000011,
+        1000012,
+        1000013,
+        1000014,
+        1000015,
+        1000016,
+        1000017,
+        1000018,
+        1000019,
+        1000020
+      ],
+      "collision_incidents": [],
+      "metrics": {
+        "collisions": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 20,
+          "mean": 0,
+          "sd": 0,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "equal_across_seeds"
+        },
+        "at_fault_collisions": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 20,
+          "mean": 0,
+          "sd": 0,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "equal_across_seeds"
+        },
+        "tolerated_touches": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 20,
+          "mean": 0,
+          "sd": 0,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "equal_across_seeds"
+        },
+        "min_thw_s": {
+          "unit": "s",
+          "calibration": "under_validation",
+          "n": 20,
+          "mean": 2.235855152658656,
+          "sd": 3.014540252169489,
+          "ci95": [
+            0.8250231003063178,
+            3.646687205010994
+          ],
+          "min": 0.8426245883773599,
+          "max": 13.06194629473826,
+          "n_null": 0,
+          "ci_absent_reason": null
+        },
+        "min_ttc_s": {
+          "unit": "s",
+          "calibration": "under_validation",
+          "n": 20,
+          "mean": 12.523251585863337,
+          "sd": 8.883137059831567,
+          "ci95": [
+            8.365863247648289,
+            16.680639924078385
+          ],
+          "min": 1.7731271563610838,
+          "max": 36.21863079364729,
+          "n_null": 0,
+          "ci_absent_reason": null
+        },
+        "hard_brake_count": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 20,
+          "mean": 0.25,
+          "sd": 0.4442616583193193,
+          "ci95": [
+            0.04208153324971475,
+            0.45791846675028525
+          ],
+          "min": 0,
+          "max": 1,
+          "n_null": 0,
+          "ci_absent_reason": null
+        },
+        "emergency_brake_count": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 20,
+          "mean": 0,
+          "sd": 0,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "equal_across_seeds"
+        },
+        "completed": {
+          "unit": "0/1",
+          "calibration": "under_validation",
+          "n": 20,
+          "mean": 1,
+          "sd": 0,
+          "ci95": null,
+          "min": 1,
+          "max": 1,
+          "n_null": 0,
+          "ci_absent_reason": "equal_across_seeds"
+        },
+        "completion_ratio": {
+          "unit": "ratio",
+          "calibration": "under_validation",
+          "n": 20,
+          "mean": 1,
+          "sd": 0,
+          "ci95": null,
+          "min": 1,
+          "max": 1,
+          "n_null": 0,
+          "ci_absent_reason": "equal_across_seeds"
+        }
+      }
+    },
+    {
+      "planner": "B-RULE",
+      "scenario_id": "freeway/f3-lane-drop",
+      "cell": null,
+      "n_records": 20,
+      "n_failed": 0,
+      "n_goal_reached": 20,
+      "end_reasons": {
+        "goal_reached": 20
+      },
+      "seeds": [
+        1000001,
+        1000002,
+        1000003,
+        1000004,
+        1000005,
+        1000006,
+        1000007,
+        1000008,
+        1000009,
+        1000010,
+        1000011,
+        1000012,
+        1000013,
+        1000014,
+        1000015,
+        1000016,
+        1000017,
+        1000018,
+        1000019,
+        1000020
+      ],
+      "collision_incidents": [],
+      "metrics": {
+        "collisions": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 20,
+          "mean": 0,
+          "sd": 0,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "equal_across_seeds"
+        },
+        "at_fault_collisions": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 20,
+          "mean": 0,
+          "sd": 0,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "equal_across_seeds"
+        },
+        "tolerated_touches": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 20,
+          "mean": 0,
+          "sd": 0,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "equal_across_seeds"
+        },
+        "min_thw_s": {
+          "unit": "s",
+          "calibration": "under_validation",
+          "n": 20,
+          "mean": 2.0222365678550642,
+          "sd": 1.730270581242969,
+          "ci95": [
+            1.2124543154857097,
+            2.8320188202244188
+          ],
+          "min": 0.7556781015496161,
+          "max": 6.9469964014796295,
+          "n_null": 0,
+          "ci_absent_reason": null
+        },
+        "min_ttc_s": {
+          "unit": "s",
+          "calibration": "under_validation",
+          "n": 18,
+          "mean": 6.2597468137944565,
+          "sd": 13.575506434628132,
+          "ci95": [
+            -0.491783822309114,
+            13.011277449898028
+          ],
+          "min": 1.7727805049856207,
+          "max": 59.607170264482406,
+          "n_null": 2,
+          "ci_absent_reason": null
+        },
+        "hard_brake_count": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 20,
+          "mean": 0,
+          "sd": 0,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "equal_across_seeds"
+        },
+        "emergency_brake_count": {
+          "unit": "count",
+          "calibration": "under_validation",
+          "n": 20,
+          "mean": 0,
+          "sd": 0,
+          "ci95": null,
+          "min": 0,
+          "max": 0,
+          "n_null": 0,
+          "ci_absent_reason": "equal_across_seeds"
+        },
+        "completed": {
+          "unit": "0/1",
+          "calibration": "under_validation",
+          "n": 20,
+          "mean": 1,
+          "sd": 0,
+          "ci95": null,
+          "min": 1,
+          "max": 1,
+          "n_null": 0,
+          "ci_absent_reason": "equal_across_seeds"
+        },
+        "completion_ratio": {
+          "unit": "ratio",
+          "calibration": "under_validation",
+          "n": 20,
+          "mean": 1,
+          "sd": 0,
+          "ci95": null,
+          "min": 1,
+          "max": 1,
+          "n_null": 0,
+          "ci_absent_reason": "equal_across_seeds"
+        }
+      }
+    }
+  ],
+  "cells": {
+    "checked": 0,
+    "passed": 0,
+    "failed": [],
+    "six_mps2_reached": {},
+    "rows": []
+  },
+  "failures": [],
+  "timeouts": [
+    {
+      "planner": "B-RULE",
+      "scenario_id": "v1/e1-ego-cut-in",
+      "seed": 1000001,
+      "end_reason": "time_limit"
+    },
+    {
+      "planner": "B-RULE",
+      "scenario_id": "v1/e2-ego-nudge",
+      "seed": 1000001,
+      "end_reason": "time_limit"
+    },
+    {
+      "planner": "B-RULE",
+      "scenario_id": "v1/e3-ego-hard-brake",
+      "seed": 1000001,
+      "end_reason": "time_limit"
+    },
+    {
+      "planner": "B-RULE",
+      "scenario_id": "v1/e4-ego-stall",
+      "seed": 1000001,
+      "end_reason": "time_limit"
+    },
+    {
+      "planner": "B-RULE",
+      "scenario_id": "v1/e5-ego-crash",
+      "seed": 1000001,
+      "end_reason": "time_limit"
+    },
+    {
+      "planner": "B-RULE",
+      "scenario_id": "v1/e6-ego-debris",
+      "seed": 1000001,
+      "end_reason": "time_limit"
+    },
+    {
+      "planner": "B-RULE",
+      "scenario_id": "v1/l1-lead-cut-out",
+      "seed": 1000001,
+      "end_reason": "time_limit"
+    },
+    {
+      "planner": "B-RULE",
+      "scenario_id": "v1/l2-lead-nudge",
+      "seed": 1000001,
+      "end_reason": "time_limit"
+    },
+    {
+      "planner": "B-RULE",
+      "scenario_id": "v1/l3-lead-hard-brake",
+      "seed": 1000001,
+      "end_reason": "time_limit"
+    },
+    {
+      "planner": "B-RULE",
+      "scenario_id": "v1/l4-lead-stall",
+      "seed": 1000001,
+      "end_reason": "time_limit"
+    },
+    {
+      "planner": "B-RULE",
+      "scenario_id": "v1/l5-lead-struck",
+      "seed": 1000001,
+      "end_reason": "time_limit"
+    },
+    {
+      "planner": "B-RULE",
+      "scenario_id": "v1/l6-lead-debris",
+      "seed": 1000001,
+      "end_reason": "time_limit"
+    },
+    {
+      "planner": "B-RULE",
+      "scenario_id": "v1/s1-side-cut-in",
+      "seed": 1000001,
+      "end_reason": "time_limit"
+    },
+    {
+      "planner": "B-RULE",
+      "scenario_id": "v1/s2-side-nudge",
+      "seed": 1000001,
+      "end_reason": "time_limit"
+    },
+    {
+      "planner": "B-RULE",
+      "scenario_id": "v1/s3-side-hard-brake",
+      "seed": 1000001,
+      "end_reason": "time_limit"
+    },
+    {
+      "planner": "B-RULE",
+      "scenario_id": "v1/s4-side-stall",
+      "seed": 1000001,
+      "end_reason": "time_limit"
+    },
+    {
+      "planner": "B-RULE",
+      "scenario_id": "v1/s5-side-struck",
+      "seed": 1000001,
+      "end_reason": "time_limit"
+    },
+    {
+      "planner": "B-RULE",
+      "scenario_id": "v1/s6-side-debris",
+      "seed": 1000001,
+      "end_reason": "time_limit"
+    },
+    {
+      "planner": "B-RULE",
+      "scenario_id": "v1/r2-rear-nudge",
+      "seed": 1000001,
+      "end_reason": "time_limit"
+    },
+    {
+      "planner": "B-RULE",
+      "scenario_id": "v1/r4-rear-stall",
+      "seed": 1000001,
+      "end_reason": "time_limit"
+    },
+    {
+      "planner": "B-RULE",
+      "scenario_id": "v1/n2-oncoming-nudge",
+      "seed": 1000001,
+      "end_reason": "time_limit"
+    },
+    {
+      "planner": "B-RULE",
+      "scenario_id": "v1/p7-pedestrian-enters",
+      "seed": 1000001,
+      "end_reason": "time_limit"
+    },
+    {
+      "planner": "B-RULE",
+      "scenario_id": "freeway/f1-merge-cut-in",
+      "seed": 1000001,
+      "end_reason": "time_limit"
+    },
+    {
+      "planner": "B-RULE",
+      "scenario_id": "freeway/f1-merge-cut-in",
+      "seed": 1000002,
+      "end_reason": "time_limit"
+    },
+    {
+      "planner": "B-RULE",
+      "scenario_id": "freeway/f1-merge-cut-in",
+      "seed": 1000003,
+      "end_reason": "time_limit"
+    },
+    {
+      "planner": "B-RULE",
+      "scenario_id": "freeway/f1-merge-cut-in",
+      "seed": 1000004,
+      "end_reason": "time_limit"
+    },
+    {
+      "planner": "B-RULE",
+      "scenario_id": "freeway/f1-merge-cut-in",
+      "seed": 1000005,
+      "end_reason": "time_limit"
+    },
+    {
+      "planner": "B-RULE",
+      "scenario_id": "freeway/f1-merge-cut-in",
+      "seed": 1000006,
+      "end_reason": "time_limit"
+    },
+    {
+      "planner": "B-RULE",
+      "scenario_id": "freeway/f1-merge-cut-in",
+      "seed": 1000007,
+      "end_reason": "time_limit"
+    },
+    {
+      "planner": "B-RULE",
+      "scenario_id": "freeway/f1-merge-cut-in",
+      "seed": 1000008,
+      "end_reason": "time_limit"
+    },
+    {
+      "planner": "B-RULE",
+      "scenario_id": "freeway/f1-merge-cut-in",
+      "seed": 1000009,
+      "end_reason": "time_limit"
+    },
+    {
+      "planner": "B-RULE",
+      "scenario_id": "freeway/f1-merge-cut-in",
+      "seed": 1000010,
+      "end_reason": "time_limit"
+    },
+    {
+      "planner": "B-RULE",
+      "scenario_id": "freeway/f1-merge-cut-in",
+      "seed": 1000011,
+      "end_reason": "time_limit"
+    },
+    {
+      "planner": "B-RULE",
+      "scenario_id": "freeway/f1-merge-cut-in",
+      "seed": 1000012,
+      "end_reason": "time_limit"
+    },
+    {
+      "planner": "B-RULE",
+      "scenario_id": "freeway/f1-merge-cut-in",
+      "seed": 1000013,
+      "end_reason": "time_limit"
+    },
+    {
+      "planner": "B-RULE",
+      "scenario_id": "freeway/f1-merge-cut-in",
+      "seed": 1000014,
+      "end_reason": "time_limit"
+    },
+    {
+      "planner": "B-RULE",
+      "scenario_id": "freeway/f1-merge-cut-in",
+      "seed": 1000015,
+      "end_reason": "time_limit"
+    },
+    {
+      "planner": "B-RULE",
+      "scenario_id": "freeway/f1-merge-cut-in",
+      "seed": 1000016,
+      "end_reason": "time_limit"
+    },
+    {
+      "planner": "B-RULE",
+      "scenario_id": "freeway/f1-merge-cut-in",
+      "seed": 1000017,
+      "end_reason": "time_limit"
+    },
+    {
+      "planner": "B-RULE",
+      "scenario_id": "freeway/f1-merge-cut-in",
+      "seed": 1000018,
+      "end_reason": "time_limit"
+    },
+    {
+      "planner": "B-RULE",
+      "scenario_id": "freeway/f1-merge-cut-in",
+      "seed": 1000019,
+      "end_reason": "time_limit"
+    },
+    {
+      "planner": "B-RULE",
+      "scenario_id": "freeway/f1-merge-cut-in",
+      "seed": 1000020,
+      "end_reason": "time_limit"
+    }
+  ],
+  "record_errors": [],
+  "notes": [
+    "an ego contact ends the episode (ego_collision, terminated), so the panel counts at most one incident per contact run; tolerated_touch events are never collisions",
+    "completion_ratio is the ego's progress over the lane length of its route; the matrix cells are event windows on a 900 m lane, not trips, so goal_reached is not expected there",
+    "min_ttc_s and min_thw_s are null when the ego never had a lead in its path or never closed on it (not zero)",
+    "E3, L3 and S3 ask -6.0 m/s2 of the scripted braking car; the core caps it at the 4.0 m/s2 car capability (OFF), so no emergency (6 m/s2) brake is counted and the cells record six_mps2_reached false; ON carries a 6.0 m/s2 override on that car only and records six_mps2_reached true",
+    "a failed-check cell lists the failed assertion names; the assertions of status_quo kind (OFF only) compare to the Task 2 probe, hard kind are bounds with a written source, record kind never fail"
+  ],
+  "calibration": [
+    {
+      "name": "collisions",
+      "unit": "count",
+      "calibration": "under_validation",
+      "blocking_goal": "G4",
+      "basis": "behavioural realism is unvalidated until G4 (field flow/throughput); spec §6.3(b), plan Global Constraints"
+    },
+    {
+      "name": "at_fault_collisions",
+      "unit": "count",
+      "calibration": "under_validation",
+      "blocking_goal": "G4",
+      "basis": "behavioural realism is unvalidated until G4 (field flow/throughput); spec §6.3(b), plan Global Constraints"
+    },
+    {
+      "name": "tolerated_touches",
+      "unit": "count",
+      "calibration": "under_validation",
+      "blocking_goal": "G4",
+      "basis": "behavioural realism is unvalidated until G4 (field flow/throughput); spec §6.3(b), plan Global Constraints"
+    },
+    {
+      "name": "min_thw_s",
+      "unit": "s",
+      "calibration": "under_validation",
+      "blocking_goal": "G4",
+      "basis": "behavioural realism is unvalidated until G4 (field flow/throughput); spec §6.3(b), plan Global Constraints"
+    },
+    {
+      "name": "min_ttc_s",
+      "unit": "s",
+      "calibration": "under_validation",
+      "blocking_goal": "G4",
+      "basis": "behavioural realism is unvalidated until G4 (field flow/throughput); spec §6.3(b), plan Global Constraints"
+    },
+    {
+      "name": "hard_brake_count",
+      "unit": "count",
+      "calibration": "under_validation",
+      "blocking_goal": "G4",
+      "basis": "behavioural realism is unvalidated until G4 (field flow/throughput); spec §6.3(b), plan Global Constraints"
+    },
+    {
+      "name": "emergency_brake_count",
+      "unit": "count",
+      "calibration": "under_validation",
+      "blocking_goal": "G4",
+      "basis": "behavioural realism is unvalidated until G4 (field flow/throughput); spec §6.3(b), plan Global Constraints"
+    },
+    {
+      "name": "completed",
+      "unit": "0/1",
+      "calibration": "under_validation",
+      "blocking_goal": "G4",
+      "basis": "behavioural realism is unvalidated until G4 (field flow/throughput); spec §6.3(b), plan Global Constraints"
+    },
+    {
+      "name": "completion_ratio",
+      "unit": "ratio",
+      "calibration": "under_validation",
+      "blocking_goal": "G4",
+      "basis": "behavioural realism is unvalidated until G4 (field flow/throughput); spec §6.3(b), plan Global Constraints"
+    }
+  ],
+  "warnings": [
+    "test-split seeds were run (explicit --split test); they must not be used for tuning (spec §6.2)"
+  ],
+  "content_sha256": "75d6fb3a92878cda09a47b7330396e07b4e9624456ed8a83e68b59192cc85001",
+  "timing": {
+    "first_started_at": "2026-12-07T23:15:27.384Z",
+    "last_ended_at": "2026-12-07T23:15:58.656Z",
+    "episode_wall_s": {
+      "n": 285,
+      "mean": 0.10779999999999995,
+      "sd": 0.16642127521765487,
+      "ci95": [
+        0.08828126778913781,
+        0.1273187322108621
+      ],
+      "min": 0.006,
+      "max": 1.04
+    }
+  }
+}

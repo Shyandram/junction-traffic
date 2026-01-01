@@ -1,0 +1,28 @@
+{
+  "id": "osm-oxford-the-plain",
+  "selection": {
+    "lat": 51.75,
+    "lon": -1.244
+  },
+  "source": {
+    "url": "https://api.openstreetmap.org/api/0.6/map.json?bbox=-1.2465,51.7484,-1.2415,51.7516",
+    "response_date_utc": "2026-11-22T05:10:35.000Z",
+    "source_sha256": "e1befa1411a3fadf3a71f747fb09b6af50a79089f6d2278c6df36e6588662583",
+    "bounds": {
+      "minlat": 51.7484,
+      "minlon": -1.2465,
+      "maxlat": 51.7516,
+      "maxlon": -1.2415
+    },
+    "attribution": "© OpenStreetMap contributors",
+    "license": "ODbL-1.0",
+    "license_url": "https://opendatacommons.org/licenses/odbl/1-0/"
+  },
+  "subset": {
+    "path": "osm.json",
+    "sha256": "a407edc665232a65ce35fb35f65217c760a34458f5661c0874ec94b96569c5ec",
+    "nodes": 219,
+    "ways": 66,
+    "restriction_relations": 1
+  }
+}

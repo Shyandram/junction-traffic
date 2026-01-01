@@ -1,0 +1,122 @@
+{
+  "schema": "g32-figure-v1",
+  "id": "markkula2016-fig10",
+  "status": "extracted",
+  "method": "transcribed",
+  "source": {
+    "url": "https://eprints.whiterose.ac.uk/id/eprint/102162/1/A%20farewell%20to%20brake%20reaction%20times%20-%202016-06-23%20-%20for%20self-archiving.pdf",
+    "accessed": "2026-12-01",
+    "sha256": "80b6114c7a6211109b5e2b948dec37c7833f6d0214a6d5a765cf703f3d584cb1",
+    "bytes": 1380180,
+    "page": 16,
+    "figure": "Figure 10 (journal page 15 of the author postprint; PDF page 16)"
+  },
+  "axes": null,
+  "reading_error_px": null,
+  "values": {
+    "alpha_B_car_eyes_on_threat_n": 94,
+    "alpha_B_car_eyes_on_threat_mu": 0.22,
+    "alpha_B_car_eyes_on_threat_sigma": 0.29,
+    "alpha_B_car_eyes_off_threat_n": 115,
+    "alpha_B_car_eyes_off_threat_mu": -1.4,
+    "alpha_B_car_eyes_off_threat_sigma": 0.71,
+    "k_B_car_n": 225,
+    "k_B_car_mu": 1.23,
+    "k_B_car_sigma": 0.62,
+    "a1_car_n": 31,
+    "a1_car_mu": -6.68,
+    "a1_car_sigma": 1.69,
+    "alpha_B_truck_bus_eyes_on_threat_n": 11,
+    "alpha_B_truck_bus_eyes_on_threat_mu": 0.27,
+    "alpha_B_truck_bus_eyes_on_threat_sigma": 0.4,
+    "alpha_B_truck_bus_eyes_off_threat_n": 6,
+    "alpha_B_truck_bus_eyes_off_threat_mu": -0.51,
+    "alpha_B_truck_bus_eyes_off_threat_sigma": 0.85,
+    "k_B_truck_bus_n": 24,
+    "k_B_truck_bus_mu": 0.84,
+    "k_B_truck_bus_sigma": 0.71,
+    "a1_truck_bus_n": 17,
+    "a1_truck_bus_mu": -4.7,
+    "a1_truck_bus_sigma": 1.44
+  },
+  "tolerance": {
+    "alpha_B_car_eyes_on_threat_n": 0.5,
+    "alpha_B_car_eyes_on_threat_mu": 0.005,
+    "alpha_B_car_eyes_on_threat_sigma": 0.005,
+    "alpha_B_car_eyes_off_threat_n": 0.5,
+    "alpha_B_car_eyes_off_threat_mu": 0.005,
+    "alpha_B_car_eyes_off_threat_sigma": 0.005,
+    "k_B_car_n": 0.5,
+    "k_B_car_mu": 0.005,
+    "k_B_car_sigma": 0.005,
+    "a1_car_n": 0.5,
+    "a1_car_mu": 0.005,
+    "a1_car_sigma": 0.005,
+    "alpha_B_truck_bus_eyes_on_threat_n": 0.5,
+    "alpha_B_truck_bus_eyes_on_threat_mu": 0.005,
+    "alpha_B_truck_bus_eyes_on_threat_sigma": 0.005,
+    "alpha_B_truck_bus_eyes_off_threat_n": 0.5,
+    "alpha_B_truck_bus_eyes_off_threat_mu": 0.005,
+    "alpha_B_truck_bus_eyes_off_threat_sigma": 0.005,
+    "k_B_truck_bus_n": 0.5,
+    "k_B_truck_bus_mu": 0.005,
+    "k_B_truck_bus_sigma": 0.005,
+    "a1_truck_bus_n": 0.5,
+    "a1_truck_bus_mu": 0.005,
+    "a1_truck_bus_sigma": 0.005
+  },
+  "text_values": [
+    {
+      "label": "alpha_B_car_eyes_off_threat_P_gt_1_fitted",
+      "value": 0.024,
+      "page": 32,
+      "quote": "For example, for the car eyes-off-threat events, the distribution predicts P(αB > 1) = 0.024 whereas the observed fraction is 6/115 = 0.052."
+    },
+    {
+      "label": "alpha_B_car_eyes_off_threat_P_gt_1_observed",
+      "value": 0.052,
+      "page": 32,
+      "quote": "the observed fraction is 6/115 = 0.052"
+    },
+    {
+      "label": "alpha_B_car_eyes_off_threat_P_gt_0.8_fitted",
+      "value": 0.049,
+      "page": 32,
+      "quote": "for the car eyes-off-threat events one gets, for example, P(αB > 0.8) = 0.049."
+    },
+    {
+      "label": "jerk_ceiling_m_s3",
+      "value": 8,
+      "page": 32,
+      "quote": "one could introduce a ceiling, for example jB ≤ 8 m/s3 (cf. Figure 8)."
+    },
+    {
+      "label": "eyes_off_threat_mean_brake_onset_after_t0.2_s",
+      "value": 0.42,
+      "page": 11,
+      "quote": "brake onset came within one second after t0.2 in 141 cases (99 %), and the average was 0.42 s after t0.2."
+    },
+    {
+      "label": "fig9_a1_car_crash_example_m_s2",
+      "value": -5.4,
+      "page": 15,
+      "quote": "one car crash with τB−1 = -0.02 s-1 (a1 = -5.40 m/s2)",
+      "note": "From Fig. 9 (not Fig. 10): a data point not visible in the Fig. 9 plots. Its small negative tau_B^-1 (-0.02 s^-1) matches the car crash that Appendix B.2 says was excluded from the alpha_B and k_B fits ('Also excluded was one car crash with a small negative tau_B^-1', PDF page 31); the text does not say whether it is in the a1 fit, which uses the crash data of Fig. 9."
+    },
+    {
+      "label": "fig9_a1_car_near_crash_example_m_s2",
+      "value": -7.36,
+      "page": 15,
+      "quote": "one car near-crash with τB−1 = 7.26 s-1 (a1 = -7.36 m/s2)",
+      "note": "From Fig. 9 (not Fig. 10): a data point not visible in the Fig. 9 plots. A near-crash; the a1 distributions were fitted to crash events only (Appendix B.2), so it is not in the Fig. 10 a1 fit."
+    }
+  ],
+  "fallback": null,
+  "reason": null,
+  "notes": "Markkula et al. (2016), Accident Analysis & Prevention 95:209-226, author postprint (whiterose eprint 102162), 33 PDF pages; page numbers in this record are PDF pages. Figure 10 is a vector figure (no embedded raster; glyphs and curves are paths). Every number in values is a figure-printed annotation (n, mu, sigma) read from a 400-500 dpi render of the PDF page; no value was read off an axis, so there is no raster pixel reading, axes is null and reading_error_px is null. Tolerance is half of the last printed digit (0.005 for two decimals, 0.5 for the integer n). The printed values -1.40 (alpha_B_car_eyes_off_threat_mu), 0.40 (alpha_B_truck_bus_eyes_on_threat_sigma) and -4.70 (a1_truck_bus_mu) end in a zero that a JSON number drops, so printed_decimals records their two printed decimals and their tolerance is 0.005. Panel layout: rows car events and truck/bus events; columns alpha_B eyes-on-threat (normal fit), alpha_B eyes-off-threat (log-normal fit), k_B (log-normal mirrored to negative values), a1 (normal fit on crash events only, see Appendix B.2). Key suffix: _n sample size, _mu and _sigma the fitted parameters as printed. For the log-normal fits the printed mu and sigma are parameters of ln x (Appendix B.2 density p_LN with (ln x - mu)^2/(2 sigma^2)), not the linear-scale mean and SD. For k_B the fit is a log-normal mirrored to negative values (P(k_B = x) = p_LN(-x)), so the printed k_B mu and sigma (car 1.23 and 0.62, truck/bus 0.84 and 0.71) are parameters of ln(-k_B): mu is positive although the axis is negative. Units: j_B (m/s^3) = k_B x tau_B^-1 (1/s) (Eq. 3), so k_B is in m/s^2 and the figure axis label k_B (m/s^2) is right. Non-braking events are graphed at alpha_B = 1.25 but fitted as alpha_B > 1. text_values are quotes checked against pdftotext of the same file.",
+  "printed_decimals": {
+    "alpha_B_car_eyes_off_threat_mu": 2,
+    "alpha_B_truck_bus_eyes_on_threat_sigma": 2,
+    "a1_truck_bus_mu": 2
+  }
+}

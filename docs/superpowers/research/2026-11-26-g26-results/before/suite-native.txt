@@ -1,0 +1,7 @@
+# tests 2499
+# pass 2496
+# fail 0
+# cancelled 1
+# skipped 2
+# todo 0
+not ok - one map import validates input and publishes a replay with its OSM source and driving side

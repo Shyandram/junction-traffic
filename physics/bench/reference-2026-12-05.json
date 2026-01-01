@@ -1,0 +1,1202 @@
+{
+ "native_core": true,
+ "scripts": [
+  {
+   "script": "physics/check.mjs",
+   "sha256_matches": true,
+   "exit_code": 1,
+   "stderr": "",
+   "results": [
+    {
+     "label": "rear-end a",
+     "line": 34,
+     "layer": "js-only (port pending: world step)",
+     "expect": "pass",
+     "status": "pass",
+     "matches": true,
+     "detail": "v core (9.000, 0.000) studio (9.000, 0.000)・r 0.000/0.000・Δpos 0.000 m"
+    },
+    {
+     "label": "rear-end b",
+     "line": 34,
+     "layer": "js-only (port pending: world step)",
+     "expect": "pass",
+     "status": "pass",
+     "matches": true,
+     "detail": "v core (11.000, 0.000) studio (11.000, 0.000)・r 0.000/0.000・Δpos 0.000 m"
+    },
+    {
+     "label": "rear-end contacts",
+     "line": 39,
+     "layer": "js-only (port pending: world step)",
+     "expect": "pass",
+     "status": "pass",
+     "matches": true,
+     "detail": "core 1 studio 1・t 0.737/0.737 s・E 30600/30600 J・damage [\"front 0.04 m\",\"rear 0.14 m\"]"
+    },
+    {
+     "label": "offset a",
+     "line": 32,
+     "layer": "js-only (port pending: world step)",
+     "expect": "approx",
+     "status": "approx",
+     "matches": true,
+     "detail": "resting-contact difference: Δv 0.188 m/s, Δr 0.075 rad/s, Δpos 0.161 m"
+    },
+    {
+     "label": "offset b",
+     "line": 32,
+     "layer": "js-only (port pending: world step)",
+     "expect": "approx",
+     "status": "approx",
+     "matches": true,
+     "detail": "resting-contact difference: Δv 0.188 m/s, Δr 0.075 rad/s, Δpos 0.161 m"
+    },
+    {
+     "label": "offset contacts",
+     "line": 39,
+     "layer": "js-only (port pending: world step)",
+     "expect": "pass",
+     "status": "pass",
+     "matches": true,
+     "detail": "core 3 studio 3・t 0.737/0.737 s・E 24013/24013 J・damage [\"front 0.16 m\",\"rear 0.36 m\"]"
+    },
+    {
+     "label": "barrier a",
+     "line": 34,
+     "layer": "js-only (port pending: world step)",
+     "expect": "pass",
+     "status": "pass",
+     "matches": true,
+     "detail": "v core (-1.565, 0.000) studio (-1.565, 0.000)・r 0.000/0.000・Δpos 0.000 m"
+    },
+    {
+     "label": "barrier wall",
+     "line": 34,
+     "layer": "js-only (port pending: world step)",
+     "expect": "pass",
+     "status": "pass",
+     "matches": true,
+     "detail": "v core (0.000, 0.000) studio (0.000, 0.000)・r 0.000/0.000・Δpos 0.000 m"
+    },
+    {
+     "label": "barrier contacts",
+     "line": 39,
+     "layer": "js-only (port pending: world step)",
+     "expect": "pass",
+     "status": "pass",
+     "matches": true,
+     "detail": "core 1 studio 1・t 0.600/0.600 s・E 154506/154506 J・damage [\"front 0.33 m\",null]"
+    },
+    {
+     "label": "overpass a",
+     "line": 34,
+     "layer": "js-only (port pending: world step)",
+     "expect": "pass",
+     "status": "pass",
+     "matches": true,
+     "detail": "v core (15.000, 0.000) studio (15.000, 0.000)・r 0.000/0.000・Δpos 0.000 m"
+    },
+    {
+     "label": "overpass b",
+     "line": 34,
+     "layer": "js-only (port pending: world step)",
+     "expect": "pass",
+     "status": "pass",
+     "matches": true,
+     "detail": "v core (5.000, 0.000) studio (5.000, 0.000)・r 0.000/0.000・Δpos 0.000 m"
+    },
+    {
+     "label": "overpass contacts",
+     "line": 39,
+     "layer": "js-only (port pending: world step)",
+     "expect": "pass",
+     "status": "pass",
+     "matches": true,
+     "detail": "core 0 studio 0"
+    },
+    {
+     "label": "dry 100→0 km/h braking (ABS)",
+     "line": 61,
+     "layer": "js-only (port pending: vehicle step)",
+     "expect": "pass",
+     "status": "pass",
+     "matches": true,
+     "detail": "43.6 m (ideal μ=1: 39.3 m; typical test 36–42 m)"
+    },
+    {
+     "label": "dry locked wheels brake longer",
+     "line": 64,
+     "layer": "js-only (port pending: vehicle step)",
+     "expect": "pass",
+     "status": "pass",
+     "matches": true,
+     "detail": "47.7 m"
+    },
+    {
+     "label": "wet 100→0 km/h (20 mm/h rain) longer than dry",
+     "line": 67,
+     "layer": "js-only (port pending: vehicle step)",
+     "expect": "pass",
+     "status": "pass",
+     "matches": true,
+     "detail": "76.4 m, film 1.31 mm"
+    },
+    {
+     "label": "ice 50→0 km/h",
+     "line": 69,
+     "layer": "js-only (port pending: vehicle step)",
+     "expect": "pass",
+     "status": "pass",
+     "matches": true,
+     "detail": "100.6 m (ideal μ=0.14: 70.2 m)"
+    },
+    {
+     "label": "dry skidpad lateral limit",
+     "line": 85,
+     "layer": "js-only (port pending: vehicle step)",
+     "expect": "pass",
+     "status": "pass",
+     "matches": true,
+     "detail": "0.97 g"
+    },
+    {
+     "label": "wet skidpad lower than dry",
+     "line": 87,
+     "layer": "js-only (port pending: vehicle step)",
+     "expect": "pass",
+     "status": "pass",
+     "matches": true,
+     "detail": "0.70 g"
+    },
+    {
+     "label": "step steer yaw-rate gain",
+     "line": 102,
+     "layer": "js-only (port pending: vehicle step)",
+     "expect": "pass",
+     "status": "pass",
+     "matches": true,
+     "detail": "r 0.092 rad/s (linear 0.092), peak 0.097, pitch 0.0001 roll 0.0069"
+    },
+    {
+     "label": "near-limit steady steer stays bounded",
+     "line": 120,
+     "layer": "js-only (port pending: vehicle step)",
+     "expect": "pass",
+     "status": "pass",
+     "matches": true,
+     "detail": "peak ay 0.89 g, r 0.431 rad/s"
+    },
+    {
+     "label": "braking in a turn stays bounded",
+     "line": 123,
+     "layer": "js-only (port pending: vehicle step)",
+     "expect": "pass",
+     "status": "pass",
+     "matches": true,
+     "detail": "peak ay 0.57 g, heading 0.73 rad, speed 4.4 m/s"
+    },
+    {
+     "label": "locked front wheels: steering has no yaw authority",
+     "line": 126,
+     "layer": "js-only (port pending: vehicle step)",
+     "expect": "pass",
+     "status": "pass",
+     "matches": true,
+     "detail": "heading 0.0026 rad after 0.5 s at steer 0.4"
+    },
+    {
+     "label": "post-crash slide comes to rest",
+     "line": 136,
+     "layer": "js-only (port pending: world step)",
+     "expect": "pass",
+     "status": "pass",
+     "matches": true,
+     "detail": "speed 0.00 m/s, travelled to (13.2, 13.4)"
+    },
+    {
+     "label": "2000 vehicles per 0.1 s step",
+     "line": 151,
+     "layer": "js-only (port pending: world step)",
+     "expect": "unstable",
+     "reason": "wall-clock budget < 100 ms/step; 100.7 ms on one core at nice 19 under thermal-run on 2026-12-05. Host speed, not physics",
+     "status": "fail",
+     "matches": true,
+     "detail": "103.8 ms/step, 1200 contacts"
+    }
+   ],
+   "mismatches": [],
+   "extra": []
+  },
+  {
+   "script": "physics/faults-check.mjs",
+   "sha256_matches": true,
+   "exit_code": 0,
+   "stderr": "",
+   "results": [
+    {
+     "label": "deflation: no-fault run stays straight",
+     "line": 72,
+     "layer": "js-only (port pending: vehicle step)",
+     "expect": "pass",
+     "status": "pass",
+     "matches": true,
+     "detail": "lateral 0.0000 m"
+    },
+    {
+     "label": "deflation: while cruising the car yaws toward the flat (left) side",
+     "line": 74,
+     "layer": "js-only (port pending: vehicle step)",
+     "expect": "pass",
+     "status": "pass",
+     "matches": true,
+     "detail": "heading 0.0102 rad, yaw rate 0.0133 rad/s at brake start"
+    },
+    {
+     "label": "deflation: stopping distance not shorter",
+     "line": 79,
+     "layer": "js-only (port pending: vehicle step)",
+     "expect": "pass",
+     "status": "pass",
+     "matches": true,
+     "detail": "43.6 → 47.1 m"
+    },
+    {
+     "label": "deflation: one vehicle_fault event, reported at injection time",
+     "line": 80,
+     "layer": "js-only (port pending: vehicle step)",
+     "expect": "pass",
+     "status": "pass",
+     "matches": true,
+     "detail": "seen at 0.500 s"
+    },
+    {
+     "label": "brake failure: stopping distance much longer",
+     "line": 89,
+     "layer": "js-only (port pending: vehicle step)",
+     "expect": "pass",
+     "status": "pass",
+     "matches": true,
+     "detail": "43.6 → 132.9 m"
+    },
+    {
+     "label": "brake failure: stays straight (symmetric)",
+     "line": 90,
+     "layer": "js-only (port pending: vehicle step)",
+     "expect": "pass",
+     "status": "pass",
+     "matches": true,
+     "detail": ""
+    },
+    {
+     "label": "brake failure: part reported failed",
+     "line": 91,
+     "layer": "js-only (port pending: vehicle step)",
+     "expect": "pass",
+     "status": "pass",
+     "matches": true,
+     "detail": ""
+    },
+    {
+     "label": "one-sided brake: pulls toward the working (left) side",
+     "line": 98,
+     "layer": "js-only (port pending: vehicle step)",
+     "expect": "pass",
+     "status": "pass",
+     "matches": true,
+     "detail": "lateral 14.35 m"
+    },
+    {
+     "label": "steer limit: lane change offset reduced",
+     "line": 107,
+     "layer": "js-only (port pending: vehicle step)",
+     "expect": "pass",
+     "status": "pass",
+     "matches": true,
+     "detail": "3.64 → 1.67 m"
+    },
+    {
+     "label": "steer stuck: wheel frozen at its angle, car keeps turning",
+     "line": 112,
+     "layer": "js-only (port pending: vehicle step)",
+     "expect": "pass",
+     "status": "pass",
+     "matches": true,
+     "detail": "steer 0.0217 rad, heading 0.47 rad"
+    },
+    {
+     "label": "side impact alone deflates the struck wheel",
+     "line": 158,
+     "layer": "js-only (port pending: world step)",
+     "expect": "pass",
+     "status": "pass",
+     "matches": true,
+     "detail": "pressure 0.146"
+    },
+    {
+     "label": "same id: one record carries both sources",
+     "line": 160,
+     "layer": "js-only (port pending: world step)",
+     "expect": "pass",
+     "status": "pass",
+     "matches": true,
+     "detail": ""
+    },
+    {
+     "label": "same id: the crash is reported as its own event under that id",
+     "line": 161,
+     "layer": "js-only (port pending: world step)",
+     "expect": "pass",
+     "status": "pass",
+     "matches": true,
+     "detail": ""
+    },
+    {
+     "label": "merge keeps the worse value: crash deeper than the leak",
+     "line": 163,
+     "layer": "js-only (port pending: world step)",
+     "expect": "pass",
+     "status": "pass",
+     "matches": true,
+     "detail": "0.146 vs control 0.146"
+    },
+    {
+     "label": "merge keeps the worse value: leak deeper than the crash",
+     "line": 165,
+     "layer": "js-only (port pending: world step)",
+     "expect": "pass",
+     "status": "pass",
+     "matches": true,
+     "detail": "0.050"
+    },
+    {
+     "label": "a leak scheduled later does not delay the crash damage",
+     "line": 166,
+     "layer": "js-only (port pending: world step)",
+     "expect": "pass",
+     "status": "pass",
+     "matches": true,
+     "detail": "0.146 vs control 0.146"
+    },
+    {
+     "label": "telemetry loss: rear-right state unknown, wheel row hidden",
+     "line": 168,
+     "layer": "js-only (port pending: world step)",
+     "expect": "pass",
+     "status": "pass",
+     "matches": true,
+     "detail": ""
+    },
+    {
+     "label": "telemetry loss: bit-identical motion",
+     "line": 182,
+     "layer": "js-only (port pending: vehicle step)",
+     "expect": "pass",
+     "status": "pass",
+     "matches": true,
+     "detail": "stop 39.277 / 39.277 m"
+    },
+    {
+     "label": "telemetry loss on a brake circuit hides that brake state only",
+     "line": 191,
+     "layer": "js-only (port pending: world step)",
+     "expect": "pass",
+     "status": "pass",
+     "matches": true,
+     "detail": ""
+    },
+    {
+     "label": "a wheel id the vehicle does not have is rejected",
+     "line": 201,
+     "layer": "js-only (port pending: vehicle step)",
+     "expect": "pass",
+     "status": "pass",
+     "matches": true,
+     "detail": ""
+    },
+    {
+     "label": "a negative steering cap is clamped to 0, not a self-steering wheel",
+     "line": 203,
+     "layer": "js-only (port pending: vehicle step)",
+     "expect": "pass",
+     "status": "pass",
+     "matches": true,
+     "detail": ""
+    },
+    {
+     "label": "a negative rate scale is clamped",
+     "line": 209,
+     "layer": "js-only (port pending: vehicle step)",
+     "expect": "pass",
+     "status": "pass",
+     "matches": true,
+     "detail": ""
+    }
+   ],
+   "mismatches": [],
+   "extra": []
+  },
+  {
+   "script": "physics/structure-check.mjs",
+   "sha256_matches": true,
+   "exit_code": 0,
+   "stderr": "",
+   "results": [
+    {
+     "label": "station crush equals the zone crush for one full-width impact",
+     "line": 60,
+     "layer": "js-only (port pending: world step)",
+     "expect": "pass",
+     "status": "pass",
+     "matches": true,
+     "detail": ""
+    },
+    {
+     "label": "up to 1° off the wall: still a full-width hit (uniform crush within 5 %, no corner spin)",
+     "line": 64,
+     "layer": "js-only (port pending: world step)",
+     "expect": "pass",
+     "status": "pass",
+     "matches": true,
+     "detail": ""
+    },
+    {
+     "label": "offset crush is local: struck 40 % crushed, the rest intact",
+     "line": 121,
+     "layer": "js-only (port pending: world step)",
+     "expect": "pass",
+     "status": "pass",
+     "matches": true,
+     "detail": "left end 370 mm"
+    },
+    {
+     "label": "a second contact on the crushed part comes later by crush / speed",
+     "line": 123,
+     "layer": "js-only (port pending: world step)",
+     "expect": "pass",
+     "status": "pass",
+     "matches": true,
+     "detail": "delay 185 ms; station crush over the post 386 mm at 2 m/s → 193 ms"
+    },
+    {
+     "label": "a second contact on the intact part is unchanged",
+     "line": 125,
+     "layer": "js-only (port pending: world step)",
+     "expect": "pass",
+     "status": "pass",
+     "matches": true,
+     "detail": ""
+    },
+    {
+     "label": "body_bounds_m keeps the envelope (intact corner still at full length)",
+     "line": 127,
+     "layer": "js-only (port pending: world step)",
+     "expect": "pass",
+     "status": "pass",
+     "matches": true,
+     "detail": ""
+    },
+    {
+     "label": "front pole dent delays a second contact at the dent by crush / speed",
+     "line": 158,
+     "layer": "js-only (port pending: world step)",
+     "expect": "pass",
+     "status": "pass",
+     "matches": true,
+     "detail": "delay 220 ms; crush over the pole 454 mm at 2 m/s → 227 ms"
+    },
+    {
+     "label": "front pole dent leaves the envelope at full size",
+     "line": 160,
+     "layer": "js-only (port pending: world step)",
+     "expect": "pass",
+     "status": "pass",
+     "matches": true,
+     "detail": ""
+    },
+    {
+     "label": "door pole dent delays a second contact at the dent by crush / speed",
+     "line": 158,
+     "layer": "js-only (port pending: world step)",
+     "expect": "pass",
+     "status": "pass",
+     "matches": true,
+     "detail": "delay 163 ms; crush over the pole 345 mm at 2 m/s → 172 ms"
+    },
+    {
+     "label": "door pole dent leaves the envelope at full size",
+     "line": 160,
+     "layer": "js-only (port pending: world step)",
+     "expect": "pass",
+     "status": "pass",
+     "matches": true,
+     "detail": ""
+    },
+    {
+     "label": "random dents: consistent stations, convex pieces, pieces cover the crushed region (no missing material)",
+     "line": 233,
+     "layer": "native",
+     "expect": "pass",
+     "status": "pass",
+     "matches": true,
+     "detail": ""
+    },
+    {
+     "label": "random dents: pieces add no material beyond the crushed region (bounded merge: within 2 cm)",
+     "line": 234,
+     "layer": "native",
+     "expect": "pass",
+     "status": "pass",
+     "matches": true,
+     "detail": "worst 0 grid points of 2 cm"
+    },
+    {
+     "label": "opposite-face hits keep each face's stations and crush aligned",
+     "line": 243,
+     "layer": "native",
+     "expect": "pass",
+     "status": "pass",
+     "matches": true,
+     "detail": ""
+    },
+    {
+     "label": "a wall squarely on both shoulders of a notch does not spin the car",
+     "line": 257,
+     "layer": "js-only (port pending: world step)",
+     "expect": "pass",
+     "status": "pass",
+     "matches": true,
+     "detail": "r 0.0000 rad/s, vy 0.0000 m/s"
+    },
+    {
+     "label": "a deep notch stays open however many other dents there are",
+     "line": 278,
+     "layer": "js-only (port pending: world step)",
+     "expect": "pass",
+     "status": "pass",
+     "matches": true,
+     "detail": ""
+    },
+    {
+     "label": "narrow bodies: a side crush past the centreline is applied",
+     "line": 308,
+     "layer": "js-only (port pending: world step)",
+     "expect": "pass",
+     "status": "pass",
+     "matches": true,
+     "detail": ""
+    },
+    {
+     "label": "crushed from both sides past the centre, the middle is gone; a body crushed through keeps a 1 cm residual (not the undamaged rectangle)",
+     "line": 309,
+     "layer": "js-only (port pending: world step)",
+     "expect": "pass",
+     "status": "pass",
+     "matches": true,
+     "detail": ""
+    },
+    {
+     "label": "a face stepped by a shallow dent still takes a full-width hit (no spin, both halves crushed)",
+     "line": 329,
+     "layer": "js-only (port pending: world step)",
+     "expect": "pass",
+     "status": "pass",
+     "matches": true,
+     "detail": ""
+    },
+    {
+     "label": "overlap at a seam between pieces pushes out of the real face",
+     "line": 344,
+     "layer": "js-only (port pending: world step)",
+     "expect": "pass",
+     "status": "pass",
+     "matches": true,
+     "detail": "{\"depth\":0.20000000000000018,\"normal\":[1,0]}"
+    },
+    {
+     "label": "body_bounds_m front = half length − crush (body frame, rotated pose)",
+     "line": 360,
+     "layer": "js-only (port pending: world step)",
+     "expect": "pass",
+     "status": "pass",
+     "matches": true,
+     "detail": ""
+    },
+    {
+     "label": "frontal parts: radar, lamps and radiator failed, powertrain hit; rear and doors intact",
+     "line": 363,
+     "layer": "js-only (port pending: world step)",
+     "expect": "pass",
+     "status": "pass",
+     "matches": true,
+     "detail": ""
+    },
+    {
+     "label": "the struck front-left wheel is torn off as a loose body",
+     "line": 415,
+     "layer": "js-only (port pending: world step)",
+     "expect": "pass",
+     "status": "pass",
+     "matches": true,
+     "detail": ""
+    },
+    {
+     "label": "mass is transferred, not duplicated",
+     "line": 417,
+     "layer": "js-only (port pending: world step)",
+     "expect": "pass",
+     "status": "pass",
+     "matches": true,
+     "detail": "1275 kg = 1257 + 18"
+    },
+    {
+     "label": "the wheel record is detached and keeps the tyre fault id",
+     "line": 420,
+     "layer": "js-only (port pending: world step)",
+     "expect": "pass",
+     "status": "pass",
+     "matches": true,
+     "detail": ""
+    },
+    {
+     "label": "suspension failed, steering limited, front door hit, rear right intact",
+     "line": 422,
+     "layer": "js-only (port pending: world step)",
+     "expect": "pass",
+     "status": "pass",
+     "matches": true,
+     "detail": ""
+    },
+    {
+     "label": "the loose wheel moves and later settles; settled rows have zero velocity",
+     "line": 424,
+     "layer": "js-only (port pending: world step)",
+     "expect": "pass",
+     "status": "pass",
+     "matches": true,
+     "detail": ""
+    },
+    {
+     "label": "the loose wheel hits the parked car (secondary contact, damage on the parked car)",
+     "line": 426,
+     "layer": "js-only (port pending: world step)",
+     "expect": "pass",
+     "status": "pass",
+     "matches": true,
+     "detail": "8.7 m/s at 7.86 s, parked car {\"front\":0,\"rear\":0,\"left\":0.06750003974287776,\"right\":0}"
+    },
+    {
+     "label": "vehicle observation leaves the loose wheel out",
+     "line": 428,
+     "layer": "js-only (port pending: world step)",
+     "expect": "pass",
+     "status": "pass",
+     "matches": true,
+     "detail": ""
+    },
+    {
+     "label": "a settled wheel struck again reports moving with its new velocity",
+     "line": 439,
+     "layer": "js-only (port pending: world step)",
+     "expect": "pass",
+     "status": "pass",
+     "matches": true,
+     "detail": "moving -1.82, -10.00, 0.00"
+    },
+    {
+     "label": "under wheel telemetry loss a torn-off wheel still reads detached",
+     "line": 454,
+     "layer": "js-only (port pending: world step)",
+     "expect": "pass",
+     "status": "pass",
+     "matches": true,
+     "detail": "{\"id\":\"wheel-front-left\",\"kind\":\"wheel\",\"state\":\"detached\",\"sources\":[\"observation\",\"collision\"],\"fault_ids\":[\"tl\",\"car:wheel-front-left:tyre\"],\"remaining_function\":0}"
+    },
+    {
+     "label": "…and its wheel telemetry stays hidden",
+     "line": 457,
+     "layer": "js-only (port pending: world step)",
+     "expect": "pass",
+     "status": "pass",
+     "matches": true,
+     "detail": "{\"id\":\"front-left\",\"observed\":false,\"detached\":true}"
+    },
+    {
+     "label": "a struck pedestrian has no vehicle part records",
+     "line": 467,
+     "layer": "js-only (port pending: world step)",
+     "expect": "pass",
+     "status": "pass",
+     "matches": true,
+     "detail": "[]"
+    },
+    {
+     "label": "pedestrian contact: the pedestrian's damage entry is null, the car's is reported; no crush record on the pedestrian",
+     "line": 472,
+     "layer": "js-only (port pending: world step)",
+     "expect": "pass",
+     "status": "pass",
+     "matches": true,
+     "detail": "{\"kind\":\"pedestrian\",\"damage\":[{\"zone\":\"front\",\"crush_m\":0.014434353488231456,\"energy_j\":1984.3599398207182,\"delta_v_mps\":1,\"disabled\":false,\"newly_disabled\":false},null],\"ped_damage\":null}"
+    },
+    {
+     "label": "the split conserves mass, linear and angular momentum and kinetic energy, and keeps the yaw rate",
+     "line": 510,
+     "layer": "native",
+     "expect": "pass",
+     "status": "pass",
+     "matches": true,
+     "detail": ""
+    },
+    {
+     "label": "in the world the split changes no total momentum in the detaching step",
+     "line": 531,
+     "layer": "js-only (port pending: world step)",
+     "expect": "pass",
+     "status": "pass",
+     "matches": true,
+     "detail": ""
+    }
+   ],
+   "mismatches": [],
+   "extra": []
+  },
+  {
+   "script": "physics/ragdoll-check.mjs",
+   "sha256_matches": true,
+   "exit_code": 0,
+   "stderr": "",
+   "results": [
+    {
+     "label": "car 20 km/h",
+     "line": 34,
+     "layer": "js-only (port pending: ragdoll)",
+     "expect": "pass",
+     "status": "pass",
+     "matches": true,
+     "detail": "η 0.72・throw 3.8 m (Searle 1.3–3.6 m)"
+    },
+    {
+     "label": "car 30 km/h",
+     "line": 34,
+     "layer": "js-only (port pending: ragdoll)",
+     "expect": "pass",
+     "status": "pass",
+     "matches": true,
+     "detail": "η 0.75・throw 7.1 m (Searle 3.3–8.0 m)"
+    },
+    {
+     "label": "car 40 km/h",
+     "line": 34,
+     "layer": "js-only (port pending: ragdoll)",
+     "expect": "pass",
+     "status": "pass",
+     "matches": true,
+     "detail": "η 0.75・throw 13.4 m (Searle 5.9–14.3 m)"
+    },
+    {
+     "label": "car 50 km/h",
+     "line": 34,
+     "layer": "js-only (port pending: ragdoll)",
+     "expect": "pass",
+     "status": "pass",
+     "matches": true,
+     "detail": "η 0.77・throw 17.3 m (Searle 9.7–22.3 m)"
+    },
+    {
+     "label": "car 60 km/h",
+     "line": 34,
+     "layer": "js-only (port pending: ragdoll)",
+     "expect": "pass",
+     "status": "pass",
+     "matches": true,
+     "detail": "η 0.77・throw 26.3 m (Searle 13.9–32.1 m)"
+    },
+    {
+     "label": "car 40 km/h head strikes the windscreen region",
+     "line": 44,
+     "layer": "js-only (port pending: ragdoll)",
+     "expect": "pass",
+     "status": "pass",
+     "matches": true,
+     "detail": "windscreen・WAD 1.864 m・0.118 s"
+    },
+    {
+     "label": "suv 40 km/h head strikes the bonnet (high leading edge)",
+     "line": 49,
+     "layer": "js-only (port pending: ragdoll)",
+     "expect": "pass",
+     "status": "pass",
+     "matches": true,
+     "detail": "WAD 1.605 m"
+    },
+    {
+     "label": "van 40 km/h head strikes the bonnet (high leading edge)",
+     "line": 49,
+     "layer": "js-only (port pending: ragdoll)",
+     "expect": "pass",
+     "status": "pass",
+     "matches": true,
+     "detail": "WAD 1.476 m"
+    },
+    {
+     "label": "truck 40 km/h projects the body forward",
+     "line": 54,
+     "layer": "js-only (port pending: ragdoll)",
+     "expect": "pass",
+     "status": "pass",
+     "matches": true,
+     "detail": "η 1.06"
+    },
+    {
+     "label": "every case comes to rest within 8 s",
+     "line": 62,
+     "layer": "js-only (port pending: ragdoll)",
+     "expect": "pass",
+     "status": "pass",
+     "matches": true,
+     "detail": ""
+    },
+    {
+     "label": "every body ends lying on the road (bounds height ≤ 0.6 m)",
+     "line": 64,
+     "layer": "js-only (port pending: ragdoll)",
+     "expect": "pass",
+     "status": "pass",
+     "matches": true,
+     "detail": ""
+    },
+    {
+     "label": "no body leaves faster than 1.15 × the impact speed",
+     "line": 66,
+     "layer": "js-only (port pending: ragdoll)",
+     "expect": "pass",
+     "status": "pass",
+     "matches": true,
+     "detail": ""
+    },
+    {
+     "label": "deterministic: identical inputs give identical poses",
+     "line": 68,
+     "layer": "js-only (port pending: ragdoll)",
+     "expect": "pass",
+     "status": "pass",
+     "matches": true,
+     "detail": ""
+    },
+    {
+     "label": "falling body never gains energy (> 1 J per substep) and comes to rest",
+     "line": 87,
+     "layer": "js-only (port pending: ragdoll)",
+     "expect": "pass",
+     "status": "pass",
+     "matches": true,
+     "detail": "largest gain 0.619 J・settled"
+    },
+    {
+     "label": "rest position does not depend on how the caller steps time",
+     "line": 98,
+     "layer": "js-only (port pending: ragdoll)",
+     "expect": "pass",
+     "status": "pass",
+     "matches": true,
+     "detail": "run 16.381 m・spread 0.0000 m"
+    },
+    {
+     "label": "a pedestrian 10 m beside the vehicle path is not struck",
+     "line": 100,
+     "layer": "js-only (port pending: ragdoll)",
+     "expect": "pass",
+     "status": "pass",
+     "matches": true,
+     "detail": ""
+    },
+    {
+     "label": "standing body is as tall as height_m",
+     "line": 102,
+     "layer": "js-only (port pending: ragdoll)",
+     "expect": "pass",
+     "status": "pass",
+     "matches": true,
+     "detail": "1.75 m"
+    },
+    {
+     "label": "head contact speed is the approach speed, not the residual after correction",
+     "line": 104,
+     "layer": "js-only (port pending: ragdoll)",
+     "expect": "pass",
+     "status": "pass",
+     "matches": true,
+     "detail": "11.251 m/s (vehicle 11.1)"
+    },
+    {
+     "label": "flat-front head strike is recorded",
+     "line": 107,
+     "layer": "js-only (port pending: ragdoll)",
+     "expect": "pass",
+     "status": "pass",
+     "matches": true,
+     "detail": "10.071 m/s"
+    },
+    {
+     "label": "soot rate of a 4 MW fire",
+     "line": 116,
+     "layer": "js-only (port pending: smoke)",
+     "expect": "pass",
+     "status": "pass",
+     "matches": true,
+     "detail": "12.8 g/s"
+    },
+    {
+     "label": "dense near the vehicle, thinning downwind",
+     "line": 117,
+     "layer": "js-only (port pending: smoke)",
+     "expect": "pass",
+     "status": "pass",
+     "matches": true,
+     "detail": "K 1.44 → 0.000 /m・sign visibility 2.1 → Infinity m"
+    },
+    {
+     "label": "at most four smoke boxes active at a time",
+     "line": 120,
+     "layer": "js-only (port pending: smoke)",
+     "expect": "pass",
+     "status": "pass",
+     "matches": true,
+     "detail": "4"
+    },
+    {
+     "label": "volumes pass the core weather validation",
+     "line": 123,
+     "layer": "js-only (port pending: smoke)",
+     "expect": "pass",
+     "status": "pass",
+     "matches": true,
+     "detail": "43 volumes"
+    },
+    {
+     "label": "no smoke upwind or far to the side",
+     "line": 125,
+     "layer": "js-only (port pending: smoke)",
+     "expect": "pass",
+     "status": "pass",
+     "matches": true,
+     "detail": ""
+    },
+    {
+     "label": "light wind (0.5 m/s): smoke rises above eye height",
+     "line": 130,
+     "layer": "js-only (port pending: smoke)",
+     "expect": "pass",
+     "status": "pass",
+     "matches": true,
+     "detail": "eye K 0・aloft K 0.5088"
+    },
+    {
+     "label": "3 m/s: eye-height smoke beside the wreck, lifted 15 m downwind; 10 m/s: still on the road there",
+     "line": 135,
+     "layer": "js-only (port pending: smoke)",
+     "expect": "pass",
+     "status": "pass",
+     "matches": true,
+     "detail": "K 1.44 → 0・10 m/s 0.176 /m"
+    },
+    {
+     "label": "pedestrian impact accepted by the core and settles",
+     "line": 144,
+     "layer": "js-only (port pending: ragdoll)",
+     "expect": "pass",
+     "status": "pass",
+     "matches": true,
+     "detail": "contact tick 18・settled tick 44・throw 13.4 m"
+    },
+    {
+     "label": "sidecar carries the body segments of every reported tick",
+     "line": 146,
+     "layer": "js-only (port pending: ragdoll)",
+     "expect": "pass",
+     "status": "pass",
+     "matches": true,
+     "detail": ""
+    },
+    {
+     "label": "contact lies inside its target step at 5–90 km/h, all fronts",
+     "line": 156,
+     "layer": "js-only (port pending: ragdoll)",
+     "expect": "pass",
+     "status": "pass",
+     "matches": true,
+     "detail": ""
+    },
+    {
+     "label": "smoke attenuates the driver's view of the wreck",
+     "line": 159,
+     "layer": "js-only (port pending: smoke)",
+     "expect": "pass",
+     "status": "pass",
+     "matches": true,
+     "detail": "attenuated ticks 48 (clear air 0)"
+    },
+    {
+     "label": "smoke suppresses lidar returns from the wreck",
+     "line": 161,
+     "layer": "js-only (port pending: smoke)",
+     "expect": "pass",
+     "status": "pass",
+     "matches": true,
+     "detail": "returns 38 vs 238 in clear air"
+    }
+   ],
+   "mismatches": [],
+   "extra": []
+  }
+ ],
+ "field": {
+  "results": [
+   {
+    "label": "ncap: leave-one-out log-RMS ≤ legacy log-RMS",
+    "line": "physics/crush-fit.test.mjs:32",
+    "layer": "js-only (port pending: world step)",
+    "expect": "pass",
+    "status": "pass",
+    "matches": true,
+    "value": {
+     "loo_log_rms": 0.14831460931276286,
+     "legacy_log_rms": 0.19164179183855806
+    }
+   },
+   {
+    "label": "ncap: shipped in-sample log-RMS ≤ legacy log-RMS",
+    "line": "physics/crush-fit.test.mjs:34",
+    "layer": "js-only (port pending: world step)",
+    "expect": "pass",
+    "status": "pass",
+    "matches": true,
+    "value": {
+     "shipped_log_rms": 0.13480534104142833,
+     "legacy_log_rms": 0.19164179183855806
+    }
+   },
+   {
+    "label": "esv OW3759: target Δv within max(1 km/h, 10 %)",
+    "line": "research/engine-field-rear-impact.mjs:25",
+    "layer": "js-only (port pending: world step)",
+    "expect": "pass",
+    "status": "pass",
+    "matches": true,
+    "value": {
+     "delta_v_kmh": 18.457499999999996,
+     "error_kmh": 0.05749999999999744,
+     "threshold_kmh": 1.8399999999999999
+    }
+   },
+   {
+    "label": "nhtsa 8550 striker: Δv within max(1 km/h, 10 %)",
+    "line": "research/engine-field-nhtsa-rear.mjs:92",
+    "layer": "js-only (port pending: world step)",
+    "expect": "pass",
+    "status": "pass",
+    "matches": true,
+    "value": {
+     "measured_delta_v_kph": 30.841312239055963,
+     "model_delta_v_kph": 32.498433657196536,
+     "error_kph": 1.6571214181405722,
+     "threshold_kph": 3.0841312239055965,
+     "measured_central_90_ms": 125.46914475621395
+    }
+   },
+   {
+    "label": "nhtsa 8550 target: Δv within max(1 km/h, 10 %)",
+    "line": "research/engine-field-nhtsa-rear.mjs:92",
+    "layer": "js-only (port pending: world step)",
+    "expect": "pass",
+    "status": "pass",
+    "matches": true,
+    "value": {
+     "measured_delta_v_kph": 29.257415840975373,
+     "model_delta_v_kph": 31.259011370412406,
+     "error_kph": 2.0015955294370307,
+     "threshold_kph": 2.9257415840975374,
+     "measured_central_90_ms": 121.79535073502662
+    }
+   },
+   {
+    "label": "braking Neon wet regulated ABS: 47–71 m",
+    "line": "docs/engine-field-validation-results.md:712",
+    "layer": "js-only (port pending: world step, vehicle step)",
+    "expect": "pass",
+    "status": "pass",
+    "matches": true,
+    "value": {
+     "wet_stop_distance_m": 62.21934632413668,
+     "dry_stop_distance_m": 48.161899187553026
+    }
+   },
+   {
+    "label": "braking Neon wet legacy ABS: 47–71 m",
+    "line": "docs/engine-field-validation-results.md:712",
+    "layer": "js-only (port pending: world step, vehicle step)",
+    "expect": "known-fail",
+    "reason": "the default (legacy) ABS lowers tyre friction when demand exceeds it: 77.1–77.7 m on 2026-12-05 (the doc table at :708 says 76.9–77.6 m; the small drift was not investigated); only the explicit regulated mode (62.2–62.7 m) reaches the range",
+    "status": "fail",
+    "matches": true,
+    "value": {
+     "wet_stop_distance_m": 77.05648144419273,
+     "dry_stop_distance_m": 53.56532285189964
+    }
+   },
+   {
+    "label": "braking Taurus wet regulated ABS: 47–71 m",
+    "line": "docs/engine-field-validation-results.md:712",
+    "layer": "js-only (port pending: world step, vehicle step)",
+    "expect": "pass",
+    "status": "pass",
+    "matches": true,
+    "value": {
+     "wet_stop_distance_m": 62.55398463279849,
+     "dry_stop_distance_m": 48.362637491924055
+    }
+   },
+   {
+    "label": "braking Taurus wet legacy ABS: 47–71 m",
+    "line": "docs/engine-field-validation-results.md:712",
+    "layer": "js-only (port pending: world step, vehicle step)",
+    "expect": "known-fail",
+    "reason": "the default (legacy) ABS lowers tyre friction when demand exceeds it: 77.1–77.7 m on 2026-12-05 (the doc table at :708 says 76.9–77.6 m; the small drift was not investigated); only the explicit regulated mode (62.2–62.7 m) reaches the range",
+    "status": "fail",
+    "matches": true,
+    "value": {
+     "wet_stop_distance_m": 77.56799848921105,
+     "dry_stop_distance_m": 53.83939628579515
+    }
+   },
+   {
+    "label": "braking Town Car wet regulated ABS: 47–71 m",
+    "line": "docs/engine-field-validation-results.md:712",
+    "layer": "js-only (port pending: world step, vehicle step)",
+    "expect": "pass",
+    "status": "pass",
+    "matches": true,
+    "value": {
+     "wet_stop_distance_m": 62.65804988342803,
+     "dry_stop_distance_m": 48.42468214168111
+    }
+   },
+   {
+    "label": "braking Town Car wet legacy ABS: 47–71 m",
+    "line": "docs/engine-field-validation-results.md:712",
+    "layer": "js-only (port pending: world step, vehicle step)",
+    "expect": "known-fail",
+    "reason": "the default (legacy) ABS lowers tyre friction when demand exceeds it: 77.1–77.7 m on 2026-12-05 (the doc table at :708 says 76.9–77.6 m; the small drift was not investigated); only the explicit regulated mode (62.2–62.7 m) reaches the range",
+    "status": "fail",
+    "matches": true,
+    "value": {
+     "wet_stop_distance_m": 77.72727970176913,
+     "dry_stop_distance_m": 53.92474005442374
+    }
+   }
+  ],
+  "mismatches": [],
+  "extra": []
+ }
+}

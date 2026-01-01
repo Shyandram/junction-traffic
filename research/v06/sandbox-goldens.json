@@ -1,0 +1,156 @@
+{
+ "schema": "v06-sandbox-goldens-v1",
+ "exporter": "v06-sandbox-1",
+ "studio_defaults": {
+  "crashPhysics": true
+ },
+ "duration_s": 600,
+ "note": "frames_sha256 of a core session with the Studio defaults; changes need a pin, a reason and the controller's approval (plan T13 Step 1)",
+ "runs": {
+  "crash/seed-1": {
+   "scenario": "crash",
+   "seed": 1,
+   "frames": 6001,
+   "tick": 6000,
+   "package_sha256": "7e3604f0cd3013b62bbe357cf50d4da1eb285962babe30b7fb28bb4e81cd46ba",
+   "frames_sha256": "2feca20fe4c8a859d3d7a5c86506ef86612a02f958d547c861eeaf4daf4df08a",
+   "completed": 88,
+   "longest_gap_s": 47.4,
+   "contacts": 1,
+   "tolerated_touch": 0
+  },
+  "crash/seed-2": {
+   "scenario": "crash",
+   "seed": 2,
+   "frames": 6001,
+   "tick": 6000,
+   "package_sha256": "db881d8b86795cead543ccd2f065ae7be11c2d9f323088482f8384137cd7f8a7",
+   "frames_sha256": "ea9f64546a82d8c2edbe6c9ae3a72febdd732aca66bbb94ae22866f86e9d0e97",
+   "completed": 94,
+   "longest_gap_s": 48.5,
+   "contacts": 1,
+   "tolerated_touch": 0
+  },
+  "crash/seed-3": {
+   "scenario": "crash",
+   "seed": 3,
+   "frames": 6001,
+   "tick": 6000,
+   "package_sha256": "d6dc334d261eb754120e6751c0abab553f3aa5b316fbc5ea5cfad7bd05051bfe",
+   "frames_sha256": "f2b72a798efd5c7a4aee2c3e6887f64882b0ce718ad7660cfd59c3bcdbb316e9",
+   "completed": 89,
+   "longest_gap_s": 47.6,
+   "contacts": 1,
+   "tolerated_touch": 0
+  },
+  "junction/seed-1": {
+   "scenario": "junction",
+   "seed": 1,
+   "frames": 6001,
+   "tick": 6000,
+   "package_sha256": "b6892ff1e8749805dd21f499be0a7d7c8d455f90b63749b6d4d199c2202b5fea",
+   "frames_sha256": "615a3313d3081e4590ce6c3a6e34d7d74eb9ee181e36176a1f354115e175299b",
+   "completed": 116,
+   "longest_gap_s": 26.5,
+   "contacts": 0,
+   "tolerated_touch": 0
+  },
+  "junction/seed-2": {
+   "scenario": "junction",
+   "seed": 2,
+   "frames": 6001,
+   "tick": 6000,
+   "package_sha256": "d71b7b69ef9ff4979cdc64e07805de38decda3e1ba0bfa4c45ff31242e8483f9",
+   "frames_sha256": "d5a4e098e63b03c95846c6f923f95edfbe2f9f716313f190f14efb7b88d1187d",
+   "completed": 103,
+   "longest_gap_s": 45.9,
+   "contacts": 0,
+   "tolerated_touch": 0
+  },
+  "junction/seed-3": {
+   "scenario": "junction",
+   "seed": 3,
+   "frames": 6001,
+   "tick": 6000,
+   "package_sha256": "a759e1d92f95fd42bcda4c90b566eed19e843f1781a61b79c0dace8214aeda70",
+   "frames_sha256": "fcb90fcf16bc3c337ecb57122279ba264e3b7f00049bdf97deeca03023b4468b",
+   "completed": 119,
+   "longest_gap_s": 24.7,
+   "contacts": 0,
+   "tolerated_touch": 0
+  },
+  "narrow/seed-1": {
+   "scenario": "narrow",
+   "seed": 1,
+   "frames": 6001,
+   "tick": 6000,
+   "package_sha256": "cae5c5843e4d2c6f7f1a92c842dd8df23464d7db2eb199073483f3edecf9ecdf",
+   "frames_sha256": "9ff93c905dc481667f07b2b2aaa396838cc127a80239743898f0c47a106cbe67",
+   "completed": 7,
+   "longest_gap_s": 90.7,
+   "contacts": 0,
+   "tolerated_touch": 0
+  },
+  "narrow/seed-2": {
+   "scenario": "narrow",
+   "seed": 2,
+   "frames": 6001,
+   "tick": 6000,
+   "package_sha256": "375f2d94d3ddb861018dfacabb03de41b1da2aee3110a13ce695932836dc3193",
+   "frames_sha256": "da7be11a69f05a911625780ed50f869acf0396b748a485aca17d24c194ceda74",
+   "completed": 8,
+   "longest_gap_s": 78.4,
+   "contacts": 0,
+   "tolerated_touch": 0
+  },
+  "narrow/seed-3": {
+   "scenario": "narrow",
+   "seed": 3,
+   "frames": 6001,
+   "tick": 6000,
+   "package_sha256": "0dd63b431c03c1dd597a9da40dc5970f40866d378990824585dc5f0c9f5ab324",
+   "frames_sha256": "e3cdf2e2e029ca8f5e13d8aa6f405cf5c0d9cc0b88140728f6e81b8de3ccedaf",
+   "completed": 8,
+   "longest_gap_s": 84.1,
+   "contacts": 0,
+   "tolerated_touch": 0
+  },
+  "obstacle/seed-1": {
+   "scenario": "obstacle",
+   "seed": 1,
+   "frames": 6001,
+   "tick": 6000,
+   "package_sha256": "480cc220d9e1cc599204bb462a365e2f61ea8a8257f67871c66b01ee74386854",
+   "frames_sha256": "874595e32648767747ed5c05dfeb7612cd59c40697dbf8b09b63c26a034b1a66",
+   "completed": 75,
+   "longest_gap_s": 39.8,
+   "contacts": 0,
+   "tolerated_touch": 0
+  },
+  "obstacle/seed-2": {
+   "scenario": "obstacle",
+   "seed": 2,
+   "frames": 6001,
+   "tick": 6000,
+   "package_sha256": "c3958bd892c064adbdba9b88e4257dec128cd910532a568c78b684d04e17b98e",
+   "frames_sha256": "01496fade91c59ac7bdb7b9d1f86be40a88cd62ca254cb007bc78ab8be78dd0f",
+   "completed": 54,
+   "longest_gap_s": 51.4,
+   "contacts": 0,
+   "tolerated_touch": 0
+  },
+  "obstacle/seed-3": {
+   "scenario": "obstacle",
+   "seed": 3,
+   "frames": 6001,
+   "tick": 6000,
+   "package_sha256": "d497e5ede8050bf14d307acbd6a2d74a19ce2e400938c22668c035c0f9097ff8",
+   "frames_sha256": "b7ab678363169263cd54e298c4af12fb16060880847b3178e0e1f3b3cb3881c0",
+   "completed": 58,
+   "longest_gap_s": 38.8,
+   "contacts": 0,
+   "tolerated_touch": 0
+  }
+ },
+ "core_cli_sha256": "01772e29019a8aca8c52f3822d8ad76517d06d75cdc72aa496a5847252fef99d"
+}

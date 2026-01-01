@@ -1,0 +1,243 @@
+{
+  "settings": {},
+  "arm": null,
+  "mode": "r4",
+  "kinematics": "present: each case adds kin (kinSwing)",
+  "east57": {
+    "gap": 0.22760152147633939,
+    "closing": 0.18191191772870907,
+    "staticBound": 0.5172774501129386,
+    "behind": 0,
+    "kin": {
+      "psi0": 0,
+      "applies": true,
+      "cMax": 0.014330863230982292,
+      "actual": 0.011752007741111403,
+      "whole": 0.011752007741111403,
+      "deltaP9": 0.012399513819727528,
+      "runDelta": 0.08535588175854603
+    }
+  },
+  "west26": {
+    "gap": 0.243,
+    "closing": 0.11404207641238939,
+    "kin": {
+      "psi0": 0,
+      "applies": true,
+      "cMax": 0.09508645972538322,
+      "actual": 0.08526321695646955,
+      "whole": 0.08526321695646955,
+      "deltaP9": 0.013540135111454965,
+      "runDelta": 0.17248839849211117
+    }
+  },
+  "review": [
+    {
+      "v0": 3,
+      "brake": -2,
+      "bound": 0.6667873926301812,
+      "actual": 0.36935240940186975,
+      "kin": {
+        "psi0": 0,
+        "applies": true,
+        "cMax": 0.09198140126095214,
+        "actual": 0.03675930496494029,
+        "whole": 0.03675930496494029,
+        "deltaP9": 0.20310202667182448,
+        "runDelta": 0.11966258074677084
+      }
+    },
+    {
+      "v0": 3,
+      "brake": -3,
+      "bound": 0.6667873926301812,
+      "actual": 0.39752681933653455,
+      "kin": {
+        "psi0": 0,
+        "applies": true,
+        "cMax": 0.09198140126095214,
+        "actual": 0.03805354818927964,
+        "whole": 0.03805354818927964,
+        "deltaP9": 0.20310202667182448,
+        "runDelta": 0.105795936009177
+      }
+    },
+    {
+      "v0": 3,
+      "brake": -4,
+      "bound": 0.6667873926301812,
+      "actual": 0.4285763992233135,
+      "kin": {
+        "psi0": 0,
+        "applies": true,
+        "cMax": 0.09198140126095214,
+        "actual": 0.03934410778965569,
+        "whole": 0.03934410778965569,
+        "deltaP9": 0.20310202667182448,
+        "runDelta": 0.08555740392806233
+      }
+    },
+    {
+      "v0": 4,
+      "brake": -2,
+      "bound": 0.6272580435934666,
+      "actual": 0.19865989847715737,
+      "kin": {
+        "psi0": 0,
+        "applies": true,
+        "cMax": 0.09198140126095214,
+        "actual": 0.014448583009956661,
+        "whole": 0.014448583009956661,
+        "deltaP9": 0.27080270222909925,
+        "runDelta": 0.08821270298041457
+      }
+    },
+    {
+      "v0": 4,
+      "brake": -3,
+      "bound": 0.6272580435934666,
+      "actual": 0.20249244821280954,
+      "kin": {
+        "psi0": 0,
+        "applies": true,
+        "cMax": 0.09198140126095214,
+        "actual": 0.014706862254072472,
+        "whole": 0.014706862254072472,
+        "deltaP9": 0.27080270222909925,
+        "runDelta": 0.09642848641291431
+      }
+    },
+    {
+      "v0": 4,
+      "brake": -4,
+      "bound": 0.6272580435934666,
+      "actual": 0.20641952736722635,
+      "kin": {
+        "psi0": 0,
+        "applies": true,
+        "cMax": 0.09198140126095214,
+        "actual": 0.015508611018840046,
+        "whole": 0.015508611018840046,
+        "deltaP9": 0.27080270222909925,
+        "runDelta": 0.10431351348283045
+      }
+    }
+  ],
+  "seed3CarCreep": {
+    "gap": 0.243,
+    "bound": 0.11404207641238939,
+    "actual": 0.6893853489393663,
+    "kin": {
+      "until": 0.5,
+      "psi0": 0,
+      "applies": true,
+      "cMax": 0.09508645972538322,
+      "actual": 0.08105218777169887,
+      "whole": 0.08105218777169887,
+      "deltaP9": 0.013540135111454965,
+      "runDelta": 0.16593431126639815
+    }
+  },
+  "ownSchedules": {
+    "cases": 27216,
+    "maxExcess": 0,
+    "worstCase": {
+      "type": "car",
+      "v0": 0,
+      "vd0": 0,
+      "shuffle": false,
+      "ds": -2.65,
+      "schedule": "a 2.3400000000000003 hold 0.4 brake 2.4",
+      "bound": 0.45775328542252214,
+      "actual": 0.45775328542252214
+    },
+    "kin": {
+      "asserted": 18144,
+      "maxMargin": 0,
+      "worst": {
+        "type": "car",
+        "v0": 0,
+        "vd0": 1,
+        "shuffle": false,
+        "ds": -2.65,
+        "schedule": "a 0 hold 0 brake 2.4",
+        "psi0": 1.373400766945016,
+        "applies": true,
+        "cMax": 0,
+        "actual": 0,
+        "whole": 0,
+        "deltaP9": 0.013540135111454965,
+        "runDelta": 0
+      },
+      "unasserted": 9072,
+      "maxUnasserted": 0.5299986789298958,
+      "worstUnasserted": {
+        "type": "car",
+        "v0": 0,
+        "vd0": -0.3,
+        "shuffle": false,
+        "ds": -1.125,
+        "schedule": "a 2.3400000000000003 hold 0.8 brake 2.4",
+        "psi0": -0.982793723247329,
+        "applies": false,
+        "cMax": 0.09150751581301815,
+        "actual": 0,
+        "whole": 0.5299986789298958,
+        "deltaP9": 0.013540135111454965,
+        "runDelta": 0
+      },
+      "maxGapP9": 0.28599403363677767
+    }
+  },
+  "grid": {
+    "cases": 36624,
+    "maxExcess": 0.10120795043999387,
+    "worstCase": {
+      "type": "car",
+      "v0": 4,
+      "vd0": -0.3,
+      "shuffle": false,
+      "ds": -1.125,
+      "schedule": "random 14",
+      "bound": 0.5791508422622786,
+      "actual": 0.6803587927022725
+    },
+    "kin": {
+      "asserted": 24416,
+      "maxMargin": 0,
+      "worst": {
+        "type": "car",
+        "v0": 0,
+        "vd0": 1,
+        "shuffle": false,
+        "ds": -2.65,
+        "schedule": "a 0",
+        "psi0": 1.373400766945016,
+        "applies": true,
+        "cMax": 0,
+        "actual": 0,
+        "whole": 0,
+        "deltaP9": 0.013540135111454965,
+        "runDelta": 0
+      },
+      "unasserted": 12208,
+      "maxUnasserted": 0.9668729422894935,
+      "worstUnasserted": {
+        "type": "car",
+        "v0": 0,
+        "vd0": -0.3,
+        "shuffle": false,
+        "ds": -1.125,
+        "schedule": "random 32",
+        "psi0": -0.982793723247329,
+        "applies": false,
+        "cMax": 0.09150751581301815,
+        "actual": 0,
+        "whole": 0.9668729422894935,
+        "deltaP9": 0.013540135111454965,
+        "runDelta": 0
+      },
+      "maxGapP9": 0.28599403363677767
+    }
+  }
+}

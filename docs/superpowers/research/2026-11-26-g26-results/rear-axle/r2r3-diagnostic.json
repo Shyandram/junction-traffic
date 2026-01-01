@@ -1,0 +1,639 @@
+{
+  "settings": {
+    "kinematics": "rear-axle"
+  },
+  "arm": "diagnostic",
+  "mode": "r2",
+  "runs": [
+    {
+      "seed": 1,
+      "trafficControl": "flagger",
+      "seconds": 600,
+      "completed": 3,
+      "lastCompletion_s": 52.05,
+      "stalled": true,
+      "approach": {
+        "touch": 0,
+        "minor": 0,
+        "severe": 0
+      },
+      "opposing": {
+        "touch": 0,
+        "minor": 0,
+        "severe": 0
+      },
+      "maneuverStalled": 11,
+      "wall_s": 155.717785396,
+      "kinematics": {
+        "reseats": 0,
+        "vrClamps": {
+          "lane": 0,
+          "movement": 0
+        },
+        "rolloutCaps": 0,
+        "predictionCaps": 1478,
+        "shuffleShift_m": 6.202004373649642,
+        "shuffleSteps": 26718,
+        "boundaryOverrun": {
+          "max_m": 0.42102229810629055,
+          "steps": 4470
+        },
+        "lateralClearLeaving": 350,
+        "passRefusals": {
+          "geometric": 872,
+          "margin": 0
+        },
+        "fanJump": {
+          "max_m": 0,
+          "steps": 0
+        },
+        "capRefusals": 0
+      }
+    },
+    {
+      "seed": 1,
+      "trafficControl": "none",
+      "seconds": 600,
+      "completed": 2,
+      "lastCompletion_s": 43.8,
+      "stalled": true,
+      "approach": {
+        "touch": 0,
+        "minor": 0,
+        "severe": 0
+      },
+      "opposing": {
+        "touch": 0,
+        "minor": 0,
+        "severe": 0
+      },
+      "maneuverStalled": 10,
+      "wall_s": 213.285324605,
+      "kinematics": {
+        "reseats": 0,
+        "vrClamps": {
+          "lane": 0,
+          "movement": 0
+        },
+        "rolloutCaps": 0,
+        "predictionCaps": 772,
+        "shuffleShift_m": 1.599196205496369,
+        "shuffleSteps": 18449,
+        "boundaryOverrun": {
+          "max_m": 0.3451810535713773,
+          "steps": 2555
+        },
+        "lateralClearLeaving": 295,
+        "passRefusals": {
+          "geometric": 0,
+          "margin": 0
+        },
+        "fanJump": {
+          "max_m": 0,
+          "steps": 0
+        },
+        "capRefusals": 0
+      }
+    },
+    {
+      "seed": 2,
+      "trafficControl": "flagger",
+      "seconds": 600,
+      "completed": 3,
+      "lastCompletion_s": 43.05,
+      "stalled": true,
+      "approach": {
+        "touch": 0,
+        "minor": 0,
+        "severe": 0
+      },
+      "opposing": {
+        "touch": 0,
+        "minor": 0,
+        "severe": 0
+      },
+      "maneuverStalled": 77,
+      "wall_s": 81.526072722,
+      "kinematics": {
+        "reseats": 0,
+        "vrClamps": {
+          "lane": 0,
+          "movement": 0
+        },
+        "rolloutCaps": 0,
+        "predictionCaps": 7607,
+        "shuffleShift_m": 0.5177249847796204,
+        "shuffleSteps": 57,
+        "boundaryOverrun": {
+          "max_m": 0,
+          "steps": 0
+        },
+        "lateralClearLeaving": 120,
+        "passRefusals": {
+          "geometric": 0,
+          "margin": 0
+        },
+        "fanJump": {
+          "max_m": 0,
+          "steps": 0
+        },
+        "capRefusals": 0
+      }
+    },
+    {
+      "seed": 2,
+      "trafficControl": "none",
+      "seconds": 600,
+      "completed": 4,
+      "lastCompletion_s": 48.7,
+      "stalled": true,
+      "approach": {
+        "touch": 0,
+        "minor": 0,
+        "severe": 0
+      },
+      "opposing": {
+        "touch": 0,
+        "minor": 0,
+        "severe": 0
+      },
+      "maneuverStalled": 2,
+      "wall_s": 267.629069569,
+      "kinematics": {
+        "reseats": 0,
+        "vrClamps": {
+          "lane": 0,
+          "movement": 0
+        },
+        "rolloutCaps": 0,
+        "predictionCaps": 3880,
+        "shuffleShift_m": 3.6591816500184593,
+        "shuffleSteps": 38339,
+        "boundaryOverrun": {
+          "max_m": 0.7873140953104829,
+          "steps": 10465
+        },
+        "lateralClearLeaving": 405,
+        "passRefusals": {
+          "geometric": 5,
+          "margin": 0
+        },
+        "fanJump": {
+          "max_m": 0,
+          "steps": 0
+        },
+        "capRefusals": 0
+      }
+    },
+    {
+      "seed": 3,
+      "trafficControl": "flagger",
+      "seconds": 600,
+      "completed": 2,
+      "lastCompletion_s": 35.95,
+      "stalled": true,
+      "approach": {
+        "touch": 0,
+        "minor": 0,
+        "severe": 0
+      },
+      "opposing": {
+        "touch": 0,
+        "minor": 0,
+        "severe": 0
+      },
+      "maneuverStalled": 77,
+      "wall_s": 99.25606553,
+      "kinematics": {
+        "reseats": 0,
+        "vrClamps": {
+          "lane": 0,
+          "movement": 0
+        },
+        "rolloutCaps": 0,
+        "predictionCaps": 3841,
+        "shuffleShift_m": 1.9500641890390826,
+        "shuffleSteps": 124,
+        "boundaryOverrun": {
+          "max_m": 0.015783679347910695,
+          "steps": 411
+        },
+        "lateralClearLeaving": 36,
+        "passRefusals": {
+          "geometric": 0,
+          "margin": 0
+        },
+        "fanJump": {
+          "max_m": 0,
+          "steps": 0
+        },
+        "capRefusals": 0
+      }
+    },
+    {
+      "seed": 3,
+      "trafficControl": "none",
+      "seconds": 600,
+      "completed": 2,
+      "lastCompletion_s": 39.85,
+      "stalled": true,
+      "approach": {
+        "touch": 0,
+        "minor": 0,
+        "severe": 0
+      },
+      "opposing": {
+        "touch": 0,
+        "minor": 0,
+        "severe": 0
+      },
+      "maneuverStalled": 152,
+      "wall_s": 166.031174548,
+      "kinematics": {
+        "reseats": 0,
+        "vrClamps": {
+          "lane": 0,
+          "movement": 0
+        },
+        "rolloutCaps": 0,
+        "predictionCaps": 11856,
+        "shuffleShift_m": 1.8873992796513213,
+        "shuffleSteps": 126,
+        "boundaryOverrun": {
+          "max_m": 0,
+          "steps": 0
+        },
+        "lateralClearLeaving": 161,
+        "passRefusals": {
+          "geometric": 0,
+          "margin": 0
+        },
+        "fanJump": {
+          "max_m": 0,
+          "steps": 0
+        },
+        "capRefusals": 0
+      }
+    },
+    {
+      "seed": 5,
+      "trafficControl": "flagger",
+      "seconds": 600,
+      "completed": 4,
+      "lastCompletion_s": 71.9,
+      "stalled": true,
+      "approach": {
+        "touch": 0,
+        "minor": 0,
+        "severe": 0
+      },
+      "opposing": {
+        "touch": 0,
+        "minor": 0,
+        "severe": 0
+      },
+      "maneuverStalled": 72,
+      "wall_s": 41.827764558,
+      "kinematics": {
+        "reseats": 0,
+        "vrClamps": {
+          "lane": 0,
+          "movement": 0
+        },
+        "rolloutCaps": 0,
+        "predictionCaps": 0,
+        "shuffleShift_m": 0.5267028508177991,
+        "shuffleSteps": 53,
+        "boundaryOverrun": {
+          "max_m": 0.19982094238280768,
+          "steps": 531
+        },
+        "lateralClearLeaving": 112,
+        "passRefusals": {
+          "geometric": 0,
+          "margin": 0
+        },
+        "fanJump": {
+          "max_m": 0,
+          "steps": 0
+        },
+        "capRefusals": 0
+      }
+    },
+    {
+      "seed": 5,
+      "trafficControl": "none",
+      "seconds": 600,
+      "completed": 4,
+      "lastCompletion_s": 56.9,
+      "stalled": true,
+      "approach": {
+        "touch": 0,
+        "minor": 0,
+        "severe": 0
+      },
+      "opposing": {
+        "touch": 0,
+        "minor": 0,
+        "severe": 0
+      },
+      "maneuverStalled": 157,
+      "wall_s": 366.658889982,
+      "kinematics": {
+        "reseats": 0,
+        "vrClamps": {
+          "lane": 0,
+          "movement": 0
+        },
+        "rolloutCaps": 0,
+        "predictionCaps": 11426,
+        "shuffleShift_m": 6.084502000275355,
+        "shuffleSteps": 344,
+        "boundaryOverrun": {
+          "max_m": 0.2475095334113564,
+          "steps": 49
+        },
+        "lateralClearLeaving": 299,
+        "passRefusals": {
+          "geometric": 1,
+          "margin": 0
+        },
+        "fanJump": {
+          "max_m": 0,
+          "steps": 0
+        },
+        "capRefusals": 0
+      }
+    },
+    {
+      "seed": 7,
+      "trafficControl": "flagger",
+      "seconds": 600,
+      "completed": 2,
+      "lastCompletion_s": 38.6,
+      "stalled": true,
+      "approach": {
+        "touch": 0,
+        "minor": 0,
+        "severe": 0
+      },
+      "opposing": {
+        "touch": 0,
+        "minor": 0,
+        "severe": 0
+      },
+      "maneuverStalled": 87,
+      "wall_s": 227.460126981,
+      "kinematics": {
+        "reseats": 0,
+        "vrClamps": {
+          "lane": 0,
+          "movement": 0
+        },
+        "rolloutCaps": 0,
+        "predictionCaps": 3866,
+        "shuffleShift_m": 3.9459645373459775,
+        "shuffleSteps": 289,
+        "boundaryOverrun": {
+          "max_m": 0.055383372850819956,
+          "steps": 435
+        },
+        "lateralClearLeaving": 223,
+        "passRefusals": {
+          "geometric": 690,
+          "margin": 0
+        },
+        "fanJump": {
+          "max_m": 0,
+          "steps": 0
+        },
+        "capRefusals": 0
+      }
+    },
+    {
+      "seed": 7,
+      "trafficControl": "none",
+      "seconds": 600,
+      "completed": 4,
+      "lastCompletion_s": 54.1,
+      "stalled": true,
+      "approach": {
+        "touch": 0,
+        "minor": 0,
+        "severe": 0
+      },
+      "opposing": {
+        "touch": 0,
+        "minor": 0,
+        "severe": 0
+      },
+      "maneuverStalled": 4,
+      "wall_s": 266.039029545,
+      "kinematics": {
+        "reseats": 0,
+        "vrClamps": {
+          "lane": 0,
+          "movement": 0
+        },
+        "rolloutCaps": 0,
+        "predictionCaps": 38,
+        "shuffleShift_m": 1.3450235838744102,
+        "shuffleSteps": 20172,
+        "boundaryOverrun": {
+          "max_m": 0.24678893753090847,
+          "steps": 1897
+        },
+        "lateralClearLeaving": 303,
+        "passRefusals": {
+          "geometric": 0,
+          "margin": 0
+        },
+        "fanJump": {
+          "max_m": 0,
+          "steps": 0
+        },
+        "capRefusals": 0
+      }
+    },
+    {
+      "seed": 11,
+      "trafficControl": "flagger",
+      "seconds": 600,
+      "completed": 6,
+      "lastCompletion_s": 143.25,
+      "stalled": true,
+      "approach": {
+        "touch": 0,
+        "minor": 0,
+        "severe": 0
+      },
+      "opposing": {
+        "touch": 0,
+        "minor": 0,
+        "severe": 0
+      },
+      "maneuverStalled": 26,
+      "wall_s": 107.441238028,
+      "kinematics": {
+        "reseats": 0,
+        "vrClamps": {
+          "lane": 0,
+          "movement": 0
+        },
+        "rolloutCaps": 0,
+        "predictionCaps": 11117,
+        "shuffleShift_m": 4.089971985883976,
+        "shuffleSteps": 13975,
+        "boundaryOverrun": {
+          "max_m": 0.26743524668005314,
+          "steps": 1090
+        },
+        "lateralClearLeaving": 136,
+        "passRefusals": {
+          "geometric": 4,
+          "margin": 0
+        },
+        "fanJump": {
+          "max_m": 0,
+          "steps": 0
+        },
+        "capRefusals": 0
+      }
+    },
+    {
+      "seed": 11,
+      "trafficControl": "none",
+      "seconds": 600,
+      "completed": 4,
+      "lastCompletion_s": 59.95,
+      "stalled": true,
+      "approach": {
+        "touch": 0,
+        "minor": 0,
+        "severe": 0
+      },
+      "opposing": {
+        "touch": 0,
+        "minor": 0,
+        "severe": 0
+      },
+      "maneuverStalled": 80,
+      "wall_s": 137.304803524,
+      "kinematics": {
+        "reseats": 0,
+        "vrClamps": {
+          "lane": 0,
+          "movement": 0
+        },
+        "rolloutCaps": 0,
+        "predictionCaps": 0,
+        "shuffleShift_m": 3.980964605554073,
+        "shuffleSteps": 347,
+        "boundaryOverrun": {
+          "max_m": 0.20864265134035875,
+          "steps": 1715
+        },
+        "lateralClearLeaving": 279,
+        "passRefusals": {
+          "geometric": 0,
+          "margin": 0
+        },
+        "fanJump": {
+          "max_m": 0,
+          "steps": 0
+        },
+        "capRefusals": 0
+      }
+    },
+    {
+      "seed": 2,
+      "trafficControl": "flagger",
+      "seconds": 3600,
+      "completed": 3,
+      "lastCompletion_s": 43.05,
+      "stalled": true,
+      "approach": {
+        "touch": 0,
+        "minor": 0,
+        "severe": 0
+      },
+      "opposing": {
+        "touch": 0,
+        "minor": 0,
+        "severe": 0
+      },
+      "maneuverStalled": 477,
+      "wall_s": 253.464733085,
+      "kinematics": {
+        "reseats": 0,
+        "vrClamps": {
+          "lane": 0,
+          "movement": 0
+        },
+        "rolloutCaps": 0,
+        "predictionCaps": 48007,
+        "shuffleShift_m": 0.5177249847796204,
+        "shuffleSteps": 57,
+        "boundaryOverrun": {
+          "max_m": 0,
+          "steps": 0
+        },
+        "lateralClearLeaving": 120,
+        "passRefusals": {
+          "geometric": 0,
+          "margin": 0
+        },
+        "fanJump": {
+          "max_m": 0,
+          "steps": 0
+        },
+        "capRefusals": 0
+      }
+    },
+    {
+      "seed": 2,
+      "trafficControl": "none",
+      "seconds": 3600,
+      "completed": 4,
+      "lastCompletion_s": 48.7,
+      "stalled": true,
+      "approach": {
+        "touch": 0,
+        "minor": 0,
+        "severe": 0
+      },
+      "opposing": {
+        "touch": 0,
+        "minor": 0,
+        "severe": 0
+      },
+      "maneuverStalled": 2,
+      "wall_s": 704.595490779,
+      "kinematics": {
+        "reseats": 0,
+        "vrClamps": {
+          "lane": 0,
+          "movement": 0
+        },
+        "rolloutCaps": 0,
+        "predictionCaps": 63880,
+        "shuffleShift_m": 3.6740062135276585,
+        "shuffleSteps": 276770,
+        "boundaryOverrun": {
+          "max_m": 0.7873140953104829,
+          "steps": 70465
+        },
+        "lateralClearLeaving": 405,
+        "passRefusals": {
+          "geometric": 5,
+          "margin": 0
+        },
+        "fanJump": {
+          "max_m": 0,
+          "steps": 0
+        },
+        "capRefusals": 0
+      }
+    }
+  ]
+}

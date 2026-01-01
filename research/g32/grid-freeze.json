@@ -1,0 +1,14 @@
+{
+  "sections": {
+    "e1": {
+      "sha256": "441be320498635b2af69827fa421613fff4ff9cc9b51b9ce1f0b7d416a5546c5"
+    },
+    "e2": {
+      "sha256": "adc59178e98ece9533fe0b31ca68a0c952f54dd6fc8954b3d684e4695e2f5bb7"
+    },
+    "e3": {
+      "sha256": "d264d6b6b615045aa85e3f2c552e889ad494784f9ef3e71a9e1a7f2b128702f7"
+    }
+  },
+  "rulings": []
+}

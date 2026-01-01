@@ -1,0 +1,15 @@
+{
+  "procedure": "junction scenario, settingsFor defaults except seed 7, vehicleDetail 'class' and kinematics 'rear-axle'; step 120 s at DT=0.05; every 1 s take observe([]).observation.agents and keep [id, position_m[0], position_m[1], speed_mps]; sha256 of JSON.stringify([[time_s, rows]...])",
+  "scenario": "junction",
+  "seed": 7,
+  "durationS": 120,
+  "settings": {
+    "vehicleDetail": "class",
+    "kinematics": "rear-axle"
+  },
+  "sha256": "214d78a4b37eb3785d81a9482395bfaac648229e8c69511ed96d02b9d2b2efc6",
+  "snapshots": 120,
+  "agentRows": 2197,
+  "sha256_g27_1b": "3e2c3b8d4014e44bc408108778dd17c76e88831ccb90ec7bd546bcc3f1a02ec4",
+  "agentRows_g27_1b": 2513
+}

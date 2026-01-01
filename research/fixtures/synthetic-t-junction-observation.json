@@ -1,0 +1,9 @@
+{
+  "id": "town-t",
+  "conflict_zone": { "center_m": [0, 0, 0], "length_m": 12, "width_m": 12 },
+  "approaches": [
+    { "id": "west", "movement_id": "west:through", "stop_line_id": "west:line" },
+    { "id": "east", "movement_id": "east:through", "stop_line_id": "east:line" },
+    { "id": "north", "movement_id": "north:left", "stop_line_id": "north:line" }
+  ]
+}

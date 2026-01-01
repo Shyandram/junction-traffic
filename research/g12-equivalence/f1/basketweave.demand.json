@@ -1,0 +1,71 @@
+{
+  "_comment": "test fixture, not a model value: the G12 F1-R12 equivalence demand for the basketweave [選擇], fixed a priori before any run (plan Task 12; U3: no equivalence run for it, only its export, tests and 60 s smoke). Cars only, 1,200 s. One direction pair (EB and FR) is built. Each EB through lane starts 1,000 veh/h; the exit EB.x1 (by ml_to_fr, to FR-out) takes 400 veh/h of it, split equally across the three through lanes at the carriageway start (400/3 per lane, so 1000 - 400/3 stays on the lane). The entrance EB.e1 adds 400 veh/h ending on EB's last lane-0 piece (through-0), fed from FR-in through the diverge D_F; this flow enters through a connector and needs the U6 (a) engine opt-in on the Junction side. The frontage road is a surface road with no terminal, so F1-R12's surface-through row adds 300 veh/h FR-in to FR-out and the terminal-turning rows add nothing; the basketweave is a service interchange, so the exit and entrance flows are external to the carriageway as written (F1-C13 reads F1-R12 as a system-interchange rule only for templates with no surface road). Total 3,700 veh/h, the sizing table's figure. speed_limit_mps is the mainline limit (100 km/h), the demand limit of R10.",
+  "duration_s": 1200,
+  "speed_limit_mps": 27.77777777777778,
+  "flows": [
+    {
+      "entry_lane_id": "EB-through-0",
+      "exit_lane_id": "EB-through-0",
+      "veh_per_h": 866.6666666666666,
+      "composition": {
+        "car": 1
+      }
+    },
+    {
+      "entry_lane_id": "EB-through-1",
+      "exit_lane_id": "EB-through-1",
+      "veh_per_h": 866.6666666666666,
+      "composition": {
+        "car": 1
+      }
+    },
+    {
+      "entry_lane_id": "EB-through-2",
+      "exit_lane_id": "EB-through-2",
+      "veh_per_h": 866.6666666666666,
+      "composition": {
+        "car": 1
+      }
+    },
+    {
+      "entry_lane_id": "EB-through-0",
+      "exit_lane_id": "FR-out",
+      "veh_per_h": 133.33333333333334,
+      "composition": {
+        "car": 1
+      }
+    },
+    {
+      "entry_lane_id": "EB-through-1",
+      "exit_lane_id": "FR-out",
+      "veh_per_h": 133.33333333333334,
+      "composition": {
+        "car": 1
+      }
+    },
+    {
+      "entry_lane_id": "EB-through-2",
+      "exit_lane_id": "FR-out",
+      "veh_per_h": 133.33333333333334,
+      "composition": {
+        "car": 1
+      }
+    },
+    {
+      "entry_lane_id": "FR-in",
+      "exit_lane_id": "EB-through-0",
+      "veh_per_h": 400,
+      "composition": {
+        "car": 1
+      }
+    },
+    {
+      "entry_lane_id": "FR-in",
+      "exit_lane_id": "FR-out",
+      "veh_per_h": 300,
+      "composition": {
+        "car": 1
+      }
+    }
+  ]
+}

@@ -1,0 +1,88 @@
+{
+  "topology_version": "connected-3d-v1",
+  "lanes": [
+    {
+      "id": "ground",
+      "centerline_m": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          160,
+          0,
+          0
+        ]
+      ],
+      "width_m": 3.5,
+      "successors": [],
+      "allowed_types": [
+        "car"
+      ]
+    },
+    {
+      "id": "next",
+      "centerline_m": [
+        [
+          0,
+          3.5,
+          0
+        ],
+        [
+          160,
+          3.5,
+          0
+        ]
+      ],
+      "width_m": 3.5,
+      "successors": [],
+      "allowed_types": [
+        "car"
+      ]
+    },
+    {
+      "id": "deck",
+      "centerline_m": [
+        [
+          0,
+          0,
+          8
+        ],
+        [
+          160,
+          0,
+          8
+        ]
+      ],
+      "width_m": 3.5,
+      "successors": [],
+      "allowed_types": [
+        "car"
+      ]
+    },
+    {
+      "id": "slope",
+      "centerline_m": [
+        [
+          0,
+          1.75,
+          12
+        ],
+        [
+          160,
+          1.75,
+          0
+        ]
+      ],
+      "width_m": 3.5,
+      "successors": [],
+      "allowed_types": [
+        "car"
+      ]
+    }
+  ],
+  "movements": [],
+  "stop_lines": [],
+  "signal_groups": []
+}

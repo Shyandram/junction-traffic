@@ -1,0 +1,19 @@
+{
+  "schema_version": "0.1",
+  "scenario_id": "marking-compliance-mixed",
+  "site_id": "synthetic-marking-compliance",
+  "coordinate_frame": {
+    "axes": "ENU"
+  },
+  "step_ns": 100000000,
+  "duration_ticks": 4900,
+  "source": {
+    "dataset": "synthetic",
+    "recording_id": "mixed"
+  },
+  "closed_loop": {
+    "model": "lane-following-v1",
+    "demand": "arrivals.json"
+  },
+  "map": "map.json"
+}
