@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e1216">
+<meta name="description" content="Junction：研究用的混合車流模擬器，以台灣路況為主。C++ 核心加瀏覽器 Studio，Apache-2.0。">
+<title>Junction 交通模擬器</title>
+<style>
+/* VOICE work: an open-source research tool, shown to researchers and engineers
+   IDEA the page is Studio itself: same dark panels, same mint accent, the real screens do the talking
+   PICTURE the 3D replay screenshot, large, framed like the app window
+   COLOUR ground #0e1216, panel #171d23, ink #eff4f7, mint #86e3cd leads, orange #ffbc81 marks caveats
+   TYPE system sans (Noto Sans TC / PingFang TC fallback) for both; monospace for commands
+   LAYOUT laptop: title + actions across the top, screenshot full width beneath; phone: title, screenshot, actions */
+:root{--base:#0e1216;--panel:#171d23;--control:#202932;--line:#34414d;--ink:#eff4f7;--muted:#b6c2cc;--faint:#9aabb9;--mint:#86e3cd;--orange:#ffbc81;
+  --gut:max(5vw,16px);color-scheme:dark}
+*{box-sizing:border-box}
+html{background:var(--base)}
+body{margin:0;background:var(--base);color:var(--ink);font:16px/1.65 system-ui,-apple-system,"Segoe UI","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;-webkit-text-size-adjust:100%}
+a{color:var(--mint)}
+img{max-width:100%;display:block}
+code,pre{font-family:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace}
+.wrap{max-width:1240px;margin:0 auto;padding-left:max(var(--gut),env(safe-area-inset-left,0px));padding-right:max(var(--gut),env(safe-area-inset-right,0px))}
+header.top{border-bottom:1px solid var(--line);background:var(--panel)}
+header.top .wrap{display:flex;align-items:center;gap:12px;padding-block:12px;flex-wrap:wrap}
+.mark{width:30px;height:30px;border-radius:8px;background:var(--mint);display:grid;place-items:center;color:var(--base);font-weight:800}
+header.top strong{font-size:17px}
+header.top nav{margin-left:auto;display:flex;gap:18px;flex-wrap:wrap}
+header.top nav a{color:var(--muted);text-decoration:none;font-size:15px}
+header.top nav a:hover{color:var(--ink)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px 48px;align-items:end;padding-block:48px 28px}
+h1{font-size:clamp(34px,5vw,52px);line-height:1.08;letter-spacing:-.02em;margin:0}
+.lede{color:var(--muted);font-size:17px;margin:14px 0 0;max-width:36em}
+.actions{display:flex;flex-direction:column;gap:12px}
+.btn{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 18px;border-radius:10px;border:1px solid var(--line);background:var(--control);color:var(--ink);text-decoration:none;font-weight:600}
+.btn small{display:block;font-weight:400;color:var(--faint);font-size:14px}
+.btn.primary{background:var(--mint);border-color:var(--mint);color:var(--base)}
+.btn.primary small{color:#1d3a33}
+.btn span[aria-hidden]{font-size:20px}
+.shot{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--panel)}
+.shot img{width:100%;height:auto}
+figcaption{color:var(--faint);font-size:14px;padding:10px 14px;border-top:1px solid var(--line)}
+.note{border-left:3px solid var(--orange);background:#1f1a15;padding:12px 16px;border-radius:0 8px 8px 0;color:var(--ink);margin:28px 0 0}
+section{padding-block:44px;border-top:1px solid var(--line)}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.15;letter-spacing:-.01em;margin:0 0 18px}
+.features{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.features div{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.features h3{margin:0 0 6px;font-size:17px;color:var(--mint)}
+.features p{margin:0;color:var(--muted);font-size:15px}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;align-items:start}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;overflow-x:auto;font-size:14px;line-height:1.6;margin:0}
+pre .c{color:var(--faint)}
+ul.plain{margin:0;padding-left:1.2em;color:var(--muted)}
+ul.plain li{margin:6px 0}
+ul.plain strong{color:var(--ink)}
+footer{border-top:1px solid var(--line);color:var(--faint);font-size:14px}
+footer .wrap{padding-block:24px;display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
+@media (max-width:860px){.hero .wrap,.split{grid-template-columns:minmax(0,1fr)}.features{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:600px){.features,.pair{grid-template-columns:minmax(0,1fr)}header.top nav{margin-left:0;width:100%}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <span class="mark" aria-hidden="true">J</span><strong>Junction</strong>
+  <nav aria-label="頁內導覽"><a href="#features">功能</a><a href="#start">安裝</a><a href="#limits">限制</a><a href="demo/">瀏覽器示範</a><a href="https://github.com/Shyandram/junction-traffic">GitHub</a></nav>
+</div></header>
+
+<main>
+<div class="hero"><div class="wrap">
+  <div>
+    <h1>Junction 交通模擬器</h1>
+    <p class="lede">研究用的混合車流模擬器，以台灣路況為主：汽車、機車、行人與自行車。C++ 核心負責跟車、號誌、換道、匯流與碰撞物理；瀏覽器端的 Studio 用來建場景、看 3D 重播、做實驗。</p>
+  </div>
+  <div class="actions">
+    <a class="btn primary" href="https://github.com/Shyandram/junction-traffic"><span>原始碼與安裝說明<small>GitHub，Apache-2.0</small></span><span aria-hidden="true">→</span></a>
+    <a class="btn" href="demo/"><span>瀏覽器示範<small>舊版 JavaScript 引擎，免安裝，只供體驗</small></span><span aria-hidden="true">→</span></a>
+  </div>
+</div></div>
+
+<div class="wrap">
+  <figure class="shot" style="margin:0">
+    <img src="img/replay.webp" width="1440" height="1000" alt="Junction Studio 的 3D 重播畫面：菱形交流道俯視，左側是顯示設定，右側是即時指標與事件列表">
+    <figcaption>Studio 重播菱形交流道：151 輛車，右側即時列出換道、閃車等事件。（開發版 v0.8 畫面）</figcaption>
+  </figure>
+  <p class="note"><strong>研究程式碼。</strong>沒有對任何真實道路校準過，結果不能當成實測引用。有文獻出處的規則會在文件中註明；沒有出處的標為假設。</p>
+</div>
+
+<section id="features"><div class="wrap">
+  <h2>能做什麼</h2>
+  <div class="features">
+    <div><h3>真實地圖</h3><p>輸入座標或在地圖上框選，從 OpenStreetMap 產生可離線重跑的場景。</p></div>
+    <div><h3>自己畫路</h3><p>路段、路口、號誌時制、轉角圓弧、車流需求、事故與封路。</p></div>
+    <div><h3>混合車流</h3><p>機車鑽縫與兩段式左轉、行人穿越與讓行、高速公路匯流與交織。</p></div>
+    <div><h3>碰撞與後果</h3><p>車對車、車撞行人與騎士的物理，事故車占道對車流的影響。</p></div>
+    <div><h3>實驗室</h3><p>掃描參數與亂數種子，附信賴區間、圖表與可重現紀錄。</p></div>
+    <div><h3>與 SUMO 比較</h3><p>同一場景可交給 SUMO 執行或共模擬。</p></div>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <h2>畫面</h2>
+  <div class="pair">
+    <figure class="shot" style="margin:0"><img src="img/builder.webp" width="1440" height="1000" loading="lazy" alt="自己畫路編輯器：畫布上一座菱形交流道，右側檢查器列出型式、位置與號誌路口"><figcaption>自己畫路：放一座交流道，右側即時檢查設計規範。（開發版）</figcaption></figure>
+    <figure class="shot" style="margin:0"><img src="img/mechanics.webp" width="1440" height="1000" loading="lazy" alt="力學圖：車撞行人前後兩者的速度曲線與減速度曲線"><figcaption>力學圖：車以 40 km/h 撞行人，雙方的速度與減速度。（開發版）</figcaption></figure>
+  </div>
+</div></section>
+
+<section id="start"><div class="wrap split">
+  <div>
+    <h2>在自己的電腦上執行</h2>
+    <p style="color:var(--muted);margin-top:0">需要 Node.js 24、CMake 3.18 以上、C++17 編譯器，以及支援 WebGL 2 的瀏覽器。沒有 npm 相依套件。伺服器只聽本機位址。</p>
+    <p style="color:var(--muted)">Windows、測試指令與環境變數見 <a href="https://github.com/Shyandram/junction-traffic/blob/main/BUILDING.en.md">BUILDING.en.md</a>。</p>
+  </div>
+  <pre><span class="c"># 必須是 v24.x</span>
+node --version
+cmake -S native/core -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build -j1
+export JUNCTION_CORE_CLI="$PWD/build/junction_core_cli"
+export JUNCTION_NATIVE_CORE="$PWD/build/junction_core.node"
+node studio/server.mjs
+<span class="c"># 開啟 http://127.0.0.1:4400/</span></pre>
+</div></section>
+
+<section id="demo"><div class="wrap split">
+  <div>
+    <h2>瀏覽器示範</h2>
+    <p style="color:var(--muted);margin-top:0">一個四向號誌路口，可以暫停、單步、調速度、換視角，也能自己開一台車。它用的是早期的 JavaScript 引擎，已凍結、不再更新，結果和 C++ 核心不同。</p>
+  </div>
+  <div class="actions"><a class="btn" href="demo/"><span>開啟瀏覽器示範<small>完整功能請在本機執行 Studio</small></span><span aria-hidden="true">→</span></a></div>
+</div></section>
+
+<section id="limits"><div class="wrap split">
+  <div>
+    <h2>現況與限制</h2>
+    <p style="color:var(--muted);margin-top:0">目前公開的是 v0.7（行人、騎士與碰撞）。v0.8（大範圍中觀與巨觀模型、匯出到 CARLA）開發中。</p>
+  </div>
+  <ul class="plain">
+    <li>路口中央兩輛事故車沒有人移除時，路口會一直堵住（36 次長程測試中有 13 次）。</li>
+    <li>休旅車撞行人的拋出距離有 3 項超出文獻範圍。</li>
+    <li>報告中標 <code>unavailable</code> 的項目是找不到可讀的免費資料，不算通過也不算失敗。</li>
+    <li>保留的實測資料不在公開版；需要它們的測試會自動略過。</li>
+    <li>還沒在乾淨的機器上驗證過建置。</li>
+  </ul>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+  <span>程式碼 Apache License 2.0。地圖資料 © OpenStreetMap contributors，ODbL 1.0。</span>
+  <a href="https://github.com/Shyandram/junction-traffic">github.com/Shyandram/junction-traffic</a>
+</div></footer>
+</body>
+</html>
