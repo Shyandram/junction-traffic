@@ -20,6 +20,7 @@ import { ExperimentPanel } from "./ui/experiment-panel.js";
 import { LibraryPanel } from "./ui/library-panel.js";
 import { DATA as LIBRARY_DATA, LIBRARY } from "../../library/index.js";
 import { ExperimentResults } from "./ui/experiment-results.js";
+import { MechanicsPanel } from "./ui/mechanics-panel.js";
 import { EventTimeline } from "./ui/event-timeline.js";
 import { ScenarioLibrary } from "./ui/scenario-library.js";
 import { createRegionPanel } from "./ui/region-panel.js";
@@ -31,9 +32,17 @@ import { initWorkspaceLayout } from "./ui/workspace-layout.js";
 import { buildForm, el } from "./ui/forms.js";
 import { loadScenery, originOf } from "./scenery/osm-scenery.js";
 import { createMapHome } from "./ui/map-home.js";
+import { mountHowto } from "./ui/howto.js";
 import { CONDITIONS } from "../../physics/weather.js";
+import { blockServerRequests, isStaticSite } from "./static-mode.js";
+import { RECORDING_ID_PREFIX, RECORDING_TAG, STATIC_HOWTO_STEPS, adjustStartPage, hideServerScreens, isRecordingId, loadRecordings, mountEngineNote, mountMechanicsButton,
+  recordingEntry, recordingUrl } from "./ui/static-site.js";
 
 const $ = selector => document.querySelector(selector);
+// The static site (GitHub Pages): no server behind the page. Requests for server paths fail at once instead of leaving the page.
+const staticSite = isStaticSite();
+if (staticSite) blockServerRequests();
+const staticUi = { engineNote: null, mechanics: null, recordings: new Map() };
 const STORAGE = "junction-studio-display";
 const STATE_LABELS = { moving: "行駛", stopped: "停等", swerve: "閃避", yield: "讓行", pass: "會車", collided: "事故", parked: "臨停", lane_change: "換道",
   physics: "物理接管", held: "事故管制等待" };
@@ -165,10 +174,12 @@ const markers = new TimelineMarkers($("#timelineMarkers"), focusEvent);
 const layout = initWorkspaceLayout();
 const library = new ScenarioLibrary($("#scenarioList"), SCENARIOS, {
   onSandbox: startSandbox, onCustomizeSandbox: configureSandbox, onSite: openSiteForm,
-  onCore: id => (isCustomScenario(id) ? openCustomInBuilder(customId(id)) : openCoreCase(id)),
+  staticSite,
+  onCore: id => (isRecordingId(id) ? openRecording(id) : isCustomScenario(id) ? openCustomInBuilder(customId(id)) : openCoreCase(id)),
   onCoreRun: id => {
     highlightScenario(id);
-    if (isCustomScenario(id)) runCustomScenario(customId(id));
+    if (isRecordingId(id)) openRecording(id);
+    else if (isCustomScenario(id)) runCustomScenario(customId(id));
     else core.runEntry(id);
   },
 });
@@ -213,7 +224,7 @@ function setSource(source, label, { preserveCamera = false } = {}) {
   app.eventCursor = 0;
   app.eventPosition = null;
   app.eventMovement = null;
-  $("#sourceKind").textContent = { sandbox: "沙盒", replay: "重播", live: "核心即時" }[source.kind];
+  $("#sourceKind").textContent = { sandbox: staticSite ? "JS 沙盒" : "沙盒", replay: source.recording ? "C++ 預錄" : "重播", live: "核心即時" }[source.kind];
   $("#sourceKind").className = `badge ${source.kind}`;
   $("#sourceKind").title = SOURCE_KIND_HELP[source.kind] ?? "";
   $("#sourceName").textContent = label ?? source.name;
@@ -221,6 +232,7 @@ function setSource(source, label, { preserveCamera = false } = {}) {
   delete $("#sourceName").dataset.run;
   app.corePanel?.setSource(source.kind, label ?? source.name);
   $("#emptyState").hidden = true;
+  $("#homeResume").hidden = true;
   if (!helpDismissed()) setHelp(true);
   $("#mergeFrameButton").hidden = true;
   $("#runBox").hidden = !source.capabilities.run;
@@ -234,6 +246,8 @@ function setSource(source, label, { preserveCamera = false } = {}) {
   renderSettings();
   timeline.setSource(source);
   tools.setSource(source);
+  staticUi.engineNote?.show(source.kind === "sandbox" ? "sandbox" : source.recording ? "recording" : "file");
+  staticUi.mechanics?.update();
 }
 
 const SOURCE_KIND_HELP = {
@@ -423,6 +437,16 @@ async function openRun(name, osmPath = null, { autoplay = false, engine = null }
   return source;
 }
 
+// Static site: one pre-recorded C++ core replay of replays/index.json. The file is fetched from the page's own host.
+async function openRecording(id) {
+  const row = staticUi.recordings.get(id.slice(RECORDING_ID_PREFIX.length));
+  if (!row) { toast("找不到這段預錄重播。", true); return null; }
+  const label = `${row.title}・${RECORDING_TAG}`;
+  const source = await openReplay(progress => openReplayUrl(recordingUrl(row), label, progress).then(opened => { opened.recording = row; return opened; }), label);
+  if (source && app.source === source) source.play();
+  return source;
+}
+
 // --- real-world scenery (OSM) --------------------------------------------------------------------
 function sceneryStatus(text) {
   $("#sceneryStatus").textContent = text;
@@ -532,7 +556,7 @@ drop.addEventListener("drop", event => {
 });
 
 // --- settings tab --------------------------------------------------------------------------------
-function sandboxSettings(host, scenario, initial, { label, onApply, onBack }) {
+function sandboxSettings(host, scenario, initial, { label, onApply, onBack, live = null }) {
   host.replaceChildren(el("h3", { text: scenario.label }), el("p", { class: "summary", text: scenario.summary }));
   const values = { ...initial };
   const common = el("div"), specific = el("div");
@@ -544,7 +568,23 @@ function sandboxSettings(host, scenario, initial, { label, onApply, onBack }) {
     buildForm(specific, scenario.settings, values, { onChange: update });
   }
   const status = el("p", { class: "hint", role: "status" });
-  const apply = el("button", { type: "button", class: "primary", text: label, onclick: async () => {
+  // v0.8: a core session that takes changes while it runs. The settings it cannot change live are marked; 「即時套用」 sends the rest now.
+  let liveButton = null;
+  if (live?.live) {
+    for (const [key, reason] of Object.entries(live.restartKeys)) {
+      const row = host.querySelector(`#field-${key}`)?.closest("label");
+      if (row) row.append(el("small", { class: "restart-note", text: `需重新開始：${reason}` }));
+    }
+    liveButton = el("button", { type: "button", class: "primary", text: "即時套用到執行中的模擬", onclick: async () => {
+      const changed = Object.fromEntries(live.liveKeys.filter(key => values[key] !== undefined && values[key] !== live.settings?.[key]).map(key => [key, values[key]]));
+      if (!Object.keys(changed).length) { status.textContent = "沒有可即時套用的變更。"; return; }
+      liveButton.disabled = true;
+      try { await live.setLive(changed); status.textContent = ""; }
+      catch (error) { status.textContent = error.message; }
+      finally { liveButton.disabled = false; }
+    } });
+  }
+  const apply = el("button", { type: "button", class: liveButton ? "" : "primary", text: label, onclick: async () => {
     apply.disabled = true;
     try { await onApply({ ...values }); }
     catch (error) { status.textContent = error.message; }
@@ -552,7 +592,7 @@ function sandboxSettings(host, scenario, initial, { label, onApply, onBack }) {
   } });
   const defaults = el("button", { type: "button", text: "恢復預設",
     onclick: () => sandboxSettings(host, scenario, settingsFor(scenario), { label, onApply, onBack }) });
-  host.append(el("div", { class: "form-actions" }, apply, defaults,
+  host.append(el("div", { class: "form-actions" }, liveButton, apply, defaults,
     onBack && el("button", { type: "button", text: "返回模板", onclick: onBack })), status);
 }
 
@@ -575,7 +615,7 @@ function renderSettings() {
   }
   if (source.kind === "sandbox") {
     const scenario = app.sandboxScenario;
-    sandboxSettings(host, scenario, source.settings, { label: "套用並重新開始", onApply: async merged => {
+    sandboxSettings(host, scenario, source.settings, { live: source.engine === "core" ? source : null, label: "套用並重新開始", onApply: async merged => {
       await source.reset(merged);
       app.trails.clear();
       app.markers = [];
@@ -625,7 +665,7 @@ function renderSettings() {
     ...[["檔案", source.name], ["情境", manifest.scenario_id], ["場域", manifest.site_id], ["幀數", source.frames?.length],
       ["時間", `${source.duration.start.toFixed(1)}～${source.duration.end.toFixed(1)} s`], ["場景版本", source.scenes?.length]]
       .filter(([, value]) => value !== undefined).flatMap(([key, value]) => [el("dt", { text: key }), el("dd", { text: String(value) })])),
-    el("p", { class: "hint", text: "重播不能改設定；可用「在目前地圖上執行沙盒」以同一張地圖做試驗。" }));
+    el("p", { class: "hint", text: "重播是錄好的結果，不能改設定。想換車流量：到「找場景」重新開啟這個地點，按「調整車流與設定」改好再「執行場景」；或選標示「沙盒」的範例場景，可以即時改號誌與車流。" }));
 }
 
 // --- display tab ---------------------------------------------------------------------------------
@@ -1498,6 +1538,7 @@ function updateUi() {
   pill.hidden = !summary;
   pill.className = `pill mono${perf?.behind ? " warn" : ""}`;
   if (source.message) toast(source.message, true), source.message = "";
+  if (source.notice) toast(source.notice), source.notice = "";
   renderMetrics();
   renderSignals();
   timeline.update();
@@ -1535,13 +1576,51 @@ app.mapHome = createMapHome({
   onOpenRun: (name, osm) => openRun(name, osm),
   onOpenSite(options) {
     layout.selectTab("core", { focus: true });
-    return core.editSite(options);
+    // Bring the filled-in form (with 預覽場景 and 執行場景) into view; it sits below the core status and recent jobs.
+    const details = core.editSite(options);
+    details?.scrollIntoView?.({ block: "start" });
+    // The map page is still closing at this point; scroll again once the drawer has its final layout.
+    requestAnimationFrame(() => details?.scrollIntoView?.({ block: "start" }));
+    return details;
   },
   examples: () => library.items(),
   onOpenExample: (id, options) => { layout.selectTab("scenes"); if (!library.launch(id, options)) toast("找不到這個範例。", true); },
-  runLabel: runDisplayTitle, toast,
+  runLabel: runDisplayTitle, toast, staticSite,
 });
 app.modalSurface = () => app.mapHome.isOpen();
+
+// 怎麼用 on the start page: text steps plus the optional clips in media/. The open state is remembered; the help card links here.
+const HOWTO_KEY = "junction-studio.howto-closed";
+const howtoBox = $("#homeHowtoBox");
+try { howtoBox.open = localStorage.getItem(HOWTO_KEY) !== "1"; } catch { /* storage blocked: stays open */ }
+howtoBox.addEventListener("toggle", () => { try { localStorage.setItem(HOWTO_KEY, howtoBox.open ? "0" : "1"); } catch { /* not remembered */ } });
+mountHowto($("#homeHowto"), staticSite ? { steps: STATIC_HOWTO_STEPS } : {}).catch(error => console.warn("how-to clips unavailable", error));
+$("#helpHowto").addEventListener("click", () => {
+  $("#homeButton").click();
+  howtoBox.open = true;
+  howtoBox.scrollIntoView({ block: "start" });
+});
+
+// 首頁: closes the map, the builder, the region map and any drawer, pauses the scene and shows the start page. A loaded scene
+// stays loaded: 回到目前場景 on the start page brings it back (playing again if it was playing).
+let resumePlaying = false;
+$("#homeButton").addEventListener("click", () => {
+  app.regionPanel?.setOpen(false);
+  app.builderPanel?.setOpen(false);
+  layout.closeDrawer({ restoreFocus: false });
+  resumePlaying = app.source?.status === "playing";
+  if (resumePlaying) app.source.pause();
+  $("#homeResume").hidden = !app.source;
+  $("#resumeName").textContent = app.source ? $("#sourceName").textContent : "";
+  app.mapHome.goHome();
+  $("#homeStart").querySelector(app.source ? "#resumeScene" : "#openAtlas")?.focus();
+});
+$("#resumeScene").addEventListener("click", () => {
+  app.mapHome.resume();
+  $("#homeResume").hidden = true;
+  if (resumePlaying && app.source?.status !== "playing") app.source?.play();
+  resumePlaying = false;
+});
 app.mapHome.setRuns(app.runs);
 
 function enableRegionMap(entry) {
@@ -1627,33 +1706,39 @@ for (const button of document.querySelectorAll("[data-open-drawer]")) {
 new LibraryPanel($("#libraryHost"), { library: LIBRARY, data: LIBRARY_DATA });
 
 // The experiment tab needs the Studio server; its button stays hidden (see index.html) until the server answers.
+// The mechanics and sensor charts (UI-8) read the replay that is open now.
+const mechanicsPanel = new MechanicsPanel($("#mechanicsCharts"), { getSource: () => app.source, toast });
+app.mechanicsPanel = mechanicsPanel;
 const experimentResults = new ExperimentResults($("#experimentResults"), {
   // A replay from the results replaces the 3D view, so the overlay gets out of the way first.
-  onOpenReplay: (url, label) => {
+  onOpenReplay: async (url, label, { mechanics = false } = {}) => {
     experimentResults.hide();
-    openReplay(progress => openReplayUrl(url, label, progress), label);
+    const opened = await openReplay(progress => openReplayUrl(url, label, progress), label);
+    if (mechanics && opened) mechanicsPanel.show();
   },
   toast,
 });
 const experiments = new ExperimentPanel($("#experimentHost"), {
   onOpenResults: id => experimentResults.show(id),
+  onOpenMechanics: () => mechanicsPanel.show(),
   toast,
 });
 app.experimentPanel = experiments;
 $("#tab-experiment").addEventListener("click", () => experiments.refresh());
 if (app.source) core.setSource(app.source.kind, $("#sourceName").textContent);
-core.init().then(available => {
+(staticSite ? Promise.resolve(false) : core.init()).then(available => {
   app.serverAvailable = available;
   const status = $("#serverStatus");
-  status.textContent = available ? "服務：已連線" : "服務：未啟動（沙盒需要服務；只能開啟本機檔案）";
+  status.textContent = staticSite ? "靜態版（沙盒與本機重播）" : available ? "服務：已連線" : "服務：未啟動（沙盒需要服務；只能開啟本機檔案）";
   status.className = `pill ${available ? "ok" : "muted"}`;
-  // init() answers false when the server is down, so the tab stays hidden.
-  (!available ? Promise.resolve(false) : experiments.init()).then(shown => {
+  // A static export has no server, so the tab stays hidden; init() also answers false when the server is down.
+  (staticSite || !available ? Promise.resolve(false) : experiments.init()).then(shown => {
     $("#tab-experiment").hidden = !shown;
   });
   if (!available) {
     renderRuns([]);
-    library.setCoreUnavailable(false);
+    library.setCoreUnavailable(staticSite);
+    if (staticSite) startStaticSite();
   }
   else {
     library.setCore(core.catalog);
@@ -1671,6 +1756,22 @@ core.init().then(available => {
     else if (params.get("live") === "1") connectLive().catch(error => toast(error.message, true));
   }
 });
+
+// The static site's own start-up: hide what needs the server, list the recordings, show the engine strip and the charts button.
+async function startStaticSite() {
+  hideServerScreens();
+  // The toolbar's own note points at 「找場景」 and 「調整車流與設定」, which the static site does not have.
+  tools.note.textContent = "重播不能改規則。可以改規則的是標示「JavaScript 沙盒」的場景（早期引擎，結果和 C++ 核心不同）。";
+  staticUi.engineNote = mountEngineNote($("#viewport"));
+  staticUi.mechanics = mountMechanicsButton($(".transport-tools"), { getSource: () => app.source, onOpen: () => mechanicsPanel.show() });
+  const rows = await loadRecordings();
+  staticUi.recordings = new Map(rows.map(row => [row.id, row]));
+  library.setCore(rows.map(recordingEntry));
+  library.setCoreUnavailable(true);
+  adjustStartPage($("#homeStart"), rows, { onOpenRecording: row => openRecording(`${RECORDING_ID_PREFIX}${row.id}`) });
+  staticUi.engineNote.show(app.source ? (app.source.kind === "sandbox" ? "sandbox" : "file") : null);
+  staticUi.mechanics.update();
+}
 
 // Legend colors exposed for the display tab (state colors double as the maneuver ring colors).
 void TYPE_COLORS;

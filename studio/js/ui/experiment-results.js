@@ -613,12 +613,14 @@ export class ExperimentResults {
         provenance.package_sha256 ? el("dd", { class: "mono", title: provenance.package_sha256, text: short(provenance.package_sha256, 12) }) : null,
         el("dt", { text: "命令" }), el("dd", { class: "mono exr-command", text: command || "—" }),
         replayCommand ? el("dt", { text: "重播命令" }) : null, replayCommand ? el("dd", { class: "mono exr-command", text: replayCommand }) : null),
-      replays.map(output => {
+      replays.flatMap(output => {
         // The path is relative to the repository and may sit outside studio/experiments, so only the file name is used.
         const file = String(output.path).split(/[\\/]/).pop();
         const url = `${experimentUrl(this.id)}/replays/${encodeURIComponent(file)}`;
         const label = `${this.title.textContent}・設計點 ${point.design_point}・種子 ${run.seed ?? "—"}`;
-        return el("button", { type: "button", class: "exr-open", text: "開啟重播", onclick: () => this.onOpenReplay(url, label) });
+        return [el("button", { type: "button", class: "exr-open", text: "開啟重播", onclick: () => this.onOpenReplay(url, label) }),
+          el("button", { type: "button", class: "exr-open exr-open-mechanics", text: "開啟重播並看力學與感測圖", title: "開啟這次執行的重播，再打開力學與感測圖（碰撞減速度、受撞量測、感測器對天氣）。",
+            onclick: () => this.onOpenReplay(url, label, { mechanics: true }) })];
       }));
   }
 }

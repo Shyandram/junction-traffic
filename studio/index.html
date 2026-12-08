@@ -20,6 +20,7 @@
       <span id="perfSummary" class="pill mono" hidden title="模擬速度。選「顯示」分頁的「顯示效能與除錯資訊」可看更多數字。">—</span>
     </div>
     <div class="workspace-actions" role="group" aria-label="工作區">
+      <button type="button" id="homeButton" title="回到起始頁：挑新場景、開地圖或開重播檔。目前的場景會暫停，可以從起始頁回來。">首頁</button>
       <button type="button" id="mapMode" aria-label="找場景" title="開啟地圖：從範例地圖或真實地點挑一個場景。" aria-controls="mapHome" aria-pressed="false">找場景</button>
       <button type="button" id="builderMode" aria-label="自己畫路" title="在畫布上自己畫道路與路口，再按「模擬」執行。" aria-controls="builderPanel" aria-pressed="false" hidden>自己畫路</button>
       <button type="button" id="regionMode" aria-label="框選地圖" title="在真實地圖上框出一個範圍，用 OpenStreetMap 資料生成場景。" aria-controls="regionPanel" aria-pressed="false" hidden>框選地圖</button>
@@ -152,6 +153,7 @@
             <li><b>空白鍵</b>：播放或暫停。<b>← →</b>：單步。<b>F</b>：重新取景。</li>
             <li>上方按鈕或數字鍵 <b>1–6</b>：切換視角。</li>
           </ul>
+          <p class="help-more">還不熟？<button type="button" class="link" id="helpHowto">看「怎麼用」和操作短片</button></p>
           <button type="button" id="helpDismiss" class="primary">知道了</button>
         </aside>
         <div class="agent-label" id="agentLabel" hidden></div>
@@ -161,6 +163,7 @@
             <header class="home-head">
               <h2>Junction Studio</h2>
               <p>選一個場景，看車流在路口裡怎麼跑。第一次使用請從下面兩個大按鈕擇一開始。</p>
+              <div class="home-resume" id="homeResume" hidden><button type="button" class="primary" id="resumeScene">回到目前場景</button><span id="resumeName"></span></div>
             </header>
             <div class="home-cards">
               <div class="home-card home-card-main" data-home="examples"><h3>1　開啟範例場景</h3><span>路口、交流道、行人、碰撞等 100 多個現成範例，點一個就開始模擬。</span>
@@ -173,6 +176,10 @@
                 </form>
                 <div class="home-actions"><button type="button" id="openWorld">直接開啟世界地圖</button></div></div>
             </div>
+            <details class="home-howto" id="homeHowtoBox" data-home="howto" open>
+              <summary><h3 class="home-sub">怎麼用 <small>五個步驟，加上操作短片（沒有聲音）</small></h3></summary>
+              <div id="homeHowto"></div>
+            </details>
             <div class="home-more">
               <section class="home-runs-block" data-home="runs"><h3 class="home-sub">最近的執行</h3><ul id="homeRuns" class="home-runs"><li class="hint">需要啟動 studio 服務才能列出。</li></ul></section>
               <p class="home-other">其他：<button type="button" class="link" id="homeBuilder" hidden>自己畫路</button><button type="button" class="link" id="homeReplay">開啟重播檔</button></p>
@@ -184,6 +191,7 @@
         </div>
         <div id="sitePreviewDock" role="region" aria-label="選址預覽" tabindex="-1" hidden></div>
         <section id="experimentResults" class="experiment-results" role="region" aria-label="實驗結果" hidden></section>
+        <section id="mechanicsCharts" class="experiment-results" role="region" aria-label="力學與感測圖" hidden></section>
         <div class="toast" id="toast" role="status" hidden></div>
       </div>
       <section id="regionPanel" class="region-panel" aria-label="地圖框選" hidden></section>

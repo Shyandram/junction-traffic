@@ -236,6 +236,7 @@ void validate_closed_loop_keys(yyjson_val* closed_loop) {
         "emergency_response",
         "freeway",
         "long_run",
+        "live_controls",
         "crash_physics",
         "pedestrian_crowd",
         "touch_separation",
@@ -350,6 +351,7 @@ void parse_manifest(
     if (auto* long_run = yyjson_obj_get(cl, "long_run")) {
         if (!yyjson_is_null(long_run)) scenario.long_run = parse_long_run(long_run);
     }
+    if (auto* live = yyjson_obj_get(cl, "live_controls"); live && !yyjson_is_null(live)) scenario.live = parse_live_config(live);
     if (auto* crash = yyjson_obj_get(cl, "crash_physics")) {
         if (!yyjson_is_null(crash)) scenario.crash_physics = parse_crash_physics(crash);
     }
@@ -2664,6 +2666,12 @@ void parse_arrivals(yyjson_val* root, Scenario& scenario) {
 }
 
 }  // namespace
+
+Weather parse_weather_json(const std::string& text) {
+    std::shared_ptr<yyjson_doc> doc(yyjson_read(text.data(), text.size(), YYJSON_READ_NOFLAG), yyjson_doc_free);
+    if (!doc) throw std::runtime_error("Invalid weather JSON");
+    return parse_weather(yyjson_doc_get_root(doc.get()));
+}
 
 void resolve_transit_stops(const Scenario& scenario, ArrivalRequest& request, const std::vector<std::string>& stops) {
     if (stops.empty()) return;

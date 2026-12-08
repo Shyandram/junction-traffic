@@ -4,6 +4,7 @@
 #include "world/bare_junction.h"
 #include "world/crash_physics.h"
 #include "world/lane_change.h"
+#include "world/live_controls.h"
 #include "world/profile.h"
 #include "world/route.h"
 #include "world/scenario.h"
@@ -676,6 +677,7 @@ struct ExternalPhysicsInput {
 };
 
 struct StepActions {
+    std::vector<LiveControl> controls;  // v0.8: applied at the boundary before this step (closed_loop.live_controls)
     std::vector<std::string> retire;  // W-01: agent ids removed this step (closed_loop.long_run.retire)
     std::map<std::string, double> vehicle_failures;
     std::vector<std::string> vehicle_repairs;
@@ -763,6 +765,8 @@ public:
     int64_t tick() const noexcept { return tick_; }
 
 private:
+    friend struct LiveControls;  // v0.8: live controls edit the arrival process and retire vehicles
+    LiveState live_;
     friend struct CrashPhysics;  // V6-01: the world-v1 adapter reads and writes the physics actors and objects
     CrashState crash_;
     World fork_for_lookahead() const;

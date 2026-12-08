@@ -59,7 +59,9 @@ export function mountCoreNotice(viewport, getSource, { onRetry = null, intervalM
 // In the settings panel of a core source: how settings take effect, and the settings the core does not honour.
 export function renderCoreSettingsNotice(host, source) {
   if (source?.engine !== "core") return;
-  host.append(el("p", { class: "hint", text: "核心沙盒：設定以同一個亂數種子重新開始一場模擬，不能在執行中修改。" }));
+  host.append(el("p", { class: "hint", text: source.live
+    ? "核心沙盒：車流、車種比例、天氣、號誌秒數可按「即時套用」在執行中改，會在已算好的畫面之後生效，時間軸上留一個記號；標示「需重新開始」的設定要按「套用並重新開始」（以同一個亂數種子重來）。"
+    : "核心沙盒：設定以同一個亂數種子重新開始一場模擬，不能在執行中修改。" }));
   const rows = describeUnmapped(source);
   if (!rows.length) return;
   host.append(el("h3", { text: "這些設定在核心沙盒沒有完整作用" }),

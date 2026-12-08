@@ -1,0 +1,14 @@
+{
+  "schema": "junction-v08-meso-overtaking-baseline-v1",
+  "register_row": "K-444",
+  "note": "sha256 of the output bytes of junction_meso_cli (T2 merged, before any T3 code change) on mesoCase(Sn, dt_s 0.1) of research/v08/meso-synthetic-cases.mjs, no desired_mps, no overtaking. Produced and committed before the T3 change; the T3 tests require these bytes to stay identical.",
+  "dt_s": 0.1,
+  "sha256": {
+    "S1": "e8a6c1607e14e6471d38e8b99c0936cf23451d5b5fa11ba1d8a17df80ec7fbb2",
+    "S2": "e69314b10149c785ad1ae7c31b9f89f7367d670b84ec92c9c664f9577c31b263",
+    "S3": "643c1538985da1a739fc3ccdf3bdb23516653c5003087ae18f8d6abf66259fe8",
+    "S4": "6b4d6ba6a50a545c07f68aa7ce529809789a60acdb7139eb53937b9cd4465c80",
+    "S5": "4caefc27d2343e50fedad638408503740f11ec7421a07dc26dabe52b6aaed0b1",
+    "S6": "9229d14b3615afd75b6d2545a2a1b74eefc47b47bf7d593189a899252738c512"
+  }
+}

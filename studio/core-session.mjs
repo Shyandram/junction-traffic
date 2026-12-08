@@ -14,6 +14,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 
 import { canonicalJson } from "./lab/provenance.mjs";
+import { createLiveSession } from "./builder/live-session.mjs";
 
 export const STDERR_RING_BYTES = 8192; // K-05
 const EOF_MESSAGE = /^(?:.*: )?Missing boundary action for target tick \d+$/u;
@@ -223,6 +224,7 @@ export function createSessionManager({
       id: randomBytes(8).toString("hex"), child, state: "opening", lastActive: clock.now(), rows: [], waiters: [], buffer: "",
       stderr: [], closeRequested: false, ended: false, forced: false, clean: null, exit: null, error: null, tick: 0, killTimer: null,
       chain: Promise.resolve(), onClose, scripter, lastFrame: null,
+      pending: [], controlSerial: 0, controlHistory: [],
       packageSha, log: [], framesHash: createHash("sha256"), exited: new Promise(done => { resolveExited = done; }),
     };
     session.resolveExited = resolveExited;
@@ -260,8 +262,13 @@ export function createSessionManager({
           throw refusal;
         }
       }
+      if (restore !== null) {
+        // The markers of the changes the saved run carried (their ids and words are not in the save; the kinds are).
+        session.controlHistory = restore.actions.flatMap((line, index) => Array.isArray(line.controls)
+          ? [{ id: null, tick: index + 1, label: "", kinds: [...new Set(line.controls.map(item => item?.kind).filter(Boolean))] }] : []);
+      }
       session.lastActive = clock.now();
-      return { id: session.id, scene, frame, unmapped, ...(restore !== null ? { restored: true } : {}) };
+      return { id: session.id, scene, frame, unmapped, ...(restore !== null ? { restored: true, controls: session.controlHistory.map(item => ({ ...item })) } : {}) };
     } catch (error) {
       const failure = refusal ?? session.error ?? error;
       session.state = "failed";
@@ -310,15 +317,24 @@ export function createSessionManager({
       session.lastActive = clock.now();
       const frames = [];
       const events = [];
+      const applied = [];
       for (let index = 0; index < count; index += 1) {
-        const sent = session.scripter ? mergeActions(actions[index] ?? {}, session.scripter.next(session.lastFrame)) : actions[index] ?? {};
+        let sent = session.scripter ? mergeActions(actions[index] ?? {}, session.scripter.next(session.lastFrame)) : actions[index] ?? {};
+        // v0.8: live changes queued by queueControls ride on this tick's action line, so the log (and an exact save) holds them.
+        const queued = session.pending.splice(0);
+        if (queued.length) sent = mergeActions(sent, { controls: queued.flatMap(item => item.controls) });
         const row = await advance(session, sent);
+        for (const item of queued) {
+          const entry = { id: item.id, tick: session.log.length, label: item.label, kinds: item.kinds };
+          applied.push(entry);
+          session.controlHistory.push(entry);
+        }
         frames.push(row);
         for (const event of row.events ?? []) events.push(event);
         if (row.done) break;
       }
       session.lastActive = clock.now();
-      const reply = { frames, events, done: session.state === "done" };
+      const reply = { frames, events, done: session.state === "done", ...(applied.length ? { applied } : {}) };
       if (count < ticks) Object.assign(reply, { truncated: true, requested_ticks: ticks, max_batch_ticks: maxBatchTicks });
       return reply;
     };
@@ -327,10 +343,25 @@ export function createSessionManager({
     return result;
   }
 
+  // v0.8: a live change for the next tick the session steps. Returns its id; the step reply that carries it lists it under `applied`
+  // with the tick it took effect at. Several queued changes go out together, in order.
+  function queueControls(id, { controls, label = "", kinds = [] } = {}) {
+    const session = get(id);
+    if (session.error) throw session.error;
+    if (session.state === "done") throw new SessionError("session_done", "模擬已經結束。");
+    if (session.state !== "running") throw new SessionError("session_closed", "工作階段已結束。");
+    if (!Array.isArray(controls) || !controls.length) throw new SessionError("bad_request", "沒有可送進核心的變更。");
+    session.lastActive = clock.now();
+    session.controlSerial += 1;
+    session.pending.push({ id: session.controlSerial, controls, label, kinds });
+    return { id: session.controlSerial, after_tick: session.log.length };
+  }
+
   function state(id) {
     const session = get(id);
     session.lastActive = clock.now();
-    const reply = { id, status: session.state, tick: session.tick, done: session.state === "done" };
+    const reply = { id, status: session.state, tick: session.tick, done: session.state === "done",
+      ...(session.controlHistory.length ? { controls: session.controlHistory.map(item => ({ ...item })) } : {}) };
     if (session.error) Object.assign(reply, { error: session.error.message, exit_code: session.error.exitCode ?? null });
     return reply;
   }
@@ -369,7 +400,7 @@ export function createSessionManager({
     };
   }
 
-  return { open, step, state, save, close, dispose, sweep };
+  return { open, step, queueControls, state, save, close, dispose, sweep };
 }
 
 // HTTP surface, mounted by studio/server.mjs under /studio-api. The open route takes { scenarioId, settings, durationS } and never
@@ -391,6 +422,8 @@ export function createCoreSandboxRoutes({ manager, packageFor = null, readBody }
   };
   const requests = new Map(); // session id -> the open request that made it
   const packages = new Map(); // package_sha256 -> open request (insertion order, bounded)
+  const lives = new Map(); // session id -> { live, entries } the v0.8 live-settings state of that session
+  const histories = new Map(); // frames_sha256 of a save -> the page requests that made it, to rebuild the live state at restore
   const plainBody = body => {
     if (body === null || typeof body !== "object" || Array.isArray(body)) throw new SessionError("bad_request", "請求內容必須是物件。");
     return body;
@@ -405,10 +438,17 @@ export function createCoreSandboxRoutes({ manager, packageFor = null, readBody }
     try {
       const opened = await manager.open({
         packageDir: source.packageDir, unmapped: source.unmapped ?? [], scripter: source.scripter ?? null, restore,
-        onClose: () => { if (holder.id !== null) requests.delete(holder.id); source.release?.(); },
+        onClose: () => { if (holder.id !== null) { requests.delete(holder.id); lives.delete(holder.id); } source.release?.(); },
       });
       holder.id = opened.id;
       requests.set(opened.id, origin);
+      if (source.live) {
+        const live = createLiveSession(source.live);
+        const entries = [];
+        for (const item of restore ? histories.get(restore.frames_sha256) ?? [] : []) { live.change(item.request); entries.push({ ...item }); }
+        lives.set(opened.id, { live, entries });
+        opened.live = live.describe();
+      }
       return opened;
     } catch (error) {
       try { source.release?.(); } catch { /* a release hook must not mask the open error */ }
@@ -429,6 +469,12 @@ export function createCoreSandboxRoutes({ manager, packageFor = null, readBody }
           packages.delete(save.package_sha256);
           packages.set(save.package_sha256, origin);
           if (packages.size > MAX_REMEMBERED_PACKAGES) packages.delete(packages.keys().next().value);
+        }
+        const held = lives.get(body.sessionId);
+        if (held) {
+          histories.delete(save.frames_sha256);
+          histories.set(save.frames_sha256, held.entries.filter(item => item.tick !== null && item.tick <= save.tick).map(item => ({ request: item.request, tick: item.tick })));
+          if (histories.size > MAX_REMEMBERED_PACKAGES) histories.delete(histories.keys().next().value);
         }
         send(response, 200, save);
         return true;
@@ -462,7 +508,29 @@ export function createCoreSandboxRoutes({ manager, packageFor = null, readBody }
       if (parts.length < 2 || !ID.test(id ?? "")) return false;
       if (parts.length === 3 && parts[2] === "step" && request.method === "POST") {
         const body = await readBody(request);
-        send(response, 200, await manager.step(id, { ticks: body.ticks, action: body.action }));
+        const reply = await manager.step(id, { ticks: body.ticks, action: body.action });
+        const held = lives.get(id);
+        for (const item of reply.applied ?? []) { const entry = held?.entries.find(row => row.id === item.id); if (entry) entry.tick = item.tick; }
+        send(response, 200, reply);
+        return true;
+      }
+      if (parts.length === 3 && parts[2] === "controls" && request.method === "POST") {
+        const held = lives.get(id);
+        if (!held) {
+          manager.state(id); // an unknown id answers 404 first
+          throw new SessionError("not_available", "這個工作階段沒有即時調整（套件沒有 live_controls）。");
+        }
+        const body = plainBody(await readBody(request));
+        onlyKeys(body, ["settings", "rules", "replaceRules", "clearTraffic"], "controls");
+        let result;
+        try { result = held.live.change(body); } catch (error) { throw new SessionError("bad_request", error.message); }
+        let queued = null;
+        if (result.controls.length) {
+          queued = manager.queueControls(id, { controls: result.controls, label: result.label, kinds: result.kinds });
+          held.entries.push({ id: queued.id, request: structuredClone(body), tick: null });
+        }
+        send(response, 200, { queued: queued !== null, id: queued?.id ?? null, after_tick: queued?.after_tick ?? null, label: result.label, kinds: result.kinds,
+          rejected: result.rejected, settings: result.settings, rules_info: result.rules_info });
         return true;
       }
       if (parts.length === 3 && parts[2] === "state" && request.method === "GET") {

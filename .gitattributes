@@ -1,7 +1,7 @@
 # Provenance checks use the exact bytes of the archived fixture files.
 /research/fixtures/** -text
 
-# Browser assets are kept with LF line endings.
+# The static export copies browser assets from the checkout.
 /studio/index.html text eol=lf
 /studio/studio.css text eol=lf
 /studio/js/** text eol=lf

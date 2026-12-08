@@ -49,9 +49,10 @@ function formatCreated(iso) {
 }
 
 export class ExperimentPanel {
-  constructor(host, { onOpenResults, toast }) {
+  constructor(host, { onOpenResults, onOpenMechanics = null, toast }) {
     this.host = host;
     this.onOpenResults = onOpenResults;
+    this.onOpenMechanics = onOpenMechanics;
     this.toast = toast;
     this.targets = [];
     this.defaults = {};
@@ -153,6 +154,10 @@ export class ExperimentPanel {
     this.listNote = el("p", { class: "hint exp-list-note", role: "status" });
     this.listHost = el("ul", { class: "exp-list", "aria-label": "實驗清單" });
     this.host.append(el("div", { class: "experiment-panel" },
+      this.onOpenMechanics ? el("div", { class: "mech-entry" },
+        el("h3", {}, "力學與感測圖"),
+        el("p", { class: "hint", text: "看目前開啟的重播：單次碰撞的減速度與位移、行人與騎士受撞量測、感測器偵測距離對天氣。" }),
+        el("button", { type: "button", id: "mechanicsOpen", class: "wide", text: "看目前重播的力學與感測圖", onclick: () => this.onOpenMechanics() })) : null,
       el("h3", {}, "設計實驗"),
       this.presets.length ? el("label", { class: "field" }, el("span", {}, "預設實驗組"), this.presetSelect) : null,
       this.presetNote,

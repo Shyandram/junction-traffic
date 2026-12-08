@@ -40,6 +40,75 @@ export function entryDesiredMps(item, long) {
   return classMax;
 }
 
+// v0.8 T8 (rules register K-480, V8-09): the non-mesoscopic comparison arm. `ghostFix` is absent in every v0.5 run; absent means the v0.5 behaviour, bit for bit.
+// Two independent switches, each a fix for one traced mechanism (docs/superpowers/research/2026-12-11-v08-coupling-design.md):
+//   opening_cap     the real cars of the opening window get desired_mps = min(desired_mps, entry_speed_mps), the speed their ghost has in the ghost lane at the start (W-12 for the opening cars);
+//   front_lookahead a ghost becomes a real car inside [rear, front + margin_m] instead of [rear, front]: the zone real cars live in is the zone ghosts are real in.
+// g2 (rules register K-487, rule round 1) is g1 plus: a deferred front candidate keeps its distance behind the front it was first offered at, instead of being pinned on the front itself.
+// g3 (rules register K-494, rule round 2, the last) is g2 plus two more switches, each a fix for one traced mechanism (docs/superpowers/research/2026-12-11-v08-coupling-design.md section 9):
+//   ahead_cap       an opening car and a front entry take desired_mps = min(desired_mps, the merged speed of the ghost directly ahead of it in its ghost lane) at the moment it enters;
+//   own_trajectory  a deferred front candidate is placed at its own ghost's position and speed of every tick (g2: kept offset behind the front); one that has left the zone real cars
+//                   live in (past front + margin_m, or past the road end) is dropped, not forced in.
+// The two g3 keys are refused for g1 and g2, so those two arms cannot change.
+export const GHOST_FIX_VERSIONS = Object.freeze(["g1", "g2", "g3"]);
+export function checkGhostFix(option) {
+  if (option === undefined || option === null) return null;
+  if (typeof option !== "object" || Array.isArray(option)) throw new EpisodeError("protocol", "ghostFix must be an object");
+  const allowed = new Set(["version", "opening_cap", "front_lookahead", ...(option.version === "g3" ? ["ahead_cap", "own_trajectory"] : [])]);
+  for (const key of Object.keys(option)) if (!allowed.has(key)) throw new EpisodeError("protocol", `ghostFix has an unknown key: ${key}`);
+  if (!GHOST_FIX_VERSIONS.includes(option.version)) throw new EpisodeError("protocol", `ghostFix.version must be one of ${GHOST_FIX_VERSIONS.join(", ")}`);
+  for (const key of ["opening_cap", "front_lookahead", "ahead_cap", "own_trajectory"]) {
+    if (option[key] !== undefined && typeof option[key] !== "boolean") throw new EpisodeError("protocol", `ghostFix.${key} must be a boolean`);
+  }
+  const base = { version: option.version, opening_cap: option.opening_cap === true, front_lookahead: option.front_lookahead === true };
+  return Object.freeze(option.version === "g3" ? { ...base, ahead_cap: option.ahead_cap === true, own_trajectory: option.own_trajectory === true } : base);
+}
+
+// opening_cap (K-480): a copy of the build whose opening-window cars (the prefill arrivals of the schedule, the ego excluded) have desired_mps = min(desired_mps, entry_speed_mps).
+// ahead_cap (K-494, g3): the same cars also take the merged speed of the ghost directly ahead of them in their lane at the entry tick (`aheadSpeed(id)`, null: no cap); `ahead_capped` counts
+// the cars that this lowered below what the other rule left them at. The scenario hash is derived from the original build's and the option, so the two arms never share a scenario_sha256.
+export function capOpeningCars(build, option, aheadSpeed = null) {
+  const egoId = build.ego.id;
+  let capped = 0, aheadCapped = 0;
+  const schedule = new Map();
+  for (const [tick, input] of build.schedule) {
+    if (!input.arrivals?.length) { schedule.set(tick, input); continue; }
+    const arrivals = input.arrivals.map(arrival => {
+      if (arrival.id === egoId) return arrival;
+      let desired = arrival.desired_mps;
+      if (option.opening_cap && Number.isFinite(arrival.entry_speed_mps) && arrival.entry_speed_mps < desired) { desired = arrival.entry_speed_mps; capped += 1; }
+      const ahead = option.ahead_cap && aheadSpeed ? aheadSpeed(arrival.id) : null;
+      let aheaded = false;
+      if (Number.isFinite(ahead) && ahead < desired) { desired = ahead; aheadCapped += 1; aheaded = true; }
+      if (desired === arrival.desired_mps) return arrival;
+      // The core refuses an entry speed above the desired speed (world.cpp:3797), so a car that is lowered by the ghost ahead enters at that speed too (K-495).
+      return { ...arrival, desired_mps: desired, ...(aheaded && Number.isFinite(arrival.entry_speed_mps) && { entry_speed_mps: Math.min(arrival.entry_speed_mps, desired) }) };
+    });
+    schedule.set(tick, { ...input, arrivals });
+  }
+  const scenarioSha256 = createHash("sha256").update(canonicalJson({ base: build.scenarioSha256, ghost_fix: option })).digest("hex");
+  return { build: { ...build, schedule, scenarioSha256 }, capped, aheadCapped };
+}
+
+// own_trajectory (K-494, g3): where a deferred front candidate is at tick `tick`. null: the rule does not apply (not a g3 own_trajectory candidate, or no ghost place for it).
+// { drop: true }: its ghost has left the zone real cars live in (past `frontLimitM`, the retire line front + margin_m) or its body is past the road end `roadM`: it is not a real car.
+// Otherwise { item }: the candidate at its own ghost's place and merged speed of this tick. `field` is the ghost field (positionOf takes nothing from it).
+export function placeOwnTrajectory({ item, field, tick, frontLimitM, roadM }) {
+  if (item.entered_from !== "front" || item.merge_index === undefined) return null;
+  const own = field.positionOf(item.lane_id, item.merge_index, tick);
+  if (!own) return null;
+  if (own.s_m > frontLimitM || own.s_m + item.length_m / 2 > roadM) return { drop: true };
+  return { item: { ...item, s_m: own.s_m, speed_mps: own.speed_mps } };
+}
+
+// ahead_cap (K-494, g3) for a front entry: the desired speed after the cap, and whether the cap lowered it. Rear and inside entries, and a ghost with none ahead, are not capped.
+export function aheadCapDesired({ item, desired, field, tick }) {
+  if (item.entered_from !== "front" || item.merge_index === undefined) return { desired, ahead_mps: null, capped: false };
+  const ahead = field.aheadSpeedOf(item.lane_id, item.merge_index, tick);
+  if (Number.isFinite(ahead) && ahead < desired) return { desired: ahead, ahead_mps: ahead, capped: true };
+  return { desired, ahead_mps: Number.isFinite(ahead) ? ahead : null, capped: false };
+}
+
 const isGhost = id => typeof id === "string" && id.startsWith("ghost-");
 const sha256Hex = text => createHash("sha256").update(text).digest("hex");
 
@@ -55,15 +124,31 @@ export class LongEpisode {
   #build; #native; #options; #field = null; #policy = null; #stream = null; #pending = []; #tick0 = 0; #started = 0; #startedAt = null; #wallS = null;
   #progress = 0; #hwmMib = null; #last = null; #endedAtWall = null;
   #c = null; #coreQueued = new Map(); #edgeOf = new Map(); #watch = null; #checkpoints = []; #nextCheckpoint = null; #heapEveryM = null;
+  #fix = null; #fixCounts = null; #openingAheadCapped = 0;
 
-  constructor({ scenarioId, seed, build, backend = "cpp", demand, rear_m, front_m, margin_m, distance_m, w10, w11, w11_merge, w12, full, heapCheckpointM = null, actionLevel = "L0", radiusM = 100, maxObjects = 64, cliPath, trace = false } = {}) {
+  constructor({ scenarioId, seed, build, backend = "cpp", demand, rear_m, front_m, margin_m, distance_m, w10, w11, w11_merge, w12, full, heapCheckpointM = null, actionLevel = "L0", radiusM = 100, maxObjects = 64, cliPath, trace = false, ghostFix } = {}) {
     this.trace = trace ? [] : null;
+    this.#fix = checkGhostFix(ghostFix);
+    this.#fixCounts = this.#fix ? { opening_capped_cars: 0, lookahead_entries: 0, ...(this.#fix.version === "g3" && { ahead_capped_cars: 0, own_dropped: 0 }) } : null;
     if (backend !== "cpp") throw new EpisodeError("unsupported", `the long-freeway scenarios run on the C++ backend only, not ${JSON.stringify(backend)}`);
     nativeCliPath({ backend: "cpp", cliPath });
     this.#build = build ?? buildScenario(scenarioId, seed, {
       ...(demand !== undefined && { demand }), ...(rear_m !== undefined && { rear_m }), ...(front_m !== undefined && { front_m }),
       ...(margin_m !== undefined && { margin_m }), ...(distance_m !== undefined && { distance_m }), ...(w10 !== undefined && { w10 }), ...(w11 !== undefined && { w11 }), ...(w11_merge !== undefined && { w11_merge }), ...(w12 !== undefined && { w12 }), ...(full !== undefined && { full }) });
     if (!this.#build.long) throw new EpisodeError("protocol", "a long episode needs a build from port/suite/long-freeway");
+    if (this.#fix?.opening_cap || this.#fix?.ahead_cap) {
+      // ahead_cap (g3): the speed of the ghost ahead of an opening car, read at the entry tick from a second, untouched ghost field (peek takes no ghost).
+      let aheadSpeed = null;
+      if (this.#fix.ahead_cap) {
+        const twin = ghostFieldFor(this.#build), at = this.#build.long.entry_tick;
+        const rows = new Map(twin.peek({ rear: -1, front: this.#build.long.road_m }, at).map(row => [row.id, row]));
+        aheadSpeed = id => { const row = rows.get(id); return row ? twin.aheadSpeedOf(row.lane_id, row.merge_index, at) : null; };
+      }
+      const capped = capOpeningCars(this.#build, this.#fix, aheadSpeed);
+      this.#build = capped.build;
+      this.#fixCounts.opening_capped_cars = capped.capped;
+      if (this.#fix.ahead_cap) this.#openingAheadCapped = capped.aheadCapped;
+    }
     this.#heapEveryM = heapCheckpointM;
     this.#options = { actionLevel, radiusM, maxObjects, cliPath };
     this.#native = new NativeEpisode({ build: this.#build, backend: "cpp", retain: false, longRun: true, actionLevel, radiusM, maxObjects, cliPath });
@@ -90,6 +175,7 @@ export class LongEpisode {
     this.#watch = new StepWatch();
     this.#checkpoints = []; this.#nextCheckpoint = this.#heapEveryM;
     this.#pending = []; this.#coreQueued = new Map(); this.#edgeOf = new Map();
+    if (this.#fixCounts) { this.#fixCounts.lookahead_entries = 0; if (this.#fix.version === "g3") { this.#fixCounts.ahead_capped_cars = this.#openingAheadCapped; this.#fixCounts.own_dropped = 0; } }
     this.#progress = 0;
     this.#hwmMib = null;
     const result = this.#native.reset();
@@ -125,23 +211,42 @@ export class LongEpisode {
       const retire = this.#policy.retire(agents, ego.s_m, egoId);
       retiredIds = retire.ids;
       c.rear_queue_truncated += retire.rear_queue_truncated;
-      const fresh = this.#field.crossings(bounds, t0, t1).map(row => ({ ...row, deferred_ticks: 0 }));
-      const candidates = [...this.#pending.map(item => this.#pinned(item, bounds)), ...fresh];
+      // front_lookahead (K-480): ghosts are taken into the world up to `front + margin_m`, the zone real cars can be in; absent, `gate` is `bounds` itself.
+      const gate = this.#fix?.front_lookahead ? { rear: bounds.rear, front: bounds.front + long.margin_m } : bounds;
+      const keepOffset = gate !== bounds && this.#fix.version !== "g1"; // K-487 (g2, and g3 for the candidates own_trajectory does not place)
+      const fresh = this.#field.crossings(gate, t0, t1).map(row => ({ ...row, deferred_ticks: 0, ...(keepOffset && { pin_offset_m: Math.max(0, gate.front - row.s_m) }) }));
+      const waiting = [];
+      for (const item of this.#pending) {
+        // own_trajectory (K-494): a deferred front candidate that has left the zone real cars live in (the retire line, front + margin_m, or the road end) is not a real car: it is dropped, not forced in.
+        const own = this.#fix?.own_trajectory ? placeOwnTrajectory({ item, field: this.#field, tick: t1, frontLimitM: bounds.front + long.margin_m, roadM: long.road_m }) : null;
+        if (own?.drop) { this.#fixCounts.own_dropped += 1; continue; }
+        waiting.push(own ? own.item : this.#pinned(item, gate));
+      }
+      const candidates = [...waiting, ...fresh];
       const decision = admit(candidates, frame0, { headway_s: HEADWAY_S, defer_max_s: DEFER_MAX_S, dt_s: long.dt_s });
       const arrivals = [];
       const ghostSpeed = new Map(candidates.map(candidate => [candidate.id, candidate.speed_mps])); // a forced item's own speed is already lowered to its leader's
       for (const item of [...decision.admit, ...decision.forced]) {
         this.#edgeOf.set(item.id, item.entered_from);
         c.edge_entries[item.entered_from] = (c.edge_entries[item.entered_from] ?? 0) + 1;
+        if (gate !== bounds && item.s_m > bounds.front) this.#fixCounts.lookahead_entries += 1;
         const forced = decision.forced.includes(item);
         if (forced) { c.forced += 1; c.forced_by_edge[item.entered_from] = (c.forced_by_edge[item.entered_from] ?? 0) + 1; }
-        const desired = entryDesiredMps({ ...item, speed_mps: ghostSpeed.get(item.id) }, long);
+        let desired = entryDesiredMps({ ...item, speed_mps: ghostSpeed.get(item.id) }, long);
+        // ahead_cap (K-494): a front entry runs no faster than the ghost directly ahead of it in its ghost lane does now.
+        let aheadMps = null, aheadCapped = false;
+        if (this.#fix?.ahead_cap) {
+          const capped = aheadCapDesired({ item, desired, field: this.#field, tick: t1 });
+          desired = capped.desired; aheadMps = capped.ahead_mps;
+          if (capped.capped) { this.#fixCounts.ahead_capped_cars += 1; aheadCapped = true; }
+        }
         this.trace?.push({ tick: t1, id: item.id, lane_id: item.lane_id, forced, entered_from: item.entered_from, s_m: item.s_m, speed_mps: item.speed_mps, ghost_speed_mps: ghostSpeed.get(item.id), desired_mps: desired,
-          gap_lead_m: item.gap_lead_m, gap_follow_m: item.gap_follow_m, follower_speed_mps: item.follower_speed_mps, leader_speed_mps: item.leader_speed_mps, deferred_ticks: item.deferred_ticks });
+          gap_lead_m: item.gap_lead_m, gap_follow_m: item.gap_follow_m, follower_speed_mps: item.follower_speed_mps, leader_speed_mps: item.leader_speed_mps, deferred_ticks: item.deferred_ticks,
+          ...(aheadMps !== null && { ahead_speed_mps: aheadMps }) });
         // The core takes an entry front no smaller than the car's own length (native/core/world/world.cpp:3774, scenario.cpp:2586).
         const front = Math.max(item.s_m + item.length_m / 2, item.length_m);
         arrivals.push({ id: item.id, type: item.type, start_lane_id: item.lane_id, end_lane_id: item.lane_id, ...item.dims, entry_front_s_m: front,
-          desired_mps: desired, entry_speed_mps: item.speed_mps });
+          desired_mps: desired, entry_speed_mps: aheadCapped ? Math.min(item.speed_mps, desired) : item.speed_mps }); // K-495: the core refuses an entry speed above the desired speed
       }
       this.#pending = decision.defer.map(item => {
         if (item.deferred_ticks === 0) c.deferred_ghosts += 1;
@@ -206,7 +311,7 @@ export class LongEpisode {
   // A deferred ghost waits on the edge it came from: it moves with the window, not along its own trajectory (the plan's pinned entry).
   #pinned(item, bounds) {
     const half = item.length_m / 2;
-    const edge = item.entered_from === "rear" ? bounds.rear : item.entered_from === "front" ? bounds.front : item.s_m;
+    const edge = item.entered_from === "rear" ? bounds.rear : item.entered_from === "front" ? bounds.front - (item.pin_offset_m ?? 0) : item.s_m;
     return { ...item, s_m: Math.min(Math.max(edge, half), this.#build.long.road_m - half) };
   }
 
@@ -246,7 +351,10 @@ export class LongEpisode {
       prefill: { ...this.#build.long.prefill, window_cars: c.initial_window_cars ?? 0 },
       steps: this.#watch ? this.#watch.result() : null, checkpoints: this.#checkpoints.map(row => ({ ...row })),
       conserved, valid, max_agents: c.max_agents ?? 0, window: { rear_m: this.#build.long.rear_m, front_m: this.#build.long.front_m, margin_m: this.#build.long.margin_m },
-      demand: this.#build.long.demand, stream_sha256: this.#native.record().frames_sha256 };
+      demand: this.#build.long.demand,
+      ...(this.#fix && { ghost_fix: { version: this.#fix.version, opening_cap: this.#fix.opening_cap, front_lookahead: this.#fix.front_lookahead,
+        ...(this.#fix.version === "g3" && { ahead_cap: this.#fix.ahead_cap, own_trajectory: this.#fix.own_trajectory }), ...this.#fixCounts } }),
+      stream_sha256: this.#native.record().frames_sha256 };
   }
 
   #wallSeconds() {

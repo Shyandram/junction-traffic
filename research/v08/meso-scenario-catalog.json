@@ -1,0 +1,652 @@
+{
+  "schema": "junction-v08-scenario-catalog-v1",
+  "register_row": "K-432",
+  "fd": {
+    "row": "K-400",
+    "v_f_mps": 25,
+    "w_mps": 7.5,
+    "k_j_veh_per_m_lane": 0.133333,
+    "capacity_veh_per_s_lane": 0.598802,
+    "headway_s": 1.67,
+    "vehicle_length_m": 7.5
+  },
+  "common": {
+    "dt_s": 0.01,
+    "parallel_test_dt_s": 0.1,
+    "duration_s": 3600,
+    "bin_s": 60,
+    "aggregate_s": 300,
+    "source_length_m": 100,
+    "request_rule": "k-th request of a source = round(k / rate / dt_s) * dt_s while not later than end_s; ids '<source section>-<k, 5 digits>'",
+    "green_rule": "case green_s = green_duration_s - dt_s with source.green_origin 'half-open' (44.99 at dt 0.01, 44.9 at dt 0.1)"
+  },
+  "scenarios": [
+    {
+      "id": "S1",
+      "title": "車道縮減瓶頸",
+      "sections": [
+        {
+          "id": "src",
+          "length_m": 100,
+          "lanes": 2,
+          "external": true,
+          "successors": [
+            "A1"
+          ]
+        },
+        {
+          "id": "A1",
+          "length_m": 500,
+          "lanes": 2,
+          "successors": [
+            "A2"
+          ]
+        },
+        {
+          "id": "A2",
+          "length_m": 500,
+          "lanes": 2,
+          "successors": [
+            "A3"
+          ]
+        },
+        {
+          "id": "A3",
+          "length_m": 500,
+          "lanes": 2,
+          "successors": [
+            "A4"
+          ]
+        },
+        {
+          "id": "A4",
+          "length_m": 500,
+          "lanes": 2,
+          "successors": [
+            "B"
+          ]
+        },
+        {
+          "id": "B",
+          "length_m": 1000,
+          "lanes": 1,
+          "successors": []
+        }
+      ],
+      "routes": [
+        {
+          "id": "r1",
+          "sections": [
+            "src",
+            "A1",
+            "A2",
+            "A3",
+            "A4",
+            "B"
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "section": "src",
+          "rate_veh_per_s": 0.898204,
+          "rate_over_C": 1.5,
+          "end_s": 1200,
+          "route": "r1"
+        }
+      ],
+      "signals": [],
+      "duration_s": 3600,
+      "expected": {
+        "trips": 1077,
+        "first_request_s": 1.11,
+        "last_request_s": 1199.06,
+        "bottleneck": "B",
+        "bottleneck_discharge_veh_per_s": 0.598802,
+        "tail": {
+          "speed_mps": -1.984127,
+          "onset_s": 85.11,
+          "crossings_s": {
+            "A4": 211.11,
+            "A3": 463.11,
+            "A2": 715.11,
+            "A1": 967.11
+          },
+          "last_vehicle_joins_tail_s": 1194.975441,
+          "max_reach_m": 2202.113971
+        },
+        "occupancy": [
+          {
+            "section": "A1",
+            "occ_free": 17.964072,
+            "occ_queue": 93.413174,
+            "threshold": 55.688623,
+            "k_c_length_lanes": 23.952096
+          },
+          {
+            "section": "A2",
+            "occ_free": 17.964072,
+            "occ_queue": 93.413174,
+            "threshold": 55.688623,
+            "k_c_length_lanes": 23.952096
+          },
+          {
+            "section": "A3",
+            "occ_free": 17.964072,
+            "occ_queue": 93.413174,
+            "threshold": 55.688623,
+            "k_c_length_lanes": 23.952096
+          },
+          {
+            "section": "A4",
+            "occ_free": 17.964072,
+            "occ_queue": 93.413174,
+            "threshold": 55.688623,
+            "k_c_length_lanes": 23.952096
+          }
+        ],
+        "dissipation_s": 1883.7,
+        "k413b_sections_used": [
+          "A4",
+          "A3",
+          "A2"
+        ],
+        "note": "continuum first order; the queue spills past A1 into the external source before the demand ends (reach exceeds 2000 m)"
+      }
+    },
+    {
+      "id": "S2",
+      "title": "號誌回堵鏈",
+      "sections": [
+        {
+          "id": "src",
+          "length_m": 100,
+          "lanes": 1,
+          "external": true,
+          "successors": [
+            "L1"
+          ]
+        },
+        {
+          "id": "L1",
+          "length_m": 500,
+          "lanes": 1,
+          "successors": [
+            "L2"
+          ]
+        },
+        {
+          "id": "L2",
+          "length_m": 500,
+          "lanes": 1,
+          "successors": [
+            "L3"
+          ]
+        },
+        {
+          "id": "L3",
+          "length_m": 500,
+          "lanes": 1,
+          "successors": []
+        }
+      ],
+      "routes": [
+        {
+          "id": "r1",
+          "sections": [
+            "src",
+            "L1",
+            "L2",
+            "L3"
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "section": "src",
+          "rate_veh_per_s": 0.449102,
+          "rate_over_C": 0.75,
+          "end_s": 1200,
+          "route": "r1"
+        }
+      ],
+      "signals": [
+        {
+          "section_id": "L3",
+          "cycle_s": 90,
+          "green_duration_s": 45,
+          "start_in_cycle_s": 0
+        }
+      ],
+      "duration_s": 3600,
+      "expected": {
+        "trips": 538,
+        "first_request_s": 2.23,
+        "last_request_s": 1197.95,
+        "bottleneck": "L3 signal",
+        "bottleneck_discharge_veh_per_s": 0.299401,
+        "tail": {
+          "speed_mps": -1.984127,
+          "onset_s": 66.23,
+          "crossings_s": {
+            "L3": 192.23,
+            "L2": 444.23,
+            "L1": 696.23
+          },
+          "last_vehicle_joins_tail_s": 1174.029412,
+          "max_reach_m": 2198.014706
+        },
+        "occupancy": [
+          {
+            "section": "L1",
+            "occ_free": 8.982036,
+            "occ_queue": 46.706587,
+            "threshold": 27.844311,
+            "k_c_length_lanes": 11.976048
+          },
+          {
+            "section": "L2",
+            "occ_free": 8.982036,
+            "occ_queue": 46.706587,
+            "threshold": 27.844311,
+            "k_c_length_lanes": 11.976048
+          },
+          {
+            "section": "L3",
+            "occ_free": 8.982036,
+            "occ_queue": 46.706587,
+            "threshold": 27.844311,
+            "k_c_length_lanes": 11.976048
+          }
+        ],
+        "dissipation_s": 1863.15,
+        "note": "cycle average only: the tail steps with the red phases, so only the slope over several cycles is reported; dissipation is good to about one cycle (90 s)"
+      }
+    },
+    {
+      "id": "S3",
+      "title": "匯流",
+      "sections": [
+        {
+          "id": "src1",
+          "length_m": 100,
+          "lanes": 1,
+          "external": true,
+          "successors": [
+            "P1"
+          ]
+        },
+        {
+          "id": "src2",
+          "length_m": 100,
+          "lanes": 1,
+          "external": true,
+          "successors": [
+            "P2"
+          ]
+        },
+        {
+          "id": "P1",
+          "length_m": 1000,
+          "lanes": 1,
+          "successors": [
+            "Q"
+          ]
+        },
+        {
+          "id": "P2",
+          "length_m": 1000,
+          "lanes": 1,
+          "successors": [
+            "Q"
+          ]
+        },
+        {
+          "id": "Q",
+          "length_m": 1000,
+          "lanes": 1,
+          "successors": []
+        }
+      ],
+      "routes": [
+        {
+          "id": "r1",
+          "sections": [
+            "src1",
+            "P1",
+            "Q"
+          ]
+        },
+        {
+          "id": "r2",
+          "sections": [
+            "src2",
+            "P2",
+            "Q"
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "section": "src1",
+          "rate_veh_per_s": 0.359281,
+          "rate_over_C": 0.6,
+          "end_s": 1200,
+          "route": "r1"
+        },
+        {
+          "section": "src2",
+          "rate_veh_per_s": 0.359281,
+          "rate_over_C": 0.6,
+          "end_s": 1200,
+          "route": "r2"
+        }
+      ],
+      "signals": [],
+      "duration_s": 3600,
+      "expected": {
+        "trips_per_source": 431,
+        "trips": 862,
+        "first_request_s": 2.78,
+        "last_request_s": 1199.62,
+        "bottleneck": "Q",
+        "bottleneck_discharge_veh_per_s": 0.598802,
+        "share_per_approach_when_congested_veh_per_s": 0.299401,
+        "tail": {
+          "speed_mps": -0.757576,
+          "onset_s": 46.78,
+          "crossings_s": {
+            "P1": 706.78,
+            "P2": 706.78
+          },
+          "last_vehicle_joins_tail_s": 1208.418824,
+          "max_reach_m": 880.029412
+        },
+        "occupancy": [
+          {
+            "section": "P1",
+            "occ_free": 14.371257,
+            "occ_queue": 93.413174,
+            "threshold": 53.892216,
+            "k_c_length_lanes": 23.952096
+          },
+          {
+            "section": "P2",
+            "occ_free": 14.371257,
+            "occ_queue": 93.413174,
+            "threshold": 53.892216,
+            "k_c_length_lanes": 23.952096
+          }
+        ],
+        "dissipation_s": 1486.32,
+        "note": "round-robin grant gives each approach C/2 while both queue; SUMO right of way may differ, then only totals are compared"
+      }
+    },
+    {
+      "id": "S4",
+      "title": "分流",
+      "sections": [
+        {
+          "id": "src",
+          "length_m": 100,
+          "lanes": 2,
+          "external": true,
+          "successors": [
+            "D"
+          ]
+        },
+        {
+          "id": "D",
+          "length_m": 1000,
+          "lanes": 2,
+          "successors": [
+            "E1",
+            "E2"
+          ]
+        },
+        {
+          "id": "E1",
+          "length_m": 1000,
+          "lanes": 1,
+          "successors": []
+        },
+        {
+          "id": "E2",
+          "length_m": 1000,
+          "lanes": 1,
+          "successors": []
+        }
+      ],
+      "routes": [
+        {
+          "id": "r1",
+          "sections": [
+            "src",
+            "D",
+            "E1"
+          ]
+        },
+        {
+          "id": "r2",
+          "sections": [
+            "src",
+            "D",
+            "E2"
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "section": "src",
+          "rate_veh_per_s": 0.718563,
+          "rate_over_C": 1.2,
+          "end_s": 1200,
+          "route": "alternate r1, r2 starting with r1 (odd k to E1, even k to E2)"
+        }
+      ],
+      "signals": [
+        {
+          "section_id": "E2",
+          "cycle_s": 90,
+          "green_duration_s": 30,
+          "start_in_cycle_s": 0
+        }
+      ],
+      "duration_s": 3600,
+      "expected": {
+        "trips": 862,
+        "first_request_s": 1.39,
+        "last_request_s": 1199.62,
+        "bottleneck": "E2 signal",
+        "bottleneck_discharge_veh_per_s": 0.199601,
+        "phase_1_E2": {
+          "speed_mps": -1.729107,
+          "onset_s": 86.78,
+          "centre_crossing_s": 375.946667
+        },
+        "occupancy_E2": {
+          "section": "E2",
+          "occ_free": 14.371257,
+          "occ_queue": 106.719894,
+          "threshold": 60.545576,
+          "k_c_length_lanes": 23.952096
+        },
+        "spill_into_D_s": 665.113333,
+        "phase_2_D": {
+          "speed_mps": -1.729107,
+          "centre_crossing_s": 954.28,
+          "reaches_D_start_s": 1243.446667
+        },
+        "occupancy_D": {
+          "section": "D",
+          "occ_free": 28.742515,
+          "occ_queue": 213.439787,
+          "threshold": 121.091151,
+          "k_c_length_lanes": 47.904192
+        },
+        "e1_flow_after_spill_veh_per_s": 0.199601,
+        "dissipation_s": 2246.09,
+        "note": "FIFO in D ties E1 to E2: D discharges 2 x the E2 rate, so E1 receives C/3 although it has no signal; fact only, no SUMO expectation; dissipation is good to about one cycle"
+      }
+    },
+    {
+      "id": "S5",
+      "title": "車道數變化",
+      "sections": [
+        {
+          "id": "src",
+          "length_m": 100,
+          "lanes": 3,
+          "external": true,
+          "successors": [
+            "T1"
+          ]
+        },
+        {
+          "id": "T1",
+          "length_m": 1500,
+          "lanes": 3,
+          "successors": [
+            "T2"
+          ]
+        },
+        {
+          "id": "T2",
+          "length_m": 1000,
+          "lanes": 2,
+          "successors": [
+            "T3"
+          ]
+        },
+        {
+          "id": "T3",
+          "length_m": 1500,
+          "lanes": 3,
+          "successors": []
+        }
+      ],
+      "routes": [
+        {
+          "id": "r1",
+          "sections": [
+            "src",
+            "T1",
+            "T2",
+            "T3"
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "section": "src",
+          "rate_veh_per_s": 1.497006,
+          "rate_over_C": 2.5,
+          "end_s": 900,
+          "route": "r1"
+        }
+      ],
+      "signals": [],
+      "duration_s": 3600,
+      "expected": {
+        "trips": 1347,
+        "first_request_s": 0.67,
+        "last_request_s": 899.8,
+        "bottleneck": "T2",
+        "bottleneck_discharge_veh_per_s": 1.197605,
+        "tail": {
+          "speed_mps": -1.659292,
+          "onset_s": 64.67,
+          "crossings_s": {
+            "T1": 516.67
+          },
+          "last_vehicle_joins_tail_s": 907.837552,
+          "max_reach_m": 1399.061203
+        },
+        "occupancy": [
+          {
+            "section": "T1",
+            "occ_free": 89.820359,
+            "occ_queue": 360.479042,
+            "threshold": 225.149701,
+            "k_c_length_lanes": 107.784431
+          }
+        ],
+        "dissipation_s": 1189.415,
+        "note": "storage and capacity scale with lanes; one upstream section only, so K-413b does not apply (it needs three)"
+      }
+    },
+    {
+      "id": "S6",
+      "title": "超車延伸",
+      "sections": [
+        {
+          "id": "src",
+          "length_m": 100,
+          "lanes": 2,
+          "external": true,
+          "successors": [
+            "O1"
+          ]
+        },
+        {
+          "id": "O1",
+          "length_m": 2000,
+          "lanes": 2,
+          "successors": [
+            "O2"
+          ]
+        },
+        {
+          "id": "O2",
+          "length_m": 500,
+          "lanes": 2,
+          "successors": []
+        }
+      ],
+      "routes": [
+        {
+          "id": "r1",
+          "sections": [
+            "src",
+            "O1",
+            "O2"
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "section": "src",
+          "rate_veh_per_s": 0.958084,
+          "rate_over_C": 1.6,
+          "end_s": 1200,
+          "route": "r1",
+          "slow_every_k": 5,
+          "slow_desired_mps": 15,
+          "fast_desired_mps": 25
+        }
+      ],
+      "signals": [],
+      "duration_s": 3600,
+      "expected": {
+        "trips": 1149,
+        "first_request_s": 1.04,
+        "last_request_s": 1199.27,
+        "bottleneck": "none (0.8 of the 2-lane capacity)",
+        "k_c_length_lanes_O1": 95.808383,
+        "fifo_recursion_without_overtaking": {
+          "peak_O1": 128,
+          "peak_O2": 33,
+          "mean_travel_fast_s": 169.856986
+        },
+        "fifo_recursion_with_overtaking": {
+          "peak_O1": 88,
+          "peak_O2": 22,
+          "mean_travel_fast_s": 104.298082
+        },
+        "discriminating_without_overtaking": true,
+        "discriminating_with_overtaking": false,
+        "note": "idealised FIFO recursion (storage and holes ignored), not a network run; the T2 parity run of S6 carries no desired_mps (all vehicles 25 m/s), the speed classes exist only in the T3 extension; report-only arm"
+      }
+    }
+  ]
+}

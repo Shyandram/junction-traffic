@@ -17,7 +17,7 @@ export function summaryText(report, { pending = false, empty = false } = {}) {
 // Why the simulate button is off, or null when it is on. A pending check counts as off: the report on screen may be out of date.
 export function simulateBlocker({ report, pending, running, serverOk, empty }) {
   if (!serverOk) return "需要啟動 studio 服務";
-  if (empty) return "先畫一條路";
+  if (empty) return "先畫一條路，或放一個交流道";
   if (running) return "模擬進行中";
   if (pending || !report) return "檢查尚未完成";
   const { block } = issueCounts(report);

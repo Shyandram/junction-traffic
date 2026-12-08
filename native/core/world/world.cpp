@@ -4029,6 +4029,7 @@ MergeArbiter::Verification World::verify_merge_plan(const MergeArbitrationZone& 
     World shadow = fork_for_lookahead();
     shadow.merge_arbiter_.install(config.zone.target_lane_id, locks, {Endpoint::Clear, 0});
     StepActions levels = actions;
+    levels.controls.clear();  // v0.8: the main step already applied them
     levels.arrivals.clear();
     levels.lane_change_requests.clear();
     levels.lateral_targets.clear();
@@ -4092,7 +4093,6 @@ MergeArbiter::Verification World::verify_merge_plan(const MergeArbitrationZone& 
 // W-01: remove traffic agents by id, no vehicle behaviour changes. The ids stay in reserved_ids_ (never reused). Lane occupancy, merge
 // ownership and the arbitration locks are rebuilt each step from agents_, so removing the row frees them; only the cached plan is dropped.
 void World::retire(const std::vector<std::string>& ids, std::vector<WorldEvent>& events) {
-    if (!scenario_->long_run.retire) throw std::runtime_error("retire: closed_loop.long_run.retire is off");
     std::unordered_set<std::string> active;
     for (const auto& agent : agents_) active.insert(agent.id);
     std::unordered_set<std::string> physics;
@@ -4152,7 +4152,14 @@ StepResult World::step(const StepActions& actions_in) {
     }
 
     std::vector<WorldEvent> arbitration_events;
-    if (!actions.retire.empty()) retire(actions.retire, arbitration_events);  // W-01
+    if (!actions.controls.empty()) {  // v0.8: applied once, here; lookahead forks must never see them (they share the Scenario)
+        LiveControls::apply(*this, next_tick, actions.controls, arbitration_events);
+        actions.controls.clear();
+    }
+    if (!actions.retire.empty()) {  // W-01
+        if (!scenario_->long_run.retire) throw std::runtime_error("retire: closed_loop.long_run.retire is off");
+        retire(actions.retire, arbitration_events);
+    }
     std::unordered_map<std::string, double> arbiter_caps;
     if (scenario_->use_merge_arbitration) {
         if (!replay_merge_plan_ && (merge_speed_levels_ != actions.speed_caps || !actions.arrivals.empty() ||
@@ -7380,6 +7387,7 @@ StepResult World::step(const StepActions& actions_in) {
     while (cursor_ < scenario_->requests.size() && scenario_->requests[cursor_].tick == tick_) {
         queue_arrival(scenario_->requests[cursor_++], events);
     }
+    if (live_.active) LiveControls::release(*this, tick_, events);  // v0.8
     for (auto& ext_req : incoming_requests) {
         dynamic_requests_.push_back(std::move(ext_req));
         queue_arrival(dynamic_requests_.back(), events);

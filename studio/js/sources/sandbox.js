@@ -289,6 +289,14 @@ export class SandboxSource {
 
 // The sandbox is the display-only source on the C++ core (v0.6 T13, decision U2): any `engine` option is ignored, the worker below is never
 // started from the UI, and a core that does not answer shows an error and never falls back.
+// The one exception is the static site (GitHub Pages), which has no server and so no core: there the early JavaScript engine runs in
+// the worker, labelled as such on screen. That page is the only place this branch runs (the export sets the meta tag).
 export async function openSandbox(scenarioId, settings, options = {}) {
+  if (typeof document !== "undefined" && document.querySelector('meta[name="junction-mode"]')?.content === "static") {
+    const source = new SandboxSource(scenarioId, settings, options);
+    source.sceneInput = options.scene ?? null;
+    await source.ready;
+    return source;
+  }
   return (await import("./core-sandbox.js")).openCoreSandbox(scenarioId, settings, options);
 }

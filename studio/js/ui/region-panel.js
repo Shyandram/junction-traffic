@@ -1,5 +1,6 @@
 import { hasGeographicBounds, REGION_WARNING_M, regionSize } from "../region-bounds.js";
 import { regionRules } from "../region-rules.js";
+import { resolveVehicleMix } from "../vehicle-mix.js";
 import { el } from "./forms.js";
 import { createRegionMap } from "./region-map.js";
 import { diagnosticText } from "./site-preview.js";
@@ -53,7 +54,7 @@ function trafficInput(option) {
     return select;
   }
   return el("input", { type: "number", min: option.min, max: option.max, step: 1, value: option.default ?? "",
-    placeholder: option.key === "durationSeconds" ? "自動（最多 30 分鐘）" : "案例預設" });
+    placeholder: option.key === "durationSeconds" ? "自動（最多 30 分鐘）" : option.key === "motorcyclePercent" ? "依地點預設" : "案例預設" });
 }
 
 export function createRegionPanel(host, { entry, onToggle, onReplay, onComplete }) {
@@ -86,25 +87,30 @@ export function createRegionPanel(host, { entry, onToggle, onReplay, onComplete 
   const area = el("div", { class: "region-area mono", hidden: true });
   const sizeWarning = el("p", { class: "region-size-warning hint", hidden: true });
   const announce = el("p", { class: "region-visually-hidden", role: "status" });
+  // Plain next-step text: the drag instructions used to be visually hidden, so a first-time user did not know 框選 comes first.
+  const howto = el("p", { class: "region-howto hint" });
   const previewButton = button("預覽路網", { disabled: true });
   const start = button("開始模擬", { class: "primary region-start", disabled: true });
   const inputs = TRAFFIC_KEYS.map(key => {
     const option = entry.options.find(row => row.key === key);
     return [option, trafficInput(option)];
   });
-  const fields = el("fieldset", {}, inputs.map(([option, input]) =>
-    el("label", { class: "field" }, el("span", { text: option.label }), input)));
+  // The share a run will use and where it comes from, shown before the run (the box below stays empty = use this default).
+  const mixHint = el("p", { class: "hint region-mix-hint", dataset: { motorcycleMix: "" } });
+  const mixInput = inputs.find(([option]) => option.key === "motorcyclePercent")[1];
+  const fields = el("fieldset", {}, inputs.flatMap(([option, input]) => [
+    el("label", { class: "field" }, el("span", { text: option.label }), input), ...(input === mixInput ? [mixHint] : [])]));
   const settingsForm = el("form", { onsubmit: event => event.preventDefault() }, fields);
   // Off by default. On: the 20 km limit, the C++ core only, and the server checks the region has a motorway or trunk.
   const freewayBox = el("input", { type: "checkbox" });
   const freewayRow = el("label", { class: "region-freeway" }, freewayBox, el("span", { text: regionRules(true).label }));
-  const settings = el("details", { class: "region-settings" }, el("summary", { text: "交通設定" }), settingsForm);
+  const settings = el("details", { class: "region-settings" }, el("summary", { text: "交通設定（車流量、機車比例、時間長度）" }), settingsForm);
   const stepLabels = STEPS.map(text => el("li", { text }));
   const progress = el("ol", { class: "region-progress", "aria-label": "模擬進度", hidden: true }, stepLabels);
   const status = el("p", { class: "region-status hint", role: "status", hidden: true });
   const diagnoses = el("details", { class: "site-preview-diagnostics", hidden: true }, el("summary", { text: "診斷" }), el("ul"));
   const details = el("div", { class: "region-selection-detail", id: "region-selection-detail" },
-    sizeWarning, freewayRow, settings, previewButton, progress, status, diagnoses);
+    howto, sizeWarning, freewayRow, settings, previewButton, progress, status, diagnoses);
   const card = el("section", { class: "region-selection card", "aria-labelledby": "region-selection-heading" }, grip,
     el("h2", { text: "選取範圍", id: "region-selection-heading" }),
     el("div", { class: "region-measurement" }, dimensions, area), details, start, announce);
@@ -137,7 +143,16 @@ export function createRegionPanel(host, { entry, onToggle, onReplay, onComplete 
     select.setAttribute("aria-pressed", String(value === "select"));
   }
 
+  function updateMix() {
+    const origin = hasGeographicBounds(bounds) ? { lat: (bounds.minlat + bounds.maxlat) / 2, lon: (bounds.minlon + bounds.maxlon) / 2 } : null;
+    const explicit = mixInput.value === "" || !Number.isFinite(mixInput.valueAsNumber) ? undefined : mixInput.valueAsNumber;
+    const mix = resolveVehicleMix({ explicit, origin });
+    mixHint.textContent = origin || explicit !== undefined ? mix.text : "機車比例：框選範圍後，這裡會顯示依地點的預設。";
+    mixHint.title = mix.detail ?? "";
+  }
+
   function updateSize() {
+    updateMix();
     const valid = hasGeographicBounds(bounds);
     const size = valid ? regionSize(bounds) : null;
     const rules = regionRules(freewayBox.checked);
@@ -156,6 +171,11 @@ export function createRegionPanel(host, { entry, onToggle, onReplay, onComplete 
     select.disabled = busy;
     previewButton.disabled = busy || !usable;
     start.disabled = previewButton.disabled || preview?.canRun === false;
+    howto.textContent = !bounds ? "怎麼開始：① 在上方搜尋地點，或拖曳、縮放地圖找到街區。② 按「框選」，在地圖上拖曳畫出範圍（寬高 3 公里內）。③ 按「開始模擬」。" :
+      tooLarge ? "" : usable ? "範圍可以用。可先按「預覽路網」檢查道路，要改車流量請展開「交通設定」，然後按「開始模擬」。" : "";
+    const reason = busy ? "正在處理，請稍候。" : !bounds ? "請先按「框選」，在地圖上畫出範圍。" : tooLarge ? "範圍太大，請縮小框選。" : "";
+    previewButton.title = reason;
+    start.title = reason || (preview?.canRun === false ? "預覽有阻塞診斷，請先處理。" : "");
   }
 
   function showDiagnostics(data) {
@@ -285,7 +305,7 @@ export function createRegionPanel(host, { entry, onToggle, onReplay, onComplete 
         return;
       }
       if (!run) {
-        message(status, `預覽完成，找到 ${preview.routes.length} 條可通行路線，模擬 ${preview.traffic.durationSeconds} 秒。`);
+        message(status, `預覽完成，找到 ${preview.routes.length} 條可通行路線，模擬 ${preview.traffic.durationSeconds} 秒。${preview.traffic.motorcycleMix?.text ?? ""}`);
         return;
       }
       showStep(1);
@@ -301,7 +321,8 @@ export function createRegionPanel(host, { entry, onToggle, onReplay, onComplete 
       if (!source) throw new Error("無法開啟重播。可在已存的執行結果中重試。");
       const approximated = preview.diagnostics.filter(issue => issue.code === "turn_condition_always_active").length;
       const warning = approximated ? `${approximated} 項轉向限制因時段無法解析，已全時段套用。` : "";
-      const complete = `匯入完成，使用 ${ENGINE[job.engine]} 核心。${warning}`;
+      const used = preview.traffic?.motorcycleMix?.text;
+      const complete = `匯入完成，使用 ${ENGINE[job.engine]} 核心。${used ? `${used}。` : ""}${warning}`;
       stepLabels.at(-1).classList.add("done");
       stepLabels.at(-1).removeAttribute("aria-current");
       message(status, complete);

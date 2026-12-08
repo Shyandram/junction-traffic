@@ -6,6 +6,12 @@
 .home { position: relative; z-index: 1; width: min(960px, 100%); text-align: left; }
 .home-head h2 { margin: 0 0 4px; }
 .home-head p { margin: 0 0 12px; }
+.home-resume { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0 0 12px; }
+.home-resume[hidden] { display: none; }
+/* 首頁 over a loaded scene: the scene's help card and tool dock stay out of the start page */
+.is-start .help-card, .is-start .tool-dock { display: none; }
+.home-resume button { margin: 0; }
+.home-resume span { color: var(--muted); overflow-wrap: anywhere; }
 .home-search { display: flex; gap: 6px; max-width: 520px; }
 .home-search input { flex: 1; min-width: 0; min-height: 40px; }
 .home-empty .home-search button { margin: 0; min-height: 40px; }
@@ -171,3 +177,24 @@
 .map-list-hint { margin: 0 0 8px; font-size: 12px; color: var(--map-muted); line-height: 1.4; }
 .map-list-hint[hidden] { display: none; }
 @media (max-width: 860px) { .map-list-hint { display: none; } }
+
+/* 怎麼用 (start page): text steps on the left, short clips on the right */
+.home-howto { margin-top: 18px; }
+.home-howto > summary { cursor: pointer; list-style-position: inside; }
+.home-howto > summary h3 { display: inline; margin: 0; }
+.home-howto[open] > summary { margin-bottom: 6px; }
+.howto-steps { margin: 0 0 12px; padding-left: 22px; display: grid; gap: 4px; color: var(--muted); max-width: 760px; }
+.howto-steps b { color: var(--ink); }
+.howto-clips { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
+.howto-clip { display: flex; flex-direction: column; gap: 4px; padding: 8px; background: #17232cef; border: 1px solid #425b65; border-radius: 10px; }
+.howto-clip strong { font-size: 14px; }
+.howto-clip > span { color: var(--muted); font-size: 12px; }
+.howto-media { position: relative; aspect-ratio: 16 / 9; background: #0b131c; border-radius: 6px; overflow: hidden; }
+.howto-media video, .howto-play { display: block; width: 100%; height: 100%; }
+.howto-play { position: relative; margin: 0; padding: 0; border: none; border-radius: 0; background: #0b131c; cursor: pointer; }
+.howto-play img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.howto-play-icon { position: absolute; inset: 0; margin: auto; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center;
+  background: #0b131ccc; color: var(--green); border: 2px solid var(--green); font-size: 18px; }
+.howto-clip-error { margin: 0; color: var(--orange); }
+.help-card .help-more { margin: 8px 0; }
+.help-card .link { background: none; border: none; padding: 2px 4px; min-height: 0; color: var(--cyan); text-decoration: underline; cursor: pointer; font: inherit; }

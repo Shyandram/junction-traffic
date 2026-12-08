@@ -33,6 +33,7 @@ add_library(junction_core_lib STATIC
   world/kinematics.h
   world/lane_change.cpp
   world/long_run.cpp
+  world/live_controls.cpp
   world/merge_arbiter.cpp
   world/merge_guard.cpp
   world/pedestrian_crowd.cpp
@@ -90,3 +91,46 @@ add_executable(junction_crowd_fork_check cli/crowd_fork_check.cpp)
 target_compile_features(junction_crowd_fork_check PRIVATE cxx_std_17)
 target_link_libraries(junction_crowd_fork_check PRIVATE junction_core_lib)
 set_target_properties(junction_crowd_fork_check PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/$<0:>")
+
+# v0.8 T7: one yyjson static library shared by the meso and macro libraries, so a binary that links both (the hybrid CLI) has one copy of
+# the yyjson symbols. Same compile options as before; junction_core_lib keeps its own copy and is never linked together with them (plan D1, D20).
+add_library(junction_yyjson STATIC third_party/yyjson/yyjson.c)
+target_include_directories(junction_yyjson PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/third_party/yyjson")
+set_target_properties(junction_yyjson PROPERTIES POSITION_INDEPENDENT_CODE ON)
+if(NOT MSVC)
+  target_compile_options(junction_yyjson PRIVATE -fno-fast-math -ffp-contract=off)
+endif()
+
+# v0.8 T5 and T7: macroscopic (CTM) library and command line; handoff.cpp (T7) joins it to the meso library. Does not link junction_core_lib.
+add_library(junction_macro_lib STATIC
+  macro/ctm.cpp
+  macro/node_model.cpp
+  macro/handoff.cpp)
+target_link_libraries(junction_macro_lib PUBLIC junction_meso_lib junction_yyjson)
+target_compile_features(junction_macro_lib PUBLIC cxx_std_17)
+target_include_directories(junction_macro_lib PUBLIC
+  "${CMAKE_CURRENT_SOURCE_DIR}"
+  "${CMAKE_CURRENT_SOURCE_DIR}/third_party/yyjson")
+set_target_properties(junction_macro_lib PROPERTIES POSITION_INDEPENDENT_CODE ON)
+add_executable(junction_macro_cli cli/macro_cli.cpp)
+target_link_libraries(junction_macro_cli PRIVATE junction_macro_lib)
+set_target_properties(junction_macro_cli PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/$<0:>")
+if(MSVC)
+  target_compile_options(junction_macro_lib PRIVATE /W4 /fp:strict)
+  target_compile_options(junction_macro_cli PRIVATE /W4 /fp:strict)
+else()
+  target_compile_options(junction_macro_lib PRIVATE $<$<COMPILE_LANGUAGE:CXX>:-Wall -Wextra -Wpedantic> -fno-fast-math -ffp-contract=off)
+  target_compile_options(junction_macro_cli PRIVATE -Wall -Wextra -Wpedantic -fno-fast-math -ffp-contract=off)
+endif()
+
+# v0.8 T2: meso LTM library (own yyjson, no junction_core_lib: plan D1, D20) and CLI; `--target junction_meso_cli` builds it alone.
+add_library(junction_meso_lib STATIC meso/json.cpp meso/sha256.cpp meso/meso_ltm.cpp meso/meso_case.cpp)
+target_compile_features(junction_meso_lib PUBLIC cxx_std_17)
+target_include_directories(junction_meso_lib PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}" "${CMAKE_CURRENT_SOURCE_DIR}/third_party/yyjson")
+target_link_libraries(junction_meso_lib PUBLIC junction_yyjson)
+if(NOT MSVC)
+  target_compile_options(junction_meso_lib PRIVATE $<$<COMPILE_LANGUAGE:CXX>:-Wall -Wextra -Wpedantic> -fno-fast-math -ffp-contract=off)
+endif()
+add_executable(junction_meso_cli cli/meso_cli.cpp)
+target_link_libraries(junction_meso_cli PRIVATE junction_meso_lib)
+set_target_properties(junction_meso_cli PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/$<0:>")

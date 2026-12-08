@@ -224,8 +224,10 @@ export function ghostField({ seed, lanes, rate_veh_per_h, desired_mps, class_sha
         const stream = merge.streams[merge.cls[m]], k = merge.index[m], body = bodyOf(stream, k);
         if (s + body.length_m / 2 > road_end_m) { if (claim) merge.done[m] = 1; continue; }
         const before = origin_s_m + merge.positionAt(m, tS - span).x, was = lastBounds ?? bounds;
+        // v0.8 rule round 2 (K-494): `merge_index` is the ghost's place in its lane's arrival order (the ghost directly ahead of it is merge_index - 1). Read only by ghostFix g3; nothing
+        // else looks at it, so it changes no output of any other run.
         lane.push({ id: idOf(stream, k), lane_id: merge.laneId, index: k, tick: t1, s_m: s, speed_mps: here.speed, free_mps: stream.speedMps, arrival_s: merge.arrival[m], ...body,
-          entered_from: before < was.rear ? "rear" : before > was.front ? "front" : "inside" });
+          entered_from: before < was.rear ? "rear" : before > was.front ? "front" : "inside", merge_index: m });
         if (claim) merge.done[m] = 1;
       }
     }
@@ -264,6 +266,19 @@ export function ghostField({ seed, lanes, rate_veh_per_h, desired_mps, class_sha
     crossings: (bounds, t0, t1) => rows(bounds, t0, t1, true),
     // The same list without taking the ghosts (used to size the pre-run).
     peek: (bounds, tick) => rows(bounds, tick - 1, tick, false),
+    // v0.8 rule round 2 (K-494), read only: where the ghost `merge_index` of lane `lane_id` is at tick `tick` ({ s_m, speed_mps }), and the merged speed of the ghost directly ahead of it
+    // (null when it is the first of its lane). Only in the merged mode (W-11 part B) and only for a ghost that has been generated (a row of `crossings` or `peek` names one); otherwise both return null. No ghost is taken, generated or changed.
+    positionOf: (lane_id, merge_index, tick) => {
+      const merge = merges?.find(item => item.laneId === lane_id);
+      if (!merge || !(merge_index >= 0 && merge_index < merge.length)) return null;
+      const here = merge.positionAt(merge_index, tick * dt_s);
+      return { s_m: origin_s_m + here.x, speed_mps: here.speed };
+    },
+    aheadSpeedOf: (lane_id, merge_index, tick) => {
+      const merge = merges?.find(item => item.laneId === lane_id);
+      if (!merge || !(merge_index > 0 && merge_index < merge.length)) return null;
+      return merge.positionAt(merge_index - 1, tick * dt_s).speed;
+    },
     // The ghost clock: where the ghost with this arrival time is at tick `tick` (test and probe aid).
     positionAt: (time_s, tick, speed_mps = desired_mps) => origin_s_m + speed_mps * (tick * dt_s - time_s),
     // W-11 bookkeeping: the pairs of successive ghosts whose minimum headway was applied, and those among them the demand could not carry (saturated: headway = minimum, flow below demand).

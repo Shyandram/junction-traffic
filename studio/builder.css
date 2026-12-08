@@ -104,3 +104,23 @@ button.danger { color: var(--red); }
   .bld-toolbar select { flex: 1 1 130px; }
   .bld-side { padding-inline: 10px; }
 }
+
+/* UI-7 interchange builder */
+.bld-toolbar button:disabled { opacity: 0.45; cursor: not-allowed; }
+.bld-tool-reasons { margin: 0; padding: 4px 10px; background: var(--panel); border-bottom: 1px solid var(--line); font-size: 12px; }
+.bld-fade { position: absolute; right: 10px; top: 10px; min-height: 30px; }
+.bld-fade[aria-pressed="true"] { color: var(--green); border-color: var(--green); }
+.bld-standards { list-style: none; margin: 6px 0; padding: 0; display: grid; gap: 4px; font-size: 12px; overflow-wrap: anywhere; }
+.bld-standards li { padding: 4px 6px; border-left: 3px solid var(--line); background: var(--panel-2); }
+.bld-standards-fail li, li.bld-standards-red { border-left-color: var(--red); }
+.bld-standards-red { color: var(--red); }
+.bld-standards-fail li { color: var(--red); }
+.bld-standards-summary { margin: 0 0 4px; font-weight: 600; }
+.bld-standards-summary[data-fail="0"] { color: var(--green); }
+.bld-standards-more { margin: 6px 0; font-size: 12px; }
+.bld-standards li.muted { color: var(--muted); }
+.bld-param-group { margin: 6px 0; border: 1px solid var(--line); border-radius: 6px; padding: 2px 8px; }
+.bld-param-group > summary { cursor: pointer; padding: 4px 0; font-weight: 600; font-size: 13px; overflow-wrap: anywhere; }
+.bld-changed .bld-label { color: var(--orange); }
+.bld-ends { display: grid; gap: 6px; }
+.bld-phase { padding: 4px 0 6px; border-bottom: 1px dashed var(--line); }

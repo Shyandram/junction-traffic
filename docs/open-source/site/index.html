@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1018">
+<meta name="description" content="Junction：研究用的混合車流模擬器，以台灣路況為主。C++ 核心加瀏覽器 Studio，Apache-2.0 開源。">
+<title>Junction 交通模擬器</title>
+<style>
+/* Design system (ui-ux-pro-max): pattern "Product Demo + Features" (hero > product view > feature breakdown > CTA),
+   style "Dark Mode (OLED)", accent "run green". Fonts: system stacks instead of the suggested Google Fonts, because the page is
+   Chinese (IBM Plex / JetBrains Mono carry no CJK) and a public page should not send visitors to a third party.
+   Checklist: SVG icons only, visible focus, 150-300 ms hover transitions, reduced motion, 375/768/1024/1440 px. */
+:root{
+  --bg:#0b1018;--bg-2:#0f1622;--card:#141c2a;--card-2:#1a2436;--line:#263247;--line-2:#34435c;
+  --fg:#f3f6fb;--muted:#a9b6c8;--faint:#8494aa;
+  --accent:#34d399;--accent-ink:#06261b;--accent-soft:rgba(52,211,153,.12);
+  --amber:#fbbf24;--amber-soft:rgba(251,191,36,.10);--cyan:#67d4e8;
+  --radius:14px;--gut:max(5vw,16px);
+  --sans:system-ui,-apple-system,"Segoe UI","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+  --mono:ui-monospace,"SFMono-Regular","JetBrains Mono",Menlo,Consolas,monospace;
+  color-scheme:dark}
+*{box-sizing:border-box}
+html{background:var(--bg);scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.65 var(--sans);-webkit-text-size-adjust:100%}
+img{max-width:100%;height:auto;display:block}
+a{color:var(--accent);text-underline-offset:3px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:6px}
+.wrap{max-width:1200px;margin:0 auto;padding-left:max(var(--gut),env(safe-area-inset-left,0px));padding-right:max(var(--gut),env(safe-area-inset-right,0px))}
+.skip{position:absolute;left:-999px;top:8px;background:var(--accent);color:var(--accent-ink);padding:8px 12px;border-radius:8px;z-index:20}
+.skip:focus{left:12px}
+.icon{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+/* nav */
+.nav{position:sticky;top:0;z-index:10;background:rgba(11,16,24,.86);backdrop-filter:saturate(1.4) blur(10px);-webkit-backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--line)}
+.nav .wrap{display:flex;align-items:center;gap:20px;min-height:60px;padding-top:env(safe-area-inset-top,0px)}
+.brand{display:flex;align-items:center;gap:10px;color:var(--fg);text-decoration:none;font-weight:700;font-size:17px}
+.logo{width:30px;height:30px;border-radius:8px;background:var(--accent);display:grid;place-items:center}
+.logo svg{width:18px;height:18px;stroke:var(--accent-ink);stroke-width:2.4;fill:none;stroke-linecap:round}
+.nav-links{display:flex;gap:4px;margin-left:auto;align-items:center}
+.nav-links a{color:var(--muted);text-decoration:none;font-size:15px;padding:8px 10px;border-radius:8px;transition:color .2s,background-color .2s}
+.nav-links a:hover{color:var(--fg);background:var(--card)}
+.nav-links a.gh{display:flex;align-items:center;gap:6px;color:var(--fg);border:1px solid var(--line-2);margin-left:6px}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:12px 20px;border-radius:10px;font-weight:600;font-size:16px;text-decoration:none;cursor:pointer;
+  transition:transform .2s ease,background-color .2s,border-color .2s,box-shadow .2s;border:1px solid transparent}
+.btn-primary{background:var(--accent);color:var(--accent-ink);box-shadow:0 6px 24px -8px rgba(52,211,153,.55)}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 10px 30px -8px rgba(52,211,153,.7)}
+.btn-ghost{background:var(--card);color:var(--fg);border-color:var(--line-2)}
+.btn-ghost:hover{border-color:var(--accent);transform:translateY(-1px)}
+
+/* hero */
+.hero{position:relative;overflow:hidden;padding-block:72px 0}
+.hero::before{content:"";position:absolute;inset:-20% -10% auto;height:620px;pointer-events:none;
+  background:radial-gradient(50% 60% at 50% 0%,rgba(52,211,153,.16),transparent 70%),radial-gradient(30% 40% at 85% 20%,rgba(103,212,232,.10),transparent 70%)}
+.hero .wrap{position:relative;text-align:center}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border:1px solid var(--line-2);border-radius:999px;color:var(--muted);font-size:14px;background:var(--bg-2)}
+.eyebrow b{color:var(--accent);font-weight:600}
+h1{font-size:clamp(36px,6vw,64px);line-height:1.08;letter-spacing:-.025em;margin:20px auto 0;max-width:14em;text-wrap:balance}
+h1 .hl{color:var(--accent)}
+.lede{color:var(--muted);font-size:clamp(16px,2vw,19px);max-width:40em;margin:18px auto 0;text-wrap:pretty}
+.cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:30px}
+.facts{display:flex;gap:10px 24px;justify-content:center;flex-wrap:wrap;margin:26px 0 0;padding:0;list-style:none;color:var(--faint);font-size:14px}
+.facts li{display:flex;align-items:center;gap:6px}
+.facts .icon{width:16px;height:16px;color:var(--accent)}
+
+/* product window */
+.window{margin:48px auto 0;max-width:1120px;border:1px solid var(--line-2);border-radius:var(--radius);background:var(--card);overflow:hidden;
+  box-shadow:0 40px 120px -40px rgba(52,211,153,.35),0 20px 60px -30px rgba(0,0,0,.8)}
+.window-bar{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--bg-2)}
+.window-bar i{width:10px;height:10px;border-radius:50%;background:var(--line-2)}
+.window-bar span{margin-left:8px;font:13px var(--mono);color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.window img{aspect-ratio:1440/1000;width:100%}
+.caption{color:var(--faint);font-size:14px;text-align:center;margin:14px auto 0}
+
+/* sections */
+section{padding-block:88px}
+.kicker{font:600 13px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+h2{font-size:clamp(28px,3.6vw,40px);line-height:1.15;letter-spacing:-.02em;margin:10px 0 14px;text-wrap:balance}
+.sub{color:var(--muted);max-width:42em;margin:0}
+
+.feature{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:48px;align-items:center;margin-top:64px}
+.feature.flip{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}
+.feature.flip .feature-text{order:2}
+.feature h3{font-size:24px;line-height:1.25;margin:0 0 10px;letter-spacing:-.01em}
+.feature p{color:var(--muted);margin:0 0 14px}
+.ticks{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.ticks li{display:flex;gap:10px;color:var(--fg)}
+.ticks .icon{width:18px;height:18px;color:var(--accent);margin-top:4px}
+.frame{border:1px solid var(--line-2);border-radius:var(--radius);overflow:hidden;background:var(--card);box-shadow:0 24px 60px -30px rgba(0,0,0,.9)}
+.frame img{aspect-ratio:1440/1000;width:100%}
+.frame video{display:block;width:100%;aspect-ratio:16/9;background:#000}
+.clips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin:40px 0 0;padding:0;list-style:none}
+.clips figure{margin:0}
+.clips h3{font-size:17px;margin:14px 0 4px}
+.clips p{margin:0;color:var(--muted);font-size:15px}
+.clips.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.credit{color:var(--faint);font-size:14px;max-width:60em;margin:28px 0 0}
+
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:72px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px;transition:border-color .2s,transform .2s}
+.card:hover{border-color:var(--line-2);transform:translateY(-2px)}
+.card .badge{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent);margin-bottom:14px}
+.card h3{margin:0 0 6px;font-size:18px}
+.card p{margin:0;color:var(--muted);font-size:15px}
+
+/* how it works */
+.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin-top:40px;counter-reset:step}
+.step{position:relative;padding:22px 22px 22px 0}
+.step::before{counter-increment:step;content:counter(step);display:grid;place-items:center;width:34px;height:34px;border-radius:50%;border:1px solid var(--accent);color:var(--accent);font:600 15px var(--mono);background:var(--bg);position:relative;z-index:1}
+.step::after{content:"";position:absolute;top:39px;left:34px;right:0;height:1px;background:linear-gradient(90deg,var(--accent),var(--line-2))}
+.step:last-child::after{display:none}
+.step h3{margin:16px 0 6px;font-size:17px}
+.step p{margin:0;color:var(--muted);font-size:15px}
+.step code{font:13px var(--mono);color:var(--cyan)}
+
+/* quick start */
+.start{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:48px;align-items:start}
+.reqs{list-style:none;padding:0;margin:20px 0 0;display:grid;gap:10px}
+.reqs li{display:flex;gap:10px;align-items:baseline;color:var(--muted)}
+.reqs b{color:var(--fg);font-weight:600;min-width:6.5em}
+.term{border:1px solid var(--line-2);border-radius:var(--radius);background:#070b11;overflow:hidden}
+.term-bar{display:flex;align-items:center;justify-content:space-between;padding:8px 8px 8px 16px;border-bottom:1px solid var(--line);color:var(--faint);font:13px var(--mono)}
+.copy{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:6px 12px;border-radius:8px;border:1px solid var(--line-2);background:var(--card);color:var(--fg);font:13px var(--sans);cursor:pointer;transition:border-color .2s}
+.copy:hover{border-color:var(--accent)}
+.copy .icon{width:16px;height:16px}
+pre{margin:0;padding:18px 20px;overflow-x:auto;font:14px/1.75 var(--mono);color:#d7e0ec}
+pre .c{color:var(--faint)}
+pre .p{color:var(--accent);user-select:none}
+
+/* demo band */
+.band{border:1px solid var(--line-2);border-radius:20px;padding:40px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:center;
+  background:radial-gradient(80% 140% at 100% 0%,rgba(52,211,153,.14),transparent 60%),var(--card)}
+.band h2{margin-top:0}
+.band-links{display:flex;flex-direction:column;align-items:flex-start;gap:12px}
+.band-sub{color:var(--muted);font-size:14px;text-decoration:underline;text-underline-offset:3px}
+.band-sub:hover{color:var(--fg)}
+
+/* limits */
+.limits{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:48px}
+.notice{display:flex;gap:12px;border:1px solid rgba(251,191,36,.35);background:var(--amber-soft);border-radius:var(--radius);padding:16px 18px;margin-top:20px}
+.notice .icon{color:var(--amber);margin-top:3px}
+.notice p{margin:0;color:var(--fg)}
+.issues{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.issues li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;padding:16px 0;border-bottom:1px solid var(--line);color:var(--muted)}
+.issues .icon{width:18px;height:18px;margin-top:4px;color:var(--faint)}
+.issues strong{color:var(--fg);font-weight:600}
+
+footer{border-top:1px solid var(--line);color:var(--faint);font-size:14px}
+footer .wrap{display:flex;gap:12px 24px;flex-wrap:wrap;justify-content:space-between;padding-block:28px calc(28px + env(safe-area-inset-bottom,0px))}
+footer a{color:var(--muted)}
+
+/* reveal: content is visible without JS; the script only adds .js */
+.js .reveal{opacity:0;transform:translateY(12px);transition:opacity .4s ease-out,transform .4s ease-out}
+.js .reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.js .reveal{opacity:1;transform:none;transition:none}.btn,.card{transition:none}.btn:hover,.card:hover{transform:none}}
+
+@media (max-width:1023px){.feature,.feature.flip,.start,.limits{grid-template-columns:minmax(0,1fr);gap:28px}.feature.flip .feature-text{order:0}.flow{grid-template-columns:repeat(2,minmax(0,1fr))}.step:nth-child(2)::after{display:none}}
+@media (max-width:767px){.grid,.clips,.clips.two{grid-template-columns:minmax(0,1fr)}.nav-links a:not(.gh){display:none}section{padding-block:64px}.hero{padding-top:48px}.band{grid-template-columns:minmax(0,1fr);padding:28px}}
+@media (min-width:768px) and (max-width:1023px){.grid,.clips,.clips.two{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:479px){.flow{grid-template-columns:minmax(0,1fr)}.step::after{display:none}.cta .btn{width:100%;justify-content:center}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-github" viewBox="0 0 24 24"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l6-3.5z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-cpu" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></symbol>
+  <symbol id="i-box" viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8M12 13v8"/></symbol>
+  <symbol id="i-scale" viewBox="0 0 24 24"><path d="M12 3v18M7 21h10M5 7h14M5 7l-3 7a3 3 0 0 0 6 0L5 7zM19 7l-3 7a3 3 0 0 0 6 0l-3-7z"/></symbol>
+  <symbol id="i-map" viewBox="0 0 24 24"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></symbol>
+  <symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20l4-1 11-11-3-3L5 16l-1 4zM14 6l3 3"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6.5 6.5 0 0 1 3.5 6"/></symbol>
+  <symbol id="i-zap" viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></symbol>
+  <symbol id="i-flask" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6L4.5 18.5A2 2 0 0 0 6.2 21h11.6a2 2 0 0 0 1.7-2.5L14 9V3M7 15h10"/></symbol>
+  <symbol id="i-compare" viewBox="0 0 24 24"><path d="M7 4v13M4 14l3 3 3-3M17 20V7M14 10l3-3 3 3"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3l10 18H2L12 3zM12 10v5M12 18h.01"/></symbol>
+  <symbol id="i-dot" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/></symbol>
+</svg>
+<a class="skip" href="#main">跳到內容</a>
+
+<header class="nav"><div class="wrap">
+  <a class="brand" href="./" aria-label="Junction 首頁"><span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18"/></svg></span>Junction</a>
+  <nav class="nav-links" aria-label="主要導覽">
+    <a href="#features">功能</a><a href="#how">怎麼運作</a><a href="#howto">怎麼用</a><a href="#carla">CARLA</a><a href="#start">安裝</a><a href="#limits">限制</a><a href="studio/">瀏覽器 Studio</a>
+    <a class="gh" href="https://github.com/Shyandram/junction-traffic"><svg class="icon" aria-hidden="true"><use href="#i-github"/></svg>GitHub</a>
+  </nav>
+</div></header>
+
+<main id="main">
+<div class="hero"><div class="wrap">
+  <span class="eyebrow"><b>開源</b> Apache-2.0 · 研究用模擬器</span>
+  <h1>看<span class="hl">混合車流</span>在路口裡怎麼跑</h1>
+  <p class="lede">Junction 模擬汽車、機車、行人與自行車在路口、走廊和高速公路上的互動，以台灣路況為主。C++ 核心計算跟車、號誌、換道、匯流與碰撞；瀏覽器裡的 Studio 用來畫路、看 3D 重播、做實驗。</p>
+  <div class="cta">
+    <a class="btn btn-primary" href="https://github.com/Shyandram/junction-traffic"><svg class="icon" aria-hidden="true"><use href="#i-github"/></svg>原始碼與安裝</a>
+    <a class="btn btn-ghost" href="studio/"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg>在瀏覽器開 Studio</a>
+  </div>
+  <ul class="facts" aria-label="重點">
+    <li><svg class="icon" aria-hidden="true"><use href="#i-cpu"/></svg>C++ 核心</li>
+    <li><svg class="icon" aria-hidden="true"><use href="#i-box"/></svg>沒有 npm 相依套件</li>
+    <li><svg class="icon" aria-hidden="true"><use href="#i-scale"/></svg>規則附文獻出處或標為假設</li>
+  </ul>
+  <figure class="window reveal" style="margin-bottom:0">
+    <div class="window-bar" aria-hidden="true"><i></i><i></i><i></i><span>Junction Studio · 3D 重播</span></div>
+    <img src="img/replay.webp" width="1440" height="1000" alt="Junction Studio 的 3D 重播：菱形交流道俯視，左側是顯示設定，右側是即時指標與事件列表" fetchpriority="high">
+  </figure>
+  <p class="caption">菱形交流道的重播：151 輛車，右側即時列出換道、閃車等事件。畫面來自開發版 v0.8。</p>
+</div></div>
+
+<section id="features"><div class="wrap">
+  <span class="kicker">功能</span>
+  <h2>從一張地圖到一次可重現的實驗</h2>
+  <p class="sub">場景可以來自真實地圖或自己畫；每次執行都留下可重播、可比較的紀錄。</p>
+
+  <div class="feature reveal">
+    <div class="feature-text">
+      <h3>自己畫路，邊畫邊檢查</h3>
+      <p>路段、路口、號誌時制、轉角圓弧、車流需求、事故與封路都在同一張畫布上編輯。</p>
+      <ul class="ticks">
+        <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>12 種交流道型式，參數不合設計規範時即時標紅</li>
+        <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>按「模擬」由 C++ 核心執行，結果直接開成 3D 重播</li>
+      </ul>
+    </div>
+    <figure class="frame" style="margin:0"><img src="img/builder.webp" width="1440" height="1000" loading="lazy" alt="自己畫路編輯器：畫布上一座菱形交流道，右側檢查器列出型式、位置與號誌路口"></figure>
+  </div>
+
+  <div class="feature flip reveal">
+    <div class="feature-text">
+      <h3>碰撞的力學，一格一格看</h3>
+      <p>車對車、車撞行人與騎士都用物理計算。重播裡可以打開力學圖，看雙方的速度、減速度與位移。</p>
+      <ul class="ticks">
+        <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>行人與騎士：接觸速度、身體最高速度、落地與靜止時間</li>
+        <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>感測器：最遠偵測距離隨雨量與霧的變化</li>
+      </ul>
+    </div>
+    <figure class="frame" style="margin:0"><img src="img/mechanics.webp" width="1440" height="1000" loading="lazy" alt="力學圖：車以 40 公里每小時撞行人前後，雙方的速度曲線與減速度曲線"></figure>
+  </div>
+
+  <div class="grid">
+    <article class="card reveal"><div class="badge"><svg class="icon" aria-hidden="true"><use href="#i-map"/></svg></div><h3>真實地圖</h3><p>輸入座標或在地圖上框選，從 OpenStreetMap 產生可離線重跑的場景。</p></article>
+    <article class="card reveal"><div class="badge"><svg class="icon" aria-hidden="true"><use href="#i-users"/></svg></div><h3>混合車流</h3><p>機車鑽縫與兩段式左轉、行人穿越與讓行、高速公路匯流與交織。</p></article>
+    <article class="card reveal"><div class="badge"><svg class="icon" aria-hidden="true"><use href="#i-zap"/></svg></div><h3>事故後果</h3><p>事故車占道、清除與恢復，對周圍車流的影響。</p></article>
+    <article class="card reveal"><div class="badge"><svg class="icon" aria-hidden="true"><use href="#i-flask"/></svg></div><h3>實驗室</h3><p>掃描參數與亂數種子，附信賴區間、圖表與可重現紀錄。</p></article>
+    <article class="card reveal"><div class="badge"><svg class="icon" aria-hidden="true"><use href="#i-compare"/></svg></div><h3>與 SUMO 比較</h3><p>同一場景可交給 SUMO 執行或共模擬，對照兩邊的結果。</p></article>
+    <article class="card reveal"><div class="badge"><svg class="icon" aria-hidden="true"><use href="#i-scale"/></svg></div><h3>參數有出處</h3><p>參數庫的每個值都附狀態與來源；沒有來源的明確標為假設。</p></article>
+  </div>
+</div></section>
+
+<section id="how" style="background:var(--bg-2);border-block:1px solid var(--line)"><div class="wrap">
+  <span class="kicker">怎麼運作</span>
+  <h2>核心負責計算，Studio 負責顯示</h2>
+  <p class="sub">所有交通與物理規則只在 C++ 核心裡；瀏覽器不做模擬，只讀核心寫出的紀錄。</p>
+  <div class="flow">
+    <div class="step reveal"><h3>場景</h3><p>從地圖匯入或自己畫，存成一份 JSON 場景。</p></div>
+    <div class="step reveal"><h3>C++ 核心</h3><p>逐步計算每輛車、每個人和每次接觸。</p></div>
+    <div class="step reveal"><h3>重播紀錄</h3><p>每一格寫進 <code>.jsonl</code>，可離線重跑、比對雜湊。</p></div>
+    <div class="step reveal"><h3>Studio</h3><p>本機伺服器加瀏覽器，3D 重播、圖表與實驗。</p></div>
+  </div>
+</div></section>
+
+<section id="howto"><div class="wrap">
+  <span class="kicker">怎麼用</span>
+  <h2>五支短片，沒有聲音</h2>
+  <p class="sub">前兩支說明原理，後三支示範本機版 Studio 的操作。短片不會自動播放；按下播放鍵才開始。</p>
+  <ul class="clips">
+    <li class="reveal"><figure class="frame"><video controls muted playsinline preload="none" poster="media/explain-pipeline.jpg" aria-label="原理：從地圖到重播">
+      <source src="media/explain-pipeline.webm" type="video/webm"><source src="media/explain-pipeline.mp4" type="video/mp4">
+      你的瀏覽器不能播放這支短片。</video></figure><h3>原理：從地圖到重播</h3><p>道路、車道、車輛行為，最後錄成可回看的重播。</p></li>
+    <li class="reveal"><figure class="frame"><video controls muted playsinline preload="none" poster="media/explain-scales.jpg" aria-label="原理：三種尺度">
+      <source src="media/explain-scales.webm" type="video/webm"><source src="media/explain-scales.mp4" type="video/mp4">
+      你的瀏覽器不能播放這支短片。</video></figure><h3>原理：三種尺度</h3><p>微觀、中觀、巨觀各自算什麼。中觀和微觀視窗的連接這一版沒有做成，也還沒用實測資料校正；沒有任何一項經過現場校準。</p></li>
+    <li class="reveal"><figure class="frame"><video controls muted playsinline preload="none" poster="media/real-place.jpg" aria-label="開啟真實地點並執行">
+      <source src="media/real-place.webm" type="video/webm"><source src="media/real-place.mp4" type="video/mp4">
+      你的瀏覽器不能播放這支短片。</video></figure><h3>開啟真實地點並執行</h3><p>從起始頁找到牛津的圓環，預覽道路後按「執行場景」。</p></li>
+    <li class="reveal"><figure class="frame"><video controls muted playsinline preload="none" poster="media/draw-road.jpg" aria-label="自己畫路">
+      <source src="media/draw-road.webm" type="video/webm"><source src="media/draw-road.mp4" type="video/mp4">
+      你的瀏覽器不能播放這支短片。</video></figure><h3>自己畫路</h3><p>在畫布上畫出十字路口、設號誌和入口，按「模擬」。</p></li>
+    <li class="reveal"><figure class="frame"><video controls muted playsinline preload="none" poster="media/region-select.jpg" aria-label="框選地圖">
+      <source src="media/region-select.webm" type="video/webm"><source src="media/region-select.mp4" type="video/mp4">
+      你的瀏覽器不能播放這支短片。</video></figure><h3>框選地圖</h3><p>在 OpenStreetMap 地圖上框出一片街區，預覽後開始模擬。</p></li>
+  </ul>
+</div></section>
+
+<section id="carla" style="padding-top:0"><div class="wrap">
+  <span class="kicker">CARLA</span>
+  <h2>在 CARLA 裡重播</h2>
+  <p class="sub">Junction 的軌跡在 CARLA 0.9.15 裡重播：單向、離線，CARLA 不會回頭影響 Junction。Junction 先跑完、匯出路網與每輛車每一步的位置，CARLA 只負責畫面。</p>
+  <ul class="clips two">
+    <li class="reveal"><figure class="frame"><video controls muted playsinline preload="none" poster="media/carla-interchange.jpg" aria-label="CARLA 重播：菱形交流道">
+      <source src="media/carla-interchange.webm" type="video/webm"><source src="media/carla-interchange.mp4" type="video/mp4">
+      你的瀏覽器不能播放這支短片。</video></figure><h3>菱形交流道</h3><p>蓋路範本的菱形交流道，預設參數。跨越道在 7 公尺高處，主線上的暗色方塊是它的影子。車輛在匝道端點排隊、放行；CARLA 裡沒有畫號誌。</p></li>
+    <li class="reveal"><figure class="frame"><video controls muted playsinline preload="none" poster="media/carla-signal-junction.jpg" aria-label="CARLA 重播：號誌路口的汽車與機車">
+      <source src="media/carla-signal-junction.webm" type="video/webm"><source src="media/carla-signal-junction.mp4" type="video/mp4">
+      你的瀏覽器不能播放這支短片。</video></figure><h3>號誌路口：汽車與機車</h3><p>十字路口兩相位號誌，35% 機車（綠色的車，騎士一起顯示），另有貨車和過街行人。行人在 CARLA 裡是站姿滑動，沒有走路動畫。</p></li>
+  </ul>
+  <div class="notice" role="note"><svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg><p><strong>只是顯示。</strong>CARLA 的路面只有車道形狀：沒有標線、人行道、號誌，藍色背景是 CARLA 空地圖的底色。車子的外型是 CARLA 內建的最接近款式，大小不等於 Junction 的車；撞擊時人體倒地的姿態沒有匯出，所以這裡沒有放車撞行人的短片。短片沒有聲音，按下播放才開始。</p></div>
+  <p class="credit">畫面由 CARLA 0.9.15 算圖（carla.org），CARLA 沒有在畫面上疊任何浮水印，這裡也沒有放它的標誌。CARLA 程式碼採 MIT 授權（Copyright © 2017 Computer Vision Center, Universitat Autònoma de Barcelona）；CARLA 的美術資產（車輛、行人、天空等）採 CC-BY 授權，依授權標示來源：© CARLA team。Unreal Engine 4 依其自己的授權條款。Junction 的程式碼是 Apache-2.0，不含 CARLA。</p>
+</div></section>
+
+<section id="start"><div class="wrap start">
+  <div>
+    <span class="kicker">安裝</span>
+    <h2>在自己的電腦上執行</h2>
+    <p class="sub">伺服器只聽本機位址。Windows、測試指令與環境變數見 <a href="https://github.com/Shyandram/junction-traffic/blob/main/BUILDING.en.md">BUILDING.en.md</a>。</p>
+    <ul class="reqs">
+      <li><b>Node.js</b>24.x（其他版本的浮點結果會不同）</li>
+      <li><b>CMake</b>3.18 以上，加 C++17 編譯器</li>
+      <li><b>瀏覽器</b>支援 WebGL 2</li>
+    </ul>
+  </div>
+  <div class="term reveal">
+    <div class="term-bar"><span>shell</span><button class="copy" type="button" id="copy" aria-live="polite"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg><span>複製指令</span></button></div>
+<pre id="cmds"><span class="c"># 確認是 v24.x</span>
+<span class="p">$ </span>node --version
+<span class="p">$ </span>cmake -S native/core -B build -DCMAKE_BUILD_TYPE=Release
+<span class="p">$ </span>cmake --build build -j1
+<span class="p">$ </span>export JUNCTION_CORE_CLI="$PWD/build/junction_core_cli"
+<span class="p">$ </span>export JUNCTION_NATIVE_CORE="$PWD/build/junction_core.node"
+<span class="p">$ </span>node studio/server.mjs
+<span class="c"># 開啟 http://127.0.0.1:4400/</span></pre>
+  </div>
+</div></section>
+
+<section id="demo" style="padding-top:0"><div class="wrap">
+  <div class="band reveal">
+    <div>
+      <span class="kicker">免安裝</span>
+      <h2>在瀏覽器開 Studio</h2>
+      <p class="sub">網站上的 Studio 是靜態版：JavaScript 沙盒在你的瀏覽器裡即時跑（早期引擎，已凍結，結果和 C++ 核心不同），另有一組 C++ 核心的預錄重播，可看 3D、時間軸與碰撞力學圖。要改參數重跑、蓋路或用地圖建立場景，需要<a href="#start">在本機執行 Studio</a>。</p>
+    </div>
+    <div class="band-links">
+      <a class="btn btn-primary" href="studio/"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg>在瀏覽器開 Studio<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      <a class="band-sub" href="demo/">簡易示範（更早的單頁版）</a>
+    </div>
+  </div>
+</div></section>
+
+<section id="limits" style="padding-top:0"><div class="wrap limits">
+  <div>
+    <span class="kicker">現況</span>
+    <h2>現況與限制</h2>
+    <p class="sub">目前公開的是 v0.7（行人、騎士與碰撞）。v0.8（大範圍中觀與巨觀模型、匯出到 CARLA）開發中。</p>
+    <div class="notice" role="note"><svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg><p><strong>研究程式碼。</strong>沒有對任何真實道路校準過，結果不能當成實測引用。</p></div>
+  </div>
+  <ul class="issues">
+    <li><svg class="icon" aria-hidden="true"><use href="#i-dot"/></svg><span><strong>路口堵死。</strong>路口中央兩輛事故車沒有人移除時，路口會一直堵住（36 次長程測試中有 13 次）。</span></li>
+    <li><svg class="icon" aria-hidden="true"><use href="#i-dot"/></svg><span><strong>拋出距離。</strong>休旅車撞行人的拋出距離有 3 項超出文獻範圍。</span></li>
+    <li><svg class="icon" aria-hidden="true"><use href="#i-dot"/></svg><span><strong>找不到資料。</strong>報告中標 <code>unavailable</code> 的項目是沒有可讀的免費資料，不算通過也不算失敗。</span></li>
+    <li><svg class="icon" aria-hidden="true"><use href="#i-dot"/></svg><span><strong>保留資料。</strong>實測資料不在公開版；需要它們的測試會自動略過。</span></li>
+    <li><svg class="icon" aria-hidden="true"><use href="#i-dot"/></svg><span><strong>建置。</strong>還沒在乾淨的機器上驗證過。</span></li>
+  </ul>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+  <span>程式碼 Apache License 2.0 · 地圖資料 © OpenStreetMap contributors，ODbL 1.0</span>
+  <a href="https://github.com/Shyandram/junction-traffic">github.com/Shyandram/junction-traffic</a>
+</div></footer>
+
+<script>
+(() => {
+  document.documentElement.classList.add("js");
+  // only content below the first screen fades in; anything still hidden after 1.5 s is shown anyway
+  const items = [...document.querySelectorAll(".reveal")];
+  const showAll = () => items.forEach(el => el.classList.add("in"));
+  items.forEach(el => { if (el.getBoundingClientRect().top < innerHeight) el.classList.add("in"); });
+  if ("IntersectionObserver" in window) {
+    const io = new IntersectionObserver(entries => entries.forEach(entry => { if (entry.isIntersecting) { entry.target.classList.add("in"); io.unobserve(entry.target); } }), { rootMargin: "0px 0px -8% 0px" });
+    items.forEach(el => { if (!el.classList.contains("in")) io.observe(el); });
+    setTimeout(showAll, 1500);
+  } else showAll();
+  const button = document.getElementById("copy"), label = button.querySelector("span");
+  button.addEventListener("click", async () => {
+    const text = [...document.getElementById("cmds").childNodes].map(node => node.classList?.contains("p") || node.classList?.contains("c") ? "" : node.textContent).join("").replace(/^\n+/, "").replace(/\n{2,}/g, "\n");
+    try { await navigator.clipboard.writeText(text.trim() + "\n"); label.textContent = "已複製"; }
+    catch { label.textContent = "請手動選取"; }
+    setTimeout(() => { label.textContent = "複製指令"; }, 1800);
+  });
+})();
+</script>
+</body>
+</html>

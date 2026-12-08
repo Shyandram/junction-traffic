@@ -2,8 +2,10 @@
 // /studio-api/core-sandbox); this side asks for batches of ticks, adapts the frames and drives the existing renderer. It never runs
 // the JS engine and never falls back to it: when the core cannot answer the source goes to status "error" and says why (decision U2).
 //
-// Same public face as SandboxSource (kind "sandbox"). Settings can only be applied by opening a new session with the same seed
-// (decision U4, rule V6-09): `capabilities.settings` is "restart", and there is no live editing.
+// Same public face as SandboxSource (kind "sandbox"). Settings that the core cannot change while it runs are applied by opening a new
+// session with the same seed (decision U4, rule V6-09). From v0.8 a session whose package carries closed_loop.live_controls also takes
+// changes while it runs: `capabilities.settings` is "live", and setLive / applyRules / clearTraffic send them to the server, which
+// queues them as recorded control actions for the next tick (studio/builder/live-session.mjs, native/core/world/live_controls.h).
 // Constants (docs/superpowers/research/2026-12-09-v06-rules-register.md): K-03 batch of at most 10 ticks, K-06 request timeout 10 s,
 // K-11 session length up to 3600 s.
 import { COMMON_SETTINGS, SCENARIOS } from "../../sandbox/scenarios.js";
@@ -32,6 +34,10 @@ const CAUSES = {
   session_done: "模擬已經結束。",
   unknown_session: "找不到這個核心工作階段（可能因閒置被關閉）。",
 };
+
+const KIND_LABELS = { demand: "車流", weather: "天氣", signals: "號誌時相", speed_limits: "速限", lane_types: "車種限制", clear_traffic: "清除車流" };
+const tickTime = (tick, step) => Math.round(tick * step * 1e6) / 1e6;
+export const kindsLabel = kinds => (kinds ?? []).map(kind => KIND_LABELS[kind] ?? kind).join("、");
 
 export class CoreError extends Error {
   constructor(code, detail, extra = {}) {
@@ -89,6 +95,12 @@ export class CoreSandboxSource {
     this.done = false;
     this.latestSignals = undefined;
     this.stepS = 0.1;
+    // v0.8 live settings: what the server said at open (null when the package has no live_controls), and a mark per change.
+    this.live = null;
+    this.rulesInfo = null;
+    this.onRules = null;
+    this.controlMarks = [];
+    this.notice = "";
   }
 
   // --- HTTP ------------------------------------------------------------------------------------
@@ -154,10 +166,17 @@ export class CoreSandboxSource {
     this.events = [];
     this.frames = [];
     this.simTime = 0;
+    this.controlMarks = [];
     this.done = false;
     this.inFlight = null;
     this.latestSignals = undefined;
     if (opened.frame) this.ingest(opened.frame);
+    this.live = opened.live ?? null;
+    this.rulesInfo = this.live?.rules_info ?? null;
+    this.capabilities = { ...this.capabilities, settings: this.live ? "live" : "restart" };
+    if (this.live) this.settings = { ...settings, ...this.live.settings };
+    this.controlMarks = (opened.controls ?? []).map(item => ({ time: tickTime(item.tick, this.stepS), label: kindsLabel(item.kinds), restored: true }));
+    this.onRules?.(this.rulesInfo);
     this.status = "paused";
     return this;
   }
@@ -179,6 +198,7 @@ export class CoreSandboxSource {
     const promise = this.call(`/${id}/step`, { method: "POST", body: { ticks: Math.min(ticks, this.batchTicks), action: {} } }).then(reply => {
       if (generation !== this.generation) return;
       for (const frame of reply.frames ?? []) this.ingest(frame);
+      for (const item of reply.applied ?? []) this.controlMarks.push({ time: tickTime(item.tick, this.stepS), label: item.label || kindsLabel(item.kinds), id: item.id });
       if (reply.done) this.done = true;
     }).catch(error => {
       if (generation === this.generation) this.fail(error);
@@ -269,10 +289,40 @@ export class CoreSandboxSource {
   setDisplayInterval() {}
   setRecording() {}
   watchLaneStats() {}
-  setLive() { this.message = "核心沙盒不能在執行中修改設定；請用「套用並重新開始」。"; }
-  applyRules() { this.setLive(); }
-  replaceRules() { this.setLive(); }
-  clearTraffic() { this.setLive(); }
+  // --- live changes (v0.8) -----------------------------------------------------------------------
+
+  get liveKeys() { return this.live?.live_keys ?? []; }
+  get restartKeys() { return this.live?.restart_keys ?? {}; }
+  get disabledTools() { return this.live?.disabled_tools ?? {}; }
+
+  // Sends one change to the session. The server queues it for the next tick the core runs, so it takes effect after the frames already
+  // computed ahead of the playhead (about LOOKAHEAD_S seconds); a mark appears on the timeline when the core has taken it.
+  async change(body) {
+    if (!this.live || !this.sessionId || this.status === "error") {
+      this.message = "核心沙盒還沒有連上，不能即時修改；請用「套用並重新開始」。";
+      return null;
+    }
+    const generation = this.generation;
+    let reply;
+    try {
+      reply = await this.call(`/${this.sessionId}/controls`, { method: "POST", body });
+    } catch (error) {
+      if (generation === this.generation) this.message = error instanceof CoreError ? error.message : "即時修改失敗。";
+      return null;
+    }
+    if (generation !== this.generation) return null;
+    if (reply.settings) this.settings = { ...this.settings, ...reply.settings };
+    if (reply.rules_info) { this.rulesInfo = reply.rules_info; this.live = { ...this.live, rules_info: reply.rules_info }; this.onRules?.(reply.rules_info); }
+    if (reply.rejected?.length) this.message = reply.rejected.map(item => item.reason).join("；");
+    else if (reply.queued) this.notice = `已送出「${reply.label}」，在已算好的畫面之後生效。`;
+    if (reply.queued && this.status === "paused") this.request(1); // a paused run still takes the change on its next tick
+    return reply;
+  }
+
+  setLive(values) { return this.change({ settings: values }); }
+  applyRules(patch) { return this.change({ rules: patch }); }
+  replaceRules(rules) { return this.change({ replaceRules: rules }); }
+  clearTraffic() { return this.change({ clearTraffic: true }); }
 
   // Apply settings: a new session with the same seed (unless the new settings carry another); the running one stays until it answers.
   async reset(settings = this.settings) {

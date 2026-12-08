@@ -16,6 +16,7 @@ import { COMMON_SETTINGS, SCENARIOS, settingsFor, weatherOptions } from "../sand
 import { STEP_NS, canonicalJson, sha256 } from "./compile.mjs";
 import { TICKS_PER_S } from "./controls.mjs";
 import { hash32, stream } from "./demand.mjs";
+import { liveBlock } from "./live-block.mjs";
 import { BEHAVIOUR_SOURCE, applyBehaviourSource } from "./sandbox-behaviour.mjs";
 import { VEHICLES } from "./vehicles.mjs";
 
@@ -527,14 +528,14 @@ function signalRows(signals, groupIds, durationTicks) {
   return rows;
 }
 
-function ambientOf(base, condition) {
+export function ambientOf(base, condition) {
   const model = new WeatherModel({ ...base, condition, time_of_day_h: (base.time_of_day_h ?? 13) % 24 });
   const state = model.ambient();
   const grip = tyreFriction(state.surface, 0, { waterFilmMm: state.water_film_mm }).peak / DRY_PEAK_MU;
   return { ...state, grip_scale: Math.min(1, grip) };
 }
 
-function buildWeather(settings, durationTicks) {
+export function buildWeather(settings, durationTicks) {
   const { timeline, ...base } = weatherOptions(settings);
   if (!timeline) return { ambient: ambientOf(base, settings.weather) };
   const first = timeline[0].condition;
@@ -557,7 +558,9 @@ export const TOUCH_SEPARATIONS = Object.freeze(["moving-only", "off"]);
 const PEDESTRIAN_CROWD_BLOCK = Object.freeze({ version: "social-force-v1", tau_s: 0.5, ped_a: 25, ped_b: 0.08, wall_a: 10, wall_b: 0.1, veh_a: 0.93, veh_b: 1.54, body_radius_m: 0.3 });
 const PEDESTRIAN_YIELD_BLOCK = Object.freeze({ version: "gap-v1", critical_gap_margin_s: 2.0, yielded_speed_mps: 0.5, step_off_latency_s: 3.0 });
 
-export function sandboxPackage({ scenarioId, settings = {}, durationS, behaviourSource, crashPhysics, pedestrianModel, touchSeparation } = {}) {
+// v0.8: `liveControls: true` adds closed_loop.live_controls (studio/builder/live-block.mjs) and returns `live`, what the session needs to
+// translate a settings change into core controls. Absent, the package is unchanged.
+export function sandboxPackage({ scenarioId, settings = {}, durationS, behaviourSource, crashPhysics, pedestrianModel, touchSeparation, liveControls } = {}) {
   const scenario = typeof scenarioId === "string" ? SCENE_OF.get(scenarioId) : undefined;
   if (!scenario) refuse(`沒有這個沙盒情境：${String(scenarioId)}；可用的是 ${OFFERED_SCENARIOS.join("、")}。`);
   const notes = [];
@@ -606,6 +609,16 @@ export function sandboxPackage({ scenarioId, settings = {}, durationS, behaviour
     closedLoop.pedestrian_crowd = { ...PEDESTRIAN_CROWD_BLOCK };
     closedLoop.pedestrian_yield = { ...PEDESTRIAN_YIELD_BLOCK };
   }
+  if (liveControls !== undefined && typeof liveControls !== "boolean") refuse("liveControls 必須是 true 或 false。");
+  if (liveControls === true) {
+    const groups = new Set((map.destination_groups ?? []).map(group => group.id));
+    const through = new Map(map.movements.map(movement => [`${movement.incoming_lane_id}>${movement.outgoing_lane_id}`, movement.id]));
+    const destinationGroupOf = (start, end) => {
+      const arm = end.replace(/-\d+$/u, "");
+      return groups.has(arm) && /-through-/u.test(through.get(`${start}>${end}`) ?? "") ? arm : null;
+    };
+    closedLoop.live_controls = liveBlock({ demand: created.demand, map, seed: full.seed, weights, scale: full.demandScale, destinationGroupOf });
+  }
   const touch = touchSeparation ?? (Math.round(Number(full.lanesPerApproach ?? 1)) >= 2 ? "moving-only" : undefined);
   if (touch === "moving-only") closedLoop.touch_separation = "moving-only";
   const signals = signalRows(created.signals ?? {}, (map.signal_groups ?? []).map(group => group.id), durationTicks);
@@ -624,5 +637,6 @@ export function sandboxPackage({ scenarioId, settings = {}, durationS, behaviour
       ...(touch === undefined ? {} : { touch_separation: touch }) },
     map: "map.json" };
   files["manifest.json"] = compact(manifest);
-  return { files, manifest_sha256: sha256(files["manifest.json"]), unmapped, notes, scripts: structuredClone(created.scripts ?? []) };
+  return { files, manifest_sha256: sha256(files["manifest.json"]), unmapped, notes, scripts: structuredClone(created.scripts ?? []),
+    ...(liveControls === true ? { live: { scenarioId: scenario.id, settings: full, rules, durationTicks, map: structuredClone(map), signals: structuredClone(created.signals ?? {}), removed: [...removed] } } : {}) };
 }

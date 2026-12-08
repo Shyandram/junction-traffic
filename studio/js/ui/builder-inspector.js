@@ -11,11 +11,14 @@ import { CONTROL_OPTIONS, issuesForNode, manualCycle, phaseGrid, phasesFromRepor
 import { junctionAt, nodeArms, nodeById, nodeDegree, roadById, roadLength } from "./builder-model.js";
 import { destinationCandidates } from "./builder-demand.js";
 import { egoRows, entryDemandRows, eventRows, weatherRows } from "./builder-inspector-custom.js";
+import { pieceRows, terminalRows } from "./builder-piece-inspector.js";
+import { pieceById } from "./builder-pieces.js";
 import { el } from "./forms.js";
 
 const MODES = [["auto", "自動（編譯器求最少相數）"], ["manual", "手動"]];
 
-export function createInspector(host, { history, controller, getReport }) {
+// pieces (UI-7): { cache, catalog(), form(type) } from the panel; absent in tests that do not touch interchanges.
+export function createInspector(host, { history, controller, getReport, pieces = null }) {
   let current = null, lastSignature = null;
 
   const edit = (label, fn, merge = null) => {
@@ -43,7 +46,7 @@ export function createInspector(host, { history, controller, getReport }) {
     body.insertBefore(weather.element, body.querySelector("[data-role=stats]").closest(".bld-section"));
     sync.push(() => weather.sync());
     const stats = body.querySelector("[data-role=stats]");
-    sync.push(d => { stats.textContent = `${d.nodes.length} 個節點・${d.roads.length} 條道路・${d.demand.entries.length} 個入口・${d.nodes.filter(n => nodeDegree(d, n.id) >= 3).length} 個路口`; });
+    sync.push(d => { stats.textContent = d.pieces?.length ? `${d.pieces.length} 個交流道（${d.pieces.map(p => p.id).join("、")}）` : `${d.nodes.length} 個節點・${d.roads.length} 條道路・${d.demand.entries.length} 個入口・${d.nodes.filter(n => nodeDegree(d, n.id) >= 3).length} 個路口`; });
     return { element: body, sync: () => sync.forEach(fn => fn(history.doc)) };
   }
 
@@ -210,6 +213,8 @@ export function createInspector(host, { history, controller, getReport }) {
     if (selection.type === "ego") return egoRows(doc, { history, controller, edit, commit });
     if (selection.type === "event") return eventRows(doc, selection.id, { history, controller, edit, commit });
     if (selection.type === "via") return viaRows(selection);
+    if (selection.type === "piece") return pieceRows(doc, selection.id, { history, controller, edit, commit, ...pieces });
+    if (selection.type === "terminal") return terminalRows(doc, selection.piece, selection.id, { history, controller, edit, commit, ...pieces });
     if (selection.type === "road") return roadRows(doc, selection.id);
     return nodeDegree(doc, selection.id) >= 2 ? junctionRows(doc, selection.id) : endNodeRows(doc, selection.id);
   }
@@ -220,6 +225,8 @@ export function createInspector(host, { history, controller, getReport }) {
     if (selection.type === "ego") return `ego:${doc.ego?.script?.length ?? 0}:${doc.nodes.filter(n => n.kind === "end").map(n => n.id).join(",")}`;
     if (selection.type === "event") return `event:${selection.id}:${doc.events.find(row => row.id === selection.id)?.kind}`;
     if (selection.type === "via") return `via:${selection.road}:${selection.index}`;
+    if (selection.type === "piece") return `piece:${selection.id}:${pieceById(doc, selection.id)?.template}:${pieces?.form(pieceById(doc, selection.id)?.template) ? "form" : "wait"}:${pieces?.catalog().length}`;
+    if (selection.type === "terminal") return `terminal:${selection.piece}:${selection.id}:${pieces?.cache.preview(selection.piece)?.terminals?.length ?? "wait"}:${pieces?.form(pieceById(doc, selection.piece)?.template) ? "form" : "wait"}`;
     if (selection.type === "road") { const road = roadById(doc, selection.id); return `road:${selection.id}:${road?.lanes.forward}:${road?.lanes.backward}`; }
     const arms = nodeArms(doc, selection.id).map(arm => `${arm.road}${arm.end}`).join(",");
     const entry = doc.demand.entries.find(row => row.node === selection.id);
@@ -231,7 +238,7 @@ export function createInspector(host, { history, controller, getReport }) {
     // Call after every change of the document, the selection or the report.
     render() {
       const doc = history.doc, selection = controller.state.selection;
-      const gone = selection && (selection.type === "ego" ? !doc.ego : selection.type === "event" ? !doc.events.some(row => row.id === selection.id)
+      const gone = selection && (selection.type === "piece" ? !pieceById(doc, selection.id) : selection.type === "terminal" ? !pieceById(doc, selection.piece) : selection.type === "ego" ? !doc.ego : selection.type === "event" ? !doc.events.some(row => row.id === selection.id)
         : selection.type === "node" ? !nodeById(doc, selection.id) : !roadById(doc, selection.type === "via" ? selection.road : selection.id));
       const sig = gone ? "scene" : signature(doc, selection);
       if (sig !== lastSignature || !current) {

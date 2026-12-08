@@ -22,6 +22,13 @@ export function eventMarkerGroups(events, start, end) {
   }
   return [...rows.entries()].sort(([a], [b]) => a - b).map(([, row]) => row);
 }
+// v0.8: one mark per live change of a core sandbox run ({ time, label }), positioned by the same rule as event marks.
+export function controlMarkGroups(marks, start, end) {
+  if (!(end > start)) return [];
+  return (marks ?? []).filter(mark => Number.isFinite(mark.time) && mark.time >= start && mark.time <= end)
+    .map(mark => ({ mark, position: (mark.time - start) / (end - start) }));
+}
+
 export class TimelineMarkers {
   constructor(host, focus) {
     this.host = host;
@@ -42,8 +49,10 @@ export class TimelineMarkers {
       if (KEY_TYPES.has(events[i].raw?.type)) state.markers.push(events[i]);
     }
     state.scanned = events.length;
-    if (state.windowKey === windowKey && previousSize === state.markers.length) return;
+    const controlMarks = source.controlMarks ?? [];
+    if (state.windowKey === windowKey && previousSize === state.markers.length && state.controlCount === controlMarks.length) return;
     state.windowKey = windowKey;
+    state.controlCount = controlMarks.length;
     const groups = seekable ? eventMarkerGroups(state.markers, start, end) : [];
     const previouslyFocused = this.host.contains(document.activeElement) ? document.activeElement.dataset.marker : null;
     const nodes = groups.map(({ event, position, band, count }) => {
@@ -52,8 +61,12 @@ export class TimelineMarkers {
         style: `--marker-at:${position * 100}%;--marker-band:${band}`,
         dataset: { marker: `${event.time}:${event.raw.type}` }, title: label, "aria-label": label, onclick: () => this.focus(event) });
     });
-    this.host.replaceChildren(...nodes);
-    this.host.hidden = nodes.length === 0;
+    const controlNodes = controlMarkGroups(controlMarks, start, end).map(({ mark, position }) => {
+      const label = `${(mark.time - (relative ? start : 0)).toFixed(1)} 秒，你改了${mark.label || "設定"}`;
+      return el("span", { class: "timeline-marker control", role: "img", style: `--marker-at:${position * 100}%;--marker-band:2`, title: label, "aria-label": label });
+    });
+    this.host.replaceChildren(...nodes, ...controlNodes);
+    this.host.hidden = nodes.length + controlNodes.length === 0;
     if (previouslyFocused) (nodes.find(node => node.dataset.marker === previouslyFocused) ?? document.querySelector("#scrubber"))?.focus();
   }
 }

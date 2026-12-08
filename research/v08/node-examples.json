@@ -1,0 +1,92 @@
+{
+  "schema": "junction-v08-node-examples-v1",
+  "register_row": "K-416",
+  "units": "veh/h for every flow and capacity; turning fractions are pure numbers",
+  "rule": "Oriented capacity proportional node model (priority alpha_i = C_i). For every outgoing link j with set U_j of constrained incoming links: reduction factor a_j = (reduced supply R_j) / (sum over i in U_j of f_ij * C_i), q_i = min(S_i, a_j*(i) * C_i) with j*(i) the outgoing link of smallest a_j among those i feeds; a link whose demand is below its share is removed from U_j and its flow f_ij * S_i is taken off R_j first; all flows of one incoming link keep the turning fractions (FIFO).",
+  "source": {
+    "primary": "Corthout (2012), doctoral dissertation, KU Leuven, 'Intersection modelling and marginal simulation in macroscopic dynamic network loading', chapter 4: eqs (4.7) to (4.9) pp. 49-50, eqs (4.14) to (4.17) pp. 54-55, solution algorithm section 4.3 pp. 55-59; section 4.1.3 p. 52 states that with two incoming and one outgoing link the model reduces to the merge model, and with one incoming and two outgoing links to the diverge model, of Daganzo (1995). Retrieved 2026-12-08 from lirias.kuleuven.be/retrieve/183854 (full text read).",
+    "also": "Tampere et al. (2011), Transportation Research Part B 45(1) 289-309: abstract only read (RePEc, 2026-12-08), it names the same 'oriented capacity proportional distribution'; full text unavailable (paywall), so the class of node models is called 'Tampere-like' (plan D6). Daganzo (1995) full text unavailable (publisher page and the preprint host refuse automated access); the merge and diverge cases below are taken through Corthout section 4.1.3.",
+    "status": "Rules read in full from Corthout; Tampere 2011 and Daganzo 1995 original: unavailable"
+  },
+  "authorship": "Written and hand-calculated by the Task 1 author, not by the author of the Task 6 implementation (plan M4). The arithmetic was also checked with a scratch re-implementation of Corthout section 4.3 that is not part of the repository.",
+  "tolerance_abs_veh_per_h": 1e-9,
+  "examples": [
+    {
+      "id": "N1-merge-restricted",
+      "title": "Restricted merge, two incoming links, one outgoing link (Corthout 4.1.3 reduces to the merge of Daganzo 1995)",
+      "input": { "capacity_C": [2000, 1000], "turning_f": [[1], [1]], "supply_R": [1800] },
+      "cases": [
+        {
+          "name": "both approaches have more demand than their share",
+          "demand_S": [1500, 1500],
+          "hand_calculation": [
+            "Oriented capacities C_i1 = f_i1 * C_i = 2000 and 1000, sum 3000.",
+            "a_1 = R_1 / sum C_i1 = 1800 / 3000 = 0.6.",
+            "Demand test: S_1 = 1500 > 0.6 * 2000 = 1200 and S_2 = 1500 > 0.6 * 1000 = 600, so both are supply constrained (step 4b).",
+            "q_1 = 0.6 * 2000 = 1200, q_2 = 0.6 * 1000 = 600. Check: 1200 + 600 = 1800 = R_1 and 1200 / 600 = 2000 / 1000."
+          ],
+          "result": { "in_flow": [1200, 600], "out_flow": [1800], "a": [0.6] },
+          "conditional_share_rule_applies": true
+        },
+        {
+          "name": "approach 2 has less demand than its share",
+          "demand_S": [1500, 400],
+          "hand_calculation": [
+            "First pass: a_1 = 0.6 as above; S_2 = 400 <= 0.6 * 1000 = 600, so approach 2 is demand constrained: q_2 = 400.",
+            "Reduced supply R_1 = 1800 - f_21 * q_2 = 1800 - 400 = 1400, U_1 = {1}.",
+            "Second pass: a_1 = 1400 / 2000 = 0.7; S_1 = 1500 > 0.7 * 2000 = 1400, so q_1 = 1400.",
+            "Check: 1400 + 400 = 1800 = R_1; the share ratio 2:1 does NOT hold (1400 : 400), which is why K-416 asserts it only when every demand is at least its share."
+          ],
+          "result": { "in_flow": [1400, 400], "out_flow": [1800], "a": [0.7] },
+          "conditional_share_rule_applies": false
+        }
+      ]
+    },
+    {
+      "id": "N2-diverge-fifo",
+      "title": "Diverge with one blocked exit, one incoming link, two outgoing links (FIFO; Corthout 4.1.3 reduces to the diverge of Daganzo 1995)",
+      "input": { "capacity_C": [2000], "turning_f": [[0.7, 0.3]], "supply_R": [2000, 300], "demand_S": [1500] },
+      "hand_calculation": [
+        "Oriented capacities: C_11 = 0.7 * 2000 = 1400, C_12 = 0.3 * 2000 = 600.",
+        "a_1 = R_1 / C_11 = 2000 / 1400 = 1.4286 (supply not binding); a_2 = R_2 / C_12 = 300 / 600 = 0.5.",
+        "The smallest reduction factor is a_2 = 0.5, so j* = 2 and q_1 = min(S_1, a_2 * C_1) = min(1500, 0.5 * 2000) = 1000.",
+        "Demand test: 1500 > 1000, so the incoming link is supply constrained.",
+        "Turning fractions are conserved (FIFO): q_11 = 0.7 * 1000 = 700, q_12 = 0.3 * 1000 = 300 = R_2.",
+        "Without the blockage exit 1 would receive 0.7 * 1500 = 1050; FIFO cuts it to 700 although exit 1 has free supply."
+      ],
+      "result": { "in_flow": [1000], "out_flow": [700, 300], "a": [1.0, 0.5] },
+      "note": "a_1 is reported as 1 in the algorithm (U_1 becomes empty once the incoming link is fixed by exit 2); the printed a_j for a non-binding exit is 1."
+    },
+    {
+      "id": "N3-two-in-two-out",
+      "title": "General 2-in 2-out node with one binding exit",
+      "input": { "capacity_C": [1500, 1000], "turning_f": [[0.6, 0.4], [0.5, 0.5]], "supply_R": [900, 1500], "demand_S": [1400, 1200] },
+      "hand_calculation": [
+        "Oriented capacities: C_11 = 900, C_12 = 600, C_21 = 500, C_22 = 500.",
+        "a_1 = 900 / (900 + 500) = 9/14 = 0.642857; a_2 = 1500 / (600 + 500) = 1.3636.",
+        "Smallest is a_1, U_1 = {1, 2}. Demand test: S_1 = 1400 > (9/14) * 1500 = 964.29 and S_2 = 1200 > (9/14) * 1000 = 642.86, so step 4b applies to both.",
+        "q_1 = 1500 * 9/14 = 964.2857, q_2 = 1000 * 9/14 = 642.8571.",
+        "Both incoming links are fixed by exit 1, so exit 2 has no constrained link left: a_2 = 1.",
+        "Out flows: exit 1 = 0.6 * 964.2857 + 0.5 * 642.8571 = 578.5714 + 321.4286 = 900 = R_1; exit 2 = 0.4 * 964.2857 + 0.5 * 642.8571 = 385.7143 + 321.4286 = 707.1429 <= R_2 = 1500."
+      ],
+      "result": { "in_flow": [964.2857142857143, 642.8571428571429], "out_flow": [900, 707.1428571428571], "a": [0.6428571428571429, 1.0] }
+    },
+    {
+      "id": "N4-published-4x4",
+      "title": "The worked 4-in 4-out example of Corthout section 4.4 (Tables 4-1 to 4-4), a published cross check",
+      "source_pages": "Tables 4-1 to 4-4, pp. 59-62",
+      "input": {
+        "capacity_C": [1000, 2000, 1000, 2000],
+        "turning_f": [[0, 0.1, 0.3, 0.6], [0.05, 0, 0.15, 0.8], [0.125, 0.125, 0, 0.75], [0.059, 0.4705, 0.4705, 0]],
+        "supply_R": [1000, 2000, 1000, 2000], "demand_S": [500, 2000, 800, 1700]
+      },
+      "hand_calculation": [
+        "The turning fractions are the printed oriented capacities C_ij of Table 4-1 divided by C_i; the table prints C_4j rounded to integers (118, 941, 941), so f_4j is 0.059, 0.4705, 0.4705.",
+        "Table 4-4 prints q_i = 500, 1370, 800, 1369.6 and a_7 = 0.685; the other a_j are 1."
+      ],
+      "result": { "in_flow": [500, 1370, 800, 1369.6], "out_flow": null, "a": [1, 1, 0.685, 1] },
+      "tolerance_abs_veh_per_h": 0.5,
+      "note": "Printed with three or four significant digits; compare with an absolute tolerance of 0.5 veh/h (the rounding of the printed C_4j moves q_2 and q_4 by up to 0.3)."
+    }
+  ]
+}

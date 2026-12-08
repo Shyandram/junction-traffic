@@ -12,6 +12,9 @@
 //   ego       { id?, type?, road, direction, lane_index, s_m, speed_mps, destination, desired_mps?, script? }
 //   events    [{ id, kind: breakdown | closure | pedestrian | weather, ... }]
 //   run       { duration_s, engine:"cpp" }
+//   pieces    [{ id, template, params?, anchor?, demand_scale? }]  (UI-7) one interchange from research/freeway-template-registry.mjs:
+//             params is { "<dotted parameter key>": number } over the template's defaults, anchor { x, y, z?, heading_rad? }. Only the
+//             shape is checked here (this module is shared with the browser); template names and parameter keys are checked by pieces.mjs.
 //
 // Every default with no cited source is returned in `assumptions` with status 假設 so the interface can label it.
 import { DEFAULT_LANE_TYPES, VEHICLE_TYPES } from "./vehicles.mjs";
@@ -297,6 +300,33 @@ export function validateScenario(raw) {
   if (duration === undefined) { duration = DEFAULTS.duration_s.value; assume("run.duration_s", "duration_s", duration); }
   else number(duration, "run.duration_s", { min: 1, max: LIMITS.duration_s });
   out.run = { duration_s: duration, engine: "cpp" };
+
+  // pieces (UI-7)
+  if (input.pieces !== undefined) {
+    const pieces = Array.isArray(input.pieces) ? input.pieces : (block("missing_field", "pieces", "pieces 必須是陣列"), []);
+    unique(pieces, "pieces");
+    if (pieces.length > 1) block("too_many_pieces", "pieces", "一個場景目前只能放一個交流道（兩個交流道的車道編號會重複）");
+    if (pieces.length && (out.nodes.length || out.roads.length)) block("pieces_with_roads", "pieces", "交流道目前要單獨使用，不能和一般道路畫在同一個場景（兩邊的車道編號與車流規則不同，還不能接在一起）");
+    if (pieces.length && (out.ego || out.events.length)) block("pieces_with_events", "pieces", "交流道場景目前還不能放主車或事件");
+    out.pieces = pieces.filter(isObject).map((piece, index) => {
+      const path = `pieces[${index}]`;
+      if (typeof piece.template !== "string" || !piece.template) block("missing_field", `${path}.template`, "需要交流道型式 template");
+      const params = piece.params ?? {};
+      if (!isObject(params) || !Object.values(params).every(finite)) block("bad_number", `${path}.params`, "params 必須是 {參數: 數字}");
+      const anchor = piece.anchor ?? { x: 0, y: 0 };
+      if (!isObject(anchor)) block("not_object", `${path}.anchor`, "anchor 必須是物件");
+      else {
+        number(anchor.x, `${path}.anchor.x`, { min: -LIMITS.coordinate_m, max: LIMITS.coordinate_m });
+        number(anchor.y, `${path}.anchor.y`, { min: -LIMITS.coordinate_m, max: LIMITS.coordinate_m });
+        if (anchor.z !== undefined) number(anchor.z, `${path}.anchor.z`, { min: -1000, max: 10000 });
+        if (anchor.heading_rad !== undefined) number(anchor.heading_rad, `${path}.anchor.heading_rad`, { min: -100, max: 100 });
+      }
+      if (piece.demand_scale !== undefined) number(piece.demand_scale, `${path}.demand_scale`, { min: 0, max: 10 });
+      return { id: piece.id, template: piece.template, params: isObject(params) ? params : {}, anchor: { x: anchor.x, y: anchor.y, z: anchor.z ?? 0, heading_rad: anchor.heading_rad ?? 0 },
+        ...(piece.demand_scale !== undefined && { demand_scale: piece.demand_scale }) };
+    });
+    if (!out.pieces.length) delete out.pieces;
+  }
 
   return { ok: !issues.some(row => row.level === "block"), scenario: out, issues, assumptions };
 }

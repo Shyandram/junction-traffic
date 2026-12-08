@@ -13,6 +13,7 @@ import { createSiteTunnelShelter } from "./site-tunnel-weather.mjs";
 import { validateTurnCalendarClock } from "./site-turn-calendar.mjs";
 import { createSiteCrash, findSiteCrashPlacements } from "./site-crash.mjs";
 import { expandSignalCycles } from "./signal-timeline.mjs";
+import { mixRecord, resolveVehicleMix } from "../studio/js/vehicle-mix.js";
 
 const STEP_NS = 100_000_000;
 const GREEN_TICKS = 180;
@@ -313,11 +314,11 @@ function drainTicks(map, routes, trips, signalPlans = approximateSignalPlans(map
   return driveTime + 2 * usedCycles.reduce((sum, cycle) => sum + cycle, 0) + (trips - 1) * maxCycle;
 }
 
-function trafficForPlan(plan, { seed = 42, trips, vehiclesPerHour, motorcyclePercent, clearanceSeconds, durationSeconds, crashLaneId, crashKmh }) {
+function trafficForPlan(plan, { seed = 42, trips, vehiclesPerHour, motorcyclePercent: explicitPercent, clearanceSeconds, durationSeconds, crashLaneId, crashKmh, mixPlace }) {
   const profile = SITE_TRAFFIC_PROFILES[plan.trafficProfile ?? "single"];
   trips ??= profile.trips;
   requireValid(Number.isSafeInteger(seed) && seed >= 0, "Expected a nonnegative seed");
-  for (const [key, value] of Object.entries({ trips, vehiclesPerHour, motorcyclePercent, clearanceSeconds, durationSeconds, crashKmh })) {
+  for (const [key, value] of Object.entries({ trips, vehiclesPerHour, motorcyclePercent: explicitPercent, clearanceSeconds, durationSeconds, crashKmh })) {
     const { min, max } = SITE_TRAFFIC_LIMITS[key];
     requireValid(value === undefined || Number.isSafeInteger(value) && value >= min && value <= max,
       `Expected ${key} to be an integer between ${min} and ${max}`);
@@ -326,6 +327,9 @@ function trafficForPlan(plan, { seed = 42, trips, vehiclesPerHour, motorcyclePer
     "Clearance time requires a closure or crash traffic profile");
   requireValid((crashLaneId === undefined && crashKmh === undefined) || profile.crashTicks,
     "Crash lane and speed require a crash traffic profile");
+  // The run's own share, else the place's, else its country's default, else undefined (the original every-third rule).
+  const motorcycleMix = resolveVehicleMix({ explicit: explicitPercent, place: mixPlace, origin: plan.map.import_metadata.area.origin });
+  const motorcyclePercent = motorcycleMix.percent;
   const defaultEventTicks = profile.closureTicks ?? profile.crashTicks ?? 0;
   const eventTicks = clearanceSeconds === undefined ? defaultEventTicks : clearanceSeconds * STEP_HZ;
   const candidates = plan.routes ?? [plan.route];
@@ -345,11 +349,11 @@ function trafficForPlan(plan, { seed = 42, trips, vehiclesPerHour, motorcyclePer
   // so allow the same drive-and-drain time as a package run, with at least five minutes after the last departure.
   const durationTicks = durationSeconds !== undefined ? durationSeconds * STEP_HZ :
     region ? Math.min(30 * 60 * STEP_HZ, minDurationTicks + Math.max(5 * 60 * STEP_HZ, drainTicks(plan.map, routes, trips))) : undefined;
-  return { seed, trips, vehiclesPerHour, motorcyclePercent, routes, eventTicks, departures, minDurationTicks, durationTicks };
+  return { seed, trips, vehiclesPerHour, motorcyclePercent, motorcycleMix, routes, eventTicks, departures, minDurationTicks, durationTicks };
 }
 
 export function previewSiteScenario(plan, settings = {}) {
-  const { routes, eventTicks, minDurationTicks, durationTicks, seed, trips, vehiclesPerHour, motorcyclePercent } = trafficForPlan(plan, settings);
+  const { routes, eventTicks, minDurationTicks, durationTicks, seed, trips, vehiclesPerHour, motorcyclePercent, motorcycleMix } = trafficForPlan(plan, settings);
   const compile = compileRoutes(plan.map);
   const diagnostics = [...plan.diagnostics];
   if (durationTicks !== undefined && durationTicks < minDurationTicks) {
@@ -368,7 +372,7 @@ export function previewSiteScenario(plan, settings = {}) {
     return { ...route, path_m };
   });
   return { routes: routePaths, candidateCount: plan.routes.length,
-    traffic: { seed, trips, vehiclesPerHour, motorcyclePercent, clearanceSeconds: eventTicks ? eventTicks / STEP_HZ : null,
+    traffic: { seed, trips, vehiclesPerHour, motorcyclePercent, motorcycleMix, clearanceSeconds: eventTicks ? eventTicks / STEP_HZ : null,
       ...(durationTicks !== undefined && { durationSeconds: durationTicks / STEP_HZ }) },
     signals: approximateSignalPlans(plan.map).map(({ cycle, phases, source }) => ({ cycle_s: cycle / STEP_HZ, source,
       phases: phases.map(({ group, start, end }) => ({ group_id: group.id, green_from_s: start / STEP_HZ, green_until_s: end / STEP_HZ })) })),
@@ -382,7 +386,7 @@ export function createApproximateSiteScenario(plan, settings = {}) {
   const { route, walking, turnCalendar, trafficProfile = "single" } = plan;
   const profile = SITE_TRAFFIC_PROFILES[trafficProfile];
   const { ambientWeather, tunnelClearanceM, clearanceSeconds, crashLaneId, crashKmh } = settings;
-  const { seed, trips, vehiclesPerHour, motorcyclePercent, routes, eventTicks, departures, minDurationTicks,
+  const { seed, trips, vehiclesPerHour, motorcyclePercent, motorcycleMix, routes, eventTicks, departures, minDurationTicks,
     durationTicks: configuredTicks } = trafficForPlan(plan, settings);
   requireValid(configuredTicks === undefined || configuredTicks >= minDurationTicks,
     `Simulation duration must be at least ${Math.ceil(minDurationTicks / STEP_HZ)} seconds to include the demand and incident window`);
@@ -444,7 +448,7 @@ export function createApproximateSiteScenario(plan, settings = {}) {
     step_ns: STEP_NS, duration_ticks: durationTicks, closed_loop: { model: "lane-following-v1" },
     ...(turnCalendar && map.route_restrictions?.some(rule => rule.calendar) && { turn_calendar: turnCalendar }),
     source: map.import_metadata.source, generation: { version: "site-osm-v1", seed, trips, route,
-      ...overrides,
+      ...overrides, ...(mixRecord(motorcycleMix) && { motorcycle_mix: mixRecord(motorcycleMix) }),
       ...(!single && { traffic_profile: trafficProfile, routes }), ...(closure && { closure }),
       area: map.import_metadata.area, driving_side: drivingSide, model_status: "approximate-synthetic-controls",
       ...(walking && { walking }),

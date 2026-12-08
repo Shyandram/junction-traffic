@@ -1,0 +1,10 @@
+{
+  "schema": "junction-v08-tolerance-lock-v1",
+  "file": "research/v08/tolerances.json",
+  "sha256": "c3d7ea799d8aa77c7d75a552a4983dc5c20b8df5b9b88952e9a5e01e070c5332",
+  "also_locked": {
+    "meso-scenario-catalog.json": "d9fc0b46a8a02c6f35671164d59fd27e4e11bc13c6f715ee72a830202c288b2f",
+    "node-examples.json": "dba6d75b67be4c28f234aa2a48920cb181dcb0d50809cc6331e8dbee67e89fd4"
+  },
+  "note": "Written after the register was finalised and before any v0.8 comparison or measurement run. Changing a locked file requires a register row and a new lock (register section 0)."
+}

@@ -1,0 +1,7 @@
+{
+  "round": 2,
+  "frozen": true,
+  "arm": "g3",
+  "commit": "fe0549da25d718e75f0192bfbffbcc581410aa65",
+  "rule": "K-491, K-494: g3 is frozen at this commit; after it only documents and data may change; the confirmation on seeds 101 to 103 runs once"
+}

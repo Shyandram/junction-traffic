@@ -304,11 +304,12 @@ StepActions parse_step_actions(const std::string& line, const Scenario& scenario
         "pedestrian_speed_caps", "vehicle_failures", "vehicle_repairs",
         "emergency_signals", "pedestrian_arrivals", "pedestrian_incident_arrivals"
     };
+    const bool live_controls = scenario.live.present;  // v0.8: the "controls" key exists only behind closed_loop.live_controls
     std::size_t idx = 0, max = 0;
     yyjson_val* k = nullptr, *v = nullptr;
     yyjson_obj_foreach(root, idx, max, k, v) {
         std::string ks(yyjson_get_str(k), yyjson_get_len(k));
-        if (kAllowedRoot.count(ks) == 0 && !(ks == "retire" && scenario.long_run.retire)) {  // W-01: only behind closed_loop.long_run
+        if (kAllowedRoot.count(ks) == 0 && !(ks == "retire" && scenario.long_run.retire) && !(ks == "controls" && live_controls)) {  // W-01: only behind closed_loop.long_run
             throw std::runtime_error("Invalid synchronous boundary fields");
         }
     }
@@ -318,6 +319,7 @@ StepActions parse_step_actions(const std::string& line, const Scenario& scenario
 
     StepActions actions;
     if (auto* rows = yyjson_obj_get(root, "retire")) actions.retire = parse_retire_ids(rows);  // W-01
+    if (auto* rows = yyjson_obj_get(root, "controls")) actions.controls = parse_live_controls(rows);  // v0.8
     if (auto* rows = yyjson_obj_get(root,"vehicle_failures"); rows && !yyjson_is_null(rows)) {
         if (!yyjson_is_arr(rows)) throw std::runtime_error("Expected vehicle failures array");
         std::size_t i,n;
@@ -2398,12 +2400,12 @@ void write_flow(const FlowCheckpoint& flow,const std::string& path) {
     }
 }
 
-void stream_world_jsonl(const Scenario& scenario, std::FILE* out) {
+void stream_world_jsonl(Scenario& scenario, std::FILE* out) {
     stream_world_jsonl(scenario, out, {}, false);
 }
 
 void stream_world_jsonl(
-    const Scenario& scenario,
+    Scenario& scenario,
     std::FILE* out,
     const std::string& actions_path,
     bool stdin_actions,

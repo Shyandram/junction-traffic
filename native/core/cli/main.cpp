@@ -96,7 +96,7 @@ int main(int argc, char** argv) {
             (!junction::world::stream_recording_jsonl(scenario_path, stdout, record_stride) &&
              !junction::world::stream_planar_impact_jsonl(scenario_path, stdout, record_stride) &&
              !junction::world::stream_capacity_jsonl(scenario_path, stdout, record_stride))) {
-            const auto scenario = junction::world::load_scenario(scenario_path);
+            auto scenario = junction::world::load_scenario(scenario_path);  // non-const: live controls edit it in place
             junction::world::stream_world_jsonl(scenario, stdout, actions_path, stdin_actions,
                 restore_flow_path, checkpoint_flow_path, record_stride);
         }

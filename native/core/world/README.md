@@ -200,3 +200,7 @@ driver commits to an in-lane offset. These events identify the driver with
 `longitudinal_path: "scalar"` for vehicles using the interaction solver.
 
 With `reaction` or `jerk` on, the response buffer (reaction time plus `braking / (2 * jerk)`) also sets the admission speed of a boundary arrival (`admission_stop_speed` in `world.cpp`), the rest snap covers a buffered stationary stop so a car at a stop line reaches exact rest (`longitudinal.cpp`), and a car the brake ramp carried past a single-lane hold line keeps the hold until it has the permission; OFF is unchanged.
+
+## Live controls (v0.8)
+
+`closed_loop.live_controls` (`live_controls.h`) lets a step action carry `controls`, an array applied at the boundary before that step's tick: `demand` (stream rates, vehicle mix), `weather` (ambient state from this tick on), `signals` (repeating programs from this tick on), `speed_limits`, `lane_types` and `clear_traffic`. Without the block the key is refused and every package keeps its bytes (pinned by both neutrality pins). Demand, limit and lane-type controls hand the future arrivals to a live renewal process drawn from the block's streams (a splitmix64 stream seeded by package seed, rebuild count and stream index). Rules and constants: `docs/v08-live-controls.md`. The CLI loads the package into a non-const `Scenario` because live controls edit it in place.

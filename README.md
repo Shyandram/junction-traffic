@@ -30,9 +30,9 @@ node studio/server.mjs                           # 開啟 http://127.0.0.1:4400/
 
 Windows、測試指令與環境變數見 [BUILDING.en.md](BUILDING.en.md)。
 
-## 網站上的瀏覽器示範
+## 網站上的瀏覽器 Studio
 
-[網站](https://shyandram.github.io/junction-traffic/)附一個不用安裝的瀏覽器示範。它用的是早期的 JavaScript 引擎，已凍結、不再更新，結果和 C++ 核心不同，只適合體驗操作。完整功能請依上面的步驟在本機執行 Studio。
+[網站](https://shyandram.github.io/junction-traffic/studio/)有一個不用安裝的 Studio：JavaScript 沙盒在瀏覽器裡即時執行（早期引擎，已凍結，結果和 C++ 核心不同），另有 15 段 C++ 核心的預錄重播，可看 3D、時間軸與碰撞力學圖。預錄不能改參數重跑；可調參數、蓋路、地圖框選與實驗需要依上面的步驟在本機執行 Studio。網站上另附更早的[簡易示範](https://shyandram.github.io/junction-traffic/demo/)。
 
 ## 現況與限制
 

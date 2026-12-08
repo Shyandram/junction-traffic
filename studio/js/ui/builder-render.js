@@ -4,6 +4,7 @@ import { junctionCorners } from "./builder-corners.js";
 import { offsetPolyline, sliceByS, polylineLength } from "./builder-geom.js";
 import { junctionAt, nodeArms, roadHalfWidth, roadPoints } from "./builder-model.js";
 import { drawMarkers, drawSpeedBands } from "./builder-render-extras.js";
+import { drawPieces } from "./builder-render-pieces.js";
 import { gridLines, scaleBar, worldToScreen } from "./builder-view.js";
 
 const CONTROL_SHORT = { none: "", priority: "優先", yield: "讓", stop: "停", all_way_stop: "四向停", signal: "號誌" };
@@ -78,6 +79,9 @@ export function drawBuilder(ctx, scene) {
       ctx.stroke();
     }
   }
+  // interchange pieces (UI-7)
+  if (scene.pieces?.length) drawPieces(ctx, { pieces: scene.pieces, view, colors, selection, translucent: scene.translucent !== false });
+
   // lane markings
   ctx.lineWidth = 1;
   for (const road of doc.roads) {

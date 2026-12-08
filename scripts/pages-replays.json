@@ -1,0 +1,222 @@
+{
+  "schema": "junction-pages-replays-config-v1",
+  "note": "Synthetic scenes only. Each one is exported by the named generator and streamed by the C++ core (build-pages-replays.mjs). A coarser record stride is used when a file passes the budget.",
+  "budget": {
+    "perReplayBytes": 4194304,
+    "totalBytes": 41943040
+  },
+  "privateWords": [
+    "junction-trafficsim",
+    "amit",
+    "ankeng",
+    "ngsim"
+  ],
+  "replays": [
+    {
+      "id": "signal-junction-mixed",
+      "group": "道路與號誌",
+      "title": "號誌路口：汽車與機車混流",
+      "summary": "十字路口兩相位號誌，35% 機車，行人過街。",
+      "source": {
+        "kind": "sandbox",
+        "scenario": "junction",
+        "settings": {
+          "seed": 7
+        },
+        "durationS": 120
+      },
+      "glyph": "crossroad"
+    },
+    {
+      "id": "roundabout-crossing",
+      "group": "道路與號誌",
+      "title": "圓環出口：自行車與行人穿越",
+      "summary": "圓環出口的自行車與行人穿越，自行車優先。",
+      "source": {
+        "kind": "catalog",
+        "entry": "package-roundabout-crossing",
+        "options": {
+          "case": "cycle-priority"
+        }
+      },
+      "glyph": "roundabout"
+    },
+    {
+      "id": "unsignalised-taiwan",
+      "group": "道路與號誌",
+      "title": "無號誌路口：台灣規則",
+      "summary": "同級路口的讓行與通過，台灣規則。",
+      "source": {
+        "kind": "catalog",
+        "entry": "package-jurisdiction",
+        "options": {
+          "case": "taiwan"
+        }
+      },
+      "glyph": "crossroad"
+    },
+    {
+      "id": "freeway-merge",
+      "group": "高速公路與交流道",
+      "title": "雙入口匯流與低速跟車",
+      "summary": "兩個入口的匯流，帶速接近的預測放行。",
+      "source": {
+        "kind": "catalog",
+        "entry": "package-merge-stages",
+        "options": {
+          "case": "rolling_with_leader"
+        }
+      },
+      "glyph": "merge"
+    },
+    {
+      "id": "freeway-exit",
+      "group": "高速公路與交流道",
+      "title": "高速公路出口與匝道",
+      "summary": "主線車流經出口車道駛入匝道，匝道開放。",
+      "source": {
+        "kind": "catalog",
+        "entry": "package-freeway-exit",
+        "options": {
+          "variant": "ramp-open"
+        }
+      },
+      "glyph": "exit"
+    },
+    {
+      "id": "interchange-diamond",
+      "group": "高速公路與交流道",
+      "title": "菱形交流道",
+      "summary": "蓋路範本「菱形交流道」，預設參數。",
+      "source": {
+        "kind": "piece",
+        "template": "diamond",
+        "durationS": 60,
+        "seed": 3,
+        "demandScale": 0.2
+      },
+      "glyph": "diamond"
+    },
+    {
+      "id": "interchange-cloverleaf",
+      "group": "高速公路與交流道",
+      "title": "完整苜蓿葉交流道",
+      "summary": "蓋路範本「完整苜蓿葉型」，環道旁有車流交織。",
+      "source": {
+        "kind": "piece",
+        "template": "cloverleaf",
+        "durationS": 60,
+        "seed": 3,
+        "demandScale": 0.2
+      },
+      "glyph": "cloverleaf"
+    },
+    {
+      "id": "pedestrian-crossing",
+      "group": "行人與穿越",
+      "title": "行人沿步行網過街",
+      "summary": "行人在路緣等候後穿越，駕駛依號誌行駛。",
+      "source": {
+        "kind": "catalog",
+        "entry": "package-red-pedestrian",
+        "options": {
+          "case": "itinerary"
+        }
+      },
+      "glyph": "crosswalk"
+    },
+    {
+      "id": "pedestrian-collision",
+      "group": "碰撞與損壞",
+      "title": "車撞行人：人體拋出與落地",
+      "summary": "休旅車 40 km/h 撞上側向穿越的行人，人體以 ragdoll 受撞、拋出並落地（核心的行人撞擊關鍵案例）。",
+      "source": {
+        "kind": "keycase",
+        "case": "pedestrian",
+        "kmh": 40,
+        "front": "suv"
+      },
+      "glyph": "crash"
+    },
+    {
+      "id": "rider-collision",
+      "group": "碰撞與損壞",
+      "title": "汽車撞機車：騎士受撞",
+      "summary": "汽車與機車以接近 90 度相撞（ISO 13232 構型 2 的情境），騎士的 ragdoll 與車體分離（核心的機車撞擊關鍵案例，不是 ISO 試驗的重現）。",
+      "source": {
+        "kind": "keycase",
+        "case": "motorcycle",
+        "config": 2
+      },
+      "glyph": "crash"
+    },
+    {
+      "id": "pileup",
+      "group": "碰撞與損壞",
+      "title": "五車連環追撞",
+      "summary": "五輛車的連環追撞與損壞。",
+      "source": {
+        "kind": "catalog",
+        "entry": "package-pileup",
+        "options": {
+          "vehicles": "5"
+        }
+      },
+      "glyph": "crash"
+    },
+    {
+      "id": "road-incident-detour",
+      "group": "道路事件",
+      "title": "道路事件：落石與改道",
+      "summary": "落石占道後的限制與改道。",
+      "source": {
+        "kind": "catalog",
+        "entry": "package-road-incident",
+        "options": {
+          "variant": "detour"
+        }
+      },
+      "glyph": "incident"
+    },
+    {
+      "id": "bridge-tunnel",
+      "group": "道路事件",
+      "title": "橋面下陷與隧道改道",
+      "summary": "橋面分段恢復，車流改走隧道。",
+      "source": {
+        "kind": "catalog",
+        "entry": "package-bridge-settlement",
+        "options": {
+          "variant": "staged"
+        }
+      },
+      "glyph": "bridge"
+    },
+    {
+      "id": "weather-fog",
+      "group": "感測與天氣",
+      "title": "霧中的行人與駕駛視線",
+      "summary": "行人在霧中，駕駛視線與雷達反應。",
+      "source": {
+        "kind": "catalog",
+        "entry": "package-driver-visibility",
+        "options": {
+          "case": "fog"
+        }
+      },
+      "glyph": "weather"
+    },
+    {
+      "id": "vehicle-fire",
+      "group": "感測與天氣",
+      "title": "車輛起火煙霧",
+      "summary": "故障車起火，煙流隨風影響視線與光達。",
+      "source": {
+        "kind": "catalog",
+        "entry": "package-vehicle-fire",
+        "options": {}
+      },
+      "glyph": "weather"
+    }
+  ]
+}

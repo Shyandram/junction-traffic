@@ -50,13 +50,15 @@ export class DetectorCounter {
 
 
 export function runLongCase({ scenario, demand = "heavy", seed = 1, planner = rule.NAME, front_m, rear_m, margin_m, distance_m, w10, w11, w11_merge, w12, full, detector_m = null,
-  checkpointM = HEAP_CHECKPOINT_M, cliPath } = {}) {
+  checkpointM = HEAP_CHECKPOINT_M, cliPath, options = null } = {}) {
   const entry = PLANNERS.get(planner);
   if (!entry) throw new Error(`planner must be one of ${[...PLANNERS.keys()].join(", ")}: ${planner}`);
   const policy = entry.createPlanner();
   const episode = new LongEpisode({ scenarioId: scenario, seed, demand, ...(front_m !== undefined && { front_m }), ...(rear_m !== undefined && { rear_m }),
     ...(margin_m !== undefined && { margin_m }), ...(distance_m !== undefined && { distance_m }), ...(w10 !== undefined && { w10 }), ...(w11 !== undefined && { w11 }), ...(w11_merge !== undefined && { w11_merge }), ...(w12 !== undefined && { w12 }), ...(full !== undefined && { full }),
-    ...(checkpointM !== null && { heapCheckpointM: checkpointM }), ...(cliPath && { cliPath }) });
+    ...(checkpointM !== null && { heapCheckpointM: checkpointM }), ...(cliPath && { cliPath }),
+    // v0.8: extra LongEpisode options (`ghostFix`, later `mesoCoupling`) by name; absent or null adds nothing, so every v0.5 caller is unchanged.
+    ...(options ?? {}) });
   const detector = detector_m === null ? null : new DetectorCounter({ station_m: detector_m, egoId: "ego", dt_s: episode.build.long.dt_s });
   try {
     let result = episode.reset();
@@ -69,7 +71,7 @@ export function runLongCase({ scenario, demand = "heavy", seed = 1, planner = ru
     const gates = evaluateLongGates(record);
     return {
       args: { scenario, demand, seed, planner, planner_version: policy.version, front_m: episode.build.long.front_m, rear_m: episode.build.long.rear_m, margin_m: episode.build.long.margin_m,
-        distance_m: episode.build.long.distance_m, w10: episode.build.long.w10, w11: episode.build.long.w11 ?? false, w11_merge: episode.build.long.w11 ? episode.build.long.min_headway.merge !== false : null, w12: episode.build.long.w12 ?? false, full: episode.build.long.full, detector_m, checkpoint_m: checkpointM },
+        distance_m: episode.build.long.distance_m, ...(options && { options }), w10: episode.build.long.w10, w11: episode.build.long.w11 ?? false, w11_merge: episode.build.long.w11 ? episode.build.long.min_headway.merge !== false : null, w12: episode.build.long.w12 ?? false, full: episode.build.long.full, detector_m, checkpoint_m: checkpointM },
       end_reason: record.benchmark.end_reason, progress_m: record.benchmark.progress_m, travel_time_s: record.benchmark.travel_time_s, mean_speed_mps: record.benchmark.mean_speed_mps,
       metrics: record.benchmark.metrics, long: record.long, gates, node_maxrss_mib: process.resourceUsage().maxRSS / 1024,
       detector: detector ? { station_m: detector_m, egoTick: detector.egoTick, flow: detector.flow(), crossings: detector.crossings.length } : null,

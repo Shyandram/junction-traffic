@@ -1,0 +1,10 @@
+{
+  "fps": 25, "size": [1280, 720], "fov": 62, "start_s": 22, "duration_s": 24, "speed": 1.0, "seed": 7, "poster_s": 7,
+  "weather": {"cloudiness": 15, "precipitation": 0, "sun_altitude_angle": 55, "sun_azimuth_angle": 200, "fog_density": 0, "fog_distance": 0, "wetness": 0},
+  "blueprints": {"heavy_vehicle": "vehicle.carlamotors.european_hgv"},
+  "camera_attributes": {"exposure_compensation": -1.0},
+  "camera": [
+    {"t": 0,  "pos": [-75, -125, 32], "look": [0, -45, 0]},
+    {"t": 24, "pos": [-30, -130, 32], "look": [30, -70, 0]}
+  ]
+}

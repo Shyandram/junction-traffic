@@ -1,0 +1,3526 @@
+{
+ "schema": "junction-v08-meso-vs-sumo-v1",
+ "note": "judged by research/v08/judge.mjs against the locked tolerances.json; every verdict is as the judge gave it",
+ "sumo_version": "Eclipse SUMO sumo 1.28.0",
+ "tolerances_sha256": "c3d7ea799d8aa77c7d75a552a4983dc5c20b8df5b9b88952e9a5e01e070c5332",
+ "cases": {
+  "S1": {
+   "requested": 1077,
+   "arms": {
+    "cpp-ltm-holes-off": {
+     "completed": 1077,
+     "non_vacuous": {
+      "ratio": 5.552749999999999,
+      "section": "A3",
+      "ok": true
+     },
+     "discharge": {
+      "sections": [
+       "A4"
+      ],
+      "saturated_bins": 29,
+      "rate_veh_per_s": 0.5988505747126437,
+      "reference_veh_per_s": 0.5988023952095809,
+      "relative_diff": 0.00008045977011486792
+     },
+     "output_sha256": "caab87389f4582fe69c64547e3c21024aa65f28d5ea03d01eeb6bafa423313f1",
+     "wall_s": 0.034
+    },
+    "cpp-ltm": {
+     "completed": 1077,
+     "non_vacuous": {
+      "ratio": 3.8860064999999993,
+      "section": "A1",
+      "ok": true
+     },
+     "discharge": {
+      "sections": [
+       "A4"
+      ],
+      "saturated_bins": 29,
+      "rate_veh_per_s": 0.5988505747126437,
+      "reference_veh_per_s": 0.5988023952095809,
+      "relative_diff": 0.00008045977011486792
+     },
+     "output_sha256": "fa494147850fa6389dddc7e6945660615885167c242c1c53cbe64048aa08e2fb",
+     "wall_s": 0.038
+    },
+    "js-fifo": {
+     "completed": 1077,
+     "non_vacuous": {
+      "ratio": 5.552749999999999,
+      "section": "A4",
+      "ok": true
+     },
+     "discharge": {
+      "sections": [
+       "A4"
+      ],
+      "saturated_bins": 20,
+      "rate_veh_per_s": 0.5991666666666666,
+      "reference_veh_per_s": 0.5988023952095809,
+      "relative_diff": 0.0006083333333331685
+     },
+     "output_sha256": null,
+     "wall_s": 0.523
+    },
+    "sumo-meso-ltm": {
+     "completed": 1077,
+     "non_vacuous": {
+      "ratio": 4.807929999999999,
+      "section": "A2",
+      "ok": true
+     },
+     "discharge": {
+      "sections": [
+       "A4"
+      ],
+      "saturated_bins": 30,
+      "rate_veh_per_s": 0.565,
+      "reference_veh_per_s": 0.5988023952095809,
+      "relative_diff": -0.05645000000000018
+     },
+     "summary": {
+      "time": 3599.99,
+      "loaded": 1077,
+      "inserted": 1077,
+      "running": 0,
+      "waiting": 0,
+      "ended": 1077,
+      "arrived": 1077
+     },
+     "readback_ok": true,
+     "connections": {
+      "src>A1": [
+       "0>0",
+       "0>1",
+       "1>0",
+       "1>1"
+      ],
+      "A1>A2": [
+       "0>0",
+       "0>1",
+       "1>0",
+       "1>1"
+      ],
+      "A2>A3": [
+       "0>0",
+       "0>1",
+       "1>0",
+       "1>1"
+      ],
+      "A3>A4": [
+       "0>0",
+       "0>1",
+       "1>0",
+       "1>1"
+      ],
+      "A4>B": [
+       "0>0",
+       "1>0"
+      ]
+     },
+     "args": [
+      "--net-file",
+      "net.net.xml",
+      "--route-files",
+      "routes.rou.xml",
+      "--additional-files",
+      "edgedata.add.xml",
+      "--step-length",
+      "0.01",
+      "--begin",
+      "0",
+      "--end",
+      "3600",
+      "--time-to-teleport",
+      "-1",
+      "--seed",
+      "1",
+      "--tripinfo-output",
+      "tripinfo.xml",
+      "--summary-output",
+      "summary.xml",
+      "--no-step-log",
+      "true",
+      "--duration-log.statistics",
+      "true",
+      "--mesosim",
+      "true",
+      "--meso-ltm",
+      "true",
+      "--meso-edgelength",
+      "2500",
+      "--meso-tauff",
+      "1.47",
+      "--meso-taufj",
+      "1.47",
+      "--meso-taujf",
+      "1.47",
+      "--meso-taujj",
+      "1",
+      "--meso-junction-control",
+      "false",
+      "--meso-overtaking",
+      "false"
+     ],
+     "wall_s": 2.904
+    },
+    "sumo-meso": {
+     "completed": 1077,
+     "non_vacuous": {
+      "ratio": 5.546069999999999,
+      "section": "A2",
+      "ok": true
+     },
+     "discharge": {
+      "sections": [
+       "A4"
+      ],
+      "saturated_bins": 30,
+      "rate_veh_per_s": 0.565,
+      "reference_veh_per_s": 0.5988023952095809,
+      "relative_diff": -0.05645000000000018
+     },
+     "summary": {
+      "time": 3599.99,
+      "loaded": 1077,
+      "inserted": 1077,
+      "running": 0,
+      "waiting": 0,
+      "ended": 1077,
+      "arrived": 1077
+     },
+     "readback_ok": true,
+     "connections": {
+      "src>A1": [
+       "0>0",
+       "0>1",
+       "1>0",
+       "1>1"
+      ],
+      "A1>A2": [
+       "0>0",
+       "0>1",
+       "1>0",
+       "1>1"
+      ],
+      "A2>A3": [
+       "0>0",
+       "0>1",
+       "1>0",
+       "1>1"
+      ],
+      "A3>A4": [
+       "0>0",
+       "0>1",
+       "1>0",
+       "1>1"
+      ],
+      "A4>B": [
+       "0>0",
+       "1>0"
+      ]
+     },
+     "args": [
+      "--net-file",
+      "net.net.xml",
+      "--route-files",
+      "routes.rou.xml",
+      "--additional-files",
+      "edgedata.add.xml",
+      "--step-length",
+      "0.01",
+      "--begin",
+      "0",
+      "--end",
+      "3600",
+      "--time-to-teleport",
+      "-1",
+      "--seed",
+      "1",
+      "--tripinfo-output",
+      "tripinfo.xml",
+      "--summary-output",
+      "summary.xml",
+      "--no-step-log",
+      "true",
+      "--duration-log.statistics",
+      "true",
+      "--mesosim",
+      "true",
+      "--meso-edgelength",
+      "2500",
+      "--meso-tauff",
+      "1.47",
+      "--meso-taufj",
+      "1.47",
+      "--meso-taujf",
+      "1.47",
+      "--meso-taujj",
+      "1",
+      "--meso-junction-control",
+      "false",
+      "--meso-overtaking",
+      "false"
+     ],
+     "wall_s": 2.899
+    },
+    "sumo-micro": {
+     "completed": 1077,
+     "non_vacuous": {
+      "ratio": 1.2888224999999998,
+      "section": "B",
+      "ok": true
+     },
+     "discharge": {
+      "sections": [
+       "A4"
+      ],
+      "saturated_bins": 0,
+      "rate_veh_per_s": null,
+      "reference_veh_per_s": 0.5988023952095809,
+      "relative_diff": null
+     },
+     "summary": {
+      "time": 3599.99,
+      "loaded": 1077,
+      "inserted": 1077,
+      "running": 0,
+      "waiting": 0,
+      "ended": 1077,
+      "arrived": 1077
+     },
+     "readback_ok": true,
+     "connections": {
+      "src>A1": [
+       "0>0",
+       "0>1",
+       "1>0",
+       "1>1"
+      ],
+      "A1>A2": [
+       "0>0",
+       "0>1",
+       "1>0",
+       "1>1"
+      ],
+      "A2>A3": [
+       "0>0",
+       "0>1",
+       "1>0",
+       "1>1"
+      ],
+      "A3>A4": [
+       "0>0",
+       "0>1",
+       "1>0",
+       "1>1"
+      ],
+      "A4>B": [
+       "0>0",
+       "1>0"
+      ]
+     },
+     "args": [
+      "--net-file",
+      "net.net.xml",
+      "--route-files",
+      "routes.rou.xml",
+      "--additional-files",
+      "edgedata.add.xml",
+      "--step-length",
+      "0.01",
+      "--begin",
+      "0",
+      "--end",
+      "3600",
+      "--time-to-teleport",
+      "-1",
+      "--seed",
+      "1",
+      "--tripinfo-output",
+      "tripinfo.xml",
+      "--summary-output",
+      "summary.xml",
+      "--no-step-log",
+      "true",
+      "--duration-log.statistics",
+      "true"
+     ],
+     "wall_s": 17.047
+    }
+   },
+   "pairs": [
+    {
+     "junction": "cpp-ltm-holes-off",
+     "sumo": "sumo-meso-ltm",
+     "density_mae_over_kj": 0.046364929166666666,
+     "max_onset_diff_s": 300,
+     "max_dissipation_diff_s": 300,
+     "unmatched": 2,
+     "completed_a": 1077,
+     "completed_b": 1077,
+     "requested": 1077,
+     "completed_fraction_diff": 0,
+     "mean_travel_a_s": 423.4833333333333,
+     "mean_travel_b_s": 477.8833333333332,
+     "travel_time_rel": 0.11383531545356244,
+     "per_section": {
+      "A1": {
+       "density_mae": 4.539077777777778,
+       "onset_diff_s": null,
+       "dissipation_diff_s": null,
+       "unmatched": 1
+      },
+      "A2": {
+       "density_mae": 9.185788888888888,
+       "onset_diff_s": 300,
+       "dissipation_diff_s": 0,
+       "unmatched": 0
+      },
+      "A3": {
+       "density_mae": 8.567780555555554,
+       "onset_diff_s": 0,
+       "dissipation_diff_s": 0,
+       "unmatched": 0
+      },
+      "A4": {
+       "density_mae": 7.435750000000003,
+       "onset_diff_s": 0,
+       "dissipation_diff_s": 300,
+       "unmatched": 0
+      },
+      "B": {
+       "density_mae": 1.1815555555555555,
+       "onset_diff_s": null,
+       "dissipation_diff_s": null,
+       "unmatched": 1
+      }
+     }
+    },
+    {
+     "junction": "cpp-ltm-holes-off",
+     "sumo": "sumo-meso",
+     "density_mae_over_kj": 0.13325309583333333,
+     "max_onset_diff_s": 300,
+     "max_dissipation_diff_s": 300,
+     "unmatched": 2,
+     "completed_a": 1077,
+     "completed_b": 1077,
+     "requested": 1077,
+     "completed_fraction_diff": 0,
+     "mean_travel_a_s": 423.4833333333333,
+     "mean_travel_b_s": 477.8833333333332,
+     "travel_time_rel": 0.11383531545356244,
+     "per_section": {
+      "A1": {
+       "density_mae": 16.395994444444444,
+       "onset_diff_s": null,
+       "dissipation_diff_s": null,
+       "unmatched": 1
+      },
+      "A2": {
+       "density_mae": 14.786183333333334,
+       "onset_diff_s": 300,
+       "dissipation_diff_s": 300,
+       "unmatched": 0
+      },
+      "A3": {
+       "density_mae": 21.468008333333334,
+       "onset_diff_s": 0,
+       "dissipation_diff_s": 0,
+       "unmatched": 0
+      },
+      "A4": {
+       "density_mae": 35.00365555555556,
+       "onset_diff_s": 0,
+       "dissipation_diff_s": 0,
+       "unmatched": 0
+      },
+      "B": {
+       "density_mae": 1.1815555555555555,
+       "onset_diff_s": null,
+       "dissipation_diff_s": null,
+       "unmatched": 1
+      }
+     }
+    },
+    {
+     "junction": "cpp-ltm-holes-off",
+     "sumo": "sumo-micro",
+     "density_mae_over_kj": 0.14369825416666665,
+     "max_onset_diff_s": 300,
+     "max_dissipation_diff_s": 300,
+     "unmatched": 3,
+     "completed_a": 1077,
+     "completed_b": 1077,
+     "requested": 1077,
+     "completed_fraction_diff": 0,
+     "mean_travel_a_s": 423.4833333333333,
+     "mean_travel_b_s": 224.59593314763237,
+     "travel_time_rel": 0.8855342899506885,
+     "per_section": {
+      "A1": {
+       "density_mae": 1.6149166666666674,
+       "onset_diff_s": null,
+       "dissipation_diff_s": null,
+       "unmatched": 0
+      },
+      "A2": {
+       "density_mae": 9.04893888888889,
+       "onset_diff_s": null,
+       "dissipation_diff_s": null,
+       "unmatched": 1
+      },
+      "A3": {
+       "density_mae": 29.694808333333338,
+       "onset_diff_s": null,
+       "dissipation_diff_s": null,
+       "unmatched": 1
+      },
+      "A4": {
+       "density_mae": 50.179516666666665,
+       "onset_diff_s": null,
+       "dissipation_diff_s": null,
+       "unmatched": 1
+      },
+      "B": {
+       "density_mae": 5.260655555555556,
+       "onset_diff_s": 300,
+       "dissipation_diff_s": 300,
+       "unmatched": 0
+      }
+     }
+    },
+    {
+     "junction": "cpp-ltm",
+     "sumo": "sumo-meso-ltm",
+     "density_mae_over_kj": 0.04352913749999999,
+     "max_onset_diff_s": 0,
+     "max_dissipation_diff_s": 300,
+     "unmatched": 1,
+     "completed_a": 1077,
+     "completed_b": 1077,
+     "requested": 1077,
+     "completed_fraction_diff": 0,
+     "mean_travel_a_s": 423.4833333333333,
+     "mean_travel_b_s": 477.8833333333332,
+     "travel_time_rel": 0.11383531545356244,
+     "per_section": {
+      "A1": {
+       "density_mae": 3.9238416666666667,
+       "onset_diff_s": 0,
+       "dissipation_diff_s": 0,
+       "unmatched": 0
+      },
+      "A2": {
+       "density_mae": 4.430852777777777,
+       "onset_diff_s": 0,
+       "dissipation_diff_s": 0,
+       "unmatched": 0
+      },
+      "A3": {
+       "density_mae": 7.869244444444441,
+       "onset_diff_s": 0,
+       "dissipation_diff_s": 0,
+       "unmatched": 0
+      },
+      "A4": {
+       "density_mae": 11.61393055555555,
+       "onset_diff_s": 0,
+       "dissipation_diff_s": 300,
+       "unmatched": 0
+      },
+      "B": {
+       "density_mae": 1.1815555555555555,
+       "onset_diff_s": null,
+       "dissipation_diff_s": null,
+       "unmatched": 1
+      }
+     }
+    },
+    {
+     "junction": "cpp-ltm",
+     "sumo": "sumo-meso",
+     "density_mae_over_kj": 0.09378475416666666,
+     "max_onset_diff_s": 300,
+     "max_dissipation_diff_s": 300,
+     "unmatched": 1,
+     "completed_a": 1077,
+     "completed_b": 1077,
+     "requested": 1077,
+     "completed_fraction_diff": 0,
+     "mean_travel_a_s": 423.4833333333333,
+     "mean_travel_b_s": 477.8833333333332,
+     "travel_time_rel": 0.11383531545356244,
+     "per_section": {
+      "A1": {
+       "density_mae": 9.832641666666666,
+       "onset_diff_s": 300,
+       "dissipation_diff_s": 300,
+       "unmatched": 0
+      },
+      "A2": {
+       "density_mae": 14.397630555555557,
+       "onset_diff_s": 0,
+       "dissipation_diff_s": 300,
+       "unmatched": 0
+      },
+      "A3": {
+       "density_mae": 14.229311111111114,
+       "onset_diff_s": 0,
+       "dissipation_diff_s": 0,
+       "unmatched": 0
+      },
+      "A4": {
+       "density_mae": 22.882030555555556,
+       "onset_diff_s": 0,
+       "dissipation_diff_s": 0,
+       "unmatched": 0
+      },
+      "B": {
+       "density_mae": 1.1815555555555555,
+       "onset_diff_s": null,
+       "dissipation_diff_s": null,
+       "unmatched": 1
+      }
+     }
+    },
+    {
+     "junction": "cpp-ltm",
+     "sumo": "sumo-micro",
+     "density_mae_over_kj": 0.13834777916666666,
+     "max_onset_diff_s": 300,
+     "max_dissipation_diff_s": 300,
+     "unmatched": 4,
+     "completed_a": 1077,
+     "completed_b": 1077,
+     "requested": 1077,
+     "completed_fraction_diff": 0,
+     "mean_travel_a_s": 423.4833333333333,
+     "mean_travel_b_s": 224.59593314763237,
+     "travel_time_rel": 0.8855342899506885,
+     "per_section": {
+      "A1": {
+       "density_mae": 7.334680555555557,
+       "onset_diff_s": null,
+       "dissipation_diff_s": null,
+       "unmatched": 1
+      },
+      "A2": {
+       "density_mae": 17.17480277777778,
+       "onset_diff_s": null,
+       "dissipation_diff_s": null,
+       "unmatched": 1
+      },
+      "A3": {
+       "density_mae": 26.603394444444447,
+       "onset_diff_s": null,
+       "dissipation_diff_s": null,
+       "unmatched": 1
+      },
+      "A4": {
+       "density_mae": 35.85831944444445,
+       "onset_diff_s": null,
+       "dissipation_diff_s": null,
+       "unmatched": 1
+      },
+      "B": {
+       "density_mae": 5.260655555555556,
+       "onset_diff_s": 300,
+       "dissipation_diff_s": 300,
+       "unmatched": 0
+      }
+     }
+    },
+    {
+     "junction": "js-fifo",
+     "sumo": "sumo-meso-ltm",
+     "density_mae_over_kj": 0.16880622916666665,
+     "max_onset_diff_s": 600,
+     "max_dissipation_diff_s": 300,
+     "unmatched": 3,
+     "completed_a": 1077,
+     "completed_b": 1077,
+     "requested": 1077,
+     "completed_fraction_diff": 0,
+     "mean_travel_a_s": 423.4833333333333,
+     "mean_travel_b_s": 477.8833333333332,
+     "travel_time_rel": 0.11383531545356244,
+     "per_section": {
+      "A1": {
+       "density_mae": 4.539077777777778,
+       "onset_diff_s": null,
+       "dissipation_diff_s": null,
+       "unmatched": 1
+      },
+      "A2": {
+       "density_mae": 18.634177777777776,
+       "onset_diff_s": null,
+       "dissipation_diff_s": null,
+       "unmatched": 1
+      },
+      "A3": {
+       "density_mae": 21.613127777777777,
+       "onset_diff_s": 600,
+       "dissipation_diff_s": 300,
+       "unmatched": 0
+      },
+      "A4": {
+       "density_mae": 21.53045833333334,
+       "onset_diff_s": 300,
+       "dissipation_diff_s": 300,
+       "unmatched": 0
+      },
+      "B": {
+       "density_mae": 46.220644444444446,
+       "onset_diff_s": null,
+       "dissipation_diff_s": null,
+       "unmatched": 1
+      }
+     }
+    },
+    {
+     "junction": "js-fifo",
+     "sumo": "sumo-meso",
+     "density_mae_over_kj": 0.19769370416666668,
+     "max_onset_diff_s": 600,
+     "max_dissipation_diff_s": 300,
+     "unmatched": 3,
+     "completed_a": 1077,
+     "completed_b": 1077,
+     "requested": 1077,
+     "completed_fraction_diff": 0,
+     "mean_travel_a_s": 423.4833333333333,
+     "mean_travel_b_s": 477.8833333333332,
+     "travel_time_rel": 0.11383531545356244,
+     "per_section": {
+      "A1": {
+       "density_mae": 16.395994444444444,
+       "onset_diff_s": null,
+       "dissipation_diff_s": null,
+       "unmatched": 1
+      },
+      "A2": {
+       "density_mae": 15.250427777777778,
+       "onset_diff_s": null,
+       "dissipation_diff_s": null,
+       "unmatched": 1
+      },
+      "A3": {
+       "density_mae": 19.586305555555555,
+       "onset_diff_s": 600,
+       "dissipation_diff_s": 300,
+       "unmatched": 0
+      },
+      "A4": {
+       "density_mae": 34.34243055555556,
+       "onset_diff_s": 300,
+       "dissipation_diff_s": 0,
+       "unmatched": 0
+      },
+      "B": {
+       "density_mae": 46.220644444444446,
+       "onset_diff_s": null,
+       "dissipation_diff_s": null,
+       "unmatched": 1
+      }
+     }
+    },
+    {
+     "junction": "js-fifo",
+     "sumo": "sumo-micro",
+     "density_mae_over_kj": 0.13835437083333335,
+     "max_onset_diff_s": 300,
+     "max_dissipation_diff_s": 300,
+     "unmatched": 2,
+     "completed_a": 1077,
+     "completed_b": 1077,
+     "requested": 1077,
+     "completed_fraction_diff": 0,
+     "mean_travel_a_s": 423.4833333333333,
+     "mean_travel_b_s": 224.59593314763237,
+     "travel_time_rel": 0.8855342899506885,
+     "per_section": {
+      "A1": {
+       "density_mae": 1.6149166666666674,
+       "onset_diff_s": null,
+       "dissipation_diff_s": null,
+       "unmatched": 0
+      },
+      "A2": {
+       "density_mae": 1.3261166666666662,
+       "onset_diff_s": null,
+       "dissipation_diff_s": null,
+       "unmatched": 0
+      },
+      "A3": {
+       "density_mae": 11.32841666666667,
+       "onset_diff_s": null,
+       "dissipation_diff_s": null,
+       "unmatched": 1
+      },
+      "A4": {
+       "density_mae": 31.813125,
+       "onset_diff_s": null,
+       "dissipation_diff_s": null,
+       "unmatched": 1
+      },
+      "B": {
+       "density_mae": 46.15367222222222,
+       "onset_diff_s": 300,
+       "dissipation_diff_s": 300,
+       "unmatched": 0
+      }
+     }
+    }
+   ],
+   "verdicts": {
+    "k411": {
+     "kind": "K-411",
+     "junction": "cpp-ltm",
+     "sumo": "sumo-meso-ltm",
+     "verdict": "fail",
+     "checks": {
+      "density": true,
+      "onset": true,
+      "dissipation": true,
+      "matched": false,
+      "completed": true,
+      "travel_time": false
+     },
+     "non_vacuous": {
+      "a": {
+       "ratio": 3.8860064999999993,
+       "section": "A1",
+       "ok": true
+      },
+      "b": {
+       "ratio": 4.807929999999999,
+       "section": "A2",
+       "ok": true
+      }
+     }
+    },
+    "holes_off": {
+     "kind": "negative-control",
+     "junction": "cpp-ltm-holes-off",
+     "sumo": "sumo-meso-ltm",
+     "verdict": "fail",
+     "checks": {
+      "density": true,
+      "onset": true,
+      "dissipation": true,
+      "matched": false,
+      "completed": true,
+      "travel_time": false
+     },
+     "non_vacuous": {
+      "a": {
+       "ratio": 5.552749999999999,
+       "section": "A3",
+       "ok": true
+      },
+      "b": {
+       "ratio": 4.807929999999999,
+       "section": "A2",
+       "ok": true
+      }
+     }
+    },
+    "js_fifo": {
+     "kind": "negative-control",
+     "junction": "js-fifo",
+     "sumo": "sumo-meso-ltm",
+     "verdict": "fail",
+     "checks": {
+      "density": false,
+      "onset": false,
+      "dissipation": true,
+      "matched": false,
+      "completed": true,
+      "travel_time": false
+     },
+     "non_vacuous": {
+      "a": {
+       "ratio": 5.552749999999999,
+       "section": "A4",
+       "ok": true
+      },
+      "b": {
+       "ratio": 4.807929999999999,
+       "section": "A2",
+       "ok": true
+      }
+     }
+    },
+    "negative_controls": {
+     "verdicts": {
+      "holes_off": "fail",
+      "js_fifo": "fail"
+     },
+     "must_be_judged": "fail",
+     "discriminating": true
+    }
+   }
+  },
+  "S2": {
+   "requested": 538,
+   "arms": {
+    "cpp-ltm": {
+     "completed": 538,
+     "non_vacuous": {
+      "ratio": 4.0845695,
+      "section": "L1",
+      "ok": true
+     },
+     "discharge": {
+      "sections": [
+       "L3"
+      ],
+      "saturated_bins": 29,
+      "rate_veh_per_s": 0.29482758620689653,
+      "reference_veh_per_s": 0.29940119760479045,
+      "relative_diff": -0.015275862068965683
+     },
+     "output_sha256": "566f5a97f9356e30b9c7f0e7e4c35985ac68f13c0cd616b15aa19a70a665a7d6",
+     "wall_s": 0.029
+    },
+    "js-fifo": {
+     "completed": 538,
+     "non_vacuous": {
+      "ratio": 5.510999999999999,
+      "section": "L2",
+      "ok": true
+     },
+     "discharge": {
+      "sections": [
+       "L3"
+      ],
+      "saturated_bins": 29,
+      "rate_veh_per_s": 0.29482758620689653,
+      "reference_veh_per_s": 0.29940119760479045,
+      "relative_diff": -0.015275862068965683
+     },
+     "output_sha256": null,
+     "wall_s": 0.487
+    },
+    "sumo-meso-ltm": {
+     "completed": 538,
+     "non_vacuous": {
+      "ratio": 4.225934999999999,
+      "section": "L1",
+      "ok": true
+     },
+     "discharge": {
+      "sections": [
+       "L3"
+      ],
+      "saturated_bins": 31,
+      "rate_veh_per_s": 0.2887096774193548,
+      "reference_veh_per_s": 0.29940119760479045,
+      "relative_diff": -0.03570967741935497
+     },
+     "summary": {
+      "time": 3599.99,
+      "loaded": 538,
+      "inserted": 538,
+      "running": 0,
+      "waiting": 0,
+      "ended": 538,
+      "arrived": 538
+     },
+     "readback_ok": true,
+     "connections": {
+      "src>L1": [
+       "0>0"
+      ],
+      "L1>L2": [
+       "0>0"
+      ],
+      "L2>L3": [
+       "0>0"
+      ],
+      "L3>snk-L3": [
+       "0>0"
+      ]
+     },
+     "args": [
+      "--net-file",
+      "net.net.xml",
+      "--route-files",
+      "routes.rou.xml",
+      "--additional-files",
+      "edgedata.add.xml",
+      "--step-length",
+      "0.01",
+      "--begin",
+      "0",
+      "--end",
+      "3600",
+      "--time-to-teleport",
+      "-1",
+      "--seed",
+      "1",
+      "--tripinfo-output",
+      "tripinfo.xml",
+      "--summary-output",
+      "summary.xml",
+      "--no-step-log",
+      "true",
+      "--duration-log.statistics",
+      "true",
+      "--mesosim",
+      "true",
+      "--meso-ltm",
+      "true",
+      "--meso-edgelength",
+      "2500",
+      "--meso-tauff",
+      "1.47",
+      "--meso-taufj",
+      "1.47",
+      "--meso-taujf",
+      "1.47",
+      "--meso-taujj",
+      "1",
+      "--meso-junction-control",
+      "true",
+      "--meso-overtaking",
+      "false"
+     ],
+     "wall_s": 2.081
+    },
+    "sumo-meso": {
+     "completed": 538,
+     "non_vacuous": {
+      "ratio": 5.510999999999999,
+      "section": "L2",
+      "ok": true
+     },
+     "discharge": {
+      "sections": [
+       "L3"
+      ],
+      "saturated_bins": 31,
+      "rate_veh_per_s": 0.2887096774193548,
+      "reference_veh_per_s": 0.29940119760479045,
+      "relative_diff": -0.03570967741935497
+     },
+     "summary": {
+      "time": 3599.99,
+      "loaded": 538,
+      "inserted": 538,
+      "running": 0,
+      "waiting": 0,
+      "ended": 538,
+      "arrived": 538
+     },
+     "readback_ok": true,
+     "connections": {
+      "src>L1": [
+       "0>0"
+      ],
+      "L1>L2": [
+       "0>0"
+      ],
+      "L2>L3": [
+       "0>0"
+      ],
+      "L3>snk-L3": [
+       "0>0"
+      ]
+     },
+     "args": [
+      "--net-file",
+      "net.net.xml",
+      "--route-files",
+      "routes.rou.xml",
+      "--additional-files",
+      "edgedata.add.xml",
+      "--step-length",
+      "0.01",
+      "--begin",
+      "0",
+      "--end",
+      "3600",
+      "--time-to-teleport",
+      "-1",
+      "--seed",
+      "1",
+      "--tripinfo-output",
+      "tripinfo.xml",
+      "--summary-output",
+      "summary.xml",
+      "--no-step-log",
+      "true",
+      "--duration-log.statistics",
+      "true",
+      "--mesosim",
+      "true",
+      "--meso-edgelength",
+      "2500",
+      "--meso-tauff",
+      "1.47",
+      "--meso-taufj",
+      "1.47",
+      "--meso-taujf",
+      "1.47",
+      "--meso-taujj",
+      "1",
+      "--meso-junction-control",
+      "true",
+      "--meso-overtaking",
+      "false"
+     ],
+     "wall_s": 2.143
+    },
+    "sumo-micro": {
+     "completed": 538,
+     "non_vacuous": {
+      "ratio": 3.2623449999999994,
+      "section": "L3",
+      "ok": true
+     },
+     "discharge": {
+      "sections": [
+       "L3"
+      ],
+      "saturated_bins": 21,
+      "rate_veh_per_s": 0.42698412698412697,
+      "reference_veh_per_s": 0.29940119760479045,
+      "relative_diff": 0.4261269841269839
+     },
+     "summary": {
+      "time": 3599.99,
+      "loaded": 538,
+      "inserted": 538,
+      "running": 0,
+      "waiting": 0,
+      "ended": 538,
+      "arrived": 538
+     },
+     "readback_ok": true,
+     "connections": {
+      "src>L1": [
+       "0>0"
+      ],
+      "L1>L2": [
+       "0>0"
+      ],
+      "L2>L3": [
+       "0>0"
+      ],
+      "L3>snk-L3": [
+       "0>0"
+      ]
+     },
+     "args": [
+      "--net-file",
+      "net.net.xml",
+      "--route-files",
+      "routes.rou.xml",
+      "--additional-files",
+      "edgedata.add.xml",
+      "--step-length",
+      "0.01",
+      "--begin",
+      "0",
+      "--end",
+      "3600",
+      "--time-to-teleport",
+      "-1",
+      "--seed",
+      "1",
+      "--tripinfo-output",
+      "tripinfo.xml",
+      "--summary-output",
+      "summary.xml",
+      "--no-step-log",
+      "true",
+      "--duration-log.statistics",
+      "true"
+     ],
+     "wall_s": 5.241
+    }
+   },
+   "pairs": [
+    {
+     "junction": "cpp-ltm",
+     "sumo": "sumo-meso-ltm",
+     "density_mae_over_kj": 0.019272791666666664,
+     "max_onset_diff_s": 0,
+     "max_dissipation_diff_s": 0,
+     "unmatched": 0,
+     "completed_a": 538,
+     "completed_b": 538,
+     "requested": 538,
+     "completed_fraction_diff": 0,
+     "mean_travel_a_s": 363.3672862453533,
+     "mean_travel_b_s": 398.8655762081784,
+     "travel_time_rel": 0.08899812889417574,
+     "per_section": {
+      "L1": {
+       "density_mae": 1.8625944444444444,
+       "onset_diff_s": 0,
+       "dissipation_diff_s": 0,
+       "unmatched": 0
+      },
+      "L2": {
+       "density_mae": 2.41311111111111,
+       "onset_diff_s": 0,
+       "dissipation_diff_s": 0,
+       "unmatched": 0
+      },
+      "L3": {
+       "density_mae": 3.4334111111111114,
+       "onset_diff_s": 0,
+       "dissipation_diff_s": 0,
+       "unmatched": 0
+      }
+     }
+    },
+    {
+     "junction": "cpp-ltm",
+     "sumo": "sumo-meso",
+     "density_mae_over_kj": 0.08271640277777775,
+     "max_onset_diff_s": 0,
+     "max_dissipation_diff_s": 300,
+     "unmatched": 0,
+     "completed_a": 538,
+     "completed_b": 538,
+     "requested": 538,
+     "completed_fraction_diff": 0,
+     "mean_travel_a_s": 363.3672862453533,
+     "mean_travel_b_s": 398.8655762081784,
+     "travel_time_rel": 0.08899812889417574,
+     "per_section": {
+      "L1": {
+       "density_mae": 11.959238888888889,
+       "onset_diff_s": 0,
+       "dissipation_diff_s": 0,
+       "unmatched": 0
+      },
+      "L2": {
+       "density_mae": 7.599888888888891,
+       "onset_diff_s": 0,
+       "dissipation_diff_s": 300,
+       "unmatched": 0
+      },
+      "L3": {
+       "density_mae": 13.52743333333333,
+       "onset_diff_s": 0,
+       "dissipation_diff_s": 0,
+       "unmatched": 0
+      }
+     }
+    },
+    {
+     "junction": "cpp-ltm",
+     "sumo": "sumo-micro",
+     "density_mae_over_kj": 0.1670359583333333,
+     "max_onset_diff_s": 0,
+     "max_dissipation_diff_s": 600,
+     "unmatched": 2,
+     "completed_a": 538,
+     "completed_b": 538,
+     "requested": 538,
+     "completed_fraction_diff": 0,
+     "mean_travel_a_s": 363.3672862453533,
+     "mean_travel_b_s": 107.41176579925646,
+     "travel_time_rel": 2.382937460728987,
+     "per_section": {
+      "L1": {
+       "density_mae": 17.580572222222223,
+       "onset_diff_s": null,
+       "dissipation_diff_s": null,
+       "unmatched": 1
+      },
+      "L2": {
+       "density_mae": 26.587388888888892,
+       "onset_diff_s": null,
+       "dissipation_diff_s": null,
+       "unmatched": 1
+      },
+      "L3": {
+       "density_mae": 22.646422222222217,
+       "onset_diff_s": 0,
+       "dissipation_diff_s": 600,
+       "unmatched": 0
+      }
+     }
+    },
+    {
+     "junction": "js-fifo",
+     "sumo": "sumo-meso-ltm",
+     "density_mae_over_kj": 0.08849201388888887,
+     "max_onset_diff_s": 300,
+     "max_dissipation_diff_s": 300,
+     "unmatched": 0,
+     "completed_a": 538,
+     "completed_b": 538,
+     "requested": 538,
+     "completed_fraction_diff": 0,
+     "mean_travel_a_s": 363.3672862453533,
+     "mean_travel_b_s": 398.8655762081784,
+     "travel_time_rel": 0.08899812889417574,
+     "per_section": {
+      "L1": {
+       "density_mae": 9.717705555555556,
+       "onset_diff_s": 300,
+       "dissipation_diff_s": 0,
+       "unmatched": 0
+      },
+      "L2": {
+       "density_mae": 12.1109,
+       "onset_diff_s": 0,
+       "dissipation_diff_s": 300,
+       "unmatched": 0
+      },
+      "L3": {
+       "density_mae": 13.568199999999996,
+       "onset_diff_s": 0,
+       "dissipation_diff_s": 0,
+       "unmatched": 0
+      }
+     }
+    },
+    {
+     "junction": "js-fifo",
+     "sumo": "sumo-meso",
+     "density_mae_over_kj": 0.12877079166666666,
+     "max_onset_diff_s": 300,
+     "max_dissipation_diff_s": 0,
+     "unmatched": 0,
+     "completed_a": 538,
+     "completed_b": 538,
+     "requested": 538,
+     "completed_fraction_diff": 0,
+     "mean_travel_a_s": 363.3672862453533,
+     "mean_travel_b_s": 398.8655762081784,
+     "travel_time_rel": 0.08899812889417574,
+     "per_section": {
+      "L1": {
+       "density_mae": 13.337183333333334,
+       "onset_diff_s": 300,
+       "dissipation_diff_s": 0,
+       "unmatched": 0
+      },
+      "L2": {
+       "density_mae": 15.563099999999999,
+       "onset_diff_s": 0,
+       "dissipation_diff_s": 0,
+       "unmatched": 0
+      },
+      "L3": {
+       "density_mae": 22.608033333333335,
+       "onset_diff_s": 0,
+       "dissipation_diff_s": 0,
+       "unmatched": 0
+      }
+     }
+    },
+    {
+     "junction": "js-fifo",
+     "sumo": "sumo-micro",
+     "density_mae_over_kj": 0.19158690277777776,
+     "max_onset_diff_s": 0,
+     "max_dissipation_diff_s": 600,
+     "unmatched": 2,
+     "completed_a": 538,
+     "completed_b": 538,
+     "requested": 538,
+     "completed_fraction_diff": 0,
+     "mean_travel_a_s": 363.3672862453533,
+     "mean_travel_b_s": 107.41176579925646,
+     "travel_time_rel": 2.382937460728987,
+     "per_section": {
+      "L1": {
+       "density_mae": 9.725461111111109,
+       "onset_diff_s": null,
+       "dissipation_diff_s": null,
+       "unmatched": 1
+      },
+      "L2": {
+       "density_mae": 29.852322222222217,
+       "onset_diff_s": null,
+       "dissipation_diff_s": null,
+       "unmatched": 1
+      },
+      "L3": {
+       "density_mae": 37.056977777777774,
+       "onset_diff_s": 0,
+       "dissipation_diff_s": 600,
+       "unmatched": 0
+      }
+     }
+    }
+   ],
+   "verdicts": {
+    "k411": {
+     "kind": "K-411",
+     "junction": "cpp-ltm",
+     "sumo": "sumo-meso-ltm",
+     "verdict": "fail",
+     "checks": {
+      "density": true,
+      "onset": true,
+      "dissipation": true,
+      "matched": true,
+      "completed": true,
+      "travel_time": false
+     },
+     "non_vacuous": {
+      "a": {
+       "ratio": 4.0845695,
+       "section": "L1",
+       "ok": true
+      },
+      "b": {
+       "ratio": 4.225934999999999,
+       "section": "L1",
+       "ok": true
+      }
+     }
+    }
+   }
+  },
+  "S3": {
+   "requested": 862,
+   "arms": {
+    "cpp-ltm": {
+     "completed": 862,
+     "non_vacuous": {
+      "ratio": 3.428934458333333,
+      "section": "P2",
+      "ok": true
+     },
+     "discharge": {
+      "sections": [
+       "P1",
+       "P2"
+      ],
+      "saturated_bins": 20,
+      "rate_veh_per_s": 0.5991666666666666,
+      "reference_veh_per_s": 0.5988023952095809,
+      "relative_diff": 0.0006083333333331685
+     },
+     "output_sha256": "cd3f901fb0f4966ade87ffd44c41823be013e095773314570c315a26734153e7",
+     "wall_s": 0.033
+    },
+    "js-fifo": {
+     "completed": 862,
+     "non_vacuous": {
+      "ratio": 5.552749999999999,
+      "section": "Q",
+      "ok": true
+     },
+     "discharge": {
+      "sections": [
+       "P1",
+       "P2"
+      ],
+      "saturated_bins": 1.5,
+      "rate_veh_per_s": 0.6,
+      "reference_veh_per_s": 0.5988023952095809,
+      "relative_diff": 0.0019999999999998673
+     },
+     "output_sha256": null,
+     "wall_s": 0.49
+    },
+    "sumo-meso-ltm": {
+     "completed": 862,
+     "non_vacuous": {
+      "ratio": 5.552749999999999,
+      "section": "P2",
+      "ok": true
+     },
+     "discharge": {
+      "sections": [
+       "P1",
+       "P2"
+      ],
+      "saturated_bins": 16,
+      "rate_veh_per_s": 0.4395833333333333,
+      "reference_veh_per_s": 0.5988023952095809,
+      "relative_diff": -0.26589583333333344
+     },
+     "summary": {
+      "time": 3599.99,
+      "loaded": 862,
+      "inserted": 862,
+      "running": 0,
+      "waiting": 0,
+      "ended": 862,
+      "arrived": 862
+     },
+     "readback_ok": true,
+     "connections": {
+      "src1>P1": [
+       "0>0"
+      ],
+      "src2>P2": [
+       "0>0"
+      ],
+      "P1>Q": [
+       "0>0"
+      ],
+      "P2>Q": [
+       "0>0"
+      ]
+     },
+     "args": [
+      "--net-file",
+      "net.net.xml",
+      "--route-files",
+      "routes.rou.xml",
+      "--additional-files",
+      "edgedata.add.xml",
+      "--step-length",
+      "0.01",
+      "--begin",
+      "0",
+      "--end",
+      "3600",
+      "--time-to-teleport",
+      "-1",
+      "--seed",
+      "1",
+      "--tripinfo-output",
+      "tripinfo.xml",
+      "--summary-output",
+      "summary.xml",
+      "--no-step-log",
+      "true",
+      "--duration-log.statistics",
+      "true",
+      "--mesosim",
+      "true",
+      "--meso-ltm",
+      "true",
+      "--meso-edgelength",
+      "2500",
+      "--meso-tauff",
+      "1.47",
+      "--meso-taufj",
+      "1.47",
+      "--meso-taujf",
+      "1.47",
+      "--meso-taujj",
+      "1",
+      "--meso-junction-control",
+      "true",
+      "--meso-overtaking",
+      "false"
+     ],
+     "wall_s": 2.864
+    },
+    "sumo-meso": {
+     "completed": 862,
+     "non_vacuous": {
+      "ratio": 5.552749999999999,
+      "section": "P2",
+      "ok": true
+     },
+     "discharge": {
+      "sections": [
+       "P1",
+       "P2"
+      ],
+      "saturated_bins": 11.5,
+      "rate_veh_per_s": 0.16956521739130434,
+      "reference_veh_per_s": 0.5988023952095809,
+      "relative_diff": -0.7168260869565217
+     },
+     "summary": {
+      "time": 3599.99,
+      "loaded": 862,
+      "inserted": 862,
+      "running": 0,
+      "waiting": 0,
+      "ended": 862,
+      "arrived": 862
+     },
+     "readback_ok": true,
+     "connections": {
+      "src1>P1": [
+       "0>0"
+      ],
+      "src2>P2": [
+       "0>0"
+      ],
+      "P1>Q": [
+       "0>0"
+      ],
+      "P2>Q": [
+       "0>0"
+      ]
+     },
+     "args": [
+      "--net-file",
+      "net.net.xml",
+      "--route-files",
+      "routes.rou.xml",
+      "--additional-files",
+      "edgedata.add.xml",
+      "--step-length",
+      "0.01",
+      "--begin",
+      "0",
+      "--end",
+      "3600",
+      "--time-to-teleport",
+      "-1",
+      "--seed",
+      "1",
+      "--tripinfo-output",
+      "tripinfo.xml",
+      "--summary-output",
+      "summary.xml",
+      "--no-step-log",
+      "true",
+      "--duration-log.statistics",
+      "true",
+      "--mesosim",
+      "true",
+      "--meso-edgelength",
+      "2500",
+      "--meso-tauff",
+      "1.47",
+      "--meso-taufj",
+      "1.47",
+      "--meso-taujf",
+      "1.47",
+      "--meso-taujj",
+      "1",
+      "--meso-junction-control",
+      "true",
+      "--meso-overtaking",
+      "false"
+     ],
+     "wall_s": 2.852
+    },
+    "sumo-micro": {
+     "completed": 862,
+     "non_vacuous": {
+      "ratio": 5.566527499999999,
+      "section": "P2",
+      "ok": true
+     },
+     "discharge": {
+      "sections": [
+       "P1",
+       "P2"
+      ],
+      "saturated_bins": 16.5,
+      "rate_veh_per_s": 0.4131313131313131,
+      "reference_veh_per_s": 0.5988023952095809,
+      "relative_diff": -0.31007070707070716
+     },
+     "summary": {
+      "time": 3599.99,
+      "loaded": 862,
+      "inserted": 862,
+      "running": 0,
+      "waiting": 0,
+      "ended": 862,
+      "arrived": 862
+     },
+     "readback_ok": true,
+     "connections": {
+      "src1>P1": [
+       "0>0"
+      ],
+      "src2>P2": [
+       "0>0"
+      ],
+      "P1>Q": [
+       "0>0"
+      ],
+      "P2>Q": [
+       "0>0"
+      ]
+     },
+     "args": [
+      "--net-file",
+      "net.net.xml",
+      "--route-files",
+      "routes.rou.xml",
+      "--additional-files",
+      "edgedata.add.xml",
+      "--step-length",
+      "0.01",
+      "--begin",
+      "0",
+      "--end",
+      "3600",
+      "--time-to-teleport",
+      "-1",
+      "--seed",
+      "1",
+      "--tripinfo-output",
+      "tripinfo.xml",
+      "--summary-output",
+      "summary.xml",
+      "--no-step-log",
+      "true",
+      "--duration-log.statistics",
+      "true"
+     ],
+     "wall_s": 22.258
+    }
+   },
+   "pairs": [
+    {
+     "junction": "cpp-ltm",
+     "sumo": "sumo-meso-ltm",
+     "density_mae_over_kj": 0.1326616875,
+     "max_onset_diff_s": 300,
+     "max_dissipation_diff_s": 600,
+     "unmatched": 2,
+     "completed_a": 862,
+     "completed_b": 862,
+     "requested": 862,
+     "completed_fraction_diff": 0,
+     "mean_travel_a_s": 204.515,
+     "mean_travel_b_s": 565.9675174013919,
+     "travel_time_rel": 0.6386453396848301,
+     "per_section": {
+      "P1": {
+       "density_mae": 14.328577777777776,
+       "onset_diff_s": null,
+       "dissipation_diff_s": null,
+       "unmatched": 1
+      },
+      "P2": {
+       "density_mae": 32.34598611111111,
+       "onset_diff_s": 300,
+       "dissipation_diff_s": 600,
+       "unmatched": 0
+      },
+      "Q": {
+       "density_mae": 6.3901111111111115,
+       "onset_diff_s": null,
+       "dissipation_diff_s": null,
+       "unmatched": 1
+      }
+     }
+    },
+    {
+     "junction": "cpp-ltm",
+     "sumo": "sumo-meso",
+     "density_mae_over_kj": 0.12008168749999998,
+     "max_onset_diff_s": 300,
+     "max_dissipation_diff_s": 0,
+     "unmatched": 2,
+     "completed_a": 862,
+     "completed_b": 862,
+     "requested": 862,
+     "completed_fraction_diff": 0,
+     "mean_travel_a_s": 204.515,
+     "mean_travel_b_s": 565.9675174013919,
+     "travel_time_rel": 0.6386453396848301,
+     "per_section": {
+      "P1": {
+       "density_mae": 14.328577777777776,
+       "onset_diff_s": null,
+       "dissipation_diff_s": null,
+       "unmatched": 1
+      },
+      "P2": {
+       "density_mae": 27.313986111111102,
+       "onset_diff_s": 300,
+       "dissipation_diff_s": 0,
+       "unmatched": 0
+      },
+      "Q": {
+       "density_mae": 6.3901111111111115,
+       "onset_diff_s": null,
+       "dissipation_diff_s": null,
+       "unmatched": 1
+      }
+     }
+    },
+    {
+     "junction": "cpp-ltm",
+     "sumo": "sumo-micro",
+     "density_mae_over_kj": 0.1405346041666667,
+     "max_onset_diff_s": 300,
+     "max_dissipation_diff_s": 600,
+     "unmatched": 2,
+     "completed_a": 862,
+     "completed_b": 862,
+     "requested": 862,
+     "completed_fraction_diff": 0,
+     "mean_travel_a_s": 204.515,
+     "mean_travel_b_s": 594.5561020881676,
+     "travel_time_rel": 0.6560206862199992,
+     "per_section": {
+      "P1": {
+       "density_mae": 14.32841111111111,
+       "onset_diff_s": null,
+       "dissipation_diff_s": null,
+       "unmatched": 1
+      },
+      "P2": {
+       "density_mae": 35.03698611111111,
+       "onset_diff_s": 300,
+       "dissipation_diff_s": 600,
+       "unmatched": 0
+      },
+      "Q": {
+       "density_mae": 6.8484444444444454,
+       "onset_diff_s": null,
+       "dissipation_diff_s": null,
+       "unmatched": 1
+      }
+     }
+    },
+    {
+     "junction": "js-fifo",
+     "sumo": "sumo-meso-ltm",
+     "density_mae_over_kj": 0.20092638194444443,
+     "max_onset_diff_s": 0,
+     "max_dissipation_diff_s": 0,
+     "unmatched": 2,
+     "completed_a": 862,
+     "completed_b": 862,
+     "requested": 862,
+     "completed_fraction_diff": 0,
+     "mean_travel_a_s": 204.515,
+     "mean_travel_b_s": 565.9675174013919,
+     "travel_time_rel": 0.6386453396848301,
+     "per_section": {
+      "P1": {
+       "density_mae": 0.8260333333333333,
+       "onset_diff_s": null,
+       "dissipation_diff_s": null,
+       "unmatched": 0
+      },
+      "P2": {
+       "density_mae": 45.99892500000001,
+       "onset_diff_s": null,
+       "dissipation_diff_s": null,
+       "unmatched": 1
+      },
+      "Q": {
+       "density_mae": 33.54559444444445,
+       "onset_diff_s": null,
+       "dissipation_diff_s": null,
+       "unmatched": 1
+      }
+     }
+    },
+    {
+     "junction": "js-fifo",
+     "sumo": "sumo-meso",
+     "density_mae_over_kj": 0.18834638194444445,
+     "max_onset_diff_s": 0,
+     "max_dissipation_diff_s": 0,
+     "unmatched": 2,
+     "completed_a": 862,
+     "completed_b": 862,
+     "requested": 862,
+     "completed_fraction_diff": 0,
+     "mean_travel_a_s": 204.515,
+     "mean_travel_b_s": 565.9675174013919,
+     "travel_time_rel": 0.6386453396848301,
+     "per_section": {
+      "P1": {
+       "density_mae": 0.8260333333333333,
+       "onset_diff_s": null,
+       "dissipation_diff_s": null,
+       "unmatched": 0
+      },
+      "P2": {
+       "density_mae": 40.966924999999996,
+       "onset_diff_s": null,
+       "dissipation_diff_s": null,
+       "unmatched": 1
+      },
+      "Q": {
+       "density_mae": 33.54559444444445,
+       "onset_diff_s": null,
+       "dissipation_diff_s": null,
+       "unmatched": 1
+      }
+     }
+    },
+    {
+     "junction": "js-fifo",
+     "sumo": "sumo-micro",
+     "density_mae_over_kj": 0.20880270138888893,
+     "max_onset_diff_s": 0,
+     "max_dissipation_diff_s": 0,
+     "unmatched": 2,
+     "completed_a": 862,
+     "completed_b": 862,
+     "requested": 862,
+     "completed_fraction_diff": 0,
+     "mean_travel_a_s": 204.515,
+     "mean_travel_b_s": 594.5561020881676,
+     "travel_time_rel": 0.6560206862199992,
+     "per_section": {
+      "P1": {
+       "density_mae": 0.8272277777777776,
+       "onset_diff_s": null,
+       "dissipation_diff_s": null,
+       "unmatched": 0
+      },
+      "P2": {
+       "density_mae": 48.68992500000001,
+       "onset_diff_s": null,
+       "dissipation_diff_s": null,
+       "unmatched": 1
+      },
+      "Q": {
+       "density_mae": 34.00392777777778,
+       "onset_diff_s": null,
+       "dissipation_diff_s": null,
+       "unmatched": 1
+      }
+     }
+    }
+   ],
+   "verdicts": {
+    "k411": {
+     "kind": "K-411",
+     "junction": "cpp-ltm",
+     "sumo": "sumo-meso-ltm",
+     "verdict": "fail",
+     "checks": {
+      "density": false,
+      "onset": true,
+      "dissipation": false,
+      "matched": false,
+      "completed": true,
+      "travel_time": false
+     },
+     "non_vacuous": {
+      "a": {
+       "ratio": 3.428934458333333,
+       "section": "P2",
+       "ok": true
+      },
+      "b": {
+       "ratio": 5.552749999999999,
+       "section": "P2",
+       "ok": true
+      }
+     }
+    }
+   }
+  },
+  "S4": {
+   "requested": 862,
+   "arms": {
+    "cpp-ltm": {
+     "completed": 862,
+     "non_vacuous": {
+      "ratio": 4.5697810416666655,
+      "section": "E2",
+      "ok": true
+     },
+     "discharge": {
+      "sections": [
+       "E2"
+      ],
+      "saturated_bins": 33,
+      "rate_veh_per_s": 0.2,
+      "reference_veh_per_s": 0.1996007984031936,
+      "relative_diff": 0.002000000000000053
+     },
+     "output_sha256": "75cf780b80d5e35f846b0b500721b8232099a712e5f5cadd10f1c3d1ef1dc104",
+     "wall_s": 0.032
+    },
+    "sumo-meso-ltm": {
+     "completed": 862,
+     "non_vacuous": {
+      "ratio": 4.6730775,
+      "section": "E2",
+      "ok": true
+     },
+     "discharge": {
+      "sections": [
+       "E2"
+      ],
+      "saturated_bins": 35,
+      "rate_veh_per_s": 0.18619047619047618,
+      "reference_veh_per_s": 0.1996007984031936,
+      "relative_diff": -0.06718571428571432
+     },
+     "summary": {
+      "time": 3599.99,
+      "loaded": 862,
+      "inserted": 862,
+      "running": 0,
+      "waiting": 0,
+      "ended": 862,
+      "arrived": 862
+     },
+     "readback_ok": true,
+     "connections": {
+      "src>D": [
+       "0>0",
+       "0>1",
+       "1>0",
+       "1>1"
+      ],
+      "D>E1": [
+       "0>0",
+       "1>0"
+      ],
+      "D>E2": [
+       "0>0",
+       "1>0"
+      ],
+      "E2>snk-E2": [
+       "0>0"
+      ]
+     },
+     "args": [
+      "--net-file",
+      "net.net.xml",
+      "--route-files",
+      "routes.rou.xml",
+      "--additional-files",
+      "edgedata.add.xml",
+      "--step-length",
+      "0.01",
+      "--begin",
+      "0",
+      "--end",
+      "3600",
+      "--time-to-teleport",
+      "-1",
+      "--seed",
+      "1",
+      "--tripinfo-output",
+      "tripinfo.xml",
+      "--summary-output",
+      "summary.xml",
+      "--no-step-log",
+      "true",
+      "--duration-log.statistics",
+      "true",
+      "--mesosim",
+      "true",
+      "--meso-ltm",
+      "true",
+      "--meso-edgelength",
+      "2500",
+      "--meso-tauff",
+      "1.47",
+      "--meso-taufj",
+      "1.47",
+      "--meso-taujf",
+      "1.47",
+      "--meso-taujj",
+      "1",
+      "--meso-junction-control",
+      "true",
+      "--meso-overtaking",
+      "false"
+     ],
+     "wall_s": 2.39
+    },
+    "sumo-meso": {
+     "completed": 862,
+     "non_vacuous": {
+      "ratio": 5.552749999999999,
+      "section": "E2",
+      "ok": true
+     },
+     "discharge": {
+      "sections": [
+       "E2"
+      ],
+      "saturated_bins": 35,
+      "rate_veh_per_s": 0.18619047619047618,
+      "reference_veh_per_s": 0.1996007984031936,
+      "relative_diff": -0.06718571428571432
+     },
+     "summary": {
+      "time": 3599.99,
+      "loaded": 862,
+      "inserted": 862,
+      "running": 0,
+      "waiting": 0,
+      "ended": 862,
+      "arrived": 862
+     },
+     "readback_ok": true,
+     "connections": {
+      "src>D": [
+       "0>0",
+       "0>1",
+       "1>0",
+       "1>1"
+      ],
+      "D>E1": [
+       "0>0",
+       "1>0"
+      ],
+      "D>E2": [
+       "0>0",
+       "1>0"
+      ],
+      "E2>snk-E2": [
+       "0>0"
+      ]
+     },
+     "args": [
+      "--net-file",
+      "net.net.xml",
+      "--route-files",
+      "routes.rou.xml",
+      "--additional-files",
+      "edgedata.add.xml",
+      "--step-length",
+      "0.01",
+      "--begin",
+      "0",
+      "--end",
+      "3600",
+      "--time-to-teleport",
+      "-1",
+      "--seed",
+      "1",
+      "--tripinfo-output",
+      "tripinfo.xml",
+      "--summary-output",
+      "summary.xml",
+      "--no-step-log",
+      "true",
+      "--duration-log.statistics",
+      "true",
+      "--mesosim",
+      "true",
+      "--meso-edgelength",
+      "2500",
+      "--meso-tauff",
+      "1.47",
+      "--meso-taufj",
+      "1.47",
+      "--meso-taujf",
+      "1.47",
+      "--meso-taujj",
+      "1",
+      "--meso-junction-control",
+      "true",
+      "--meso-overtaking",
+      "false"
+     ],
+     "wall_s": 2.397
+    },
+    "sumo-micro": {
+     "completed": 862,
+     "non_vacuous": {
+      "ratio": 4.018019999999999,
+      "section": "E2",
+      "ok": true
+     },
+     "discharge": {
+      "sections": [
+       "E2"
+      ],
+      "saturated_bins": 23,
+      "rate_veh_per_s": 0.2826086956521739,
+      "reference_veh_per_s": 0.1996007984031936,
+      "relative_diff": 0.4158695652173912
+     },
+     "summary": {
+      "time": 3599.99,
+      "loaded": 862,
+      "inserted": 862,
+      "running": 0,
+      "waiting": 0,
+      "ended": 862,
+      "arrived": 862
+     },
+     "readback_ok": true,
+     "connections": {
+      "src>D": [
+       "0>0",
+       "0>1",
+       "1>0",
+       "1>1"
+      ],
+      "D>E1": [
+       "0>0",
+       "1>0"
+      ],
+      "D>E2": [
+       "0>0",
+       "1>0"
+      ],
+      "E2>snk-E2": [
+       "0>0"
+      ]
+     },
+     "args": [
+      "--net-file",
+      "net.net.xml",
+      "--route-files",
+      "routes.rou.xml",
+      "--additional-files",
+      "edgedata.add.xml",
+      "--step-length",
+      "0.01",
+      "--begin",
+      "0",
+      "--end",
+      "3600",
+      "--time-to-teleport",
+      "-1",
+      "--seed",
+      "1",
+      "--tripinfo-output",
+      "tripinfo.xml",
+      "--summary-output",
+      "summary.xml",
+      "--no-step-log",
+      "true",
+      "--duration-log.statistics",
+      "true"
+     ],
+     "wall_s": 11.559
+    }
+   },
+   "pairs": [
+    {
+     "junction": "cpp-ltm",
+     "sumo": "sumo-meso-ltm",
+     "density_mae_over_kj": 0.02940095833333333,
+     "max_onset_diff_s": 300,
+     "max_dissipation_diff_s": 0,
+     "unmatched": 0,
+     "completed_a": 862,
+     "completed_b": 862,
+     "requested": 862,
+     "completed_fraction_diff": 0,
+     "mean_travel_a_s": 381.2571925754062,
+     "mean_travel_b_s": 355.22776102088073,
+     "travel_time_rel": 0.07327533039568775,
+     "per_section": {
+      "D": {
+       "density_mae": 5.612672222222222,
+       "onset_diff_s": 300,
+       "dissipation_diff_s": 0,
+       "unmatched": 0
+      },
+      "E1": {
+       "density_mae": 1.825783333333333,
+       "onset_diff_s": null,
+       "dissipation_diff_s": null,
+       "unmatched": 0
+      },
+      "E2": {
+       "density_mae": 4.32192777777778,
+       "onset_diff_s": 0,
+       "dissipation_diff_s": 0,
+       "unmatched": 0
+      }
+     }
+    },
+    {
+     "junction": "cpp-ltm",
+     "sumo": "sumo-meso",
+     "density_mae_over_kj": 0.06703215277777778,
+     "max_onset_diff_s": 300,
+     "max_dissipation_diff_s": 600,
+     "unmatched": 0,
+     "completed_a": 862,
+     "completed_b": 862,
+     "requested": 862,
+     "completed_fraction_diff": 0,
+     "mean_travel_a_s": 381.2571925754062,
+     "mean_travel_b_s": 356.72836426914057,
+     "travel_time_rel": 0.06876052134659907,
+     "per_section": {
+      "D": {
+       "density_mae": 8.599194444444445,
+       "onset_diff_s": 300,
+       "dissipation_diff_s": 600,
+       "unmatched": 0
+      },
+      "E1": {
+       "density_mae": 1.825783333333333,
+       "onset_diff_s": null,
+       "dissipation_diff_s": null,
+       "unmatched": 0
+      },
+      "E2": {
+       "density_mae": 16.387883333333335,
+       "onset_diff_s": 0,
+       "dissipation_diff_s": 0,
+       "unmatched": 0
+      }
+     }
+    },
+    {
+     "junction": "cpp-ltm",
+     "sumo": "sumo-micro",
+     "density_mae_over_kj": 0.0975869861111111,
+     "max_onset_diff_s": 0,
+     "max_dissipation_diff_s": 600,
+     "unmatched": 1,
+     "completed_a": 862,
+     "completed_b": 862,
+     "requested": 862,
+     "completed_fraction_diff": 0,
+     "mean_travel_a_s": 381.2571925754062,
+     "mean_travel_b_s": 170.494733178654,
+     "travel_time_rel": 1.2361816430769352,
+     "per_section": {
+      "D": {
+       "density_mae": 13.44877222222222,
+       "onset_diff_s": null,
+       "dissipation_diff_s": null,
+       "unmatched": 1
+      },
+      "E1": {
+       "density_mae": 1.72945,
+       "onset_diff_s": null,
+       "dissipation_diff_s": null,
+       "unmatched": 0
+      },
+      "E2": {
+       "density_mae": 23.856572222222223,
+       "onset_diff_s": 0,
+       "dissipation_diff_s": 600,
+       "unmatched": 0
+      }
+     }
+    }
+   ],
+   "verdicts": {
+    "k411": {
+     "kind": "K-411",
+     "junction": "cpp-ltm",
+     "sumo": "sumo-meso-ltm",
+     "verdict": "fail",
+     "checks": {
+      "density": true,
+      "onset": true,
+      "dissipation": true,
+      "matched": true,
+      "completed": true,
+      "travel_time": false
+     },
+     "non_vacuous": {
+      "a": {
+       "ratio": 4.5697810416666655,
+       "section": "E2",
+       "ok": true
+      },
+      "b": {
+       "ratio": 4.6730775,
+       "section": "E2",
+       "ok": true
+      }
+     }
+    }
+   }
+  },
+  "S5": {
+   "requested": 1347,
+   "arms": {
+    "cpp-ltm": {
+     "completed": 1347,
+     "non_vacuous": {
+      "ratio": 3.1236344907407405,
+      "section": "T1",
+      "ok": true
+     },
+     "discharge": {
+      "sections": [
+       "T1"
+      ],
+      "saturated_bins": 16,
+      "rate_veh_per_s": 1.190625,
+      "reference_veh_per_s": 1.1976047904191618,
+      "relative_diff": -0.005828125000000058
+     },
+     "output_sha256": "6032f06eb36e2a5b44e0eb33b93bd7f45c654833dcde8df16ca2a833158e27bf",
+     "wall_s": 0.034
+    },
+    "js-fifo": {
+     "completed": 1347,
+     "non_vacuous": {
+      "ratio": 5.552749999999999,
+      "section": "T2",
+      "ok": true
+     },
+     "discharge": {
+      "sections": [
+       "T1"
+      ],
+      "saturated_bins": 1,
+      "rate_veh_per_s": 1.1833333333333333,
+      "reference_veh_per_s": 1.1976047904191618,
+      "relative_diff": -0.011916666666666749
+     },
+     "output_sha256": null,
+     "wall_s": 0.477
+    },
+    "sumo-meso-ltm": {
+     "completed": 1347,
+     "non_vacuous": {
+      "ratio": 3.504773333333333,
+      "section": "T1",
+      "ok": true
+     },
+     "discharge": {
+      "sections": [
+       "T1"
+      ],
+      "saturated_bins": 17,
+      "rate_veh_per_s": 1.130392156862745,
+      "reference_veh_per_s": 1.1976047904191618,
+      "relative_diff": -0.05612254901960795
+     },
+     "summary": {
+      "time": 3599.99,
+      "loaded": 1347,
+      "inserted": 1347,
+      "running": 0,
+      "waiting": 0,
+      "ended": 1347,
+      "arrived": 1347
+     },
+     "readback_ok": true,
+     "connections": {
+      "src>T1": [
+       "0>0",
+       "0>1",
+       "0>2",
+       "1>0",
+       "1>1",
+       "1>2",
+       "2>0",
+       "2>1",
+       "2>2"
+      ],
+      "T1>T2": [
+       "0>0",
+       "0>1",
+       "1>0",
+       "1>1",
+       "2>0",
+       "2>1"
+      ],
+      "T2>T3": [
+       "0>0",
+       "0>1",
+       "0>2",
+       "1>0",
+       "1>1",
+       "1>2"
+      ]
+     },
+     "args": [
+      "--net-file",
+      "net.net.xml",
+      "--route-files",
+      "routes.rou.xml",
+      "--additional-files",
+      "edgedata.add.xml",
+      "--step-length",
+      "0.01",
+      "--begin",
+      "0",
+      "--end",
+      "3600",
+      "--time-to-teleport",
+      "-1",
+      "--seed",
+      "1",
+      "--tripinfo-output",
+      "tripinfo.xml",
+      "--summary-output",
+      "summary.xml",
+      "--no-step-log",
+      "true",
+      "--duration-log.statistics",
+      "true",
+      "--mesosim",
+      "true",
+      "--meso-ltm",
+      "true",
+      "--meso-edgelength",
+      "2500",
+      "--meso-tauff",
+      "1.47",
+      "--meso-taufj",
+      "1.47",
+      "--meso-taujf",
+      "1.47",
+      "--meso-taujj",
+      "1",
+      "--meso-junction-control",
+      "false",
+      "--meso-overtaking",
+      "false"
+     ],
+     "wall_s": 2.786
+    },
+    "sumo-meso": {
+     "completed": 1347,
+     "non_vacuous": {
+      "ratio": 3.541095833333333,
+      "section": "T1",
+      "ok": true
+     },
+     "discharge": {
+      "sections": [
+       "T1"
+      ],
+      "saturated_bins": 17,
+      "rate_veh_per_s": 1.1274509803921569,
+      "reference_veh_per_s": 1.1976047904191618,
+      "relative_diff": -0.05857843137254912
+     },
+     "summary": {
+      "time": 3599.99,
+      "loaded": 1347,
+      "inserted": 1347,
+      "running": 0,
+      "waiting": 0,
+      "ended": 1347,
+      "arrived": 1347
+     },
+     "readback_ok": true,
+     "connections": {
+      "src>T1": [
+       "0>0",
+       "0>1",
+       "0>2",
+       "1>0",
+       "1>1",
+       "1>2",
+       "2>0",
+       "2>1",
+       "2>2"
+      ],
+      "T1>T2": [
+       "0>0",
+       "0>1",
+       "1>0",
+       "1>1",
+       "2>0",
+       "2>1"
+      ],
+      "T2>T3": [
+       "0>0",
+       "0>1",
+       "0>2",
+       "1>0",
+       "1>1",
+       "1>2"
+      ]
+     },
+     "args": [
+      "--net-file",
+      "net.net.xml",
+      "--route-files",
+      "routes.rou.xml",
+      "--additional-files",
+      "edgedata.add.xml",
+      "--step-length",
+      "0.01",
+      "--begin",
+      "0",
+      "--end",
+      "3600",
+      "--time-to-teleport",
+      "-1",
+      "--seed",
+      "1",
+      "--tripinfo-output",
+      "tripinfo.xml",
+      "--summary-output",
+      "summary.xml",
+      "--no-step-log",
+      "true",
+      "--duration-log.statistics",
+      "true",
+      "--mesosim",
+      "true",
+      "--meso-edgelength",
+      "2500",
+      "--meso-tauff",
+      "1.47",
+      "--meso-taufj",
+      "1.47",
+      "--meso-taujf",
+      "1.47",
+      "--meso-taujj",
+      "1",
+      "--meso-junction-control",
+      "false",
+      "--meso-overtaking",
+      "false"
+     ],
+     "wall_s": 2.626
+    },
+    "sumo-micro": {
+     "completed": 1347,
+     "non_vacuous": {
+      "ratio": 0.6487949999999999,
+      "section": "T2",
+      "ok": false
+     },
+     "discharge": {
+      "sections": [
+       "T1"
+      ],
+      "saturated_bins": 0,
+      "rate_veh_per_s": null,
+      "reference_veh_per_s": 1.1976047904191618,
+      "relative_diff": null
+     },
+     "summary": {
+      "time": 3599.99,
+      "loaded": 1347,
+      "inserted": 1347,
+      "running": 0,
+      "waiting": 0,
+      "ended": 1347,
+      "arrived": 1347
+     },
+     "readback_ok": true,
+     "connections": {
+      "src>T1": [
+       "0>0",
+       "0>1",
+       "0>2",
+       "1>0",
+       "1>1",
+       "1>2",
+       "2>0",
+       "2>1",
+       "2>2"
+      ],
+      "T1>T2": [
+       "0>0",
+       "0>1",
+       "1>0",
+       "1>1",
+       "2>0",
+       "2>1"
+      ],
+      "T2>T3": [
+       "0>0",
+       "0>1",
+       "0>2",
+       "1>0",
+       "1>1",
+       "1>2"
+      ]
+     },
+     "args": [
+      "--net-file",
+      "net.net.xml",
+      "--route-files",
+      "routes.rou.xml",
+      "--additional-files",
+      "edgedata.add.xml",
+      "--step-length",
+      "0.01",
+      "--begin",
+      "0",
+      "--end",
+      "3600",
+      "--time-to-teleport",
+      "-1",
+      "--seed",
+      "1",
+      "--tripinfo-output",
+      "tripinfo.xml",
+      "--summary-output",
+      "summary.xml",
+      "--no-step-log",
+      "true",
+      "--duration-log.statistics",
+      "true"
+     ],
+     "wall_s": 34.977
+    }
+   },
+   "pairs": [
+    {
+     "junction": "cpp-ltm",
+     "sumo": "sumo-meso-ltm",
+     "density_mae_over_kj": 0.007792886574074068,
+     "max_onset_diff_s": 0,
+     "max_dissipation_diff_s": 0,
+     "unmatched": 0,
+     "completed_a": 1347,
+     "completed_b": 1347,
+     "requested": 1347,
+     "completed_fraction_diff": 0,
+     "mean_travel_a_s": 279.75799554565697,
+     "mean_travel_b_s": 310.87049740163326,
+     "travel_time_rel": 0.10008187369346948,
+     "per_section": {
+      "T1": {
+       "density_mae": 1.9823259259259245,
+       "onset_diff_s": 0,
+       "dissipation_diff_s": 0,
+       "unmatched": 0
+      },
+      "T2": {
+       "density_mae": 0.6503583333333328,
+       "onset_diff_s": null,
+       "dissipation_diff_s": null,
+       "unmatched": 0
+      },
+      "T3": {
+       "density_mae": 0.4844703703703701,
+       "onset_diff_s": null,
+       "dissipation_diff_s": null,
+       "unmatched": 0
+      }
+     }
+    },
+    {
+     "junction": "cpp-ltm",
+     "sumo": "sumo-meso",
+     "density_mae_over_kj": 0.008423858796296294,
+     "max_onset_diff_s": 0,
+     "max_dissipation_diff_s": 0,
+     "unmatched": 0,
+     "completed_a": 1347,
+     "completed_b": 1347,
+     "requested": 1347,
+     "completed_fraction_diff": 0,
+     "mean_travel_a_s": 279.75799554565697,
+     "mean_travel_b_s": 310.87049740163326,
+     "travel_time_rel": 0.10008187369346948,
+     "per_section": {
+      "T1": {
+       "density_mae": 2.2347148148148146,
+       "onset_diff_s": 0,
+       "dissipation_diff_s": 0,
+       "unmatched": 0
+      },
+      "T2": {
+       "density_mae": 0.6503583333333328,
+       "onset_diff_s": null,
+       "dissipation_diff_s": null,
+       "unmatched": 0
+      },
+      "T3": {
+       "density_mae": 0.4844703703703701,
+       "onset_diff_s": null,
+       "dissipation_diff_s": null,
+       "unmatched": 0
+      }
+     }
+    },
+    {
+     "junction": "cpp-ltm",
+     "sumo": "sumo-micro",
+     "density_mae_over_kj": 0.05320875694444444,
+     "max_onset_diff_s": 0,
+     "max_dissipation_diff_s": 0,
+     "unmatched": 1,
+     "completed_a": 1347,
+     "completed_b": 1347,
+     "requested": 1347,
+     "completed_fraction_diff": 0,
+     "mean_travel_a_s": 279.75799554565697,
+     "mean_travel_b_s": 589.9294803266517,
+     "travel_time_rel": 0.52577722443918,
+     "per_section": {
+      "T1": {
+       "density_mae": 12.749007407407406,
+       "onset_diff_s": null,
+       "dissipation_diff_s": null,
+       "unmatched": 1
+      },
+      "T2": {
+       "density_mae": 5.207191666666666,
+       "onset_diff_s": null,
+       "dissipation_diff_s": null,
+       "unmatched": 0
+      },
+      "T3": {
+       "density_mae": 3.327303703703704,
+       "onset_diff_s": null,
+       "dissipation_diff_s": null,
+       "unmatched": 0
+      }
+     }
+    },
+    {
+     "junction": "js-fifo",
+     "sumo": "sumo-meso-ltm",
+     "density_mae_over_kj": 0.08261491820987654,
+     "max_onset_diff_s": 0,
+     "max_dissipation_diff_s": 0,
+     "unmatched": 2,
+     "completed_a": 1347,
+     "completed_b": 1347,
+     "requested": 1347,
+     "completed_fraction_diff": 0,
+     "mean_travel_a_s": 279.75799554565697,
+     "mean_travel_b_s": 310.87049740163326,
+     "travel_time_rel": 0.10008187369346948,
+     "per_section": {
+      "T1": {
+       "density_mae": 11.191191358024694,
+       "onset_diff_s": null,
+       "dissipation_diff_s": null,
+       "unmatched": 1
+      },
+      "T2": {
+       "density_mae": 21.370305555555557,
+       "onset_diff_s": null,
+       "dissipation_diff_s": null,
+       "unmatched": 1
+      },
+      "T3": {
+       "density_mae": 0.4844703703703701,
+       "onset_diff_s": null,
+       "dissipation_diff_s": null,
+       "unmatched": 0
+      }
+     }
+    },
+    {
+     "junction": "js-fifo",
+     "sumo": "sumo-meso",
+     "density_mae_over_kj": 0.08324589043209876,
+     "max_onset_diff_s": 0,
+     "max_dissipation_diff_s": 0,
+     "unmatched": 2,
+     "completed_a": 1347,
+     "completed_b": 1347,
+     "requested": 1347,
+     "completed_fraction_diff": 0,
+     "mean_travel_a_s": 279.75799554565697,
+     "mean_travel_b_s": 310.87049740163326,
+     "travel_time_rel": 0.10008187369346948,
+     "per_section": {
+      "T1": {
+       "density_mae": 11.443580246913582,
+       "onset_diff_s": null,
+       "dissipation_diff_s": null,
+       "unmatched": 1
+      },
+      "T2": {
+       "density_mae": 21.370305555555557,
+       "onset_diff_s": null,
+       "dissipation_diff_s": null,
+       "unmatched": 1
+      },
+      "T3": {
+       "density_mae": 0.4844703703703701,
+       "onset_diff_s": null,
+       "dissipation_diff_s": null,
+       "unmatched": 0
+      }
+     }
+    },
+    {
+     "junction": "js-fifo",
+     "sumo": "sumo-micro",
+     "density_mae_over_kj": 0.08451171450617283,
+     "max_onset_diff_s": 0,
+     "max_dissipation_diff_s": 0,
+     "unmatched": 1,
+     "completed_a": 1347,
+     "completed_b": 1347,
+     "requested": 1347,
+     "completed_fraction_diff": 0,
+     "mean_travel_a_s": 279.75799554565697,
+     "mean_travel_b_s": 589.9294803266517,
+     "travel_time_rel": 0.52577722443918,
+     "per_section": {
+      "T1": {
+       "density_mae": 4.550243209876543,
+       "onset_diff_s": null,
+       "dissipation_diff_s": null,
+       "unmatched": 0
+      },
+      "T2": {
+       "density_mae": 25.927138888888887,
+       "onset_diff_s": null,
+       "dissipation_diff_s": null,
+       "unmatched": 1
+      },
+      "T3": {
+       "density_mae": 3.327303703703704,
+       "onset_diff_s": null,
+       "dissipation_diff_s": null,
+       "unmatched": 0
+      }
+     }
+    }
+   ],
+   "verdicts": {
+    "k411": {
+     "kind": "K-411",
+     "junction": "cpp-ltm",
+     "sumo": "sumo-meso-ltm",
+     "verdict": "fail",
+     "checks": {
+      "density": true,
+      "onset": true,
+      "dissipation": true,
+      "matched": true,
+      "completed": true,
+      "travel_time": false
+     },
+     "non_vacuous": {
+      "a": {
+       "ratio": 3.1236344907407405,
+       "section": "T1",
+       "ok": true
+      },
+      "b": {
+       "ratio": 3.504773333333333,
+       "section": "T1",
+       "ok": true
+      }
+     }
+    }
+   }
+  },
+  "S6": {
+   "requested": 1149,
+   "arms": {
+    "cpp-ltm-overtaking": {
+     "completed": 1149,
+     "non_vacuous": {
+      "ratio": 0.9108388749999999,
+      "section": "O1",
+      "ok": false
+     },
+     "discharge": null,
+     "output_sha256": "ec549087eeb790c9bfc95179e220dc24c562c1cb31f0e8fb0fce36931052a42d",
+     "wall_s": 0.025
+    },
+    "cpp-ltm-speeds-fifo": {
+     "completed": 1149,
+     "non_vacuous": {
+      "ratio": 1.3342743333333331,
+      "section": "O2",
+      "ok": true
+     },
+     "discharge": null,
+     "output_sha256": "d66d0a5a191a792eb569cc0899f07449edb929448de12462c262b0f95260280d",
+     "wall_s": 0.028
+    },
+    "cpp-ltm": {
+     "completed": 1149,
+     "non_vacuous": {
+      "ratio": 0.8000691666666666,
+      "section": "O2",
+      "ok": false
+     },
+     "discharge": null,
+     "output_sha256": "4eb22c768184fdec483fb8f46dcc2ba704fce1481ae79126771f29e674d735a2",
+     "wall_s": 0.029
+    },
+    "js-fifo": {
+     "completed": 1149,
+     "non_vacuous": {
+      "ratio": 0.8000691666666666,
+      "section": "O2",
+      "ok": false
+     },
+     "discharge": null,
+     "output_sha256": null,
+     "wall_s": 0.409
+    },
+    "sumo-meso-ltm-overtaking": {
+     "completed": 1149,
+     "non_vacuous": {
+      "ratio": 1.3289024999999997,
+      "section": "O1",
+      "ok": true
+     },
+     "discharge": null,
+     "summary": {
+      "time": 3599.99,
+      "loaded": 1149,
+      "inserted": 1149,
+      "running": 0,
+      "waiting": 0,
+      "ended": 1149,
+      "arrived": 1149
+     },
+     "readback_ok": true,
+     "connections": {
+      "src>O1": [
+       "0>0",
+       "0>1",
+       "1>0",
+       "1>1"
+      ],
+      "O1>O2": [
+       "0>0",
+       "0>1",
+       "1>0",
+       "1>1"
+      ]
+     },
+     "args": [
+      "--net-file",
+      "net.net.xml",
+      "--route-files",
+      "routes.rou.xml",
+      "--additional-files",
+      "edgedata.add.xml",
+      "--step-length",
+      "0.01",
+      "--begin",
+      "0",
+      "--end",
+      "3600",
+      "--time-to-teleport",
+      "-1",
+      "--seed",
+      "1",
+      "--tripinfo-output",
+      "tripinfo.xml",
+      "--summary-output",
+      "summary.xml",
+      "--no-step-log",
+      "true",
+      "--duration-log.statistics",
+      "true",
+      "--mesosim",
+      "true",
+      "--meso-ltm",
+      "true",
+      "--meso-edgelength",
+      "2500",
+      "--meso-tauff",
+      "1.47",
+      "--meso-taufj",
+      "1.47",
+      "--meso-taujf",
+      "1.47",
+      "--meso-taujj",
+      "1",
+      "--meso-junction-control",
+      "false",
+      "--meso-overtaking",
+      "true"
+     ],
+     "wall_s": 2.154
+    },
+    "sumo-meso-ltm": {
+     "completed": 1149,
+     "non_vacuous": {
+      "ratio": 1.3337037499999997,
+      "section": "O2",
+      "ok": true
+     },
+     "discharge": null,
+     "summary": {
+      "time": 3599.99,
+      "loaded": 1149,
+      "inserted": 1149,
+      "running": 0,
+      "waiting": 0,
+      "ended": 1149,
+      "arrived": 1149
+     },
+     "readback_ok": true,
+     "connections": {
+      "src>O1": [
+       "0>0",
+       "0>1",
+       "1>0",
+       "1>1"
+      ],
+      "O1>O2": [
+       "0>0",
+       "0>1",
+       "1>0",
+       "1>1"
+      ]
+     },
+     "args": [
+      "--net-file",
+      "net.net.xml",
+      "--route-files",
+      "routes.rou.xml",
+      "--additional-files",
+      "edgedata.add.xml",
+      "--step-length",
+      "0.01",
+      "--begin",
+      "0",
+      "--end",
+      "3600",
+      "--time-to-teleport",
+      "-1",
+      "--seed",
+      "1",
+      "--tripinfo-output",
+      "tripinfo.xml",
+      "--summary-output",
+      "summary.xml",
+      "--no-step-log",
+      "true",
+      "--duration-log.statistics",
+      "true",
+      "--mesosim",
+      "true",
+      "--meso-ltm",
+      "true",
+      "--meso-edgelength",
+      "2500",
+      "--meso-tauff",
+      "1.47",
+      "--meso-taufj",
+      "1.47",
+      "--meso-taujf",
+      "1.47",
+      "--meso-taujj",
+      "1",
+      "--meso-junction-control",
+      "false",
+      "--meso-overtaking",
+      "false"
+     ],
+     "wall_s": 2.053
+    },
+    "sumo-meso": {
+     "completed": 1149,
+     "non_vacuous": {
+      "ratio": 1.0433324999999998,
+      "section": "O1",
+      "ok": true
+     },
+     "discharge": null,
+     "summary": {
+      "time": 3599.99,
+      "loaded": 1149,
+      "inserted": 1149,
+      "running": 0,
+      "waiting": 0,
+      "ended": 1149,
+      "arrived": 1149
+     },
+     "readback_ok": true,
+     "connections": {
+      "src>O1": [
+       "0>0",
+       "0>1",
+       "1>0",
+       "1>1"
+      ],
+      "O1>O2": [
+       "0>0",
+       "0>1",
+       "1>0",
+       "1>1"
+      ]
+     },
+     "args": [
+      "--net-file",
+      "net.net.xml",
+      "--route-files",
+      "routes.rou.xml",
+      "--additional-files",
+      "edgedata.add.xml",
+      "--step-length",
+      "0.01",
+      "--begin",
+      "0",
+      "--end",
+      "3600",
+      "--time-to-teleport",
+      "-1",
+      "--seed",
+      "1",
+      "--tripinfo-output",
+      "tripinfo.xml",
+      "--summary-output",
+      "summary.xml",
+      "--no-step-log",
+      "true",
+      "--duration-log.statistics",
+      "true",
+      "--mesosim",
+      "true",
+      "--meso-edgelength",
+      "2500",
+      "--meso-tauff",
+      "1.47",
+      "--meso-taufj",
+      "1.47",
+      "--meso-taujf",
+      "1.47",
+      "--meso-taujj",
+      "1",
+      "--meso-junction-control",
+      "false",
+      "--meso-overtaking",
+      "false"
+     ],
+     "wall_s": 2.589
+    }
+   },
+   "pairs": [
+    {
+     "junction": "cpp-ltm-overtaking",
+     "sumo": "sumo-meso-ltm-overtaking",
+     "density_mae_over_kj": 0.02037860416666666,
+     "max_onset_diff_s": 0,
+     "max_dissipation_diff_s": 0,
+     "unmatched": 2,
+     "completed_a": 1149,
+     "completed_b": 1149,
+     "requested": 1149,
+     "completed_fraction_diff": 0,
+     "mean_travel_a_s": 117.76262837249708,
+     "mean_travel_b_s": 167.54952132288932,
+     "travel_time_rel": 0.297147330277635,
+     "per_section": {
+      "O1": {
+       "density_mae": 3.2330611111111107,
+       "onset_diff_s": null,
+       "dissipation_diff_s": null,
+       "unmatched": 1
+      },
+      "O2": {
+       "density_mae": 2.2012333333333327,
+       "onset_diff_s": null,
+       "dissipation_diff_s": null,
+       "unmatched": 1
+      }
+     }
+    },
+    {
+     "junction": "cpp-ltm-overtaking",
+     "sumo": "sumo-meso-ltm",
+     "density_mae_over_kj": 0.025226854166666663,
+     "max_onset_diff_s": 0,
+     "max_dissipation_diff_s": 0,
+     "unmatched": 2,
+     "completed_a": 1149,
+     "completed_b": 1149,
+     "requested": 1149,
+     "completed_fraction_diff": 0,
+     "mean_travel_a_s": 117.76262837249708,
+     "mean_travel_b_s": 172.99375108790227,
+     "travel_time_rel": 0.31926657678716347,
+     "per_section": {
+      "O1": {
+       "density_mae": 3.3618944444444447,
+       "onset_diff_s": null,
+       "dissipation_diff_s": null,
+       "unmatched": 1
+      },
+      "O2": {
+       "density_mae": 3.365266666666667,
+       "onset_diff_s": null,
+       "dissipation_diff_s": null,
+       "unmatched": 1
+      }
+     }
+    },
+    {
+     "junction": "cpp-ltm-overtaking",
+     "sumo": "sumo-meso",
+     "density_mae_over_kj": 0.02629297916666666,
+     "max_onset_diff_s": 0,
+     "max_dissipation_diff_s": 0,
+     "unmatched": 2,
+     "completed_a": 1149,
+     "completed_b": 1149,
+     "requested": 1149,
+     "completed_fraction_diff": 0,
+     "mean_travel_a_s": 117.76262837249708,
+     "mean_travel_b_s": 337.8621583986078,
+     "travel_time_rel": 0.6514477118992372,
+     "per_section": {
+      "O1": {
+       "density_mae": 3.3625611111111104,
+       "onset_diff_s": null,
+       "dissipation_diff_s": null,
+       "unmatched": 1
+      },
+      "O2": {
+       "density_mae": 3.6488999999999994,
+       "onset_diff_s": null,
+       "dissipation_diff_s": null,
+       "unmatched": 1
+      }
+     }
+    },
+    {
+     "junction": "cpp-ltm-speeds-fifo",
+     "sumo": "sumo-meso-ltm-overtaking",
+     "density_mae_over_kj": 0.005027528645833341,
+     "max_onset_diff_s": 300,
+     "max_dissipation_diff_s": 0,
+     "unmatched": 0,
+     "completed_a": 1149,
+     "completed_b": 1149,
+     "requested": 1149,
+     "completed_fraction_diff": 0,
+     "mean_travel_a_s": 170.04161009573454,
+     "mean_travel_b_s": 167.54952132288932,
+     "travel_time_rel": 0.014873744509497274,
+     "per_section": {
+      "O1": {
+       "density_mae": 0.11531319444444559,
+       "onset_diff_s": 300,
+       "dissipation_diff_s": 0,
+       "unmatched": 0
+      },
+      "O2": {
+       "density_mae": 1.225361111111112,
+       "onset_diff_s": 0,
+       "dissipation_diff_s": 0,
+       "unmatched": 0
+      }
+     }
+    },
+    {
+     "junction": "cpp-ltm-speeds-fifo",
+     "sumo": "sumo-meso-ltm",
+     "density_mae_over_kj": 0.0004547994791666682,
+     "max_onset_diff_s": 300,
+     "max_dissipation_diff_s": 0,
+     "unmatched": 0,
+     "completed_a": 1149,
+     "completed_b": 1149,
+     "requested": 1149,
+     "completed_fraction_diff": 0,
+     "mean_travel_a_s": 170.04161009573454,
+     "mean_travel_b_s": 172.99375108790227,
+     "travel_time_rel": 0.017065015202009662,
+     "per_section": {
+      "O1": {
+       "density_mae": 0.06747986111111093,
+       "onset_diff_s": 300,
+       "dissipation_diff_s": 0,
+       "unmatched": 0
+      },
+      "O2": {
+       "density_mae": 0.05380000000000059,
+       "onset_diff_s": 0,
+       "dissipation_diff_s": 0,
+       "unmatched": 0
+      }
+     }
+    },
+    {
+     "junction": "cpp-ltm-speeds-fifo",
+     "sumo": "sumo-meso",
+     "density_mae_over_kj": 0.03147886197916667,
+     "max_onset_diff_s": 300,
+     "max_dissipation_diff_s": 300,
+     "unmatched": 0,
+     "completed_a": 1149,
+     "completed_b": 1149,
+     "requested": 1149,
+     "completed_fraction_diff": 0,
+     "mean_travel_a_s": 170.04161009573454,
+     "mean_travel_b_s": 337.8621583986078,
+     "travel_time_rel": 0.49671306516925623,
+     "per_section": {
+      "O1": {
+       "density_mae": 4.340646527777778,
+       "onset_diff_s": 300,
+       "dissipation_diff_s": 300,
+       "unmatched": 0
+      },
+      "O2": {
+       "density_mae": 4.053716666666667,
+       "onset_diff_s": 0,
+       "dissipation_diff_s": 300,
+       "unmatched": 0
+      }
+     }
+    },
+    {
+     "junction": "cpp-ltm",
+     "sumo": "sumo-meso-ltm-overtaking",
+     "density_mae_over_kj": 0.02673625,
+     "max_onset_diff_s": 0,
+     "max_dissipation_diff_s": 0,
+     "unmatched": 2,
+     "completed_a": 1149,
+     "completed_b": 1149,
+     "requested": 1149,
+     "completed_fraction_diff": 0,
+     "mean_travel_a_s": 104,
+     "mean_travel_b_s": 167.54952132288932,
+     "travel_time_rel": 0.3792879909243147,
+     "per_section": {
+      "O1": {
+       "density_mae": 4.112166666666666,
+       "onset_diff_s": null,
+       "dissipation_diff_s": null,
+       "unmatched": 1
+      },
+      "O2": {
+       "density_mae": 3.0175,
+       "onset_diff_s": null,
+       "dissipation_diff_s": null,
+       "unmatched": 1
+      }
+     }
+    },
+    {
+     "junction": "cpp-ltm",
+     "sumo": "sumo-meso-ltm",
+     "density_mae_over_kj": 0.03180906249999999,
+     "max_onset_diff_s": 0,
+     "max_dissipation_diff_s": 0,
+     "unmatched": 2,
+     "completed_a": 1149,
+     "completed_b": 1149,
+     "requested": 1149,
+     "completed_fraction_diff": 0,
+     "mean_travel_a_s": 104,
+     "mean_travel_b_s": 172.99375108790227,
+     "travel_time_rel": 0.39882221556572234,
+     "per_section": {
+      "O1": {
+       "density_mae": 4.2410000000000005,
+       "onset_diff_s": null,
+       "dissipation_diff_s": null,
+       "unmatched": 1
+      },
+      "O2": {
+       "density_mae": 4.241416666666667,
+       "onset_diff_s": null,
+       "dissipation_diff_s": null,
+       "unmatched": 1
+      }
+     }
+    },
+    {
+     "junction": "cpp-ltm",
+     "sumo": "sumo-meso",
+     "density_mae_over_kj": 0.03258822916666666,
+     "max_onset_diff_s": 0,
+     "max_dissipation_diff_s": 0,
+     "unmatched": 2,
+     "completed_a": 1149,
+     "completed_b": 1149,
+     "requested": 1149,
+     "completed_fraction_diff": 0,
+     "mean_travel_a_s": 104,
+     "mean_travel_b_s": 337.8621583986078,
+     "travel_time_rel": 0.6921821594553912,
+     "per_section": {
+      "O1": {
+       "density_mae": 4.241666666666666,
+       "onset_diff_s": null,
+       "dissipation_diff_s": null,
+       "unmatched": 1
+      },
+      "O2": {
+       "density_mae": 4.448527777777778,
+       "onset_diff_s": null,
+       "dissipation_diff_s": null,
+       "unmatched": 1
+      }
+     }
+    },
+    {
+     "junction": "js-fifo",
+     "sumo": "sumo-meso-ltm-overtaking",
+     "density_mae_over_kj": 0.02673625,
+     "max_onset_diff_s": 0,
+     "max_dissipation_diff_s": 0,
+     "unmatched": 2,
+     "completed_a": 1149,
+     "completed_b": 1149,
+     "requested": 1149,
+     "completed_fraction_diff": 0,
+     "mean_travel_a_s": 104,
+     "mean_travel_b_s": 167.54952132288932,
+     "travel_time_rel": 0.3792879909243147,
+     "per_section": {
+      "O1": {
+       "density_mae": 4.112166666666666,
+       "onset_diff_s": null,
+       "dissipation_diff_s": null,
+       "unmatched": 1
+      },
+      "O2": {
+       "density_mae": 3.0175,
+       "onset_diff_s": null,
+       "dissipation_diff_s": null,
+       "unmatched": 1
+      }
+     }
+    },
+    {
+     "junction": "js-fifo",
+     "sumo": "sumo-meso-ltm",
+     "density_mae_over_kj": 0.03180906249999999,
+     "max_onset_diff_s": 0,
+     "max_dissipation_diff_s": 0,
+     "unmatched": 2,
+     "completed_a": 1149,
+     "completed_b": 1149,
+     "requested": 1149,
+     "completed_fraction_diff": 0,
+     "mean_travel_a_s": 104,
+     "mean_travel_b_s": 172.99375108790227,
+     "travel_time_rel": 0.39882221556572234,
+     "per_section": {
+      "O1": {
+       "density_mae": 4.2410000000000005,
+       "onset_diff_s": null,
+       "dissipation_diff_s": null,
+       "unmatched": 1
+      },
+      "O2": {
+       "density_mae": 4.241416666666667,
+       "onset_diff_s": null,
+       "dissipation_diff_s": null,
+       "unmatched": 1
+      }
+     }
+    },
+    {
+     "junction": "js-fifo",
+     "sumo": "sumo-meso",
+     "density_mae_over_kj": 0.03258822916666666,
+     "max_onset_diff_s": 0,
+     "max_dissipation_diff_s": 0,
+     "unmatched": 2,
+     "completed_a": 1149,
+     "completed_b": 1149,
+     "requested": 1149,
+     "completed_fraction_diff": 0,
+     "mean_travel_a_s": 104,
+     "mean_travel_b_s": 337.8621583986078,
+     "travel_time_rel": 0.6921821594553912,
+     "per_section": {
+      "O1": {
+       "density_mae": 4.241666666666666,
+       "onset_diff_s": null,
+       "dissipation_diff_s": null,
+       "unmatched": 1
+      },
+      "O2": {
+       "density_mae": 4.448527777777778,
+       "onset_diff_s": null,
+       "dissipation_diff_s": null,
+       "unmatched": 1
+      }
+     }
+    }
+   ],
+   "verdicts": {}
+  }
+ }
+}

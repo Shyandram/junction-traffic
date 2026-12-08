@@ -19,7 +19,8 @@ import { createScripter } from "./sandbox-script.mjs";
 // physics "full"). D-B (behaviourSource "library-v1") stays available as an exporter argument but is OFF in the Studio until G27 is signed
 // off: D-A and D-B together made the heavyShare 0.3, two-lane junction stall on seed 2 (345.7 s, a wreck in the box is never cleared; the
 // core has no incident clearing, deferred to v0.8 / G17). G5 calibration stays blocked on G27. The exporter's own bare default is off for both.
-export const STUDIO_DEFAULTS = Object.freeze({ crashPhysics: true });
+// v0.8: liveControls adds closed_loop.live_controls so the session accepts settings changes while it runs (frames are unchanged without a change).
+export const STUDIO_DEFAULTS = Object.freeze({ crashPhysics: true, liveControls: true });
 
 export function createSandboxPackages({ parentDir = tmpdir(), defaults = STUDIO_DEFAULTS } = {}) {
   let root = null;
@@ -36,6 +37,7 @@ export function createSandboxPackages({ parentDir = tmpdir(), defaults = STUDIO_
     return {
       packageDir: entry.dir,
       unmapped: entry.unmapped,
+      live: entry.live,
       scripter: entry.scripts.length ? createScripter(entry.scripts) : null, // the script's state belongs to one session
       release() {
         if (released) return;
@@ -63,7 +65,7 @@ export function createSandboxPackages({ parentDir = tmpdir(), defaults = STUDIO_
       }
       const dir = join(rootDir(), randomBytes(8).toString("hex"));
       writePackage(dir, built.files);
-      entry = { key, dir, unmapped: built.unmapped, scripts: built.scripts, refs: 0 };
+      entry = { key, dir, unmapped: built.unmapped, scripts: built.scripts, live: built.live, refs: 0 };
       cache.set(key, entry);
     }
     entry.refs += 1;

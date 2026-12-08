@@ -4,20 +4,22 @@ import { junctionCorners, radiusFromHandle } from "./builder-corners.js";
 import { addVia, deleteSelection, describeRemoval, drawRoad, moveNode, moveVia, removeVia, setCornerRadius, setEntry } from "./builder-edit.js";
 import { placeEgo, removeEgo } from "./builder-ego.js";
 import { addEvent, moveEvent, removeEvent } from "./builder-events.js";
-import { bearing, dist } from "./builder-geom.js";
+import { bearing, boundsOf, dist } from "./builder-geom.js";
 import { locateLane } from "./builder-lanes.js";
 import { markerAt } from "./builder-markers.js";
+import { addPiece, hitPiece, pieceBounds, pieceById, removePiece, setPieceAnchor, toolBlocker } from "./builder-pieces.js";
 import { drawingBounds, nodeArms, nodeById, nodeDegree, roadById, roadPoints } from "./builder-model.js";
 import { hitTest, snapPoint, SNAP_PX } from "./builder-snap.js";
 import { fitBounds, keyboardView, panBy, resizeView, screenToWorld, worldToScreen, zoomAt } from "./builder-view.js";
 
-export const TOOLS = ["select", "draw", "junction", "delete", "entry", "ego", "event"];
+export const TOOLS = ["select", "draw", "junction", "delete", "entry", "ego", "event", "piece"];
 export const EVENT_TOOL_KINDS = ["breakdown", "closure", "pedestrian"];
 export const GRID_CHOICES = [0, 1, 5];
 
 // getReport() gives the newest compile report (lane trims turn a click on the road into a lane station; null is fine).
-export function createController({ history, view, onChange = () => {}, getReport = () => null }) {
-  const state = { tool: "select", selection: null, drawing: null, cursor: null, hover: null, gridM: 0, pendingDelete: null, message: "", view, eventKind: "breakdown" };
+// getPieces() gives the placed shapes of the interchange pieces ([{ id, shape }], builder-pieces.js) for hit tests and fitting the view.
+export function createController({ history, view, onChange = () => {}, getReport = () => null, getPieces = () => [] }) {
+  const state = { tool: "select", selection: null, drawing: null, cursor: null, hover: null, gridM: 0, pendingDelete: null, message: "", view, eventKind: "breakdown", pieceType: "diamond" };
   let drag = null;
   const changed = () => onChange(state);
   const doc = () => history.doc;
@@ -98,6 +100,13 @@ export function createController({ history, view, onChange = () => {}, getReport
       setSelection(null);
       return true;
     }
+    if (selection.type === "piece") {
+      history.execute("刪除交流道", d => removePiece(d, selection.id));
+      history.seal();
+      setSelection(null);
+      return true;
+    }
+    if (selection.type === "terminal") { say("號誌路口是交流道的一部分，要刪除請選整個交流道"); return false; }
     if (selection.type === "via") {
       history.execute("刪除中間點", d => removeVia(d, selection.road, selection.index));
       history.seal();
@@ -131,6 +140,8 @@ export function createController({ history, view, onChange = () => {}, getReport
     },
     setTool(tool) {
       if (!TOOLS.includes(tool)) return;
+      const blocked = toolBlocker(doc(), tool);
+      if (blocked) { say(blocked); changed(); return; }
       state.tool = tool;
       state.drawing = null;
       state.pendingDelete = null;
@@ -139,16 +150,22 @@ export function createController({ history, view, onChange = () => {}, getReport
       say("");
       changed();
     },
+    setPieceType(type) { if (typeof type === "string" && type) { state.pieceType = type; changed(); } },
     setEventKind(kind) { if (EVENT_TOOL_KINDS.includes(kind)) { state.eventKind = kind; changed(); } },
     setGrid(gridM) { state.gridM = GRID_CHOICES.includes(gridM) ? gridM : 0; changed(); },
     setView(next) { state.view = next; changed(); },
     resize(width, height) { state.view = resizeView(state.view, width, height); changed(); },
-    fit() { state.view = fitBounds(state.view, drawingBounds(doc())); changed(); },
+    fit() {
+      const own = drawingBounds(doc());
+      state.view = fitBounds(state.view, boundsOf([...(own ? [[own.minX, own.minY], [own.maxX, own.maxY]] : []), ...pieceBounds(getPieces())]));
+      changed();
+    },
     select(selection) { setSelection(selection); changed(); },
     // After undo, redo or loading: drop a selection whose object is gone.
     refresh() {
       const sel = state.selection;
       const alive = !sel || (sel.type === "ego" ? doc().ego : sel.type === "event" ? doc().events.some(row => row.id === sel.id)
+        : sel.type === "piece" ? pieceById(doc(), sel.id) : sel.type === "terminal" ? pieceById(doc(), sel.piece)
         : sel.type === "node" ? nodeById(doc(), sel.id) : sel.type === "road" ? roadById(doc(), sel.id) : roadById(doc(), sel.road)?.via?.[sel.index]);
       if (!alive) state.selection = null;
       if (state.pendingDelete && !state.selection) state.pendingDelete = null;
@@ -170,6 +187,17 @@ export function createController({ history, view, onChange = () => {}, getReport
         changed();
         return;
       }
+      if (state.tool === "piece") {
+        const spot = snap(screen);
+        const result = history.execute("放置交流道", d => addPiece(d, { template: state.pieceType, x: spot.x, y: spot.y }));
+        history.seal();
+        if (result.ok === false) { say(toolBlocker(doc(), "piece") ?? "無法在這裡放交流道"); changed(); return; }
+        say("");
+        state.tool = "select";
+        setSelection({ type: "piece", id: result.id });
+        changed();
+        return;
+      }
       if (state.tool === "ego" || state.tool === "event") {
         // a click on one that is already there picks it up instead of adding another
         const existing = markerAt(doc(), getReport(), world(screen), { scale: state.view.scale });
@@ -178,9 +206,11 @@ export function createController({ history, view, onChange = () => {}, getReport
         return;
       }
       const hit = hitTest(doc(), world(screen), { scale: state.view.scale });
+      const pieceHit = hit ? null : hitPiece(getPieces(), world(screen), { scale: state.view.scale });
       const marker = hit?.type === "node" || hit?.type === "via" ? null : markerAt(doc(), getReport(), world(screen), { scale: state.view.scale });
       if (state.tool === "delete") {
         if (marker) { setSelection({ type: marker.type, ...(marker.id && { id: marker.id }) }); requestDelete(state.selection); changed(); return; }
+        if (pieceHit) { setSelection(pieceHit.type === "terminal" ? { type: "piece", id: pieceHit.piece } : { type: "piece", id: pieceHit.id }); requestDelete(state.selection); changed(); return; }
         if (hit) { setSelection(hit.type === "node" ? { type: "node", id: hit.id } : hit.type === "via" ? { type: "via", road: hit.road, index: hit.index } : { type: "road", id: hit.id }); requestDelete(state.selection); }
         changed();
         return;
@@ -195,6 +225,7 @@ export function createController({ history, view, onChange = () => {}, getReport
         return;
       }
       if (state.tool === "junction") {
+        if (pieceHit?.type === "terminal") { setSelection({ type: "terminal", piece: pieceHit.piece, id: pieceHit.id }); changed(); return; }
         if (hit?.type === "node" && nodeDegree(doc(), hit.id) >= 2) setSelection({ type: "node", id: hit.id });
         else if (hit) say("請點選路口（兩條以上道路相接的節點）");
         changed();
@@ -204,6 +235,16 @@ export function createController({ history, view, onChange = () => {}, getReport
       const handle = cornerHandleAt(screen);
       if (marker && !handle) { setSelection({ type: marker.type, ...(marker.id && { id: marker.id }) }); drag = { kind: "marker", key: marker.key }; changed(); return; }
       if (handle) { drag = { kind: "corner", corner: handle, node: handle.node }; changed(); return; }
+      if (!hit && pieceHit) {
+        if (pieceHit.type === "terminal") { setSelection({ type: "terminal", piece: pieceHit.piece, id: pieceHit.id }); drag = null; }
+        else {
+          const piece = pieceById(doc(), pieceHit.id), at = world(screen);
+          setSelection({ type: "piece", id: pieceHit.id });
+          drag = { kind: "piece", id: pieceHit.id, grab: [at[0] - piece.anchor.x, at[1] - piece.anchor.y], moved: false };
+        }
+        changed();
+        return;
+      }
       if (!hit) { setSelection(null); drag = { kind: "pan", last: [screen.x, screen.y] }; changed(); return; }
       if (hit.type === "node") { setSelection({ type: "node", id: hit.id }); drag = { kind: "node", id: hit.id, moved: false }; }
       else if (hit.type === "via") { setSelection({ type: "via", road: hit.road, index: hit.index }); drag = { kind: "via", road: hit.road, index: hit.index }; }
@@ -223,6 +264,14 @@ export function createController({ history, view, onChange = () => {}, getReport
         drag.moved = true;
         drag.target = target;
         history.execute("移動節點", d => moveNode(d, drag.id, target.x, target.y), { merge: `node:${drag.id}` });
+        changed();
+        return;
+      }
+      if (drag?.kind === "piece") {
+        const at = world(screen), grid = state.gridM;
+        const place = value => (grid > 0 && !screen.alt ? Math.round(value / grid) * grid : value);
+        drag.moved = true;
+        history.execute("移動交流道", d => setPieceAnchor(d, drag.id, { x: place(at[0] - drag.grab[0]), y: place(at[1] - drag.grab[1]) }), { merge: `piece:${drag.id}` });
         changed();
         return;
       }
@@ -311,7 +360,7 @@ export function createController({ history, view, onChange = () => {}, getReport
       if (key === "Enter" && state.drawing) { finishDrawing(); changed(); return true; }
       if ((key === "Delete" || key === "Backspace") && state.selection) { requestDelete(state.selection); changed(); return true; }
       if (key === "Tab") {
-        const items = [...doc().nodes.map(node => ({ type: "node", id: node.id })), ...doc().roads.map(road => ({ type: "road", id: road.id }))];
+        const items = [...doc().nodes.map(node => ({ type: "node", id: node.id })), ...doc().roads.map(road => ({ type: "road", id: road.id })), ...(doc().pieces ?? []).map(piece => ({ type: "piece", id: piece.id }))];
         if (!items.length) return false;
         const at = items.findIndex(item => state.selection && item.type === state.selection.type && item.id === state.selection.id);
         setSelection(items[(at + (event.shift ? items.length - 1 : 1)) % items.length]);
@@ -331,6 +380,8 @@ export function selectionInfo(doc, selection) {
   if (!selection) return null;
   if (selection.type === "ego") return doc.ego ? { type: "ego", ego: doc.ego } : null;
   if (selection.type === "event") { const event = doc.events.find(row => row.id === selection.id); return event ? { type: "event", event } : null; }
+  if (selection.type === "piece") { const piece = pieceById(doc, selection.id); return piece ? { type: "piece", piece } : null; }
+  if (selection.type === "terminal") { const piece = pieceById(doc, selection.piece); return piece ? { type: "terminal", piece, terminal: selection.id } : null; }
   if (selection.type === "node") {
     const node = nodeById(doc, selection.id);
     return node ? { type: "node", node, degree: nodeDegree(doc, node.id), arms: nodeArms(doc, node.id) } : null;

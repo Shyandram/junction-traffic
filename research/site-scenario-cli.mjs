@@ -8,6 +8,8 @@ import { createApproximateSiteScenario, planSiteScenario, previewSiteScenario, r
 import { selectSite, selectSiteBounds } from "./site-selection.mjs";
 import { corridorRunReport } from "./corridor-run-report.mjs";
 import { resultJsonOption, writeResultJson } from "./result-json.mjs";
+import { placeById } from "../studio/js/places.js";
+import { resolveVehicleMix } from "../studio/js/vehicle-mix.js";
 
 const usage = [
   'Usage: node research/site-scenario-cli.mjs "<lat,lon or Google Maps URL>" --osm SNAPSHOT.json [--half-size METRES]',
@@ -23,7 +25,7 @@ const usage = [
   "       [--refuge-capacity OSM_ISLAND_WAY_ID:CAPACITY]",
   "       [--ambient-weather WEATHER.json] [--tunnel-clearance METRES]",
   "       [--approximate --output NEW_DIRECTORY [--seed INTEGER] [--trips INTEGER]",
-  "        [--vehicles-per-hour INTEGER] [--motorcycle-percent INTEGER] [--clearance-seconds INTEGER] [--duration-seconds INTEGER]]",
+  "        [--vehicles-per-hour INTEGER] [--motorcycle-percent INTEGER] [--vehicle-mix-place PLACE_ID] [--clearance-seconds INTEGER] [--duration-seconds INTEGER]]",
   "       [--crash-lane LANE_ID] [--crash-speed-kmh INTEGER]",
 ].join("\n");
 
@@ -55,7 +57,7 @@ try {
     "ambient-weather": { type: "string" }, "tunnel-clearance": { type: "string" },
     map: { type: "boolean" }, approximate: { type: "boolean" }, output: { type: "string" },
     seed: { type: "string" }, trips: { type: "string" }, "traffic-profile": { type: "string" },
-    "vehicles-per-hour": { type: "string" }, "motorcycle-percent": { type: "string" }, "clearance-seconds": { type: "string" },
+    "vehicles-per-hour": { type: "string" }, "motorcycle-percent": { type: "string" }, "vehicle-mix-place": { type: "string" }, "clearance-seconds": { type: "string" },
     "duration-seconds": { type: "string" },
     "crash-lane": { type: "string" }, "crash-speed-kmh": { type: "string" }, ...resultJsonOption,
   } });
@@ -72,7 +74,7 @@ try {
       "Expected both --start-time and --time-zone");
     requireValid(Boolean(values.output) === Boolean(values.approximate), "Use --approximate with --output to export an approximate scene");
     requireValid(values.output || values["traffic-profile"] === "crash" ||
-      ["seed", "trips", "vehicles-per-hour", "motorcycle-percent", "clearance-seconds", "duration-seconds", "crash-lane", "crash-speed-kmh"]
+      ["seed", "trips", "vehicles-per-hour", "motorcycle-percent", "vehicle-mix-place", "clearance-seconds", "duration-seconds", "crash-lane", "crash-speed-kmh"]
         .every(key => values[key] === undefined), "Traffic controls apply to an exported scene or crash preview");
     requireValid(values.output || (values["ambient-weather"] === undefined && values["tunnel-clearance"] === undefined),
       "Weather and tunnel clearance apply to an exported scene");
@@ -96,19 +98,25 @@ try {
       walkCrossings, walkSignals, refugeCapacities, drivingSide: values["driving-side"], trafficProfile: values["traffic-profile"],
       includeTunnelSections: tunnelClearanceM !== undefined,
       ...(values["start-time"] !== undefined && { turnCalendar: { start_time: values["start-time"], time_zone: values["time-zone"] } }) });
+    const mixPlace = values["vehicle-mix-place"] === undefined ? undefined : placeById(values["vehicle-mix-place"]);
+    requireValid(values["vehicle-mix-place"] === undefined || mixPlace, "Unknown --vehicle-mix-place");
     const optionalNumber = key => values[key] === undefined ? undefined : Number(values[key]);
     const trafficSettings = { seed: Number(values.seed ?? 42), trips: optionalNumber("trips"), vehiclesPerHour: optionalNumber("vehicles-per-hour"),
       motorcyclePercent: optionalNumber("motorcycle-percent"), clearanceSeconds: optionalNumber("clearance-seconds"),
       durationSeconds: optionalNumber("duration-seconds"),
-      crashKmh: optionalNumber("crash-speed-kmh"), crashLaneId: values["crash-lane"] };
+      crashKmh: optionalNumber("crash-speed-kmh"), crashLaneId: values["crash-lane"], mixPlace };
     const crashPreview = !values.output && plan.trafficProfile === "crash" ? previewSiteScenario(plan, trafficSettings) : null;
     let manifest;
+    let motorcycleMix;
     let actionsLog;
     let tunnelWeather;
     let run = null;
     let summaries;
     if (values.output) {
       const scenario = createApproximateSiteScenario(plan, { ...trafficSettings, ambientWeather, tunnelClearanceM });
+      const { text, kind, displayPercent } = resolveVehicleMix({ explicit: trafficSettings.motorcyclePercent, place: mixPlace,
+        origin: plan.map.import_metadata.area.origin });
+      motorcycleMix = { text, kind, percent: displayPercent };
       manifest = await writeCorridorPackage(scenario, values.output);
       if (scenario.actions) actionsLog = join(dirname(manifest), "actions.jsonl");
       tunnelWeather = scenario.manifest.generation.tunnel_weather;
@@ -123,6 +131,7 @@ try {
       ...(crashPreview && { crash_lanes: crashPreview.crash_lanes, ...(crashPreview.crash && { crash: crashPreview.crash }) }),
       ...(plan.trafficProfile !== "single" && { traffic_profile: plan.trafficProfile, routes: plan.routes }),
       ...(plan.turnCalendar && { turn_calendar: plan.turnCalendar }),
+      ...(manifest && { motorcycle_mix: motorcycleMix }),
       ...(plan.walking && { walking: plan.walking }),
       ...(tunnelWeather && { tunnel_weather: tunnelWeather }),
       ...(plan.map.pedestrian_network?.refuges && { refuges: plan.map.pedestrian_network.refuges }),

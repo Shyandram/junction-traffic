@@ -1,0 +1,185 @@
+{
+  "schema": "junction-v08-tolerances-v1",
+  "register": "docs/superpowers/research/2026-12-11-v08-rules-register.md",
+  "note": "Every number here is registered before any v0.8 comparison or measurement run. Programs and tests read these values and contain no tolerance literal. The sha256 of this file is in tolerance-lock.json. Each group names its register row.",
+  "parity": {
+    "row": "K-410",
+    "exit_time_diff_ticks": 0,
+    "series_abs_diff": 0,
+    "checkpoint_compare": "canonical-json",
+    "byte_exact_finite_cases": 1,
+    "min_trips_per_case": 100,
+    "min_sections_over_kc": 1,
+    "checkpoint_tick": 3000,
+    "parity_dt_s": 0.1,
+    "fine_dt_s": 0.01,
+    "fine_duration_s": 600
+  },
+  "sumo_meso_ltm": {
+    "row": "K-411",
+    "density_mae_over_kj": 0.10,
+    "time_s": 300,
+    "unmatched": 0,
+    "completed_fraction": 0.01,
+    "travel_time_rel": 0.05
+  },
+  "non_vacuous": {
+    "row": "K-411",
+    "occupancy_over_kc_lanes": 1.0
+  },
+  "report_only": {
+    "row": "K-412",
+    "sumo_arms": ["sumo-meso", "sumo-micro"],
+    "extension_arms": ["cpp-ltm-overtaking"],
+    "case_s6_judged": false
+  },
+  "negative_controls": {
+    "row": "K-411",
+    "arms": ["cpp-ltm-holes-off", "js-fifo"],
+    "case": "S1",
+    "must_be_judged": "fail"
+  },
+  "judge_test_vectors": {
+    "row": "K-438",
+    "fail_density_mae_over_kj": 0.11,
+    "fail_onset_s": 600,
+    "fail_unmatched": 1,
+    "pass_density_mae_over_kj": 0.05,
+    "pass_onset_s": 0,
+    "pass_unmatched": 0,
+    "pass_completed_fraction": 0.005,
+    "pass_travel_time_rel": 0.02
+  },
+  "conservation": {
+    "row": "K-414",
+    "integer_violations": 0,
+    "real_abs_veh": 1e-9
+  },
+  "hole_return": {
+    "row": "K-413a",
+    "delay_diff_ticks": 0,
+    "holes_off_delay_ticks": 0
+  },
+  "queue_tail": {
+    "row": "K-413b",
+    "rel_tol": 0.10,
+    "discharge_rel_tol": 0.02,
+    "min_sections": 3,
+    "crossing_fraction": 0.5,
+    "cases": ["S1", "bottleneck-0.8C", "road-field-hold"]
+  },
+  "ctm_shock": {
+    "row": "K-415",
+    "rel_tol": 0.03,
+    "min_cells": 200,
+    "min_cell_times": 100,
+    "left_flow_over_C": 0.8,
+    "right_flow_over_C": 0.4,
+    "stationary_flow_over_C": 0.5,
+    "stationary_max_cells": 1
+  },
+  "ctm_fan": {
+    "row": "K-415",
+    "l1_over_kj": 0.05,
+    "left_density_over_kj": 1.0,
+    "right_density_over_kj": 0.0,
+    "min_cells": 200,
+    "min_cell_times": 100
+  },
+  "ctm_time": {
+    "row": "K-418",
+    "dt_standalone_s": 1.0,
+    "dt_handoff_s": 0.1,
+    "dx_over_vf_dt": 1.0,
+    "cfl_reject_above": 1.0
+  },
+  "node": {
+    "row": "K-416",
+    "tol": 1e-12,
+    "share_tol": 1e-9,
+    "hand_example_tol_veh_per_h": 1e-9,
+    "published_example_tol_veh_per_h": 0.5,
+    "random_nodes": 10000,
+    "seed": 1,
+    "max_incoming": 3,
+    "max_outgoing": 3
+  },
+  "handoff": {
+    "row": "K-417",
+    "no_queue_density": 1e-9,
+    "no_queue_demand_over_C": 0.9,
+    "bottleneck_demand_over_C": 1.1,
+    "bottleneck_capacity": 0.8,
+    "neg_control_demand_over_C": 0.9,
+    "neg_control_capacity": 0.8,
+    "wave_rel_tol": 0.10,
+    "duration_s": 3600
+  },
+  "coupling": {
+    "row": "K-421",
+    "samples": 6,
+    "target_valid": 5,
+    "target_valid_strict": 5,
+    "confirm_runs": 6,
+    "confirm_valid_strict": 5,
+    "confirm_seeds": [6, 7, 8],
+    "sample_seeds": [1, 2, 3],
+    "bcap_seeds": [1, 2, 3, 4, 5],
+    "bcap_runs": 10,
+    "heavy_demand_veh_per_h_lane": 1200,
+    "distances_km": [10, 100],
+    "light_long_km": 500,
+    "max_revision_rounds": 2,
+    "rear_held_ticks_max": 100,
+    "adopt_margin_front": 1,
+    "adopt_margin_bcap": 3,
+    "min_realtime_factor": 50,
+    "exchange_ticks": 1,
+    "fallback_exchange_ticks": 10,
+    "dev_seed_max": 1000,
+    "test_seed_min": 1000001
+  },
+  "road_field": {
+    "row": "K-424",
+    "section_length_m": 500,
+    "k_j_veh_per_m_lane": 0.13333333333333333,
+    "headway_s": 1.0,
+    "congested_demand_veh_per_h_lane": 2400,
+    "desired_speed_car_mps": 27.78,
+    "desired_speed_large_mps": 25
+  },
+  "overtaking": {
+    "row": "K-430",
+    "min_lanes": 2,
+    "slow_desired_mps": 15,
+    "fast_desired_mps": 25,
+    "slow_every": 5
+  },
+  "sumo_map": {
+    "row": "K-433",
+    "step_length_s": 0.01,
+    "begin_s": 0,
+    "end_s": 3600,
+    "time_to_teleport_s": -1,
+    "seed": 1,
+    "edgelength_m": 2500,
+    "tauff_s": 1.47,
+    "taufj_s": 1.47,
+    "taujf_s": 1.47,
+    "taujj_s": 1.0,
+    "vtype_length_m": 5,
+    "vtype_min_gap_m": 2.5,
+    "vtype_max_speed_fast_mps": 25,
+    "vtype_max_speed_slow_mps": 15,
+    "vtype_tau": 1.0,
+    "vtype_sigma": 0,
+    "vtype_speed_factor": 1,
+    "vtype_speed_dev": 0,
+    "vtype_accel_mps2": 2.6,
+    "vtype_decel_mps2": 4.5,
+    "edge_speed_mps": 25,
+    "edgedata_period_s": 60,
+    "sink_length_m": 100,
+    "sink_free_traversal_s": 4
+  }
+}

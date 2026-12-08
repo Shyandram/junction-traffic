@@ -94,7 +94,7 @@ const getJson = path => fetch(path).then(response => response.ok ? response.json
 // options: root (#mapHome), start (#emptyState), layout (.layout), hide ([nodes hidden while the map is open]),
 // beforeOpen(), onOpenRun(name, osm), onOpenSite(options) -> truthy when the site form took it, runLabel(run), toast(text, isError),
 // examples() -> the scene library's items (the atlas's entries), onOpenExample(id, { configure }) opens one exactly as the library does.
-export function createMapHome({ root, start, layout, hide = [], beforeOpen = () => {}, onOpenRun, onOpenSite, examples = () => [], onOpenExample = () => {}, runLabel = run => run.name, toast = () => {} }) {
+export function createMapHome({ root, start, layout, hide = [], beforeOpen = () => {}, onOpenRun, onOpenSite, examples = () => [], onOpenExample = () => {}, runLabel = run => run.name, toast = () => {}, staticSite = false }) {
   let themeName = readTheme(browserStorage());
   applyTheme(root, themeName);
   root.dataset.mode = "world";
@@ -125,11 +125,11 @@ export function createMapHome({ root, start, layout, hide = [], beforeOpen = () 
   const say = text => { status.textContent = ""; status.textContent = text; };
   const announcer = () => { let last = null; return state => { if (state.zoom !== last) { last = state.zoom; say(`縮放 ${state.zoom}`); } }; };
   const search = el("input", { type: "search", id: "mapSearch", placeholder: "搜尋城市或地點", "aria-label": "搜尋城市或地點（按 Enter 查詢地名）", autocomplete: "off", maxlength: "200" });
-  const searchButton = el("button", { type: "submit", text: "查詢" });
-  const basemap = el("button", { type: "button", id: "mapBasemap", "aria-pressed": "true", text: "底圖" });
+  const searchButton = el("button", { type: "submit", text: "查詢", title: "查詢地名（也可以按 Enter）" });
+  const basemap = el("button", { type: "button", id: "mapBasemap", "aria-pressed": "true", title: "開關地圖底圖（道路與地名）", text: "底圖" });
   const night = el("button", { type: "button", id: "mapTheme", "aria-pressed": String(themeName === "night"), title: "夜間配色", text: "夜間" });
   const modeSwitch = el("button", { type: "button", id: "mapSwitch", text: "範例地圖" });
-  const badge = el("span", { class: "map-badge", id: "mapBadge", role: "note", hidden: true, text: "示意位置" });
+  const badge = el("span", { class: "map-badge", id: "mapBadge", role: "note", hidden: true, title: "範例地圖上方塊的位置只是示意排列，不是真實地點。", text: "示意位置" });
   const back = el("button", { type: "button", id: "mapBack", class: "map-back", text: "← 起始頁" });
   const zoomIn = el("button", { type: "button", "aria-label": "放大", text: "+" });
   const zoomOut = el("button", { type: "button", "aria-label": "縮小", text: "−" });
@@ -179,7 +179,9 @@ export function createMapHome({ root, start, layout, hide = [], beforeOpen = () 
     return el("li", {}, button);
   }
   function renderExamples(query) {
-    const all = atlas?.items() ?? [];
+    // The static site adds recordings after the sandbox scenes, so a group can come back later in the list: keep each group together there.
+    const items = atlas?.items() ?? [];
+    const all = staticSite ? [...new Set(items.map(item => item.group))].flatMap(group => items.filter(item => item.group === group)) : items;
     if (query) {
       const found = atlasSearch(all, query);
       listHost.replaceChildren(...(found.length ? found.map(exampleItem) : [el("li", { class: "map-list-empty", text: "沒有符合的範例。" })]));
@@ -417,7 +419,8 @@ export function createMapHome({ root, start, layout, hide = [], beforeOpen = () 
   }
   function ensureAtlas() {
     atlasReady ??= (async () => {
-      interchanges = interchangeEntries(await getJson("/studio-api/map/interchanges"));
+      // The static site has no server for the interchange registry; its atlas lists the library's examples only.
+      interchanges = staticSite ? [] : interchangeEntries(await getJson("/studio-api/map/interchanges"));
       atlas = createAtlas({ onSelect: (example, node) => example && selectExample(example, node), onMove: announcer() });
       stage.append(atlas.element);
       atlas.element.hidden = mode !== "atlas";
@@ -519,11 +522,11 @@ export function createMapHome({ root, start, layout, hide = [], beforeOpen = () 
     card.addEventListener("click", () => openPlace(place.id));
     return el("li", {}, card);
   }));
-  start.querySelector("#openWorld")?.addEventListener("click", () => setOpen(true, { mode: "world" }));
+  if (!staticSite) start.querySelector("#openWorld")?.addEventListener("click", () => setOpen(true, { mode: "world" }));
   start.querySelector("#homeBuilder")?.addEventListener("click", () => document.getElementById("builderMode")?.click());
   start.querySelector("#homeReplay")?.addEventListener("click", () => { leaveStart(); document.getElementById("fileInput")?.click(); });
   start.querySelector("#openAtlas")?.addEventListener("click", () => setOpen(true, { mode: "atlas" }));
-  start.querySelector("#homeSearch")?.addEventListener("submit", event => {
+  if (!staticSite) start.querySelector("#homeSearch")?.addEventListener("submit", event => {
     event.preventDefault();
     const query = start.querySelector("#homeSearchInput").value.trim();
     if (!query) return;
@@ -533,8 +536,33 @@ export function createMapHome({ root, start, layout, hide = [], beforeOpen = () 
     geocode(query);
   });
 
+  // The static site has no world map (no tiles, no place search, no snapshots): the example atlas is the only map, and it is the map the
+  // header's 找場景 button opens. Nothing here fetches.
+  if (staticSite) {
+    setMode("atlas");
+    modeSwitch.hidden = true;
+    attribution.hidden = true;
+    search.removeAttribute("aria-describedby");
+  }
+
+  // The header's 首頁 button: back to the start page from anywhere (the caller closes the other screens and pauses the scene).
+  // A loaded scene stays loaded under the start page; resume() hides the start page again.
+  function goHome() {
+    setOpen(false);
+    workbench = false;
+    start.hidden = false;
+    syncStart();
+    start.scrollTop = 0;
+  }
+  function resume() {
+    start.hidden = true;
+    syncStart();
+  }
+
   return {
     isOpen: () => isOpen,
+    goHome,
+    resume,
     mode: () => mode,
     setOpen,
     openPlace,

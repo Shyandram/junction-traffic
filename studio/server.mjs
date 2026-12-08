@@ -16,6 +16,8 @@ import { CORE_CATALOG, findEntry } from "./catalog.mjs";
 import { OSM_DIR, ROOT, buildArgs, effectiveParameters, findFiles, freewayContext, inside, regionSelection, validateSitePath, withArgs } from "./core-args.mjs";
 import { hasFreewayRoad, REGION_LIMIT_M, regionSize } from "./js/region-bounds.js";
 import { geocode, OSM_USER_AGENT } from "./geocode.mjs";
+import { placeById } from "./js/places.js";
+import { placeForSnapshot } from "./js/vehicle-mix.js";
 import { createCoreSandboxRoutes, createSessionManager } from "./core-session.mjs";
 import { createSandboxPackages } from "./builder/sandbox-open.mjs";
 import { createMapRoutes } from "./map-routes.mjs";
@@ -39,11 +41,13 @@ if (process.env.JUNCTION_EXPERIMENTS_DIR && !isAbsolute(process.env.JUNCTION_EXP
 }
 const PHYSICS = join(ROOT, "physics");
 const LIBRARY = join(ROOT, "library");
-const OVERPASS = "https://overpass-api.de/api/interpreter";
+// JUNCTION_OVERPASS_URL points the region download at another Overpass-compatible service (a mirror, or a local stand-in for demos).
+const OVERPASS = process.env.JUNCTION_OVERPASS_URL || "https://overpass-api.de/api/interpreter";
 const TYPES = {
   ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".mjs": "text/javascript; charset=utf-8",
   ".css": "text/css; charset=utf-8", ".json": "application/json; charset=utf-8", ".svg": "image/svg+xml",
   ".png": "image/png", ".jsonl": "application/x-ndjson; charset=utf-8",
+  ".jpg": "image/jpeg", ".webm": "video/webm", ".mp4": "video/mp4",
 };
 const LOG_LIMIT = 400;
 const SITE_PREVIEW_KEY = randomBytes(32);
@@ -451,7 +455,7 @@ async function writeSiteRecord(job, directory, args) {
       seed: generation.seed, trips: generation.trips,
       traffic_profile: generation.traffic_profile ?? "single",
       ...(value("startTime") && { turn_calendar: { start_time: value("startTime"), time_zone: value("timeZone") } }),
-      ...Object.fromEntries(["vehicles_per_hour", "motorcycle_percent", "clearance_seconds", "closure", "crash", "crash_lane_id", "crash_kmh"]
+      ...Object.fromEntries(["vehicles_per_hour", "motorcycle_percent", "motorcycle_mix", "clearance_seconds", "closure", "crash", "crash_lane_id", "crash_kmh"]
         .filter(key => generation[key] !== undefined).map(key => [key, generation[key]])),
       ...Object.fromEntries(["routeFrom", "routeTo", "walkFrom", "walkTo", "walkCrossing", "walkSignal", "refugeCapacity", "drivingSide"]
         .filter(key => value(key)).map(key => [key, String(value(key))])) },
@@ -513,7 +517,7 @@ async function fetchOsm({ lat, lon, half_size_m: half = 300, bounds: selection, 
     headers: { "User-Agent": OSM_USER_AGENT }, signal: AbortSignal.timeout(120000) }).catch(cause => {
     throw Object.assign(new Error("無法下載 OpenStreetMap 快照，可稍後重試或選用本機快照。", { cause }), { status: 502 });
   });
-  if (!response.ok) throw Object.assign(new Error(`Overpass 回應 ${response.status}`), { status: 502 });
+  if (!response.ok) throw Object.assign(new Error(`地圖資料服務（Overpass）暫時無法使用（回應 ${response.status}），請稍後再試，或改選本機快照。`), { status: 502 });
   const raw = Buffer.from(await response.arrayBuffer());
   const data = JSON.parse(raw.toString("utf8"));
   if (data.remark) throw Object.assign(new Error(`Overpass 未完成：${data.remark}`), { status: 502 });
@@ -587,7 +591,9 @@ async function siteImportOptions({ site: value, half = 300, bounds, drivingSide 
   const mapPath = await validateSitePath(osm, "圖資來源");
   if (allowSnapshotCenter) osm = relative(ROOT, mapPath).split(sep).join("/");
   const sourcePath = join(dirname(mapPath), "sources.json");
-  const options = { site, osm, ...(rectangle ? { bounds: area.bounds } : { half }), drivingSide, trafficProfile,
+  // A snapshot of a known place carries that place's motorcycle-share record (its country default, or its own value).
+  const knownPlace = placeForSnapshot(relative(ROOT, mapPath).split(sep).join("/")) ?? placeForSnapshot(osm);
+  const options = { site, osm, ...(knownPlace && { vehicleMixPlace: knownPlace.id }), ...(rectangle ? { bounds: area.bounds } : { half }), drivingSide, trafficProfile,
     ...(asFreeway && { freeway: true, engine: "cpp" }),
     ...controls, ...(crashLaneId !== undefined && { crashLaneId }),
     ...(clock && { startTime: clock.start_time, timeZone: clock.time_zone }),
@@ -616,7 +622,7 @@ async function previewSite(body) {
     const plan = planSiteScenario(snapshotBytes, area, { drivingSide: options.drivingSide,
       trafficProfile: options.trafficProfile, includeOverview: true, sourceRecord: sourceBytes && JSON.parse(sourceBytes),
       ...(options.startTime && { turnCalendar: { start_time: options.startTime, time_zone: options.timeZone } }) });
-    const preview = previewSiteScenario(plan, options);
+    const preview = previewSiteScenario(plan, { ...options, mixPlace: options.vehicleMixPlace && placeById(options.vehicleMixPlace) });
     const encoded = Buffer.from(JSON.stringify({ options, snapshotSha, sourceSha })).toString("base64url");
     return { ...preview, area, site: options.site, drivingSide: options.drivingSide, trafficProfile: options.trafficProfile,
       ...(plan.turnCalendar && { turnCalendar: plan.turnCalendar }),
@@ -778,7 +784,26 @@ async function changeExperiment(response, rest) {
   return send(response, 200, { experiments: experiments.list() });
 }
 
-async function serveStatic(response, path) {
+// Static file with single-range support (video seeking needs 206 answers). A range the file cannot satisfy gets 416.
+function sendStatic(request, response, target, info) {
+  const type = TYPES[extname(target)] ?? "application/octet-stream";
+  const range = /^bytes=(\d*)-(\d*)$/.exec(request?.headers?.range ?? "");
+  if (!range || (!range[1] && !range[2])) {
+    response.writeHead(200, { "Content-Type": type, "Content-Length": info.size, "Accept-Ranges": "bytes", "Cache-Control": "no-cache" });
+    return createReadStream(target).pipe(response);
+  }
+  const start = range[1] ? Number(range[1]) : Math.max(0, info.size - Number(range[2]));
+  const end = range[1] && range[2] ? Math.min(Number(range[2]), info.size - 1) : info.size - 1;
+  if (start > end || start >= info.size) {
+    response.writeHead(416, { "Content-Range": `bytes */${info.size}` });
+    return response.end();
+  }
+  response.writeHead(206, { "Content-Type": type, "Content-Length": end - start + 1, "Content-Range": `bytes ${start}-${end}/${info.size}`,
+    "Accept-Ranges": "bytes", "Cache-Control": "no-cache" });
+  return createReadStream(target, { start, end }).pipe(response);
+}
+
+async function serveStatic(response, path, request) {
   if (path.startsWith("/physics/")) {
     const target = resolve(PHYSICS, "." + decodeURIComponent(path.slice("/physics".length)));
     if (!inside(PHYSICS, target)) return send(response, 404, { error: "Not found" });
@@ -795,8 +820,7 @@ async function serveStatic(response, path) {
     inside(DEFAULT_EXPERIMENTS, target) || inside(EXPERIMENTS, target)) return send(response, 404, { error: "Not found" });
   const info = await stat(target).catch(() => null);
   if (!info?.isFile()) return send(response, 404, { error: "Not found" });
-  response.writeHead(200, { "Content-Type": TYPES[extname(target)] ?? "application/octet-stream", "Cache-Control": "no-cache" });
-  createReadStream(target).pipe(response);
+  return sendStatic(request, response, target, info);
 }
 
 async function handle(request, response) {
@@ -807,7 +831,7 @@ async function handle(request, response) {
   if (path.startsWith("/core/")) return proxyCore(request, response, path.slice(5) + url.search);
   if (!path.startsWith("/studio-api/")) {
     if (request.method !== "GET") return send(response, 405, { error: "Method not allowed" });
-    return serveStatic(response, path);
+    return serveStatic(response, path, request);
   }
   const route = path.slice("/studio-api".length);
   // User scenarios: compile and run (POST), list and load (GET), autosave (PUT). The module answers only its own routes.

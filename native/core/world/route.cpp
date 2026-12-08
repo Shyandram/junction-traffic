@@ -238,6 +238,10 @@ void LaneNetwork::build(std::vector<LaneInput> lanes, std::vector<MovementInput>
     }
 }
 
+void LaneNetwork::set_lane_types(const std::string& id, std::unordered_set<std::string> types) {
+    lanes_.at(id).input.allowed_types = std::move(types);
+}
+
 bool LaneNetwork::has_lane(const std::string& id) const {
     return lanes_.find(id) != lanes_.end();
 }

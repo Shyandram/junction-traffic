@@ -187,12 +187,25 @@ function describeTerminals(ic) {
     stop_line_ids: terminal.stop_lines.map((row) => row.id), conflicts: terminal.conflicts })));
 }
 
-export function compileTemplate(type, params = {}, anchor = undefined) {
+// Assembles a template with `params` overrides and an anchor. `rules` (optional) are merged over the fixture's own rules: the opt-in
+// freeway rules of the recommended configuration (v0.4 final gate section 5) are passed here by a caller that runs the template on the core.
+// Returns the assembled interchange `ic` and its anchored map. compileTemplate is this plus the report.
+export function assembleTemplate(type, params = {}, anchor = undefined, rules = undefined) {
   knownType(type);
   const placement = readAnchor(anchor);
   const fixture = structuredClone(FIXTURES.get(type));
   const resolved = applyOverrides(type, fixture.params, params);
-  const ic = assembleInterchange(buildInterchangeSpec(type, { ...resolved, rules: fixture.rules }));
-  return { map_fragment: anchorMap(ic.map, placement), closed_loop_patch: closedLoopPatch(ic), check_report: checkInterchange(ic),
-    terminals: describeTerminals(ic) };
+  const ic = assembleInterchange(buildInterchangeSpec(type, { ...resolved, rules: { ...fixture.rules, ...rules } }));
+  return { ic, map: anchorMap(ic.map, placement) };
+}
+
+// The fixture's own demand (veh/h per entry and exit lane), a test fixture and not a calibrated flow. A copy.
+export function templateDemand(type) {
+  knownType(type);
+  return structuredClone(FIXTURES.get(type).demand);
+}
+
+export function compileTemplate(type, params = {}, anchor = undefined) {
+  const { ic, map } = assembleTemplate(type, params, anchor);
+  return { map_fragment: map, closed_loop_patch: closedLoopPatch(ic), check_report: checkInterchange(ic), terminals: describeTerminals(ic) };
 }

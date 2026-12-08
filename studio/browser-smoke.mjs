@@ -166,8 +166,10 @@ const libraryOnly = args.case === "library";
 const interactionOnly = args.case === "interaction";
 const builderApiOnly = args.case === "builder-api";
 const labUserOnly = args.case === "lab-user";
+const mechanicsOnly = args.case === "mechanics";
 const builderOnly = args.case === "builder";
 const customOnly = args.case === "custom-scenario";
+const interchangeOnly = args.case === "interchange";
 const mapHomeOnly = args.case === "map-home";
 const mapAtlasOnly = args.case === "map-atlas";
 const coreErrorOnly = args.case === "core-sandbox-error";
@@ -175,8 +177,10 @@ const coreSandboxOnly = args.case === "core-sandbox";
 // The v1 interaction cells run on the C++ core only, so the unfiltered run includes them when JUNCTION_CORE_CLI is set.
 const runInteraction = interactionOnly || (!args.case && Boolean(process.env.JUNCTION_CORE_CLI));
 const runBuilderApi = builderApiOnly || (!args.case && Boolean(process.env.JUNCTION_CORE_CLI));
+const runMechanics = mechanicsOnly || (!args.case && Boolean(process.env.JUNCTION_CORE_CLI));
 const runLabUser = labUserOnly || (!args.case && Boolean(process.env.JUNCTION_CORE_CLI));
 const runBuilder = builderOnly || (!args.case && Boolean(process.env.JUNCTION_CORE_CLI));
+const runInterchange = interchangeOnly || (!args.case && Boolean(process.env.JUNCTION_CORE_CLI));
 const runCustom = customOnly || (!args.case && Boolean(process.env.JUNCTION_CORE_CLI));
 // The map-home case reloads the page itself, so it runs last in an unfiltered run.
 const runMapHome = !args.case || mapHomeOnly;
@@ -187,7 +191,7 @@ const runMapAtlas = !args.case || mapAtlasOnly;
 const runExperiment = !args.case || experimentOnly;
 const runSandbox = sandboxOnly || (!args.case && Boolean(process.env.JUNCTION_CORE_CLI)); // the four scenarios run on the core (T13)
 const runLibrary = !args.case || libraryOnly;
-const standalone = experimentOnly || sandboxOnly || libraryOnly || interactionOnly || builderApiOnly || labUserOnly || builderOnly || customOnly || mapHomeOnly || mapAtlasOnly || coreErrorOnly || coreSandboxOnly;
+const standalone = experimentOnly || sandboxOnly || libraryOnly || interactionOnly || builderApiOnly || labUserOnly || mechanicsOnly || builderOnly || customOnly || interchangeOnly || mapHomeOnly || mapAtlasOnly || coreErrorOnly || coreSandboxOnly;
 const selectedCases = standalone ? [] : args.case ? cases.filter(scenario => scenario.variant === args.case) : cases;
 assert.ok(selectedCases.length || standalone, `Unknown smoke case: ${args.case}`);
 assert.ok(!(standalone && args.replay), "--replay does not apply to the experiment, sandbox and library cases.");
@@ -1040,6 +1044,208 @@ async function runBuilderCase() {
   return { summary, assumptions, frames: frames.length, vehicles_max: Math.max(...frames.map(frame => frame.observation.agents.length)), replay: shown.name, title: shown.title, narrow, clearedScenarios };
 }
 
+// UI-7: the interchange builder on the 蓋路 canvas, with real mouse input. Place a diamond, change a parameter (one that breaks the
+// design code first: the report turns red and 模擬 stays on; then back), edit the phase of a signalised end, run on the C++ core, open
+// the replay and use the cut-away (UI-6) over the cross road. C++ core only.
+async function runInterchangeCase() {
+  assert.ok(process.env.JUNCTION_CORE_CLI, "The interchange case needs JUNCTION_CORE_CLI (the C++ core).");
+  activeCase = "interchange";
+  const clearedScenarios = await clearScenarios();
+  const requestsBefore = externalRequests.size;
+  const errorsBefore = consoleErrors.length;
+  const mouse = (type, x, y, extra = {}) => send("Input.dispatchMouseEvent", { type, x, y, button: "left", buttons: type === "mouseReleased" ? 0 : 1, clickCount: 1, ...extra });
+  const toPage = async (wx, wy) => evaluate((x, y) => {
+    const canvas = document.querySelector("#builderPanel .bld-canvas");
+    const rect = canvas.getBoundingClientRect(), view = JSON.parse(canvas.dataset.view);
+    return [rect.left + view.width / 2 + (x - view.cx) * view.scale, rect.top + view.height / 2 - (y - view.cy) * view.scale];
+  }, wx, wy);
+  const clickWorld = async (wx, wy) => {
+    const [x, y] = await toPage(wx, wy);
+    await send("Input.dispatchMouseEvent", { type: "mouseMoved", x, y, button: "none", buttons: 0 });
+    await mouse("mousePressed", x, y); await mouse("mouseReleased", x, y);
+  };
+  const shot = async name => send("Page.captureScreenshot", { format: "png", optimizeForSpeed: true }, 20_000).then(image => writeFile(join(output, name), Buffer.from(image.data, "base64")));
+  const saved = async predicate => {
+    const read = async () => {
+      await until(() => evaluate(() => document.querySelector("#builderPanel .bld-save")?.dataset.status === "saved"), "the canvas autosaved", 10_000);
+      const { scenarios } = await json("/studio-api/scenarios");
+      assert.equal(scenarios.length, 1, "one scenario file");
+      return (await json(`/studio-api/scenarios/${encodeURIComponent(scenarios[0].id)}`)).scenario;
+    };
+    return predicate ? until(async () => { const doc = await read(); return predicate(doc) ? doc : null; }, "the saved file shows the edit", 12_000) : read();
+  };
+  const setField = (field, value) => evaluate((field, value) => {
+    const input = document.querySelector(`#builderPanel [data-field="${field}"]`);
+    if (!input) throw new Error(`no field ${field}`);
+    input.value = String(value);
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    input.dispatchEvent(new Event("change", { bubbles: true }));
+  }, field, value);
+  const standards = () => evaluate(() => {
+    const summary = document.querySelector('#builderPanel [data-role="standards"] .bld-standards-summary');
+    return summary ? { text: summary.textContent, fail: Number(summary.dataset.fail), red: document.querySelectorAll('#builderPanel [data-role="standards"] .bld-standards-fail li').length } : null;
+  });
+
+  // a fresh page: the builder case before this one leaves the editor open, and 蓋路 would then close it; its draft must not come back either
+  await evaluate(() => localStorage.removeItem("junction-studio.builder-draft"));
+  await send("Page.navigate", { url: base });
+  await until(() => evaluate(() => document.querySelector("#hud")?.textContent.includes("fps")), "the page reloaded for a fresh editor");
+  await until(() => evaluate(() => !document.querySelector("#builderMode")?.hidden), "the 蓋路 button appears once the service answers");
+  await click("#builderMode");
+  await until(() => evaluate(() => { const canvas = document.querySelector("#builderPanel .bld-canvas"); return !document.querySelector("#builderPanel").hidden && canvas?.style.width && canvas.dataset.view; }), "the canvas is sized");
+  await canvasSettled();
+
+  // the piece tool: pick the diamond in the toolbar, click the canvas
+  await until(() => evaluate(() => document.querySelectorAll('#builderPanel .bld-toolbar select[aria-label="交流道型式"] option').length === 12), "the 12 types are in the list");
+  const names = await evaluate(() => [...document.querySelectorAll('#builderPanel .bld-toolbar select[aria-label="交流道型式"] option')].map(option => option.textContent));
+  await click('#builderPanel [data-tool="piece"]');
+  await evaluate(() => { const select = document.querySelector('#builderPanel .bld-toolbar select[aria-label="交流道型式"]'); select.value = "diamond"; select.dispatchEvent(new Event("change", { bubbles: true })); });
+  await clickWorld(0, 0);
+  const placed = await saved(doc => doc.pieces?.length === 1);
+  assert.equal(placed.pieces[0].template, "diamond");
+  assert.deepEqual(placed.pieces[0].params, {});
+  assert.deepEqual([placed.roads.length, placed.nodes.length], [0, 0]);
+  const anchor = placed.pieces[0].anchor;
+  assert.ok(Math.abs(anchor.x) < 1 && Math.abs(anchor.y) < 1, `placed where it was clicked: ${JSON.stringify(anchor)}`);
+
+  // tools that do not fit are greyed out with the reason
+  const greyed = await evaluate(() => { const button = document.querySelector('#builderPanel [data-tool="draw"]'); return { disabled: button.disabled, title: button.title, reasons: document.querySelector("#builderPanel .bld-tool-reasons")?.textContent }; });
+  assert.equal(greyed.disabled, true);
+  assert.match(greyed.title, /交流道/u);
+  assert.match(greyed.reasons, /灰掉的工具/u);
+
+  // the form is generated from the template, the standards report is live
+  await until(() => evaluate(() => document.querySelector('#builderPanel [data-field="bld-p-mainline.lanes"]')), "the parameter form");
+  const formFields = await evaluate(() => [...document.querySelectorAll('#builderPanel [data-field^="bld-p-"]')].map(input => input.dataset.field.slice(6)));
+  const schemaKeys = (await (await fetch(`${base}/studio-api/scenarios/pieces/form/diamond`)).json()).form.groups.flatMap(group => group.fields.map(field => field.key));
+  assert.deepEqual(formFields, schemaKeys, "the form lists the template's own parameters");
+  await until(async () => (await standards())?.fail === 0 && (await standards()).text.includes("合規"), "the standards report of the default diamond");
+  const conforming = await standards();
+  await click('#builderPanel button[aria-label="取景"]');
+  await canvasSettled();
+  await shot("interchange-editor.png");
+
+  // a parameter that breaks the design code: the report turns red, the piece still generates and 模擬 stays on
+  await setField("bld-p-level_separation_m", 30);
+  await until(async () => (await standards())?.fail > 0, "the failing rows appear", 12_000);
+  const broken = await standards();
+  assert.equal(broken.red, broken.fail, "every failing row is listed in the red list");
+  const redStyle = await evaluate(() => { const li = document.querySelector('#builderPanel [data-role="standards"] .bld-standards-fail li'); return { color: getComputedStyle(li).color, text: li.textContent }; });
+  assert.match(redStyle.text, /不合規/u);
+  await until(() => evaluate(() => /[1-9]\d* 警告　0 擋住/.test(document.querySelector("#builderPanel .bld-summary")?.textContent ?? "") && !document.querySelector("#builderPanel .bld-simulate").disabled), "the non-conforming set is a warning, 模擬 is still on", 20_000);
+  await shot("interchange-red.png");
+  await evaluate(() => [...document.querySelectorAll("#builderPanel button.bld-reset")].find(button => button.getAttribute("aria-label").includes("立體分隔高差")).click());
+  await until(async () => (await standards())?.fail === 0, "the report is clean again after 還原", 12_000);
+
+  // real edits that stay: a longer cross road, half the demand, and the phase of a signalised end
+  await setField("bld-p-crossroad.half_length_m", 320);
+  await setField("bld-piece-demand", 0.6);
+  const edited = await saved(doc => doc.pieces[0].params["crossroad.half_length_m"] === 320 && doc.pieces[0].demand_scale === 0.6);
+  assert.equal(edited.pieces[0].params.level_separation_m, undefined, "the reset removed the override");
+  const preview = await evaluate(async params => (await fetch("/studio-api/scenarios/pieces/preview", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ template: "diamond", params }) })).json(), edited.pieces[0].params);
+  assert.equal(preview.ok, true);
+  const terminal = preview.terminals[0];
+  await click('#builderPanel [data-tool="junction"]');
+  await clickWorld(anchor.x + terminal.x, anchor.y + terminal.y);
+  await until(() => evaluate(() => document.querySelector('#builderPanel [data-field="bld-terminal-0-green_s"]')), "the signalised end opens as a junction");
+  const cycleBefore = await evaluate(() => document.querySelector('#builderPanel [data-role="cycle"]').textContent);
+  assert.match(cycleBefore, /週期 75 秒/u);
+  await setField("bld-terminal-0-green_s", 24);
+  const phased = await saved(doc => doc.pieces[0].params["terminal_plan.phases.0.green_s"] === 24);
+  assert.equal(phased.pieces[0].params["terminal_plan.cycle_s"], 69);
+  assert.match(await evaluate(() => document.querySelector('#builderPanel [data-role="cycle"]').textContent), /週期 69 秒/u);
+  await shot("interchange-terminal.png");
+
+  // the translucent upper level (plan view)
+  await click('#builderPanel [data-tool="select"]');
+  const fade = await evaluate(() => { const button = document.querySelector("#builderPanel .bld-fade"); const before = button.getAttribute("aria-pressed"); button.click(); return [before, button.getAttribute("aria-pressed")]; });
+  assert.deepEqual(fade, ["true", "false"]);
+  await evaluate(() => document.querySelector("#builderPanel .bld-fade").click());
+
+  // the check, then run it
+  await until(() => evaluate(() => /0 擋住/.test(document.querySelector("#builderPanel .bld-summary")?.textContent ?? "") && !document.querySelector("#builderPanel .bld-simulate").disabled), "the check passes and 模擬 is enabled", 20_000);
+  const summaryText = await evaluate(() => document.querySelector("#builderPanel .bld-summary").textContent);
+  await click("#builderPanel .bld-simulate");
+  await until(() => evaluate(() => { const header = document.querySelector("#sourceName"); return document.querySelector("#builderPanel").hidden && header.dataset.run && !document.querySelector("#loadProgress").textContent.startsWith("讀取中"); }), "the replay opened in the 3D view", 90_000);
+  const shown = await evaluate(() => ({ name: document.querySelector("#sourceName").dataset.run, title: document.querySelector("#sourceName").textContent, progress: document.querySelector("#loadProgress").textContent,
+    button: document.querySelector("#builderMode").textContent }));
+  published.add(shown.name);
+  assert.match(shown.title, /\[C\+\+\]/u, `the replay is tagged C++: ${shown.title}`);
+  assert.equal(shown.button, "回到編輯");
+  const frames = (await readFile(join(runs, shown.name), "utf8")).trim().split(/\r?\n/).map(line => JSON.parse(line)).filter(line => line.type === "frame");
+  assert.ok(frames.length > 500, `${frames.length} frames`);
+  const busiest = frames.reduce((best, frame) => (frame.observation.agents.length > best.observation.agents.length ? frame : best), frames[0]);
+  assert.ok(busiest.observation.agents.length >= 30, `vehicles on the interchange: ${busiest.observation.agents.length}`);
+  assert.match(shown.progress, new RegExp(`^${frames.length} 幀`));
+  await evaluate(seconds => { const scrubber = document.querySelector("#scrubber"); scrubber.value = String(seconds); scrubber.dispatchEvent(new Event("input", { bubbles: true })); scrubber.dispatchEvent(new Event("change", { bubbles: true })); }, busiest.observation.time_ns / 1e9);
+  await delay(800);
+
+  // UI-6 cut-away over the cross road: top view, zoomed on the crossing, deck on or cut at 4 m
+  await click('[data-tab="display"]');
+  await click("#frameButton");
+  await click('[data-camera="top"]');
+  await delay(800);
+  const crossing = [anchor.x, anchor.y, 0];
+  const centre = await evaluate(point => { const rect = document.querySelector("#view").getBoundingClientRect(); const at = globalThis.junctionStudioProbe.project(point); return at && [rect.left + at[0], rect.top + at[1]]; }, crossing);
+  assert.ok(centre, "the crossing is on screen");
+  for (let i = 0; i < 7; i++) { await send("Input.dispatchMouseEvent", { type: "mouseWheel", x: centre[0], y: centre[1], deltaX: 0, deltaY: -240 }); await delay(60); }
+  await delay(700);
+  const slider = await evaluate(() => { const range = document.querySelector("#cutawayHeight"); return { max: Number(range.max), disabled: range.disabled }; });
+  assert.ok(slider.max >= 7 && !slider.disabled, `the cut-away slider spans the cross road: ${JSON.stringify(slider)}`);
+  const lanes = preview.lanes.filter(lane => /^EB-through-\d$/.test(lane.id));
+  const under = await evaluate((lanes, anchor) => {
+    const rect = document.querySelector("#view").getBoundingClientRect();
+    return lanes.map(lane => { const i = lane.points.findIndex((p, k) => k > 0 && lane.points[k - 1][0] <= 0 && p[0] >= 0), a = lane.points[i - 1], b = lane.points[i]; const at = [0, a[1] + (b[1] - a[1]) * (b[0] === a[0] ? 0 : (0 - a[0]) / (b[0] - a[0]))]; const screen = globalThis.junctionStudioProbe.project([anchor.x + at[0], anchor.y + at[1], 0]); return screen && [rect.left + screen[0], rect.top + screen[1]]; });
+  }, lanes, anchor);
+  assert.ok(under.every(point => point && point[0] > 4 && point[1] > 4 && point[0] < 1430 && point[1] < 990), `lane points on screen: ${JSON.stringify(under)}`);
+  const settle = () => delay(700);
+  await evaluate(() => { const range = document.querySelector("#cutawayHeight"); range.value = range.max; range.dispatchEvent(new Event("input", { bubbles: true })); });
+  await settle();
+  const deckOn = await pngCount();
+  await settle();
+  assert.equal(differingPixels(deckOn, await pngCount(), under), 0, "a paused top view renders the same frame twice");
+  await shot("interchange-deck.png");
+  await evaluate(() => { const range = document.querySelector("#cutawayHeight"); range.value = "4"; range.dispatchEvent(new Event("input", { bubbles: true })); });
+  await settle();
+  const deckCut = await pngCount();
+  await shot("interchange-cutaway.png");
+  const cutDiff = differingPixels(deckOn, deckCut, under);
+  assert.ok(cutDiff > 0, "the pixels over the freeway lanes change when the cut-away removes the cross road");
+  await evaluate(() => { const range = document.querySelector("#cutawayHeight"); range.value = range.max; range.dispatchEvent(new Event("input", { bubbles: true })); });
+
+  // back to the editor: the piece is still there; then a reload restores it
+  await click("#builderMode");
+  await until(() => evaluate(() => !document.querySelector("#builderPanel").hidden), "the editor is back");
+  const again = await saved();
+  assert.equal(JSON.stringify(again.pieces), JSON.stringify(phased.pieces), "the file did not change while the replay was open");
+  await send("Page.navigate", { url: base });
+  await until(() => evaluate(() => document.querySelector("#hud")?.textContent.includes("fps")), "the page reloaded");
+  await until(() => evaluate(() => !document.querySelector("#builderMode")?.hidden), "the 蓋路 button is back");
+  await click("#builderMode");
+  await until(() => evaluate(() => /1 個交流道（ic1）/.test(document.querySelector('#builderPanel [data-role="stats"]')?.textContent ?? "")), "the saved interchange is restored after a reload");
+  await until(async () => (await standards())?.text.includes("合規"), "the standards report is back after the reload", 12_000);
+
+  // narrow layout: nothing overflows sideways at 390 px
+  await send("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
+  await delay(600);
+  const narrow = await evaluate(() => {
+    const panel = document.querySelector("#builderPanel"), side = panel.querySelector(".bld-side");
+    const wide = [...panel.querySelectorAll("*")].filter(node => node.getClientRects().length && node.getBoundingClientRect().right > window.innerWidth + 1 && !node.closest(".bld-scroll")).map(node => `${node.tagName}.${node.className}`).slice(0, 8);
+    return { width: window.innerWidth, doc: document.documentElement.scrollWidth, panel: panel.scrollWidth, panelClient: panel.clientWidth, side: side.scrollWidth, sideClient: side.clientWidth, wide };
+  });
+  await shot("interchange-narrow.png");
+  assert.ok(narrow.doc <= narrow.width, `the page does not scroll sideways: ${JSON.stringify(narrow)}`);
+  assert.ok(narrow.panel <= narrow.panelClient && narrow.side <= narrow.sideClient, `the editor does not overflow: ${JSON.stringify(narrow)}`);
+  assert.deepEqual(narrow.wide, [], "no control sticks out of the 390 px screen");
+  await send("Emulation.clearDeviceMetricsOverride");
+  await delay(400);
+
+  assert.equal(externalRequests.size, requestsBefore, "the interchange case made no external network request");
+  assert.deepEqual(consoleErrors.slice(errorsBefore), [], "the interchange case logged console errors");
+  return { types_listed: names.length, form_fields: formFields.length, conforming: conforming.text, broken: { fail: broken.fail, red_rows: broken.red, red_color: redStyle.color }, summary: summaryText, terminal_cycle: [cycleBefore, "週期 69 秒"],
+    frames: frames.length, vehicles_max: busiest.observation.agents.length, replay: shown.name, title: shown.title, cutaway: { slider_max: slider.max, pixels_changed: cutDiff }, narrow, clearedScenarios };
+}
+
 // UI-4: custom-scenario mode on the 蓋路 canvas, all with real mouse input. Draw one road, put an entry on its west end (with a
 // vehicle mix), the ego on a lane and a broken-down car further along, drag the car's bar on the time table, run on the C++ core, then
 // find the breakdown in the event list and the ego in the inspector; back in the editor the lanes are coloured by the run's mean
@@ -1049,6 +1255,8 @@ async function runCustomScenarioCase() {
   activeCase = "custom-scenario";
   const clearedScenarios = await clearScenarios();
   // A fresh page: the builder case leaves its editor open with its drawing, and a click on 蓋路 would close it instead of opening a new one.
+  // The editor also restores its last draft from localStorage; the interchange case leaves a lone piece there, which greys out the road tools.
+  await evaluate(() => localStorage.removeItem("junction-studio.builder-draft"));
   await send("Page.navigate", { url: base });
   await until(() => evaluate(() => document.querySelector("#hud")?.textContent.includes("fps")), "the page reloaded for a fresh editor");
   const requestsBefore = externalRequests.size;
@@ -1319,6 +1527,89 @@ async function runLabUserCase() {
     scenario_file_sha256: downloads.repro.scenario.file_sha256, screenshot: "lab-user.png" };
 }
 
+// UI-8: the mechanics and sensor charts. A real C++ core replay of a car striking a pedestrian at 40 km/h (the v0.7 key case) is written to the scratch
+// folder and opened as a file; the 「實驗」 tab's button opens the charts. Checks the collision list, the three collision charts (units on the axes),
+// the table of what the core recorded, the struck person, the greyed 「輪胎滑移」 card with its reason, and the sensor section's message (this replay
+// has no sensors). C++ core only (it writes the replay).
+async function runMechanicsCase() {
+  assert.ok(process.env.JUNCTION_CORE_CLI, "The mechanics case needs JUNCTION_CORE_CLI (the C++ core).");
+  activeCase = "mechanics";
+  const requestsBefore = externalRequests.size;
+  const errorsBefore = consoleErrors.length;
+  const { pedestrianThrowScene, throwBlock } = await import("../research/v07/key-case-pedestrian.mjs");
+  const { writeCorridorPackage } = await import("../research/corridor-package.mjs");
+  const packageDir = join(output, "mechanics-package");
+  const manifestPath = await writeCorridorPackage(pedestrianThrowScene(40), packageDir);
+  const manifest = JSON.parse(await readFile(manifestPath, "utf8"));
+  manifest.closed_loop.crash_physics = throwBlock("car");
+  await writeFile(manifestPath, JSON.stringify(manifest));
+  const { spawnSync } = await import("node:child_process");
+  const run = spawnSync(process.env.JUNCTION_CORE_CLI, [packageDir, "--actions", join(packageDir, "actions.jsonl")], { encoding: "utf8", maxBuffer: 512 << 20 });
+  assert.equal(run.status, 0, run.stderr.slice(0, 300));
+  const replayPath = join(output, "mechanics-ped40.jsonl");
+  await writeFile(replayPath, run.stdout);
+  const frames = run.stdout.trim().split(/\r?\n/).map(line => JSON.parse(line)).filter(line => line.type === "frame");
+  await click('[data-tab="scenes"]');
+  await send("DOM.enable");
+  const { root: documentRoot } = await send("DOM.getDocument");
+  const { nodeId } = await send("DOM.querySelector", { nodeId: documentRoot.nodeId, selector: "#fileInput" });
+  await send("DOM.setFileInputFiles", { files: [replayPath], nodeId });
+  const countText = `${frames.length} 幀`;
+  await until(() => evaluate(text => document.querySelector("#loadProgress").textContent.startsWith(text), countText), "the collision replay loaded");
+  await until(() => evaluate(() => {
+    const tab = document.querySelector('[data-tab="experiment"]');
+    if (!tab || tab.hidden) return false;
+    tab.click();
+    return Boolean(document.querySelector("#mechanicsOpen"));
+  }), "the experiment tab with the charts button");
+  await click("#mechanicsOpen");
+  await until(() => evaluate(() => !document.querySelector("#mechanicsCharts").hidden
+    && document.querySelectorAll("#mechanicsCharts figure svg").length >= 4), "mechanics charts drawn", 30_000);
+  const view = await evaluate(() => {
+    const root = document.querySelector("#mechanicsCharts");
+    const chart = label => root.querySelector(`svg[aria-label="${label}"]`);
+    const card = root.querySelector('.mech-unavailable[data-chart="tyre_slip"]');
+    return {
+      contacts: [...root.querySelectorAll(".mech-contact option")].map(node => node.textContent),
+      speed: chart("速度對時間")?.textContent ?? "", decel: chart("減速度對時間")?.textContent ?? "", disp: chart("位移對時間")?.textContent ?? "",
+      decelLines: chart("減速度對時間")?.querySelectorAll("polyline, circle").length ?? 0,
+      decelBox: chart("減速度對時間")?.getBoundingClientRect().width ?? 0,
+      facts: [...root.querySelectorAll(".mech-facts")].map(node => node.textContent),
+      person: root.querySelector('svg[aria-label="被撞者的速度對時間"]')?.textContent ?? "",
+      tyre: card ? { disabled: card.getAttribute("aria-disabled"), text: card.textContent } : null,
+      unavailable: [...root.querySelectorAll(".mech-unavailable")].map(node => node.dataset.chart),
+      sensors: root.querySelector('section[aria-label="感測器偵測距離對天氣"]')?.textContent ?? "",
+      stray: /null|undefined|NaN/u.test(root.textContent),
+      downloads: [...root.querySelectorAll("a.exr-svg-download")].map(node => node.getAttribute("href").slice(0, 30)),
+    };
+  });
+  assert.equal(view.contacts.length, 1, view.contacts.join("|"));
+  assert.match(view.contacts[0], /撞及行人/u);
+  assert.match(view.speed, /速度（km\/h）/u);
+  assert.match(view.decel, /減速度（m\/s²）/u);
+  assert.match(view.decel, /離撞擊的時間（s，0＝撞擊）/u);
+  assert.match(view.disp, /位移（m/u);
+  assert.ok(view.decelLines >= 2, "the deceleration chart draws lines for the car and the pedestrian");
+  assert.ok(view.decelBox > 300, "the chart has a size");
+  assert.ok(view.facts.some(text => /接近速度/u.test(text) && /核心記錄的速度變化 Δv/u.test(text)), view.facts.join("|"));
+  assert.ok(view.facts.some(text => /人體的最高速度/u.test(text) && /停穩所需時間/u.test(text)), view.facts.join("|"));
+  assert.match(view.person, /被撞者的速度（km\/h）/u);
+  assert.equal(view.tyre?.disabled, "true");
+  assert.match(view.tyre.text, /目前沒有/u);
+  assert.match(view.tyre.text, /核心/u);
+  assert.deepEqual(view.unavailable.sort(), ["body_part_contact", "head_injury", "injury_level", "tyre_slip"]);
+  assert.match(view.sensors, /沒有感測器資料/u);
+  assert.equal(view.stray, false, "no stray null, undefined or NaN text in the panel");
+  assert.ok(view.downloads.every(href => href.startsWith("data:image/svg+xml")) && view.downloads.length >= 4);
+  assert.equal(externalRequests.size, requestsBefore, "the mechanics case made no external network request");
+  const image = await send("Page.captureScreenshot", { format: "png", optimizeForSpeed: true }, 20_000);
+  await writeFile(join(output, "mechanics.png"), Buffer.from(image.data, "base64"));
+  await evaluate(() => document.querySelector("#mechanicsCharts .exr-close").click());
+  await until(() => evaluate(() => document.querySelector("#mechanicsCharts").hidden), "charts closed");
+  assert.deepEqual(consoleErrors.slice(errorsBefore), [], "the mechanics case logged console errors");
+  return { frames: frames.length, contacts: view.contacts, charts: ["speed", "decel", "disp", "person"], unavailable: view.unavailable.length, screenshot: "mechanics.png" };
+}
+
 // Start page and full-screen map. The suite blocks every non-local request, so the OSM tile requests fail here: that is the
 // "offline" path under test. Blocked loads also write console errors and externalRequests entries; both are filtered by
 // tile host (any other error or request still fails the case) and the tile requests are removed from externalRequests
@@ -1356,7 +1647,7 @@ async function runMapHomeCase() {
     places: document.querySelectorAll("#homePlaces button").length,
     hasLibraryButton: Boolean(document.querySelector("#openSceneLibrary")), mapHidden: document.querySelector("#mapHome").hidden,
   }));
-  assert.deepEqual(home.cards, ["examples", "world", "runs", "places"]);
+  assert.deepEqual(home.cards, ["examples", "world", "howto", "runs", "places"]);
   assert.equal(home.places, 8);
   assert.ok(home.hasLibraryButton && home.mapHidden);
   await delay(500);
@@ -1374,7 +1665,7 @@ async function runMapHomeCase() {
   const homeShot = await shot("map-home-start.png");
   await click("#openSceneLibrary");
   assert.equal(await evaluate(() => document.querySelector('[data-tab="scenes"]').getAttribute("aria-selected")), "true", "the scene-library button opens the scenes tab");
-  assert.deepEqual(await startLayout(), { start: false, sidebar: true, inspector: true, camera: true, transport: true, drawerButtons: false, fullWidth: false, underHeader: true, oneRow: true },
+  assert.deepEqual(await startLayout(), { start: false, sidebar: true, inspector: true, camera: true, transport: true, drawerButtons: true, fullWidth: false, underHeader: true, oneRow: true },
     "the scene library brings the workbench layout back");
 
   // 2. the world map card: full-screen map, 3D view hidden
@@ -1510,13 +1801,41 @@ async function runMapHomeCase() {
   await ready(base);
   assert.equal((await startLayout()).start, true, "the start page is shown again after a reload");
   await click('[data-open-drawer="inspectorPanel"]');
-  assert.deepEqual(await startLayout(), { start: false, sidebar: true, inspector: true, camera: true, transport: true, drawerButtons: false, fullWidth: false, underHeader: true, oneRow: true },
+  assert.deepEqual(await startLayout(), { start: false, sidebar: true, inspector: true, camera: true, transport: true, drawerButtons: true, fullWidth: false, underHeader: true, oneRow: true },
     "a drawer button brings the workbench layout back");
   await ready(base);
   await evaluate(() => document.querySelector("#scenarioList .card").click());
   await until(() => evaluate(() => document.querySelector("#emptyState").hidden), "a scene loaded from the start page");
   assert.equal((await startLayout()).start, false, "a loaded scene brings the workbench layout back");
   assert.equal((await startLayout()).sidebar, true);
+
+  // 8c. wide window: each panel button and each 關閉 button hides its sidebar (the 3D view widens) and the button shows it again;
+  // 首頁 pauses the scene and shows the start page, 回到目前場景 brings the scene back with the sidebars as they were.
+  const sidebars = () => evaluate(() => ({ sidebar: document.querySelector("#workspacePanel").getClientRects().length > 0,
+    inspector: document.querySelector("#inspectorPanel").getClientRects().length > 0, stage: Math.round(document.querySelector(".stage").getBoundingClientRect().width),
+    expanded: [...document.querySelectorAll("[data-open-drawer]")].map(button => button.getAttribute("aria-expanded")) }));
+  const bothShown = await sidebars();
+  assert.deepEqual([bothShown.sidebar, bothShown.inspector, ...bothShown.expanded], [true, true, "true", "true"], JSON.stringify(bothShown));
+  await click('[data-open-drawer="inspectorPanel"]');
+  const noInspector = await sidebars();
+  assert.ok(noInspector.sidebar && !noInspector.inspector && noInspector.stage > bothShown.stage, JSON.stringify(noInspector));
+  assert.deepEqual(noInspector.expanded, ["true", "false"]);
+  await click("#workspacePanel [data-close-drawer]");
+  const noSidebars = await sidebars();
+  assert.ok(!noSidebars.sidebar && !noSidebars.inspector && noSidebars.stage > noInspector.stage, JSON.stringify(noSidebars));
+  assert.deepEqual(JSON.parse(await evaluate(() => localStorage.getItem("junction.studio.hiddenSidebars"))).sort(), ["inspectorPanel", "workspacePanel"]);
+  await click('[data-open-drawer="workspacePanel"]');
+  assert.equal((await sidebars()).sidebar, true, "the panel button shows the hidden sidebar again");
+  await click("#homeButton");
+  const atHome = await evaluate(() => ({ start: document.body.classList.contains("is-start"), page: !document.querySelector("#emptyState").hidden,
+    resume: !document.querySelector("#homeResume").hidden, focused: document.activeElement?.id }));
+  assert.deepEqual(atHome, { start: true, page: true, resume: true, focused: "resumeScene" }, "首頁 shows the start page with a way back to the scene");
+  await click("#resumeScene");
+  const backInScene = await evaluate(() => ({ start: document.body.classList.contains("is-start"), page: !document.querySelector("#emptyState").hidden }));
+  assert.deepEqual(backInScene, { start: false, page: false }, "回到目前場景 hides the start page");
+  assert.deepEqual([(await sidebars()).sidebar, (await sidebars()).inspector], [true, false], "the sidebars come back as they were");
+  await click('[data-open-drawer="inspectorPanel"]');
+  assert.equal((await sidebars()).inspector, true);
   await send("Emulation.setDeviceMetricsOverride", { width: 800, height: 900, deviceScaleFactor: 1, mobile: false });
   await ready(base);
   const narrowStart = await startLayout();
@@ -1844,6 +2163,31 @@ async function runCoreSandboxCase() {
     apply: [...document.querySelectorAll("#settingsHost button")].map(button => button.textContent) }));
   assert.ok(settings.unmapped.some(text => /反應|擬真/u.test(text)), `unmapped settings are listed: ${settings.unmapped.join(" | ")}`);
   assert.ok(settings.apply.includes("套用並重新開始"));
+  // v0.8: the settings and the tool palette change the running core session. The palette keeps the tools the core cannot take greyed with
+  // the reason; a demand change goes to /controls, a mark appears on the timeline and the toast says it was sent.
+  assert.ok(settings.apply.includes("即時套用到執行中的模擬"), `the settings tab offers a live apply: ${settings.apply.join(" | ")}`);
+  assert.ok(await evaluate(() => [...document.querySelectorAll("#settingsHost .restart-note")].some(note => /需重新開始/u.test(note.textContent))), "restart-only settings are marked");
+  await click("#toolToggle");
+  const palette = await evaluate(() => Object.fromEntries([...document.querySelectorAll("#trafficToolbar .tool")].map(button => [(button.querySelector("span") ?? button).textContent.trim(), { off: button.disabled, title: button.title }])));
+  for (const name of ["車道連接", "優先標誌", "路口規則", "號誌開關", "交通指揮"]) {
+    assert.equal(palette[name]?.off, true, `${name} stays greyed on the core`);
+    assert.match(palette[name].title, /不能即時使用：/u, `${name} says why`);
+  }
+  for (const name of ["速限", "車種限制", "號誌時相", "車流與天氣"]) assert.equal(palette[name]?.off, false, `${name} works on the core`);
+  await evaluate(() => [...document.querySelectorAll("#trafficToolbar .tool")].find(button => (button.querySelector("span") ?? button).textContent.trim() === "車流與天氣").click());
+  await until(() => evaluate(() => Boolean(document.querySelector(".tool-panel #field-demandScale"))), "the live traffic form");
+  await evaluate(() => {
+    const input = document.querySelector(".tool-panel #field-demandScale");
+    input.value = "2";
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  await until(() => evaluate(() => document.querySelectorAll("#timelineMarkers .timeline-marker.control").length >= 1), "a timeline mark for the demand change", 60_000);
+  await evaluate(() => [...document.querySelectorAll("#trafficToolbar .tool")].find(button => (button.querySelector("span") ?? button).textContent.trim() === "清除車流").click());
+  await until(() => evaluate(() => !document.querySelector(".tool-confirm")?.hidden), "the clear traffic confirmation");
+  await evaluate(() => [...document.querySelectorAll(".tool-confirm button")].find(button => button.textContent.trim() === "清除車流").click());
+  await until(() => evaluate(() => document.querySelectorAll("#timelineMarkers .timeline-marker.control").length >= 2), "a timeline mark for clearing the traffic", 60_000);
+  const controls = await evaluate(() => performance.getEntriesByType("resource").filter(entry => entry.name.includes("/core-sandbox/") && entry.name.endsWith("/controls")).length);
+  assert.ok(controls >= 2, "the changes went to /controls");
   const evidence = await evaluate(() => ({ workers: window.__workers, opened: performance.getEntriesByType("resource").filter(entry => entry.name.includes("/core-sandbox/open")).length,
     steps: performance.getEntriesByType("resource").filter(entry => entry.name.includes("/core-sandbox/") && entry.name.endsWith("/step")).length,
     workerFile: performance.getEntriesByType("resource").some(entry => entry.name.includes("sandbox-worker.js")) }));
@@ -1966,7 +2310,9 @@ try {
   const interaction = runInteraction ? await runInteractionCase() : undefined;
   const builderApi = runBuilderApi ? await runBuilderApiCase() : undefined;
   const labUser = runLabUser ? await runLabUserCase() : undefined;
+  const mechanics = runMechanics ? await runMechanicsCase() : undefined;
   const builder = runBuilder ? await runBuilderCase() : undefined;
+  const interchange = runInterchange ? await runInterchangeCase() : undefined;
   const customScenario = runCustom ? await runCustomScenarioCase() : undefined;
   const coreError = runCoreError ? await runCoreSandboxErrorCase() : undefined;
   const coreSandbox = runCoreSandbox ? await runCoreSandboxCase() : undefined;
@@ -1974,7 +2320,7 @@ try {
   const mapAtlas = runMapAtlas ? await runMapAtlasCase() : undefined;
   assert.deepEqual(exceptions, [], "Unhandled browser exceptions");
   assert.deepEqual([...externalRequests], [], "Unexpected third-party browser requests");
-  const report = { browser: version.Browser, webgl, externalRequests: externalRequests.size, results, sandbox, library, experiment, interaction, builderApi, labUser, builder, customScenario, coreError, coreSandbox, mapHome, mapAtlas };
+  const report = { browser: version.Browser, webgl, externalRequests: externalRequests.size, results, sandbox, library, experiment, interaction, builderApi, labUser, mechanics, builder, interchange, customScenario, coreError, coreSandbox, mapHome, mapAtlas };
   await writeFile(join(output, "report.json"), JSON.stringify(report, null, 2));
   console.log(JSON.stringify({ ...report, output }, null, 2));
 } catch (error) {

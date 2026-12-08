@@ -1,0 +1,160 @@
+{
+ "core_cli": "junction_core_cli",
+ "packages": [
+  {
+   "name": "collision",
+   "stream_sha256": "966b0a665d46c756bc9659c37c089863db7d2c9f22df4a61b74a937b951f8b3e",
+   "raw_sha256": "1676c76f3716554aa4f66dcac6848a95cef5c8a686b82e35eca28344198db55b",
+   "frame_rows_sha256": "999bd92c5fb4cfd49c675c6f67e76c3fc1c89e1f95dc88c94d7ddac3e2a1558c",
+   "lines": 502
+  },
+  {
+   "name": "lanechange",
+   "stream_sha256": "4e27141a7da8b9f6b425a5761236238d6e465b2074a337893bc5fbe99acdf83e",
+   "raw_sha256": "99941887121dfe8db227dd80af6365a396bc8ad42bfd615d9ade0e6c61b6f5c9",
+   "frame_rows_sha256": "7ea419d1871003b4ae2019f30a37c87b9e1a44cca93d4c4013743ea4daf90dcc",
+   "lines": 4902
+  },
+  {
+   "name": "signal",
+   "stream_sha256": "dffba4f11b10675f9694510ab2e0918d8e68296420627aad51f8a69d04a6b32a",
+   "raw_sha256": "a9946dce654eeeee52cf7ae40b9030960ff8c41aed5c16f92aad37dd2cda115e",
+   "frame_rows_sha256": "650cbfb22637842816defa0b6be443368eb05897f2772f3e8f777018632c2dac",
+   "lines": 3602
+  },
+  {
+   "name": "rail",
+   "stream_sha256": "77a24a23eae7bd89c4f4fe886c75a0caa13bd498132d735288886f39f5b9182f",
+   "raw_sha256": "13f9018347c6996300ac641f637aa6c58150060e4f36035aefb53c9803e9ab2c",
+   "frame_rows_sha256": "9877cea9801facf101815ef1381f343051ce880da7c175e6cb00319dd7e4c6fc",
+   "lines": 502
+  },
+  {
+   "name": "crash-ped",
+   "stream_sha256": "82044f13e812f92871116cc6ba881818b3a187df774eb9c2268d7920b1f988a6",
+   "raw_sha256": "01244de43a0b26229bc95ba836dceb527afe9f79e70d0460517d27a585a0b3d3",
+   "frame_rows_sha256": "70d9cb2fb9b3ac5f0a231c340c9984b1b6110d26ea7ebcb2cf868b0469ee0d76",
+   "lines": 202
+  },
+  {
+   "name": "crash-moto",
+   "stream_sha256": "36ebcd386964046a47d00bb232e554d132b6f2ad2dd64029b3cc4a2519c5ef3e",
+   "raw_sha256": "e98b175e68c84e7000f9b794a7f9154991d6676616d3696ce61ac7e0e25049c7",
+   "frame_rows_sha256": "75a7c338b1fcef736b740c61496214bf0e441274b174712804d3b51cc6f372b5",
+   "lines": 302
+  },
+  {
+   "name": "xwalk-signalised",
+   "stream_sha256": "2ceb733f6e3ded0f0fc2ce652dd6945de6b33a08ef8348d6631181ae37ed9c33",
+   "raw_sha256": "5d4b6f0eb774c0d3ca8ba968d1aa065abba15ed1b88f897440f744ae930984f2",
+   "frame_rows_sha256": "66f3fa1607389ae984b48a7e2623051272ee2007bcd7fad92dc08d94a9ffc82c",
+   "lines": 602
+  },
+  {
+   "name": "xwalk-itinerary",
+   "stream_sha256": "049fe839645df5a92d8f94bcb02c236ae12979fb124fb94b37f7cb7573227c8f",
+   "raw_sha256": "1256bf461ae4faa0f1e909029c44dd17af7aade2a3ba2ca7058669093c92cb23",
+   "frame_rows_sha256": "dbcdcab4bf8677f89d7575d9f4c0905948899a42493b5bf792c3bf4df48e512c",
+   "lines": 602
+  },
+  {
+   "name": "junction-s1",
+   "stream_sha256": "a0fc905066dc5fcf9ddd43d255334a4b72941e795bfcf785c73c880249fc1f38",
+   "raw_sha256": "6551526cf05097f3b96f718f052c167f4309f2c2aefc74700a2df58e26504442",
+   "frame_rows_sha256": "a2eb2340ba445f8afd2c60f776bc65f74a0cfdf46541b9bfbf6eac072dcefb16",
+   "lines": 6002
+  },
+  {
+   "name": "junction-s2",
+   "stream_sha256": "03ddb22b2a93459197ad8f3cd9709e67f57c484fa4e09975d2cdd151c38c91ec",
+   "raw_sha256": "ae07c639254359596f307d6eded8ef1dc74ac31b69901047de4277d625ac94b1",
+   "frame_rows_sha256": "952b24973dfe872bd253562877ce77c4a7e45d97309c6a9f02816bd8980f3e4b",
+   "lines": 6002
+  },
+  {
+   "name": "junction-s3",
+   "stream_sha256": "be605802f4b6c7ef3593400e9105f2f1b296265d67b100a75820a822c3978b57",
+   "raw_sha256": "f5f352bf4c9ee6498f1999c576aac7795eeb7741ee2387a5242343ab9d474765",
+   "frame_rows_sha256": "d2aac52226fdba378fcdc04cce39de939181034b5b210529d072dcc6f99dc240",
+   "lines": 6002
+  },
+  {
+   "name": "multilane-heavy30-s2",
+   "stream_sha256": "d56bc6652fc8fa8a91489821cb5bb18858410a585136bc95959f1c076abe48e9",
+   "raw_sha256": "7593c7fccd28b4c02ecc493e13c89915fc533fea7738ff7daac956956dd5a79d",
+   "frame_rows_sha256": "5e6b15db80f521cf2e6289f8c5c55eaf43a982283cad9ed7b35ca7530e06e9f4",
+   "lines": 6002
+  },
+  {
+   "name": "multilane-heavy30-s1",
+   "stream_sha256": "1211c3837db2ed774efbff1dd8dfbc19f6c8daf08c178fca61cb235668e23b8f",
+   "raw_sha256": "efd67ffba7512509f90784944b093a2b427ea9ef612098ca53586239078713c0",
+   "frame_rows_sha256": "df8f7d1000c0be0c8dd91fb4b1d1bfab224488565433f65cef799f305475f0e5",
+   "lines": 6002
+  },
+  {
+   "name": "multilane-heavy30-s1-bare",
+   "stream_sha256": "f88013937caf08226e933171e88b996bc130a5d7d76a42b5b4ae8f16e2acfdef",
+   "raw_sha256": "a8b3c72d6358014118573cf951385edf5a15640cf00513dd814184e139609502",
+   "frame_rows_sha256": "5b1fa7b8d27487624948f77a0b079d36b1c1eaf5506a0befc03e5a569c1e3e2b",
+   "lines": 6002
+  },
+  {
+   "name": "multilane-heavy30-s2-bare",
+   "stream_sha256": "cc3246c3f9fc576013e0fbf9ad6954c107243450d29f30bf55634bd886e6bdff",
+   "raw_sha256": "33295c28ac42760244324956c3564aa22fcc7e8162b2a34f096486646866e9b7",
+   "frame_rows_sha256": "710b049981050779a0a6a015e8d431f72e1948a1fa14517f7e8b9071c40cbc91",
+   "lines": 6002
+  }
+ ],
+ "long": [
+  {
+   "name": "long-10km-light-s1",
+   "scenario": "long-freeway/10km",
+   "demand": "light",
+   "seed": 1,
+   "planner": "B-RULE",
+   "frames_sha256": "5caab761cf5dced0f4c53e19d721afaecf3edfdffc9130a8bcc2c48ea9b1a721",
+   "stream_sha256": "5caab761cf5dced0f4c53e19d721afaecf3edfdffc9130a8bcc2c48ea9b1a721",
+   "actions_sha256": "8c1221ccf1370167d4274adb1121cfebc65204525b8473099861c7914547e6c8",
+   "scenario_sha256": "09e9cbfc2b15cd97a02a78a351be2cc1b14dae2293b243598ffa8a9307dcbe3a",
+   "end_reason": "goal_reached",
+   "episode_ticks": 3665,
+   "progress_m": 10000.494086448925,
+   "valid": false,
+   "conserved": true
+  },
+  {
+   "name": "long-10km-heavy-s2",
+   "scenario": "long-freeway/10km",
+   "demand": "heavy",
+   "seed": 2,
+   "planner": "B-RULE",
+   "frames_sha256": "98217e6e5ac13f589d31795a266eb63e523b016b5e423022dd9da87d0375f9ff",
+   "stream_sha256": "98217e6e5ac13f589d31795a266eb63e523b016b5e423022dd9da87d0375f9ff",
+   "actions_sha256": "d28a6bca714871f44f13cf3a87f3a3f384ff752940e85af9e594e08e7d3a5398",
+   "scenario_sha256": "b96a994d9d45c626bc5d2273352dddc9098d262dbb9a24099ebccca590bf133c",
+   "end_reason": "goal_reached",
+   "episode_ticks": 3646,
+   "progress_m": 10000.77087387382,
+   "valid": false,
+   "conserved": true
+  },
+  {
+   "name": "long-100km-light-s1",
+   "scenario": "long-freeway/100km",
+   "demand": "light",
+   "seed": 1,
+   "planner": "B-RULE",
+   "frames_sha256": "4e4f6526dde784e166a3e8d2bf9c147f8f64cf0b88fb270efeb0f95f8ac18aea",
+   "stream_sha256": "4e4f6526dde784e166a3e8d2bf9c147f8f64cf0b88fb270efeb0f95f8ac18aea",
+   "actions_sha256": "0d1390ca1575121adc56947171a336a34786e82ca305c30aceb46d838638441d",
+   "scenario_sha256": "82ce951df057c5c131acd89718b770e09d5443c8d5cbcd5ab03a2ee6c16593fc",
+   "end_reason": "goal_reached",
+   "episode_ticks": 39157,
+   "progress_m": 100001.26955082074,
+   "valid": true,
+   "conserved": true
+  }
+ ]
+}

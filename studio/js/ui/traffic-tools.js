@@ -1,7 +1,7 @@
 // Traffic toolbar for the sandbox, laid out like a city builder: a tool strip along the bottom of the view,
 // an options panel that opens above it, and clickable markers placed on the junctions and roads themselves.
 // Every edit goes to the running simulation at once (sandbox/rules.js); nothing needs a restart.
-import { COMMON_SETTINGS } from "../../sandbox/scenarios.js";
+import { COMMON_SETTINGS, SCENARIOS } from "../../sandbox/scenarios.js";
 import { BASIS_LABELS, POLICE_DISABLED_TEXT, POLICE_RELEASED, ROLE_LABELS, adjustPatch, batchOrder, directorBands, directorMarkers, laneHeadings, paramRows, placementPatch,
   rejectionText, rejectionsIn, removeAllPatch, removePatch, revertPatch, statusText } from "./director-tools.js";
 import { buildForm, el } from "./forms.js";
@@ -101,7 +101,7 @@ export class TrafficTools {
     this.toggle = el("button", { type: "button", class: "tool-toggle", id: "toolToggle", "aria-controls": "trafficToolbar", "aria-expanded": "false",
       title: "改變號誌、標誌、速限與車流：模擬正在跑時也能即時套用。", onclick: () => this.setOpen(!this.open) });
     this.open = false;
-    this.note = el("div", { class: "toolbar-note", text: "交通規則工具只在「沙盒」場景可用（重播檔不能改規則）。" });
+    this.note = el("div", { class: "toolbar-note", text: "重播不能改規則。要自訂車流：到「找場景」重新開啟地點，按「調整車流與設定」；或改選標示「沙盒」的範例。" });
     this.side = el("div", { class: "tool-side" }, this.bar, this.toggle, this.note);
     this.dock = el("div", { class: "tool-dock" }, this.panel, this.side);
     host.append(this.overlay, this.popover, this.dock);
@@ -125,12 +125,8 @@ export class TrafficTools {
     this.headings = null;
     this.junctionId = null;
     this.approachLane = null;
-    // U5: the flagger and police tools have no mechanism in the C++ core (G22 to G25 deferred): disabled and marked.
-    const director = this.buttons.get("direct");
-    const deferred = this.source?.engine === "core";
-    director.disabled = deferred;
-    director.title = deferred ? "延後：旗手與警察（G22 到 G25）核心沒有對應機制，重啟後才提供" : TOOLS.find(tool => tool.id === "direct").hint;
-    if (deferred && this.tool === "direct") this.setTool("select");
+    this.syncTools();
+    if (this.tool !== "select" && this.buttons.get(this.tool)?.disabled) this.setTool("select");
     this.dock.classList.toggle("inactive", !this.source);
     this.note.hidden = !!this.source || !source;
     this.cancelConfirm();
@@ -166,15 +162,33 @@ export class TrafficTools {
 
   // A source with no rules description (the core sandbox) cannot edit anything while it runs: every tool but 檢視 is greyed out and
   // says so, instead of looking clickable and failing. (The toast in setTool stays as a fallback.)
+  // The tools the C++ core cannot honour at a tick boundary (v0.8, source.disabledTools: tool id -> reason in words) are greyed with the
+  // reason as their hint; a core session without live controls (an old package) greys everything but 檢視 (syncCapability).
+  syncTools() {
+    const reasons = this.source?.engine === "core" ? this.source.disabledTools ?? {} : {};
+    for (const [id, button] of this.buttons) {
+      const tool = TOOLS.find(item => item.id === id);
+      button.title = reasons[id] ? `不能即時使用：${reasons[id]}` : tool.hint;
+    }
+  }
+
   syncCapability() {
     const capable = Boolean(this.info) || !this.source;
-    const deferred = this.source?.engine === "core";
+    const core = this.source?.engine === "core";
+    const reasons = core ? this.source.disabledTools ?? {} : {};
+    this.syncTools();
     for (const [id, button] of this.buttons) {
-      const off = id !== "select" && !capable || (id === "direct" && deferred);
+      const off = id !== "select" && !capable || Boolean(reasons[id]) || (id === "direct" && core);
       button.disabled = off;
       button.setAttribute("aria-disabled", String(off));
     }
-    for (const button of [...this.infoButtons.values(), ...this.actionButtons.querySelectorAll("button")]) {
+    for (const [id, button] of this.infoButtons) {
+      const off = !capable || (core && id === "congestion");
+      button.disabled = off;
+      button.setAttribute("aria-disabled", String(off));
+      if (core && id === "congestion") button.title = "不能即時使用：核心沙盒沒有逐路段的車速統計。";
+    }
+    for (const button of this.actionButtons.querySelectorAll("button")) {
       button.disabled = !capable;
       button.setAttribute("aria-disabled", String(!capable));
     }
@@ -190,7 +204,7 @@ export class TrafficTools {
     this.toggle.setAttribute("aria-expanded", String(usable && this.open));
     const limited = usable && !this.info;
     this.toggle.textContent = this.open ? "收合工具 ×" : limited ? "調整車流與天氣" : "編輯路口規則";
-    this.toggle.title = limited ? "這個場景由模擬核心執行，不能在執行中改規則；車流與天氣請在「調整」分頁設定。"
+    this.toggle.title = limited ? "這個場景由舊版核心套件執行，不能在執行中改規則；車流與天氣請在「調整」分頁設定。"
       : "改變號誌、標誌、速限與車流：模擬正在跑時也能即時套用。";
     this.dock.classList.toggle("is-open", usable && this.open);
   }
@@ -276,7 +290,7 @@ export class TrafficTools {
   clearTraffic() {
     if (!this.source) return;
     this.source.clearTraffic();
-    this.toast("已清除車流（違停與施工物保留）。");
+    this.toast(this.source.engine === "core" ? "已送出清除車流：路上由交通控制的車輛會移除，撞毀停下的車與路外排隊的車保留。" : "已清除車流（違停與施工物保留）。");
   }
 
   resetRules() {
@@ -588,7 +602,10 @@ export class TrafficTools {
 
   trafficPanel() {
     const host = el("div", { class: "live-form" });
-    const fields = COMMON_SETTINGS.filter(field => LIVE_KEYS.includes(field.key));
+    const core = this.source.engine === "core";
+    const scenario = SCENARIOS.find(item => item.id === this.source.scenarioId);
+    const keys = core ? this.source.liveKeys : LIVE_KEYS;
+    const fields = [...COMMON_SETTINGS, ...(core ? scenario?.settings ?? [] : [])].filter(field => keys.includes(field.key));
     const values = this.source.settings ?? {};
     buildForm(host, fields, values, {
       onChange: (key, value) => {
@@ -596,7 +613,9 @@ export class TrafficTools {
         this.liveTimer = setTimeout(() => this.source?.setLive({ [key]: value }), key === "weather" ? 0 : 200);
       },
     });
-    host.append(el("p", { class: "hint", text: "天氣在 60 秒內漸變，路面積水與積雪依降水逐漸累積。其他設定（擬真程度、物理、情境參數）在左側「調整」分頁中，需重設才會生效。" }));
+    host.append(el("p", { class: "hint", text: core
+      ? "變更會在已算好的畫面之後生效，時間軸上會留一個記號。天氣會立刻換成所選天氣（核心的天氣是階梯，沒有漸變）；已在路上的車不會消失或瞬移，只影響之後進場的車。其他設定在左側「調整」分頁，需重新開始才會生效。"
+      : "天氣在 60 秒內漸變，路面積水與積雪依降水逐漸累積。其他設定（擬真程度、物理、情境參數）在左側「調整」分頁中，需重設才會生效。" }));
     return host;
   }
 

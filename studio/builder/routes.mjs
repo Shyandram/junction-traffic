@@ -10,6 +10,9 @@
 //   GET  /studio-api/scenarios/<id>/speeds        -> { replay, lanes: { <lane id>: mean m/s } }   (newest run; empty without one; UI-4 colouring)
 //   POST /studio-api/scenarios/export   body { scenario } or { id } -> the package zip (application/zip), 422 with the report when blocked
 //   GET  /studio-api/scenarios/<id>/package.zip   the same for a saved scenario
+//   GET  /studio-api/scenarios/pieces               -> { pieces: [{ type, name_zh, summary_zh, status, runnable }] }  (UI-7 interchange types)
+//   GET  /studio-api/scenarios/pieces/form/<type>   -> { form }       the parameter form, generated from the template's input format
+//   POST /studio-api/scenarios/pieces/preview       body { template, params } -> { ok, lanes, terminals, standards }  (the piece's own frame)
 // A scenario that is blocked, or that the C++ core refuses, answers with ok: false and the reason (HTTP 200: the request was fine,
 // the scenario was not). There is no fallback to the JS engine. Runs are serialized: one core process at a time.
 import { randomUUID } from "node:crypto";
@@ -21,6 +24,7 @@ import { buildResult } from "../lab/result.mjs";
 import { compileScenario, writePackage } from "./compile.mjs";
 import { buildExport } from "./export.mjs";
 import { laneSpeedsFromReplay } from "./lane-speeds.mjs";
+import { checkPieceParams, pieceCatalog, pieceForm, previewPiece } from "./pieces.mjs";
 import { coreCli, runCore } from "./run-core.mjs";
 
 const MAX_BODY = 2 * 1024 * 1024;
@@ -168,6 +172,17 @@ export function createBuilderRoutes({ scenariosDir, runsDir }) {
 
   // Returns true when the route belongs to this module (and has answered).
   return async function handleBuilder(request, response, route, send) {
+    if (route === "/scenarios/pieces" && request.method === "GET") { send(response, 200, { pieces: pieceCatalog() }); return true; }
+    if (route.startsWith("/scenarios/pieces/form/") && request.method === "GET") {
+      try { send(response, 200, { form: pieceForm(decodeURIComponent(route.slice("/scenarios/pieces/form/".length))) }); } catch (error) { send(response, 404, { error: error.message }); }
+      return true;
+    }
+    if (route === "/scenarios/pieces/preview" && request.method === "POST") {
+      const body = await readJson(request);
+      const problems = checkPieceParams({ template: body.template, params: body.params });
+      send(response, 200, problems.length ? { ok: false, error: problems.join("；") } : previewPiece({ template: body.template, params: body.params ?? {} }));
+      return true;
+    }
     if (route === "/scenarios" || route.startsWith("/scenarios/")) {
       if (route === "/scenarios" && request.method === "GET") { send(response, 200, { scenarios: await listSaved() }); return true; }
       if (request.method === "POST" && route === "/scenarios/export") { sendZip(response, await load(await readJson(request))); return true; }

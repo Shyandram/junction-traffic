@@ -137,6 +137,7 @@ public:
     double route_cost(const std::vector<std::string>& lanes,
         const std::unordered_map<std::string,double>& delays) const;
     bool allows_route(const std::vector<std::string>& lane_ids, const std::string& type) const;
+    void set_lane_types(const std::string& id, std::unordered_set<std::string> types);  // v0.8 live controls: routes found later see them
     Route build_route(const std::vector<std::string>& lane_ids) const;
     bool has_scheduled_turns() const noexcept { return !scheduled_turn_indices_.empty(); }
     bool turn_restricted(const RouteTransition& transition, const std::string& agent_type, int64_t tick) const;

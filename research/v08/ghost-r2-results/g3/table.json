@@ -1,0 +1,270 @@
+{
+ "rows": [
+  {
+   "name": "10km-heavy-s101-B-RULE",
+   "arm": "g3",
+   "scenario": "long-freeway/10km",
+   "seed": 101,
+   "planner": "B-RULE",
+   "demand": "heavy",
+   "valid": false,
+   "valid_recomputed": false,
+   "valid_strict": false,
+   "forced": 1,
+   "forced_by_edge": {
+    "rear": 1,
+    "front": 0,
+    "inside": 0
+   },
+   "rear_blocked_ticks": 50,
+   "front_congested_ticks": 0,
+   "end_reason": "goal_reached",
+   "realtime_factor": 259.0243985007908,
+   "gates": {
+    "L1": "pass",
+    "L2": "pass",
+    "L3": "pass",
+    "L4": "not_applicable",
+    "L5": "pass",
+    "L6": "not_run"
+   },
+   "ghost_fix": {
+    "version": "g3",
+    "opening_cap": true,
+    "front_lookahead": true,
+    "ahead_cap": true,
+    "own_trajectory": true,
+    "opening_capped_cars": 12,
+    "lookahead_entries": 1,
+    "ahead_capped_cars": 0,
+    "own_dropped": 0
+   },
+   "stream_sha256": "d39f821dcdae2e4ceb6b2d9ae7f9f2659d657c4e689c7bd2f3b6e4c2494834bc",
+   "repeat_equal": true
+  },
+  {
+   "name": "10km-heavy-s102-B-RULE",
+   "arm": "g3",
+   "scenario": "long-freeway/10km",
+   "seed": 102,
+   "planner": "B-RULE",
+   "demand": "heavy",
+   "valid": true,
+   "valid_recomputed": true,
+   "valid_strict": true,
+   "forced": 0,
+   "forced_by_edge": {
+    "rear": 0,
+    "front": 0,
+    "inside": 0
+   },
+   "rear_blocked_ticks": 0,
+   "front_congested_ticks": 0,
+   "end_reason": "goal_reached",
+   "realtime_factor": 205.68748489769038,
+   "gates": {
+    "L1": "pass",
+    "L2": "pass",
+    "L3": "pass",
+    "L4": "not_applicable",
+    "L5": "pass",
+    "L6": "not_run"
+   },
+   "ghost_fix": {
+    "version": "g3",
+    "opening_cap": true,
+    "front_lookahead": true,
+    "ahead_cap": true,
+    "own_trajectory": true,
+    "opening_capped_cars": 25,
+    "lookahead_entries": 7,
+    "ahead_capped_cars": 0,
+    "own_dropped": 0
+   },
+   "stream_sha256": "b18793c1bd7421af0bb3a6589cb25f0c9c15df39154cc8ae30dfc2057196e69b",
+   "repeat_equal": true
+  },
+  {
+   "name": "10km-heavy-s103-B-RULE",
+   "arm": "g3",
+   "scenario": "long-freeway/10km",
+   "seed": 103,
+   "planner": "B-RULE",
+   "demand": "heavy",
+   "valid": true,
+   "valid_recomputed": true,
+   "valid_strict": true,
+   "forced": 0,
+   "forced_by_edge": {
+    "rear": 0,
+    "front": 0,
+    "inside": 0
+   },
+   "rear_blocked_ticks": 0,
+   "front_congested_ticks": 0,
+   "end_reason": "goal_reached",
+   "realtime_factor": 204.15493378375362,
+   "gates": {
+    "L1": "pass",
+    "L2": "pass",
+    "L3": "pass",
+    "L4": "not_applicable",
+    "L5": "pass",
+    "L6": "not_run"
+   },
+   "ghost_fix": {
+    "version": "g3",
+    "opening_cap": true,
+    "front_lookahead": true,
+    "ahead_cap": true,
+    "own_trajectory": true,
+    "opening_capped_cars": 17,
+    "lookahead_entries": 11,
+    "ahead_capped_cars": 0,
+    "own_dropped": 0
+   },
+   "stream_sha256": "dc157b915c02c01e6e21d5f7216dcc7cdcaf2f66002a614919c5826f8a082939",
+   "repeat_equal": true
+  },
+  {
+   "name": "100km-heavy-s101-B-RULE",
+   "arm": "g3",
+   "scenario": "long-freeway/100km",
+   "seed": 101,
+   "planner": "B-RULE",
+   "demand": "heavy",
+   "valid": true,
+   "valid_recomputed": true,
+   "valid_strict": true,
+   "forced": 0,
+   "forced_by_edge": {
+    "rear": 0,
+    "front": 0,
+    "inside": 0
+   },
+   "rear_blocked_ticks": 0,
+   "front_congested_ticks": 0,
+   "end_reason": "goal_reached",
+   "realtime_factor": 164.58101041682727,
+   "gates": {
+    "L1": "pass",
+    "L2": "pass",
+    "L3": "pass",
+    "L4": "not_applicable",
+    "L5": "pass",
+    "L6": "not_run"
+   },
+   "ghost_fix": {
+    "version": "g3",
+    "opening_cap": true,
+    "front_lookahead": true,
+    "ahead_cap": true,
+    "own_trajectory": true,
+    "opening_capped_cars": 17,
+    "lookahead_entries": 4,
+    "ahead_capped_cars": 0,
+    "own_dropped": 0
+   },
+   "stream_sha256": "5e5d86c87b9a1d86cb464c7bc7b7e2142fd574be448ea2ba3fee905a4894f833",
+   "repeat_equal": true
+  },
+  {
+   "name": "100km-heavy-s102-B-RULE",
+   "arm": "g3",
+   "scenario": "long-freeway/100km",
+   "seed": 102,
+   "planner": "B-RULE",
+   "demand": "heavy",
+   "valid": false,
+   "valid_recomputed": false,
+   "valid_strict": false,
+   "forced": 2,
+   "forced_by_edge": {
+    "rear": 0,
+    "front": 2,
+    "inside": 0
+   },
+   "rear_blocked_ticks": 6,
+   "front_congested_ticks": 0,
+   "end_reason": "goal_reached",
+   "realtime_factor": 155.95688857779126,
+   "gates": {
+    "L1": "pass",
+    "L2": "pass",
+    "L3": "pass",
+    "L4": "not_applicable",
+    "L5": "pass",
+    "L6": "not_run"
+   },
+   "ghost_fix": {
+    "version": "g3",
+    "opening_cap": true,
+    "front_lookahead": true,
+    "ahead_cap": true,
+    "own_trajectory": true,
+    "opening_capped_cars": 27,
+    "lookahead_entries": 4,
+    "ahead_capped_cars": 0,
+    "own_dropped": 0
+   },
+   "stream_sha256": "92cfb1aa57340dd069b038943c64b71e49ce6b224c44f7cb4196db5766eb2bc0",
+   "repeat_equal": true
+  },
+  {
+   "name": "100km-heavy-s103-B-RULE",
+   "arm": "g3",
+   "scenario": "long-freeway/100km",
+   "seed": 103,
+   "planner": "B-RULE",
+   "demand": "heavy",
+   "valid": false,
+   "valid_recomputed": false,
+   "valid_strict": false,
+   "forced": 1,
+   "forced_by_edge": {
+    "rear": 0,
+    "front": 1,
+    "inside": 0
+   },
+   "rear_blocked_ticks": 0,
+   "front_congested_ticks": 0,
+   "end_reason": "goal_reached",
+   "realtime_factor": 177.66335139407553,
+   "gates": {
+    "L1": "pass",
+    "L2": "pass",
+    "L3": "pass",
+    "L4": "not_applicable",
+    "L5": "pass",
+    "L6": "not_run"
+   },
+   "ghost_fix": {
+    "version": "g3",
+    "opening_cap": true,
+    "front_lookahead": true,
+    "ahead_cap": true,
+    "own_trajectory": true,
+    "opening_capped_cars": 25,
+    "lookahead_entries": 8,
+    "ahead_capped_cars": 0,
+    "own_dropped": 0
+   },
+   "stream_sha256": "7d7c14f1b0b40cc12aad1c118677b3bd2d2bbf21c2c047c3ae9f1f1d797621cf",
+   "repeat_equal": true
+  }
+ ],
+ "verdict": {
+  "g3": {
+   "rule": "K-492",
+   "runs": 6,
+   "expected_runs": 6,
+   "valid": 3,
+   "valid_strict": 3,
+   "gates_ok": true,
+   "reached": false,
+   "forced": 4,
+   "min_realtime_factor": 155.95688857779126,
+   "text": "confirmation 3/6 valid_strict, 3/6 valid"
+  }
+ }
+}

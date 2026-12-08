@@ -1,0 +1,14 @@
+{
+ "arm": "g2",
+ "rule": "K-425, K-482",
+ "sample": {
+  "valid": 5,
+  "valid_strict": 5,
+  "runs": 6
+ },
+ "gates_ok": true,
+ "adopt": true,
+ "rounds_used": 1,
+ "rounds_open": false,
+ "note": "g1 (round 0) was 4/6; round 1 (K-487) produced g2; no further round for this arm"
+}

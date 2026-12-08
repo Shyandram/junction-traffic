@@ -13,9 +13,11 @@ import { canonical, newScenario } from "./builder-model.js";
 import { actionButton, section } from "./builder-fields.js";
 import { assumptionRows, createLatest, issueCounts, reportRows, runFailureText, simulateBlocker, summaryText } from "./builder-validate.js";
 import { createView } from "./builder-view.js";
+import { standardsRows } from "./builder-piece-inspector.js";
+import { createPreviewCache, toolBlocker } from "./builder-pieces.js";
 import { el } from "./forms.js";
 
-const TOOL_LABELS = { select: "選取", draw: "畫路", junction: "路口", delete: "刪除", entry: "入口", ego: "主車", event: "事件" };
+const TOOL_LABELS = { select: "選取", draw: "畫路", junction: "路口", delete: "刪除", entry: "入口", ego: "主車", event: "事件", piece: "交流道" };
 const STEPS = ["編譯", "模擬（C++）", "開啟"];
 const COMPILE_DELAY_MS = 400;
 
@@ -32,9 +34,19 @@ const freshScenario = () => newScenario({ id: newId(), name: "未命名場景" }
 export function createBuilderPanel(host, { onToggle, onReplay, onComplete, storage = globalThis.localStorage } = {}) {
   let notifyDoc = () => {};
   const history = createHistory(freshScenario(), { onChange: doc => notifyDoc(doc) });
-  const controller = createController({ history, view: createView({ scale: 4 }), onChange: () => afterChange(), getReport: () => report });
+  // interchange pieces (UI-7): previews from the server, the catalog of types, and the parameter forms (loaded once per type)
+  let catalog = [];
+  const forms = new Map();
+  const pieceCache = createPreviewCache({ fetchPreview: body => api("/scenarios/pieces/preview", { method: "POST", body }), onChange: () => afterChange() });
+  const getForm = type => {
+    if (forms.has(type)) return forms.get(type);
+    forms.set(type, null);
+    api(`/scenarios/pieces/form/${encodeURIComponent(type)}`).then(answer => { forms.set(type, answer.form); afterChange(); }, () => forms.delete(type));
+    return null;
+  };
+  const controller = createController({ history, view: createView({ scale: 4 }), onChange: () => afterChange(), getReport: () => report, getPieces: () => pieceCache.shapes(history.doc) });
   let open = false, loaded = false, report = null, pending = false, running = false, lastReplay = null, runMessage = "", runError = false, step = -1;
-  let compileTimer = null;
+  let compileTimer = null, translucent = true;
   let speeds = null, showSpeeds = true; // lane mean speeds of the newest run (UI-4 colouring): { lanes, doc_hash }
   const latest = createLatest();
   const autosave = createAutosave({ save: doc => api(`/scenarios/${encodeURIComponent(doc.id)}`, { method: "PUT", body: { scenario: doc } }), storage,
@@ -45,6 +57,7 @@ export function createBuilderPanel(host, { onToggle, onReplay, onComplete, stora
     onclick: () => { controller.setTool(tool); canvas.focus(); } })]));
   const gridSelect = el("select", { "aria-label": "格線吸附", onchange: () => controller.setGrid(Number(gridSelect.value)) },
     GRID_CHOICES.map(value => el("option", { value, text: value ? `${value} m 格線吸附` : "不吸附格線" })));
+  const pieceSelect = el("select", { "aria-label": "交流道型式", hidden: true, onchange: () => controller.setPieceType(pieceSelect.value) });
   const kindSelect = el("select", { "aria-label": "事件種類", hidden: true, onchange: () => controller.setEventKind(kindSelect.value) },
     EVENT_TOOL_KINDS.map(kind => el("option", { value: kind, text: EVENT_LABELS[kind] })));
   const undoButton = actionButton("復原", () => { controller.key({ key: "z", ctrl: true }); canvas.focus(); }, { title: "復原（Ctrl+Z）" });
@@ -59,22 +72,29 @@ export function createBuilderPanel(host, { onToggle, onReplay, onComplete, stora
   const saveLabel = el("span", { class: "bld-save pill muted", role: "status", text: "已存檔" });
   const back = actionButton("回到 3D 重播", () => setOpen(false), { disabled: true });
   const toolbar = el("div", { class: "bld-toolbar", role: "toolbar", "aria-label": "道路建造器工具" },
-    el("div", { class: "segmented", role: "group", "aria-label": "工具" }, [...toolButtons.values()]), kindSelect, gridSelect,
+    el("div", { class: "segmented", role: "group", "aria-label": "工具" }, [...toolButtons.values()]), kindSelect, pieceSelect, gridSelect,
     el("div", { class: "bld-group" }, undoButton, redoButton, fitButton, zoomOut, zoomIn), finishButton, cancelButton,
     el("div", { class: "bld-group bld-right" }, savedSelect, newButton, saveLabel, back));
 
   const canvas = el("canvas", { class: "bld-canvas", tabindex: "0", role: "application", "aria-label": "道路編輯畫布。畫路工具：點擊加點，雙擊或按 Enter 結束，Esc 取消。方向鍵平移，加減號縮放，Tab 切換選取。" });
+  // always takes its row (text or a blank), so the canvas below never moves when a tool greys out mid-drawing
+  const toolReasons = el("p", { class: "hint bld-tool-reasons", role: "status", text: "\u00a0" });
+  const fadeButton = actionButton("上層半透明", () => { translucent = !translucent; afterChange(); canvas.focus(); }, { class: "bld-fade", "aria-pressed": "true", hidden: true,
+    title: "疊層處（例如橫向道路在主線上方）把上層畫成半透明，看得到下面的車道。3D 重播裡用「顯示」分頁的剖開高度。" });
   const message = el("p", { class: "bld-message", role: "status" });
   const confirmText = el("span");
   const confirmBar = el("div", { class: "bld-confirm", role: "alertdialog", "aria-label": "確認刪除", hidden: true }, confirmText,
     actionButton("確定刪除", () => controller.confirmDelete(), { class: "danger" }), actionButton("取消", () => controller.cancelDelete()));
   const legend = el("div", { class: "bld-legend", role: "group", "aria-label": "速度著色圖例", hidden: true });
-  const stageWrap = el("div", { class: "bld-stage" }, canvas, message, confirmBar, legend);
+  const stageWrap = el("div", { class: "bld-stage" }, canvas, message, fadeButton, confirmBar, legend);
   const timelineHost = el("section", { class: "bld-timeline", "aria-label": "時間表" });
   const timeline = createTimeline(timelineHost, { history, controller });
   const inspectorHost = el("div", { class: "bld-inspector", "aria-label": "檢查器", role: "region" });
-  const inspector = createInspector(inspectorHost, { history, controller, getReport: () => report });
+  const inspector = createInspector(inspectorHost, { history, controller, getReport: () => report, pieces: { cache: pieceCache, catalog: () => catalog, form: getForm } });
 
+  const standardsHost = el("div", { class: "bld-standards-host", dataset: { role: "standards" } });
+  const standardsPanel = section("規範檢查", standardsHost);
+  standardsPanel.hidden = true;
   const summary = el("p", { class: "bld-summary", role: "status" });
   const issueList = el("ul", { class: "bld-issues", "aria-label": "驗證結果" });
   const assumptionBox = el("details", { class: "bld-assumptions" }, el("summary", { text: "假設值" }), el("ul"));
@@ -87,8 +107,8 @@ export function createBuilderPanel(host, { onToggle, onReplay, onComplete, stora
     title: "依上次執行的每車道平均速度對速限比著色（延用沙盒壅塞圖的配色）" });
   const speedNote = el("p", { class: "hint bld-speed-note", hidden: true });
   const validation = section("驗證與模擬", summary, issueList, assumptionBox, simulate, reason, steps, runStatus, exportButton, speedButton, speedNote);
-  const side = el("aside", { class: "bld-side", "aria-label": "檢查器與驗證" }, el("h2", { class: "bld-heading", text: "檢查器" }), inspectorHost, validation);
-  host.append(toolbar, el("div", { class: "bld-body" }, el("div", { class: "bld-main" }, stageWrap, timelineHost), side));
+  const side = el("aside", { class: "bld-side", "aria-label": "檢查器與驗證" }, el("h2", { class: "bld-heading", text: "檢查器" }), inspectorHost, standardsPanel, validation);
+  host.append(toolbar, toolReasons, el("div", { class: "bld-body" }, el("div", { class: "bld-main" }, stageWrap, timelineHost), side));
 
   // ---- canvas ----------------------------------------------------------------------------------------------------
   const ctx = canvas.getContext("2d");
@@ -106,8 +126,10 @@ export function createBuilderPanel(host, { onToggle, onReplay, onComplete, stora
     const grades = speeds && showSpeeds ? laneGrades(history.doc, speeds.lanes) : null;
     if (grades) canvas.dataset.grades = JSON.stringify(grades.map(row => [row.id, row.grade])); else delete canvas.dataset.grades;
     drawBuilder(ctx, { doc: history.doc, view: state.view, colors, selection: state.selection, hover: state.hover, drawing: state.drawing, cursor: state.cursor, tool: state.tool,
-      drawingInfo: controller.drawingInfo, report, markers: markersOf(history.doc, report), grades });
+      drawingInfo: controller.drawingInfo, report, markers: markersOf(history.doc, report), grades, translucent,
+      pieces: pieceCache.shapes(history.doc).map(row => ({ ...row, label: `${catalog.find(c => c.type === pieceOf(row.id)?.template)?.name_zh ?? pieceOf(row.id)?.template} ${row.id}`, fail: pieceCache.preview(row.id)?.standards?.summary?.fail ?? 0 })) });
   }
+  const pieceOf = id => history.doc.pieces?.find(piece => piece.id === id);
   const invalidate = () => { dirty = true; requestRender(); };
 
   const resizeObserver = new ResizeObserver(() => {
@@ -168,11 +190,45 @@ export function createBuilderPanel(host, { onToggle, onReplay, onComplete, stora
     message.hidden = !controller.state.message;
     kindSelect.hidden = controller.state.tool !== "event";
     kindSelect.value = controller.state.eventKind;
+    renderPieceChrome();
     inspector.render();
     timeline.render();
     renderSpeeds();
     renderValidation();
     invalidate();
+  }
+
+  // UI-7: tools that do not fit the scene are greyed out with the reason, the type picker, the fade toggle and the standards panel
+  function renderPieceChrome() {
+    const reasons = [];
+    for (const [tool, button] of toolButtons) {
+      const blocked = tool === "select" || tool === "delete" ? null : toolBlocker(history.doc, tool);
+      button.disabled = blocked !== null;
+      button.setAttribute("aria-disabled", String(blocked !== null));
+      button.title = blocked ?? "";
+      if (blocked && !reasons.includes(blocked)) reasons.push(blocked);
+    }
+    toolReasons.textContent = reasons.length ? reasons.map(text => `灰掉的工具：${text}`).join(" ") : "\u00a0";
+    toolReasons.dataset.empty = String(!reasons.length);
+    pieceSelect.hidden = controller.state.tool !== "piece";
+    if (!pieceSelect.childElementCount && catalog.length) pieceSelect.replaceChildren(...catalog.map(row => el("option", { value: row.type, text: row.name_zh })));
+    pieceSelect.value = controller.state.pieceType;
+    const pieces = history.doc.pieces ?? [];
+    fadeButton.hidden = !pieces.length;
+    fadeButton.setAttribute("aria-pressed", String(translucent));
+    standardsPanel.hidden = !pieces.length;
+    if (pieces.length) {
+      const row = pieceCache.get(pieces[0].id);
+      const key = JSON.stringify([pieces[0].id, row?.good?.standards?.summary, row?.good?.standards?.rows?.length, row?.loading, row?.error]);
+      if (standardsHost.dataset.key !== key) {
+        standardsHost.dataset.key = key;
+        const title = el("p", { class: "mono" }, `${catalog.find(c => c.type === pieces[0].template)?.name_zh ?? pieces[0].template}（${pieces[0].id}）`);
+        standardsRows(standardsHost, row?.good?.standards ?? null);
+        if (!row?.good && row?.loading) standardsHost.replaceChildren(el("p", { class: "hint", text: "正在檢查規範…" }));
+        if (row?.error) standardsHost.prepend(el("p", { class: "bld-standards-red", text: row.error }));
+        standardsHost.prepend(title);
+      }
+    }
   }
 
   let lastDoc = history.doc;
@@ -182,13 +238,14 @@ export function createBuilderPanel(host, { onToggle, onReplay, onComplete, stora
     lastDoc = doc;
     // A fresh empty canvas is not worth a file: it would only add an empty scenario to the list.
     if (!doc.nodes.length && !history.canUndo) { try { storage?.removeItem(DRAFT_KEY); } catch { /* storage may be blocked */ } } else autosave.schedule(doc);
+    pieceCache.sync(doc.pieces ?? []);
     controller.refresh();
     scheduleCompile();
   }
   notifyDoc = onDocChanged;
 
   // ---- validation ------------------------------------------------------------------------------------------------
-  const isEmpty = () => history.doc.roads.length === 0;
+  const isEmpty = () => history.doc.roads.length === 0 && !history.doc.pieces?.length;
   function scheduleCompile() {
     pending = true;
     if (compileTimer !== null) clearTimeout(compileTimer);
@@ -369,6 +426,7 @@ export function createBuilderPanel(host, { onToggle, onReplay, onComplete, stora
     host.hidden = !open;
     onToggle?.(open);
     if (open) {
+      if (!catalog.length) api("/scenarios/pieces").then(answer => { catalog = answer.pieces; afterChange(); }, () => {});
       if (!loaded) { loaded = true; restore(); }
       afterChange();
       canvas.focus();

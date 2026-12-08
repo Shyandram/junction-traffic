@@ -12,6 +12,7 @@ import { compileControls, signalIntervals, TICKS_PER_S } from "./controls.mjs";
 import { generateArrivals } from "./demand.mjs";
 import { buildActionRows, compileEvents } from "./events.mjs";
 import { buildNetwork } from "./network.mjs";
+import { checkPieceParams, compilePiece, PIECE_NAMES } from "./pieces.mjs";
 import { buildReport, checkMap } from "./report.mjs";
 import { SCENARIO_FORMAT, validateScenario } from "./scenario.mjs";
 
@@ -48,6 +49,7 @@ function compileChecked(checked) {
   const scenario = checked.scenario;
   const scenarioSha = sha256(canonicalJson(scenario));
   const durationTicks = Math.round(scenario.run.duration_s * TICKS_PER_S);
+  if (scenario.pieces?.length) return compilePieceScenario(checked, scenarioSha, durationTicks);
 
   const network = buildNetwork(scenario);
   const controls = compileControls(scenario, network, durationTicks);
@@ -123,4 +125,48 @@ export function writePackage(directory, files) {
   rmSync(target, { recursive: true, force: true });
   renameSync(staging, target);
   return target;
+}
+
+// UI-7: a scenario whose content is one interchange piece. The template's own map, arrivals and signal timetable become the package;
+// the standards rows travel in report.pieces. A set of parameters that breaks the design code still compiles (a warning, not a block).
+function compilePieceScenario(checked, scenarioSha, durationTicks) {
+  const scenario = checked.scenario;
+  const issues = [...checked.issues];
+  const assumptions = [...checked.assumptions];
+  const pieces = [];
+  let built = null;
+  for (const piece of scenario.pieces) {
+    const problems = checkPieceParams(piece);
+    if (problems.length) { for (const message of problems) issues.push({ level: "block", code: "bad_piece_params", path: `pieces.${piece.id}.params`, piece: piece.id, message }); continue; }
+    built = compilePiece(piece, { durationTicks, seed: scenario.demand.seed });
+    issues.push(...built.issues);
+    assumptions.push(...built.assumptions);
+    pieces.push({ id: piece.id, template: piece.template, name_zh: PIECE_NAMES[piece.template]?.name_zh ?? piece.template, standards: built.standards ?? null, terminals: built.terminals ?? [] });
+  }
+  if (built?.ok && !issues.some(row => row.level === "block")) {
+    const map = { ...built.map, user_scenario: { format: SCENARIO_FORMAT, id: scenario.id } };
+    const mapProblem = checkMap(map);
+    if (mapProblem) issues.push(mapProblem);
+    else {
+      const closedLoop = { ...built.closedLoop, demand: "arrivals.json" };
+      const documents = new Map([["arrivals.json", built.arrivals]]);
+      if (built.signalRows.length) { closedLoop.signals = "signals.json"; documents.set("signals.json", built.signalRows); }
+      const manifest = { schema_version: "0.1", scenario_id: `user/${scenario.id}`, site_id: `user-${scenario.id}`, coordinate_frame: { axes: "ENU", origin: null },
+        step_ns: STEP_NS, duration_ticks: durationTicks, closed_loop: closedLoop, source: { dataset: "user-scenario", recording_id: scenario.id },
+        generation: { version: "ui7-pieces-v1", scenario_sha256: scenarioSha, seed: scenario.demand.seed, arrival: "poisson" }, map: "map.json" };
+      const files = { "manifest.json": pretty(manifest), "map.json": pretty(map) };
+      for (const [name, value] of documents) files[name] = pretty(value);
+      const hashes = Object.fromEntries(Object.keys(files).sort().map(name => [name, sha256(files[name])]));
+      const packageSha = sha256(Object.keys(hashes).map(name => `${name}\0${hashes[name]}`).join("\n"));
+      const report = pieceReport(issues, assumptions, pieces, { ...built.stats });
+      return { ok: true, files, hashes, package_sha256: packageSha, scenario_sha256: scenarioSha, report, manifest, map, demand: built.arrivals };
+    }
+  }
+  return { ok: false, files: null, hashes: null, package_sha256: null, scenario_sha256: scenarioSha, report: pieceReport(issues, assumptions, pieces, null) };
+}
+
+function pieceReport(issues, assumptions, pieces, stats) {
+  const count = level => issues.filter(row => row.level === level).length;
+  const summary = { block: count("block"), warn: count("warn"), info: count("info") };
+  return { ok: summary.block === 0, summary, issues, assumptions, signals: [], vehicle_types: ["car", "heavy_vehicle"], stats, scenario_issues: [], pieces };
 }

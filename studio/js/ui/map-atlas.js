@@ -119,6 +119,9 @@ export function exampleSheet(item) {
     lines.push(["型式", item.type], ["閘門狀態", statusText(item.status)]);
     if (item.runnable) actions.push({ id: "open", label: "開始模擬", primary: true });
     else reason = "Studio 目前沒有可以執行這個交流道型式的入口，所以這裡沒有「開啟」。型式的幾何與規範檢查在研究端，尚未接進 Studio 的案例庫。";
+  } else if (item.kind === "recording") {
+    lines.push(["類型", "C++ 核心預錄重播（不能改參數重跑）"]);
+    actions.push({ id: "open", label: "開啟重播", primary: true, hint: "在瀏覽器內播放這段預錄，可拖時間軸、換視角、看檢查器。" });
   } else {
     lines.push(["類型", item.sandbox ? "沙盒（在瀏覽器內執行）" : { stream: "核心串流重播", package: "核心情境套件", live: "核心即時" }[item.kind] ?? "核心案例"]);
     if (item.options?.length) lines.push(["可調整", `${item.options.length} 項（按「先設定」）`]);
@@ -224,6 +227,7 @@ const RULES = [
 const GROUP_GLYPH = { "碰撞與損壞": "crash", "碰撞物理基準": "crash", "道路事件": "incident", "感測與天氣": "weather", "行人與穿越": "crosswalk",
   "車輛控制": "brake", "道路與號誌": "crossroad", "核心互動示範": "crossroad", "走廊重播": "bridge", "路口重播": "crossroad", "即時核心": "live", "實地場景": "site" };
 export function glyphFor(item) {
+  if (item.glyph && Object.hasOwn(GLYPHS, item.glyph)) return item.glyph; // the static site's recordings name their own shape
   if (item.kind === "interchange") return Object.hasOwn(GLYPHS, item.type) ? item.type : "generic";
   for (const [pattern, name] of RULES) if (name && pattern.test(item.id)) return name;
   return GROUP_GLYPH[item.group] ?? "generic";

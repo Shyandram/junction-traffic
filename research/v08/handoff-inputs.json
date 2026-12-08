@@ -1,0 +1,50 @@
+{
+  "schema": "junction-v08-handoff-inputs-v1",
+  "register_rows": ["K-470", "K-471", "K-472", "K-473"],
+  "note": "Test inputs and definitions of the T7 handoff cases. No pass/fail threshold is here: every threshold is read from tolerances.json (handoff, queue_tail, conservation, ctm_time). The sha256 of this file is written in register row K-470 before any T7 run.",
+  "geometry": { "segment_length_m": 1000, "station_m": 250, "lanes": 1 },
+  "sampling": { "record_stride_ticks": 10, "bin_s": 60 },
+  "ports": { "epsilon_veh": 1e-9 },
+  "cases": {
+    "no-queue-0.9C": {
+      "order": ["ctm", "meso", "ctm"],
+      "ctm_capacity": "effective",
+      "meso_capacity_scale": 1,
+      "demand": { "tolerances_key": "handoff.no_queue_demand_over_C", "basis": "C_eff" },
+      "sink_limit": null,
+      "judged": true
+    },
+    "bottleneck-0.8C": {
+      "order": ["ctm", "meso", "ctm"],
+      "ctm_capacity": "effective",
+      "meso_capacity_scale": 1,
+      "demand": { "tolerances_key": "handoff.bottleneck_demand_over_C", "basis": "C_eff" },
+      "sink_limit": { "tolerances_key": "handoff.bottleneck_capacity", "basis": "C_eff" },
+      "judged": true
+    },
+    "meso-capacity-0.8C": {
+      "order": ["ctm", "meso", "ctm"],
+      "ctm_capacity": "effective",
+      "meso_capacity_scale": { "tolerances_key": "handoff.neg_control_capacity" },
+      "demand": { "tolerances_key": "handoff.neg_control_demand_over_C", "basis": "C_eff" },
+      "sink_limit": null,
+      "judged": "negative-control: the no-queue predicate must fail"
+    },
+    "swapped-0.9C": {
+      "order": ["meso", "ctm", "meso"],
+      "ctm_capacity": "effective",
+      "meso_capacity_scale": 1,
+      "demand": { "tolerances_key": "handoff.no_queue_demand_over_C", "basis": "C_eff" },
+      "sink_limit": null,
+      "judged": true
+    },
+    "rounding-mismatch": {
+      "order": ["ctm", "meso", "ctm"],
+      "ctm_capacity": "nominal",
+      "meso_capacity_scale": 1,
+      "demand": { "factor": 0.99, "basis": "C_nominal" },
+      "sink_limit": null,
+      "judged": false
+    }
+  }
+}

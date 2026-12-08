@@ -36,11 +36,13 @@ node studio/server.mjs                           # open http://127.0.0.1:4400/
 
 Windows, test commands and environment variables are in [BUILDING.en.md](BUILDING.en.md).
 
-## The browser demo on the website
+## Studio in the browser (website)
 
-The [website](https://shyandram.github.io/junction-traffic/) has a browser demo that needs no install. It runs the early
-JavaScript engine, which is frozen and no longer updated, so its results differ from the C++ core. Use it to get a feel
-for the interface; for the full feature set, run Studio locally as above.
+The [website](https://shyandram.github.io/junction-traffic/studio/) has a static Studio that needs no install. The
+JavaScript sandbox runs live in the browser (the early engine, frozen, so its results differ from the C++ core), and 15
+pre-recorded C++ core replays open in 3D with the timeline, camera modes and the crash mechanics charts. The recordings
+cannot be re-run with other parameters; adjustable runs, the builder, the map box and experiments need Studio running
+locally as above. An even earlier [simple demo](https://shyandram.github.io/junction-traffic/demo/) is kept on the site.
 
 ## Status and limits
 

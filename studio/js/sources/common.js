@@ -276,6 +276,10 @@ export function describeEvent(event) {
     return { ...base, category: "control", label: WAITING_AREA_EVENT_LABELS[event.type],
       detail: [...ids, event.waiting_area_id, event.channel_id, slot, target, ...movementIds].filter(Boolean).join("・"), important: true };
   }
+  if (event.type === "live_control") {
+    const names = { demand: "車流", weather: "天氣", signals: "號誌時相", speed_limits: "速限", lane_types: "車種限制", clear_traffic: "清除車流" };
+    return { ...base, category: "control", label: `你改了${names[event.reason] ?? "設定"}`, detail: "", important: false };
+  }
   switch (event.type) {
     case "contact": {
       // Physics contacts carry crush per participant; show the deepest one.

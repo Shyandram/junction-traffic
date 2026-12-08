@@ -69,6 +69,14 @@ node research/corridor-cli.mjs .\suhua-south-portal\manifest.json | node researc
 
 `--vehicles-per-hour` 設定整個選區的合成抵達率，`--trips` 設定旅次總數，`--motorcycle-percent` 設定可通行路線上的目標機車比例。若路線禁止機車，該筆需求使用汽車。這些參數留空會使用案例預設。
 
+機車比例留空時，依序採用：這次執行的設定、地點自己的設定、該國的預設、全球假設。每個地點可以沒有機車（設 0%）或很少。
+- 英國：1%。來源是英國交通部 *Road traffic estimates in Great Britain: 2023* 的 Table 1，機車占全英國機動車行駛里程 2.9／330.8 ≈ 0.88%，取整數。
+- 美國：1%。來源是聯邦公路總署 *Highway Statistics 2023* Table VM-1，機車占全美行駛里程 20,181／3,246,817 ≈ 0.62%，取整數。
+- 台灣：沒有。找不到可引用的車流機車比例（交通部的運具調查是旅次占比，登記數是保有數，都不是路上車流），所以沿用全球假設：約每三輛有一輛機車（約 33%）。這是假設，不是量測。要精確請在這次執行直接設定。
+- 其他國家，或無法判斷國家的地點：同樣沿用全球假設。國家由座標對照內建的粗略輪廓判斷（只含台灣、英國本島大部分、美國本土），靠近國界可能判成未知。
+
+這些是全國的行駛里程占比，不代表某個路口，也只是旅次的車種抽樣比例，所以預覽與執行時畫面會寫出採用的比例與來源，隨時可改。套件的 `generation.motorcycle_mix` 記下採用的預設與來源；用這次執行的設定時只記 `motorcycle_percent`。地點與國家預設的資料在 `studio/js/vehicle-mix-data.js`，粗略輪廓在 `studio/js/country-coarse.js`。
+
 `--traffic-profile crash` 加入一組雙車追撞，與同種子、同車流設定的一般流量案例共用背景需求。前後車在首筆背景旅次進場前就位。預覽的 `crash_lanes` 列出使用中路線上有至少 24 公尺近水平直線的車道。可用 `--crash-lane <lane_id>` 指定其中一條，或由程式選擇。`--crash-speed-kmh` 設定後車初速（10–36 km/h，預設 28.8 km/h）。物理核心求解接觸、損壞和事故車停穩。`--clearance-seconds` 設定碰撞後多久清場，預設 30 秒。沒有合適路段時，匯出會指出這項要求。套件附 `actions.jsonl`，以 `node research/corridor-cli.mjs <package>/manifest.json --actions <package>/actions.jsonl` 重跑。Studio 會自動載入動作記錄。
 
 自備圖資可使用 OpenStreetMap API 0.6 或相容的本地 OSM JSON。保留所有要使用之道路的完整節點引用、控制節點和相關轉向限制。已聲明的來源範圍不足以覆蓋選址、快照缺節點或選址內有未解的轉向限制時，程式會要求先補正資料。預覽會列出可定位的限制。 `--source-record` 可提供下載時間、原始檔雜湊和網址，其子集雜湊須與讀入快照相符。 [OSM API 0.6](https://wiki.openstreetmap.org/wiki/OpenStreetMap_API) · [OSM JSON 格式](https://wiki.openstreetmap.org/wiki/OSM_JSON)

@@ -316,7 +316,9 @@ export const CORE_CATALOG = [
         default: "single", labels: { single: "單一路線", mixed: "多路線一般流量", peak: "多路線尖峰流量", closure: "定時封道", crash: "雙車追撞與清場" } },
       siteInteger("trips", "--trips", "旅次數"),
       siteInteger("vehiclesPerHour", "--vehicles-per-hour", "每小時抵達車輛（全區）"),
-      siteInteger("motorcyclePercent", "--motorcycle-percent", "機車比例（%）"),
+      siteInteger("motorcyclePercent", "--motorcycle-percent", "機車比例（%）；留空時依地點或國家預設"),
+      // Set by the server from the snapshot (a known place); the form never shows it.
+      { key: "vehicleMixPlace", label: "地點紀錄（供機車比例預設）", type: "text", flag: "--vehicle-mix-place", pattern: ID_PATTERN, internal: true },
       siteInteger("clearanceSeconds", "--clearance-seconds", "封道或清場時間（秒）"),
       siteInteger("durationSeconds", "--duration-seconds", "模擬時間（秒）"),
       siteInteger("crashKmh", "--crash-speed-kmh", "追撞後車初速（km/h）"),

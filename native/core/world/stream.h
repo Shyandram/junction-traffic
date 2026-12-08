@@ -13,14 +13,14 @@ bool stream_capacity_jsonl(const std::string& path, std::FILE* out, int64_t reco
 bool stream_recording_jsonl(const std::string& path, std::FILE* out, int64_t record_stride = 1);
 
 /** Run the scenario from reset through duration_ticks, emitting protocol-1 JSONL to out. */
-void stream_world_jsonl(const Scenario& scenario, std::FILE* out);
+void stream_world_jsonl(Scenario& scenario, std::FILE* out);  // non-const: live controls edit the scenario in place (see live_controls.h)
 
 /**
  * Run the scenario with per-tick JSONL actions read from actions_path or stdin (when stdin_actions is true).
  * In stdin_actions mode, flushes out after the initial scene/frame and after each tick's frame.
  */
 void stream_world_jsonl(
-    const Scenario& scenario,
+    Scenario& scenario,
     std::FILE* out,
     const std::string& actions_path,
     bool stdin_actions = false,

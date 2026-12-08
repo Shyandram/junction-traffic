@@ -6,6 +6,7 @@
 #include "world/pedestrian_crowd.h"
 #include "world/pedestrian_yield.h"
 #include "world/long_run.h"
+#include "world/live_controls.h"
 #include "world/freeway_weave.h"
 #include "world/interaction.h"
 #include "world/lane_change.h"
@@ -476,6 +477,7 @@ struct Scenario {
     // closed_loop.freeway (default absent, every switch off). lane id -> type -> cap; type -> posted limits with the caps applied.
     FreewaySwitches freeway;
     LongRunSwitches long_run;  // closed_loop.long_run (W-01); default absent, every switch off
+    LiveConfig live;  // closed_loop.live_controls (v0.8); default absent: the step action key "controls" is refused
     CrashPhysicsConfig crash_physics;  // closed_loop.crash_physics (V6-01); default absent: the legacy post-crash path
     bool touch_moving_only = false;  // closed_loop.touch_separation = "moving-only" (V7-03): the end-of-tick separation never displaces an agent that was still
     CrowdConfig pedestrian_crowd;  // closed_loop.pedestrian_crowd (V7-01); default absent: the legacy single-walker crosswalk path
@@ -511,6 +513,7 @@ struct Scenario {
  */
 Scenario load_scenario(const std::string& path_or_dir);
 void resolve_transit_stops(const Scenario& scenario, ArrivalRequest& request, const std::vector<std::string>& stops);
+Weather parse_weather_json(const std::string& text);  // a weather.json document; throws on an invalid one
 void resolve_arrival_route(const Scenario& scenario, ArrivalRequest& request, const std::vector<std::string>& explicit_route = {});
 
 }  // namespace junction::world

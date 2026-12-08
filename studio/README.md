@@ -9,7 +9,7 @@ node studio/server.mjs            # http://127.0.0.1:4400/
 node studio/server.mjs --port 4500
 ```
 
-本機服務使用 Node.js 24。沙盒、「核心」分頁與執行結果都需要 `server.mjs` 與 C++ 核心（見下方「沙盒在 C++ 核心上執行」）。 [網站與原始碼封裝](../docs/packaging.md)
+本機服務使用 Node.js 24。沙盒、「核心」分頁與執行結果都需要 `server.mjs` 與 C++ 核心（見下方「沙盒在 C++ 核心上執行」）。Studio 本身一律用 C++ 核心。網站版（`scripts/build-pages.mjs`，沒有伺服器）是唯一的例外：它在瀏覽器內執行早期的 JavaScript 沙盒（已凍結，結果和核心不同），並提供 C++ 核心的預錄重播。 [網站與原始碼封裝](../docs/packaging.md)
 
 ### 瀏覽器驗收
 
@@ -39,6 +39,7 @@ Linux 主機若沒有可回應的桌面金鑰圈，瀏覽器的全新設定檔�
 - `interaction` 逐一在「核心」分頁執行四個 v1 自駕互動案例（群組「自駕互動（v1）」：`package-v1-e2-nudge` 自車側偏、`package-v1-s1-cut-in` 臨界切入、`package-v1-l3-hard-brake` 前車急煞、`package-v1-p7-pedestrian` 行人進入車道；腳本 `port/suite/v1/studio-package.mjs`，選項「互動開關」預設開，關為套件原狀）。這四個案例只在 C++ 核心上能跑（用到 JS 核心拒收的邊界欄位），所以需要先設定 `JUNCTION_CORE_CLI`（`source .junction-env/activate.sh`），案例核對工作紀錄的引擎為 `cpp`。每個重播先搜尋並跳到關鍵事件（側向侵入或「駕駛察覺並開始反應」，這些事件的類別為閃車或管制，預設即顯示），核對時間軸停在該事件所在影格；再跳到錄影中的關鍵影格（E2 自車橫向偏移最大與轉向最大、S1 切入車已入本車道與自車最低速、L3 前車煞停與自車最低速、P7 行人在車道上與自車最低速），核對檢查器的速度、位置與橫向偏移和該影格的記錄相符，並核對重播檔沒有接觸事件。四個案例沒有換道事件（側向指令不走換道機制）也沒有接觸，所以事件清單核對的是互動事件。整個案例也核對頁面沒有外部請求與主控台錯誤。截圖 `interaction-<案例>-event.png` 與各關鍵影格的 `interaction-<案例>-<檢查>.png`（環景俯視）。設定了 `JUNCTION_CORE_CLI` 時，不指定 `--case` 會排在導演案例之後；`--case interaction` 只跑它，不能搭配 `--replay`。
 - `builder-api` 把手寫的場景檔（`studio/builder/fixtures/crossing.scenario.json`，縮短為 60 s）以 `POST /studio-api/scenarios/run` 送給服務，由服務編譯並用 C++ 核心執行；再從「情境」分頁的重播清單開啟新重播，核對重播標題含 `[C++]`、影格數為 601、有車輛影格，以及頁面沒有外部請求與主控台錯誤。需要 `JUNCTION_CORE_CLI`。場景檔寫入暫存資料夾（`JUNCTION_SCENARIOS_DIR`），重播與結果紀錄在結束時刪除。設定了 `JUNCTION_CORE_CLI` 時，不指定 `--case` 會排在互動案例之後；`--case builder-api` 只跑它，不能搭配 `--replay`。截圖 `builder-api.png`。
 - `lab-user` 在「實驗」分頁設計自訂場景實驗（十字路口示範，圓角半徑 6 與 12 m、兩個種子、每次 30 秒），依序在 C++ 核心跑完後核對：範例設計能填入表單（共 8 次執行）、結果表與量測值選單有 `traffic.*`（來源「交通指標」）、折線圖，以及「單次執行時間序列」圖（兩個設計點各一條線，可換速度、流量、排隊）；各次執行明細有場景與套件雜湊；`results.csv`、`repro.json`（場景檔雜湊、每次執行的套件雜湊）與 `series/r0000.json` 可下載。需要 `JUNCTION_CORE_CLI`。截圖 `lab-user.png`。
+- `mechanics`（UI-8）用 C++ 核心產生行人 40 km/h 的碰撞重播（v0.7 key case），用檔案選擇開啟，再到「實驗」分頁按「看目前重播的力學與感測圖」，核對碰撞選單、速度與減速度圖（單位在軸上）、核心記錄的撞擊量表、被撞行人的量測、灰掉的「輪胎滑移」卡片（寫明原因），並確認沒有外部請求；截圖 `mechanics.png`。需要 `JUNCTION_CORE_CLI`。
 - `builder`（UI-3）用真實滑鼠事件在蓋路畫布畫十字路口，見「蓋路畫布」一節；需要 `JUNCTION_CORE_CLI`，不指定 `--case` 時排在 `builder-api` 之後。
 
 瀏覽器驗收只允許頁面使用該次本機 Studio 服務，並檢查頁面無外部 HTTP(S) 請求。報告與截圖存於 `.verification/studio-browser-smoke/`。生成模式的報告包含工作編號、輸出檔名與生成時間，失敗時會保留當次的診斷。
@@ -155,6 +156,19 @@ node studio/browser-smoke.mjs --case transfer --replay .verification/studio-brow
 - 未載入實景時，建物、路燈、樹、電桿是依道路等級**隨機產生**的示意物件，人行道寬也是假設值（2.6／3.2 m）。載入實景後，建物、電桿、灌木不再隨機產生；快照中有樹或路燈時，也改用快照的位置。
 - 實景建物高度取 OSM 的 `height`，或 `building:levels` × 3.2 m。
 - 現有 A05 快照只含道路與號誌，所以畫面上沒有建物。要顯示實際建物，需重新下載含建物的快照（「下載真實地點的 OSM 快照」）。
+
+## 力學與感測圖（UI-8）
+
+「實驗」分頁最上方的「看目前重播的力學與感測圖」，或實驗結果裡每次執行的「開啟重播並看力學與感測圖」，會打開一個全頁面板，讀**目前開啟的重播檔**（即時沙盒沒有保留整段紀錄，面板會說明並請你先開重播）。設計與每張圖的資料來源：`docs/superpowers/specs/2026-12-08-ui8-mechanics-charts.md`。
+
+| 圖 | 狀態 | 讀哪裡 |
+| --- | --- | --- |
+| 單次碰撞的速度、減速度、位移 | 有 | `contact` 事件與雙方每格的 `velocity_mps`、`position_m`；減速度由相鄰兩格的速度差算出（核心沒有輸出加速度） |
+| 行人與騎士受撞量測 | 部分 | 接近速度、人體峰值速度、速度曲線、移動距離、停穩時間、騎士結果與滯空時間 |
+| 感測器偵測距離對天氣 | 有 | `range_measurements` 的最遠真實目標、偵測餘裕，與 `weather` 區塊（雨量照核心的規則算在感測器位置） |
+| 輪胎滑移、頭部傷害指標（HIC）、傷害等級（AIS）、逐部位撞擊速度 | 目前沒有 | 核心沒有輸出；面板列成灰色卡片並寫明需要核心新增什麼 |
+
+資料抽取在 `studio/js/ui/mechanics-data.js`，繪圖在 `mechanics-charts.js`，面板在 `mechanics-panel.js`；測試 `mechanics-data.test.mjs`、`mechanics-charts.test.mjs`、`mechanics-panel.test.mjs`，以及需要 `JUNCTION_CORE_CLI` 的 `mechanics-live.test.mjs`（真核心重播）。
 
 ## 交通工具列（沙盒）
 

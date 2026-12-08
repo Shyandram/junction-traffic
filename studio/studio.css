@@ -75,8 +75,13 @@ h3 small, h3 em { color: var(--faint); font-weight: 400; margin-left: 6px; lette
 .workspace-actions button { white-space: nowrap; }
 .workspace-actions button[aria-pressed="true"] { border-color: var(--green); color: var(--green); }
 @media (min-width: 1081px) {
-  .workspace-actions [data-open-drawer] { display: none; }
   .is-region-map > .workspace-drawer { display: none; }
+  /* the two panel buttons toggle their sidebar; a shown sidebar's button is marked */
+  .workspace-actions [data-open-drawer] { display: inline-flex; align-items: center; gap: 6px; }
+  body:not(.is-start):has(.layout:not(.is-map-home, .is-region-map, .is-builder)) .workspace-actions [data-open-drawer][aria-expanded="true"] { border-color: var(--green); color: var(--green); }
+  .layout.hide-workspace { --left: 0px; }
+  .layout.hide-inspector { --right: 0px; }
+  .layout.hide-workspace > .sidebar, .layout.hide-inspector > .inspector { display: none; }
 }
 .panel-icon {
   display: inline-block; position: relative; width: 14px; height: 12px; border: 1px solid currentColor; border-radius: 2px;
@@ -86,7 +91,8 @@ h3 small, h3 em { color: var(--faint); font-weight: 400; margin-left: 6px; lette
 
 /* layout */
 .layout {
-  position: relative; display: grid; grid-template-columns: 296px minmax(0, 1fr) 296px;
+  --left: 296px; --right: 296px;
+  position: relative; display: grid; grid-template-columns: var(--left) minmax(0, 1fr) var(--right);
   grid-template-rows: minmax(0, 1fr) auto; flex: 1; min-height: 0;
 }
 .sidebar, .inspector {
@@ -100,7 +106,7 @@ h3 small, h3 em { color: var(--faint); font-weight: 400; margin-left: 6px; lette
   display: flex; flex-shrink: 0; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 0 10px;
 }
 .drawer-heading h2 { margin: 0; font-size: 15px; font-weight: 700; }
-.drawer-heading button { display: none; }
+.drawer-heading button { flex-shrink: 0; min-height: 30px; padding-inline: 10px; }
 .tabs {
   position: sticky; top: 0; z-index: 2; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr);
   gap: 3px; padding: 3px; background: var(--base); border: 1px solid var(--line); border-radius: 8px;
@@ -334,7 +340,7 @@ h3 small, h3 em { color: var(--faint); font-weight: 400; margin-left: 6px; lette
 details.core-group { margin-top: 6px; border-top: 1px solid var(--line); }
 details.core-group > summary { cursor: pointer; display: flex; justify-content: space-between; gap: 8px; padding: 8px 0 4px; font-weight: 600; }
 details.core-group > summary small { color: var(--faint); font-weight: 400; }
-.core-entry { border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; margin: 6px 0; background: var(--panel-2); }
+.core-entry { scroll-margin-top: 96px; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; margin: 6px 0; background: var(--panel-2); }
 .core-entry summary { cursor: pointer; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 8px; }
 .core-entry summary small { color: var(--faint); }
 .core-desc { flex-basis: 100%; color: var(--faint); font-size: 12px; font-style: normal; display: -webkit-box; -webkit-line-clamp: 2;
@@ -520,6 +526,8 @@ canvas#view.is-dragging { cursor: grabbing; }
 .empty button { margin-top: 17px; min-height: 41px; }
 .empty button span { margin-left: 5px; }
 .viewport:has(.empty:not([hidden])) .scale-bar { visibility: hidden; }
+/* the camera buttons do nothing before a scene is loaded; keep them off the start page */
+.viewport:has(.empty:not([hidden])) .camera-bar { visibility: hidden; }
 .toast { position: absolute; left: 50%; top: 52px; transform: translateX(-50%); z-index: 6; background: rgba(20, 23, 21, 0.94);
   border: 1px solid var(--line); border-radius: 8px; padding: 8px 14px; max-width: 70%; }
 .toast.error { border-color: #7a3b31; color: var(--red); }
@@ -529,11 +537,16 @@ canvas#view.is-dragging { cursor: grabbing; }
   min-height: 0; background: #16242d; border: 1px solid #47606c; border-radius: 8px; overflow: hidden;
 }
 #sitePreviewDock:focus-visible { outline-offset: -3px; }
+/* the start page stays behind the preview until a scene loads; keep it from peeking out under the dock */
+.viewport:has(#sitePreviewDock:not([hidden])) .empty { visibility: hidden; }
 #sitePreviewDock .site-preview-map { display: block; width: 100%; flex: 1 1 0; min-height: 0; }
 .site-preview-toolbar {
   display: flex; flex-wrap: wrap; align-items: center; gap: 5px; padding: 7px 9px; border-bottom: 1px solid var(--line);
 }
 .site-preview-toolbar > :first-child { margin-right: auto; }
+.site-preview-next { margin: 0; padding: 6px 9px; color: var(--ink); font-size: 13px; background: #1c313b; border-bottom: 1px solid var(--line); }
+.site-preview-status { margin: 0; padding: 5px 9px; color: var(--green); font-size: 12px; }
+.site-preview-mix { margin: 0; padding: 5px 9px; color: var(--ink); font-size: 12px; border-bottom: 1px solid var(--line); }
 .site-preview-caption { margin: 0; padding: 6px 9px; color: var(--muted); font-size: 12px; }
 .site-preview-panel, .site-preview-details, .site-preview-diagnostics { min-width: 0; overflow-wrap: anywhere; }
 
@@ -565,6 +578,10 @@ canvas#view.is-dragging { cursor: grabbing; }
 .timeline-marker[data-category="collision"], .timeline-marker[data-category="incident"],
 .timeline-marker.collision, .timeline-marker.incident { --marker-color: var(--orange); }
 .timeline-marker[data-category="collision"]::before, .timeline-marker.collision::before { transform: rotate(45deg); border-radius: 2px; }
+/* v0.8: a mark for each live change the user made to a core sandbox run */
+.timeline-markers:has(.timeline-marker.control) { min-height: 44px; }
+.timeline-marker.control { --marker-color: var(--green); cursor: default; }
+.timeline-marker.control::before { border-radius: 2px; transform: rotate(45deg); background: var(--marker-color); }
 .timeline-marker:is(:hover, :focus-visible, [aria-current="true"])::before { background: var(--marker-color); }
 .timeline-marker:is(:hover, :focus-visible) { z-index: 1; }
 
@@ -728,7 +745,7 @@ canvas#view.is-dragging { cursor: grabbing; }
 .director-row.muted { opacity: 0.6; }
 
 @media (min-width: 1081px) and (max-width: 1250px) {
-  .layout { grid-template-columns: 266px minmax(0, 1fr) 266px; }
+  .layout { --left: 266px; --right: 266px; }
   .sidebar, .inspector { padding-inline: 12px; }
 }
 
@@ -890,3 +907,24 @@ body.show-debug .perf-table { display: grid; }
 .tool-unavailable[hidden] { display: none; }
 .tool-unavailable p { margin: 0; font-size: 12px; line-height: 1.5; color: var(--ink); }
 .tool-unavailable .tool { justify-self: start; min-width: 0; }
+.restart-note { color: var(--faint); font-size: 11px; }
+/* UI-8: mechanics and sensor charts */
+.mech-body { max-width: 820px; }
+.mech-section { display: grid; gap: 8px; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+.mech-section h3 { margin: 4px 0 0; font-size: 14px; }
+.mech-section h4 { margin: 8px 0 0; font-size: 13px; color: var(--muted); }
+.mech-figure { margin: 0; display: grid; gap: 4px; justify-items: start; }
+.mech-chart { width: 100%; }
+.mech-empty { margin: 0; padding: 8px 10px; border: 1px dashed var(--line); border-radius: 8px; color: var(--muted); }
+.mech-unavailable { display: grid; gap: 2px; padding: 8px 10px; border: 1px dashed var(--line); border-radius: 8px; background: var(--panel-2); color: var(--faint); opacity: 0.85; }
+.mech-unavailable strong { color: var(--muted); font-weight: 600; }
+.mech-unavailable p, .mech-unavailable small { margin: 0; overflow-wrap: anywhere; }
+.mech-facts dt { white-space: nowrap; }
+.mech-plot .marker text { fill: var(--faint); font-size: 11px; }
+.mech-entry { padding-bottom: 8px; margin-bottom: 8px; border-bottom: 1px solid var(--line); }
+
+/* Static site only (studio/js/ui/static-site.js): notes about what the page can and cannot do. Unused by the server-backed Studio. */
+.static-note { position: absolute; left: 12px; top: 56px; z-index: 4; max-width: min(560px, calc(100% - 24px)); padding: 6px 10px; border: 1px solid var(--line); border-radius: 6px; background: color-mix(in srgb, var(--base) 88%, transparent); color: var(--muted); font-size: 13px; line-height: 1.5; }
+.static-note a, .static-reason a, .static-banner a { color: var(--green); }
+.static-reason, .static-banner { margin: 6px 0; font-size: 14px; line-height: 1.6; }
+.static-banner { max-width: 720px; padding: 8px 12px; border-left: 3px solid var(--green); }
