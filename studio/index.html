@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Junction Studio・3D 觀測與操作</title>
+  <link rel="stylesheet" href="studio.css">
+  <link rel="stylesheet" href="builder.css">
+  <link rel="stylesheet" href="map.css">
+  <meta name="junction-mode" content="static">
+  <meta name="junction-install-url" content="../#start">
+  <meta name="junction-replays" content="replays/index.json">
+</head>
+<body>
+  <header class="topbar" id="workspaceHeader">
+    <div class="brand"><span class="mark" aria-hidden="true"></span><h1>Junction Studio</h1></div>
+    <div class="source-info" role="status">
+      <span id="sourceKind" class="badge" title="目前沒有載入場景。">未載入</span>
+      <span id="sourceName" class="source-name">請選擇場景</span>
+    </div>
+    <div class="top-status">
+      <span id="serverStatus" class="pill muted" role="status" title="Studio 本機服務的連線狀態（studio/server.mjs）">服務：檢查中</span>
+      <span id="perfSummary" class="pill mono" hidden title="模擬速度。選「顯示」分頁的「顯示效能與除錯資訊」可看更多數字。">—</span>
+    </div>
+    <div class="workspace-actions" role="group" aria-label="工作區">
+      <button type="button" id="homeButton" title="回到起始頁：挑新場景、開地圖或開重播檔。目前的場景會暫停，可以從起始頁回來。">首頁</button>
+      <button type="button" id="mapMode" aria-label="找場景" title="開啟地圖：從範例地圖或真實地點挑一個場景。" aria-controls="mapHome" aria-pressed="false">找場景</button>
+      <button type="button" id="builderMode" aria-label="自己畫路" title="在畫布上自己畫道路與路口，再按「模擬」執行。" aria-controls="builderPanel" aria-pressed="false" hidden>自己畫路</button>
+      <button type="button" id="regionMode" aria-label="框選地圖" title="在真實地圖上框出一個範圍，用 OpenStreetMap 資料生成場景。" aria-controls="regionPanel" aria-pressed="false" hidden>框選地圖</button>
+      <button type="button" data-open-drawer="workspacePanel" title="場景清單、參數設定、顯示選項與進階工具。" aria-controls="workspacePanel" aria-expanded="false" aria-haspopup="dialog"><span class="panel-icon" aria-hidden="true"></span>場景與設定</button>
+      <button type="button" data-open-drawer="inspectorPanel" title="查看選取的車輛、即時指標、號誌狀態與事件列表。" aria-controls="inspectorPanel" aria-expanded="false" aria-haspopup="dialog"><span class="panel-icon panel-icon-right" aria-hidden="true"></span>檢查器</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <aside class="sidebar workspace-drawer" id="workspacePanel" aria-labelledby="workspaceHeading">
+      <div class="drawer-heading">
+        <h2 id="workspaceHeading">工作區</h2>
+        <button type="button" data-close-drawer aria-label="關閉場景與設定">關閉</button>
+      </div>
+      <div class="tabs" role="tablist" aria-label="工作區工具">
+        <button type="button" role="tab" id="tab-scenes" aria-controls="panel-scenes" aria-selected="true" data-tab="scenes" class="active" data-help="挑一個場景開始模擬，或開啟以前存下的執行結果。">場景</button>
+        <button type="button" role="tab" id="tab-settings" aria-controls="panel-settings" aria-selected="false" tabindex="-1" data-tab="settings" data-help="調整目前場景的車流、隨機種子與擬真程度。">調整</button>
+        <button type="button" role="tab" id="tab-core" aria-controls="panel-core" aria-selected="false" tabindex="-1" data-tab="core" data-help="進階：直接啟動核心、串流、情境套件與報告，並查看工作紀錄。">進階</button>
+        <button type="button" role="tab" id="tab-display" aria-controls="panel-display" aria-selected="false" tabindex="-1" data-tab="display" data-help="決定畫面怎麼顯示：車輛顏色、圖層、天氣與畫面品質。">顯示</button>
+        <button type="button" role="tab" id="tab-compare" aria-controls="panel-compare" aria-selected="false" tabindex="-1" data-tab="compare" data-help="載入同一場景的兩份重播，用同一條時間軸並排比較。">比較</button>
+        <button type="button" role="tab" id="tab-library" aria-controls="panel-library" aria-selected="false" tabindex="-1" data-tab="library" data-help="查看模型用到的每個參數，以及它的出處與可信度。">參數庫</button>
+        <button type="button" role="tab" id="tab-experiment" aria-controls="panel-experiment" aria-selected="false" tabindex="-1" data-tab="experiment" hidden data-help="改變參數、批次執行多次，統計各組結果的差異。">實驗</button>
+      </div>
+      <p class="tab-help" id="tabHelp" role="note">挑一個場景開始模擬，或開啟以前存下的執行結果。</p>
+
+      <section class="tab-panel active" role="tabpanel" id="panel-scenes" aria-labelledby="tab-scenes" data-panel="scenes" tabindex="0">
+        <button type="button" class="card region-entry" id="regionFromScenes" aria-label="從地圖建立場景" aria-controls="regionPanel" hidden><strong>從地圖建立場景</strong></button>
+        <h3>場景清單 <small>「開始」直接模擬，「先設定」先調整參數</small></h3>
+        <div id="scenarioList" class="card-list"></div>
+        <h3>開啟重播檔 <small>.jsonl</small></h3>
+        <label class="file-drop" id="fileDrop">
+          <input type="file" id="fileInput" accept=".jsonl,.ndjson,.json" aria-label="選擇 JSONL 重播檔">
+          <span>選擇或拖放 .jsonl 檔</span>
+        </label>
+        <div id="loadProgress" class="hint" role="status"></div>
+        <h3>以前的執行結果 <small>點一下重新播放</small></h3>
+        <div id="runList" class="run-list"><p class="hint">需要啟動 studio 服務才能列出。</p></div>
+      </section>
+
+      <section class="tab-panel" role="tabpanel" id="panel-settings" aria-labelledby="tab-settings" data-panel="settings" tabindex="0" hidden>
+        <div id="settingsHost"><p class="hint">先到「場景」分頁選一個場景，這裡才會出現可以調整的項目。</p></div>
+      </section>
+
+      <section class="tab-panel" role="tabpanel" id="panel-core" aria-labelledby="tab-core" data-panel="core" tabindex="0" hidden>
+        <div id="coreHost"><p class="hint">這些進階工具需要本機服務與模擬核心：請以 <code>node studio/server.mjs</code> 啟動 Studio。</p></div>
+      </section>
+
+      <section class="tab-panel" role="tabpanel" id="panel-display" aria-labelledby="tab-display" data-panel="display" tabindex="0" hidden>
+        <h3>模型與顏色</h3>
+        <p class="hint">「最小可信」只模擬必要的行為，跑得快；「細緻」加入更多車輛與路面細節，較慢。</p>
+        <div class="field"><span>模型細節</span>
+          <div class="segmented" data-setting="tier"><button data-value="minimal">最小</button><button data-value="detailed">細緻</button></div></div>
+        <div class="field"><span>顏色依據</span>
+          <div class="segmented" data-setting="colorMode"><button data-value="type">車種</button><button data-value="state">狀態</button><button data-value="natural">寫實</button></div></div>
+        <h3>圖層</h3>
+        <label class="check"><input type="checkbox" data-toggle="showShadows"> 陰影</label>
+        <label class="check"><input type="checkbox" data-toggle="showGuides"> 轉向導引線</label>
+        <label class="check"><input type="checkbox" data-toggle="showGrid"> 地面格線</label>
+        <label class="check"><input type="checkbox" data-toggle="showTrails"> 軌跡</label>
+        <label class="check"><input type="checkbox" data-toggle="showMarkers"> 事件標記</label>
+        <label class="check"><input type="checkbox" data-toggle="showEffects"> 粒子特效（撞擊粉塵與碎片、胎煙、蒸汽、起火煙霧）</label>
+        <label class="check"><input type="checkbox" data-toggle="tunnelCutaway"> 隧道剖面</label>
+        <label class="check"><input type="checkbox" data-toggle="overlapFade"> 俯視時上層道路半透明（有上下疊層的地方）</label>
+        <label class="check"><input type="checkbox" data-toggle="selectionFade"> 選取下層車輛時淡化上方結構</label>
+        <div class="field"><span>剖開高度 <output id="cutawayLabel"></output></span>
+          <div class="row"><input type="range" id="cutawayHeight" min="0" max="0" step="1" value="0" disabled aria-label="剖開高度（公尺，拉到最高為關）"></div></div>
+        <h3>逼真呈現 <small>可隨時開關</small></h3>
+        <label class="check"><input type="checkbox" data-toggle="realism"> 逼真渲染（天空、日照陰影、材質、路側物件、夜間照明）</label>
+        <label class="check"><input type="checkbox" data-toggle="showScenery"> 實景圖層（OSM 建物、土地使用、水域、樹木）</label>
+        <div class="field"><span>實景來源</span>
+          <div class="row"><select id="sceneryFile"><option value="">（無）</option></select><button id="sceneryLoad">載入</button><button id="sceneryClear">清除</button></div></div>
+        <p class="hint" id="sceneryStatus">開啟「座標選址生成實地場景」的結果時會自動套用同一份 OSM 快照。</p>
+        <div class="field"><span>畫面天氣</span>
+          <div class="segmented" data-setting="viewWeather"><button data-value="auto">依模擬</button><button data-value="clear">晴</button><button data-value="rain">雨</button><button data-value="heavy_rain">豪雨</button><button data-value="fog">霧</button><button data-value="snow">雪</button></div></div>
+        <div class="field"><span>時刻 <output id="timeOfDayLabel"></output></span>
+          <div class="row"><input type="range" id="timeOfDay" min="0" max="24" step="0.25"><label class="check"><input type="checkbox" data-toggle="timeFromSim"> 依模擬</label></div></div>
+        <h3>效能 <small>大型場域</small></h3>
+        <div class="field"><span>畫面品質</span>
+          <div class="segmented" data-setting="quality"><button data-value="auto">自動</button><button data-value="high">高</button><button data-value="balanced">均衡</button><button data-value="fast">流暢</button></div></div>
+        <div class="field"><span>畫面更新</span>
+          <div class="segmented" data-setting="displayHz"><button data-value="60">60</button><button data-value="30">30</button><button data-value="10">10</button><button data-value="2">2 Hz</button></div></div>
+        <div class="field"><span>錄製間隔</span>
+          <div class="segmented" data-setting="recordEvery"><button data-value="2">0.1 s</button><button data-value="10">0.5 s</button><button data-value="20">1 s</button></div></div>
+        <p class="hint">「快轉」會在背景以全速運算。完成後可在時間軸回看錄製內容。</p>
+        <label class="check"><input type="checkbox" data-toggle="showDebug"> 顯示效能與除錯資訊（每秒畫面數、每步運算時間、物件數）</label>
+        <div id="perfDetail" class="perf-table mono"></div>
+      </section>
+      <section class="tab-panel" role="tabpanel" id="panel-compare" aria-labelledby="tab-compare" data-panel="compare" tabindex="0" hidden>
+        <div id="comparisonHost"></div>
+      </section>
+      <section class="tab-panel" role="tabpanel" id="panel-library" aria-labelledby="tab-library" data-panel="library" tabindex="0" hidden>
+        <div id="libraryHost"></div>
+      </section>
+      <section class="tab-panel" role="tabpanel" id="panel-experiment" aria-labelledby="tab-experiment" data-panel="experiment" tabindex="0" hidden>
+        <div id="experimentHost"></div>
+      </section>
+    </aside>
+
+    <section class="stage" aria-label="地圖工作區">
+      <div class="viewport" id="viewport">
+        <canvas id="view" aria-label="3D 場景"></canvas>
+        <div class="camera-bar" role="group" aria-label="3D 視角">
+          <div class="camera-group">
+            <button data-camera="orbit" class="active" aria-pressed="true" title="斜視（1）。拖曳平移，右鍵或 Shift＋拖曳旋轉">斜視</button>
+            <button data-camera="top" aria-pressed="false" title="全場俯視（2）。拖曳平移，右鍵或 Shift＋拖曳轉向">俯視</button>
+            <button data-camera="follow" aria-pressed="false" title="跟隨選取的車（3）">跟隨</button>
+            <button data-camera="ego" aria-pressed="false" title="第一人稱（4）">第一人稱</button>
+            <button id="frameButton" title="重新取景（F）">取景</button>
+            <button id="mergeFrameButton" class="merge-frame" title="俯視白虛線匯入區" hidden>匯入區</button>
+            <button id="helpButton" aria-label="操作說明" aria-controls="helpCard" aria-expanded="false" title="操作說明：拖曳、縮放、選車與快捷鍵">?</button>
+          </div>
+          <div class="camera-group driving-cameras">
+            <button data-camera="assist" aria-pressed="false" title="自車後上方，正前方向上（5）">駕駛輔助</button>
+            <button data-camera="surround" aria-pressed="false" title="自車居中的正上方視角（6）">環景俯視</button>
+          </div>
+        </div>
+        <div class="hud mono" id="hud"></div>
+        <div class="driving-hud" id="drivingHud" hidden>
+          <span class="driving-mode" id="drivingMode"></span>
+          <div class="driving-speed"><strong id="drivingSpeed">—</strong> <span>km/h</span></div>
+          <span class="driving-target" id="drivingTarget"></span>
+          <span class="driving-path" id="drivingPath"></span>
+        </div>
+        <aside class="help-card" id="helpCard" role="region" aria-label="操作說明" hidden>
+          <h3>怎麼操作</h3>
+          <ul>
+            <li><b>拖曳</b>：移動畫面。<b>滾輪</b>：縮放。</li>
+            <li><b>按右鍵拖曳</b>（或 Shift＋拖曳）：旋轉視角。</li>
+            <li><b>點一台車</b>：選取它，右側「檢查器」顯示它的速度與位置。</li>
+            <li><b>空白鍵</b>：播放或暫停。<b>← →</b>：單步。<b>F</b>：重新取景。</li>
+            <li>上方按鈕或數字鍵 <b>1–6</b>：切換視角。</li>
+          </ul>
+          <p class="help-more">還不熟？<button type="button" class="link" id="helpHowto">看「怎麼用」和操作短片</button></p>
+          <button type="button" id="helpDismiss" class="primary">知道了</button>
+        </aside>
+        <div class="agent-label" id="agentLabel" hidden></div>
+        <div class="scale-bar" id="scaleBar"><span></span><em></em></div>
+        <div class="empty home-empty" id="emptyState">
+          <div class="home" id="homeStart">
+            <header class="home-head">
+              <h2>Junction Studio</h2>
+              <p>選一個場景，看車流在路口裡怎麼跑。第一次使用請從下面兩個大按鈕擇一開始。</p>
+              <div class="home-resume" id="homeResume" hidden><button type="button" class="primary" id="resumeScene">回到目前場景</button><span id="resumeName"></span></div>
+            </header>
+            <div class="home-cards">
+              <div class="home-card home-card-main" data-home="examples"><h3>1　開啟範例場景</h3><span>路口、交流道、行人、碰撞等 100 多個現成範例，點一個就開始模擬。</span>
+                <div class="home-actions"><button type="button" class="primary" id="openAtlas">開啟範例場景</button>
+                  <button type="button" id="openSceneLibrary" title="改用文字清單瀏覽同一批範例場景（在左側「場景」分頁）">用清單瀏覽</button></div></div>
+              <div class="home-card home-card-main" data-home="world"><h3>2　從地圖選地點</h3><span>搜尋城市或路口，用 OpenStreetMap 的真實道路建立場景。</span>
+                <form class="home-search" id="homeSearch" role="search">
+                  <input type="search" id="homeSearchInput" placeholder="搜尋城市或地點，例如：台中" aria-label="搜尋城市或地點" autocomplete="off" maxlength="200">
+                  <button type="submit" class="primary">搜尋</button>
+                </form>
+                <div class="home-actions"><button type="button" id="openWorld">直接開啟世界地圖</button></div></div>
+            </div>
+            <details class="home-howto" id="homeHowtoBox" data-home="howto" open>
+              <summary><h3 class="home-sub">怎麼用 <small>五個步驟，加上操作短片（沒有聲音）</small></h3></summary>
+              <div id="homeHowto"></div>
+            </details>
+            <div class="home-more">
+              <section class="home-runs-block" data-home="runs"><h3 class="home-sub">最近的執行</h3><ul id="homeRuns" class="home-runs"><li class="hint">需要啟動 studio 服務才能列出。</li></ul></section>
+              <p class="home-other">其他：<button type="button" class="link" id="homeBuilder" hidden>自己畫路</button><button type="button" class="link" id="homeReplay">開啟重播檔</button></p>
+            </div>
+            <h3 class="home-sub" data-home="places">已備有資料的真實地點 <small>點一下在地圖上查看</small></h3>
+            <ul class="home-places" id="homePlaces"></ul>
+          </div>
+          <div class="empty-card" id="startError" role="alert" hidden></div>
+        </div>
+        <div id="sitePreviewDock" role="region" aria-label="選址預覽" tabindex="-1" hidden></div>
+        <section id="experimentResults" class="experiment-results" role="region" aria-label="實驗結果" hidden></section>
+        <section id="mechanicsCharts" class="experiment-results" role="region" aria-label="力學與感測圖" hidden></section>
+        <div class="toast" id="toast" role="status" hidden></div>
+      </div>
+      <section id="regionPanel" class="region-panel" aria-label="地圖框選" hidden></section>
+      <section id="builderPanel" class="builder-panel" aria-label="蓋路" hidden></section>
+      <section id="mapHome" class="map-home" aria-label="世界地圖" hidden></section>
+    </section>
+
+    <section class="transport" id="workspaceTransport" aria-label="播放與時間軸">
+      <div class="timeline">
+        <div class="timeline-meta"><label for="scrubber">時間軸</label><span id="reviewLabel" class="review-label"></span><span class="mono" id="timeLabel" title="目前時間 / 已錄製的長度">0.0 s</span></div>
+        <input type="range" id="scrubber" min="0" max="1" step="0.01" value="0">
+        <div id="timelineMarkers" class="timeline-markers" role="group" aria-label="時間軸事件"></div>
+      </div>
+      <div class="transport-actions">
+        <div class="playback-controls" role="group" aria-label="播放控制">
+          <button id="stepBack" aria-label="後退一步" title="後退一步（←）">⏮</button>
+          <button id="playButton" class="primary" aria-label="播放" title="播放（空白鍵）">▶</button>
+          <button id="stepForward" aria-label="前進一步" title="前進一步（→）">⏭</button>
+          <button id="resetButton" aria-label="重設" title="重設（R）">↺</button>
+          <select id="rateSelect" aria-label="播放速度" title="播放速度（1 倍速＝和真實時間一樣快）">
+            <option value="0.25">0.25 倍速</option><option value="0.5">0.5 倍速</option><option value="1" selected>1 倍速</option>
+            <option value="2">2 倍速</option><option value="4">4 倍速</option><option value="8">8 倍速</option><option value="16">16 倍速</option>
+            <option value="32">32 倍速</option><option value="max">全速</option>
+          </select>
+        </div>
+        <div class="transport-tools">
+          <button id="liveButton" hidden title="回到最新時刻">回到即時</button>
+          <div class="run-box" id="runBox" role="group" aria-label="快轉" title="不用等：以全速在背景先算出指定秒數的模擬，之後可在時間軸回看。">
+            <input type="number" id="runSeconds" value="300" min="1" max="36000" step="10" aria-label="快轉秒數" title="要快轉的模擬秒數">
+            <span class="unit" aria-hidden="true">秒</span>
+            <button id="runButton" title="以全速在背景算出指定秒數的模擬">快轉</button>
+          </div>
+          <button id="exportButton" title="把目前錄下的內容下載成 .jsonl 檔">匯出錄製</button>
+        </div>
+      </div>
+    </section>
+
+    <aside class="inspector workspace-drawer" id="inspectorPanel" aria-labelledby="inspectorHeading">
+      <div class="drawer-heading">
+        <h2 id="inspectorHeading" tabindex="-1">檢查器</h2>
+        <button type="button" data-close-drawer aria-label="關閉檢查器">關閉</button>
+      </div>
+      <section class="panel" id="selectedPanel">
+        <h3>選取的物件 <small>點畫面中的車輛</small></h3>
+        <div id="selectedBody" class="hint">尚未選取。點 3D 畫面中的一台車。</div>
+      </section>
+      <section class="panel">
+        <h3>場景資料 <small>地圖來源與步行網</small></h3>
+        <div id="sceneInfoBody" class="hint">尚未載入場景。</div>
+      </section>
+      <section class="panel">
+        <h3>即時指標 <small>速度單位 km/h</small></h3>
+        <div id="metricsBody" class="metrics"></div>
+      </section>
+      <section class="panel">
+        <h3>號誌與道路狀態 <small>綠＝可通行，紅＝停</small></h3>
+        <div id="signalsBody" class="signals"></div>
+      </section>
+      <section class="panel grow" id="eventPanel">
+        <h3>事件 <small id="eventCount"></small></h3>
+        <div class="chips" id="eventFilters"></div>
+        <input type="search" id="eventSearch" autocomplete="off" aria-label="搜尋事件、物件或動線" placeholder="搜尋事件、物件或動線">
+        <div id="eventDetail" class="event-detail" hidden></div>
+        <p id="eventEmpty" class="hint">尚無事件。開始模擬後，碰撞、閃車、會車等事件會列在這裡；點一筆可跳到當時的畫面。</p>
+        <ol id="eventList" class="events"></ol>
+        <div class="event-pages" role="group" aria-label="事件列表翻頁">
+          <button type="button" id="eventNewer" disabled title="事件列表翻頁：看較新的事件">← 較新事件</button>
+          <span id="eventRange" class="mono" title="目前顯示的是第幾筆到第幾筆事件"></span>
+          <button type="button" id="eventOlder" disabled title="事件列表翻頁：看較早的事件">較早事件 →</button>
+        </div>
+      </section>
+    </aside>
+    <div class="drawer-backdrop" id="drawerBackdrop" aria-hidden="true" hidden></div>
+  </main>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

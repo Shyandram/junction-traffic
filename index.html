@@ -90,6 +90,11 @@ h2{font-size:clamp(28px,3.6vw,40px);line-height:1.15;letter-spacing:-.02em;margi
 .ticks .icon{width:18px;height:18px;color:var(--accent);margin-top:4px}
 .frame{border:1px solid var(--line-2);border-radius:var(--radius);overflow:hidden;background:var(--card);box-shadow:0 24px 60px -30px rgba(0,0,0,.9)}
 .frame img{aspect-ratio:1440/1000;width:100%}
+.frame video{display:block;width:100%;aspect-ratio:16/9;background:#000}
+.clips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin:40px 0 0;padding:0;list-style:none}
+.clips figure{margin:0}
+.clips h3{font-size:17px;margin:14px 0 4px}
+.clips p{margin:0;color:var(--muted);font-size:15px}
 
 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:72px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px;transition:border-color .2s,transform .2s}
@@ -126,6 +131,9 @@ pre .p{color:var(--accent);user-select:none}
 .band{border:1px solid var(--line-2);border-radius:20px;padding:40px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:center;
   background:radial-gradient(80% 140% at 100% 0%,rgba(52,211,153,.14),transparent 60%),var(--card)}
 .band h2{margin-top:0}
+.band-links{display:flex;flex-direction:column;align-items:flex-start;gap:12px}
+.band-sub{color:var(--muted);font-size:14px;text-decoration:underline;text-underline-offset:3px}
+.band-sub:hover{color:var(--fg)}
 
 /* limits */
 .limits{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:48px}
@@ -147,8 +155,8 @@ footer a{color:var(--muted)}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.js .reveal{opacity:1;transform:none;transition:none}.btn,.card{transition:none}.btn:hover,.card:hover{transform:none}}
 
 @media (max-width:1023px){.feature,.feature.flip,.start,.limits{grid-template-columns:minmax(0,1fr);gap:28px}.feature.flip .feature-text{order:0}.flow{grid-template-columns:repeat(2,minmax(0,1fr))}.step:nth-child(2)::after{display:none}}
-@media (max-width:767px){.grid{grid-template-columns:minmax(0,1fr)}.nav-links a:not(.gh){display:none}section{padding-block:64px}.hero{padding-top:48px}.band{grid-template-columns:minmax(0,1fr);padding:28px}}
-@media (min-width:768px) and (max-width:1023px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:767px){.grid,.clips{grid-template-columns:minmax(0,1fr)}.nav-links a:not(.gh){display:none}section{padding-block:64px}.hero{padding-top:48px}.band{grid-template-columns:minmax(0,1fr);padding:28px}}
+@media (min-width:768px) and (max-width:1023px){.grid,.clips{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:479px){.flow{grid-template-columns:minmax(0,1fr)}.step::after{display:none}.cta .btn{width:100%;justify-content:center}}
 </style>
 </head>
@@ -176,7 +184,7 @@ footer a{color:var(--muted)}
 <header class="nav"><div class="wrap">
   <a class="brand" href="./" aria-label="Junction 首頁"><span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18"/></svg></span>Junction</a>
   <nav class="nav-links" aria-label="主要導覽">
-    <a href="#features">功能</a><a href="#how">怎麼運作</a><a href="#start">安裝</a><a href="#limits">限制</a><a href="demo/">瀏覽器示範</a>
+    <a href="#features">功能</a><a href="#how">怎麼運作</a><a href="#howto">怎麼用</a><a href="#start">安裝</a><a href="#limits">限制</a><a href="studio/">瀏覽器 Studio</a>
     <a class="gh" href="https://github.com/Shyandram/junction-traffic"><svg class="icon" aria-hidden="true"><use href="#i-github"/></svg>GitHub</a>
   </nav>
 </div></header>
@@ -188,7 +196,7 @@ footer a{color:var(--muted)}
   <p class="lede">Junction 模擬汽車、機車、行人與自行車在路口、走廊和高速公路上的互動，以台灣路況為主。C++ 核心計算跟車、號誌、換道、匯流與碰撞；瀏覽器裡的 Studio 用來畫路、看 3D 重播、做實驗。</p>
   <div class="cta">
     <a class="btn btn-primary" href="https://github.com/Shyandram/junction-traffic"><svg class="icon" aria-hidden="true"><use href="#i-github"/></svg>原始碼與安裝</a>
-    <a class="btn btn-ghost" href="demo/"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg>試試瀏覽器示範</a>
+    <a class="btn btn-ghost" href="studio/"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg>在瀏覽器開 Studio</a>
   </div>
   <ul class="facts" aria-label="重點">
     <li><svg class="icon" aria-hidden="true"><use href="#i-cpu"/></svg>C++ 核心</li>
@@ -253,6 +261,29 @@ footer a{color:var(--muted)}
   </div>
 </div></section>
 
+<section id="howto"><div class="wrap">
+  <span class="kicker">怎麼用</span>
+  <h2>五支短片，沒有聲音</h2>
+  <p class="sub">前兩支說明原理，後三支示範本機版 Studio 的操作。短片不會自動播放；按下播放鍵才開始。</p>
+  <ul class="clips">
+    <li class="reveal"><figure class="frame"><video controls muted playsinline preload="none" poster="media/explain-pipeline.jpg" aria-label="原理：從地圖到重播">
+      <source src="media/explain-pipeline.webm" type="video/webm"><source src="media/explain-pipeline.mp4" type="video/mp4">
+      你的瀏覽器不能播放這支短片。</video></figure><h3>原理：從地圖到重播</h3><p>道路、車道、車輛行為，最後錄成可回看的重播。</p></li>
+    <li class="reveal"><figure class="frame"><video controls muted playsinline preload="none" poster="media/explain-scales.jpg" aria-label="原理：三種尺度">
+      <source src="media/explain-scales.webm" type="video/webm"><source src="media/explain-scales.mp4" type="video/mp4">
+      你的瀏覽器不能播放這支短片。</video></figure><h3>原理：三種尺度</h3><p>微觀、中觀、巨觀各自算什麼。中觀和微觀視窗的連接這一版沒有做成，也還沒用實測資料校正；沒有任何一項經過現場校準。</p></li>
+    <li class="reveal"><figure class="frame"><video controls muted playsinline preload="none" poster="media/real-place.jpg" aria-label="開啟真實地點並執行">
+      <source src="media/real-place.webm" type="video/webm"><source src="media/real-place.mp4" type="video/mp4">
+      你的瀏覽器不能播放這支短片。</video></figure><h3>開啟真實地點並執行</h3><p>從起始頁找到牛津的圓環，預覽道路後按「執行場景」。</p></li>
+    <li class="reveal"><figure class="frame"><video controls muted playsinline preload="none" poster="media/draw-road.jpg" aria-label="自己畫路">
+      <source src="media/draw-road.webm" type="video/webm"><source src="media/draw-road.mp4" type="video/mp4">
+      你的瀏覽器不能播放這支短片。</video></figure><h3>自己畫路</h3><p>在畫布上畫出十字路口、設號誌和入口，按「模擬」。</p></li>
+    <li class="reveal"><figure class="frame"><video controls muted playsinline preload="none" poster="media/region-select.jpg" aria-label="框選地圖">
+      <source src="media/region-select.webm" type="video/webm"><source src="media/region-select.mp4" type="video/mp4">
+      你的瀏覽器不能播放這支短片。</video></figure><h3>框選地圖</h3><p>在 OpenStreetMap 地圖上框出一片街區，預覽後開始模擬。</p></li>
+  </ul>
+</div></section>
+
 <section id="start"><div class="wrap start">
   <div>
     <span class="kicker">安裝</span>
@@ -281,10 +312,13 @@ footer a{color:var(--muted)}
   <div class="band reveal">
     <div>
       <span class="kicker">免安裝</span>
-      <h2>瀏覽器示範</h2>
-      <p class="sub">一個四向號誌路口：暫停、單步、調速度、換視角，也能自己開一台車穿越路口。它用的是早期的 JavaScript 引擎，已凍結，結果和 C++ 核心不同，只適合體驗操作。</p>
+      <h2>在瀏覽器開 Studio</h2>
+      <p class="sub">網站上的 Studio 是靜態版：JavaScript 沙盒在你的瀏覽器裡即時跑（早期引擎，已凍結，結果和 C++ 核心不同），另有一組 C++ 核心的預錄重播，可看 3D、時間軸與碰撞力學圖。要改參數重跑、蓋路或用地圖建立場景，需要<a href="#start">在本機執行 Studio</a>。</p>
     </div>
-    <a class="btn btn-primary" href="demo/"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg>開啟示範<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+    <div class="band-links">
+      <a class="btn btn-primary" href="studio/"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg>在瀏覽器開 Studio<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      <a class="band-sub" href="demo/">簡易示範（更早的單頁版）</a>
+    </div>
   </div>
 </div></section>
 
