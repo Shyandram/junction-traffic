@@ -95,6 +95,8 @@ h2{font-size:clamp(28px,3.6vw,40px);line-height:1.15;letter-spacing:-.02em;margi
 .clips figure{margin:0}
 .clips h3{font-size:17px;margin:14px 0 4px}
 .clips p{margin:0;color:var(--muted);font-size:15px}
+.clips.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.credit{color:var(--faint);font-size:14px;max-width:60em;margin:28px 0 0}
 
 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:72px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px;transition:border-color .2s,transform .2s}
@@ -155,8 +157,8 @@ footer a{color:var(--muted)}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.js .reveal{opacity:1;transform:none;transition:none}.btn,.card{transition:none}.btn:hover,.card:hover{transform:none}}
 
 @media (max-width:1023px){.feature,.feature.flip,.start,.limits{grid-template-columns:minmax(0,1fr);gap:28px}.feature.flip .feature-text{order:0}.flow{grid-template-columns:repeat(2,minmax(0,1fr))}.step:nth-child(2)::after{display:none}}
-@media (max-width:767px){.grid,.clips{grid-template-columns:minmax(0,1fr)}.nav-links a:not(.gh){display:none}section{padding-block:64px}.hero{padding-top:48px}.band{grid-template-columns:minmax(0,1fr);padding:28px}}
-@media (min-width:768px) and (max-width:1023px){.grid,.clips{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:767px){.grid,.clips,.clips.two{grid-template-columns:minmax(0,1fr)}.nav-links a:not(.gh){display:none}section{padding-block:64px}.hero{padding-top:48px}.band{grid-template-columns:minmax(0,1fr);padding:28px}}
+@media (min-width:768px) and (max-width:1023px){.grid,.clips,.clips.two{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:479px){.flow{grid-template-columns:minmax(0,1fr)}.step::after{display:none}.cta .btn{width:100%;justify-content:center}}
 </style>
 </head>
@@ -184,7 +186,7 @@ footer a{color:var(--muted)}
 <header class="nav"><div class="wrap">
   <a class="brand" href="./" aria-label="Junction 首頁"><span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18"/></svg></span>Junction</a>
   <nav class="nav-links" aria-label="主要導覽">
-    <a href="#features">功能</a><a href="#how">怎麼運作</a><a href="#howto">怎麼用</a><a href="#start">安裝</a><a href="#limits">限制</a><a href="studio/">瀏覽器 Studio</a>
+    <a href="#features">功能</a><a href="#how">怎麼運作</a><a href="#howto">怎麼用</a><a href="#carla">CARLA</a><a href="#start">安裝</a><a href="#limits">限制</a><a href="studio/">瀏覽器 Studio</a>
     <a class="gh" href="https://github.com/Shyandram/junction-traffic"><svg class="icon" aria-hidden="true"><use href="#i-github"/></svg>GitHub</a>
   </nav>
 </div></header>
@@ -282,6 +284,22 @@ footer a{color:var(--muted)}
       <source src="media/region-select.webm" type="video/webm"><source src="media/region-select.mp4" type="video/mp4">
       你的瀏覽器不能播放這支短片。</video></figure><h3>框選地圖</h3><p>在 OpenStreetMap 地圖上框出一片街區，預覽後開始模擬。</p></li>
   </ul>
+</div></section>
+
+<section id="carla" style="padding-top:0"><div class="wrap">
+  <span class="kicker">CARLA</span>
+  <h2>在 CARLA 裡重播</h2>
+  <p class="sub">Junction 的軌跡在 CARLA 0.9.15 裡重播：單向、離線，CARLA 不會回頭影響 Junction。Junction 先跑完、匯出路網與每輛車每一步的位置，CARLA 只負責畫面。</p>
+  <ul class="clips two">
+    <li class="reveal"><figure class="frame"><video controls muted playsinline preload="none" poster="media/carla-interchange.jpg" aria-label="CARLA 重播：菱形交流道">
+      <source src="media/carla-interchange.webm" type="video/webm"><source src="media/carla-interchange.mp4" type="video/mp4">
+      你的瀏覽器不能播放這支短片。</video></figure><h3>菱形交流道</h3><p>蓋路範本的菱形交流道，預設參數。跨越道在 7 公尺高處，主線上的暗色方塊是它的影子。車輛在匝道端點排隊、放行；CARLA 裡沒有畫號誌。</p></li>
+    <li class="reveal"><figure class="frame"><video controls muted playsinline preload="none" poster="media/carla-signal-junction.jpg" aria-label="CARLA 重播：號誌路口的汽車與機車">
+      <source src="media/carla-signal-junction.webm" type="video/webm"><source src="media/carla-signal-junction.mp4" type="video/mp4">
+      你的瀏覽器不能播放這支短片。</video></figure><h3>號誌路口：汽車與機車</h3><p>十字路口兩相位號誌，35% 機車（綠色的車，騎士一起顯示），另有貨車和過街行人。行人在 CARLA 裡是站姿滑動，沒有走路動畫。</p></li>
+  </ul>
+  <div class="notice" role="note"><svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg><p><strong>只是顯示。</strong>CARLA 的路面只有車道形狀：沒有標線、人行道、號誌，藍色背景是 CARLA 空地圖的底色。車子的外型是 CARLA 內建的最接近款式，大小不等於 Junction 的車；撞擊時人體倒地的姿態沒有匯出，所以這裡沒有放車撞行人的短片。短片沒有聲音，按下播放才開始。</p></div>
+  <p class="credit">畫面由 CARLA 0.9.15 算圖（carla.org），CARLA 沒有在畫面上疊任何浮水印，這裡也沒有放它的標誌。CARLA 程式碼採 MIT 授權（Copyright © 2017 Computer Vision Center, Universitat Autònoma de Barcelona）；CARLA 的美術資產（車輛、行人、天空等）採 CC-BY 授權，依授權標示來源：© CARLA team。Unreal Engine 4 依其自己的授權條款。Junction 的程式碼是 Apache-2.0，不含 CARLA。</p>
 </div></section>
 
 <section id="start"><div class="wrap start">

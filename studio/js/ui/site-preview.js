@@ -136,9 +136,11 @@ export function createSitePreview({ onPick, dock, onRun }) {
   // What to do next, in plain words, plus the live state of the run (the form's own status line is out of sight).
   const nextStep = el("p", { class: "site-preview-next", text: "下一步：按「執行場景」開始模擬。想改車流量或機車比例，按「調整車流與設定」。" });
   const statusLine = el("p", { class: "site-preview-status", role: "status", "aria-live": "polite", hidden: true });
+  // The motorcycle share this scene will use and where it comes from (a run's own setting, a place or country default, or the assumption).
+  const mixLine = el("p", { class: "site-preview-mix", hidden: true, dataset: { motorcycleMix: "" } });
   const inlineMap = dock ? null : el("div", { class: "site-preview-inline" }, canvas, caption);
   const mapButton = dock ? el("button", { type: "button", text: "在地圖選點" }) : null;
-  if (dock) dock.append(toolbar, nextStep, statusLine, canvas, caption);
+  if (dock) dock.append(toolbar, nextStep, mixLine, statusLine, canvas, caption);
   let preview, view;
   let pending = false;
   let visible = true;
@@ -182,6 +184,9 @@ export function createSitePreview({ onPick, dock, onRun }) {
     const resolution = `中心 ${area.origin.lat.toFixed(6)}, ${area.origin.lon.toFixed(6)}・半寬 ${area.half_size_m} m`;
     caption.textContent = `${resolution}。${data.overview.bounds ? "在快照框內點選中心，也可在設定輸入座標。" : "可在設定輸入座標。"}${crash ? "橙色標記為追撞路段。" : ""}`;
     canvas.classList.toggle("pickable", Boolean(data.overview.bounds));
+    mixLine.textContent = traffic.motorcycleMix?.text ?? "";
+    mixLine.title = traffic.motorcycleMix?.detail ?? "";
+    mixLine.hidden = !traffic.motorcycleMix;
     const phases = signals.length ? el("details", { class: "site-preview-details" },
       el("summary", { text: `推定時相（${signals.length} 組週期）` }),
       el("ul", {}, signals.map(({ cycle_s, phases }, index) => el("li", {},
@@ -200,6 +205,7 @@ export function createSitePreview({ onPick, dock, onRun }) {
     const content = [inlineMap, mapButton, el("p", { text: resolution }),
       el("p", {}, sourceLink, source.snapshot_time ? `・${source.snapshot_time}` : ""), provenance,
       el("p", { text: `種子 ${traffic.seed}・${traffic.trips} 旅次・使用 ${routes.length}／${candidateCount} 條路線${traffic.clearanceSeconds ? `・清場 ${traffic.clearanceSeconds} 秒` : ""}` }),
+      traffic.motorcycleMix ? el("p", { text: traffic.motorcycleMix.text, title: traffic.motorcycleMix.detail ?? "" }) : null,
       crash ? el("p", { text: `追撞車道 ${crash.lane_id}・後車初速 ${crash.rear_initial_kmh} km/h` }) : null,
       routes.length ? el("ul", { class: "site-preview-routes", "aria-label": "本次使用的候選路線" }, routes.map((route, index) => {
         const mark = el("span", { "aria-hidden": "true", text: "●" });

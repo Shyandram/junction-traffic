@@ -546,6 +546,7 @@ canvas#view.is-dragging { cursor: grabbing; }
 .site-preview-toolbar > :first-child { margin-right: auto; }
 .site-preview-next { margin: 0; padding: 6px 9px; color: var(--ink); font-size: 13px; background: #1c313b; border-bottom: 1px solid var(--line); }
 .site-preview-status { margin: 0; padding: 5px 9px; color: var(--green); font-size: 12px; }
+.site-preview-mix { margin: 0; padding: 5px 9px; color: var(--ink); font-size: 12px; border-bottom: 1px solid var(--line); }
 .site-preview-caption { margin: 0; padding: 6px 9px; color: var(--muted); font-size: 12px; }
 .site-preview-panel, .site-preview-details, .site-preview-diagnostics { min-width: 0; overflow-wrap: anywhere; }
 

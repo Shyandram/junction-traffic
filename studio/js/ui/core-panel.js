@@ -2,6 +2,7 @@
 // The core itself is never modified; entry points come from studio/catalog.mjs.
 import { el } from "./forms.js";
 import { createSitePreview } from "./site-preview.js";
+import { placeForSnapshot, resolveVehicleMix } from "../vehicle-mix.js";
 
 const KIND_LABEL = { live: "即時", stream: "串流", package: "套件", report: "報告" };
 const KIND_HELP = {
@@ -43,6 +44,7 @@ export class CorePanel {
     this.showAllJobs = false;
     // Jobs started from this page: id -> { status, state, kind, label }. Finished ones open their replay or report.
     this.watched = new Map();
+    this.jobNotes = new Map(); // job id -> the motorcycle-share sentence shown at preview time
     this.catalog = [];
     this.manifests = [];
     this.checkpoints = [];
@@ -209,7 +211,7 @@ export class CorePanel {
       if (state) {
         const open = el("button", { type: "button", text: "再次開啟重播", dataset: { runName: name } });
         open.addEventListener("click", () => this.openOutput(name, job));
-        state.replaceChildren(el("span", { text: "完成，已開啟重播。", title: name }), open);
+        state.replaceChildren(el("span", { text: `完成，已開啟重播。${this.jobNotes.get(job.id) ?? ""}`, title: name }), open);
       }
       this.toast(`${job.label} 完成，正在播放重播。`);
       await this.openOutput(name, job, { autoplay: true });
@@ -400,10 +402,13 @@ export class CorePanel {
     const seed = this.optionInput(option("seed"));
     const controls = new Map(["trips", "vehiclesPerHour", "motorcyclePercent", "clearanceSeconds"].map(key => {
       const input = this.optionInput(option(key));
-      input.placeholder = "案例預設";
+      input.placeholder = key === "motorcyclePercent" ? "依地點預設" : "案例預設";
       return [key, input];
     }));
     const clearance = controls.get("clearanceSeconds");
+    // Which motorcycle share the run will use and where it comes from, shown next to the box before the run (box empty = this default).
+    const mixInput = controls.get("motorcyclePercent");
+    const mixHint = el("p", { class: "hint", dataset: { motorcycleMix: "" } });
     const crashSpeed = this.optionInput(option("crashKmh"));
     crashSpeed.placeholder = "28.8";
     const crashLane = el("select", { name: "crashLaneId" }, el("option", { value: "", text: "自動選擇" }));
@@ -420,6 +425,15 @@ export class CorePanel {
     const snapshot = this.optionInput({ type: "osm-file" });
     snapshot.prepend(el("option", { value: "", text: "下載 OpenStreetMap 快照" }));
     snapshot.value = "";
+    const refreshMix = preview => {
+      const typed = /^\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*$/u.exec(coordinate.value);
+      const origin = preview?.area?.origin ?? (typed ? { lat: Number(typed[1]), lon: Number(typed[2]) } : null);
+      const place = placeForSnapshot(snapshot.value);
+      const explicit = mixInput.value === "" || !Number.isFinite(mixInput.valueAsNumber) ? undefined : mixInput.valueAsNumber;
+      const mix = resolveVehicleMix({ explicit, place, origin });
+      mixHint.textContent = origin || place || explicit !== undefined ? mix.text : "機車比例：輸入座標或預覽後，這裡會顯示依地點的預設。";
+      mixHint.title = mix.detail ?? "";
+    };
     const previewButton = el("button", { type: "button", text: "預覽場景", dataset: { sitePreview: "" } });
     const importButton = el("button", { type: "button", class: "primary", text: "執行場景", disabled: true, dataset: { siteRun: "" } });
     const button = el("button", { type: "button", text: "下載 OSM 快照" });
@@ -428,6 +442,7 @@ export class CorePanel {
     let revision = 0;
     let timer;
     let readyToken;
+    let readyMix;
     let readyValues;
     let submitting = false;
     let downloading = false;
@@ -494,6 +509,8 @@ export class CorePanel {
         rememberSnapshot(result.snapshot.path, !input.osm);
         if (!coordinate.value.trim()) coordinate.value = result.site;
         setCrashLanes(result.crash_lanes ?? [], input.crashLaneId);
+        refreshMix(result);
+        readyMix = result.traffic?.motorcycleMix?.text;
         readyToken = result.previewToken;
         readyValues = JSON.stringify(values());
         if (!details.open || panel?.hidden) view.dismiss();
@@ -513,6 +530,9 @@ export class CorePanel {
     coordinate.addEventListener("change", () => invalidate());
     for (const input of [half, seed, crashSpeed, ...controls.values()]) input.addEventListener("input", () => invalidate());
     for (const select of [snapshot, side, profile, crashLane]) select.addEventListener("change", () => invalidate());
+    for (const input of [mixInput, coordinate]) input.addEventListener("input", () => refreshMix());
+    snapshot.addEventListener("change", () => refreshMix());
+    refreshMix();
     importButton.addEventListener("click", async () => {
       if (!readyToken || submitting || downloading) return;
       if (JSON.stringify(values()) !== readyValues) { invalidate(); return; }
@@ -522,6 +542,7 @@ export class CorePanel {
       status.textContent = "正在建立場景工作…";
       try {
         const job = await api("/site/import", { previewToken: token });
+        if (readyMix) this.jobNotes.set(job.id, readyMix);
         jobsButton.hidden = false;
         // watch() writes the running and finished text into the status line; the preview dock mirrors it.
         if (mine === revision) this.watch(job, status); else this.watch(job, null);
@@ -575,7 +596,8 @@ export class CorePanel {
       el("label", { class: "field" }, el("span", { text: "通行側" }), side),
       el("label", { class: "field" }, el("span", { text: "交通案例" }), profile),
       el("label", { class: "field" }, el("span", { text: "需求種子" }), seed),
-      ...[...controls].map(([key, input]) => el("label", { class: "field" }, el("span", { text: option(key).label }), input)),
+      ...[...controls].flatMap(([key, input]) => [el("label", { class: "field" }, el("span", { text: option(key).label }), input),
+        ...(input === mixInput ? [mixHint] : [])]),
       el("label", { class: "field" }, el("span", { text: "圖資來源" }), snapshot),
       crashControls,
       el("div", { class: "row site-preview-actions" }, previewButton, importButton, button, jobsButton), status, view.element);
@@ -589,6 +611,7 @@ export class CorePanel {
       profile.value = options.trafficProfile ?? option("trafficProfile").default;
       seed.value = options.seed ?? option("seed").default;
       for (const [key, input] of controls) input.value = options[key] ?? "";
+      refreshMix();
       crashSpeed.value = options.crashKmh ?? "";
       setCrashLanes([], options.crashLaneId);
       updateEventControls();
@@ -614,6 +637,7 @@ export class CorePanel {
     const inputs = new Map();
     const body = el("div");
     for (const option of entry.options) {
+      if (option.internal) continue;
       const input = this.optionInput(option);
       inputs.set(option.key, input);
       body.append(el("label", { class: "field" }, el("span", {}, option.label, option.required ? el("output", { text: "必填" }) : null), input));

@@ -15,6 +15,11 @@ export function clipList(data) {
   return clips.filter(clip => clip && typeof clip.id === "string" && typeof clip.file === "string" && typeof clip.title === "string");
 }
 
+// The clips of the how-to guide: the CARLA clips (group "carla") are for the landing page and stay out of it.
+export function howtoClipList(data) {
+  return clipList(data).filter(clip => clip.group !== "carla");
+}
+
 function clipCard(clip) {
   const media = el("div", { class: "howto-media" });
   const note = el("p", { class: "howto-clip-error hint", role: "status", hidden: true });
@@ -50,7 +55,7 @@ export async function mountHowto(host, { fetchJson = url => fetch(url).then(resp
   const clips = el("ul", { class: "howto-clips", "aria-label": "操作短片", hidden: true });
   host.replaceChildren(steps, clips);
   const data = await fetchJson("media/clips.json").catch(() => null);
-  const list = clipList(data);
+  const list = howtoClipList(data);
   clips.replaceChildren(...list.map(clipCard));
   clips.hidden = !list.length;
   return { steps, clips, count: list.length };

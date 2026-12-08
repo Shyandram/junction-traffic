@@ -1,5 +1,6 @@
 import { hasGeographicBounds, REGION_WARNING_M, regionSize } from "../region-bounds.js";
 import { regionRules } from "../region-rules.js";
+import { resolveVehicleMix } from "../vehicle-mix.js";
 import { el } from "./forms.js";
 import { createRegionMap } from "./region-map.js";
 import { diagnosticText } from "./site-preview.js";
@@ -53,7 +54,7 @@ function trafficInput(option) {
     return select;
   }
   return el("input", { type: "number", min: option.min, max: option.max, step: 1, value: option.default ?? "",
-    placeholder: option.key === "durationSeconds" ? "自動（最多 30 分鐘）" : "案例預設" });
+    placeholder: option.key === "durationSeconds" ? "自動（最多 30 分鐘）" : option.key === "motorcyclePercent" ? "依地點預設" : "案例預設" });
 }
 
 export function createRegionPanel(host, { entry, onToggle, onReplay, onComplete }) {
@@ -94,8 +95,11 @@ export function createRegionPanel(host, { entry, onToggle, onReplay, onComplete 
     const option = entry.options.find(row => row.key === key);
     return [option, trafficInput(option)];
   });
-  const fields = el("fieldset", {}, inputs.map(([option, input]) =>
-    el("label", { class: "field" }, el("span", { text: option.label }), input)));
+  // The share a run will use and where it comes from, shown before the run (the box below stays empty = use this default).
+  const mixHint = el("p", { class: "hint region-mix-hint", dataset: { motorcycleMix: "" } });
+  const mixInput = inputs.find(([option]) => option.key === "motorcyclePercent")[1];
+  const fields = el("fieldset", {}, inputs.flatMap(([option, input]) => [
+    el("label", { class: "field" }, el("span", { text: option.label }), input), ...(input === mixInput ? [mixHint] : [])]));
   const settingsForm = el("form", { onsubmit: event => event.preventDefault() }, fields);
   // Off by default. On: the 20 km limit, the C++ core only, and the server checks the region has a motorway or trunk.
   const freewayBox = el("input", { type: "checkbox" });
@@ -139,7 +143,16 @@ export function createRegionPanel(host, { entry, onToggle, onReplay, onComplete 
     select.setAttribute("aria-pressed", String(value === "select"));
   }
 
+  function updateMix() {
+    const origin = hasGeographicBounds(bounds) ? { lat: (bounds.minlat + bounds.maxlat) / 2, lon: (bounds.minlon + bounds.maxlon) / 2 } : null;
+    const explicit = mixInput.value === "" || !Number.isFinite(mixInput.valueAsNumber) ? undefined : mixInput.valueAsNumber;
+    const mix = resolveVehicleMix({ explicit, origin });
+    mixHint.textContent = origin || explicit !== undefined ? mix.text : "機車比例：框選範圍後，這裡會顯示依地點的預設。";
+    mixHint.title = mix.detail ?? "";
+  }
+
   function updateSize() {
+    updateMix();
     const valid = hasGeographicBounds(bounds);
     const size = valid ? regionSize(bounds) : null;
     const rules = regionRules(freewayBox.checked);
@@ -292,7 +305,7 @@ export function createRegionPanel(host, { entry, onToggle, onReplay, onComplete 
         return;
       }
       if (!run) {
-        message(status, `預覽完成，找到 ${preview.routes.length} 條可通行路線，模擬 ${preview.traffic.durationSeconds} 秒。`);
+        message(status, `預覽完成，找到 ${preview.routes.length} 條可通行路線，模擬 ${preview.traffic.durationSeconds} 秒。${preview.traffic.motorcycleMix?.text ?? ""}`);
         return;
       }
       showStep(1);
@@ -308,7 +321,8 @@ export function createRegionPanel(host, { entry, onToggle, onReplay, onComplete 
       if (!source) throw new Error("無法開啟重播。可在已存的執行結果中重試。");
       const approximated = preview.diagnostics.filter(issue => issue.code === "turn_condition_always_active").length;
       const warning = approximated ? `${approximated} 項轉向限制因時段無法解析，已全時段套用。` : "";
-      const complete = `匯入完成，使用 ${ENGINE[job.engine]} 核心。${warning}`;
+      const used = preview.traffic?.motorcycleMix?.text;
+      const complete = `匯入完成，使用 ${ENGINE[job.engine]} 核心。${used ? `${used}。` : ""}${warning}`;
       stepLabels.at(-1).classList.add("done");
       stepLabels.at(-1).removeAttribute("aria-current");
       message(status, complete);
