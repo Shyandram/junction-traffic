@@ -1,0 +1,87 @@
+{
+  "schema": "v09-ankeng-scene-audit-bounds-1",
+  "scored_minutes": 47,
+  "field_tunnel_scored": 3537,
+  "field_tunnel_lane_scored": {
+    "tunnel-0": 1231,
+    "tunnel-1": 1167,
+    "tunnel-2": 1139
+  },
+  "scene_lane_demand_scored": {
+    "tunnel-0": 778,
+    "tunnel-1": 634,
+    "tunnel-2": 2159
+  },
+  "lane2_demand_over_field_lane2": 1.896,
+  "bounds": [
+    {
+      "cap_vph": 1500,
+      "lane_capacity_over_window": 1175,
+      "lanes": {
+        "tunnel-0": 778,
+        "tunnel-1": 634,
+        "tunnel-2": 1175
+      },
+      "total": 2587,
+      "fraction_of_field": 0.731
+    },
+    {
+      "cap_vph": 1770,
+      "lane_capacity_over_window": 1387,
+      "lanes": {
+        "tunnel-0": 778,
+        "tunnel-1": 634,
+        "tunnel-2": 1387
+      },
+      "total": 2799,
+      "fraction_of_field": 0.791
+    },
+    {
+      "cap_vph": 1800,
+      "lane_capacity_over_window": 1410,
+      "lanes": {
+        "tunnel-0": 778,
+        "tunnel-1": 634,
+        "tunnel-2": 1410
+      },
+      "total": 2822,
+      "fraction_of_field": 0.798
+    },
+    {
+      "cap_vph": 2200,
+      "lane_capacity_over_window": 1723,
+      "lanes": {
+        "tunnel-0": 778,
+        "tunnel-1": 634,
+        "tunnel-2": 1723
+      },
+      "total": 3135,
+      "fraction_of_field": 0.886
+    },
+    {
+      "cap_vph": 2280,
+      "lane_capacity_over_window": 1786,
+      "lanes": {
+        "tunnel-0": 778,
+        "tunnel-1": 634,
+        "tunnel-2": 1786
+      },
+      "total": 3198,
+      "fraction_of_field": 0.904
+    },
+    {
+      "cap_vph": 2400,
+      "lane_capacity_over_window": 1880,
+      "lanes": {
+        "tunnel-0": 778,
+        "tunnel-1": 634,
+        "tunnel-2": 1880
+      },
+      "total": 3292,
+      "fraction_of_field": 0.931
+    }
+  ],
+  "cap_sources": {
+    "note": "1500, 1800, 2200, 2400 are reference lane capacities (veh/h); the last two entries are the measured single-lane maxima at desired speed 14 m/s: C++ then SUMO"
+  }
+}

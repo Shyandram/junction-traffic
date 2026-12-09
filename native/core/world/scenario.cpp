@@ -1,5 +1,9 @@
 #include "world/scenario.h"
 
+#include "world/behaviour/parameter_set.h"
+#include "world/behaviour/start_response.h"
+#include "world/concurrent_followers.h"
+
 #include "yyjson.h"
 
 #include <algorithm>
@@ -243,6 +247,9 @@ void validate_closed_loop_keys(yyjson_val* closed_loop) {
         "pedestrian_yield",
         "behaviour_source",
         "required_successor_transfer_routes",
+        "stream_keys",
+        "behaviour_set",
+        "behaviour",
     };
     std::size_t idx = 0;
     std::size_t max = 0;
@@ -369,6 +376,10 @@ void parse_manifest(
         if (!yyjson_equals_str(source, "library-v1")) throw std::runtime_error("closed_loop.behaviour_source must be library-v1");
         scenario.behaviour_library = true;
     }
+    if (auto* set = yyjson_obj_get(cl, "behaviour_set"); set && !yyjson_is_null(set)) {  // v0.9 T10
+        if (scenario.live.present) throw std::runtime_error("closed_loop.behaviour_set is not supported with closed_loop.live_controls");
+        scenario.behaviour_set = behaviour::BehaviourSet::parse(set);
+    }
     if (auto* successors = yyjson_obj_get(cl, "required_successor_transfer_routes")) {
         if (!yyjson_is_null(successors)) scenario.successor_option = parse_successor_option(successors);
     }
@@ -388,6 +399,15 @@ void parse_manifest(
         scenario.use_merge_arbitration = true;
     }
     scenario.has_leader_braking = scenario.phase_1b;
+    if (yyjson_obj_get(cl, "stream_keys") && !yyjson_is_null(yyjson_obj_get(cl, "stream_keys"))) {
+        const auto keys = require_string(cl, "stream_keys", "closed_loop");
+        if (keys != "g27-engine-streams-v1" && keys != "pre-g27") {
+            throw std::runtime_error("closed_loop.stream_keys must be g27-engine-streams-v1 or pre-g27");
+        }
+        scenario.legacy_draws = keys == "pre-g27";
+    }
+    if (!scenario.phase_1b) scenario.legacy_draws = true;
+    scenario.interaction.keys = scenario.legacy_draws ? DrawKeys::Legacy : DrawKeys::Engine;
 
     if (yyjson_val* following = yyjson_obj_get(cl, "following")) {
         if (!yyjson_is_str(following)) {
@@ -1981,11 +2001,13 @@ void parse_map(yyjson_val* root, Scenario& scenario, std::unordered_set<std::str
         }
     }
 
+    compile_concurrent_followers(movements_arr, lanes, scenario);  // C-106
     std::vector<LaneInput> lanes_copy = lanes;
     std::vector<MovementInput> movements_copy = movements;
     std::vector<std::vector<Vec3>> stop_line_geoms;
     stop_line_geoms.reserve(stop_lines.size());
     for (const auto& sl : stop_lines) stop_line_geoms.push_back(sl.line_m);
+    behaviour::record_stop_sites(scenario, stop_lines, lanes);  // v0.9 T11
 
     if (scenario.phase_1b) {
         std::unordered_map<std::string, std::unordered_set<std::string>> feeders;
@@ -2256,6 +2278,7 @@ void parse_map(yyjson_val* root, Scenario& scenario, std::unordered_set<std::str
                         if (!yyjson_is_obj(pc)) throw std::runtime_error("Invalid prohibited crossing: " + z.id);
                         z.has_prohibited_crossing = true;
                         z.crossing_seed = require_safe_int(pc, "seed", "prohibited_crossing " + z.id);
+                        z.crossing_legacy_keys = scenario.legacy_draws;
                         z.crossing_willingness_probability = require_finite_num(pc, "willingness_probability", "prohibited_crossing " + z.id);
                         if (yyjson_val* mf = yyjson_obj_get(pc, "marking_fraction")) {
                             if (!yyjson_is_null(mf)) {
@@ -2557,6 +2580,7 @@ void parse_arrivals(yyjson_val* root, Scenario& scenario) {
             throw std::runtime_error("Unsupported corridor vehicle type: " + req.type);
         }
         req.profile = *profile;
+        if (scenario.behaviour_set) scenario.behaviour_set->apply(req.profile, req.id, req.type, scenario.dt);  // v0.9 T10; an explicit profile below wins
         if (auto* over = yyjson_obj_get(row, "profile"); over && !yyjson_is_null(over)) apply_profile_override(over, req, scenario);
 
         req.cruise_mps = require_finite_num(row, "desired_mps", "arrival " + req.id);
@@ -2638,6 +2662,7 @@ void parse_arrivals(yyjson_val* root, Scenario& scenario) {
                 throw std::runtime_error("Invalid entry speed for " + req.id);
             }
         }
+        apply_desired_speed_factor(req);  // v0.9 T12 (D32)
 
         if (auto* parking = yyjson_obj_get(row,"parking"); parking && !yyjson_is_null(parking)) {
             const auto index = parking_index(scenario,require_string(parking,"facility_id",req.id));
@@ -2943,6 +2968,7 @@ Scenario load_scenario(const std::string& path_or_dir) {
         }
     }
     auto* closed_loop = yyjson_obj_get(yyjson_doc_get_root(scenario.manifest_doc.get()), "closed_loop");
+    behaviour::parse_behaviour_block(closed_loop, scenario);  // v0.9 T11
     const auto perception_sidecar = [&](const char* key) -> std::shared_ptr<yyjson_doc> {
         auto* filename = yyjson_obj_get(closed_loop,key);
         if (!filename || yyjson_is_null(filename)) return {};

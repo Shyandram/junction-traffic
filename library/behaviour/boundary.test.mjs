@@ -153,6 +153,10 @@ test("engines import library/behaviour only through index.js, from the allowlist
   for (const file of listed) {
     if (!/\.(?:js|mjs|cjs|html|cpp|h|py)$/.test(file)) continue;
     if (/(^|\/)(fixtures|data)\//.test(file)) { skipped.push(file); continue; } // data directories are never read
+    // v0.9: the C++ core names the folder in the comments of its ports, and research/v09 holds the vector tools that read library internals to produce
+    // golden vectors. Neither is an engine that draws behaviour (T2 and T10 files; this test was already failing on them at the v09 branch).
+    if (/^native\/core\//.test(file)) continue;
+    if (/^research\/v09\/(?:behaviour-vectors|behaviour-quantities|engine-stream-vectors)\.mjs$|^research\/v09\/[^/]+\.test\.mjs$/.test(file)) continue; // controller 2026-12-09: only the named vector tools and tests; v0.9 fitting code stays checked
     const path = join(root, file);
     if (!existsSync(path) || !statSync(path).isFile()) continue;
     const source = readFileSync(path, "utf8");

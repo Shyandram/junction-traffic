@@ -1,0 +1,1007 @@
+{
+ "schema": "v09-t15-detail-v1",
+ "rows": [
+  {
+   "restart": 1,
+   "x": [
+    0.3112748296223581,
+    1.2080496164265715,
+    0.5109592739398068,
+    0.5027834977954626,
+    4.47243048393284,
+    1.0824909954372923,
+    2.577082392621728,
+    0.6983781574904759,
+    0.2478723183990591
+   ],
+   "f": 18.18615097718178,
+   "per_seed": [
+    18.204218373788375,
+    18.25407859411799,
+    18.18615097718178
+   ],
+   "detail": [
+    {
+     "seed": 42,
+     "clips": [
+      {
+       "clip": "A03-01",
+       "metrics": {
+        "headway_w1_s": 0.9338451922398987,
+        "sub_half_second_share": 0.16161616161616163,
+        "lead_mae_s": 1.0444615628,
+        "exit_flow_wape_car": 0.04878048780487805,
+        "exit_flow_wape_motorcycle": 0.0989010989010989,
+        "travel_time_mae_s": 9.840532818530306,
+        "headway_w1_per_channel_s": 0.9338451922398987,
+        "sub_half_second_share_per_channel": 0.16161616161616163,
+        "headway_median_abs_diff_s": 0.665774251999995,
+        "stop_distance_w1_m": 2.354773542084412,
+        "green_to_move_w1_s": 0.3753753750000002,
+        "entry_headway_w1_s": 1.1269098075226236,
+        "delayed_admission_share": 0.7575757575757576,
+        "admission_delay_median_s": 0.10010010000002012,
+        "entry_speed_mae_mps": 6.047019736035986
+       },
+       "terms": {
+        "exit_flow_wape_car": 0.3252032520325204,
+        "exit_flow_wape_motorcycle": 0.6593406593406593,
+        "lead_mae_s": 2.0889231256,
+        "headway_median_abs_diff_s": 2.21924750666665,
+        "headway_w1_s": 3.112817307466329,
+        "travel_time_mae_s": 9.840532818530306
+       },
+       "sum": 18.246064669636468,
+       "trips": 132,
+       "exits": 132,
+       "collisions": 0,
+       "safety_brakes": 0
+      },
+      {
+       "clip": "A03-02",
+       "metrics": {
+        "headway_w1_s": 0.6911127020589201,
+        "sub_half_second_share": 0.07526881720430108,
+        "lead_mae_s": 2.1518266095,
+        "exit_flow_wape_car": 0.10256410256410256,
+        "exit_flow_wape_motorcycle": 0.25,
+        "travel_time_mae_s": 9.1540377257563,
+        "headway_w1_per_channel_s": 0.6911127020589201,
+        "sub_half_second_share_per_channel": 0.07526881720430108,
+        "headway_median_abs_diff_s": 0.36691898549999813,
+        "stop_distance_w1_m": 5.575368077059652,
+        "green_to_move_w1_s": 0.6006005999999999,
+        "entry_headway_w1_s": 0.7143261059480188,
+        "delayed_admission_share": 0.680672268907563,
+        "admission_delay_median_s": 0.1001000999999917,
+        "entry_speed_mae_mps": 5.193306965031353
+       },
+       "terms": {
+        "exit_flow_wape_car": 0.6837606837606838,
+        "exit_flow_wape_motorcycle": 1.6666666666666667,
+        "lead_mae_s": 4.303653219,
+        "headway_median_abs_diff_s": 1.2230632849999938,
+        "headway_w1_s": 2.303709006863067,
+        "travel_time_mae_s": 9.1540377257563
+       },
+       "sum": 19.33489058704671,
+       "trips": 119,
+       "exits": 119,
+       "collisions": 0,
+       "safety_brakes": 0
+      },
+      {
+       "clip": "A03-03",
+       "metrics": {
+        "headway_w1_s": 0.8711873959647052,
+        "sub_half_second_share": 0.10476190476190476,
+        "lead_mae_s": 2.0882117503999997,
+        "exit_flow_wape_car": 0.20833333333333334,
+        "exit_flow_wape_motorcycle": 0.07692307692307693,
+        "travel_time_mae_s": 7.519035988956838,
+        "headway_w1_per_channel_s": 0.8711873959647052,
+        "sub_half_second_share_per_channel": 0.10476190476190476,
+        "headway_median_abs_diff_s": 0.1591718960000046,
+        "stop_distance_w1_m": 1.040570850066795,
+        "green_to_move_w1_s": 1.3871013857142858,
+        "entry_headway_w1_s": 0.8714479178974643,
+        "delayed_admission_share": 0.7122302158273381,
+        "admission_delay_median_s": 0.10010010000002012,
+        "entry_speed_mae_mps": 4.5895066989435565
+       },
+       "terms": {
+        "exit_flow_wape_car": 1.388888888888889,
+        "exit_flow_wape_motorcycle": 0.5128205128205129,
+        "lead_mae_s": 4.1764235007999995,
+        "headway_median_abs_diff_s": 0.530572986666682,
+        "headway_w1_s": 2.9039579865490173,
+        "travel_time_mae_s": 7.519035988956838
+       },
+       "sum": 17.03169986468194,
+       "trips": 139,
+       "exits": 139,
+       "collisions": 0,
+       "safety_brakes": 0
+      }
+     ]
+    },
+    {
+     "seed": 43,
+     "clips": [
+      {
+       "clip": "A03-01",
+       "metrics": {
+        "headway_w1_s": 0.9267469349614836,
+        "sub_half_second_share": 0.16161616161616163,
+        "lead_mae_s": 1.1246526868000002,
+        "exit_flow_wape_car": 0.04878048780487805,
+        "exit_flow_wape_motorcycle": 0.0989010989010989,
+        "travel_time_mae_s": 10.175196852083335,
+        "headway_w1_per_channel_s": 0.9267469349614836,
+        "sub_half_second_share_per_channel": 0.16161616161616163,
+        "headway_median_abs_diff_s": 0.66728831799999,
+        "stop_distance_w1_m": 2.3356368269821446,
+        "green_to_move_w1_s": 0.6339672999999999,
+        "entry_headway_w1_s": 1.135505364682072,
+        "delayed_admission_share": 0.7575757575757576,
+        "admission_delay_median_s": 0.10010010000002012,
+        "entry_speed_mae_mps": 6.02920954585551
+       },
+       "terms": {
+        "exit_flow_wape_car": 0.3252032520325204,
+        "exit_flow_wape_motorcycle": 0.6593406593406593,
+        "lead_mae_s": 2.2493053736000004,
+        "headway_median_abs_diff_s": 2.2242943933333,
+        "headway_w1_s": 3.0891564498716124,
+        "travel_time_mae_s": 10.175196852083335
+       },
+       "sum": 18.72249698026143,
+       "trips": 132,
+       "exits": 132,
+       "collisions": 0,
+       "safety_brakes": 0
+      },
+      {
+       "clip": "A03-02",
+       "metrics": {
+        "headway_w1_s": 0.7017739352151631,
+        "sub_half_second_share": 0.07526881720430108,
+        "lead_mae_s": 1.91048539825,
+        "exit_flow_wape_car": 0.10256410256410256,
+        "exit_flow_wape_motorcycle": 0.25,
+        "travel_time_mae_s": 9.414325242991593,
+        "headway_w1_per_channel_s": 0.7017739352151631,
+        "sub_half_second_share_per_channel": 0.07526881720430108,
+        "headway_median_abs_diff_s": 0.3589059015,
+        "stop_distance_w1_m": 5.582432895565411,
+        "green_to_move_w1_s": 1.426426425,
+        "entry_headway_w1_s": 0.7517918078599989,
+        "delayed_admission_share": 0.6974789915966386,
+        "admission_delay_median_s": 0.10010010000000591,
+        "entry_speed_mae_mps": 5.2948221373352355
+       },
+       "terms": {
+        "exit_flow_wape_car": 0.6837606837606838,
+        "exit_flow_wape_motorcycle": 1.6666666666666667,
+        "lead_mae_s": 3.8209707965,
+        "headway_median_abs_diff_s": 1.1963530050000002,
+        "headway_w1_s": 2.3392464507172104,
+        "travel_time_mae_s": 9.414325242991593
+       },
+       "sum": 19.121322845636154,
+       "trips": 119,
+       "exits": 119,
+       "collisions": 0,
+       "safety_brakes": 0
+      },
+      {
+       "clip": "A03-03",
+       "metrics": {
+        "headway_w1_s": 0.844998914466106,
+        "sub_half_second_share": 0.10476190476190476,
+        "lead_mae_s": 2.0481717103999997,
+        "exit_flow_wape_car": 0.20833333333333334,
+        "exit_flow_wape_motorcycle": 0.07692307692307693,
+        "travel_time_mae_s": 7.76040523572662,
+        "headway_w1_per_channel_s": 0.844998914466106,
+        "sub_half_second_share_per_channel": 0.10476190476190476,
+        "headway_median_abs_diff_s": 0.10298845500000464,
+        "stop_distance_w1_m": 1.040570850066795,
+        "green_to_move_w1_s": 0.9175842499999998,
+        "entry_headway_w1_s": 0.8530830500588971,
+        "delayed_admission_share": 0.7122302158273381,
+        "admission_delay_median_s": 0.10010010000002012,
+        "entry_speed_mae_mps": 4.625030557680729
+       },
+       "terms": {
+        "exit_flow_wape_car": 1.388888888888889,
+        "exit_flow_wape_motorcycle": 0.5128205128205129,
+        "lead_mae_s": 4.096343420799999,
+        "headway_median_abs_diff_s": 0.3432948500000155,
+        "headway_w1_s": 2.816663048220353,
+        "travel_time_mae_s": 7.76040523572662
+       },
+       "sum": 16.91841595645639,
+       "trips": 139,
+       "exits": 139,
+       "collisions": 0,
+       "safety_brakes": 0
+      }
+     ]
+    },
+    {
+     "seed": 44,
+     "clips": [
+      {
+       "clip": "A03-01",
+       "metrics": {
+        "headway_w1_s": 0.9663302862937707,
+        "sub_half_second_share": 0.16161616161616163,
+        "lead_mae_s": 0.6521403536000003,
+        "exit_flow_wape_car": 0.04878048780487805,
+        "exit_flow_wape_motorcycle": 0.14285714285714285,
+        "travel_time_mae_s": 9.888965667712123,
+        "headway_w1_per_channel_s": 0.9663302862937707,
+        "sub_half_second_share_per_channel": 0.16161616161616163,
+        "headway_median_abs_diff_s": 0.7190636264999988,
+        "stop_distance_w1_m": 2.289793223766125,
+        "green_to_move_w1_s": 1.7017017,
+        "entry_headway_w1_s": 1.1660395060180986,
+        "delayed_admission_share": 0.7954545454545454,
+        "admission_delay_median_s": 0.10010010000002012,
+        "entry_speed_mae_mps": 6.241954651573086
+       },
+       "terms": {
+        "exit_flow_wape_car": 0.3252032520325204,
+        "exit_flow_wape_motorcycle": 0.9523809523809523,
+        "lead_mae_s": 1.3042807072000007,
+        "headway_median_abs_diff_s": 2.396878754999996,
+        "headway_w1_s": 3.2211009543125693,
+        "travel_time_mae_s": 9.888965667712123
+       },
+       "sum": 18.08881028863816,
+       "trips": 132,
+       "exits": 132,
+       "collisions": 0,
+       "safety_brakes": 0
+      },
+      {
+       "clip": "A03-02",
+       "metrics": {
+        "headway_w1_s": 0.7029856089734471,
+        "sub_half_second_share": 0.07526881720430108,
+        "lead_mae_s": 1.85840421825,
+        "exit_flow_wape_car": 0.10256410256410256,
+        "exit_flow_wape_motorcycle": 0.25,
+        "travel_time_mae_s": 9.455797622126047,
+        "headway_w1_per_channel_s": 0.7029856089734471,
+        "sub_half_second_share_per_channel": 0.07526881720430108,
+        "headway_median_abs_diff_s": 0.3521230084999991,
+        "stop_distance_w1_m": 5.592722895634364,
+        "green_to_move_w1_s": 1.3513513499999998,
+        "entry_headway_w1_s": 0.7067063558430757,
+        "delayed_admission_share": 0.680672268907563,
+        "admission_delay_median_s": 0.1001000999999917,
+        "entry_speed_mae_mps": 5.210370590178705
+       },
+       "terms": {
+        "exit_flow_wape_car": 0.6837606837606838,
+        "exit_flow_wape_motorcycle": 1.6666666666666667,
+        "lead_mae_s": 3.7168084365,
+        "headway_median_abs_diff_s": 1.1737433616666637,
+        "headway_w1_s": 2.343285363244824,
+        "travel_time_mae_s": 9.455797622126047
+       },
+       "sum": 19.040062133964884,
+       "trips": 119,
+       "exits": 119,
+       "collisions": 0,
+       "safety_brakes": 0
+      },
+      {
+       "clip": "A03-03",
+       "metrics": {
+        "headway_w1_s": 0.8668624834392146,
+        "sub_half_second_share": 0.10476190476190476,
+        "lead_mae_s": 2.2083318704,
+        "exit_flow_wape_car": 0.20833333333333334,
+        "exit_flow_wape_motorcycle": 0.07692307692307693,
+        "travel_time_mae_s": 7.854762588302152,
+        "headway_w1_per_channel_s": 0.8668624834392146,
+        "sub_half_second_share_per_channel": 0.10476190476190476,
+        "headway_median_abs_diff_s": 0.11007095000000433,
+        "stop_distance_w1_m": 1.040570850066795,
+        "green_to_move_w1_s": 0.75075075,
+        "entry_headway_w1_s": 0.8626628775017544,
+        "delayed_admission_share": 0.6906474820143885,
+        "admission_delay_median_s": 0.10010010000000591,
+        "entry_speed_mae_mps": 4.535537870389964
+       },
+       "terms": {
+        "exit_flow_wape_car": 1.388888888888889,
+        "exit_flow_wape_motorcycle": 0.5128205128205129,
+        "lead_mae_s": 4.4166637408,
+        "headway_median_abs_diff_s": 0.3669031666666811,
+        "headway_w1_s": 2.8895416114640486,
+        "travel_time_mae_s": 7.854762588302152
+       },
+       "sum": 17.429580508942284,
+       "trips": 139,
+       "exits": 139,
+       "collisions": 0,
+       "safety_brakes": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "restart": 2,
+   "x": [
+    0.385942950310766,
+    0.9267839675187672,
+    0.592541946645315,
+    0.5241645891316011,
+    3.9385149730915145,
+    1.8014494680188953,
+    2.464070786447313,
+    0.8578583982734233,
+    0.3919570560360723
+   ],
+   "f": 18.27419971649664,
+   "per_seed": [
+    18.27419971649664,
+    18.59804596177246,
+    18.445189636980373
+   ],
+   "detail": [
+    {
+     "seed": 42,
+     "clips": [
+      {
+       "clip": "A03-01",
+       "metrics": {
+        "headway_w1_s": 0.9963359897626255,
+        "sub_half_second_share": 0.16161616161616163,
+        "lead_mae_s": 0.9713788209999998,
+        "exit_flow_wape_car": 0.0975609756097561,
+        "exit_flow_wape_motorcycle": 0.0989010989010989,
+        "travel_time_mae_s": 10.270607349659095,
+        "headway_w1_per_channel_s": 0.9963359897626255,
+        "sub_half_second_share_per_channel": 0.16161616161616163,
+        "headway_median_abs_diff_s": 0.660505220999994,
+        "stop_distance_w1_m": 2.2756328407549034,
+        "green_to_move_w1_s": 0.6339672999999999,
+        "entry_headway_w1_s": 1.1867081754338928,
+        "delayed_admission_share": 0.7651515151515151,
+        "admission_delay_median_s": 0.10010010000002012,
+        "entry_speed_mae_mps": 6.095265091634458
+       },
+       "terms": {
+        "exit_flow_wape_car": 0.6504065040650407,
+        "exit_flow_wape_motorcycle": 0.6593406593406593,
+        "lead_mae_s": 1.9427576419999997,
+        "headway_median_abs_diff_s": 2.2016840699999802,
+        "headway_w1_s": 3.3211199658754182,
+        "travel_time_mae_s": 10.270607349659095
+       },
+       "sum": 19.045916190940194,
+       "trips": 132,
+       "exits": 132,
+       "collisions": 0,
+       "safety_brakes": 0
+      },
+      {
+       "clip": "A03-02",
+       "metrics": {
+        "headway_w1_s": 0.6721436079726786,
+        "sub_half_second_share": 0.07526881720430108,
+        "lead_mae_s": 1.77541304375,
+        "exit_flow_wape_car": 0.10256410256410256,
+        "exit_flow_wape_motorcycle": 0.25,
+        "travel_time_mae_s": 9.204144544579826,
+        "headway_w1_per_channel_s": 0.6721436079726786,
+        "sub_half_second_share_per_channel": 0.07526881720430108,
+        "headway_median_abs_diff_s": 0.24102820999999963,
+        "stop_distance_w1_m": 3.671649040239801,
+        "green_to_move_w1_s": 0.9509509499999999,
+        "entry_headway_w1_s": 0.7350243168549111,
+        "delayed_admission_share": 0.680672268907563,
+        "admission_delay_median_s": 0.1001000999999917,
+        "entry_speed_mae_mps": 5.330283103272638
+       },
+       "terms": {
+        "exit_flow_wape_car": 0.6837606837606838,
+        "exit_flow_wape_motorcycle": 1.6666666666666667,
+        "lead_mae_s": 3.5508260875,
+        "headway_median_abs_diff_s": 0.8034273666666655,
+        "headway_w1_s": 2.2404786932422622,
+        "travel_time_mae_s": 9.204144544579826
+       },
+       "sum": 18.149304042416105,
+       "trips": 119,
+       "exits": 119,
+       "collisions": 0,
+       "safety_brakes": 0
+      },
+      {
+       "clip": "A03-03",
+       "metrics": {
+        "headway_w1_s": 0.9200089114924357,
+        "sub_half_second_share": 0.10476190476190476,
+        "lead_mae_s": 2.0646557596,
+        "exit_flow_wape_car": 0.20833333333333334,
+        "exit_flow_wape_motorcycle": 0.07692307692307693,
+        "travel_time_mae_s": 7.914797893582735,
+        "headway_w1_per_channel_s": 0.9200089114924357,
+        "sub_half_second_share_per_channel": 0.10476190476190476,
+        "headway_median_abs_diff_s": 0.18445911900001022,
+        "stop_distance_w1_m": 1.040570850066795,
+        "green_to_move_w1_s": 1.1177844499999998,
+        "entry_headway_w1_s": 0.9133214609186936,
+        "delayed_admission_share": 0.7194244604316546,
+        "admission_delay_median_s": 0.10010010000002012,
+        "entry_speed_mae_mps": 4.8091041142521975
+       },
+       "terms": {
+        "exit_flow_wape_car": 1.388888888888889,
+        "exit_flow_wape_motorcycle": 0.5128205128205129,
+        "lead_mae_s": 4.1293115192,
+        "headway_median_abs_diff_s": 0.6148637300000341,
+        "headway_w1_s": 3.0666963716414526,
+        "travel_time_mae_s": 7.914797893582735
+       },
+       "sum": 17.627378916133623,
+       "trips": 139,
+       "exits": 139,
+       "collisions": 0,
+       "safety_brakes": 0
+      }
+     ]
+    },
+    {
+     "seed": 43,
+     "clips": [
+      {
+       "clip": "A03-01",
+       "metrics": {
+        "headway_w1_s": 0.9930253493821546,
+        "sub_half_second_share": 0.16161616161616163,
+        "lead_mae_s": 0.9864862532,
+        "exit_flow_wape_car": 0.0975609756097561,
+        "exit_flow_wape_motorcycle": 0.10989010989010989,
+        "travel_time_mae_s": 10.310499256560608,
+        "headway_w1_per_channel_s": 0.9930253493821546,
+        "sub_half_second_share_per_channel": 0.16161616161616163,
+        "headway_median_abs_diff_s": 0.6939455754999955,
+        "stop_distance_w1_m": 2.107850485730759,
+        "green_to_move_w1_s": 0.5672339,
+        "entry_headway_w1_s": 1.1981677708394949,
+        "delayed_admission_share": 0.7803030303030303,
+        "admission_delay_median_s": 0.10010010000002012,
+        "entry_speed_mae_mps": 6.242533001323714
+       },
+       "terms": {
+        "exit_flow_wape_car": 0.6504065040650407,
+        "exit_flow_wape_motorcycle": 0.7326007326007327,
+        "lead_mae_s": 1.9729725064,
+        "headway_median_abs_diff_s": 2.3131519183333182,
+        "headway_w1_s": 3.3100844979405153,
+        "travel_time_mae_s": 10.310499256560608
+       },
+       "sum": 19.289715415900215,
+       "trips": 132,
+       "exits": 132,
+       "collisions": 0,
+       "safety_brakes": 0
+      },
+      {
+       "clip": "A03-02",
+       "metrics": {
+        "headway_w1_s": 0.7080689651476838,
+        "sub_half_second_share": 0.07526881720430108,
+        "lead_mae_s": 1.7136729225,
+        "exit_flow_wape_car": 0.10256410256410256,
+        "exit_flow_wape_motorcycle": 0.25,
+        "travel_time_mae_s": 9.66311380517647,
+        "headway_w1_per_channel_s": 0.7080689651476838,
+        "sub_half_second_share_per_channel": 0.07526881720430108,
+        "headway_median_abs_diff_s": 0.2627172900000012,
+        "stop_distance_w1_m": 3.7976995898752115,
+        "green_to_move_w1_s": 2.2355689,
+        "entry_headway_w1_s": 0.8067003680043783,
+        "delayed_admission_share": 0.7058823529411765,
+        "admission_delay_median_s": 0.10010010000000591,
+        "entry_speed_mae_mps": 5.353558840627025
+       },
+       "terms": {
+        "exit_flow_wape_car": 0.6837606837606838,
+        "exit_flow_wape_motorcycle": 1.6666666666666667,
+        "lead_mae_s": 3.427345845,
+        "headway_median_abs_diff_s": 0.8757243000000041,
+        "headway_w1_s": 2.3602298838256126,
+        "travel_time_mae_s": 9.66311380517647
+       },
+       "sum": 18.67684118442944,
+       "trips": 119,
+       "exits": 119,
+       "collisions": 0,
+       "safety_brakes": 0
+      },
+      {
+       "clip": "A03-03",
+       "metrics": {
+        "headway_w1_s": 0.9239155288616238,
+        "sub_half_second_share": 0.10476190476190476,
+        "lead_mae_s": 2.0045956996000003,
+        "exit_flow_wape_car": 0.20833333333333334,
+        "exit_flow_wape_motorcycle": 0.07692307692307693,
+        "travel_time_mae_s": 8.243044124539564,
+        "headway_w1_per_channel_s": 0.9239155288616238,
+        "sub_half_second_share_per_channel": 0.10476190476190476,
+        "headway_median_abs_diff_s": 0.17817537900000424,
+        "stop_distance_w1_m": 1.040570850066795,
+        "green_to_move_w1_s": 0.8408408399999998,
+        "entry_headway_w1_s": 0.9902803275025062,
+        "delayed_admission_share": 0.7122302158273381,
+        "admission_delay_median_s": 0.10010010000002012,
+        "entry_speed_mae_mps": 4.571333617031384
+       },
+       "terms": {
+        "exit_flow_wape_car": 1.388888888888889,
+        "exit_flow_wape_motorcycle": 0.5128205128205129,
+        "lead_mae_s": 4.009191399200001,
+        "headway_median_abs_diff_s": 0.5939179300000141,
+        "headway_w1_s": 3.079718429538746,
+        "travel_time_mae_s": 8.243044124539564
+       },
+       "sum": 17.827581284987726,
+       "trips": 139,
+       "exits": 139,
+       "collisions": 0,
+       "safety_brakes": 0
+      }
+     ]
+    },
+    {
+     "seed": 44,
+     "clips": [
+      {
+       "clip": "A03-01",
+       "metrics": {
+        "headway_w1_s": 1.0082277757516827,
+        "sub_half_second_share": 0.16161616161616163,
+        "lead_mae_s": 0.6709900360000003,
+        "exit_flow_wape_car": 0.04878048780487805,
+        "exit_flow_wape_motorcycle": 0.15384615384615385,
+        "travel_time_mae_s": 10.73581785123485,
+        "headway_w1_per_channel_s": 1.0082277757516827,
+        "sub_half_second_share_per_channel": 0.16161616161616163,
+        "headway_median_abs_diff_s": 0.7045237629999921,
+        "stop_distance_w1_m": 2.200784307739049,
+        "green_to_move_w1_s": 0.8341675000000001,
+        "entry_headway_w1_s": 1.2017027539308116,
+        "delayed_admission_share": 0.803030303030303,
+        "admission_delay_median_s": 0.10010010000004854,
+        "entry_speed_mae_mps": 6.314560068394449
+       },
+       "terms": {
+        "exit_flow_wape_car": 0.3252032520325204,
+        "exit_flow_wape_motorcycle": 1.0256410256410258,
+        "lead_mae_s": 1.3419800720000006,
+        "headway_median_abs_diff_s": 2.348412543333307,
+        "headway_w1_s": 3.360759252505609,
+        "travel_time_mae_s": 10.73581785123485
+       },
+       "sum": 19.13781399674731,
+       "trips": 132,
+       "exits": 132,
+       "collisions": 0,
+       "safety_brakes": 0
+      },
+      {
+       "clip": "A03-02",
+       "metrics": {
+        "headway_w1_s": 0.7360306630637474,
+        "sub_half_second_share": 0.07526881720430108,
+        "lead_mae_s": 1.4636968977499998,
+        "exit_flow_wape_car": 0.10256410256410256,
+        "exit_flow_wape_motorcycle": 0.25,
+        "travel_time_mae_s": 9.708411193907562,
+        "headway_w1_per_channel_s": 0.7360306630637474,
+        "sub_half_second_share_per_channel": 0.07526881720430108,
+        "headway_median_abs_diff_s": 0.31961780599999967,
+        "stop_distance_w1_m": 3.6509071215697135,
+        "green_to_move_w1_s": 2.002002,
+        "entry_headway_w1_s": 0.7448968745354142,
+        "delayed_admission_share": 0.6974789915966386,
+        "admission_delay_median_s": 0.1001000999999917,
+        "entry_speed_mae_mps": 5.358253894353822
+       },
+       "terms": {
+        "exit_flow_wape_car": 0.6837606837606838,
+        "exit_flow_wape_motorcycle": 1.6666666666666667,
+        "lead_mae_s": 2.9273937954999996,
+        "headway_median_abs_diff_s": 1.0653926866666656,
+        "headway_w1_s": 2.453435543545825,
+        "travel_time_mae_s": 9.708411193907562
+       },
+       "sum": 18.5050605700474,
+       "trips": 119,
+       "exits": 119,
+       "collisions": 0,
+       "safety_brakes": 0
+      },
+      {
+       "clip": "A03-03",
+       "metrics": {
+        "headway_w1_s": 0.8982650526703784,
+        "sub_half_second_share": 0.10476190476190476,
+        "lead_mae_s": 2.2047958996,
+        "exit_flow_wape_car": 0.20833333333333334,
+        "exit_flow_wape_motorcycle": 0.07692307692307693,
+        "travel_time_mae_s": 7.940586937669061,
+        "headway_w1_per_channel_s": 0.8982650526703784,
+        "sub_half_second_share_per_channel": 0.10476190476190476,
+        "headway_median_abs_diff_s": 0.13397680900000397,
+        "stop_distance_w1_m": 1.040570850066795,
+        "green_to_move_w1_s": 1.001001,
+        "entry_headway_w1_s": 0.8976129788859649,
+        "delayed_admission_share": 0.697841726618705,
+        "admission_delay_median_s": 0.10010010000002012,
+        "entry_speed_mae_mps": 4.660528980515155
+       },
+       "terms": {
+        "exit_flow_wape_car": 1.388888888888889,
+        "exit_flow_wape_motorcycle": 0.5128205128205129,
+        "lead_mae_s": 4.4095917992,
+        "headway_median_abs_diff_s": 0.4465893633333466,
+        "headway_w1_s": 2.9942168422345947,
+        "travel_time_mae_s": 7.940586937669061
+       },
+       "sum": 17.692694344146403,
+       "trips": 139,
+       "exits": 139,
+       "collisions": 0,
+       "safety_brakes": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "restart": 3,
+   "x": [
+    0.3777379521927774,
+    1.5603259849884594,
+    0.5479878539921629,
+    0.5102490531626245,
+    4.49830818873761,
+    1.457347339403437,
+    2.3428182163052407,
+    0.5509242735258065,
+    0.3984426608041778
+   ],
+   "f": 18.529124562444476,
+   "per_seed": [
+    19.307184427281587,
+    18.976655193375777,
+    18.529124562444476
+   ],
+   "detail": [
+    {
+     "seed": 42,
+     "clips": [
+      {
+       "clip": "A03-01",
+       "metrics": {
+        "headway_w1_s": 0.9521556432402526,
+        "sub_half_second_share": 0.16161616161616163,
+        "lead_mae_s": 1.0437319186000003,
+        "exit_flow_wape_car": 0.04878048780487805,
+        "exit_flow_wape_motorcycle": 0.0989010989010989,
+        "travel_time_mae_s": 9.789168353159093,
+        "headway_w1_per_channel_s": 0.9521556432402526,
+        "sub_half_second_share_per_channel": 0.16161616161616163,
+        "headway_median_abs_diff_s": 0.7117991429999933,
+        "stop_distance_w1_m": 2.337663961731663,
+        "green_to_move_w1_s": 0.7674341,
+        "entry_headway_w1_s": 1.1794727839302512,
+        "delayed_admission_share": 0.7651515151515151,
+        "admission_delay_median_s": 0.10010010000002012,
+        "entry_speed_mae_mps": 6.231817960243374
+       },
+       "terms": {
+        "exit_flow_wape_car": 0.3252032520325204,
+        "exit_flow_wape_motorcycle": 0.6593406593406593,
+        "lead_mae_s": 2.0874638372000005,
+        "headway_median_abs_diff_s": 2.3726638099999775,
+        "headway_w1_s": 3.1738521441341754,
+        "travel_time_mae_s": 9.789168353159093
+       },
+       "sum": 18.407692055866427,
+       "trips": 132,
+       "exits": 132,
+       "collisions": 0,
+       "safety_brakes": 0
+      },
+      {
+       "clip": "A03-02",
+       "metrics": {
+        "headway_w1_s": 0.7202258391019876,
+        "sub_half_second_share": 0.07526881720430108,
+        "lead_mae_s": 2.3443012000000003,
+        "exit_flow_wape_car": 0.10256410256410256,
+        "exit_flow_wape_motorcycle": 0.25,
+        "travel_time_mae_s": 9.906987283966389,
+        "headway_w1_per_channel_s": 0.7202258391019876,
+        "sub_half_second_share_per_channel": 0.07526881720430108,
+        "headway_median_abs_diff_s": 0.3519082460000007,
+        "stop_distance_w1_m": 5.542594018264806,
+        "green_to_move_w1_s": 0.8758758750000001,
+        "entry_headway_w1_s": 0.7399989624415376,
+        "delayed_admission_share": 0.6890756302521008,
+        "admission_delay_median_s": 0.10010010000000591,
+        "entry_speed_mae_mps": 5.45688993473187
+       },
+       "terms": {
+        "exit_flow_wape_car": 0.6837606837606838,
+        "exit_flow_wape_motorcycle": 1.6666666666666667,
+        "lead_mae_s": 4.688602400000001,
+        "headway_median_abs_diff_s": 1.173027486666669,
+        "headway_w1_s": 2.4007527970066254,
+        "travel_time_mae_s": 9.906987283966389
+       },
+       "sum": 20.519797318067035,
+       "trips": 119,
+       "exits": 119,
+       "collisions": 0,
+       "safety_brakes": 0
+      },
+      {
+       "clip": "A03-03",
+       "metrics": {
+        "headway_w1_s": 0.9327162106333327,
+        "sub_half_second_share": 0.10476190476190476,
+        "lead_mae_s": 2.0297815122000005,
+        "exit_flow_wape_car": 0.20833333333333334,
+        "exit_flow_wape_motorcycle": 0.10256410256410256,
+        "travel_time_mae_s": 9.076854740417268,
+        "headway_w1_per_channel_s": 0.9327162106333327,
+        "sub_half_second_share_per_channel": 0.10476190476190476,
+        "headway_median_abs_diff_s": 0.20278276050000432,
+        "stop_distance_w1_m": 1.3924888264045552,
+        "green_to_move_w1_s": 0.96096096,
+        "entry_headway_w1_s": 0.9049412335986292,
+        "delayed_admission_share": 0.7122302158273381,
+        "admission_delay_median_s": 0.10010010000002012,
+        "entry_speed_mae_mps": 4.681152783634649
+       },
+       "terms": {
+        "exit_flow_wape_car": 1.388888888888889,
+        "exit_flow_wape_motorcycle": 0.6837606837606838,
+        "lead_mae_s": 4.059563024400001,
+        "headway_median_abs_diff_s": 0.6759425350000144,
+        "headway_w1_s": 3.1090540354444425,
+        "travel_time_mae_s": 9.076854740417268
+       },
+       "sum": 18.994063907911297,
+       "trips": 139,
+       "exits": 139,
+       "collisions": 0,
+       "safety_brakes": 0
+      }
+     ]
+    },
+    {
+     "seed": 43,
+     "clips": [
+      {
+       "clip": "A03-01",
+       "metrics": {
+        "headway_w1_s": 0.9812401694289623,
+        "sub_half_second_share": 0.16161616161616163,
+        "lead_mae_s": 1.0829785570000001,
+        "exit_flow_wape_car": 0.04878048780487805,
+        "exit_flow_wape_motorcycle": 0.13186813186813187,
+        "travel_time_mae_s": 9.751540284871211,
+        "headway_w1_per_channel_s": 0.9812401694289623,
+        "sub_half_second_share_per_channel": 0.16161616161616163,
+        "headway_median_abs_diff_s": 0.717289958999995,
+        "stop_distance_w1_m": 2.1659095419121583,
+        "green_to_move_w1_s": 0.7007007000000001,
+        "entry_headway_w1_s": 1.2105029048551814,
+        "delayed_admission_share": 0.7878787878787878,
+        "admission_delay_median_s": 0.10010010000002012,
+        "entry_speed_mae_mps": 6.350954346394084
+       },
+       "terms": {
+        "exit_flow_wape_car": 0.3252032520325204,
+        "exit_flow_wape_motorcycle": 0.8791208791208792,
+        "lead_mae_s": 2.1659571140000002,
+        "headway_median_abs_diff_s": 2.3909665299999836,
+        "headway_w1_s": 3.2708005647632077,
+        "travel_time_mae_s": 9.751540284871211
+       },
+       "sum": 18.783588624787804,
+       "trips": 132,
+       "exits": 132,
+       "collisions": 0,
+       "safety_brakes": 0
+      },
+      {
+       "clip": "A03-02",
+       "metrics": {
+        "headway_w1_s": 0.762570145066145,
+        "sub_half_second_share": 0.07526881720430108,
+        "lead_mae_s": 1.9242258905,
+        "exit_flow_wape_car": 0.10256410256410256,
+        "exit_flow_wape_motorcycle": 0.25,
+        "travel_time_mae_s": 9.908228422781516,
+        "headway_w1_per_channel_s": 0.762570145066145,
+        "sub_half_second_share_per_channel": 0.07526881720430108,
+        "headway_median_abs_diff_s": 0.3844267280000011,
+        "stop_distance_w1_m": 5.556465638878336,
+        "green_to_move_w1_s": 1.5765765749999998,
+        "entry_headway_w1_s": 0.79897409187923,
+        "delayed_admission_share": 0.7058823529411765,
+        "admission_delay_median_s": 0.10010010000000591,
+        "entry_speed_mae_mps": 5.482308530364246
+       },
+       "terms": {
+        "exit_flow_wape_car": 0.6837606837606838,
+        "exit_flow_wape_motorcycle": 1.6666666666666667,
+        "lead_mae_s": 3.848451781,
+        "headway_median_abs_diff_s": 1.2814224266666705,
+        "headway_w1_s": 2.5419004835538166,
+        "travel_time_mae_s": 9.908228422781516
+       },
+       "sum": 19.930430464429353,
+       "trips": 119,
+       "exits": 119,
+       "collisions": 0,
+       "safety_brakes": 0
+      },
+      {
+       "clip": "A03-03",
+       "metrics": {
+        "headway_w1_s": 0.9181631386273809,
+        "sub_half_second_share": 0.10476190476190476,
+        "lead_mae_s": 1.9940749333999996,
+        "exit_flow_wape_car": 0.20833333333333334,
+        "exit_flow_wape_motorcycle": 0.10256410256410256,
+        "travel_time_mae_s": 8.522825931035971,
+        "headway_w1_per_channel_s": 0.9181631386273809,
+        "sub_half_second_share_per_channel": 0.10476190476190476,
+        "headway_median_abs_diff_s": 0.17153319750000584,
+        "stop_distance_w1_m": 1.0445193782861146,
+        "green_to_move_w1_s": 0.9409409399999998,
+        "entry_headway_w1_s": 0.9673421313428424,
+        "delayed_admission_share": 0.7122302158273381,
+        "admission_delay_median_s": 0.10010010000002012,
+        "entry_speed_mae_mps": 4.638170485113948
+       },
+       "terms": {
+        "exit_flow_wape_car": 1.388888888888889,
+        "exit_flow_wape_motorcycle": 0.6837606837606838,
+        "lead_mae_s": 3.9881498667999993,
+        "headway_median_abs_diff_s": 0.5717773250000195,
+        "headway_w1_s": 3.060543795424603,
+        "travel_time_mae_s": 8.522825931035971
+       },
+       "sum": 18.215946490910166,
+       "trips": 139,
+       "exits": 139,
+       "collisions": 0,
+       "safety_brakes": 0
+      }
+     ]
+    },
+    {
+     "seed": 44,
+     "clips": [
+      {
+       "clip": "A03-01",
+       "metrics": {
+        "headway_w1_s": 1.0066894003846882,
+        "sub_half_second_share": 0.16161616161616163,
+        "lead_mae_s": 0.6184633730000002,
+        "exit_flow_wape_car": 0.04878048780487805,
+        "exit_flow_wape_motorcycle": 0.12087912087912088,
+        "travel_time_mae_s": 9.962110571462125,
+        "headway_w1_per_channel_s": 1.0066894003846882,
+        "sub_half_second_share_per_channel": 0.16161616161616163,
+        "headway_median_abs_diff_s": 0.7640257629999923,
+        "stop_distance_w1_m": 2.291904041612294,
+        "green_to_move_w1_s": 1.75175175,
+        "entry_headway_w1_s": 1.2081814760361989,
+        "delayed_admission_share": 0.803030303030303,
+        "admission_delay_median_s": 0.2002001999999834,
+        "entry_speed_mae_mps": 6.423265025363911
+       },
+       "terms": {
+        "exit_flow_wape_car": 0.3252032520325204,
+        "exit_flow_wape_motorcycle": 0.8058608058608059,
+        "lead_mae_s": 1.2369267460000004,
+        "headway_median_abs_diff_s": 2.546752543333308,
+        "headway_w1_s": 3.3556313346156275,
+        "travel_time_mae_s": 9.962110571462125
+       },
+       "sum": 18.23248525330439,
+       "trips": 132,
+       "exits": 132,
+       "collisions": 0,
+       "safety_brakes": 0
+      },
+      {
+       "clip": "A03-02",
+       "metrics": {
+        "headway_w1_s": 0.7641407004157709,
+        "sub_half_second_share": 0.07526881720430108,
+        "lead_mae_s": 1.919965104,
+        "exit_flow_wape_car": 0.10256410256410256,
+        "exit_flow_wape_motorcycle": 0.21875,
+        "travel_time_mae_s": 9.9541680975126,
+        "headway_w1_per_channel_s": 0.7641407004157709,
+        "sub_half_second_share_per_channel": 0.07526881720430108,
+        "headway_median_abs_diff_s": 0.3690834900000004,
+        "stop_distance_w1_m": 5.547360404044463,
+        "green_to_move_w1_s": 1.576576575,
+        "entry_headway_w1_s": 0.7330203641084606,
+        "delayed_admission_share": 0.7058823529411765,
+        "admission_delay_median_s": 0.10010010000002012,
+        "entry_speed_mae_mps": 5.503672353543313
+       },
+       "terms": {
+        "exit_flow_wape_car": 0.6837606837606838,
+        "exit_flow_wape_motorcycle": 1.4583333333333335,
+        "lead_mae_s": 3.839930208,
+        "headway_median_abs_diff_s": 1.2302783000000015,
+        "headway_w1_s": 2.5471356680525696,
+        "travel_time_mae_s": 9.9541680975126
+       },
+       "sum": 19.71360629065919,
+       "trips": 119,
+       "exits": 119,
+       "collisions": 0,
+       "safety_brakes": 0
+      },
+      {
+       "clip": "A03-03",
+       "metrics": {
+        "headway_w1_s": 0.8976984886086354,
+        "sub_half_second_share": 0.10476190476190476,
+        "lead_mae_s": 2.2084819236,
+        "exit_flow_wape_car": 0.20833333333333334,
+        "exit_flow_wape_motorcycle": 0.07692307692307693,
+        "travel_time_mae_s": 7.884117472431649,
+        "headway_w1_per_channel_s": 0.8976984886086354,
+        "sub_half_second_share_per_channel": 0.10476190476190476,
+        "headway_median_abs_diff_s": 0.1338489380000052,
+        "stop_distance_w1_m": 1.040570850066795,
+        "green_to_move_w1_s": 0.8174841500000001,
+        "entry_headway_w1_s": 0.8856414156017542,
+        "delayed_admission_share": 0.6906474820143885,
+        "admission_delay_median_s": 0.10010010000002012,
+        "entry_speed_mae_mps": 4.684121369656823
+       },
+       "terms": {
+        "exit_flow_wape_car": 1.388888888888889,
+        "exit_flow_wape_motorcycle": 0.5128205128205129,
+        "lead_mae_s": 4.4169638472,
+        "headway_median_abs_diff_s": 0.446163126666684,
+        "headway_w1_s": 2.9923282953621184,
+        "travel_time_mae_s": 7.884117472431649
+       },
+       "sum": 17.641282143369853,
+       "trips": 139,
+       "exits": 139,
+       "collisions": 0,
+       "safety_brakes": 0
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

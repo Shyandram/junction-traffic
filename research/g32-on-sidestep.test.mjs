@@ -66,7 +66,9 @@ test("g32 a holding partial intrusion that then moves inward: a sidestep still n
 
 test("g32 N2: an oncoming body that holds a 1.0 m excursion still gets the in-lane sidestep", { skip: !cli || !nativeCore?.sampleReactionTraits }, async () => {
   const { make } = await import("../port/suite/v1/scenarios/n2-oncoming-nudge.mjs");
-  const build = buildCell(make(1.0), 1, { interaction: "on" });
+  // The sidestep is a per-vehicle draw (sidestep_probability trait, about 0.15), so whether it engages depends on the seed. v0.9 T2 moved that draw to the
+  // g27-engine-streams-v1 keys: seed 1 engaged with the old keys and no longer does; seed 2 is the first that engages with the new keys (docs/superpowers/research/2026-12-09-v09-repin.md).
+  const build = buildCell(make(1.0), 2, { interaction: "on" });
   const episode = new Episode({ build, backend: "cpp" });
   const policy = createPlanner({ build });
   let result = episode.reset();

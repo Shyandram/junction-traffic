@@ -1,0 +1,102 @@
+{
+ "schema": "v09-direct-families-v1",
+ "source": "direct-following-sensitivity.json",
+ "min_n": 10,
+ "delta_aic": 2.0,
+ "results": {
+  "speed_factor:car": {
+   "n": 32,
+   "fits": {
+    "normal": {
+     "params": {
+      "mu": 0.6581250000000001,
+      "sigma": 0.30699277075865633
+     },
+     "loglik": -7.616238512482171,
+     "aic": 19.232477024964343,
+     "ks": 0.13005256499827306
+    },
+    "lognormal": {
+     "params": {
+      "mu_log": -0.5368441426170806,
+      "sigma_log": 0.49927064991905534,
+      "median": 0.5845902277256312
+     },
+     "loglik": -5.999598237661849,
+     "aic": 15.999196475323698,
+     "ks": 0.11233728201173698
+    },
+    "shifted_lognormal": {
+     "params": {
+      "sigma_log": 0.6592421199503595,
+      "shift": 0.12138350739231149,
+      "scale": 0.44143016707154953
+     },
+     "loglik": -5.90523785297049,
+     "aic": 17.81047570594098,
+     "ks": 0.11675762888977181,
+     "shift_at_edge_of_support": false
+    }
+   },
+   "verdict": {
+    "best_by_aic": "lognormal",
+    "within_2_aic": [
+     "lognormal"
+    ],
+    "preferred": "lognormal"
+   },
+   "shifted_considered": false
+  },
+  "speed_factor:motorcycle": {
+   "n": 68,
+   "fits": {
+    "normal": {
+     "params": {
+      "mu": 0.7056197478991595,
+      "sigma": 0.29448960629785126
+     },
+     "loglik": -13.357033550951982,
+     "aic": 30.714067101903964,
+     "ks": 0.12379532496084877
+    },
+    "lognormal": {
+     "params": {
+      "mu_log": -0.4532990574427743,
+      "sigma_log": 0.48201224400165904,
+      "median": 0.6355280458120512
+     },
+     "loglik": -16.038052484053875,
+     "aic": 36.07610496810775,
+     "ks": 0.1449858382562308
+    },
+    "shifted_lognormal": {
+     "params": {
+      "sigma_log": 0.022789080447361228,
+      "shift": -12.218462431778127,
+      "scale": 12.92072697556573
+     },
+     "loglik": -13.348230812140516,
+     "aic": 32.69646162428103,
+     "ks": 0.12454899615010229,
+     "shift_at_edge_of_support": false
+    }
+   },
+   "verdict": {
+    "best_by_aic": "normal",
+    "within_2_aic": [
+     "normal"
+    ],
+    "preferred": "normal"
+   },
+   "shifted_considered": false
+  },
+  "headway_pair_median_s:car": {
+   "n": 3,
+   "status": "n < 10, not compared"
+  },
+  "headway_pair_median_s:motorcycle": {
+   "n": 8,
+   "status": "n < 10, not compared"
+  }
+ }
+}

@@ -1,0 +1,815 @@
+{
+  "schema": "v09-ankeng-scene-audit-baseline-1",
+  "day": "ankeng-2025-04-14",
+  "engine": "cpp",
+  "variant": "zipper+no-path-conflicts",
+  "behaviour_legacy": "pre-g27",
+  "requests": 3855,
+  "admitted_total": 1934,
+  "pending_at_end": 1921,
+  "on_road_at_end": 424,
+  "scored_minutes": 47,
+  "stations": {
+    "merge-section": {
+      "scored_volume": 1400,
+      "rate_vph": 1787,
+      "mean_speed_kph": 53,
+      "lanes": {
+        "0": 770,
+        "1": 630,
+        "2": 0,
+        "3": 0
+      }
+    },
+    "downstream": {
+      "scored_volume": 1398,
+      "rate_vph": 1785,
+      "mean_speed_kph": 53.7,
+      "lanes": {
+        "0": 772,
+        "1": 626,
+        "2": 0
+      }
+    },
+    "p-ws-exit": {
+      "scored_volume": 0,
+      "rate_vph": 0,
+      "mean_speed_kph": null
+    },
+    "p-es0-exit": {
+      "scored_volume": 34,
+      "rate_vph": 43,
+      "mean_speed_kph": 48.7
+    },
+    "p-es1-exit": {
+      "scored_volume": 0,
+      "rate_vph": 0,
+      "mean_speed_kph": null
+    },
+    "p-conn0-exit": {
+      "scored_volume": 0,
+      "rate_vph": 0,
+      "mean_speed_kph": null
+    },
+    "p-conn1-exit": {
+      "scored_volume": 0,
+      "rate_vph": 0,
+      "mean_speed_kph": null
+    },
+    "p-aux-mid": {
+      "scored_volume": 0,
+      "rate_vph": 0,
+      "mean_speed_kph": null
+    },
+    "p-aux-end": {
+      "scored_volume": 0,
+      "rate_vph": 0,
+      "mean_speed_kph": null
+    },
+    "p-main0-mid": {
+      "scored_volume": 773,
+      "rate_vph": 987,
+      "mean_speed_kph": 52.3
+    },
+    "p-main1-mid": {
+      "scored_volume": 631,
+      "rate_vph": 806,
+      "mean_speed_kph": 54.2
+    },
+    "p-main2-mid": {
+      "scored_volume": 24,
+      "rate_vph": 31,
+      "mean_speed_kph": 66.3
+    },
+    "p-drop0-exit": {
+      "scored_volume": 770,
+      "rate_vph": 983,
+      "mean_speed_kph": 52
+    },
+    "p-drop1-exit": {
+      "scored_volume": 628,
+      "rate_vph": 802,
+      "mean_speed_kph": 54.1
+    },
+    "p-drop2-exit": {
+      "scored_volume": 0,
+      "rate_vph": 0,
+      "mean_speed_kph": null
+    },
+    "p-tunnel0-in": {
+      "scored_volume": 771,
+      "rate_vph": 984,
+      "mean_speed_kph": 51.8
+    },
+    "p-tunnel1-in": {
+      "scored_volume": 626,
+      "rate_vph": 799,
+      "mean_speed_kph": 54
+    },
+    "p-tunnel2-in": {
+      "scored_volume": 0,
+      "rate_vph": 0,
+      "mean_speed_kph": null
+    }
+  },
+  "entries": {
+    "mainline-inlet/ankeng-before-0": {
+      "requests": 844,
+      "admitted": 844,
+      "unadmitted_at_end": 0,
+      "admitted_scored_minutes": 778,
+      "requests_scored_minutes": 778,
+      "queue_at_minute_end": {
+        "4": 0,
+        "10": 0,
+        "20": 0,
+        "30": 0,
+        "40": 0,
+        "50": 0
+      },
+      "max_queue": 0
+    },
+    "mainline-inlet/ankeng-before-1": {
+      "requests": 686,
+      "admitted": 686,
+      "unadmitted_at_end": 0,
+      "admitted_scored_minutes": 634,
+      "requests_scored_minutes": 634,
+      "queue_at_minute_end": {
+        "4": 0,
+        "10": 0,
+        "20": 0,
+        "30": 0,
+        "40": 0,
+        "50": 0
+      },
+      "max_queue": 0
+    },
+    "ramp-ws/ankeng-ramp-ws-0": {
+      "requests": 863,
+      "admitted": 65,
+      "unadmitted_at_end": 798,
+      "admitted_scored_minutes": 0,
+      "requests_scored_minutes": 796,
+      "queue_at_minute_end": {
+        "4": 24,
+        "10": 136,
+        "20": 296,
+        "30": 458,
+        "40": 622,
+        "50": 798
+      },
+      "max_queue": 798
+    },
+    "mainline-inlet/ankeng-before-2": {
+      "requests": 710,
+      "admitted": 117,
+      "unadmitted_at_end": 593,
+      "admitted_scored_minutes": 74,
+      "requests_scored_minutes": 667,
+      "queue_at_minute_end": {
+        "4": 0,
+        "10": 33,
+        "20": 183,
+        "30": 333,
+        "40": 463,
+        "50": 593
+      },
+      "max_queue": 593
+    },
+    "ramp-es/ankeng-ramp-es-0": {
+      "requests": 387,
+      "admitted": 136,
+      "unadmitted_at_end": 251,
+      "admitted_scored_minutes": 107,
+      "requests_scored_minutes": 358,
+      "queue_at_minute_end": {
+        "4": 0,
+        "10": 0,
+        "20": 22,
+        "30": 95,
+        "40": 171,
+        "50": 251
+      },
+      "max_queue": 251
+    },
+    "ramp-es/ankeng-ramp-es-1": {
+      "requests": 365,
+      "admitted": 86,
+      "unadmitted_at_end": 279,
+      "admitted_scored_minutes": 59,
+      "requests_scored_minutes": 338,
+      "queue_at_minute_end": {
+        "4": 0,
+        "10": 3,
+        "20": 71,
+        "30": 137,
+        "40": 207,
+        "50": 279
+      },
+      "max_queue": 279
+    }
+  },
+  "lanes": {
+    "ankeng-before-0": {
+      "warmup_to_end": {
+        "mean_vehicles": 14.3,
+        "mean_speed_mps": 14.1,
+        "mean_stopped": 0,
+        "upstream_most_stopped_s_m": null
+      },
+      "by_ten_minutes": {
+        "4-14": {
+          "mean_vehicles": 13.5,
+          "mean_speed_mps": 15.5,
+          "mean_stopped": 0,
+          "upstream_most_stopped_s_m": null
+        },
+        "14-24": {
+          "mean_vehicles": 15,
+          "mean_speed_mps": 13.6,
+          "mean_stopped": 0,
+          "upstream_most_stopped_s_m": null
+        },
+        "24-34": {
+          "mean_vehicles": 15,
+          "mean_speed_mps": 13.6,
+          "mean_stopped": 0,
+          "upstream_most_stopped_s_m": null
+        },
+        "34-44": {
+          "mean_vehicles": 14.4,
+          "mean_speed_mps": 14.3,
+          "mean_stopped": 0,
+          "upstream_most_stopped_s_m": null
+        },
+        "44-51": {
+          "mean_vehicles": 13.2,
+          "mean_speed_mps": 13.6,
+          "mean_stopped": 0,
+          "upstream_most_stopped_s_m": null
+        }
+      }
+    },
+    "ankeng-before-1": {
+      "warmup_to_end": {
+        "mean_vehicles": 11.4,
+        "mean_speed_mps": 14.5,
+        "mean_stopped": 0,
+        "upstream_most_stopped_s_m": 8
+      },
+      "by_ten_minutes": {
+        "4-14": {
+          "mean_vehicles": 10.8,
+          "mean_speed_mps": 16.9,
+          "mean_stopped": 0,
+          "upstream_most_stopped_s_m": null
+        },
+        "14-24": {
+          "mean_vehicles": 11.5,
+          "mean_speed_mps": 13.5,
+          "mean_stopped": 0,
+          "upstream_most_stopped_s_m": 8
+        },
+        "24-34": {
+          "mean_vehicles": 12.2,
+          "mean_speed_mps": 13.5,
+          "mean_stopped": 0,
+          "upstream_most_stopped_s_m": null
+        },
+        "34-44": {
+          "mean_vehicles": 11.7,
+          "mean_speed_mps": 15,
+          "mean_stopped": 0,
+          "upstream_most_stopped_s_m": null
+        },
+        "44-51": {
+          "mean_vehicles": 10.4,
+          "mean_speed_mps": 13.6,
+          "mean_stopped": 0,
+          "upstream_most_stopped_s_m": null
+        }
+      }
+    },
+    "ankeng-ramp-ws-0": {
+      "warmup_to_end": {
+        "mean_vehicles": 47,
+        "mean_speed_mps": 0,
+        "mean_stopped": 47,
+        "upstream_most_stopped_s_m": null
+      },
+      "by_ten_minutes": {
+        "4-14": {
+          "mean_vehicles": 47,
+          "mean_speed_mps": 0,
+          "mean_stopped": 47,
+          "upstream_most_stopped_s_m": null
+        },
+        "14-24": {
+          "mean_vehicles": 47,
+          "mean_speed_mps": 0,
+          "mean_stopped": 47,
+          "upstream_most_stopped_s_m": null
+        },
+        "24-34": {
+          "mean_vehicles": 47,
+          "mean_speed_mps": 0,
+          "mean_stopped": 47,
+          "upstream_most_stopped_s_m": null
+        },
+        "34-44": {
+          "mean_vehicles": 47,
+          "mean_speed_mps": 0,
+          "mean_stopped": 47,
+          "upstream_most_stopped_s_m": null
+        },
+        "44-51": {
+          "mean_vehicles": 47,
+          "mean_speed_mps": 0,
+          "mean_stopped": 47,
+          "upstream_most_stopped_s_m": null
+        }
+      }
+    },
+    "ankeng-before-2": {
+      "warmup_to_end": {
+        "mean_vehicles": 97.9,
+        "mean_speed_mps": 0.1,
+        "mean_stopped": 97.5,
+        "upstream_most_stopped_s_m": null
+      },
+      "by_ten_minutes": {
+        "4-14": {
+          "mean_vehicles": 82.8,
+          "mean_speed_mps": 0.4,
+          "mean_stopped": 80.7,
+          "upstream_most_stopped_s_m": null
+        },
+        "14-24": {
+          "mean_vehicles": 102,
+          "mean_speed_mps": 0,
+          "mean_stopped": 102,
+          "upstream_most_stopped_s_m": null
+        },
+        "24-34": {
+          "mean_vehicles": 102,
+          "mean_speed_mps": 0,
+          "mean_stopped": 102,
+          "upstream_most_stopped_s_m": null
+        },
+        "34-44": {
+          "mean_vehicles": 102,
+          "mean_speed_mps": 0,
+          "mean_stopped": 102,
+          "upstream_most_stopped_s_m": null
+        },
+        "44-51": {
+          "mean_vehicles": 102,
+          "mean_speed_mps": 0,
+          "mean_stopped": 102,
+          "upstream_most_stopped_s_m": null
+        }
+      }
+    },
+    "ankeng-ramp-es-0": {
+      "warmup_to_end": {
+        "mean_vehicles": 68.9,
+        "mean_speed_mps": 0.2,
+        "mean_stopped": 67.8,
+        "upstream_most_stopped_s_m": 11
+      },
+      "by_ten_minutes": {
+        "4-14": {
+          "mean_vehicles": 22.7,
+          "mean_speed_mps": 2.5,
+          "mean_stopped": 18.3,
+          "upstream_most_stopped_s_m": 11
+        },
+        "14-24": {
+          "mean_vehicles": 76.8,
+          "mean_speed_mps": 0.1,
+          "mean_stopped": 76.3,
+          "upstream_most_stopped_s_m": 14
+        },
+        "24-34": {
+          "mean_vehicles": 83,
+          "mean_speed_mps": 0,
+          "mean_stopped": 83,
+          "upstream_most_stopped_s_m": 20
+        },
+        "34-44": {
+          "mean_vehicles": 83,
+          "mean_speed_mps": 0,
+          "mean_stopped": 83,
+          "upstream_most_stopped_s_m": 20
+        },
+        "44-51": {
+          "mean_vehicles": 83,
+          "mean_speed_mps": 0,
+          "mean_stopped": 83,
+          "upstream_most_stopped_s_m": 20
+        }
+      }
+    },
+    "ankeng-ramp-es-1": {
+      "warmup_to_end": {
+        "mean_vehicles": 70.7,
+        "mean_speed_mps": 0.1,
+        "mean_stopped": 70.4,
+        "upstream_most_stopped_s_m": 9
+      },
+      "by_ten_minutes": {
+        "4-14": {
+          "mean_vehicles": 55,
+          "mean_speed_mps": 0.4,
+          "mean_stopped": 53.2,
+          "upstream_most_stopped_s_m": 9
+        },
+        "14-24": {
+          "mean_vehicles": 75,
+          "mean_speed_mps": 0,
+          "mean_stopped": 75,
+          "upstream_most_stopped_s_m": 24
+        },
+        "24-34": {
+          "mean_vehicles": 75,
+          "mean_speed_mps": 0,
+          "mean_stopped": 75,
+          "upstream_most_stopped_s_m": 24
+        },
+        "34-44": {
+          "mean_vehicles": 75,
+          "mean_speed_mps": 0,
+          "mean_stopped": 75,
+          "upstream_most_stopped_s_m": 24
+        },
+        "44-51": {
+          "mean_vehicles": 75,
+          "mean_speed_mps": 0,
+          "mean_stopped": 75,
+          "upstream_most_stopped_s_m": 24
+        }
+      }
+    },
+    "ankeng-ramp-connector-1": {
+      "warmup_to_end": {
+        "mean_vehicles": 2,
+        "mean_speed_mps": 0,
+        "mean_stopped": 2,
+        "upstream_most_stopped_s_m": 285
+      },
+      "by_ten_minutes": {
+        "4-14": {
+          "mean_vehicles": 2,
+          "mean_speed_mps": 0,
+          "mean_stopped": 2,
+          "upstream_most_stopped_s_m": 285
+        },
+        "14-24": {
+          "mean_vehicles": 2,
+          "mean_speed_mps": 0,
+          "mean_stopped": 2,
+          "upstream_most_stopped_s_m": 285
+        },
+        "24-34": {
+          "mean_vehicles": 2,
+          "mean_speed_mps": 0,
+          "mean_stopped": 2,
+          "upstream_most_stopped_s_m": 285
+        },
+        "34-44": {
+          "mean_vehicles": 2,
+          "mean_speed_mps": 0,
+          "mean_stopped": 2,
+          "upstream_most_stopped_s_m": 285
+        },
+        "44-51": {
+          "mean_vehicles": 2,
+          "mean_speed_mps": 0,
+          "mean_stopped": 2,
+          "upstream_most_stopped_s_m": 285
+        }
+      }
+    },
+    "ankeng-after-drop-2": {
+      "warmup_to_end": {
+        "mean_vehicles": 0,
+        "mean_speed_mps": null,
+        "mean_stopped": 0,
+        "upstream_most_stopped_s_m": null
+      },
+      "by_ten_minutes": {
+        "4-14": {
+          "mean_vehicles": 0,
+          "mean_speed_mps": null,
+          "mean_stopped": 0,
+          "upstream_most_stopped_s_m": null
+        },
+        "14-24": {
+          "mean_vehicles": 0,
+          "mean_speed_mps": null,
+          "mean_stopped": 0,
+          "upstream_most_stopped_s_m": null
+        },
+        "24-34": {
+          "mean_vehicles": 0,
+          "mean_speed_mps": null,
+          "mean_stopped": 0,
+          "upstream_most_stopped_s_m": null
+        },
+        "34-44": {
+          "mean_vehicles": 0,
+          "mean_speed_mps": null,
+          "mean_stopped": 0,
+          "upstream_most_stopped_s_m": null
+        },
+        "44-51": {
+          "mean_vehicles": 0,
+          "mean_speed_mps": null,
+          "mean_stopped": 0,
+          "upstream_most_stopped_s_m": null
+        }
+      }
+    },
+    "ankeng-ramp-connector-0": {
+      "warmup_to_end": {
+        "mean_vehicles": 42.8,
+        "mean_speed_mps": 0,
+        "mean_stopped": 42.8,
+        "upstream_most_stopped_s_m": null
+      },
+      "by_ten_minutes": {
+        "4-14": {
+          "mean_vehicles": 38.5,
+          "mean_speed_mps": 0.1,
+          "mean_stopped": 38.1,
+          "upstream_most_stopped_s_m": null
+        },
+        "14-24": {
+          "mean_vehicles": 44,
+          "mean_speed_mps": 0,
+          "mean_stopped": 44,
+          "upstream_most_stopped_s_m": null
+        },
+        "24-34": {
+          "mean_vehicles": 44,
+          "mean_speed_mps": 0,
+          "mean_stopped": 44,
+          "upstream_most_stopped_s_m": null
+        },
+        "34-44": {
+          "mean_vehicles": 44,
+          "mean_speed_mps": 0,
+          "mean_stopped": 44,
+          "upstream_most_stopped_s_m": null
+        },
+        "44-51": {
+          "mean_vehicles": 44,
+          "mean_speed_mps": 0,
+          "mean_stopped": 44,
+          "upstream_most_stopped_s_m": null
+        }
+      }
+    },
+    "ankeng-after-drop-1": {
+      "warmup_to_end": {
+        "mean_vehicles": 5.9,
+        "mean_speed_mps": 14.8,
+        "mean_stopped": 0,
+        "upstream_most_stopped_s_m": null
+      },
+      "by_ten_minutes": {
+        "4-14": {
+          "mean_vehicles": 5.4,
+          "mean_speed_mps": 17.2,
+          "mean_stopped": 0,
+          "upstream_most_stopped_s_m": null
+        },
+        "14-24": {
+          "mean_vehicles": 6,
+          "mean_speed_mps": 14,
+          "mean_stopped": 0,
+          "upstream_most_stopped_s_m": null
+        },
+        "24-34": {
+          "mean_vehicles": 6.1,
+          "mean_speed_mps": 14,
+          "mean_stopped": 0,
+          "upstream_most_stopped_s_m": null
+        },
+        "34-44": {
+          "mean_vehicles": 6.3,
+          "mean_speed_mps": 14.8,
+          "mean_stopped": 0,
+          "upstream_most_stopped_s_m": null
+        },
+        "44-51": {
+          "mean_vehicles": 5.5,
+          "mean_speed_mps": 14,
+          "mean_stopped": 0,
+          "upstream_most_stopped_s_m": null
+        }
+      }
+    },
+    "ankeng-before-3": {
+      "warmup_to_end": {
+        "mean_vehicles": 21,
+        "mean_speed_mps": 0,
+        "mean_stopped": 21,
+        "upstream_most_stopped_s_m": 277
+      },
+      "by_ten_minutes": {
+        "4-14": {
+          "mean_vehicles": 21,
+          "mean_speed_mps": 0,
+          "mean_stopped": 21,
+          "upstream_most_stopped_s_m": 277
+        },
+        "14-24": {
+          "mean_vehicles": 21,
+          "mean_speed_mps": 0,
+          "mean_stopped": 21,
+          "upstream_most_stopped_s_m": 277
+        },
+        "24-34": {
+          "mean_vehicles": 21,
+          "mean_speed_mps": 0,
+          "mean_stopped": 21,
+          "upstream_most_stopped_s_m": 277
+        },
+        "34-44": {
+          "mean_vehicles": 21,
+          "mean_speed_mps": 0,
+          "mean_stopped": 21,
+          "upstream_most_stopped_s_m": 277
+        },
+        "44-51": {
+          "mean_vehicles": 21,
+          "mean_speed_mps": 0,
+          "mean_stopped": 21,
+          "upstream_most_stopped_s_m": 277
+        }
+      }
+    },
+    "ankeng-after-drop-0": {
+      "warmup_to_end": {
+        "mean_vehicles": 7.4,
+        "mean_speed_mps": 14.3,
+        "mean_stopped": 0,
+        "upstream_most_stopped_s_m": null
+      },
+      "by_ten_minutes": {
+        "4-14": {
+          "mean_vehicles": 7,
+          "mean_speed_mps": 15.5,
+          "mean_stopped": 0,
+          "upstream_most_stopped_s_m": null
+        },
+        "14-24": {
+          "mean_vehicles": 7.8,
+          "mean_speed_mps": 14,
+          "mean_stopped": 0,
+          "upstream_most_stopped_s_m": null
+        },
+        "24-34": {
+          "mean_vehicles": 7.6,
+          "mean_speed_mps": 14,
+          "mean_stopped": 0,
+          "upstream_most_stopped_s_m": null
+        },
+        "34-44": {
+          "mean_vehicles": 7.7,
+          "mean_speed_mps": 14.1,
+          "mean_stopped": 0,
+          "upstream_most_stopped_s_m": null
+        },
+        "44-51": {
+          "mean_vehicles": 6.9,
+          "mean_speed_mps": 14,
+          "mean_stopped": 0,
+          "upstream_most_stopped_s_m": null
+        }
+      }
+    },
+    "ankeng-tunnel-2": {
+      "warmup_to_end": {
+        "mean_vehicles": 0,
+        "mean_speed_mps": null,
+        "mean_stopped": 0,
+        "upstream_most_stopped_s_m": null
+      },
+      "by_ten_minutes": {
+        "4-14": {
+          "mean_vehicles": 0,
+          "mean_speed_mps": null,
+          "mean_stopped": 0,
+          "upstream_most_stopped_s_m": null
+        },
+        "14-24": {
+          "mean_vehicles": 0,
+          "mean_speed_mps": null,
+          "mean_stopped": 0,
+          "upstream_most_stopped_s_m": null
+        },
+        "24-34": {
+          "mean_vehicles": 0,
+          "mean_speed_mps": null,
+          "mean_stopped": 0,
+          "upstream_most_stopped_s_m": null
+        },
+        "34-44": {
+          "mean_vehicles": 0,
+          "mean_speed_mps": null,
+          "mean_stopped": 0,
+          "upstream_most_stopped_s_m": null
+        },
+        "44-51": {
+          "mean_vehicles": 0,
+          "mean_speed_mps": null,
+          "mean_stopped": 0,
+          "upstream_most_stopped_s_m": null
+        }
+      }
+    },
+    "ankeng-tunnel-1": {
+      "warmup_to_end": {
+        "mean_vehicles": 4.2,
+        "mean_speed_mps": 14.8,
+        "mean_stopped": 0,
+        "upstream_most_stopped_s_m": null
+      },
+      "by_ten_minutes": {
+        "4-14": {
+          "mean_vehicles": 3.8,
+          "mean_speed_mps": 17.4,
+          "mean_stopped": 0,
+          "upstream_most_stopped_s_m": null
+        },
+        "14-24": {
+          "mean_vehicles": 4.4,
+          "mean_speed_mps": 14,
+          "mean_stopped": 0,
+          "upstream_most_stopped_s_m": null
+        },
+        "24-34": {
+          "mean_vehicles": 4.4,
+          "mean_speed_mps": 14,
+          "mean_stopped": 0,
+          "upstream_most_stopped_s_m": null
+        },
+        "34-44": {
+          "mean_vehicles": 4.5,
+          "mean_speed_mps": 14.8,
+          "mean_stopped": 0,
+          "upstream_most_stopped_s_m": null
+        },
+        "44-51": {
+          "mean_vehicles": 4,
+          "mean_speed_mps": 14,
+          "mean_stopped": 0,
+          "upstream_most_stopped_s_m": null
+        }
+      }
+    },
+    "ankeng-tunnel-0": {
+      "warmup_to_end": {
+        "mean_vehicles": 5.4,
+        "mean_speed_mps": 14.4,
+        "mean_stopped": 0,
+        "upstream_most_stopped_s_m": null
+      },
+      "by_ten_minutes": {
+        "4-14": {
+          "mean_vehicles": 5.1,
+          "mean_speed_mps": 15.6,
+          "mean_stopped": 0,
+          "upstream_most_stopped_s_m": null
+        },
+        "14-24": {
+          "mean_vehicles": 5.6,
+          "mean_speed_mps": 14,
+          "mean_stopped": 0,
+          "upstream_most_stopped_s_m": null
+        },
+        "24-34": {
+          "mean_vehicles": 5.5,
+          "mean_speed_mps": 14,
+          "mean_stopped": 0,
+          "upstream_most_stopped_s_m": null
+        },
+        "34-44": {
+          "mean_vehicles": 5.5,
+          "mean_speed_mps": 14.2,
+          "mean_stopped": 0,
+          "upstream_most_stopped_s_m": null
+        },
+        "44-51": {
+          "mean_vehicles": 5.1,
+          "mean_speed_mps": 14,
+          "mean_stopped": 0,
+          "upstream_most_stopped_s_m": null
+        }
+      }
+    }
+  }
+}

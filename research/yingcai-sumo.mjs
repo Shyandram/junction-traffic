@@ -47,7 +47,7 @@ function phaseProgram(scenario, links) {
   return phases;
 }
 
-export function buildSumoInputs({ scenario, period, study }) {
+export function buildSumoInputs({ scenario, period, study }, { typeOverrides } = {}) {
   const nodes = [`<node id="${TLS}" x="0" y="0" type="traffic_light" keepClear="true"/>`];
   const crossingGroups = new Map(scenario.map.signal_groups.flatMap(row => row.movement_ids.map(id => [id, row.id])));
   const cruise = scenario.arrivals[0].desired_mps;
@@ -78,9 +78,11 @@ export function buildSumoInputs({ scenario, period, study }) {
     const { id, vClass } = VEHICLE_TYPES[type];
     const { length_m, gap_m } = corridorVehicleSpacing(type), { width_m } = corridorVehicleFootprint(type);
     const braking = corridorVehicleBraking(type), acceleration = corridorVehicleAcceleration(type);
-    return `<vType id="${id}" vClass="${vClass}" carFollowModel="Krauss" length="${length_m}" width="${width_m}" ` +
-      `minGap="${gap_m}" maxSpeed="${cruise}" speedFactor="1" speedDev="0" accel="${acceleration}" ` +
-      `decel="${braking}" apparentDecel="${braking}" tau="1" sigma="0"/>`;
+    // v0.9 T23: `typeOverrides[type]` (SUMO vType attributes) replaces the corridor-matched values; apparentDecel follows an overridden decel. Absent: byte-identical.
+    const own = typeOverrides?.[type] ?? {};
+    const attrs = { id, vClass, carFollowModel: "Krauss", length: length_m, width: width_m, minGap: gap_m, maxSpeed: cruise, speedFactor: "1", speedDev: "0",
+      accel: acceleration, decel: braking, apparentDecel: own.decel ?? braking, tau: "1", sigma: "0", ...own };
+    return `<vType ${Object.entries(attrs).map(([key, value]) => `${key}="${value}"`).join(" ")}/>`;
   });
   const tripRows = [...typeRows, ...[...routeByPair].map(([pair, id]) => `<route id="${id}" edges="${pair}"/>`)];
   for (const [index, request] of scenario.arrivals.entries()) {
@@ -276,9 +278,9 @@ async function version(executable, name) {
   return banner;
 }
 
-export async function runSumoCase(input, folder, { sumo, netconvert, native }) {
+export async function runSumoCase(input, folder, { sumo, netconvert, native }, { typeOverrides } = {}) {
   await mkdir(folder);
-  const model = buildSumoInputs(input);
+  const model = buildSumoInputs(input, { typeOverrides });
   await Promise.all(Object.entries(model.files).map(([name, data]) => writeFile(join(folder, name), data)));
   const invoke = async (executable, args, stage) => {
     const result = await run(executable, args, { cwd: folder, windowsHide: true, maxBuffer: 8 * 1024 * 1024 });

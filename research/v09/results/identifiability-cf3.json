@@ -1,0 +1,1925 @@
+{
+ "schema": "v09-t16a-cf3-v1",
+ "rows": [
+  {
+   "key": "restart-1-rank-1|fit|42",
+   "point": "restart-1-rank-1",
+   "swap": "fit",
+   "seed": 42,
+   "per_clip": {
+    "A03-01": {
+     "headway_w1_s": 0.9338451922398987,
+     "sub_half_second_share": 0.16161616161616163,
+     "lead_mae_s": 1.0444615628,
+     "exit_flow_wape_car": 0.04878048780487805,
+     "exit_flow_wape_motorcycle": 0.0989010989010989,
+     "travel_time_mae_s": 9.840532818530306
+    },
+    "A03-02": {
+     "headway_w1_s": 0.6911127020589201,
+     "sub_half_second_share": 0.07526881720430108,
+     "lead_mae_s": 2.1518266095,
+     "exit_flow_wape_car": 0.10256410256410256,
+     "exit_flow_wape_motorcycle": 0.25,
+     "travel_time_mae_s": 9.1540377257563
+    },
+    "A03-03": {
+     "headway_w1_s": 0.8711873959647052,
+     "sub_half_second_share": 0.10476190476190476,
+     "lead_mae_s": 2.0882117503999997,
+     "exit_flow_wape_car": 0.20833333333333334,
+     "exit_flow_wape_motorcycle": 0.07692307692307693,
+     "travel_time_mae_s": 7.519035988956838
+    }
+   }
+  },
+  {
+   "key": "restart-1-rank-1|fit|43",
+   "point": "restart-1-rank-1",
+   "swap": "fit",
+   "seed": 43,
+   "per_clip": {
+    "A03-01": {
+     "headway_w1_s": 0.9267469349614836,
+     "sub_half_second_share": 0.16161616161616163,
+     "lead_mae_s": 1.1246526868000002,
+     "exit_flow_wape_car": 0.04878048780487805,
+     "exit_flow_wape_motorcycle": 0.0989010989010989,
+     "travel_time_mae_s": 10.175196852083335
+    },
+    "A03-02": {
+     "headway_w1_s": 0.7017739352151631,
+     "sub_half_second_share": 0.07526881720430108,
+     "lead_mae_s": 1.91048539825,
+     "exit_flow_wape_car": 0.10256410256410256,
+     "exit_flow_wape_motorcycle": 0.25,
+     "travel_time_mae_s": 9.414325242991593
+    },
+    "A03-03": {
+     "headway_w1_s": 0.844998914466106,
+     "sub_half_second_share": 0.10476190476190476,
+     "lead_mae_s": 2.0481717103999997,
+     "exit_flow_wape_car": 0.20833333333333334,
+     "exit_flow_wape_motorcycle": 0.07692307692307693,
+     "travel_time_mae_s": 7.76040523572662
+    }
+   }
+  },
+  {
+   "key": "restart-1-rank-1|fit|44",
+   "point": "restart-1-rank-1",
+   "swap": "fit",
+   "seed": 44,
+   "per_clip": {
+    "A03-01": {
+     "headway_w1_s": 0.9663302862937707,
+     "sub_half_second_share": 0.16161616161616163,
+     "lead_mae_s": 0.6521403536000003,
+     "exit_flow_wape_car": 0.04878048780487805,
+     "exit_flow_wape_motorcycle": 0.14285714285714285,
+     "travel_time_mae_s": 9.888965667712123
+    },
+    "A03-02": {
+     "headway_w1_s": 0.7029856089734471,
+     "sub_half_second_share": 0.07526881720430108,
+     "lead_mae_s": 1.85840421825,
+     "exit_flow_wape_car": 0.10256410256410256,
+     "exit_flow_wape_motorcycle": 0.25,
+     "travel_time_mae_s": 9.455797622126047
+    },
+    "A03-03": {
+     "headway_w1_s": 0.8668624834392146,
+     "sub_half_second_share": 0.10476190476190476,
+     "lead_mae_s": 2.2083318704,
+     "exit_flow_wape_car": 0.20833333333333334,
+     "exit_flow_wape_motorcycle": 0.07692307692307693,
+     "travel_time_mae_s": 7.854762588302152
+    }
+   }
+  },
+  {
+   "key": "restart-1-rank-1|fit|45",
+   "point": "restart-1-rank-1",
+   "swap": "fit",
+   "seed": 45,
+   "per_clip": {
+    "A03-01": {
+     "headway_w1_s": 0.923867235914983,
+     "sub_half_second_share": 0.16161616161616163,
+     "lead_mae_s": 1.0724755394,
+     "exit_flow_wape_car": 0.04878048780487805,
+     "exit_flow_wape_motorcycle": 0.10989010989010989,
+     "travel_time_mae_s": 9.883107811515156
+    },
+    "A03-02": {
+     "headway_w1_s": 0.7171222414668637,
+     "sub_half_second_share": 0.07526881720430108,
+     "lead_mae_s": 1.88342924325,
+     "exit_flow_wape_car": 0.10256410256410256,
+     "exit_flow_wape_motorcycle": 0.25,
+     "travel_time_mae_s": 9.45529239766386
+    },
+    "A03-03": {
+     "headway_w1_s": 0.883549326838095,
+     "sub_half_second_share": 0.10476190476190476,
+     "lead_mae_s": 2.1407759403999997,
+     "exit_flow_wape_car": 0.20833333333333334,
+     "exit_flow_wape_motorcycle": 0.10256410256410256,
+     "travel_time_mae_s": 8.08171645636691
+    }
+   }
+  },
+  {
+   "key": "restart-1-rank-1|fit|46",
+   "point": "restart-1-rank-1",
+   "swap": "fit",
+   "seed": 46,
+   "per_clip": {
+    "A03-01": {
+     "headway_w1_s": 0.9444725103794956,
+     "sub_half_second_share": 0.16161616161616163,
+     "lead_mae_s": 0.9429168826000002,
+     "exit_flow_wape_car": 0.04878048780487805,
+     "exit_flow_wape_motorcycle": 0.10989010989010989,
+     "travel_time_mae_s": 9.89048764775
+    },
+    "A03-02": {
+     "headway_w1_s": 0.666735428022503,
+     "sub_half_second_share": 0.07526881720430108,
+     "lead_mae_s": 2.1474244615,
+     "exit_flow_wape_car": 0.10256410256410256,
+     "exit_flow_wape_motorcycle": 0.25,
+     "travel_time_mae_s": 8.89656368646218
+    },
+    "A03-03": {
+     "headway_w1_s": 0.8683223623307504,
+     "sub_half_second_share": 0.10476190476190476,
+     "lead_mae_s": 2.0281516903999997,
+     "exit_flow_wape_car": 0.20833333333333334,
+     "exit_flow_wape_motorcycle": 0.07692307692307693,
+     "travel_time_mae_s": 7.411399835964026
+    }
+   }
+  },
+  {
+   "key": "restart-1-rank-1|fit|47",
+   "point": "restart-1-rank-1",
+   "swap": "fit",
+   "seed": 47,
+   "per_clip": {
+    "A03-01": {
+     "headway_w1_s": 0.9318752253199283,
+     "sub_half_second_share": 0.16161616161616163,
+     "lead_mae_s": 1.0168461876000001,
+     "exit_flow_wape_car": 0.04878048780487805,
+     "exit_flow_wape_motorcycle": 0.12087912087912088,
+     "travel_time_mae_s": 9.870120710492426
+    },
+    "A03-02": {
+     "headway_w1_s": 0.6762975549497469,
+     "sub_half_second_share": 0.07526881720430108,
+     "lead_mae_s": 2.18372954275,
+     "exit_flow_wape_car": 0.10256410256410256,
+     "exit_flow_wape_motorcycle": 0.25,
+     "travel_time_mae_s": 9.646024557672266
+    },
+    "A03-03": {
+     "headway_w1_s": 0.8549322726739493,
+     "sub_half_second_share": 0.10476190476190476,
+     "lead_mae_s": 2.0481717103999997,
+     "exit_flow_wape_car": 0.20833333333333334,
+     "exit_flow_wape_motorcycle": 0.07692307692307693,
+     "travel_time_mae_s": 7.718723058431662
+    }
+   }
+  },
+  {
+   "key": "restart-1-rank-1|fit|48",
+   "point": "restart-1-rank-1",
+   "swap": "fit",
+   "seed": 48,
+   "per_clip": {
+    "A03-01": {
+     "headway_w1_s": 0.9363577401346795,
+     "sub_half_second_share": 0.16161616161616163,
+     "lead_mae_s": 1.101973773,
+     "exit_flow_wape_car": 0.04878048780487805,
+     "exit_flow_wape_motorcycle": 0.10989010989010989,
+     "travel_time_mae_s": 9.430988615371215
+    },
+    "A03-02": {
+     "headway_w1_s": 0.6992511897767999,
+     "sub_half_second_share": 0.07526881720430108,
+     "lead_mae_s": 2.1950096,
+     "exit_flow_wape_car": 0.10256410256410256,
+     "exit_flow_wape_motorcycle": 0.25,
+     "travel_time_mae_s": 9.92612613685714
+    },
+    "A03-03": {
+     "headway_w1_s": 0.8803022565899153,
+     "sub_half_second_share": 0.10476190476190476,
+     "lead_mae_s": 2.0281516904,
+     "exit_flow_wape_car": 0.20833333333333334,
+     "exit_flow_wape_motorcycle": 0.07692307692307693,
+     "travel_time_mae_s": 7.518482060294969
+    }
+   }
+  },
+  {
+   "key": "restart-1-rank-1|fit|49",
+   "point": "restart-1-rank-1",
+   "swap": "fit",
+   "seed": 49,
+   "per_clip": {
+    "A03-01": {
+     "headway_w1_s": 0.9327848768750117,
+     "sub_half_second_share": 0.16161616161616163,
+     "lead_mae_s": 0.7987496918000003,
+     "exit_flow_wape_car": 0.04878048780487805,
+     "exit_flow_wape_motorcycle": 0.0989010989010989,
+     "travel_time_mae_s": 10.244178180204544
+    },
+    "A03-02": {
+     "headway_w1_s": 0.6952626036995826,
+     "sub_half_second_share": 0.07526881720430108,
+     "lead_mae_s": 1.9155007287499999,
+     "exit_flow_wape_car": 0.10256410256410256,
+     "exit_flow_wape_motorcycle": 0.25,
+     "travel_time_mae_s": 9.959625541747897
+    },
+    "A03-03": {
+     "headway_w1_s": 0.8489663490817922,
+     "sub_half_second_share": 0.10476190476190476,
+     "lead_mae_s": 2.1282517904000002,
+     "exit_flow_wape_car": 0.20833333333333334,
+     "exit_flow_wape_motorcycle": 0.07692307692307693,
+     "travel_time_mae_s": 7.702699343949645
+    }
+   }
+  },
+  {
+   "key": "restart-1-rank-1|fit|50",
+   "point": "restart-1-rank-1",
+   "swap": "fit",
+   "seed": 50,
+   "per_clip": {
+    "A03-01": {
+     "headway_w1_s": 0.9161081683427735,
+     "sub_half_second_share": 0.16161616161616163,
+     "lead_mae_s": 1.0612060224,
+     "exit_flow_wape_car": 0.04878048780487805,
+     "exit_flow_wape_motorcycle": 0.10989010989010989,
+     "travel_time_mae_s": 9.40808240968939
+    },
+    "A03-02": {
+     "headway_w1_s": 0.6993114683704789,
+     "sub_half_second_share": 0.07526881720430108,
+     "lead_mae_s": 2.1150015460000002,
+     "exit_flow_wape_car": 0.10256410256410256,
+     "exit_flow_wape_motorcycle": 0.21875,
+     "travel_time_mae_s": 9.66953967779831
+    },
+    "A03-03": {
+     "headway_w1_s": 0.847548140519327,
+     "sub_half_second_share": 0.10476190476190476,
+     "lead_mae_s": 2.0681917304,
+     "exit_flow_wape_car": 0.20833333333333334,
+     "exit_flow_wape_motorcycle": 0.07692307692307693,
+     "travel_time_mae_s": 7.440592172302158
+    }
+   }
+  },
+  {
+   "key": "restart-1-rank-1|fit|51",
+   "point": "restart-1-rank-1",
+   "swap": "fit",
+   "seed": 51,
+   "per_clip": {
+    "A03-01": {
+     "headway_w1_s": 0.9069821799024826,
+     "sub_half_second_share": 0.16161616161616163,
+     "lead_mae_s": 1.1998605188,
+     "exit_flow_wape_car": 0.04878048780487805,
+     "exit_flow_wape_motorcycle": 0.0989010989010989,
+     "travel_time_mae_s": 9.842142281265152
+    },
+    "A03-02": {
+     "headway_w1_s": 0.6968551763071092,
+     "sub_half_second_share": 0.07526881720430108,
+     "lead_mae_s": 1.93572118325,
+     "exit_flow_wape_car": 0.10256410256410256,
+     "exit_flow_wape_motorcycle": 0.25,
+     "travel_time_mae_s": 9.444623358092432
+    },
+    "A03-03": {
+     "headway_w1_s": 0.8705969775724776,
+     "sub_half_second_share": 0.10476190476190476,
+     "lead_mae_s": 2.0681917304,
+     "exit_flow_wape_car": 0.20833333333333334,
+     "exit_flow_wape_motorcycle": 0.07692307692307693,
+     "travel_time_mae_s": 7.481355519525177
+    }
+   }
+  },
+  {
+   "key": "restart-1-rank-1|gap|42",
+   "point": "restart-1-rank-1",
+   "swap": "gap",
+   "seed": 42,
+   "per_clip": {
+    "A03-01": {
+     "headway_w1_s": 1.0000731176320088,
+     "sub_half_second_share": 0.16161616161616163,
+     "lead_mae_s": 0.9352627900000001,
+     "exit_flow_wape_car": 0.0975609756097561,
+     "exit_flow_wape_motorcycle": 0.13186813186813187,
+     "travel_time_mae_s": 9.33359615941667
+    },
+    "A03-02": {
+     "headway_w1_s": 0.6738734752769097,
+     "sub_half_second_share": 0.07526881720430108,
+     "lead_mae_s": 1.7777530555000003,
+     "exit_flow_wape_car": 0.10256410256410256,
+     "exit_flow_wape_motorcycle": 0.25,
+     "travel_time_mae_s": 10.314698004327731
+    },
+    "A03-03": {
+     "headway_w1_s": 0.9121559482543407,
+     "sub_half_second_share": 0.10476190476190476,
+     "lead_mae_s": 1.9437381491999997,
+     "exit_flow_wape_car": 0.20833333333333334,
+     "exit_flow_wape_motorcycle": 0.07692307692307693,
+     "travel_time_mae_s": 9.321747126568352
+    }
+   }
+  },
+  {
+   "key": "restart-1-rank-1|gap|43",
+   "point": "restart-1-rank-1",
+   "swap": "gap",
+   "seed": 43,
+   "per_clip": {
+    "A03-01": {
+     "headway_w1_s": 1.0016875136114356,
+     "sub_half_second_share": 0.16161616161616163,
+     "lead_mae_s": 1.1955262756000002,
+     "exit_flow_wape_car": 0.04878048780487805,
+     "exit_flow_wape_motorcycle": 0.13186813186813187,
+     "travel_time_mae_s": 9.305043884856067
+    },
+    "A03-02": {
+     "headway_w1_s": 0.6873224486018182,
+     "sub_half_second_share": 0.07526881720430108,
+     "lead_mae_s": 1.5848965027499997,
+     "exit_flow_wape_car": 0.10256410256410256,
+     "exit_flow_wape_motorcycle": 0.25,
+     "travel_time_mae_s": 10.34474681957983
+    },
+    "A03-03": {
+     "headway_w1_s": 0.9541620769271184,
+     "sub_half_second_share": 0.10476190476190476,
+     "lead_mae_s": 1.8236180291999997,
+     "exit_flow_wape_car": 0.20833333333333334,
+     "exit_flow_wape_motorcycle": 0.07692307692307693,
+     "travel_time_mae_s": 9.487566253338137
+    }
+   }
+  },
+  {
+   "key": "restart-1-rank-1|gap|44",
+   "point": "restart-1-rank-1",
+   "swap": "gap",
+   "seed": 44,
+   "per_clip": {
+    "A03-01": {
+     "headway_w1_s": 1.0271995212440928,
+     "sub_half_second_share": 0.16161616161616163,
+     "lead_mae_s": 0.8040428180000003,
+     "exit_flow_wape_car": 0.0975609756097561,
+     "exit_flow_wape_motorcycle": 0.15384615384615385,
+     "travel_time_mae_s": 9.355090298439398
+    },
+    "A03-02": {
+     "headway_w1_s": 0.6969249068439202,
+     "sub_half_second_share": 0.07526881720430108,
+     "lead_mae_s": 1.38601978725,
+     "exit_flow_wape_car": 0.10256410256410256,
+     "exit_flow_wape_motorcycle": 0.25,
+     "travel_time_mae_s": 10.336429366428574
+    },
+    "A03-03": {
+     "headway_w1_s": 0.8965591000577028,
+     "sub_half_second_share": 0.10476190476190476,
+     "lead_mae_s": 2.2083318704,
+     "exit_flow_wape_car": 0.20833333333333334,
+     "exit_flow_wape_motorcycle": 0.07692307692307693,
+     "travel_time_mae_s": 9.039238678539578
+    }
+   }
+  },
+  {
+   "key": "restart-1-rank-1|gap|45",
+   "point": "restart-1-rank-1",
+   "swap": "gap",
+   "seed": 45,
+   "per_clip": {
+    "A03-01": {
+     "headway_w1_s": 1.0182951694529716,
+     "sub_half_second_share": 0.16161616161616163,
+     "lead_mae_s": 1.0582440146,
+     "exit_flow_wape_car": 0.0975609756097561,
+     "exit_flow_wape_motorcycle": 0.13186813186813187,
+     "travel_time_mae_s": 9.351837344931816
+    },
+    "A03-02": {
+     "headway_w1_s": 0.7327392711457088,
+     "sub_half_second_share": 0.07526881720430108,
+     "lead_mae_s": 1.92961849325,
+     "exit_flow_wape_car": 0.10256410256410256,
+     "exit_flow_wape_motorcycle": 0.21875,
+     "travel_time_mae_s": 10.897797268109244
+    },
+    "A03-03": {
+     "headway_w1_s": 0.8816460774453776,
+     "sub_half_second_share": 0.10476190476190476,
+     "lead_mae_s": 2.2483719104,
+     "exit_flow_wape_car": 0.20833333333333334,
+     "exit_flow_wape_motorcycle": 0.07692307692307693,
+     "travel_time_mae_s": 9.093802535352522
+    }
+   }
+  },
+  {
+   "key": "restart-1-rank-1|gap|46",
+   "point": "restart-1-rank-1",
+   "swap": "gap",
+   "seed": 46,
+   "per_clip": {
+    "A03-01": {
+     "headway_w1_s": 1.00009179380076,
+     "sub_half_second_share": 0.16161616161616163,
+     "lead_mae_s": 1.1567960130000001,
+     "exit_flow_wape_car": 0.0975609756097561,
+     "exit_flow_wape_motorcycle": 0.13186813186813187,
+     "travel_time_mae_s": 9.32074502241667
+    },
+    "A03-02": {
+     "headway_w1_s": 0.6802686245754359,
+     "sub_half_second_share": 0.07526881720430108,
+     "lead_mae_s": 1.7493832365,
+     "exit_flow_wape_car": 0.10256410256410256,
+     "exit_flow_wape_motorcycle": 0.25,
+     "travel_time_mae_s": 10.307003118075626
+    },
+    "A03-03": {
+     "headway_w1_s": 0.8970443773780212,
+     "sub_half_second_share": 0.10476190476190476,
+     "lead_mae_s": 2.0281516903999997,
+     "exit_flow_wape_car": 0.20833333333333334,
+     "exit_flow_wape_motorcycle": 0.07692307692307693,
+     "travel_time_mae_s": 9.046642313741009
+    }
+   }
+  },
+  {
+   "key": "restart-1-rank-1|gap|47",
+   "point": "restart-1-rank-1",
+   "swap": "gap",
+   "seed": 47,
+   "per_clip": {
+    "A03-01": {
+     "headway_w1_s": 1.0091603168051164,
+     "sub_half_second_share": 0.16161616161616163,
+     "lead_mae_s": 1.304433194,
+     "exit_flow_wape_car": 0.04878048780487805,
+     "exit_flow_wape_motorcycle": 0.15384615384615385,
+     "travel_time_mae_s": 9.309433669712124
+    },
+    "A03-02": {
+     "headway_w1_s": 0.6627863786879507,
+     "sub_half_second_share": 0.07526881720430108,
+     "lead_mae_s": 1.6395733162499997,
+     "exit_flow_wape_car": 0.10256410256410256,
+     "exit_flow_wape_motorcycle": 0.25,
+     "travel_time_mae_s": 10.336139389361337
+    },
+    "A03-03": {
+     "headway_w1_s": 0.8821071332851536,
+     "sub_half_second_share": 0.10476190476190476,
+     "lead_mae_s": 2.0481717103999997,
+     "exit_flow_wape_car": 0.20833333333333334,
+     "exit_flow_wape_motorcycle": 0.07692307692307693,
+     "travel_time_mae_s": 8.620763817913678
+    }
+   }
+  },
+  {
+   "key": "restart-1-rank-1|gap|48",
+   "point": "restart-1-rank-1",
+   "swap": "gap",
+   "seed": 48,
+   "per_clip": {
+    "A03-01": {
+     "headway_w1_s": 1.018413834821055,
+     "sub_half_second_share": 0.16161616161616163,
+     "lead_mae_s": 1.0655587506,
+     "exit_flow_wape_car": 0.0975609756097561,
+     "exit_flow_wape_motorcycle": 0.13186813186813187,
+     "travel_time_mae_s": 9.38760018229546
+    },
+    "A03-02": {
+     "headway_w1_s": 0.7156494556938771,
+     "sub_half_second_share": 0.07526881720430108,
+     "lead_mae_s": 1.9397142134999998,
+     "exit_flow_wape_car": 0.10256410256410256,
+     "exit_flow_wape_motorcycle": 0.25,
+     "travel_time_mae_s": 10.809373170941177
+    },
+    "A03-03": {
+     "headway_w1_s": 0.9144547615757866,
+     "sub_half_second_share": 0.10476190476190476,
+     "lead_mae_s": 2.0281516904,
+     "exit_flow_wape_car": 0.20833333333333334,
+     "exit_flow_wape_motorcycle": 0.07692307692307693,
+     "travel_time_mae_s": 9.099746988467627
+    }
+   }
+  },
+  {
+   "key": "restart-1-rank-1|gap|49",
+   "point": "restart-1-rank-1",
+   "swap": "gap",
+   "seed": 49,
+   "per_clip": {
+    "A03-01": {
+     "headway_w1_s": 1.0246390133422305,
+     "sub_half_second_share": 0.16161616161616163,
+     "lead_mae_s": 1.1228955182000002,
+     "exit_flow_wape_car": 0.0975609756097561,
+     "exit_flow_wape_motorcycle": 0.13186813186813187,
+     "travel_time_mae_s": 9.29673047413637
+    },
+    "A03-02": {
+     "headway_w1_s": 0.7152602878912655,
+     "sub_half_second_share": 0.07526881720430108,
+     "lead_mae_s": 1.8161142225,
+     "exit_flow_wape_car": 0.10256410256410256,
+     "exit_flow_wape_motorcycle": 0.25,
+     "travel_time_mae_s": 10.865196899831927
+    },
+    "A03-03": {
+     "headway_w1_s": 0.9039619297455194,
+     "sub_half_second_share": 0.10476190476190476,
+     "lead_mae_s": 2.1282517904000002,
+     "exit_flow_wape_car": 0.20833333333333334,
+     "exit_flow_wape_motorcycle": 0.07692307692307693,
+     "travel_time_mae_s": 9.075210358043167
+    }
+   }
+  },
+  {
+   "key": "restart-1-rank-1|gap|50",
+   "point": "restart-1-rank-1",
+   "swap": "gap",
+   "seed": 50,
+   "per_clip": {
+    "A03-01": {
+     "headway_w1_s": 0.9901923707984438,
+     "sub_half_second_share": 0.16161616161616163,
+     "lead_mae_s": 1.0753964806,
+     "exit_flow_wape_car": 0.04878048780487805,
+     "exit_flow_wape_motorcycle": 0.13186813186813187,
+     "travel_time_mae_s": 9.366141806871209
+    },
+    "A03-02": {
+     "headway_w1_s": 0.6697322485968302,
+     "sub_half_second_share": 0.07526881720430108,
+     "lead_mae_s": 1.48716582775,
+     "exit_flow_wape_car": 0.10256410256410256,
+     "exit_flow_wape_motorcycle": 0.25,
+     "travel_time_mae_s": 10.327531392680665
+    },
+    "A03-03": {
+     "headway_w1_s": 0.9022847649428566,
+     "sub_half_second_share": 0.10476190476190476,
+     "lead_mae_s": 1.7392383476,
+     "exit_flow_wape_car": 0.20833333333333334,
+     "exit_flow_wape_motorcycle": 0.07692307692307693,
+     "travel_time_mae_s": 9.29379985694964
+    }
+   }
+  },
+  {
+   "key": "restart-1-rank-1|gap|51",
+   "point": "restart-1-rank-1",
+   "swap": "gap",
+   "seed": 51,
+   "per_clip": {
+    "A03-01": {
+     "headway_w1_s": 0.9653479360668152,
+     "sub_half_second_share": 0.16161616161616163,
+     "lead_mae_s": 1.1768160330000002,
+     "exit_flow_wape_car": 0.04878048780487805,
+     "exit_flow_wape_motorcycle": 0.13186813186813187,
+     "travel_time_mae_s": 9.326832789151519
+    },
+    "A03-02": {
+     "headway_w1_s": 0.7154860978343205,
+     "sub_half_second_share": 0.07526881720430108,
+     "lead_mae_s": 2.0155425855,
+     "exit_flow_wape_car": 0.10256410256410256,
+     "exit_flow_wape_motorcycle": 0.25,
+     "travel_time_mae_s": 10.339994793873943
+    },
+    "A03-03": {
+     "headway_w1_s": 0.9109470973752213,
+     "sub_half_second_share": 0.10476190476190476,
+     "lead_mae_s": 2.0681917304,
+     "exit_flow_wape_car": 0.20833333333333334,
+     "exit_flow_wape_motorcycle": 0.07692307692307693,
+     "travel_time_mae_s": 9.04980258569065
+    }
+   }
+  },
+  {
+   "key": "restart-1-rank-1|headway|42",
+   "point": "restart-1-rank-1",
+   "swap": "headway",
+   "seed": 42,
+   "per_clip": {
+    "A03-01": {
+     "headway_w1_s": 0.928644734123737,
+     "sub_half_second_share": 0.16161616161616163,
+     "lead_mae_s": 0.8988561302000001,
+     "exit_flow_wape_car": 0.04878048780487805,
+     "exit_flow_wape_motorcycle": 0.0989010989010989,
+     "travel_time_mae_s": 9.832974892477274
+    },
+    "A03-02": {
+     "headway_w1_s": 0.6896301752540044,
+     "sub_half_second_share": 0.07526881720430108,
+     "lead_mae_s": 2.1509674367500002,
+     "exit_flow_wape_car": 0.10256410256410256,
+     "exit_flow_wape_motorcycle": 0.25,
+     "travel_time_mae_s": 9.155715416336129
+    },
+    "A03-03": {
+     "headway_w1_s": 0.871334596867786,
+     "sub_half_second_share": 0.10476190476190476,
+     "lead_mae_s": 2.0882117503999997,
+     "exit_flow_wape_car": 0.20833333333333334,
+     "exit_flow_wape_motorcycle": 0.07692307692307693,
+     "travel_time_mae_s": 7.5121247046402875
+    }
+   }
+  },
+  {
+   "key": "restart-1-rank-1|headway|43",
+   "point": "restart-1-rank-1",
+   "swap": "headway",
+   "seed": 43,
+   "per_clip": {
+    "A03-01": {
+     "headway_w1_s": 0.9222341866744073,
+     "sub_half_second_share": 0.16161616161616163,
+     "lead_mae_s": 1.0239967777999999,
+     "exit_flow_wape_car": 0.04878048780487805,
+     "exit_flow_wape_motorcycle": 0.0989010989010989,
+     "travel_time_mae_s": 10.173467310825762
+    },
+    "A03-02": {
+     "headway_w1_s": 0.7047330401225582,
+     "sub_half_second_share": 0.07526881720430108,
+     "lead_mae_s": 1.93347929325,
+     "exit_flow_wape_car": 0.10256410256410256,
+     "exit_flow_wape_motorcycle": 0.25,
+     "travel_time_mae_s": 9.41347086763025
+    },
+    "A03-03": {
+     "headway_w1_s": 0.8443752974487387,
+     "sub_half_second_share": 0.10476190476190476,
+     "lead_mae_s": 2.0481717103999997,
+     "exit_flow_wape_car": 0.20833333333333334,
+     "exit_flow_wape_motorcycle": 0.07692307692307693,
+     "travel_time_mae_s": 7.767358473302164
+    }
+   }
+  },
+  {
+   "key": "restart-1-rank-1|headway|44",
+   "point": "restart-1-rank-1",
+   "swap": "headway",
+   "seed": 44,
+   "per_clip": {
+    "A03-01": {
+     "headway_w1_s": 0.967342193401514,
+     "sub_half_second_share": 0.16161616161616163,
+     "lead_mae_s": 0.6273785490000001,
+     "exit_flow_wape_car": 0.04878048780487805,
+     "exit_flow_wape_motorcycle": 0.14285714285714285,
+     "travel_time_mae_s": 9.891976351310607
+    },
+    "A03-02": {
+     "headway_w1_s": 0.6994724919095892,
+     "sub_half_second_share": 0.07526881720430108,
+     "lead_mae_s": 1.85840421825,
+     "exit_flow_wape_car": 0.10256410256410256,
+     "exit_flow_wape_motorcycle": 0.25,
+     "travel_time_mae_s": 9.44365883342857
+    },
+    "A03-03": {
+     "headway_w1_s": 0.865336766281792,
+     "sub_half_second_share": 0.10476190476190476,
+     "lead_mae_s": 2.2083318704,
+     "exit_flow_wape_car": 0.20833333333333334,
+     "exit_flow_wape_motorcycle": 0.07692307692307693,
+     "travel_time_mae_s": 7.85483908052518
+    }
+   }
+  },
+  {
+   "key": "restart-1-rank-1|headway|45",
+   "point": "restart-1-rank-1",
+   "swap": "headway",
+   "seed": 45,
+   "per_clip": {
+    "A03-01": {
+     "headway_w1_s": 0.9262291606666666,
+     "sub_half_second_share": 0.16161616161616163,
+     "lead_mae_s": 1.1250724472,
+     "exit_flow_wape_car": 0.04878048780487805,
+     "exit_flow_wape_motorcycle": 0.10989010989010989,
+     "travel_time_mae_s": 9.899735365681824
+    },
+    "A03-02": {
+     "headway_w1_s": 0.7266005857259695,
+     "sub_half_second_share": 0.07526881720430108,
+     "lead_mae_s": 2.1950096,
+     "exit_flow_wape_car": 0.10256410256410256,
+     "exit_flow_wape_motorcycle": 0.25,
+     "travel_time_mae_s": 9.933964805436975
+    },
+    "A03-03": {
+     "headway_w1_s": 0.8804459463916664,
+     "sub_half_second_share": 0.10476190476190476,
+     "lead_mae_s": 2.1407759403999997,
+     "exit_flow_wape_car": 0.20833333333333334,
+     "exit_flow_wape_motorcycle": 0.10256410256410256,
+     "travel_time_mae_s": 8.075805349143891
+    }
+   }
+  },
+  {
+   "key": "restart-1-rank-1|headway|46",
+   "point": "restart-1-rank-1",
+   "swap": "headway",
+   "seed": 46,
+   "per_clip": {
+    "A03-01": {
+     "headway_w1_s": 0.9439520705366744,
+     "sub_half_second_share": 0.16161616161616163,
+     "lead_mae_s": 0.98244296,
+     "exit_flow_wape_car": 0.04878048780487805,
+     "exit_flow_wape_motorcycle": 0.10989010989010989,
+     "travel_time_mae_s": 9.891969486030309
+    },
+    "A03-02": {
+     "headway_w1_s": 0.6717351517024353,
+     "sub_half_second_share": 0.07526881720430108,
+     "lead_mae_s": 2.1474244615,
+     "exit_flow_wape_car": 0.10256410256410256,
+     "exit_flow_wape_motorcycle": 0.25,
+     "travel_time_mae_s": 8.887026435655455
+    },
+    "A03-03": {
+     "headway_w1_s": 0.8563200655326874,
+     "sub_half_second_share": 0.10476190476190476,
+     "lead_mae_s": 2.0281516903999997,
+     "exit_flow_wape_car": 0.20833333333333334,
+     "exit_flow_wape_motorcycle": 0.07692307692307693,
+     "travel_time_mae_s": 7.407724292129496
+    }
+   }
+  },
+  {
+   "key": "restart-1-rank-1|headway|47",
+   "point": "restart-1-rank-1",
+   "swap": "headway",
+   "seed": 47,
+   "per_clip": {
+    "A03-01": {
+     "headway_w1_s": 0.9209498880810909,
+     "sub_half_second_share": 0.16161616161616163,
+     "lead_mae_s": 1.0469259370000001,
+     "exit_flow_wape_car": 0.04878048780487805,
+     "exit_flow_wape_motorcycle": 0.12087912087912088,
+     "travel_time_mae_s": 9.809587622780302
+    },
+    "A03-02": {
+     "headway_w1_s": 0.6542493451138459,
+     "sub_half_second_share": 0.07526881720430108,
+     "lead_mae_s": 1.9472242615,
+     "exit_flow_wape_car": 0.10256410256410256,
+     "exit_flow_wape_motorcycle": 0.25,
+     "travel_time_mae_s": 9.118875470655462
+    },
+    "A03-03": {
+     "headway_w1_s": 0.830232040322598,
+     "sub_half_second_share": 0.10476190476190476,
+     "lead_mae_s": 2.0481717103999997,
+     "exit_flow_wape_car": 0.16666666666666666,
+     "exit_flow_wape_motorcycle": 0.07692307692307693,
+     "travel_time_mae_s": 7.301111326654675
+    }
+   }
+  },
+  {
+   "key": "restart-1-rank-1|headway|48",
+   "point": "restart-1-rank-1",
+   "swap": "headway",
+   "seed": 48,
+   "per_clip": {
+    "A03-01": {
+     "headway_w1_s": 0.9367534320101005,
+     "sub_half_second_share": 0.16161616161616163,
+     "lead_mae_s": 1.1129127472,
+     "exit_flow_wape_car": 0.04878048780487805,
+     "exit_flow_wape_motorcycle": 0.10989010989010989,
+     "travel_time_mae_s": 9.425801871151517
+    },
+    "A03-02": {
+     "headway_w1_s": 0.6692531776881717,
+     "sub_half_second_share": 0.07526881720430108,
+     "lead_mae_s": 2.10865446825,
+     "exit_flow_wape_car": 0.10256410256410256,
+     "exit_flow_wape_motorcycle": 0.25,
+     "travel_time_mae_s": 9.361571060798319
+    },
+    "A03-03": {
+     "headway_w1_s": 0.8855865103075623,
+     "sub_half_second_share": 0.10476190476190476,
+     "lead_mae_s": 2.0281516904,
+     "exit_flow_wape_car": 0.20833333333333334,
+     "exit_flow_wape_motorcycle": 0.07692307692307693,
+     "travel_time_mae_s": 7.505791557474816
+    }
+   }
+  },
+  {
+   "key": "restart-1-rank-1|headway|49",
+   "point": "restart-1-rank-1",
+   "swap": "headway",
+   "seed": 49,
+   "per_clip": {
+    "A03-01": {
+     "headway_w1_s": 0.9399917731279457,
+     "sub_half_second_share": 0.16161616161616163,
+     "lead_mae_s": 0.8361813334000001,
+     "exit_flow_wape_car": 0.04878048780487805,
+     "exit_flow_wape_motorcycle": 0.0989010989010989,
+     "travel_time_mae_s": 10.233696228833336
+    },
+    "A03-02": {
+     "headway_w1_s": 0.6923513253039273,
+     "sub_half_second_share": 0.07526881720430108,
+     "lead_mae_s": 1.93347636675,
+     "exit_flow_wape_car": 0.10256410256410256,
+     "exit_flow_wape_motorcycle": 0.25,
+     "travel_time_mae_s": 9.960506822764712
+    },
+    "A03-03": {
+     "headway_w1_s": 0.8498107662504196,
+     "sub_half_second_share": 0.10476190476190476,
+     "lead_mae_s": 2.1282517904000002,
+     "exit_flow_wape_car": 0.20833333333333334,
+     "exit_flow_wape_motorcycle": 0.07692307692307693,
+     "travel_time_mae_s": 7.7005929374532345
+    }
+   }
+  },
+  {
+   "key": "restart-1-rank-1|headway|50",
+   "point": "restart-1-rank-1",
+   "swap": "headway",
+   "seed": 50,
+   "per_clip": {
+    "A03-01": {
+     "headway_w1_s": 0.9216353576153198,
+     "sub_half_second_share": 0.16161616161616163,
+     "lead_mae_s": 1.0599429390000001,
+     "exit_flow_wape_car": 0.04878048780487805,
+     "exit_flow_wape_motorcycle": 0.10989010989010989,
+     "travel_time_mae_s": 9.39785600365909
+    },
+    "A03-02": {
+     "headway_w1_s": 0.7011667637917888,
+     "sub_half_second_share": 0.07526881720430108,
+     "lead_mae_s": 2.188581129,
+     "exit_flow_wape_car": 0.10256410256410256,
+     "exit_flow_wape_motorcycle": 0.21875,
+     "travel_time_mae_s": 9.670324988857148
+    },
+    "A03-03": {
+     "headway_w1_s": 0.8450683422655455,
+     "sub_half_second_share": 0.10476190476190476,
+     "lead_mae_s": 2.0681917304,
+     "exit_flow_wape_car": 0.20833333333333334,
+     "exit_flow_wape_motorcycle": 0.07692307692307693,
+     "travel_time_mae_s": 7.445937515410073
+    }
+   }
+  },
+  {
+   "key": "restart-1-rank-1|headway|51",
+   "point": "restart-1-rank-1",
+   "swap": "headway",
+   "seed": 51,
+   "per_clip": {
+    "A03-01": {
+     "headway_w1_s": 0.909644003925084,
+     "sub_half_second_share": 0.16161616161616163,
+     "lead_mae_s": 1.2201450202,
+     "exit_flow_wape_car": 0.04878048780487805,
+     "exit_flow_wape_motorcycle": 0.0989010989010989,
+     "travel_time_mae_s": 9.838391146356065
+    },
+    "A03-02": {
+     "headway_w1_s": 0.6984467049822245,
+     "sub_half_second_share": 0.07526881720430108,
+     "lead_mae_s": 1.9585043182499997,
+     "exit_flow_wape_car": 0.10256410256410256,
+     "exit_flow_wape_motorcycle": 0.25,
+     "travel_time_mae_s": 9.437466815168063
+    },
+    "A03-03": {
+     "headway_w1_s": 0.8521936050114765,
+     "sub_half_second_share": 0.10476190476190476,
+     "lead_mae_s": 2.0681917304,
+     "exit_flow_wape_car": 0.16666666666666666,
+     "exit_flow_wape_motorcycle": 0.07692307692307693,
+     "travel_time_mae_s": 7.049549368877692
+    }
+   }
+  },
+  {
+   "key": "restart-1-rank-1|acceleration|42",
+   "point": "restart-1-rank-1",
+   "swap": "acceleration",
+   "seed": 42,
+   "per_clip": {
+    "A03-01": {
+     "headway_w1_s": 1.0023810406860265,
+     "sub_half_second_share": 0.16161616161616163,
+     "lead_mae_s": 1.2251538584000001,
+     "exit_flow_wape_car": 0.14634146341463414,
+     "exit_flow_wape_motorcycle": 0.13186813186813187,
+     "travel_time_mae_s": 10.371076523098486
+    },
+    "A03-02": {
+     "headway_w1_s": 0.6630950555743906,
+     "sub_half_second_share": 0.07526881720430108,
+     "lead_mae_s": 1.77955838075,
+     "exit_flow_wape_car": 0.10256410256410256,
+     "exit_flow_wape_motorcycle": 0.25,
+     "travel_time_mae_s": 8.67877490944537
+    },
+    "A03-03": {
+     "headway_w1_s": 0.9371346213663856,
+     "sub_half_second_share": 0.10476190476190476,
+     "lead_mae_s": 1.8104215258,
+     "exit_flow_wape_car": 0.20833333333333334,
+     "exit_flow_wape_motorcycle": 0.07692307692307693,
+     "travel_time_mae_s": 7.651758577877693
+    }
+   }
+  },
+  {
+   "key": "restart-1-rank-1|acceleration|43",
+   "point": "restart-1-rank-1",
+   "swap": "acceleration",
+   "seed": 43,
+   "per_clip": {
+    "A03-01": {
+     "headway_w1_s": 0.9796047094158249,
+     "sub_half_second_share": 0.16161616161616163,
+     "lead_mae_s": 1.1948166975999999,
+     "exit_flow_wape_car": 0.0975609756097561,
+     "exit_flow_wape_motorcycle": 0.13186813186813187,
+     "travel_time_mae_s": 10.678865632386366
+    },
+    "A03-02": {
+     "headway_w1_s": 0.6950363797383137,
+     "sub_half_second_share": 0.07526881720430108,
+     "lead_mae_s": 1.52570943775,
+     "exit_flow_wape_car": 0.10256410256410256,
+     "exit_flow_wape_motorcycle": 0.21875,
+     "travel_time_mae_s": 8.99398698126891
+    },
+    "A03-03": {
+     "headway_w1_s": 0.9172719762336127,
+     "sub_half_second_share": 0.10476190476190476,
+     "lead_mae_s": 1.7887732544,
+     "exit_flow_wape_car": 0.20833333333333334,
+     "exit_flow_wape_motorcycle": 0.07692307692307693,
+     "travel_time_mae_s": 7.904177505122301
+    }
+   }
+  },
+  {
+   "key": "restart-1-rank-1|acceleration|44",
+   "point": "restart-1-rank-1",
+   "swap": "acceleration",
+   "seed": 44,
+   "per_clip": {
+    "A03-01": {
+     "headway_w1_s": 1.0153186317105922,
+     "sub_half_second_share": 0.16161616161616163,
+     "lead_mae_s": 0.9257872472000003,
+     "exit_flow_wape_car": 0.0975609756097561,
+     "exit_flow_wape_motorcycle": 0.15384615384615385,
+     "travel_time_mae_s": 10.780815660954552
+    },
+    "A03-02": {
+     "headway_w1_s": 0.7021314061717128,
+     "sub_half_second_share": 0.07526881720430108,
+     "lead_mae_s": 1.45484171875,
+     "exit_flow_wape_car": 0.10256410256410256,
+     "exit_flow_wape_motorcycle": 0.25,
+     "travel_time_mae_s": 9.003542583176468
+    },
+    "A03-03": {
+     "headway_w1_s": 0.9018810253103635,
+     "sub_half_second_share": 0.10476190476190476,
+     "lead_mae_s": 1.9712159784,
+     "exit_flow_wape_car": 0.20833333333333334,
+     "exit_flow_wape_motorcycle": 0.07692307692307693,
+     "travel_time_mae_s": 8.065889679834536
+    }
+   }
+  },
+  {
+   "key": "restart-1-rank-1|acceleration|45",
+   "point": "restart-1-rank-1",
+   "swap": "acceleration",
+   "seed": 45,
+   "per_clip": {
+    "A03-01": {
+     "headway_w1_s": 1.005785508647306,
+     "sub_half_second_share": 0.16161616161616163,
+     "lead_mae_s": 1.1513123565999999,
+     "exit_flow_wape_car": 0.0975609756097561,
+     "exit_flow_wape_motorcycle": 0.13186813186813187,
+     "travel_time_mae_s": 10.730483825363638
+    },
+    "A03-02": {
+     "headway_w1_s": 0.7206213290593029,
+     "sub_half_second_share": 0.07526881720430108,
+     "lead_mae_s": 1.7511857107500002,
+     "exit_flow_wape_car": 0.10256410256410256,
+     "exit_flow_wape_motorcycle": 0.21875,
+     "travel_time_mae_s": 9.473232873033611
+    },
+    "A03-03": {
+     "headway_w1_s": 0.9212836060511906,
+     "sub_half_second_share": 0.10476190476190476,
+     "lead_mae_s": 1.8801205739999998,
+     "exit_flow_wape_car": 0.20833333333333334,
+     "exit_flow_wape_motorcycle": 0.10256410256410256,
+     "travel_time_mae_s": 8.28297019164748
+    }
+   }
+  },
+  {
+   "key": "restart-1-rank-1|acceleration|46",
+   "point": "restart-1-rank-1",
+   "swap": "acceleration",
+   "seed": 46,
+   "per_clip": {
+    "A03-01": {
+     "headway_w1_s": 0.9845120613442759,
+     "sub_half_second_share": 0.16161616161616163,
+     "lead_mae_s": 1.2667161346,
+     "exit_flow_wape_car": 0.14634146341463414,
+     "exit_flow_wape_motorcycle": 0.10989010989010989,
+     "travel_time_mae_s": 10.512852901969694
+    },
+    "A03-02": {
+     "headway_w1_s": 0.6895015132784715,
+     "sub_half_second_share": 0.07526881720430108,
+     "lead_mae_s": 1.6643141740000003,
+     "exit_flow_wape_car": 0.10256410256410256,
+     "exit_flow_wape_motorcycle": 0.25,
+     "travel_time_mae_s": 8.980890568478992
+    },
+    "A03-03": {
+     "headway_w1_s": 0.8960862227971983,
+     "sub_half_second_share": 0.10476190476190476,
+     "lead_mae_s": 1.7538911047999999,
+     "exit_flow_wape_car": 0.20833333333333334,
+     "exit_flow_wape_motorcycle": 0.07692307692307693,
+     "travel_time_mae_s": 7.579312109532376
+    }
+   }
+  },
+  {
+   "key": "restart-1-rank-1|acceleration|47",
+   "point": "restart-1-rank-1",
+   "swap": "acceleration",
+   "seed": 47,
+   "per_clip": {
+    "A03-01": {
+     "headway_w1_s": 0.9863202455909552,
+     "sub_half_second_share": 0.16161616161616163,
+     "lead_mae_s": 1.5096338646,
+     "exit_flow_wape_car": 0.0975609756097561,
+     "exit_flow_wape_motorcycle": 0.15384615384615385,
+     "travel_time_mae_s": 10.796321887409091
+    },
+    "A03-02": {
+     "headway_w1_s": 0.6787792142149436,
+     "sub_half_second_share": 0.07526881720430108,
+     "lead_mae_s": 1.82636809025,
+     "exit_flow_wape_car": 0.10256410256410256,
+     "exit_flow_wape_motorcycle": 0.25,
+     "travel_time_mae_s": 9.168782201210085
+    },
+    "A03-03": {
+     "headway_w1_s": 0.9021005961882347,
+     "sub_half_second_share": 0.10476190476190476,
+     "lead_mae_s": 1.7585595252000004,
+     "exit_flow_wape_car": 0.20833333333333334,
+     "exit_flow_wape_motorcycle": 0.07692307692307693,
+     "travel_time_mae_s": 7.89903630223022
+    }
+   }
+  },
+  {
+   "key": "restart-1-rank-1|acceleration|48",
+   "point": "restart-1-rank-1",
+   "swap": "acceleration",
+   "seed": 48,
+   "per_clip": {
+    "A03-01": {
+     "headway_w1_s": 0.9835264542248652,
+     "sub_half_second_share": 0.16161616161616163,
+     "lead_mae_s": 1.1200536410000002,
+     "exit_flow_wape_car": 0.0975609756097561,
+     "exit_flow_wape_motorcycle": 0.13186813186813187,
+     "travel_time_mae_s": 9.503355053030303
+    },
+    "A03-02": {
+     "headway_w1_s": 0.7024656312671879,
+     "sub_half_second_share": 0.07526881720430108,
+     "lead_mae_s": 1.6332922627500002,
+     "exit_flow_wape_car": 0.10256410256410256,
+     "exit_flow_wape_motorcycle": 0.21875,
+     "travel_time_mae_s": 9.511313301621854
+    },
+    "A03-03": {
+     "headway_w1_s": 0.9198202433176458,
+     "sub_half_second_share": 0.10476190476190476,
+     "lead_mae_s": 1.7450911431999998,
+     "exit_flow_wape_car": 0.20833333333333334,
+     "exit_flow_wape_motorcycle": 0.07692307692307693,
+     "travel_time_mae_s": 7.68860461694964
+    }
+   }
+  },
+  {
+   "key": "restart-1-rank-1|acceleration|49",
+   "point": "restart-1-rank-1",
+   "swap": "acceleration",
+   "seed": 49,
+   "per_clip": {
+    "A03-01": {
+     "headway_w1_s": 0.98788401169848,
+     "sub_half_second_share": 0.16161616161616163,
+     "lead_mae_s": 0.7520710023999999,
+     "exit_flow_wape_car": 0.0975609756097561,
+     "exit_flow_wape_motorcycle": 0.13186813186813187,
+     "travel_time_mae_s": 10.282255236136365
+    },
+    "A03-02": {
+     "headway_w1_s": 0.7236927551024791,
+     "sub_half_second_share": 0.07526881720430108,
+     "lead_mae_s": 1.50577626875,
+     "exit_flow_wape_car": 0.10256410256410256,
+     "exit_flow_wape_motorcycle": 0.21875,
+     "travel_time_mae_s": 10.04600532624369
+    },
+    "A03-03": {
+     "headway_w1_s": 0.8996597814565815,
+     "sub_half_second_share": 0.10476190476190476,
+     "lead_mae_s": 1.8531885198000002,
+     "exit_flow_wape_car": 0.20833333333333334,
+     "exit_flow_wape_motorcycle": 0.07692307692307693,
+     "travel_time_mae_s": 7.862132041402878
+    }
+   }
+  },
+  {
+   "key": "restart-1-rank-1|acceleration|50",
+   "point": "restart-1-rank-1",
+   "swap": "acceleration",
+   "seed": 50,
+   "per_clip": {
+    "A03-01": {
+     "headway_w1_s": 1.018118984140488,
+     "sub_half_second_share": 0.16161616161616163,
+     "lead_mae_s": 1.3511324322000002,
+     "exit_flow_wape_car": 0.14634146341463414,
+     "exit_flow_wape_motorcycle": 0.13186813186813187,
+     "travel_time_mae_s": 10.47430975735606
+    },
+    "A03-02": {
+     "headway_w1_s": 0.717922267684588,
+     "sub_half_second_share": 0.07526881720430108,
+     "lead_mae_s": 1.8465169840000002,
+     "exit_flow_wape_car": 0.10256410256410256,
+     "exit_flow_wape_motorcycle": 0.21875,
+     "travel_time_mae_s": 9.24263805965546
+    },
+    "A03-03": {
+     "headway_w1_s": 0.9090176684358534,
+     "sub_half_second_share": 0.10476190476190476,
+     "lead_mae_s": 1.7911094734,
+     "exit_flow_wape_car": 0.20833333333333334,
+     "exit_flow_wape_motorcycle": 0.07692307692307693,
+     "travel_time_mae_s": 7.61781682093525
+    }
+   }
+  },
+  {
+   "key": "restart-1-rank-1|acceleration|51",
+   "point": "restart-1-rank-1",
+   "swap": "acceleration",
+   "seed": 51,
+   "per_clip": {
+    "A03-01": {
+     "headway_w1_s": 0.9597257937612576,
+     "sub_half_second_share": 0.16161616161616163,
+     "lead_mae_s": 1.2016664396,
+     "exit_flow_wape_car": 0.0975609756097561,
+     "exit_flow_wape_motorcycle": 0.10989010989010989,
+     "travel_time_mae_s": 9.886333860174242
+    },
+    "A03-02": {
+     "headway_w1_s": 0.7143974434066476,
+     "sub_half_second_share": 0.07526881720430108,
+     "lead_mae_s": 1.8507006782500002,
+     "exit_flow_wape_car": 0.10256410256410256,
+     "exit_flow_wape_motorcycle": 0.21875,
+     "travel_time_mae_s": 9.451488258596637
+    },
+    "A03-03": {
+     "headway_w1_s": 0.9081753275591034,
+     "sub_half_second_share": 0.10476190476190476,
+     "lead_mae_s": 1.7767899294,
+     "exit_flow_wape_car": 0.20833333333333334,
+     "exit_flow_wape_motorcycle": 0.07692307692307693,
+     "travel_time_mae_s": 7.61441157039568
+    }
+   }
+  },
+  {
+   "key": "restart-1-rank-1|start_follower|42",
+   "point": "restart-1-rank-1",
+   "swap": "start_follower",
+   "seed": 42,
+   "per_clip": {
+    "A03-01": {
+     "headway_w1_s": 0.94891873590404,
+     "sub_half_second_share": 0.16161616161616163,
+     "lead_mae_s": 1.0444615628,
+     "exit_flow_wape_car": 0.04878048780487805,
+     "exit_flow_wape_motorcycle": 0.0989010989010989,
+     "travel_time_mae_s": 9.869627815742426
+    },
+    "A03-02": {
+     "headway_w1_s": 0.7123299650334646,
+     "sub_half_second_share": 0.07526881720430108,
+     "lead_mae_s": 2.1518266095,
+     "exit_flow_wape_car": 0.10256410256410256,
+     "exit_flow_wape_motorcycle": 0.25,
+     "travel_time_mae_s": 9.179779911462184
+    },
+    "A03-03": {
+     "headway_w1_s": 0.9110435780532207,
+     "sub_half_second_share": 0.10476190476190476,
+     "lead_mae_s": 2.0882117503999997,
+     "exit_flow_wape_car": 0.20833333333333334,
+     "exit_flow_wape_motorcycle": 0.07692307692307693,
+     "travel_time_mae_s": 7.554440528266192
+    }
+   }
+  },
+  {
+   "key": "restart-1-rank-1|start_follower|43",
+   "point": "restart-1-rank-1",
+   "swap": "start_follower",
+   "seed": 43,
+   "per_clip": {
+    "A03-01": {
+     "headway_w1_s": 0.9690525118723687,
+     "sub_half_second_share": 0.16161616161616163,
+     "lead_mae_s": 1.1246526868000002,
+     "exit_flow_wape_car": 0.04878048780487805,
+     "exit_flow_wape_motorcycle": 0.13186813186813187,
+     "travel_time_mae_s": 10.221726590886368
+    },
+    "A03-02": {
+     "headway_w1_s": 0.714406994194755,
+     "sub_half_second_share": 0.07526881720430108,
+     "lead_mae_s": 1.91048539825,
+     "exit_flow_wape_car": 0.10256410256410256,
+     "exit_flow_wape_motorcycle": 0.25,
+     "travel_time_mae_s": 9.43007419217647
+    },
+    "A03-03": {
+     "headway_w1_s": 0.8895012497887945,
+     "sub_half_second_share": 0.10476190476190476,
+     "lead_mae_s": 2.0481717103999997,
+     "exit_flow_wape_car": 0.20833333333333334,
+     "exit_flow_wape_motorcycle": 0.07692307692307693,
+     "travel_time_mae_s": 7.812328229251801
+    }
+   }
+  },
+  {
+   "key": "restart-1-rank-1|start_follower|44",
+   "point": "restart-1-rank-1",
+   "swap": "start_follower",
+   "seed": 44,
+   "per_clip": {
+    "A03-01": {
+     "headway_w1_s": 0.9884324850631308,
+     "sub_half_second_share": 0.16161616161616163,
+     "lead_mae_s": 0.6521403536000003,
+     "exit_flow_wape_car": 0.0975609756097561,
+     "exit_flow_wape_motorcycle": 0.13186813186813187,
+     "travel_time_mae_s": 9.985803280992428
+    },
+    "A03-02": {
+     "headway_w1_s": 0.7177831382527972,
+     "sub_half_second_share": 0.07526881720430108,
+     "lead_mae_s": 1.85840421825,
+     "exit_flow_wape_car": 0.10256410256410256,
+     "exit_flow_wape_motorcycle": 0.25,
+     "travel_time_mae_s": 9.482229942932769
+    },
+    "A03-03": {
+     "headway_w1_s": 0.889326768698039,
+     "sub_half_second_share": 0.10476190476190476,
+     "lead_mae_s": 2.2083318704,
+     "exit_flow_wape_car": 0.20833333333333334,
+     "exit_flow_wape_motorcycle": 0.07692307692307693,
+     "travel_time_mae_s": 7.912837056827334
+    }
+   }
+  },
+  {
+   "key": "restart-1-rank-1|start_follower|45",
+   "point": "restart-1-rank-1",
+   "swap": "start_follower",
+   "seed": 45,
+   "per_clip": {
+    "A03-01": {
+     "headway_w1_s": 0.9938799939806394,
+     "sub_half_second_share": 0.16161616161616163,
+     "lead_mae_s": 1.0724755394,
+     "exit_flow_wape_car": 0.0975609756097561,
+     "exit_flow_wape_motorcycle": 0.13186813186813187,
+     "travel_time_mae_s": 10.001043929469706
+    },
+    "A03-02": {
+     "headway_w1_s": 0.7232729814003725,
+     "sub_half_second_share": 0.07526881720430108,
+     "lead_mae_s": 1.88342924325,
+     "exit_flow_wape_car": 0.10256410256410256,
+     "exit_flow_wape_motorcycle": 0.25,
+     "travel_time_mae_s": 9.439278674596634
+    },
+    "A03-03": {
+     "headway_w1_s": 0.9198571519202373,
+     "sub_half_second_share": 0.10476190476190476,
+     "lead_mae_s": 2.1407759403999997,
+     "exit_flow_wape_car": 0.20833333333333334,
+     "exit_flow_wape_motorcycle": 0.10256410256410256,
+     "travel_time_mae_s": 8.14296329480576
+    }
+   }
+  },
+  {
+   "key": "restart-1-rank-1|start_follower|46",
+   "point": "restart-1-rank-1",
+   "swap": "start_follower",
+   "seed": 46,
+   "per_clip": {
+    "A03-01": {
+     "headway_w1_s": 0.953602243388841,
+     "sub_half_second_share": 0.16161616161616163,
+     "lead_mae_s": 0.9429168826000002,
+     "exit_flow_wape_car": 0.04878048780487805,
+     "exit_flow_wape_motorcycle": 0.10989010989010989,
+     "travel_time_mae_s": 9.979346430856063
+    },
+    "A03-02": {
+     "headway_w1_s": 0.6627301267973621,
+     "sub_half_second_share": 0.07526881720430108,
+     "lead_mae_s": 2.1474244615,
+     "exit_flow_wape_car": 0.10256410256410256,
+     "exit_flow_wape_motorcycle": 0.25,
+     "travel_time_mae_s": 8.881408996260506
+    },
+    "A03-03": {
+     "headway_w1_s": 0.873185414571428,
+     "sub_half_second_share": 0.10476190476190476,
+     "lead_mae_s": 2.0281516903999997,
+     "exit_flow_wape_car": 0.20833333333333334,
+     "exit_flow_wape_motorcycle": 0.07692307692307693,
+     "travel_time_mae_s": 7.456328738431655
+    }
+   }
+  },
+  {
+   "key": "restart-1-rank-1|start_follower|47",
+   "point": "restart-1-rank-1",
+   "swap": "start_follower",
+   "seed": 47,
+   "per_clip": {
+    "A03-01": {
+     "headway_w1_s": 0.9743774003186062,
+     "sub_half_second_share": 0.16161616161616163,
+     "lead_mae_s": 1.0168461876000001,
+     "exit_flow_wape_car": 0.04878048780487805,
+     "exit_flow_wape_motorcycle": 0.13186813186813187,
+     "travel_time_mae_s": 9.906639770545457
+    },
+    "A03-02": {
+     "headway_w1_s": 0.6871157936526217,
+     "sub_half_second_share": 0.07526881720430108,
+     "lead_mae_s": 2.18372954275,
+     "exit_flow_wape_car": 0.10256410256410256,
+     "exit_flow_wape_motorcycle": 0.25,
+     "travel_time_mae_s": 9.661681254789913
+    },
+    "A03-03": {
+     "headway_w1_s": 0.8775054307899152,
+     "sub_half_second_share": 0.10476190476190476,
+     "lead_mae_s": 2.0481717103999997,
+     "exit_flow_wape_car": 0.20833333333333334,
+     "exit_flow_wape_motorcycle": 0.07692307692307693,
+     "travel_time_mae_s": 7.748313925647489
+    }
+   }
+  },
+  {
+   "key": "restart-1-rank-1|start_follower|48",
+   "point": "restart-1-rank-1",
+   "swap": "start_follower",
+   "seed": 48,
+   "per_clip": {
+    "A03-01": {
+     "headway_w1_s": 0.9688204599149828,
+     "sub_half_second_share": 0.16161616161616163,
+     "lead_mae_s": 1.101973773,
+     "exit_flow_wape_car": 0.0975609756097561,
+     "exit_flow_wape_motorcycle": 0.13186813186813187,
+     "travel_time_mae_s": 9.525159715863637
+    },
+    "A03-02": {
+     "headway_w1_s": 0.7126209349035518,
+     "sub_half_second_share": 0.07526881720430108,
+     "lead_mae_s": 2.1950096,
+     "exit_flow_wape_car": 0.10256410256410256,
+     "exit_flow_wape_motorcycle": 0.25,
+     "travel_time_mae_s": 9.977834243941178
+    },
+    "A03-03": {
+     "headway_w1_s": 0.8986099077831927,
+     "sub_half_second_share": 0.10476190476190476,
+     "lead_mae_s": 2.0281516904,
+     "exit_flow_wape_car": 0.20833333333333334,
+     "exit_flow_wape_motorcycle": 0.07692307692307693,
+     "travel_time_mae_s": 7.5863062880143906
+    }
+   }
+  },
+  {
+   "key": "restart-1-rank-1|start_follower|49",
+   "point": "restart-1-rank-1",
+   "swap": "start_follower",
+   "seed": 49,
+   "per_clip": {
+    "A03-01": {
+     "headway_w1_s": 0.9860761188729352,
+     "sub_half_second_share": 0.16161616161616163,
+     "lead_mae_s": 0.7987496918000003,
+     "exit_flow_wape_car": 0.0975609756097561,
+     "exit_flow_wape_motorcycle": 0.13186813186813187,
+     "travel_time_mae_s": 10.318453927219691
+    },
+    "A03-02": {
+     "headway_w1_s": 0.7053287330261131,
+     "sub_half_second_share": 0.07526881720430108,
+     "lead_mae_s": 1.9155007287499999,
+     "exit_flow_wape_car": 0.10256410256410256,
+     "exit_flow_wape_motorcycle": 0.25,
+     "travel_time_mae_s": 9.942648658521007
+    },
+    "A03-03": {
+     "headway_w1_s": 0.8822148426151256,
+     "sub_half_second_share": 0.10476190476190476,
+     "lead_mae_s": 2.1282517904000002,
+     "exit_flow_wape_car": 0.20833333333333334,
+     "exit_flow_wape_motorcycle": 0.07692307692307693,
+     "travel_time_mae_s": 7.707514856776981
+    }
+   }
+  },
+  {
+   "key": "restart-1-rank-1|start_follower|50",
+   "point": "restart-1-rank-1",
+   "swap": "start_follower",
+   "seed": 50,
+   "per_clip": {
+    "A03-01": {
+     "headway_w1_s": 0.940852832506278,
+     "sub_half_second_share": 0.16161616161616163,
+     "lead_mae_s": 1.0612060224,
+     "exit_flow_wape_car": 0.04878048780487805,
+     "exit_flow_wape_motorcycle": 0.13186813186813187,
+     "travel_time_mae_s": 9.480181385128793
+    },
+    "A03-02": {
+     "headway_w1_s": 0.7275541039169111,
+     "sub_half_second_share": 0.07526881720430108,
+     "lead_mae_s": 2.1150015460000002,
+     "exit_flow_wape_car": 0.10256410256410256,
+     "exit_flow_wape_motorcycle": 0.21875,
+     "travel_time_mae_s": 9.730096395226878
+    },
+    "A03-03": {
+     "headway_w1_s": 0.8538935171596629,
+     "sub_half_second_share": 0.10476190476190476,
+     "lead_mae_s": 2.0681917304,
+     "exit_flow_wape_car": 0.20833333333333334,
+     "exit_flow_wape_motorcycle": 0.07692307692307693,
+     "travel_time_mae_s": 7.496782552251804
+    }
+   }
+  },
+  {
+   "key": "restart-1-rank-1|start_follower|51",
+   "point": "restart-1-rank-1",
+   "swap": "start_follower",
+   "seed": 51,
+   "per_clip": {
+    "A03-01": {
+     "headway_w1_s": 0.9383404677631455,
+     "sub_half_second_share": 0.16161616161616163,
+     "lead_mae_s": 1.1998605188,
+     "exit_flow_wape_car": 0.0975609756097561,
+     "exit_flow_wape_motorcycle": 0.10989010989010989,
+     "travel_time_mae_s": 9.920175646234842
+    },
+    "A03-02": {
+     "headway_w1_s": 0.7081500992888956,
+     "sub_half_second_share": 0.07526881720430108,
+     "lead_mae_s": 1.93572118325,
+     "exit_flow_wape_car": 0.10256410256410256,
+     "exit_flow_wape_motorcycle": 0.25,
+     "travel_time_mae_s": 9.432480469546215
+    },
+    "A03-03": {
+     "headway_w1_s": 0.8837594254400322,
+     "sub_half_second_share": 0.10476190476190476,
+     "lead_mae_s": 2.0681917304,
+     "exit_flow_wape_car": 0.20833333333333334,
+     "exit_flow_wape_motorcycle": 0.07692307692307693,
+     "travel_time_mae_s": 7.511938580474821
+    }
+   }
+  },
+  {
+   "key": "restart-1-rank-1|comfort_decel|42",
+   "point": "restart-1-rank-1",
+   "swap": "comfort_decel",
+   "seed": 42,
+   "per_clip": {
+    "A03-01": {
+     "headway_w1_s": 0.8166976538858399,
+     "sub_half_second_share": 0.16161616161616163,
+     "lead_mae_s": 1.0316035184,
+     "exit_flow_wape_car": 0.04878048780487805,
+     "exit_flow_wape_motorcycle": 0.054945054945054944,
+     "travel_time_mae_s": 8.648833005840915
+    },
+    "A03-02": {
+     "headway_w1_s": 0.6144374001990875,
+     "sub_half_second_share": 0.07526881720430108,
+     "lead_mae_s": 1.9038660105,
+     "exit_flow_wape_car": 0.10256410256410256,
+     "exit_flow_wape_motorcycle": 0.1875,
+     "travel_time_mae_s": 8.293052362773105
+    },
+    "A03-03": {
+     "headway_w1_s": 0.7373056031512596,
+     "sub_half_second_share": 0.10476190476190476,
+     "lead_mae_s": 1.8652609865999998,
+     "exit_flow_wape_car": 0.16666666666666666,
+     "exit_flow_wape_motorcycle": 0.07692307692307693,
+     "travel_time_mae_s": 7.181920531374097
+    }
+   }
+  },
+  {
+   "key": "restart-1-rank-1|comfort_decel|43",
+   "point": "restart-1-rank-1",
+   "swap": "comfort_decel",
+   "seed": 43,
+   "per_clip": {
+    "A03-01": {
+     "headway_w1_s": 0.799390287672479,
+     "sub_half_second_share": 0.16161616161616163,
+     "lead_mae_s": 1.1152638786,
+     "exit_flow_wape_car": 0.04878048780487805,
+     "exit_flow_wape_motorcycle": 0.06593406593406594,
+     "travel_time_mae_s": 8.775109489318186
+    },
+    "A03-02": {
+     "headway_w1_s": 0.6307510815730741,
+     "sub_half_second_share": 0.07526881720430108,
+     "lead_mae_s": 1.7970741110000001,
+     "exit_flow_wape_car": 0.10256410256410256,
+     "exit_flow_wape_motorcycle": 0.1875,
+     "travel_time_mae_s": 8.03905020214286
+    },
+    "A03-03": {
+     "headway_w1_s": 0.7260816193675066,
+     "sub_half_second_share": 0.10476190476190476,
+     "lead_mae_s": 1.8252209465999996,
+     "exit_flow_wape_car": 0.16666666666666666,
+     "exit_flow_wape_motorcycle": 0.07692307692307693,
+     "travel_time_mae_s": 7.269667991489203
+    }
+   }
+  },
+  {
+   "key": "restart-1-rank-1|comfort_decel|44",
+   "point": "restart-1-rank-1",
+   "swap": "comfort_decel",
+   "seed": 44,
+   "per_clip": {
+    "A03-01": {
+     "headway_w1_s": 0.8418707025816655,
+     "sub_half_second_share": 0.16161616161616163,
+     "lead_mae_s": 1.0250246858000003,
+     "exit_flow_wape_car": 0.04878048780487805,
+     "exit_flow_wape_motorcycle": 0.13186813186813187,
+     "travel_time_mae_s": 8.507606934227276
+    },
+    "A03-02": {
+     "headway_w1_s": 0.6421838239302704,
+     "sub_half_second_share": 0.07526881720430108,
+     "lead_mae_s": 1.8718017222499999,
+     "exit_flow_wape_car": 0.10256410256410256,
+     "exit_flow_wape_motorcycle": 0.1875,
+     "travel_time_mae_s": 8.555012038932771
+    },
+    "A03-03": {
+     "headway_w1_s": 0.7334428483462463,
+     "sub_half_second_share": 0.10476190476190476,
+     "lead_mae_s": 1.9853811065999998,
+     "exit_flow_wape_car": 0.16666666666666666,
+     "exit_flow_wape_motorcycle": 0.07692307692307693,
+     "travel_time_mae_s": 6.711058375798558
+    }
+   }
+  },
+  {
+   "key": "restart-1-rank-1|comfort_decel|45",
+   "point": "restart-1-rank-1",
+   "swap": "comfort_decel",
+   "seed": 45,
+   "per_clip": {
+    "A03-01": {
+     "headway_w1_s": 0.8482672540325683,
+     "sub_half_second_share": 0.16161616161616163,
+     "lead_mae_s": 1.2749581258,
+     "exit_flow_wape_car": 0.0975609756097561,
+     "exit_flow_wape_motorcycle": 0.08791208791208792,
+     "travel_time_mae_s": 9.179858698545456
+    },
+    "A03-02": {
+     "headway_w1_s": 0.6547647402883674,
+     "sub_half_second_share": 0.07526881720430108,
+     "lead_mae_s": 1.8320584389999999,
+     "exit_flow_wape_car": 0.10256410256410256,
+     "exit_flow_wape_motorcycle": 0.1875,
+     "travel_time_mae_s": 8.573178360823531
+    },
+    "A03-03": {
+     "headway_w1_s": 0.7006995669310921,
+     "sub_half_second_share": 0.10476190476190476,
+     "lead_mae_s": 2.0254211466,
+     "exit_flow_wape_car": 0.16666666666666666,
+     "exit_flow_wape_motorcycle": 0.07692307692307693,
+     "travel_time_mae_s": 7.17488608553957
+    }
+   }
+  },
+  {
+   "key": "restart-1-rank-1|comfort_decel|46",
+   "point": "restart-1-rank-1",
+   "swap": "comfort_decel",
+   "seed": 46,
+   "per_clip": {
+    "A03-01": {
+     "headway_w1_s": 0.8083202303823137,
+     "sub_half_second_share": 0.16161616161616163,
+     "lead_mae_s": 1.1378431426,
+     "exit_flow_wape_car": 0.04878048780487805,
+     "exit_flow_wape_motorcycle": 0.0989010989010989,
+     "travel_time_mae_s": 8.702572545954549
+    },
+    "A03-02": {
+     "headway_w1_s": 0.6182540099149563,
+     "sub_half_second_share": 0.07526881720430108,
+     "lead_mae_s": 2.25880461825,
+     "exit_flow_wape_car": 0.10256410256410256,
+     "exit_flow_wape_motorcycle": 0.1875,
+     "travel_time_mae_s": 8.559416312201678
+    },
+    "A03-03": {
+     "headway_w1_s": 0.7427028139109237,
+     "sub_half_second_share": 0.10476190476190476,
+     "lead_mae_s": 1.8052009266000002,
+     "exit_flow_wape_car": 0.20833333333333334,
+     "exit_flow_wape_motorcycle": 0.07692307692307693,
+     "travel_time_mae_s": 6.952477213618701
+    }
+   }
+  },
+  {
+   "key": "restart-1-rank-1|comfort_decel|47",
+   "point": "restart-1-rank-1",
+   "swap": "comfort_decel",
+   "seed": 47,
+   "per_clip": {
+    "A03-01": {
+     "headway_w1_s": 0.831985574407852,
+     "sub_half_second_share": 0.16161616161616163,
+     "lead_mae_s": 1.1200490532000003,
+     "exit_flow_wape_car": 0.04878048780487805,
+     "exit_flow_wape_motorcycle": 0.10989010989010989,
+     "travel_time_mae_s": 8.647668832992425
+    },
+    "A03-02": {
+     "headway_w1_s": 0.5950557005818515,
+     "sub_half_second_share": 0.07526881720430108,
+     "lead_mae_s": 1.8721491865000002,
+     "exit_flow_wape_car": 0.10256410256410256,
+     "exit_flow_wape_motorcycle": 0.1875,
+     "travel_time_mae_s": 8.263767898966389
+    },
+    "A03-03": {
+     "headway_w1_s": 0.7256889894324924,
+     "sub_half_second_share": 0.10476190476190476,
+     "lead_mae_s": 1.8252209465999996,
+     "exit_flow_wape_car": 0.16666666666666666,
+     "exit_flow_wape_motorcycle": 0.07692307692307693,
+     "travel_time_mae_s": 7.368448539323738
+    }
+   }
+  },
+  {
+   "key": "restart-1-rank-1|comfort_decel|48",
+   "point": "restart-1-rank-1",
+   "swap": "comfort_decel",
+   "seed": 48,
+   "per_clip": {
+    "A03-01": {
+     "headway_w1_s": 0.809277058681151,
+     "sub_half_second_share": 0.16161616161616163,
+     "lead_mae_s": 0.9334742626000001,
+     "exit_flow_wape_car": 0.04878048780487805,
+     "exit_flow_wape_motorcycle": 0.07692307692307693,
+     "travel_time_mae_s": 8.731351012992425
+    },
+    "A03-02": {
+     "headway_w1_s": 0.6131434438781366,
+     "sub_half_second_share": 0.07526881720430108,
+     "lead_mae_s": 2.09277542975,
+     "exit_flow_wape_car": 0.10256410256410256,
+     "exit_flow_wape_motorcycle": 0.1875,
+     "travel_time_mae_s": 8.510561986596638
+    },
+    "A03-03": {
+     "headway_w1_s": 0.7572936888812322,
+     "sub_half_second_share": 0.10476190476190476,
+     "lead_mae_s": 1.8052009266,
+     "exit_flow_wape_car": 0.16666666666666666,
+     "exit_flow_wape_motorcycle": 0.07692307692307693,
+     "travel_time_mae_s": 6.984704247812944
+    }
+   }
+  },
+  {
+   "key": "restart-1-rank-1|comfort_decel|49",
+   "point": "restart-1-rank-1",
+   "swap": "comfort_decel",
+   "seed": 49,
+   "per_clip": {
+    "A03-01": {
+     "headway_w1_s": 0.7863507010914863,
+     "sub_half_second_share": 0.16161616161616163,
+     "lead_mae_s": 1.2372548650000001,
+     "exit_flow_wape_car": 0.04878048780487805,
+     "exit_flow_wape_motorcycle": 0.06593406593406594,
+     "travel_time_mae_s": 8.255643889340911
+    },
+    "A03-02": {
+     "headway_w1_s": 0.6113793547640984,
+     "sub_half_second_share": 0.07526881720430108,
+     "lead_mae_s": 1.84809895125,
+     "exit_flow_wape_car": 0.05128205128205128,
+     "exit_flow_wape_motorcycle": 0.1875,
+     "travel_time_mae_s": 8.66858387733613
+    },
+    "A03-03": {
+     "headway_w1_s": 0.7206362847899153,
+     "sub_half_second_share": 0.10476190476190476,
+     "lead_mae_s": 1.9053010266000001,
+     "exit_flow_wape_car": 0.16666666666666666,
+     "exit_flow_wape_motorcycle": 0.07692307692307693,
+     "travel_time_mae_s": 6.888982819266189
+    }
+   }
+  },
+  {
+   "key": "restart-1-rank-1|comfort_decel|50",
+   "point": "restart-1-rank-1",
+   "swap": "comfort_decel",
+   "seed": 50,
+   "per_clip": {
+    "A03-01": {
+     "headway_w1_s": 0.7764595414531024,
+     "sub_half_second_share": 0.16161616161616163,
+     "lead_mae_s": 1.0281918280000002,
+     "exit_flow_wape_car": 0.04878048780487805,
+     "exit_flow_wape_motorcycle": 0.06593406593406594,
+     "travel_time_mae_s": 8.182726298522732
+    },
+    "A03-02": {
+     "headway_w1_s": 0.6178719676743468,
+     "sub_half_second_share": 0.07526881720430108,
+     "lead_mae_s": 2.230065541,
+     "exit_flow_wape_car": 0.10256410256410256,
+     "exit_flow_wape_motorcycle": 0.1875,
+     "travel_time_mae_s": 8.3132592822521
+    },
+    "A03-03": {
+     "headway_w1_s": 0.7087849293357537,
+     "sub_half_second_share": 0.10476190476190476,
+     "lead_mae_s": 1.8452409665999998,
+     "exit_flow_wape_car": 0.16666666666666666,
+     "exit_flow_wape_motorcycle": 0.07692307692307693,
+     "travel_time_mae_s": 6.544874822086322
+    }
+   }
+  },
+  {
+   "key": "restart-1-rank-1|comfort_decel|51",
+   "point": "restart-1-rank-1",
+   "swap": "comfort_decel",
+   "seed": 51,
+   "per_clip": {
+    "A03-01": {
+     "headway_w1_s": 0.7888123890396412,
+     "sub_half_second_share": 0.16161616161616163,
+     "lead_mae_s": 1.2258940404,
+     "exit_flow_wape_car": 0.0975609756097561,
+     "exit_flow_wape_motorcycle": 0.054945054945054944,
+     "travel_time_mae_s": 8.391130055196975
+    },
+    "A03-02": {
+     "headway_w1_s": 0.6741193891049204,
+     "sub_half_second_share": 0.07526881720430108,
+     "lead_mae_s": 1.82403653575,
+     "exit_flow_wape_car": 0.10256410256410256,
+     "exit_flow_wape_motorcycle": 0.1875,
+     "travel_time_mae_s": 8.576998354294123
+    },
+    "A03-03": {
+     "headway_w1_s": 0.7450181096526612,
+     "sub_half_second_share": 0.10476190476190476,
+     "lead_mae_s": 1.8452409665999998,
+     "exit_flow_wape_car": 0.16666666666666666,
+     "exit_flow_wape_motorcycle": 0.07692307692307693,
+     "travel_time_mae_s": 7.174333840129491
+    }
+   }
+  }
+ ]
+}

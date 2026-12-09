@@ -39,6 +39,10 @@
 
 原生核心（`native/core/`）不直接讀參數庫，由 JS 端傳入數值。COSIM 的 SUMO 腳本（`research/ankeng-sumo.py`）以註解標明對應型號，數值手動同步。西雅圖封道對照的 SUMO 腳本（`research/engine-field-seattle-sumo.py`）不另存數值，從需求檔讀小客車尺寸；需求檔由 `research/engine-field-seattle-trial.mjs` 依交通端的小客車寫入。每批的前後對照見 `docs/vehicle-deformation-validation.md` 的「參數庫數值（子專案 2）」與 `notes/legacy.md`。
 
+## 參數集 library-v2（v0.9 T8，預設關）
+
+`library/v2.js` 與 `library/data/v2/` 放 G7 的有出處先驗：N-001 車種基準表（最大加速度 a、最大煞車 b、靜止間距 s0）十八格的先驗中心與範圍、摩擦利用係數、轉彎半徑與前後懸。**預設關**：`library/index.js`、`library/data/index.js` 與編譯結果都不匯入它，引擎讀的值不變（缺席 = 不變）；要用先驗的程式自己匯入 `library/v2.js`（`PARAMETER_SET_V2`、`priorFor(類別, "a"|"b"|"s0")`、`withV2(DATA)`、`coverageV2(DATA)`、`validateV2()`）。每一列有出處、頁或表、閱讀等級（全文原文、全文摘要器、頁面圖片、第二手；搜尋摘錄不算）、讀取日期、量的定義（`basis`）。只有多車觀測的分布才能當車隊寬度；同一輛車的重複、同一車型的騎士之間、少數型號的範圍都不是。找不到的寫 `unavailable`（值為空，列出搜尋過的路徑）。總覽見 `docs/superpowers/research/2026-12-09-v09-g7-sources.md`，衝突見 `notes/g7-braking-friction-turning.md` 第九節。測試：`library/v2.test.mjs`。
+
 ## 數值格式
 
 每個數值是一筆紀錄：

@@ -24,6 +24,33 @@ test("measures service, queue recovery and reopened episodes at distinct times",
   assert.equal(result.excess_queue_vehicle_seconds, 0.5);
 });
 
+test("measures a lane-only restriction without counting traffic on unaffected lanes as reopening", () => {
+  const actual = [row(0), row(1, "restricted", 2), row(2, "restricted", 1, 1, 1),
+    row(3, "open", 1, 1, 1), row(4, "open", 0, 2, 2), row(5, "open", 0, 2, 2)];
+  const reference = actual.map(({ tick }) => row(tick, "open", 0, tick >= 2 ? 2 : 0, tick >= 2 ? 2 : 0));
+  const result = compareRecoveryTimeline(reference, actual, { step_ns: stepNs, confirmation_ticks: 2 });
+  assert.deepEqual(result.episodes, [{
+    close_tick: 1, left_censored: false, reopen_tick: 3, full_release_tick: 3, first_passage_tick: 4,
+    queue_clear_tick: 4, recovery_tick: 4, recovery_confirmed_tick: 5, status: "recovered",
+  }]);
+  assert.equal(result.peak_exit_deficit, 1);
+  assert.equal(result.excess_queue_vehicle_seconds, 0.4);
+});
+
+test("escalating an observed restriction to a full closure preserves the episode onset", () => {
+  const actual = [row(7, "restricted", 2), row(8, "closed", 3), row(9, "restricted", 1, 1),
+    row(10, "open", 0, 2, 2)];
+  const reference = actual.map(({ tick }) => row(tick));
+  const { episodes } = compareRecoveryTimeline(reference, actual, { step_ns: stepNs, confirmation_ticks: 1 });
+  assert.equal(episodes.length, 1);
+  assert.equal(episodes[0].close_tick, 7);
+  assert.equal(episodes[0].left_censored, true);
+  assert.equal(episodes[0].reopen_tick, 9);
+  assert.equal(episodes[0].first_passage_tick, 9);
+  assert.equal(episodes[0].full_release_tick, 10);
+  assert.equal(episodes[0].status, "recovered");
+});
+
 test("unknown queue coverage breaks confirmation and a short report does not imply recovery", () => {
   const actual = [row(0), row(1, "closed", 1), row(2), row(3, "open", null), row(4), row(5)];
   const reference = actual.map(({ tick }) => row(tick));

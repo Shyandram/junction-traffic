@@ -9,7 +9,8 @@ import { gzipSync } from "node:zlib";
 import { createFetcher } from "../research/meso-data-fetch.mjs";
 import { computeRegistration } from "../research/meso-register.mjs";
 import { loadLedger } from "./ledger.mjs";
-import { ARCHIVE_BASE, REFERENCE_DATE, archiveBytes, fetchDay, holdoutFileNames, listingHasAll, planFetch, retargetStudy, selectHoldoutMondays, weekdayOf } from "./ankeng-fetch.mjs";
+import { LEDGER_V2_PATH, loadLedgerV2 } from "./ledger-v2.mjs";
+import { ARCHIVE_BASE, REFERENCE_DATE, archiveBytes, fetchDay, holdoutFileNames, listDay, listingHasAll, planFetch, retargetStudy, selectHoldoutMondays, weekdayOf } from "./ankeng-fetch.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const REF = ".junction-env/data/ankeng-20250428";
@@ -158,19 +159,42 @@ test("archiveBytes goes through the shared fetcher: 200 gives bytes, 404 throws,
 });
 
 // fetchDay is the ledger's probe_structural fetch: through the shared fetcher it admits its own holdout day for the
-// duration of the call, and only that day (final review M6). The date is read from the committed ledger at run time.
-test("fetchDay through the shared fetcher admits its holdout day only while it runs", async () => {
-  const [day, other] = loadLedger().datasets.filter(d => d.role === "holdout" && /^ankeng-\d{4}-\d{2}-\d{2}$/.test(d.id)).map(d => d.id.slice("ankeng-".length));
+// duration of the call, and only that day (final review M6). v0.9 T6: the days are the v2 replacement days, read from the
+// committed v2 ledger at run time; the v1 holdout days are contaminated and no fetch admits them.
+test("v09 fetchDay with the v2 ledger admits its replacement day only while it runs, through the shared fetcher", async () => {
+  const v2 = loadLedgerV2();
+  const [day, other] = v2.raw.datasets.filter(d => d.role === "holdout").map(d => d.id.slice("ankeng-".length));
   const urls = [];
   const fetcher = createFetcher({ fetchImpl: async (url) => { urls.push(url); return { status: 200, arrayBuffer: async () => new Uint8Array(gzipSync("<xml/>")).buffer }; }, minIntervalMs: 0, backoffMs: [0, 0, 0] });
   const ref = syntheticReference();
   const out = mkdtempSync(join(tmpdir(), "g15-probe-"));
-  const result = await fetchDay(day, { referenceRawDir: join(ref.main, "raw"), referenceWarmupRawDir: join(ref.warmup, "raw"), outRoot: out, fetcher });
+  const result = await fetchDay(day, { referenceRawDir: join(ref.main, "raw"), referenceWarmupRawDir: join(ref.warmup, "raw"), outRoot: out, fetcher, ledgerV2Path: LEDGER_V2_PATH });
   assert.equal(result.written, 6);
   assert.equal(urls.length, 4);
   assert.ok(urls.every(url => url.includes(`/${day.replaceAll("-", "")}/`)));
-  // Released afterwards, and never covering another holdout day.
+  // Released afterwards, and never covering another day.
   await assert.rejects(archiveBytes(`${ARCHIVE_BASE}${day.replaceAll("-", "")}/VD_0000.xml.gz`, fetcher), /G15 holdout day/);
   await assert.rejects(archiveBytes(`${ARCHIVE_BASE}${other.replaceAll("-", "")}/VD_0000.xml.gz`, fetcher), /G15 holdout day/);
   assert.equal(urls.length, 4);
+  // Without the v2 path the v1 gate does not know the day, and the contaminated v1 holdout days are refused with or without it.
+  await assert.rejects(fetchDay(day, { referenceRawDir: join(ref.main, "raw"), referenceWarmupRawDir: join(ref.warmup, "raw"), outRoot: out, fetcher }), /unknown dataset/);
+  for (const id of v2.contaminated.keys()) {
+    const iso = id.slice("ankeng-".length);
+    await assert.rejects(fetchDay(iso, { referenceRawDir: join(ref.main, "raw"), referenceWarmupRawDir: join(ref.warmup, "raw"), outRoot: out, fetcher, ledgerV2Path: LEDGER_V2_PATH }), /marked contaminated/, id);
+    await assert.rejects(fetchDay(iso, { referenceRawDir: join(ref.main, "raw"), referenceWarmupRawDir: join(ref.warmup, "raw"), outRoot: out, fetcher }), /marked contaminated/, `${id} v1 path`);
+  }
+  assert.equal(urls.length, 4);
+});
+
+test("v09 listDay lists names of a registered day through the v2 probe and refuses alternates and contaminated days", async () => {
+  const v2 = loadLedgerV2();
+  const [day] = v2.raw.datasets.filter(d => d.role === "holdout").map(d => d.id.slice("ankeng-".length));
+  const urls = [];
+  const html = '<a href="?C=N;O=D">Name</a><a href="/history/motc20/">Parent</a><a href="VD_0000.xml.gz">a</a><a href="VDLive_0745.xml.gz">b</a>';
+  const fetcher = createFetcher({ fetchImpl: async (url) => { urls.push(url); return { status: 200, arrayBuffer: async () => new TextEncoder().encode(html).buffer }; }, minIntervalMs: 0, backoffMs: [0, 0, 0] });
+  assert.deepEqual(await listDay(day, { fetcher, ledgerV2Path: LEDGER_V2_PATH }), ["VDLive_0745.xml.gz", "VD_0000.xml.gz"]);
+  assert.deepEqual(urls, [`${ARCHIVE_BASE}${day.replaceAll("-", "")}/`]);
+  for (const id of [...v2.contaminated.keys(), ...v2.raw.alternates.map(a => a.id)]) await assert.rejects(listDay(id.slice("ankeng-".length), { fetcher, ledgerV2Path: LEDGER_V2_PATH }), /contaminated|alternate/, id);
+  await assert.rejects(listDay(day, { fetcher }), /needs the v2 ledger path/);
+  assert.equal(urls.length, 1);
 });

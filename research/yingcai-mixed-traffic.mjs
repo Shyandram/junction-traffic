@@ -101,9 +101,9 @@ export function prepareMixedYingcai(data, fleet, period, study, selection) {
   return { ...input, study };
 }
 
-export function runMixedYingcai(input) {
+export function runMixedYingcai(input, { world } = {}) {
   const ledger = createYingcaiPcuLedger(input.period, input.scenario.arrivals);
-  const result = runYingcai(input, { includeSameSection: true,
+  const result = runYingcai(input, { includeSameSection: true, ...(world ? { world } : {}),
     onVehicleEvent: (event, _movement, field) => ledger.record(event.agent_id, field) });
   return ledger.summarize({ ...result, study: input.study });
 }

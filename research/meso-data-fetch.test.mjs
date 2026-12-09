@@ -7,6 +7,7 @@ import { dirname, join } from "node:path";
 import test, { after } from "node:test";
 
 import { loadLedger } from "../parity/ledger.mjs";
+import { loadLedgerV2 } from "../parity/ledger-v2.mjs";
 import { ARCHIVE_MIN_INTERVAL_MS, admitStructuralProbe, createFetcher, createHoldoutGuard, PACING_STAMP } from "./meso-data-fetch.mjs";
 import { ENV_ROOT } from "./meso-references.mjs";
 
@@ -152,20 +153,80 @@ test("a structural probe admits one holdout day through the ledger's probe_struc
   assert.throws(() => guard.admitStructuralProbe("2031-03-03"), /not a G15 holdout day/);
 });
 
-// The committed ledger, read at run time: the shared fetcher refuses its holdout dates for any caller.
-test("the shared fetcher refuses the committed ledger's holdout dates unless the structural probe admits them", async () => {
-  const holdouts = loadLedger().datasets.filter((d) => d.role === "holdout" && /^ankeng-\d{4}-\d{2}-\d{2}$/.test(d.id)).map((d) => d.id.slice("ankeng-".length));
-  assert.ok(holdouts.length > 0);
+// The committed ledgers, read at run time. v1 holdout days are contaminated (v2 marks), so no probe admits them any more;
+// the v2 replacement days are admitted only by the v2 probe, alternates never.
+const compactOf = (id) => id.slice("ankeng-".length).replaceAll("-", "");
+const isoOf = (id) => id.slice("ankeng-".length);
+const v2Committed = () => loadLedgerV2();
+
+test("v09 the shared fetcher refuses the committed v1 holdout days, v2 replacement days, alternates and contaminated days", async () => {
+  const v1Holdouts = loadLedger().datasets.filter((d) => d.role === "holdout" && /^ankeng-\d{4}-\d{2}-\d{2}$/.test(d.id)).map((d) => d.id);
+  const v2 = v2Committed();
+  const replacements = v2.raw.datasets.filter((d) => d.role === "holdout" && /^ankeng-/.test(d.id)).map((d) => d.id);
+  const alternates = v2.raw.alternates.map((d) => d.id);
+  const contaminated = [...v2.contaminated.keys()];
+  assert.ok(v1Holdouts.length > 0 && replacements.length === 3 && alternates.length === 3 && contaminated.length === 3);
   let calls = 0;
   const fetcher = createFetcher({ fetchImpl: async () => { calls++; return ok; }, minIntervalMs: 0, backoffMs: [0, 0, 0] });
-  for (const iso of holdouts) await assert.rejects(fetcher.get(VD(iso.replaceAll("-", ""))), /G15 holdout day/);
+  for (const id of [...v1Holdouts, ...replacements, ...alternates, ...contaminated]) {
+    await assert.rejects(fetcher.get(VD(compactOf(id))), /G15 holdout day/, id);
+    await assert.rejects(fetcher.get(`https://tisvcloud.freeway.gov.tw/history/motc20/VD/${compactOf(id)}/`), /G15 holdout day/, `${id} listing`);
+  }
   assert.equal(calls, 0);
-  const release = admitStructuralProbe(holdouts[0]);
+});
+
+test("v09 admitStructuralProbe: v2 replacement days only through the v2 probe; contaminated days and alternates never", async () => {
+  const v2 = v2Committed();
+  const [day, other] = v2.raw.datasets.filter((d) => d.role === "holdout").map((d) => isoOf(d.id));
+  let calls = 0;
+  const fetcher = createFetcher({ fetchImpl: async () => { calls++; return ok; }, minIntervalMs: 0, backoffMs: [0, 0, 0] });
+  // Without the v2 probe a v2 replacement day cannot be admitted (the v1 path does not know it).
+  assert.throws(() => admitStructuralProbe(day), /needs the v2 probe/);
+  const release = admitStructuralProbe(day, { ledgerV2: v2 });
   try {
-    assert.equal((await fetcher.get(VD(holdouts[0].replaceAll("-", "")))).status, 200);
+    assert.equal((await fetcher.get(VD(day.replaceAll("-", "")))).status, 200);
+    await assert.rejects(fetcher.get(VD(other.replaceAll("-", ""))), /G15 holdout day/); // one day only
   } finally {
     release();
   }
-  await assert.rejects(fetcher.get(VD(holdouts[0].replaceAll("-", ""))), /G15 holdout day/);
+  await assert.rejects(fetcher.get(VD(day.replaceAll("-", ""))), /G15 holdout day/);
   assert.equal(calls, 1);
+  // Contaminated days (v1 holdout rows marked in v2) and unpromoted alternates: refused by either probe.
+  for (const id of v2.contaminated.keys()) {
+    assert.throws(() => admitStructuralProbe(isoOf(id)), /marked contaminated/, id);
+    assert.throws(() => admitStructuralProbe(isoOf(id), { ledgerV2: v2 }), /marked contaminated/, id);
+  }
+  for (const row of v2.raw.alternates) assert.throws(() => admitStructuralProbe(isoOf(row.id), { ledgerV2: v2 }), /unpromoted alternate/, row.id);
+  // An unknown day and a development day are still not admitted.
+  assert.throws(() => admitStructuralProbe("2000-01-03"), /not a G15 holdout day/);
+});
+
+test("v09 a synthetic guard holds v2 replacement, alternate and contaminated days and admits only the v2 replacement", () => {
+  const dir = mkdtempSync(join(tmpdir(), "guard-v2-"));
+  const v1Path = join(dir, "v1.json");
+  const v2Path = join(dir, "v2.json");
+  writeFileSync(v1Path, JSON.stringify({ schema: "g15-data-ledger-v1", datasets: syntheticLedger.datasets.map((d) => ({ contaminated: false, conditional: null, prior_uses: [], license: null, ...d })) }));
+  const row = (id, files = null) => ({ id, role: "holdout", contaminated: false, conditional: null, prior_uses: ["synthetic"], files, license: null, status: "local" });
+  writeFileSync(v2Path, JSON.stringify({
+    schema: "g15-data-ledger-v2",
+    contamination: [{ id: "ankeng-2031-02-03", contaminated: true, reason: "synthetic read" }],
+    datasets: [row("ankeng-2031-04-07")],
+    alternates: [{ id: "ankeng-2031-04-14", role: "holdout_alternate", order: 1, use_only_if: "synthetic", prior_uses: [], files: null, license: null, status: "not_acquired" }],
+  }));
+  const v2 = loadLedgerV2({ ledgerV2Path: v2Path, ledgerPath: v1Path });
+  const guard = createHoldoutGuard({ ledger: syntheticLedger, ledgerV2: v2 });
+  for (const day of ["20310407", "20310414", "20310203", "20310210"]) assert.throws(() => guard.check(VD(day)), /G15 holdout day/, day);
+  guard.check(VD("20310127")); // development day: not held
+  assert.throws(() => guard.admitStructuralProbe("2031-04-07"), /needs the v2 probe/);
+  assert.throws(() => guard.admitStructuralProbe("2031-02-03"), /marked contaminated/);
+  assert.throws(() => guard.admitStructuralProbe("2031-04-14", { ledgerV2: v2 }), /unpromoted alternate/);
+  assert.throws(() => guard.admitStructuralProbe("2031-02-03", { ledgerV2: v2 }), /marked contaminated/);
+  const release = guard.admitStructuralProbe("2031-04-07", { ledgerV2: v2 });
+  guard.check(VD("20310407"));
+  assert.throws(() => guard.check(VD("20310414")), /G15 holdout day/);
+  release();
+  assert.throws(() => guard.check(VD("20310407")), /G15 holdout day/);
+  // Without a v2 ledger (the legacy v1-only guard) the v1 behaviour is unchanged.
+  const v1Only = createHoldoutGuard({ ledger: syntheticLedger });
+  v1Only.check(VD("20310407"));
 });

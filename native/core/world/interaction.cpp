@@ -1,5 +1,7 @@
 #include "world/interaction.h"
 
+#include "world/profile.h"
+
 #include "yyjson.h"
 
 #include <algorithm>
@@ -62,31 +64,61 @@ InteractionConfig parse_interaction(yyjson_val* config) {
             }
             result.seed = yyjson_get_sint(seed);
         }
-        number("reaction_time_median_s", result.params.reaction_time_median_s);
-        number("reaction_time_log_sigma", result.params.reaction_time_log_sigma);
-        number("brake_jerk_center_mps3", result.params.brake_jerk_center_mps3);
-        number("brake_jerk_half_width_mps3", result.params.brake_jerk_half_width_mps3);
+        // The ten trait fields (centres and widths). v0.9 T12 (N-017): `by_type` may repeat any of them for one vehicle type; a type without a row, and
+        // every field a row leaves out, keep the shared value, so a config without by_type is read exactly as before.
+        const auto read_traits = [&](yyjson_val* source, ReactionParams& target) {
+            const auto field = [&](const char* name, double& slot) {
+                if (auto* value = yyjson_obj_get(source, name)) {
+                    const double parsed = yyjson_get_num(value);
+                    if (!yyjson_is_num(value) || !std::isfinite(parsed) || parsed < 0) {
+                        throw std::runtime_error(std::string("Invalid interaction parameter: ") + name);
+                    }
+                    slot = parsed;
+                }
+            };
+            field("reaction_time_median_s", target.reaction_time_median_s);
+            field("reaction_time_log_sigma", target.reaction_time_log_sigma);
+            field("brake_jerk_center_mps3", target.brake_jerk_center_mps3);
+            field("brake_jerk_half_width_mps3", target.brake_jerk_half_width_mps3);
+            field("prediction_horizon_center_s", target.prediction_horizon_center_s);
+            field("prediction_horizon_half_width_s", target.prediction_horizon_half_width_s);
+            field("intrusion_speed_center_mps", target.intrusion_speed_center_mps);
+            field("intrusion_speed_half_width_mps", target.intrusion_speed_half_width_mps);
+            field("sidestep_probability_center", target.sidestep_probability_center);
+            field("sidestep_probability_half_width", target.sidestep_probability_half_width);
+        };
+        const auto check_traits = [&](const ReactionParams& traits, double distraction_probability) {
+            if (traits.prediction_horizon_half_width_s > traits.prediction_horizon_center_s ||
+                traits.intrusion_speed_half_width_mps > traits.intrusion_speed_center_mps ||
+                traits.sidestep_probability_half_width > traits.sidestep_probability_center ||
+                traits.sidestep_probability_center + traits.sidestep_probability_half_width > 1 ||
+                distraction_probability > 1) {
+                throw std::runtime_error("Invalid interaction intrusion or sidestep distribution");
+            }
+            if (traits.reaction_time_log_sigma > 10 || traits.brake_jerk_center_mps3 <= traits.brake_jerk_half_width_mps3) {
+                throw std::runtime_error("Invalid interaction reaction-time or brake-jerk distribution");
+            }
+        };
+        read_traits(params, result.params);
         number("unexpected_delay_s", result.unexpected_delay_s);
-        number("prediction_horizon_center_s", result.params.prediction_horizon_center_s);
-        number("prediction_horizon_half_width_s", result.params.prediction_horizon_half_width_s);
-        number("intrusion_speed_center_mps", result.params.intrusion_speed_center_mps);
-        number("intrusion_speed_half_width_mps", result.params.intrusion_speed_half_width_mps);
-        number("sidestep_probability_center", result.params.sidestep_probability_center);
-        number("sidestep_probability_half_width", result.params.sidestep_probability_half_width);
         number("distraction_probability", result.distraction_probability);
         number("intrusion_edge_noise_half_width_m", result.edge_noise_half_width_m);
         number("intrusion_speed_noise_half_width_mps", result.speed_noise_half_width_mps);
-        const auto& traits = result.params;
-        if (traits.prediction_horizon_half_width_s > traits.prediction_horizon_center_s ||
-            traits.intrusion_speed_half_width_mps > traits.intrusion_speed_center_mps ||
-            traits.sidestep_probability_half_width > traits.sidestep_probability_center ||
-            traits.sidestep_probability_center + traits.sidestep_probability_half_width > 1 ||
-            result.distraction_probability > 1) {
-            throw std::runtime_error("Invalid interaction intrusion or sidestep distribution");
-        }
-        if (result.params.reaction_time_log_sigma > 10 ||
-            result.params.brake_jerk_center_mps3 <= result.params.brake_jerk_half_width_mps3) {
-            throw std::runtime_error("Invalid interaction reaction-time or brake-jerk distribution");
+        check_traits(result.params, result.distraction_probability);
+        if (auto* by_type = yyjson_obj_get(params, "by_type")) {
+            if (!yyjson_is_obj(by_type)) throw std::runtime_error("interaction.params.by_type must map vehicle types to trait rows");
+            std::size_t idx = 0, max = 0;
+            yyjson_val *key = nullptr, *row = nullptr;
+            yyjson_obj_foreach(by_type, idx, max, key, row) {
+                const std::string type(yyjson_get_str(key), yyjson_get_len(key));
+                if (!yyjson_is_obj(row) || !find_corridor_profile(type)) {
+                    throw std::runtime_error("interaction.params.by_type needs an object row for a known vehicle type: " + type);
+                }
+                ReactionParams own = result.params;
+                read_traits(row, own);
+                check_traits(own, result.distraction_probability);
+                result.params_by_type[type] = own;
+            }
         }
         if (auto* overrides = yyjson_obj_get(params, "max_decel_override_mps2")) {
             if (!yyjson_is_obj(overrides)) {
@@ -111,7 +143,16 @@ double InteractionConfig::response_buffer(const ReactionTraits& traits, double b
     return (reaction ? traits.reaction_time_s : fallback) + ramp;
 }
 
-double interaction_draw(std::string_view purpose, std::int64_t seed, std::string_view id, std::string_view source) {
+double interaction_draw(std::string_view purpose, std::int64_t seed, std::string_view id, std::string_view source,
+    DrawKeys keys) {
+    if (keys == DrawKeys::Engine) {
+        const char* engine_purpose = purpose == "distraction" ? "engine.corridor.interaction_distraction" :
+            purpose == "intrusion-edge-noise" ? "engine.corridor.interaction_edge_noise" :
+            purpose == "intrusion-speed-noise" ? "engine.corridor.interaction_speed_noise" :
+            purpose == "in-lane-sidestep" ? "engine.corridor.interaction_sidestep" : nullptr;
+        if (!engine_purpose) throw std::runtime_error("Unregistered interaction draw purpose");
+        return engine_uniform(seed, engine_purpose, id, {EventKeyPart::of_text(source)});
+    }
     const std::string key = std::string(purpose) + ':' + std::to_string(seed) + ':' +
         std::to_string(id.size()) + ':' + std::string(id) + ':' + std::string(source);
     const auto digest = detail::sha256_bytes(reinterpret_cast<const std::uint8_t*>(key.data()), key.size());

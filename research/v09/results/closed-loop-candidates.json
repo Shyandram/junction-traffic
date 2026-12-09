@@ -1,0 +1,364 @@
+{
+ "schema": "v09-t15-candidates-v1",
+ "params": [
+  {
+   "id": "gap_motorcycle_m",
+   "unit": "m",
+   "lo": 0.264,
+   "hi": 0.905,
+   "basis": "G7 prior range gap-moto-chennai [0.264, 0.905] (library/v2.js priorFor motorcycle s0)"
+  },
+  {
+   "id": "gap_car_m",
+   "unit": "m",
+   "lo": 0.703,
+   "hi": 3.2,
+   "basis": "G7 prior range gap-car-chennai [0.703, 1.944] widened to the T13 stopped-pair interval (2.3-3.2 m, controller brief)"
+  },
+  {
+   "id": "headway_motorcycle_s",
+   "unit": "s",
+   "lo": 0.5,
+   "hi": 1.3,
+   "basis": "T13 report 4.4: motorcycle headway 0.5-1.3 s (sensitivity interval plus equilibrium); scenario value 1.0 s"
+  },
+  {
+   "id": "headway_car_s",
+   "unit": "s",
+   "lo": 0.5,
+   "hi": 1.5,
+   "basis": "no source: scenario value 1.0 s +/- 50% (K-517)"
+  },
+  {
+   "id": "acceleration_motorcycle_mps2",
+   "unit": "m/s2",
+   "lo": 1.5,
+   "hi": 4.5,
+   "basis": "no source: class-table value 3.0 m/s2 +/- 50% (K-517)"
+  },
+  {
+   "id": "setback_m",
+   "unit": "m",
+   "lo": 0.846,
+   "hi": 2.538,
+   "basis": "no source: T13 pooled median residual 1.692 m +/- 50% (K-517)"
+  },
+  {
+   "id": "start_head_median_s",
+   "unit": "s",
+   "lo": 0.9206341959186627,
+   "hi": 2.761902587755988,
+   "basis": "no source: T13 head median 1.841 s +/- 50% (K-517)"
+  },
+  {
+   "id": "start_car_follower_median_s",
+   "unit": "s",
+   "lo": 0.46265893158580207,
+   "hi": 1.3879767947574062,
+   "basis": "no source: T13 car follower median 0.925 s +/- 50% (K-517)"
+  },
+  {
+   "id": "start_motorcycle_follower_median_s",
+   "unit": "s",
+   "lo": 0.20751343678022213,
+   "hi": 0.6225403103406664,
+   "basis": "no source: T13 motorcycle follower median 0.415 s +/- 50% (K-517)"
+  }
+ ],
+ "objective_values": [
+  18.18615097718178,
+  18.27419971649664,
+  18.529124562444476
+ ],
+ "objective_sd_across_restarts": 0.17812455275471975,
+ "at_bounds": [
+  {
+   "restart": 1,
+   "id": "headway_car_s",
+   "side": "lower",
+   "unit": 0.0027834977954626083
+  },
+  {
+   "restart": 1,
+   "id": "acceleration_motorcycle_mps2",
+   "side": "upper",
+   "unit": 0.9908101613109466
+  },
+  {
+   "restart": 3,
+   "id": "acceleration_motorcycle_mps2",
+   "side": "upper",
+   "unit": 0.9994360629125367
+  }
+ ],
+ "spread": [
+  {
+   "id": "gap_motorcycle_m",
+   "restart_values": [
+    0.3112748296223581,
+    0.385942950310766,
+    0.3777379521927774
+   ],
+   "sd_of_unit": 0.06388005314845548,
+   "range_of_unit": 0.11648692775102633
+  },
+  {
+   "id": "gap_car_m",
+   "restart_values": [
+    1.2080496164265715,
+    0.9267839675187672,
+    1.5603259849884594
+   ],
+   "sd_of_unit": 0.12712598599034242,
+   "range_of_unit": 0.25372127251489474
+  },
+  {
+   "id": "headway_motorcycle_s",
+   "restart_values": [
+    0.5109592739398068,
+    0.592541946645315,
+    0.5479878539921629
+   ],
+   "sd_of_unit": 0.051061430013813705,
+   "range_of_unit": 0.10197834088188529
+  },
+  {
+   "id": "headway_car_s",
+   "restart_values": [
+    0.5027834977954626,
+    0.5241645891316011,
+    0.5102490531626245
+   ],
+   "sd_of_unit": 0.010851480121534423,
+   "range_of_unit": 0.021381091336138525
+  },
+  {
+   "id": "acceleration_motorcycle_mps2",
+   "restart_values": [
+    4.47243048393284,
+    3.9385149730915145,
+    4.49830818873761
+   ],
+   "sd_of_unit": 0.10533050915749032,
+   "range_of_unit": 0.18659773854869854
+  },
+  {
+   "id": "setback_m",
+   "restart_values": [
+    1.0824909954372923,
+    1.8014494680188953,
+    1.457347339403437
+   ],
+   "sd_of_unit": 0.21252295997392198,
+   "range_of_unit": 0.4249163549536661
+  },
+  {
+   "id": "start_head_median_s",
+   "restart_values": [
+    2.577082392621728,
+    2.464070786447313,
+    2.3428182163052407
+   ],
+   "sd_of_unit": 0.06362801024972958,
+   "range_of_unit": 0.12722978211922964
+  },
+  {
+   "id": "start_car_follower_median_s",
+   "restart_values": [
+    0.6983781574904759,
+    0.8578583982734233,
+    0.5509242735258065
+   ],
+   "sd_of_unit": 0.16589577671531894,
+   "range_of_unit": 0.3317066890890601
+  },
+  {
+   "id": "start_motorcycle_follower_median_s",
+   "restart_values": [
+    0.2478723183990591,
+    0.3919570560360723,
+    0.3984426608041778
+   ],
+   "sd_of_unit": 0.20509849357818574,
+   "range_of_unit": 0.3627966090807605
+  }
+ ],
+ "candidates": [
+  {
+   "restart": 1,
+   "f_mrmin_42_44": 18.18615097718178,
+   "x": {
+    "gap_motorcycle_m": 0.3112748296223581,
+    "gap_car_m": 1.2080496164265715,
+    "headway_motorcycle_s": 0.5109592739398068,
+    "headway_car_s": 0.5027834977954626,
+    "acceleration_motorcycle_mps2": 4.47243048393284,
+    "setback_m": 1.0824909954372923,
+    "start_head_median_s": 2.577082392621728,
+    "start_car_follower_median_s": 0.6983781574904759,
+    "start_motorcycle_follower_median_s": 0.2478723183990591
+   },
+   "seed_values_42_51": [
+    18.204218373788375,
+    18.25407859411799,
+    18.18615097718178,
+    18.460965293363078,
+    18.045843867796236,
+    18.38396868153506,
+    18.36729985758822,
+    18.34682017172221,
+    18.02609917053393,
+    18.172843109410973
+   ],
+   "seed_sd": 0.14501867168997157,
+   "seed_mean": 18.244828809703783,
+   "profile_best": {
+    "f": 17.165805880775395,
+    "param": "gap_car_m",
+    "value": 1.015125,
+    "note": "one coordinate moved from the DE best; a profile point, not a DE output"
+   },
+   "ankeng_rescore_seed42": {
+    "objective": 2.5320862850960886,
+    "pooled": {
+     "merge-section": {
+      "flow_wape": 0.46928610957387934,
+      "speed_mae_kph": 9.449146764475719,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3614,
+      "abs_flow_error_sum": 1696,
+      "simulated_flow_sum": 1918
+     },
+     "downstream": {
+      "flow_wape": 0.45660163980774665,
+      "speed_mae_kph": 10.329653958058511,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3537,
+      "abs_flow_error_sum": 1615,
+      "simulated_flow_sum": 1922
+     }
+    }
+   }
+  },
+  {
+   "restart": 2,
+   "f_mrmin_42_44": 18.27419971649664,
+   "x": {
+    "gap_motorcycle_m": 0.385942950310766,
+    "gap_car_m": 0.9267839675187672,
+    "headway_motorcycle_s": 0.592541946645315,
+    "headway_car_s": 0.5241645891316011,
+    "acceleration_motorcycle_mps2": 3.9385149730915145,
+    "setback_m": 1.8014494680188953,
+    "start_head_median_s": 2.464070786447313,
+    "start_car_follower_median_s": 0.8578583982734233,
+    "start_motorcycle_follower_median_s": 0.3919570560360723
+   },
+   "seed_values_42_51": [
+    18.27419971649664,
+    18.59804596177246,
+    18.445189636980373,
+    18.75995342241499,
+    19.15029395893593,
+    18.428297433215217,
+    18.77244939803318,
+    18.65239384832772,
+    18.353647724266256,
+    18.873640806411114
+   ],
+   "seed_sd": 0.2680309998077054,
+   "seed_mean": 18.63081119068539,
+   "profile_best": {
+    "f": 17.818230434498698,
+    "param": "headway_car_s",
+    "value": 0.5,
+    "note": "one coordinate moved from the DE best; a profile point, not a DE output"
+   },
+   "ankeng_rescore_seed42": {
+    "objective": 2.720677289591899,
+    "pooled": {
+     "merge-section": {
+      "flow_wape": 0.5478693967902601,
+      "speed_mae_kph": 8.358587161281799,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 43,
+      "field_flow_sum": 3614,
+      "abs_flow_error_sum": 1980,
+      "simulated_flow_sum": 1634
+     },
+     "downstream": {
+      "flow_wape": 0.5326547921967769,
+      "speed_mae_kph": 10.037485664321613,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 44,
+      "field_flow_sum": 3537,
+      "abs_flow_error_sum": 1884,
+      "simulated_flow_sum": 1653
+     }
+    }
+   }
+  },
+  {
+   "restart": 3,
+   "f_mrmin_42_44": 18.529124562444476,
+   "x": {
+    "gap_motorcycle_m": 0.3777379521927774,
+    "gap_car_m": 1.5603259849884594,
+    "headway_motorcycle_s": 0.5479878539921629,
+    "headway_car_s": 0.5102490531626245,
+    "acceleration_motorcycle_mps2": 4.49830818873761,
+    "setback_m": 1.457347339403437,
+    "start_head_median_s": 2.3428182163052407,
+    "start_car_follower_median_s": 0.5509242735258065,
+    "start_motorcycle_follower_median_s": 0.3984426608041778
+   },
+   "seed_values_42_51": [
+    19.307184427281587,
+    18.976655193375777,
+    18.529124562444476,
+    19.146515198314034,
+    19.50549155816551,
+    19.226656313525737,
+    19.04361012870291,
+    18.675676106433176,
+    18.71885503708204,
+    18.64761040007283
+   ],
+   "seed_sd": 0.32495216237975844,
+   "seed_mean": 18.977737892539807,
+   "profile_best": {
+    "f": 18.103319667697907,
+    "param": "gap_car_m",
+    "value": 0.703,
+    "note": "one coordinate moved from the DE best; a profile point, not a DE output"
+   },
+   "ankeng_rescore_seed42": {
+    "objective": 3.6307135216313666,
+    "pooled": {
+     "merge-section": {
+      "flow_wape": 0.7257885998893193,
+      "speed_mae_kph": 14.746536631738778,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3614,
+      "abs_flow_error_sum": 2623,
+      "simulated_flow_sum": 991
+     },
+     "downstream": {
+      "flow_wape": 0.7147299971727452,
+      "speed_mae_kph": 9.850447232153062,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3537,
+      "abs_flow_error_sum": 2528,
+      "simulated_flow_sum": 1009
+     }
+    }
+   }
+  }
+ ],
+ "control_f": 21.527909600748526,
+ "note": "the three DE bests (MRMin over seeds 42-44 on A03-01..03); every evaluated point is in closed-loop-restart-K-evals.jsonl"
+}

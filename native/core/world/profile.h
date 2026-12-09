@@ -28,6 +28,10 @@ struct VehicleProfile {
     bool long_vehicle;
     std::optional<RearAxleDonor> rear_axle_donor;
     double leader_headway_s = -1.0;  // per-vehicle override (closed_loop.behaviour_source, V6-06); <= 0 keeps the scenario value
+    // v0.9 T10 (D15, D32): per-vehicle traits drawn by closed_loop.behaviour_set. Nothing reads them before T12; <= 0 means "not set".
+    // braking_mps2 above is the MAX braking capability (D14); comfort_decel_mps2 is the separate preferred deceleration.
+    double comfort_decel_mps2 = -1.0;
+    double desired_speed_factor = -1.0;
 };
 
 inline const std::vector<VehicleProfile>& corridor_profiles() {

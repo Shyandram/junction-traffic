@@ -14,8 +14,13 @@ const oracle = (seed, purpose, subjectId, eventKey) => {
 const SANDBOX = ["demand_headway", "route", "class", "profile", "lane_preference", "variant", "length_variant", "distraction_interval",
   "distraction_duration", "pedestrian_initial", "pedestrian_interval", "pedestrian_direction", "pedestrian_offset", "pedestrian_speed",
   "perception_noise", "reroute", "rider_outcome", "direct"].map(name => `engine.sandbox.${name}`);
-const CORRIDOR = ["driver_profile", "queue_start_uniform", "queue_start_quantile", "red_entry_willing", "red_entry_attempt",
+const CORRIDOR_JS = ["driver_profile", "queue_start_uniform", "queue_start_quantile", "red_entry_willing", "red_entry_attempt",
   "stop_compliance", "no_crossing_line", "signal_stop_setback"].map(name => `engine.corridor.${name}`);
+// v0.9 T2 (batch 3): drawn by the C++ core only (native/core/world/engine_streams.cpp); no JS engine and no v0 record uses them.
+const CORRIDOR_CORE = ["reaction_time", "reaction_brake_jerk", "reaction_intrusion_horizon", "reaction_intrusion_speed",
+  "reaction_sidestep_probability", "interaction_distraction", "interaction_edge_noise", "interaction_speed_noise",
+  "interaction_sidestep", "yellow_critical_time"].map(name => `engine.corridor.${name}`); // yellow_critical_time: v0.9 T12 (D24), also C++ only
+const CORRIDOR = [...CORRIDOR_JS, ...CORRIDOR_CORE];
 
 test("engine draws equal node:crypto over the canonical text", () => {
   assert.equal(ENGINE_STREAM_VERSION, "g27-engine-streams-v1");
@@ -101,7 +106,8 @@ test("ENGINE_PURPOSES has no duplicate and every record ID exists in V0_PARAMETE
   }
   for (const name of ["demand_headway", "route", "class", "pedestrian_initial", "pedestrian_interval", "pedestrian_direction",
     "pedestrian_offset", "pedestrian_speed", "direct"]) assert.deepEqual(ENGINE_PURPOSE_RECORDS[`engine.sandbox.${name}`], [], name);
-  for (const purpose of CORRIDOR) assert.ok(ENGINE_PURPOSE_RECORDS[purpose].length > 0, purpose);
+  for (const purpose of CORRIDOR_JS) assert.ok(ENGINE_PURPOSE_RECORDS[purpose].length > 0, purpose);
+  for (const purpose of CORRIDOR_CORE) assert.deepEqual(ENGINE_PURPOSE_RECORDS[purpose], [], purpose);
 });
 
 test("one engine draw is pinned as a hex literal", () => {

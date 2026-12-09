@@ -26,20 +26,20 @@ const BLOCK = Object.freeze({ version: "social-force-v1", tau_s: 0.5, ped_a: 25,
 // packages (tolerated-touch coverage) are listed after the twelve.
 const BASELINE = Object.freeze({
   collision: "966b0a665d46c756bc9659c37c089863db7d2c9f22df4a61b74a937b951f8b3e",
-  lanechange: "4e27141a7da8b9f6b425a5761236238d6e465b2074a337893bc5fbe99acdf83e",
+  lanechange: "ac52d85ebb6b30de32346381309c0d5088473f9296f8a4a11fc443bdd4079390",
   signal: "dffba4f11b10675f9694510ab2e0918d8e68296420627aad51f8a69d04a6b32a",
   rail: "77a24a23eae7bd89c4f4fe886c75a0caa13bd498132d735288886f39f5b9182f",
   "crash-ped": "82044f13e812f92871116cc6ba881818b3a187df774eb9c2268d7920b1f988a6",
   "crash-moto": "36ebcd386964046a47d00bb232e554d132b6f2ad2dd64029b3cc4a2519c5ef3e",
   "xwalk-signalised": "2ceb733f6e3ded0f0fc2ce652dd6945de6b33a08ef8348d6631181ae37ed9c33",
   "xwalk-itinerary": "049fe839645df5a92d8f94bcb02c236ae12979fb124fb94b37f7cb7573227c8f",
-  "junction-s1": "a0fc905066dc5fcf9ddd43d255334a4b72941e795bfcf785c73c880249fc1f38",
-  "junction-s2": "03ddb22b2a93459197ad8f3cd9709e67f57c484fa4e09975d2cdd151c38c91ec",
-  "junction-s3": "be605802f4b6c7ef3593400e9105f2f1b296265d67b100a75820a822c3978b57",
-  "multilane-heavy30-s2": "d56bc6652fc8fa8a91489821cb5bb18858410a585136bc95959f1c076abe48e9",
-  "multilane-heavy30-s1": "1211c3837db2ed774efbff1dd8dfbc19f6c8daf08c178fca61cb235668e23b8f",
-  "multilane-heavy30-s1-bare": "f88013937caf08226e933171e88b996bc130a5d7d76a42b5b4ae8f16e2acfdef",
-  "multilane-heavy30-s2-bare": "cc3246c3f9fc576013e0fbf9ad6954c107243450d29f30bf55634bd886e6bdff",
+  "junction-s1": "512f65bedc85a1cda4cb0b05f91027d7fb5a4ca21e9c7b4cc56f87051475bb2c",
+  "junction-s2": "baa08a3a409515fc6ff080ba522138ace2135e5028e6f9de2006d6a26b61b909",
+  "junction-s3": "c4b87bb5adec16256e20f043181c6cbe0a468233b5297f43201bfd2a322e8795",
+  "multilane-heavy30-s2": "ced275699bf6b324a7dd22ff2eaae7efe43b79f0d8c321fa5ffc27cef4371a3f",
+  "multilane-heavy30-s1": "e888afc555b1f15e5b4afc069840bd8e0a88352bcfdcc94c1207625debca4e25",
+  "multilane-heavy30-s1-bare": "c7a7584719f8ed25fc0ec8add7656d3103cf0f0996617f34aada2982c8f3c86d",
+  "multilane-heavy30-s2-bare": "aaf607435ef6f8056db62fab0d861498f2f2a9be27015b6d3cff5e02c8569693",
 });
 
 async function scratch(t, prefix = "v07-crowd-") {

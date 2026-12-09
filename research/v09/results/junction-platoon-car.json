@@ -1,0 +1,150 @@
+{
+  "schema": "v09-junction-platoon-check-v1",
+  "step_s": 0.1,
+  "run_s": 160,
+  "window_s": 30,
+  "type": "car",
+  "results": [
+    {
+      "point": {
+        "type": "car",
+        "headway": 1,
+        "speed": 15,
+        "gap": 1
+      },
+      "length_m": 4.63,
+      "predicted_net_s": 1,
+      "predicted_total_s": 1.3753333333333333,
+      "measured_net_s": 1.0000000153610857,
+      "measured_total_s": 1.3753333460629893,
+      "abs_diff_net_s": 1.5361085736742552e-8,
+      "settled_followers": 19,
+      "spread_net_s": 0.000020318250025352924,
+      "events": 40
+    },
+    {
+      "point": {
+        "type": "car",
+        "headway": 1,
+        "speed": 15,
+        "gap": 2.5
+      },
+      "length_m": 4.63,
+      "predicted_net_s": 1,
+      "predicted_total_s": 1.4753333333333334,
+      "measured_net_s": 1.0000000135110374,
+      "measured_total_s": 1.475333343904541,
+      "abs_diff_net_s": 1.3511037399993597e-8,
+      "settled_followers": 19,
+      "spread_net_s": 0.000016983122471669887,
+      "events": 40
+    },
+    {
+      "point": {
+        "type": "car",
+        "headway": 1,
+        "speed": 25,
+        "gap": 1
+      },
+      "length_m": 4.63,
+      "predicted_net_s": 1,
+      "predicted_total_s": 1.2252,
+      "measured_net_s": 1.000004842331089,
+      "measured_total_s": 1.2252045200275492,
+      "abs_diff_net_s": 0.000004842331088994456,
+      "settled_followers": 14,
+      "spread_net_s": 0.000617781830305697,
+      "events": 40
+    },
+    {
+      "point": {
+        "type": "car",
+        "headway": 1,
+        "speed": 25,
+        "gap": 2.5
+      },
+      "length_m": 4.63,
+      "predicted_net_s": 1,
+      "predicted_total_s": 1.2852000000000001,
+      "measured_net_s": 1.0000045706886045,
+      "measured_total_s": 1.2852041826657739,
+      "abs_diff_net_s": 0.000004570688604488282,
+      "settled_followers": 14,
+      "spread_net_s": 0.0005358338452412514,
+      "events": 40
+    },
+    {
+      "point": {
+        "type": "car",
+        "headway": 1.5,
+        "speed": 15,
+        "gap": 1
+      },
+      "length_m": 4.63,
+      "predicted_net_s": 1.5,
+      "predicted_total_s": 1.8753333333333333,
+      "measured_net_s": 1.500000150152509,
+      "measured_total_s": 1.875333456832085,
+      "abs_diff_net_s": 1.5015250909300448e-7,
+      "settled_followers": 19,
+      "spread_net_s": 0.0000797961175220685,
+      "events": 40
+    },
+    {
+      "point": {
+        "type": "car",
+        "headway": 1.5,
+        "speed": 15,
+        "gap": 2.5
+      },
+      "length_m": 4.63,
+      "predicted_net_s": 1.5,
+      "predicted_total_s": 1.9753333333333334,
+      "measured_net_s": 1.5000001300305112,
+      "measured_total_s": 1.9753334340606699,
+      "abs_diff_net_s": 1.3003051124726994e-7,
+      "settled_followers": 19,
+      "spread_net_s": 0.00006674774961168417,
+      "events": 40
+    },
+    {
+      "point": {
+        "type": "car",
+        "headway": 1.5,
+        "speed": 25,
+        "gap": 1
+      },
+      "length_m": 4.63,
+      "predicted_net_s": 1.5,
+      "predicted_total_s": 1.7252,
+      "measured_net_s": 1.5000144513286882,
+      "measured_total_s": 1.725213420663679,
+      "abs_diff_net_s": 0.000014451328688158682,
+      "settled_followers": 15,
+      "spread_net_s": 0.0008652335431986735,
+      "events": 40
+    },
+    {
+      "point": {
+        "type": "car",
+        "headway": 1.5,
+        "speed": 25,
+        "gap": 2.5
+      },
+      "length_m": 4.63,
+      "predicted_net_s": 1.5,
+      "predicted_total_s": 1.7852000000000001,
+      "measured_net_s": 1.5000137222860082,
+      "measured_total_s": 1.7852124796145066,
+      "abs_diff_net_s": 0.000013722286008155393,
+      "settled_followers": 15,
+      "spread_net_s": 0.0007744631591743989,
+      "events": 40
+    }
+  ],
+  "verdict": {
+    "max_abs_diff_net_s": 0.000014451328688158682,
+    "tolerance_s": 0.1,
+    "holds": true
+  }
+}

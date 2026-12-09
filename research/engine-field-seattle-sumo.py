@@ -17,16 +17,17 @@ def write(directory, file, tag, rows):
     ET.ElementTree(root).write(directory / file, encoding="utf-8", xml_declaration=True)
 
 
-def routes(data):
+def routes(data, overrides=None):
     # The car comes from the demand file, written there by engine-field-seattle-trial.mjs from the Junction corridor car,
     # so both engines run the same footprint. No default: a demand file without it is rejected.
     g, car = data["geometry"], data["vehicle"]
     if car.get("type") != "car":
         raise ValueError("The Seattle demand vehicle must be the corridor car")
+    # v0.9 T23: `overrides` (a dict of SUMO vType attributes for the car, from --vtype-overrides) replaces the runner's values; absent: unchanged.
     rows = [("vType", {"id": "car", "vClass": "passenger", "length": car["length_m"], "width": car["width_m"],
                          "minGap": 1.7, "accel": 2.4, "decel": 4, "emergencyDecel": 9,
                          "maxSpeed": g["speed"], "speedFactor": 1, "speedDev": 0, "sigma": 0,
-                         "lcSpeedGain": 0, "lcKeepRight": 0}),
+                         "lcSpeedGain": 0, "lcKeepRight": 0, **(overrides or {})}),
               ("route", {"id": "main", "edges": "approach controlled tail"}),
               ("route", {"id": "ramp", "edges": "ramp tail"})]
     rows.extend(("vehicle", {"id": r["id"], "type": "car", "route": r["source"], "depart": r["time_s"],
@@ -35,7 +36,7 @@ def routes(data):
     return rows
 
 
-def build(data, directory):
+def build(data, directory, overrides=None):
     g = data["geometry"]
     points = {"a": (g["entry"], 0), "b": (g["obstruction"], 0),
               "c": (g["merge"], 0), "d": (g["exit"], 0), "r": (g["merge"] - g["ramp_length"], g["width"])}
@@ -54,7 +55,7 @@ def build(data, directory):
                     "--connection-files", "connections.xml", "--no-internal-links", "true",
                     "--junctions.scurve-stretch", "0", "--output-file", "road.net.xml"],
                    check=True, cwd=directory, stdout=sys.stderr)
-    write(directory, "demand.rou.xml", "routes", routes(data))
+    write(directory, "demand.rou.xml", "routes", routes(data, overrides))
     detectors = [("upstream", "approach", g["upstream"] - g["entry"], 3),
                  ("downstream", "tail", g["downstream"] - g["merge"], 4)]
     write(directory, "detectors.add.xml", "additional",
@@ -123,11 +124,14 @@ def main():
     parser.add_argument("demand", type=Path)
     parser.add_argument("directory", type=Path)
     parser.add_argument("variant", choices=("open", "one", "two"))
+    parser.add_argument("--vtype-overrides", type=Path, default=None,
+                        help="JSON object of SUMO vType attributes for the car (v0.9 T23); default: the runner's own values")
     args = parser.parse_args()
     data = json.loads(args.demand.read_text())
     directory = args.directory.resolve()
     directory.mkdir(parents=True, exist_ok=True)
-    build(data, directory)
+    overrides = json.loads(args.vtype_overrides.read_text()) if args.vtype_overrides else None
+    build(data, directory, overrides)
     print(json.dumps(simulate(data, directory, args.variant), indent=2, allow_nan=False))
 
 

@@ -37,7 +37,23 @@ double unit_draw(const std::uint8_t* bytes) noexcept {
 }  // namespace
 
 ReactionTraits sample_reaction_traits(std::int64_t seed, std::string_view vehicle_id,
-    const ReactionParams& params) {
+    const ReactionParams& params, DrawKeys keys) {
+    if (keys == DrawKeys::Engine) {
+        // Box-Muller from two draws of one purpose; 1-U keeps the logarithm defined (u is in (0, 1) already).
+        const double normal = std::sqrt(-2.0 * std::log1p(-engine_uniform(seed, "engine.corridor.reaction_time", vehicle_id,
+            {EventKeyPart::of_count(0)}))) * std::cos(2.0 * kPi * engine_uniform(seed, "engine.corridor.reaction_time", vehicle_id,
+            {EventKeyPart::of_count(1)}));
+        const auto uniform = [&](std::string_view purpose, double center, double half_width) {
+            return center + half_width * (2.0 * engine_uniform(seed, purpose, vehicle_id) - 1.0);
+        };
+        return {
+            params.reaction_time_median_s * std::exp(params.reaction_time_log_sigma * normal),
+            uniform("engine.corridor.reaction_brake_jerk", params.brake_jerk_center_mps3, params.brake_jerk_half_width_mps3),
+            uniform("engine.corridor.reaction_intrusion_horizon", params.prediction_horizon_center_s, params.prediction_horizon_half_width_s),
+            uniform("engine.corridor.reaction_intrusion_speed", params.intrusion_speed_center_mps, params.intrusion_speed_half_width_mps),
+            uniform("engine.corridor.reaction_sidestep_probability", params.sidestep_probability_center, params.sidestep_probability_half_width),
+        };
+    }
     const auto timing = trait_digest("reaction-time", seed, vehicle_id);
     // Box-Muller. Using 1-U keeps the logarithm defined for every digest.
     const double normal = std::sqrt(-2.0 * std::log1p(-unit_draw(timing.data()))) *

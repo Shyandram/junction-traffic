@@ -1,0 +1,250 @@
+{
+ "schema": "v09-t16b-frozen-params-v1",
+ "status": "frozen",
+ "frozen_on": "2026-12-09",
+ "decision": {
+  "reference": "docs/superpowers/research/2026-12-09-v09-rules-register.md, section \"使用者決定（2026-12-09，入場與匯流）\" and the controller follow-up below it",
+  "ranking": "(a) AMIT f only, minimum over the 15 candidates of each engine",
+  "ankeng": "report-only; no Ankeng scene or merge fix (T6b: fixed-lane layout caps any engine at 79-93% of field; C++ lane-drop merge about 477 veh/h vs SUMO about 1,320 and deadlocks under overload)",
+  "entry_rules": "N-033 and N-114 unchanged; the AMIT travel-time error is a structural residual (T15b, T15b-2)"
+ },
+ "not_identified": {
+  "label": "fitted but not identified",
+  "rule": "K-505 / K-518 / K-530 (T16a-4h)",
+  "statement": "Both engines are frozen as fitted-but-not-identified: Junction restart dispersion 0.178 >= seed noise 0.145 and the frozen point sits at the bound of two parameters; SUMO passes the dispersion test narrowly (0.115 < 0.155, a noisy single restart) and the frozen point sits at the bound of car.minGap. The values are the best of a rugged, flat search, not estimates with intervals.",
+  "source": "docs/superpowers/research/2026-12-09-v09-identifiability.md"
+ },
+ "junction": {
+  "candidate_key": "restart-1-rank-1",
+  "restart": 1,
+  "restart_rank": 1,
+  "amit_f_in_sample": 18.18615097718178,
+  "in_sample_basis": "A03-01..03 (calibration), objective.mjs MRMin over seeds 42-44, clip mean (K-517)",
+  "columns": [
+   "gap_motorcycle_m",
+   "gap_car_m",
+   "headway_motorcycle_s",
+   "headway_car_s",
+   "acceleration_motorcycle_mps2",
+   "setback_m",
+   "start_head_median_s",
+   "start_car_follower_median_s",
+   "start_motorcycle_follower_median_s"
+  ],
+  "x": [
+   0.3112748296223581,
+   1.2080496164265715,
+   0.5109592739398068,
+   0.5027834977954626,
+   4.47243048393284,
+   1.0824909954372923,
+   2.577082392621728,
+   0.6983781574904759,
+   0.2478723183990591
+  ],
+  "values": {
+   "gap_motorcycle_m": 0.3112748296223581,
+   "gap_car_m": 1.2080496164265715,
+   "headway_motorcycle_s": 0.5109592739398068,
+   "headway_car_s": 0.5027834977954626,
+   "acceleration_motorcycle_mps2": 4.47243048393284,
+   "setback_m": 1.0824909954372923,
+   "start_head_median_s": 2.577082392621728,
+   "start_car_follower_median_s": 0.6983781574904759,
+   "start_motorcycle_follower_median_s": 0.2478723183990591
+  },
+  "x_sha256": "eda3ea2444b376edc3c8d68e6e9230c6d7a1956a54571c5cf6f1539ca49ee58b",
+  "identifiability": {
+   "label": "fitted but not identified",
+   "identifiable": false,
+   "failing": [
+    "restart dispersion >= seed noise (K-518)",
+    "a main parameter sits at a bound (K-530)"
+   ],
+   "main_at_bound_in_search": [
+    {
+     "restart": 1,
+     "id": "headway_car_s",
+     "side": "lower"
+    },
+    {
+     "restart": 1,
+     "id": "acceleration_motorcycle_mps2",
+     "side": "upper"
+    },
+    {
+     "restart": 3,
+     "id": "acceleration_motorcycle_mps2",
+     "side": "upper"
+    }
+   ],
+   "frozen_point_at_bound": [
+    {
+     "id": "headway_car_s",
+     "side": "lower"
+    },
+    {
+     "id": "acceleration_motorcycle_mps2",
+     "side": "upper"
+    }
+   ],
+   "frozen_point_near_bound": [
+    {
+     "id": "headway_motorcycle_s",
+     "side": "lower"
+    }
+   ],
+   "restart_dispersion": {
+    "sd_restarts": 0.17812455275471975,
+    "sd_seeds_best_restart": 0.1450186716899716,
+    "passes": false,
+    "best_restart": 1,
+    "restart_best_f": [
+     18.18615097718178,
+     18.27419971649664,
+     18.529124562444476
+    ],
+    "seed_noise_by_restart": {
+     "1": 0.1450186716899716,
+     "2": 0.2680309998077054,
+     "3": 0.32495216237975844
+    }
+   },
+   "source": "research/v09/results/identifiability.json (T16a)"
+  },
+  "ankeng_2025_04_14_in_report": {
+   "value": 2.5320862850960886,
+   "role": "report-only, not used for the freeze (user decision 2026-12-09; T6b scene audit)"
+  },
+  "engine": "Junction C++ core (junction_core_cli), calibration code research/v09/closed-loop-fit.mjs",
+  "parameter_set": {
+   "path": "research/v09/results/param-set-v1.json",
+   "file_sha256": "5c953b5e029f3bf209bcc16e63eb63e9f49cb17d9958172af3895bd492f54dff",
+   "canonical_sha256": "ec39d3ba366e1b9d94a5d8dbe41325d048d47ee3025b048308e9a948bd5a8536",
+   "model_version": "v09-param-set-v1",
+   "role": "all fixed entries and blocks (T13 estimates, T8 priors); the nine columns above override the fitted entries (candidateOverride)"
+  },
+  "site_geometry_note": "signal_stop.offset_m is map geometry per site (A03 from the marking file, A02 { car: 0, motorcycle: 0 } by protocol E2 S3); it is not part of the frozen vector"
+ },
+ "sumo": {
+  "candidate_key": "restart-2-rank-1",
+  "restart": 2,
+  "restart_rank": 1,
+  "amit_f_in_sample": 8.019309269657688,
+  "in_sample_basis": "A03-01..03 (calibration), objective.mjs MRMin over seeds 42-44, clip mean (K-517)",
+  "columns": [
+   "car.tau",
+   "car.accel",
+   "car.decel",
+   "car.minGap",
+   "car.sigma",
+   "car.startupDelay",
+   "car.jmStoplineGap",
+   "motorcycle.tau",
+   "motorcycle.accel",
+   "motorcycle.decel",
+   "motorcycle.minGap",
+   "motorcycle.sigma",
+   "motorcycle.startupDelay",
+   "motorcycle.jmStoplineGap"
+  ],
+  "x": [
+   0.715606540790759,
+   1.8315467171982163,
+   2.540293789032603,
+   3.7438473180714027,
+   0.54172858742686,
+   2.425892749745799,
+   1.4723301334779535,
+   0.5782901776083236,
+   3.7393968862132176,
+   2.368301116083785,
+   1.9023638489670702,
+   0.3831917636130129,
+   2.613266029075021,
+   0.48103934000755544
+  ],
+  "values": {
+   "car.tau": 0.715606540790759,
+   "car.accel": 1.8315467171982163,
+   "car.decel": 2.540293789032603,
+   "car.minGap": 3.7438473180714027,
+   "car.sigma": 0.54172858742686,
+   "car.startupDelay": 2.425892749745799,
+   "car.jmStoplineGap": 1.4723301334779535,
+   "motorcycle.tau": 0.5782901776083236,
+   "motorcycle.accel": 3.7393968862132176,
+   "motorcycle.decel": 2.368301116083785,
+   "motorcycle.minGap": 1.9023638489670702,
+   "motorcycle.sigma": 0.3831917636130129,
+   "motorcycle.startupDelay": 2.613266029075021,
+   "motorcycle.jmStoplineGap": 0.48103934000755544
+  },
+  "x_sha256": "33f0b87adfab66bd76638e566d17cbd24a6b6970ba9be0c279345ddb3233cbb2",
+  "identifiability": {
+   "label": "fitted but not identified",
+   "identifiable": false,
+   "failing": [
+    "a main parameter sits at a bound (K-530)"
+   ],
+   "main_at_bound_in_search": [
+    {
+     "restart": 2,
+     "id": "car.minGap",
+     "side": "upper"
+    },
+    {
+     "restart": 3,
+     "id": "motorcycle.tau",
+     "side": "lower"
+    }
+   ],
+   "frozen_point_at_bound": [
+    {
+     "id": "car.minGap",
+     "side": "upper"
+    }
+   ],
+   "frozen_point_near_bound": [
+    {
+     "id": "motorcycle.decel",
+     "side": "lower"
+    }
+   ],
+   "restart_dispersion": {
+    "sd_restarts": 0.11450336732555313,
+    "sd_seeds_best_restart": 0.15526050255768012,
+    "passes": true,
+    "best_restart": 2,
+    "restart_best_f": [
+     8.063481291616995,
+     8.019309269657688,
+     8.235996636603048
+    ],
+    "seed_noise_by_restart": {
+     "1": 0.012443202631198955,
+     "2": 0.15526050255768012,
+     "3": 0.018990027096617786
+    }
+   },
+   "source": "research/v09/results/identifiability.json (T16a)"
+  },
+  "ankeng_2025_04_14_in_report": {
+   "value": 2.368694748264268,
+   "role": "report-only, not used for the freeze (user decision 2026-12-09; T6b scene audit)"
+  },
+  "engine": "SUMO 1.28.0 Krauss (black box), calibration code research/v09/sumo-calibrate.mjs",
+  "applied_to": "AMIT: all fourteen values (variantOf); Ankeng: car tau, accel, decel, minGap, sigma only (primary setting, T14b controller ruling 1)"
+ },
+ "source": {
+  "candidates": {
+   "path": "research/v09/results/frozen-candidates-v1.json",
+   "sha256_at_freeze": "1ed6a8dc0cb28fc932d656a563dd26ca60287bc3e0f986db05f342af06cef97f",
+   "note": "its status field was changed afterwards to point to this file; the candidate tables are unchanged",
+   "table_canonical_sha256": "1be0eb51b0e4226ac4ef5c1da9659040a4dbb4d37ef14d9ca1b3a1fc5aecfb08"
+  },
+  "identifiability": {
+   "path": "research/v09/results/identifiability.json"
+  }
+ }
+}

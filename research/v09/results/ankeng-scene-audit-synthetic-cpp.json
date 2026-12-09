@@ -1,0 +1,4672 @@
+{
+  "schema": "v09-ankeng-scene-audit-synthetic-1",
+  "engine": "cpp",
+  "synthetic": {
+    "desired_mps": 25,
+    "entry_speed_mps": 22,
+    "step_minutes": 3,
+    "measured_minutes_per_step": 2,
+    "entry_front_s_m": 16.5
+  },
+  "results": [
+    {
+      "case": "entry-before-0",
+      "engine": "cpp",
+      "spec": {
+        "lanes": [
+          "ankeng-before-0"
+        ],
+        "levels": [
+          600,
+          900,
+          1200,
+          1500,
+          1800,
+          2100,
+          2400
+        ],
+        "per_lane": true,
+        "share": {
+          "ankeng-before-0": 1
+        },
+        "total_demand_per_level_vph": [
+          600,
+          900,
+          1200,
+          1500,
+          1800,
+          2100,
+          2400
+        ]
+      },
+      "downstream_by_level": [
+        {
+          "level": 600,
+          "rate_vph": 600
+        },
+        {
+          "level": 900,
+          "rate_vph": 900
+        },
+        {
+          "level": 1200,
+          "rate_vph": 1110
+        },
+        {
+          "level": 1500,
+          "rate_vph": 1260
+        },
+        {
+          "level": 1800,
+          "rate_vph": 1470
+        },
+        {
+          "level": 2100,
+          "rate_vph": 1620
+        },
+        {
+          "level": 2400,
+          "rate_vph": 1740
+        }
+      ],
+      "downstream_sustained": {
+        "max_rate_vph": 1740,
+        "plateau_mean_vph": 1740,
+        "plateau_levels": 1
+      },
+      "merge_section_by_level": [
+        {
+          "level": 600,
+          "rate_vph": 600
+        },
+        {
+          "level": 900,
+          "rate_vph": 900
+        },
+        {
+          "level": 1200,
+          "rate_vph": 1200
+        },
+        {
+          "level": 1500,
+          "rate_vph": 1380
+        },
+        {
+          "level": 1800,
+          "rate_vph": 1590
+        },
+        {
+          "level": 2100,
+          "rate_vph": 1770
+        },
+        {
+          "level": 2400,
+          "rate_vph": 1530
+        }
+      ],
+      "downstream_lane_by_level": {
+        "tunnel-0": [
+          {
+            "level": 600,
+            "rate_vph": 600
+          },
+          {
+            "level": 900,
+            "rate_vph": 900
+          },
+          {
+            "level": 1200,
+            "rate_vph": 1110
+          },
+          {
+            "level": 1500,
+            "rate_vph": 1260
+          },
+          {
+            "level": 1800,
+            "rate_vph": 1470
+          },
+          {
+            "level": 2100,
+            "rate_vph": 1620
+          },
+          {
+            "level": 2400,
+            "rate_vph": 1740
+          }
+        ],
+        "tunnel-1": [
+          {
+            "level": 600,
+            "rate_vph": 0
+          },
+          {
+            "level": 900,
+            "rate_vph": 0
+          },
+          {
+            "level": 1200,
+            "rate_vph": 0
+          },
+          {
+            "level": 1500,
+            "rate_vph": 0
+          },
+          {
+            "level": 1800,
+            "rate_vph": 0
+          },
+          {
+            "level": 2100,
+            "rate_vph": 0
+          },
+          {
+            "level": 2400,
+            "rate_vph": 0
+          }
+        ],
+        "tunnel-2": [
+          {
+            "level": 600,
+            "rate_vph": 0
+          },
+          {
+            "level": 900,
+            "rate_vph": 0
+          },
+          {
+            "level": 1200,
+            "rate_vph": 0
+          },
+          {
+            "level": 1500,
+            "rate_vph": 0
+          },
+          {
+            "level": 1800,
+            "rate_vph": 0
+          },
+          {
+            "level": 2100,
+            "rate_vph": 0
+          },
+          {
+            "level": 2400,
+            "rate_vph": 0
+          }
+        ]
+      },
+      "merge_section_lane_by_level": {
+        "before-0": [
+          {
+            "level": 600,
+            "rate_vph": 600
+          },
+          {
+            "level": 900,
+            "rate_vph": 900
+          },
+          {
+            "level": 1200,
+            "rate_vph": 1200
+          },
+          {
+            "level": 1500,
+            "rate_vph": 1380
+          },
+          {
+            "level": 1800,
+            "rate_vph": 1590
+          },
+          {
+            "level": 2100,
+            "rate_vph": 1770
+          },
+          {
+            "level": 2400,
+            "rate_vph": 1530
+          }
+        ],
+        "before-1": [
+          {
+            "level": 600,
+            "rate_vph": 0
+          },
+          {
+            "level": 900,
+            "rate_vph": 0
+          },
+          {
+            "level": 1200,
+            "rate_vph": 0
+          },
+          {
+            "level": 1500,
+            "rate_vph": 0
+          },
+          {
+            "level": 1800,
+            "rate_vph": 0
+          },
+          {
+            "level": 2100,
+            "rate_vph": 0
+          },
+          {
+            "level": 2400,
+            "rate_vph": 0
+          }
+        ],
+        "before-2": [
+          {
+            "level": 600,
+            "rate_vph": 0
+          },
+          {
+            "level": 900,
+            "rate_vph": 0
+          },
+          {
+            "level": 1200,
+            "rate_vph": 0
+          },
+          {
+            "level": 1500,
+            "rate_vph": 0
+          },
+          {
+            "level": 1800,
+            "rate_vph": 0
+          },
+          {
+            "level": 2100,
+            "rate_vph": 0
+          },
+          {
+            "level": 2400,
+            "rate_vph": 0
+          }
+        ],
+        "before-3": [
+          {
+            "level": 600,
+            "rate_vph": 0
+          },
+          {
+            "level": 900,
+            "rate_vph": 0
+          },
+          {
+            "level": 1200,
+            "rate_vph": 0
+          },
+          {
+            "level": 1500,
+            "rate_vph": 0
+          },
+          {
+            "level": 1800,
+            "rate_vph": 0
+          },
+          {
+            "level": 2100,
+            "rate_vph": 0
+          },
+          {
+            "level": 2400,
+            "rate_vph": 0
+          }
+        ]
+      },
+      "admitted_by_level": [
+        {
+          "level": 600,
+          "rate_vph": 600
+        },
+        {
+          "level": 900,
+          "rate_vph": 900
+        },
+        {
+          "level": 1200,
+          "rate_vph": 1200
+        },
+        {
+          "level": 1500,
+          "rate_vph": 1500
+        },
+        {
+          "level": 1800,
+          "rate_vph": 1800
+        },
+        {
+          "level": 2100,
+          "rate_vph": 1500
+        },
+        {
+          "level": 2400,
+          "rate_vph": 1500
+        }
+      ],
+      "admitted_sustained": {
+        "max_rate_vph": 1800,
+        "plateau_mean_vph": 1800,
+        "plateau_levels": 1
+      },
+      "admitted_by_entry": {
+        "mainline-inlet/ankeng-before-0": [
+          {
+            "level": 600,
+            "rate_vph": 600
+          },
+          {
+            "level": 900,
+            "rate_vph": 900
+          },
+          {
+            "level": 1200,
+            "rate_vph": 1200
+          },
+          {
+            "level": 1500,
+            "rate_vph": 1500
+          },
+          {
+            "level": 1800,
+            "rate_vph": 1800
+          },
+          {
+            "level": 2100,
+            "rate_vph": 1500
+          },
+          {
+            "level": 2400,
+            "rate_vph": 1500
+          }
+        ]
+      },
+      "requests": 525,
+      "admitted_total": 457,
+      "pending_at_end": 68,
+      "on_road_at_end": 44,
+      "downstream_per_minute": [
+        1,
+        10,
+        10,
+        10,
+        15,
+        15,
+        15,
+        18,
+        19,
+        20,
+        20,
+        22,
+        23,
+        24,
+        25,
+        26,
+        26,
+        28,
+        29,
+        29,
+        29
+      ],
+      "merge_section_per_minute": [
+        5,
+        10,
+        10,
+        13,
+        15,
+        15,
+        16,
+        20,
+        20,
+        20,
+        22,
+        24,
+        25,
+        26,
+        27,
+        28,
+        30,
+        29,
+        30,
+        26,
+        25
+      ]
+    },
+    {
+      "case": "entry-before-1",
+      "engine": "cpp",
+      "spec": {
+        "lanes": [
+          "ankeng-before-1"
+        ],
+        "levels": [
+          600,
+          900,
+          1200,
+          1500,
+          1800,
+          2100,
+          2400
+        ],
+        "per_lane": true,
+        "share": {
+          "ankeng-before-1": 1
+        },
+        "total_demand_per_level_vph": [
+          600,
+          900,
+          1200,
+          1500,
+          1800,
+          2100,
+          2400
+        ]
+      },
+      "downstream_by_level": [
+        {
+          "level": 600,
+          "rate_vph": 600
+        },
+        {
+          "level": 900,
+          "rate_vph": 900
+        },
+        {
+          "level": 1200,
+          "rate_vph": 1110
+        },
+        {
+          "level": 1500,
+          "rate_vph": 1260
+        },
+        {
+          "level": 1800,
+          "rate_vph": 1470
+        },
+        {
+          "level": 2100,
+          "rate_vph": 1620
+        },
+        {
+          "level": 2400,
+          "rate_vph": 1740
+        }
+      ],
+      "downstream_sustained": {
+        "max_rate_vph": 1740,
+        "plateau_mean_vph": 1740,
+        "plateau_levels": 1
+      },
+      "merge_section_by_level": [
+        {
+          "level": 600,
+          "rate_vph": 600
+        },
+        {
+          "level": 900,
+          "rate_vph": 900
+        },
+        {
+          "level": 1200,
+          "rate_vph": 1200
+        },
+        {
+          "level": 1500,
+          "rate_vph": 1380
+        },
+        {
+          "level": 1800,
+          "rate_vph": 1590
+        },
+        {
+          "level": 2100,
+          "rate_vph": 1770
+        },
+        {
+          "level": 2400,
+          "rate_vph": 1530
+        }
+      ],
+      "downstream_lane_by_level": {
+        "tunnel-0": [
+          {
+            "level": 600,
+            "rate_vph": 0
+          },
+          {
+            "level": 900,
+            "rate_vph": 0
+          },
+          {
+            "level": 1200,
+            "rate_vph": 0
+          },
+          {
+            "level": 1500,
+            "rate_vph": 0
+          },
+          {
+            "level": 1800,
+            "rate_vph": 0
+          },
+          {
+            "level": 2100,
+            "rate_vph": 0
+          },
+          {
+            "level": 2400,
+            "rate_vph": 0
+          }
+        ],
+        "tunnel-1": [
+          {
+            "level": 600,
+            "rate_vph": 600
+          },
+          {
+            "level": 900,
+            "rate_vph": 900
+          },
+          {
+            "level": 1200,
+            "rate_vph": 1110
+          },
+          {
+            "level": 1500,
+            "rate_vph": 1260
+          },
+          {
+            "level": 1800,
+            "rate_vph": 1470
+          },
+          {
+            "level": 2100,
+            "rate_vph": 1620
+          },
+          {
+            "level": 2400,
+            "rate_vph": 1740
+          }
+        ],
+        "tunnel-2": [
+          {
+            "level": 600,
+            "rate_vph": 0
+          },
+          {
+            "level": 900,
+            "rate_vph": 0
+          },
+          {
+            "level": 1200,
+            "rate_vph": 0
+          },
+          {
+            "level": 1500,
+            "rate_vph": 0
+          },
+          {
+            "level": 1800,
+            "rate_vph": 0
+          },
+          {
+            "level": 2100,
+            "rate_vph": 0
+          },
+          {
+            "level": 2400,
+            "rate_vph": 0
+          }
+        ]
+      },
+      "merge_section_lane_by_level": {
+        "before-0": [
+          {
+            "level": 600,
+            "rate_vph": 0
+          },
+          {
+            "level": 900,
+            "rate_vph": 0
+          },
+          {
+            "level": 1200,
+            "rate_vph": 0
+          },
+          {
+            "level": 1500,
+            "rate_vph": 0
+          },
+          {
+            "level": 1800,
+            "rate_vph": 0
+          },
+          {
+            "level": 2100,
+            "rate_vph": 0
+          },
+          {
+            "level": 2400,
+            "rate_vph": 0
+          }
+        ],
+        "before-1": [
+          {
+            "level": 600,
+            "rate_vph": 600
+          },
+          {
+            "level": 900,
+            "rate_vph": 900
+          },
+          {
+            "level": 1200,
+            "rate_vph": 1200
+          },
+          {
+            "level": 1500,
+            "rate_vph": 1380
+          },
+          {
+            "level": 1800,
+            "rate_vph": 1590
+          },
+          {
+            "level": 2100,
+            "rate_vph": 1770
+          },
+          {
+            "level": 2400,
+            "rate_vph": 1530
+          }
+        ],
+        "before-2": [
+          {
+            "level": 600,
+            "rate_vph": 0
+          },
+          {
+            "level": 900,
+            "rate_vph": 0
+          },
+          {
+            "level": 1200,
+            "rate_vph": 0
+          },
+          {
+            "level": 1500,
+            "rate_vph": 0
+          },
+          {
+            "level": 1800,
+            "rate_vph": 0
+          },
+          {
+            "level": 2100,
+            "rate_vph": 0
+          },
+          {
+            "level": 2400,
+            "rate_vph": 0
+          }
+        ],
+        "before-3": [
+          {
+            "level": 600,
+            "rate_vph": 0
+          },
+          {
+            "level": 900,
+            "rate_vph": 0
+          },
+          {
+            "level": 1200,
+            "rate_vph": 0
+          },
+          {
+            "level": 1500,
+            "rate_vph": 0
+          },
+          {
+            "level": 1800,
+            "rate_vph": 0
+          },
+          {
+            "level": 2100,
+            "rate_vph": 0
+          },
+          {
+            "level": 2400,
+            "rate_vph": 0
+          }
+        ]
+      },
+      "admitted_by_level": [
+        {
+          "level": 600,
+          "rate_vph": 600
+        },
+        {
+          "level": 900,
+          "rate_vph": 900
+        },
+        {
+          "level": 1200,
+          "rate_vph": 1200
+        },
+        {
+          "level": 1500,
+          "rate_vph": 1500
+        },
+        {
+          "level": 1800,
+          "rate_vph": 1800
+        },
+        {
+          "level": 2100,
+          "rate_vph": 1500
+        },
+        {
+          "level": 2400,
+          "rate_vph": 1500
+        }
+      ],
+      "admitted_sustained": {
+        "max_rate_vph": 1800,
+        "plateau_mean_vph": 1800,
+        "plateau_levels": 1
+      },
+      "admitted_by_entry": {
+        "mainline-inlet/ankeng-before-1": [
+          {
+            "level": 600,
+            "rate_vph": 600
+          },
+          {
+            "level": 900,
+            "rate_vph": 900
+          },
+          {
+            "level": 1200,
+            "rate_vph": 1200
+          },
+          {
+            "level": 1500,
+            "rate_vph": 1500
+          },
+          {
+            "level": 1800,
+            "rate_vph": 1800
+          },
+          {
+            "level": 2100,
+            "rate_vph": 1500
+          },
+          {
+            "level": 2400,
+            "rate_vph": 1500
+          }
+        ]
+      },
+      "requests": 525,
+      "admitted_total": 457,
+      "pending_at_end": 68,
+      "on_road_at_end": 44,
+      "downstream_per_minute": [
+        1,
+        10,
+        10,
+        10,
+        15,
+        15,
+        15,
+        18,
+        19,
+        20,
+        20,
+        22,
+        23,
+        24,
+        25,
+        26,
+        26,
+        28,
+        29,
+        29,
+        29
+      ],
+      "merge_section_per_minute": [
+        5,
+        10,
+        10,
+        13,
+        15,
+        15,
+        16,
+        20,
+        20,
+        20,
+        22,
+        24,
+        25,
+        26,
+        27,
+        28,
+        30,
+        29,
+        30,
+        26,
+        25
+      ]
+    },
+    {
+      "case": "entry-before-2",
+      "engine": "cpp",
+      "spec": {
+        "lanes": [
+          "ankeng-before-2"
+        ],
+        "levels": [
+          600,
+          900,
+          1200,
+          1500,
+          1800,
+          2100,
+          2400
+        ],
+        "per_lane": true,
+        "share": {
+          "ankeng-before-2": 1
+        },
+        "total_demand_per_level_vph": [
+          600,
+          900,
+          1200,
+          1500,
+          1800,
+          2100,
+          2400
+        ]
+      },
+      "downstream_by_level": [
+        {
+          "level": 600,
+          "rate_vph": 600
+        },
+        {
+          "level": 900,
+          "rate_vph": 900
+        },
+        {
+          "level": 1200,
+          "rate_vph": 1110
+        },
+        {
+          "level": 1500,
+          "rate_vph": 1140
+        },
+        {
+          "level": 1800,
+          "rate_vph": 780
+        },
+        {
+          "level": 2100,
+          "rate_vph": 780
+        },
+        {
+          "level": 2400,
+          "rate_vph": 780
+        }
+      ],
+      "downstream_sustained": {
+        "max_rate_vph": 1140,
+        "plateau_mean_vph": 1125,
+        "plateau_levels": 2
+      },
+      "merge_section_by_level": [
+        {
+          "level": 600,
+          "rate_vph": 600
+        },
+        {
+          "level": 900,
+          "rate_vph": 900
+        },
+        {
+          "level": 1200,
+          "rate_vph": 1170
+        },
+        {
+          "level": 1500,
+          "rate_vph": 1110
+        },
+        {
+          "level": 1800,
+          "rate_vph": 810
+        },
+        {
+          "level": 2100,
+          "rate_vph": 810
+        },
+        {
+          "level": 2400,
+          "rate_vph": 810
+        }
+      ],
+      "downstream_lane_by_level": {
+        "tunnel-0": [
+          {
+            "level": 600,
+            "rate_vph": 0
+          },
+          {
+            "level": 900,
+            "rate_vph": 0
+          },
+          {
+            "level": 1200,
+            "rate_vph": 0
+          },
+          {
+            "level": 1500,
+            "rate_vph": 0
+          },
+          {
+            "level": 1800,
+            "rate_vph": 0
+          },
+          {
+            "level": 2100,
+            "rate_vph": 0
+          },
+          {
+            "level": 2400,
+            "rate_vph": 0
+          }
+        ],
+        "tunnel-1": [
+          {
+            "level": 600,
+            "rate_vph": 0
+          },
+          {
+            "level": 900,
+            "rate_vph": 0
+          },
+          {
+            "level": 1200,
+            "rate_vph": 0
+          },
+          {
+            "level": 1500,
+            "rate_vph": 0
+          },
+          {
+            "level": 1800,
+            "rate_vph": 0
+          },
+          {
+            "level": 2100,
+            "rate_vph": 0
+          },
+          {
+            "level": 2400,
+            "rate_vph": 0
+          }
+        ],
+        "tunnel-2": [
+          {
+            "level": 600,
+            "rate_vph": 600
+          },
+          {
+            "level": 900,
+            "rate_vph": 900
+          },
+          {
+            "level": 1200,
+            "rate_vph": 1110
+          },
+          {
+            "level": 1500,
+            "rate_vph": 1140
+          },
+          {
+            "level": 1800,
+            "rate_vph": 780
+          },
+          {
+            "level": 2100,
+            "rate_vph": 780
+          },
+          {
+            "level": 2400,
+            "rate_vph": 780
+          }
+        ]
+      },
+      "merge_section_lane_by_level": {
+        "before-0": [
+          {
+            "level": 600,
+            "rate_vph": 0
+          },
+          {
+            "level": 900,
+            "rate_vph": 0
+          },
+          {
+            "level": 1200,
+            "rate_vph": 0
+          },
+          {
+            "level": 1500,
+            "rate_vph": 0
+          },
+          {
+            "level": 1800,
+            "rate_vph": 0
+          },
+          {
+            "level": 2100,
+            "rate_vph": 0
+          },
+          {
+            "level": 2400,
+            "rate_vph": 0
+          }
+        ],
+        "before-1": [
+          {
+            "level": 600,
+            "rate_vph": 0
+          },
+          {
+            "level": 900,
+            "rate_vph": 0
+          },
+          {
+            "level": 1200,
+            "rate_vph": 0
+          },
+          {
+            "level": 1500,
+            "rate_vph": 0
+          },
+          {
+            "level": 1800,
+            "rate_vph": 0
+          },
+          {
+            "level": 2100,
+            "rate_vph": 0
+          },
+          {
+            "level": 2400,
+            "rate_vph": 0
+          }
+        ],
+        "before-2": [
+          {
+            "level": 600,
+            "rate_vph": 600
+          },
+          {
+            "level": 900,
+            "rate_vph": 900
+          },
+          {
+            "level": 1200,
+            "rate_vph": 1170
+          },
+          {
+            "level": 1500,
+            "rate_vph": 1110
+          },
+          {
+            "level": 1800,
+            "rate_vph": 810
+          },
+          {
+            "level": 2100,
+            "rate_vph": 810
+          },
+          {
+            "level": 2400,
+            "rate_vph": 810
+          }
+        ],
+        "before-3": [
+          {
+            "level": 600,
+            "rate_vph": 0
+          },
+          {
+            "level": 900,
+            "rate_vph": 0
+          },
+          {
+            "level": 1200,
+            "rate_vph": 0
+          },
+          {
+            "level": 1500,
+            "rate_vph": 0
+          },
+          {
+            "level": 1800,
+            "rate_vph": 0
+          },
+          {
+            "level": 2100,
+            "rate_vph": 0
+          },
+          {
+            "level": 2400,
+            "rate_vph": 0
+          }
+        ]
+      },
+      "admitted_by_level": [
+        {
+          "level": 600,
+          "rate_vph": 600
+        },
+        {
+          "level": 900,
+          "rate_vph": 900
+        },
+        {
+          "level": 1200,
+          "rate_vph": 1200
+        },
+        {
+          "level": 1500,
+          "rate_vph": 1500
+        },
+        {
+          "level": 1800,
+          "rate_vph": 1800
+        },
+        {
+          "level": 2100,
+          "rate_vph": 1020
+        },
+        {
+          "level": 2400,
+          "rate_vph": 810
+        }
+      ],
+      "admitted_sustained": {
+        "max_rate_vph": 1800,
+        "plateau_mean_vph": 1800,
+        "plateau_levels": 1
+      },
+      "admitted_by_entry": {
+        "mainline-inlet/ankeng-before-2": [
+          {
+            "level": 600,
+            "rate_vph": 600
+          },
+          {
+            "level": 900,
+            "rate_vph": 900
+          },
+          {
+            "level": 1200,
+            "rate_vph": 1200
+          },
+          {
+            "level": 1500,
+            "rate_vph": 1500
+          },
+          {
+            "level": 1800,
+            "rate_vph": 1800
+          },
+          {
+            "level": 2100,
+            "rate_vph": 1020
+          },
+          {
+            "level": 2400,
+            "rate_vph": 810
+          }
+        ]
+      },
+      "requests": 525,
+      "admitted_total": 406,
+      "pending_at_end": 119,
+      "on_road_at_end": 115,
+      "downstream_per_minute": [
+        1,
+        10,
+        10,
+        10,
+        15,
+        15,
+        15,
+        18,
+        19,
+        20,
+        20,
+        18,
+        14,
+        13,
+        13,
+        14,
+        13,
+        13,
+        14,
+        13,
+        13
+      ],
+      "merge_section_per_minute": [
+        5,
+        10,
+        10,
+        13,
+        15,
+        15,
+        16,
+        19,
+        20,
+        20,
+        22,
+        15,
+        13,
+        13,
+        14,
+        13,
+        13,
+        14,
+        13,
+        13,
+        14
+      ]
+    },
+    {
+      "case": "entry-ws",
+      "engine": "cpp",
+      "spec": {
+        "lanes": [
+          "ankeng-ramp-ws-0"
+        ],
+        "levels": [
+          600,
+          900,
+          1200,
+          1500,
+          1800,
+          2100,
+          2400
+        ],
+        "per_lane": true,
+        "share": {
+          "ankeng-ramp-ws-0": 1
+        },
+        "total_demand_per_level_vph": [
+          600,
+          900,
+          1200,
+          1500,
+          1800,
+          2100,
+          2400
+        ]
+      },
+      "downstream_by_level": [
+        {
+          "level": 600,
+          "rate_vph": 540
+        },
+        {
+          "level": 900,
+          "rate_vph": 810
+        },
+        {
+          "level": 1200,
+          "rate_vph": 570
+        },
+        {
+          "level": 1500,
+          "rate_vph": 540
+        },
+        {
+          "level": 1800,
+          "rate_vph": 540
+        },
+        {
+          "level": 2100,
+          "rate_vph": 540
+        },
+        {
+          "level": 2400,
+          "rate_vph": 570
+        }
+      ],
+      "downstream_sustained": {
+        "max_rate_vph": 810,
+        "plateau_mean_vph": 810,
+        "plateau_levels": 1
+      },
+      "merge_section_by_level": [
+        {
+          "level": 600,
+          "rate_vph": 600
+        },
+        {
+          "level": 900,
+          "rate_vph": 750
+        },
+        {
+          "level": 1200,
+          "rate_vph": 570
+        },
+        {
+          "level": 1500,
+          "rate_vph": 540
+        },
+        {
+          "level": 1800,
+          "rate_vph": 540
+        },
+        {
+          "level": 2100,
+          "rate_vph": 540
+        },
+        {
+          "level": 2400,
+          "rate_vph": 540
+        }
+      ],
+      "downstream_lane_by_level": {
+        "tunnel-0": [
+          {
+            "level": 600,
+            "rate_vph": 0
+          },
+          {
+            "level": 900,
+            "rate_vph": 0
+          },
+          {
+            "level": 1200,
+            "rate_vph": 0
+          },
+          {
+            "level": 1500,
+            "rate_vph": 0
+          },
+          {
+            "level": 1800,
+            "rate_vph": 0
+          },
+          {
+            "level": 2100,
+            "rate_vph": 0
+          },
+          {
+            "level": 2400,
+            "rate_vph": 0
+          }
+        ],
+        "tunnel-1": [
+          {
+            "level": 600,
+            "rate_vph": 0
+          },
+          {
+            "level": 900,
+            "rate_vph": 0
+          },
+          {
+            "level": 1200,
+            "rate_vph": 0
+          },
+          {
+            "level": 1500,
+            "rate_vph": 0
+          },
+          {
+            "level": 1800,
+            "rate_vph": 0
+          },
+          {
+            "level": 2100,
+            "rate_vph": 0
+          },
+          {
+            "level": 2400,
+            "rate_vph": 0
+          }
+        ],
+        "tunnel-2": [
+          {
+            "level": 600,
+            "rate_vph": 540
+          },
+          {
+            "level": 900,
+            "rate_vph": 810
+          },
+          {
+            "level": 1200,
+            "rate_vph": 570
+          },
+          {
+            "level": 1500,
+            "rate_vph": 540
+          },
+          {
+            "level": 1800,
+            "rate_vph": 540
+          },
+          {
+            "level": 2100,
+            "rate_vph": 540
+          },
+          {
+            "level": 2400,
+            "rate_vph": 570
+          }
+        ]
+      },
+      "merge_section_lane_by_level": {
+        "before-0": [
+          {
+            "level": 600,
+            "rate_vph": 0
+          },
+          {
+            "level": 900,
+            "rate_vph": 0
+          },
+          {
+            "level": 1200,
+            "rate_vph": 0
+          },
+          {
+            "level": 1500,
+            "rate_vph": 0
+          },
+          {
+            "level": 1800,
+            "rate_vph": 0
+          },
+          {
+            "level": 2100,
+            "rate_vph": 0
+          },
+          {
+            "level": 2400,
+            "rate_vph": 0
+          }
+        ],
+        "before-1": [
+          {
+            "level": 600,
+            "rate_vph": 0
+          },
+          {
+            "level": 900,
+            "rate_vph": 0
+          },
+          {
+            "level": 1200,
+            "rate_vph": 0
+          },
+          {
+            "level": 1500,
+            "rate_vph": 0
+          },
+          {
+            "level": 1800,
+            "rate_vph": 0
+          },
+          {
+            "level": 2100,
+            "rate_vph": 0
+          },
+          {
+            "level": 2400,
+            "rate_vph": 0
+          }
+        ],
+        "before-2": [
+          {
+            "level": 600,
+            "rate_vph": 0
+          },
+          {
+            "level": 900,
+            "rate_vph": 0
+          },
+          {
+            "level": 1200,
+            "rate_vph": 0
+          },
+          {
+            "level": 1500,
+            "rate_vph": 0
+          },
+          {
+            "level": 1800,
+            "rate_vph": 0
+          },
+          {
+            "level": 2100,
+            "rate_vph": 0
+          },
+          {
+            "level": 2400,
+            "rate_vph": 0
+          }
+        ],
+        "before-3": [
+          {
+            "level": 600,
+            "rate_vph": 600
+          },
+          {
+            "level": 900,
+            "rate_vph": 750
+          },
+          {
+            "level": 1200,
+            "rate_vph": 570
+          },
+          {
+            "level": 1500,
+            "rate_vph": 540
+          },
+          {
+            "level": 1800,
+            "rate_vph": 540
+          },
+          {
+            "level": 2100,
+            "rate_vph": 540
+          },
+          {
+            "level": 2400,
+            "rate_vph": 540
+          }
+        ]
+      },
+      "admitted_by_level": [
+        {
+          "level": 600,
+          "rate_vph": 600
+        },
+        {
+          "level": 900,
+          "rate_vph": 900
+        },
+        {
+          "level": 1200,
+          "rate_vph": 1200
+        },
+        {
+          "level": 1500,
+          "rate_vph": 540
+        },
+        {
+          "level": 1800,
+          "rate_vph": 540
+        },
+        {
+          "level": 2100,
+          "rate_vph": 570
+        },
+        {
+          "level": 2400,
+          "rate_vph": 540
+        }
+      ],
+      "admitted_sustained": {
+        "max_rate_vph": 1200,
+        "plateau_mean_vph": 1200,
+        "plateau_levels": 1
+      },
+      "admitted_by_entry": {
+        "ramp-ws/ankeng-ramp-ws-0": [
+          {
+            "level": 600,
+            "rate_vph": 600
+          },
+          {
+            "level": 900,
+            "rate_vph": 900
+          },
+          {
+            "level": 1200,
+            "rate_vph": 1200
+          },
+          {
+            "level": 1500,
+            "rate_vph": 540
+          },
+          {
+            "level": 1800,
+            "rate_vph": 540
+          },
+          {
+            "level": 2100,
+            "rate_vph": 570
+          },
+          {
+            "level": 2400,
+            "rate_vph": 540
+          }
+        ]
+      },
+      "requests": 525,
+      "admitted_total": 248,
+      "pending_at_end": 277,
+      "on_road_at_end": 57,
+      "downstream_per_minute": [
+        0,
+        8,
+        10,
+        10,
+        14,
+        13,
+        9,
+        9,
+        10,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        10,
+        9
+      ],
+      "merge_section_per_minute": [
+        3,
+        10,
+        10,
+        11,
+        15,
+        10,
+        9,
+        10,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        10,
+        9,
+        9
+      ]
+    },
+    {
+      "case": "entry-es-0",
+      "engine": "cpp",
+      "spec": {
+        "lanes": [
+          "ankeng-ramp-es-0"
+        ],
+        "levels": [
+          600,
+          900,
+          1200,
+          1500,
+          1800,
+          2100,
+          2400
+        ],
+        "per_lane": true,
+        "share": {
+          "ankeng-ramp-es-0": 1
+        },
+        "total_demand_per_level_vph": [
+          600,
+          900,
+          1200,
+          1500,
+          1800,
+          2100,
+          2400
+        ]
+      },
+      "downstream_by_level": [
+        {
+          "level": 600,
+          "rate_vph": 510
+        },
+        {
+          "level": 900,
+          "rate_vph": 870
+        },
+        {
+          "level": 1200,
+          "rate_vph": 810
+        },
+        {
+          "level": 1500,
+          "rate_vph": 630
+        },
+        {
+          "level": 1800,
+          "rate_vph": 630
+        },
+        {
+          "level": 2100,
+          "rate_vph": 630
+        },
+        {
+          "level": 2400,
+          "rate_vph": 630
+        }
+      ],
+      "downstream_sustained": {
+        "max_rate_vph": 870,
+        "plateau_mean_vph": 870,
+        "plateau_levels": 1
+      },
+      "merge_section_by_level": [
+        {
+          "level": 600,
+          "rate_vph": 600
+        },
+        {
+          "level": 900,
+          "rate_vph": 900
+        },
+        {
+          "level": 1200,
+          "rate_vph": 750
+        },
+        {
+          "level": 1500,
+          "rate_vph": 600
+        },
+        {
+          "level": 1800,
+          "rate_vph": 600
+        },
+        {
+          "level": 2100,
+          "rate_vph": 600
+        },
+        {
+          "level": 2400,
+          "rate_vph": 600
+        }
+      ],
+      "downstream_lane_by_level": {
+        "tunnel-0": [
+          {
+            "level": 600,
+            "rate_vph": 0
+          },
+          {
+            "level": 900,
+            "rate_vph": 0
+          },
+          {
+            "level": 1200,
+            "rate_vph": 0
+          },
+          {
+            "level": 1500,
+            "rate_vph": 0
+          },
+          {
+            "level": 1800,
+            "rate_vph": 0
+          },
+          {
+            "level": 2100,
+            "rate_vph": 0
+          },
+          {
+            "level": 2400,
+            "rate_vph": 0
+          }
+        ],
+        "tunnel-1": [
+          {
+            "level": 600,
+            "rate_vph": 0
+          },
+          {
+            "level": 900,
+            "rate_vph": 0
+          },
+          {
+            "level": 1200,
+            "rate_vph": 0
+          },
+          {
+            "level": 1500,
+            "rate_vph": 0
+          },
+          {
+            "level": 1800,
+            "rate_vph": 0
+          },
+          {
+            "level": 2100,
+            "rate_vph": 0
+          },
+          {
+            "level": 2400,
+            "rate_vph": 0
+          }
+        ],
+        "tunnel-2": [
+          {
+            "level": 600,
+            "rate_vph": 510
+          },
+          {
+            "level": 900,
+            "rate_vph": 870
+          },
+          {
+            "level": 1200,
+            "rate_vph": 810
+          },
+          {
+            "level": 1500,
+            "rate_vph": 630
+          },
+          {
+            "level": 1800,
+            "rate_vph": 630
+          },
+          {
+            "level": 2100,
+            "rate_vph": 630
+          },
+          {
+            "level": 2400,
+            "rate_vph": 630
+          }
+        ]
+      },
+      "merge_section_lane_by_level": {
+        "before-0": [
+          {
+            "level": 600,
+            "rate_vph": 0
+          },
+          {
+            "level": 900,
+            "rate_vph": 0
+          },
+          {
+            "level": 1200,
+            "rate_vph": 0
+          },
+          {
+            "level": 1500,
+            "rate_vph": 0
+          },
+          {
+            "level": 1800,
+            "rate_vph": 0
+          },
+          {
+            "level": 2100,
+            "rate_vph": 0
+          },
+          {
+            "level": 2400,
+            "rate_vph": 0
+          }
+        ],
+        "before-1": [
+          {
+            "level": 600,
+            "rate_vph": 0
+          },
+          {
+            "level": 900,
+            "rate_vph": 0
+          },
+          {
+            "level": 1200,
+            "rate_vph": 0
+          },
+          {
+            "level": 1500,
+            "rate_vph": 0
+          },
+          {
+            "level": 1800,
+            "rate_vph": 0
+          },
+          {
+            "level": 2100,
+            "rate_vph": 0
+          },
+          {
+            "level": 2400,
+            "rate_vph": 0
+          }
+        ],
+        "before-2": [
+          {
+            "level": 600,
+            "rate_vph": 0
+          },
+          {
+            "level": 900,
+            "rate_vph": 0
+          },
+          {
+            "level": 1200,
+            "rate_vph": 0
+          },
+          {
+            "level": 1500,
+            "rate_vph": 0
+          },
+          {
+            "level": 1800,
+            "rate_vph": 0
+          },
+          {
+            "level": 2100,
+            "rate_vph": 0
+          },
+          {
+            "level": 2400,
+            "rate_vph": 0
+          }
+        ],
+        "before-3": [
+          {
+            "level": 600,
+            "rate_vph": 600
+          },
+          {
+            "level": 900,
+            "rate_vph": 900
+          },
+          {
+            "level": 1200,
+            "rate_vph": 750
+          },
+          {
+            "level": 1500,
+            "rate_vph": 600
+          },
+          {
+            "level": 1800,
+            "rate_vph": 600
+          },
+          {
+            "level": 2100,
+            "rate_vph": 600
+          },
+          {
+            "level": 2400,
+            "rate_vph": 600
+          }
+        ]
+      },
+      "admitted_by_level": [
+        {
+          "level": 600,
+          "rate_vph": 600
+        },
+        {
+          "level": 900,
+          "rate_vph": 900
+        },
+        {
+          "level": 1200,
+          "rate_vph": 1200
+        },
+        {
+          "level": 1500,
+          "rate_vph": 1500
+        },
+        {
+          "level": 1800,
+          "rate_vph": 1650
+        },
+        {
+          "level": 2100,
+          "rate_vph": 630
+        },
+        {
+          "level": 2400,
+          "rate_vph": 630
+        }
+      ],
+      "admitted_sustained": {
+        "max_rate_vph": 1650,
+        "plateau_mean_vph": 1650,
+        "plateau_levels": 1
+      },
+      "admitted_by_entry": {
+        "ramp-es/ankeng-ramp-es-0": [
+          {
+            "level": 600,
+            "rate_vph": 600
+          },
+          {
+            "level": 900,
+            "rate_vph": 900
+          },
+          {
+            "level": 1200,
+            "rate_vph": 1200
+          },
+          {
+            "level": 1500,
+            "rate_vph": 1500
+          },
+          {
+            "level": 1800,
+            "rate_vph": 1650
+          },
+          {
+            "level": 2100,
+            "rate_vph": 630
+          },
+          {
+            "level": 2400,
+            "rate_vph": 630
+          }
+        ]
+      },
+      "requests": 525,
+      "admitted_total": 357,
+      "pending_at_end": 168,
+      "on_road_at_end": 135,
+      "downstream_per_minute": [
+        0,
+        7,
+        10,
+        10,
+        14,
+        15,
+        15,
+        16,
+        11,
+        10,
+        10,
+        11,
+        10,
+        10,
+        11,
+        10,
+        10,
+        11,
+        10,
+        10,
+        11
+      ],
+      "merge_section_per_minute": [
+        2,
+        10,
+        10,
+        10,
+        15,
+        15,
+        15,
+        15,
+        10,
+        11,
+        10,
+        10,
+        11,
+        10,
+        10,
+        11,
+        10,
+        10,
+        11,
+        10,
+        10
+      ]
+    },
+    {
+      "case": "entry-es-1",
+      "engine": "cpp",
+      "spec": {
+        "lanes": [
+          "ankeng-ramp-es-1"
+        ],
+        "levels": [
+          600,
+          900,
+          1200,
+          1500,
+          1800,
+          2100,
+          2400
+        ],
+        "per_lane": true,
+        "share": {
+          "ankeng-ramp-es-1": 1
+        },
+        "total_demand_per_level_vph": [
+          600,
+          900,
+          1200,
+          1500,
+          1800,
+          2100,
+          2400
+        ]
+      },
+      "downstream_by_level": [
+        {
+          "level": 600,
+          "rate_vph": 510
+        },
+        {
+          "level": 900,
+          "rate_vph": 810
+        },
+        {
+          "level": 1200,
+          "rate_vph": 540
+        },
+        {
+          "level": 1500,
+          "rate_vph": 570
+        },
+        {
+          "level": 1800,
+          "rate_vph": 540
+        },
+        {
+          "level": 2100,
+          "rate_vph": 540
+        },
+        {
+          "level": 2400,
+          "rate_vph": 540
+        }
+      ],
+      "downstream_sustained": {
+        "max_rate_vph": 810,
+        "plateau_mean_vph": 810,
+        "plateau_levels": 1
+      },
+      "merge_section_by_level": [
+        {
+          "level": 600,
+          "rate_vph": 600
+        },
+        {
+          "level": 900,
+          "rate_vph": 780
+        },
+        {
+          "level": 1200,
+          "rate_vph": 540
+        },
+        {
+          "level": 1500,
+          "rate_vph": 570
+        },
+        {
+          "level": 1800,
+          "rate_vph": 540
+        },
+        {
+          "level": 2100,
+          "rate_vph": 540
+        },
+        {
+          "level": 2400,
+          "rate_vph": 540
+        }
+      ],
+      "downstream_lane_by_level": {
+        "tunnel-0": [
+          {
+            "level": 600,
+            "rate_vph": 0
+          },
+          {
+            "level": 900,
+            "rate_vph": 0
+          },
+          {
+            "level": 1200,
+            "rate_vph": 0
+          },
+          {
+            "level": 1500,
+            "rate_vph": 0
+          },
+          {
+            "level": 1800,
+            "rate_vph": 0
+          },
+          {
+            "level": 2100,
+            "rate_vph": 0
+          },
+          {
+            "level": 2400,
+            "rate_vph": 0
+          }
+        ],
+        "tunnel-1": [
+          {
+            "level": 600,
+            "rate_vph": 0
+          },
+          {
+            "level": 900,
+            "rate_vph": 0
+          },
+          {
+            "level": 1200,
+            "rate_vph": 0
+          },
+          {
+            "level": 1500,
+            "rate_vph": 0
+          },
+          {
+            "level": 1800,
+            "rate_vph": 0
+          },
+          {
+            "level": 2100,
+            "rate_vph": 0
+          },
+          {
+            "level": 2400,
+            "rate_vph": 0
+          }
+        ],
+        "tunnel-2": [
+          {
+            "level": 600,
+            "rate_vph": 510
+          },
+          {
+            "level": 900,
+            "rate_vph": 810
+          },
+          {
+            "level": 1200,
+            "rate_vph": 540
+          },
+          {
+            "level": 1500,
+            "rate_vph": 570
+          },
+          {
+            "level": 1800,
+            "rate_vph": 540
+          },
+          {
+            "level": 2100,
+            "rate_vph": 540
+          },
+          {
+            "level": 2400,
+            "rate_vph": 540
+          }
+        ]
+      },
+      "merge_section_lane_by_level": {
+        "before-0": [
+          {
+            "level": 600,
+            "rate_vph": 0
+          },
+          {
+            "level": 900,
+            "rate_vph": 0
+          },
+          {
+            "level": 1200,
+            "rate_vph": 0
+          },
+          {
+            "level": 1500,
+            "rate_vph": 0
+          },
+          {
+            "level": 1800,
+            "rate_vph": 0
+          },
+          {
+            "level": 2100,
+            "rate_vph": 0
+          },
+          {
+            "level": 2400,
+            "rate_vph": 0
+          }
+        ],
+        "before-1": [
+          {
+            "level": 600,
+            "rate_vph": 0
+          },
+          {
+            "level": 900,
+            "rate_vph": 0
+          },
+          {
+            "level": 1200,
+            "rate_vph": 0
+          },
+          {
+            "level": 1500,
+            "rate_vph": 0
+          },
+          {
+            "level": 1800,
+            "rate_vph": 0
+          },
+          {
+            "level": 2100,
+            "rate_vph": 0
+          },
+          {
+            "level": 2400,
+            "rate_vph": 0
+          }
+        ],
+        "before-2": [
+          {
+            "level": 600,
+            "rate_vph": 0
+          },
+          {
+            "level": 900,
+            "rate_vph": 0
+          },
+          {
+            "level": 1200,
+            "rate_vph": 0
+          },
+          {
+            "level": 1500,
+            "rate_vph": 0
+          },
+          {
+            "level": 1800,
+            "rate_vph": 0
+          },
+          {
+            "level": 2100,
+            "rate_vph": 0
+          },
+          {
+            "level": 2400,
+            "rate_vph": 0
+          }
+        ],
+        "before-3": [
+          {
+            "level": 600,
+            "rate_vph": 600
+          },
+          {
+            "level": 900,
+            "rate_vph": 780
+          },
+          {
+            "level": 1200,
+            "rate_vph": 540
+          },
+          {
+            "level": 1500,
+            "rate_vph": 570
+          },
+          {
+            "level": 1800,
+            "rate_vph": 540
+          },
+          {
+            "level": 2100,
+            "rate_vph": 540
+          },
+          {
+            "level": 2400,
+            "rate_vph": 540
+          }
+        ]
+      },
+      "admitted_by_level": [
+        {
+          "level": 600,
+          "rate_vph": 600
+        },
+        {
+          "level": 900,
+          "rate_vph": 900
+        },
+        {
+          "level": 1200,
+          "rate_vph": 1200
+        },
+        {
+          "level": 1500,
+          "rate_vph": 1080
+        },
+        {
+          "level": 1800,
+          "rate_vph": 540
+        },
+        {
+          "level": 2100,
+          "rate_vph": 540
+        },
+        {
+          "level": 2400,
+          "rate_vph": 570
+        }
+      ],
+      "admitted_sustained": {
+        "max_rate_vph": 1200,
+        "plateau_mean_vph": 1200,
+        "plateau_levels": 1
+      },
+      "admitted_by_entry": {
+        "ramp-es/ankeng-ramp-es-1": [
+          {
+            "level": 600,
+            "rate_vph": 600
+          },
+          {
+            "level": 900,
+            "rate_vph": 900
+          },
+          {
+            "level": 1200,
+            "rate_vph": 1200
+          },
+          {
+            "level": 1500,
+            "rate_vph": 1080
+          },
+          {
+            "level": 1800,
+            "rate_vph": 540
+          },
+          {
+            "level": 2100,
+            "rate_vph": 540
+          },
+          {
+            "level": 2400,
+            "rate_vph": 570
+          }
+        ]
+      },
+      "requests": 525,
+      "admitted_total": 278,
+      "pending_at_end": 247,
+      "on_road_at_end": 88,
+      "downstream_per_minute": [
+        0,
+        7,
+        10,
+        10,
+        13,
+        14,
+        9,
+        9,
+        9,
+        9,
+        9,
+        10,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9
+      ],
+      "merge_section_per_minute": [
+        2,
+        10,
+        10,
+        10,
+        15,
+        11,
+        9,
+        9,
+        9,
+        9,
+        10,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9
+      ]
+    },
+    {
+      "case": "tunnel",
+      "engine": "cpp",
+      "spec": {
+        "lanes": [
+          "ankeng-after-drop-0",
+          "ankeng-after-drop-1",
+          "ankeng-after-drop-2"
+        ],
+        "levels": [
+          600,
+          900,
+          1200,
+          1500,
+          1800,
+          2100,
+          2400
+        ],
+        "per_lane": true,
+        "share": {
+          "ankeng-after-drop-0": 1,
+          "ankeng-after-drop-1": 1,
+          "ankeng-after-drop-2": 1
+        },
+        "total_demand_per_level_vph": [
+          1800,
+          2700,
+          3600,
+          4500,
+          5400,
+          6300,
+          7200
+        ]
+      },
+      "downstream_by_level": [
+        {
+          "level": 600,
+          "rate_vph": 1800
+        },
+        {
+          "level": 900,
+          "rate_vph": 2700
+        },
+        {
+          "level": 1200,
+          "rate_vph": 3570
+        },
+        {
+          "level": 1500,
+          "rate_vph": 4320
+        },
+        {
+          "level": 1800,
+          "rate_vph": 4830
+        },
+        {
+          "level": 2100,
+          "rate_vph": 5340
+        },
+        {
+          "level": 2400,
+          "rate_vph": 4530
+        }
+      ],
+      "downstream_sustained": {
+        "max_rate_vph": 5340,
+        "plateau_mean_vph": 5340,
+        "plateau_levels": 1
+      },
+      "merge_section_by_level": [
+        {
+          "level": 600,
+          "rate_vph": 0
+        },
+        {
+          "level": 900,
+          "rate_vph": 0
+        },
+        {
+          "level": 1200,
+          "rate_vph": 0
+        },
+        {
+          "level": 1500,
+          "rate_vph": 0
+        },
+        {
+          "level": 1800,
+          "rate_vph": 0
+        },
+        {
+          "level": 2100,
+          "rate_vph": 0
+        },
+        {
+          "level": 2400,
+          "rate_vph": 0
+        }
+      ],
+      "downstream_lane_by_level": {
+        "tunnel-0": [
+          {
+            "level": 600,
+            "rate_vph": 600
+          },
+          {
+            "level": 900,
+            "rate_vph": 900
+          },
+          {
+            "level": 1200,
+            "rate_vph": 1170
+          },
+          {
+            "level": 1500,
+            "rate_vph": 1440
+          },
+          {
+            "level": 1800,
+            "rate_vph": 1620
+          },
+          {
+            "level": 2100,
+            "rate_vph": 1770
+          },
+          {
+            "level": 2400,
+            "rate_vph": 1500
+          }
+        ],
+        "tunnel-1": [
+          {
+            "level": 600,
+            "rate_vph": 600
+          },
+          {
+            "level": 900,
+            "rate_vph": 900
+          },
+          {
+            "level": 1200,
+            "rate_vph": 1200
+          },
+          {
+            "level": 1500,
+            "rate_vph": 1440
+          },
+          {
+            "level": 1800,
+            "rate_vph": 1620
+          },
+          {
+            "level": 2100,
+            "rate_vph": 1770
+          },
+          {
+            "level": 2400,
+            "rate_vph": 1500
+          }
+        ],
+        "tunnel-2": [
+          {
+            "level": 600,
+            "rate_vph": 600
+          },
+          {
+            "level": 900,
+            "rate_vph": 900
+          },
+          {
+            "level": 1200,
+            "rate_vph": 1200
+          },
+          {
+            "level": 1500,
+            "rate_vph": 1440
+          },
+          {
+            "level": 1800,
+            "rate_vph": 1590
+          },
+          {
+            "level": 2100,
+            "rate_vph": 1800
+          },
+          {
+            "level": 2400,
+            "rate_vph": 1530
+          }
+        ]
+      },
+      "merge_section_lane_by_level": {
+        "before-0": [
+          {
+            "level": 600,
+            "rate_vph": 0
+          },
+          {
+            "level": 900,
+            "rate_vph": 0
+          },
+          {
+            "level": 1200,
+            "rate_vph": 0
+          },
+          {
+            "level": 1500,
+            "rate_vph": 0
+          },
+          {
+            "level": 1800,
+            "rate_vph": 0
+          },
+          {
+            "level": 2100,
+            "rate_vph": 0
+          },
+          {
+            "level": 2400,
+            "rate_vph": 0
+          }
+        ],
+        "before-1": [
+          {
+            "level": 600,
+            "rate_vph": 0
+          },
+          {
+            "level": 900,
+            "rate_vph": 0
+          },
+          {
+            "level": 1200,
+            "rate_vph": 0
+          },
+          {
+            "level": 1500,
+            "rate_vph": 0
+          },
+          {
+            "level": 1800,
+            "rate_vph": 0
+          },
+          {
+            "level": 2100,
+            "rate_vph": 0
+          },
+          {
+            "level": 2400,
+            "rate_vph": 0
+          }
+        ],
+        "before-2": [
+          {
+            "level": 600,
+            "rate_vph": 0
+          },
+          {
+            "level": 900,
+            "rate_vph": 0
+          },
+          {
+            "level": 1200,
+            "rate_vph": 0
+          },
+          {
+            "level": 1500,
+            "rate_vph": 0
+          },
+          {
+            "level": 1800,
+            "rate_vph": 0
+          },
+          {
+            "level": 2100,
+            "rate_vph": 0
+          },
+          {
+            "level": 2400,
+            "rate_vph": 0
+          }
+        ],
+        "before-3": [
+          {
+            "level": 600,
+            "rate_vph": 0
+          },
+          {
+            "level": 900,
+            "rate_vph": 0
+          },
+          {
+            "level": 1200,
+            "rate_vph": 0
+          },
+          {
+            "level": 1500,
+            "rate_vph": 0
+          },
+          {
+            "level": 1800,
+            "rate_vph": 0
+          },
+          {
+            "level": 2100,
+            "rate_vph": 0
+          },
+          {
+            "level": 2400,
+            "rate_vph": 0
+          }
+        ]
+      },
+      "admitted_by_level": [
+        {
+          "level": 600,
+          "rate_vph": 1800
+        },
+        {
+          "level": 900,
+          "rate_vph": 2700
+        },
+        {
+          "level": 1200,
+          "rate_vph": 3600
+        },
+        {
+          "level": 1500,
+          "rate_vph": 4500
+        },
+        {
+          "level": 1800,
+          "rate_vph": 5400
+        },
+        {
+          "level": 2100,
+          "rate_vph": 4500
+        },
+        {
+          "level": 2400,
+          "rate_vph": 4500
+        }
+      ],
+      "admitted_sustained": {
+        "max_rate_vph": 5400,
+        "plateau_mean_vph": 5400,
+        "plateau_levels": 1
+      },
+      "admitted_by_entry": {
+        "mainline-inlet/ankeng-after-drop-0": [
+          {
+            "level": 600,
+            "rate_vph": 600
+          },
+          {
+            "level": 900,
+            "rate_vph": 900
+          },
+          {
+            "level": 1200,
+            "rate_vph": 1200
+          },
+          {
+            "level": 1500,
+            "rate_vph": 1500
+          },
+          {
+            "level": 1800,
+            "rate_vph": 1800
+          },
+          {
+            "level": 2100,
+            "rate_vph": 1500
+          },
+          {
+            "level": 2400,
+            "rate_vph": 1500
+          }
+        ],
+        "mainline-inlet/ankeng-after-drop-1": [
+          {
+            "level": 600,
+            "rate_vph": 600
+          },
+          {
+            "level": 900,
+            "rate_vph": 900
+          },
+          {
+            "level": 1200,
+            "rate_vph": 1200
+          },
+          {
+            "level": 1500,
+            "rate_vph": 1500
+          },
+          {
+            "level": 1800,
+            "rate_vph": 1800
+          },
+          {
+            "level": 2100,
+            "rate_vph": 1500
+          },
+          {
+            "level": 2400,
+            "rate_vph": 1500
+          }
+        ],
+        "mainline-inlet/ankeng-after-drop-2": [
+          {
+            "level": 600,
+            "rate_vph": 600
+          },
+          {
+            "level": 900,
+            "rate_vph": 900
+          },
+          {
+            "level": 1200,
+            "rate_vph": 1200
+          },
+          {
+            "level": 1500,
+            "rate_vph": 1500
+          },
+          {
+            "level": 1800,
+            "rate_vph": 1800
+          },
+          {
+            "level": 2100,
+            "rate_vph": 1500
+          },
+          {
+            "level": 2400,
+            "rate_vph": 1500
+          }
+        ]
+      },
+      "requests": 1575,
+      "admitted_total": 1371,
+      "pending_at_end": 204,
+      "on_road_at_end": 57,
+      "downstream_per_minute": [
+        18,
+        30,
+        30,
+        39,
+        45,
+        45,
+        49,
+        59,
+        60,
+        60,
+        69,
+        75,
+        75,
+        78,
+        83,
+        87,
+        88,
+        90,
+        86,
+        76,
+        75
+      ],
+      "merge_section_per_minute": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "case": "full-uniform",
+      "engine": "cpp",
+      "spec": {
+        "lanes": [
+          "ankeng-before-0",
+          "ankeng-before-1",
+          "ankeng-before-2",
+          "ankeng-ramp-ws-0",
+          "ankeng-ramp-es-0",
+          "ankeng-ramp-es-1"
+        ],
+        "levels": [
+          2000,
+          2500,
+          3000,
+          3500,
+          4000,
+          4500,
+          5000,
+          5500,
+          6000,
+          6500
+        ],
+        "per_lane": false,
+        "share": {
+          "ankeng-before-0": 0.16666666666666666,
+          "ankeng-before-1": 0.16666666666666666,
+          "ankeng-before-2": 0.16666666666666666,
+          "ankeng-ramp-ws-0": 0.16666666666666666,
+          "ankeng-ramp-es-0": 0.16666666666666666,
+          "ankeng-ramp-es-1": 0.16666666666666666
+        },
+        "total_demand_per_level_vph": [
+          1999.9999999999998,
+          2499.9999999999995,
+          3000,
+          3499.999999999999,
+          3999.9999999999995,
+          4500,
+          4999.999999999999,
+          5500,
+          6000,
+          6499.999999999999
+        ]
+      },
+      "downstream_by_level": [
+        {
+          "level": 2000,
+          "rate_vph": 1590
+        },
+        {
+          "level": 2500,
+          "rate_vph": 1440
+        },
+        {
+          "level": 3000,
+          "rate_vph": 1560
+        },
+        {
+          "level": 3500,
+          "rate_vph": 1770
+        },
+        {
+          "level": 4000,
+          "rate_vph": 1980
+        },
+        {
+          "level": 4500,
+          "rate_vph": 1980
+        },
+        {
+          "level": 5000,
+          "rate_vph": 2160
+        },
+        {
+          "level": 5500,
+          "rate_vph": 2340
+        },
+        {
+          "level": 6000,
+          "rate_vph": 2400
+        },
+        {
+          "level": 6500,
+          "rate_vph": 2520
+        }
+      ],
+      "downstream_sustained": {
+        "max_rate_vph": 2520,
+        "plateau_mean_vph": 2460,
+        "plateau_levels": 2
+      },
+      "merge_section_by_level": [
+        {
+          "level": 2000,
+          "rate_vph": 1620
+        },
+        {
+          "level": 2500,
+          "rate_vph": 1530
+        },
+        {
+          "level": 3000,
+          "rate_vph": 1680
+        },
+        {
+          "level": 3500,
+          "rate_vph": 1860
+        },
+        {
+          "level": 4000,
+          "rate_vph": 2010
+        },
+        {
+          "level": 4500,
+          "rate_vph": 2010
+        },
+        {
+          "level": 5000,
+          "rate_vph": 2160
+        },
+        {
+          "level": 5500,
+          "rate_vph": 2280
+        },
+        {
+          "level": 6000,
+          "rate_vph": 2400
+        },
+        {
+          "level": 6500,
+          "rate_vph": 2550
+        }
+      ],
+      "downstream_lane_by_level": {
+        "tunnel-0": [
+          {
+            "level": 2000,
+            "rate_vph": 360
+          },
+          {
+            "level": 2500,
+            "rate_vph": 390
+          },
+          {
+            "level": 3000,
+            "rate_vph": 480
+          },
+          {
+            "level": 3500,
+            "rate_vph": 570
+          },
+          {
+            "level": 4000,
+            "rate_vph": 660
+          },
+          {
+            "level": 4500,
+            "rate_vph": 750
+          },
+          {
+            "level": 5000,
+            "rate_vph": 840
+          },
+          {
+            "level": 5500,
+            "rate_vph": 930
+          },
+          {
+            "level": 6000,
+            "rate_vph": 1020
+          },
+          {
+            "level": 6500,
+            "rate_vph": 1080
+          }
+        ],
+        "tunnel-1": [
+          {
+            "level": 2000,
+            "rate_vph": 360
+          },
+          {
+            "level": 2500,
+            "rate_vph": 390
+          },
+          {
+            "level": 3000,
+            "rate_vph": 450
+          },
+          {
+            "level": 3500,
+            "rate_vph": 540
+          },
+          {
+            "level": 4000,
+            "rate_vph": 660
+          },
+          {
+            "level": 4500,
+            "rate_vph": 720
+          },
+          {
+            "level": 5000,
+            "rate_vph": 840
+          },
+          {
+            "level": 5500,
+            "rate_vph": 930
+          },
+          {
+            "level": 6000,
+            "rate_vph": 990
+          },
+          {
+            "level": 6500,
+            "rate_vph": 1050
+          }
+        ],
+        "tunnel-2": [
+          {
+            "level": 2000,
+            "rate_vph": 870
+          },
+          {
+            "level": 2500,
+            "rate_vph": 660
+          },
+          {
+            "level": 3000,
+            "rate_vph": 630
+          },
+          {
+            "level": 3500,
+            "rate_vph": 660
+          },
+          {
+            "level": 4000,
+            "rate_vph": 660
+          },
+          {
+            "level": 4500,
+            "rate_vph": 510
+          },
+          {
+            "level": 5000,
+            "rate_vph": 480
+          },
+          {
+            "level": 5500,
+            "rate_vph": 480
+          },
+          {
+            "level": 6000,
+            "rate_vph": 390
+          },
+          {
+            "level": 6500,
+            "rate_vph": 390
+          }
+        ]
+      },
+      "merge_section_lane_by_level": {
+        "before-0": [
+          {
+            "level": 2000,
+            "rate_vph": 330
+          },
+          {
+            "level": 2500,
+            "rate_vph": 420
+          },
+          {
+            "level": 3000,
+            "rate_vph": 510
+          },
+          {
+            "level": 3500,
+            "rate_vph": 600
+          },
+          {
+            "level": 4000,
+            "rate_vph": 660
+          },
+          {
+            "level": 4500,
+            "rate_vph": 750
+          },
+          {
+            "level": 5000,
+            "rate_vph": 840
+          },
+          {
+            "level": 5500,
+            "rate_vph": 930
+          },
+          {
+            "level": 6000,
+            "rate_vph": 990
+          },
+          {
+            "level": 6500,
+            "rate_vph": 1080
+          }
+        ],
+        "before-1": [
+          {
+            "level": 2000,
+            "rate_vph": 330
+          },
+          {
+            "level": 2500,
+            "rate_vph": 420
+          },
+          {
+            "level": 3000,
+            "rate_vph": 510
+          },
+          {
+            "level": 3500,
+            "rate_vph": 570
+          },
+          {
+            "level": 4000,
+            "rate_vph": 660
+          },
+          {
+            "level": 4500,
+            "rate_vph": 750
+          },
+          {
+            "level": 5000,
+            "rate_vph": 840
+          },
+          {
+            "level": 5500,
+            "rate_vph": 900
+          },
+          {
+            "level": 6000,
+            "rate_vph": 990
+          },
+          {
+            "level": 6500,
+            "rate_vph": 1110
+          }
+        ],
+        "before-2": [
+          {
+            "level": 2000,
+            "rate_vph": 330
+          },
+          {
+            "level": 2500,
+            "rate_vph": 60
+          },
+          {
+            "level": 3000,
+            "rate_vph": 180
+          },
+          {
+            "level": 3500,
+            "rate_vph": 180
+          },
+          {
+            "level": 4000,
+            "rate_vph": 150
+          },
+          {
+            "level": 4500,
+            "rate_vph": 120
+          },
+          {
+            "level": 5000,
+            "rate_vph": 120
+          },
+          {
+            "level": 5500,
+            "rate_vph": 120
+          },
+          {
+            "level": 6000,
+            "rate_vph": 90
+          },
+          {
+            "level": 6500,
+            "rate_vph": 90
+          }
+        ],
+        "before-3": [
+          {
+            "level": 2000,
+            "rate_vph": 630
+          },
+          {
+            "level": 2500,
+            "rate_vph": 630
+          },
+          {
+            "level": 3000,
+            "rate_vph": 480
+          },
+          {
+            "level": 3500,
+            "rate_vph": 510
+          },
+          {
+            "level": 4000,
+            "rate_vph": 540
+          },
+          {
+            "level": 4500,
+            "rate_vph": 390
+          },
+          {
+            "level": 5000,
+            "rate_vph": 360
+          },
+          {
+            "level": 5500,
+            "rate_vph": 330
+          },
+          {
+            "level": 6000,
+            "rate_vph": 330
+          },
+          {
+            "level": 6500,
+            "rate_vph": 270
+          }
+        ]
+      },
+      "admitted_by_level": [
+        {
+          "level": 2000,
+          "rate_vph": 1980
+        },
+        {
+          "level": 2500,
+          "rate_vph": 2520
+        },
+        {
+          "level": 3000,
+          "rate_vph": 3060
+        },
+        {
+          "level": 3500,
+          "rate_vph": 3420
+        },
+        {
+          "level": 4000,
+          "rate_vph": 3780
+        },
+        {
+          "level": 4500,
+          "rate_vph": 3990
+        },
+        {
+          "level": 5000,
+          "rate_vph": 2970
+        },
+        {
+          "level": 5500,
+          "rate_vph": 2580
+        },
+        {
+          "level": 6000,
+          "rate_vph": 2460
+        },
+        {
+          "level": 6500,
+          "rate_vph": 2580
+        }
+      ],
+      "admitted_sustained": {
+        "max_rate_vph": 3990,
+        "plateau_mean_vph": 3990,
+        "plateau_levels": 1
+      },
+      "admitted_by_entry": {
+        "mainline-inlet/ankeng-before-0": [
+          {
+            "level": 2000,
+            "rate_vph": 330
+          },
+          {
+            "level": 2500,
+            "rate_vph": 420
+          },
+          {
+            "level": 3000,
+            "rate_vph": 510
+          },
+          {
+            "level": 3500,
+            "rate_vph": 570
+          },
+          {
+            "level": 4000,
+            "rate_vph": 660
+          },
+          {
+            "level": 4500,
+            "rate_vph": 750
+          },
+          {
+            "level": 5000,
+            "rate_vph": 840
+          },
+          {
+            "level": 5500,
+            "rate_vph": 930
+          },
+          {
+            "level": 6000,
+            "rate_vph": 990
+          },
+          {
+            "level": 6500,
+            "rate_vph": 1080
+          }
+        ],
+        "mainline-inlet/ankeng-before-1": [
+          {
+            "level": 2000,
+            "rate_vph": 330
+          },
+          {
+            "level": 2500,
+            "rate_vph": 420
+          },
+          {
+            "level": 3000,
+            "rate_vph": 510
+          },
+          {
+            "level": 3500,
+            "rate_vph": 570
+          },
+          {
+            "level": 4000,
+            "rate_vph": 660
+          },
+          {
+            "level": 4500,
+            "rate_vph": 750
+          },
+          {
+            "level": 5000,
+            "rate_vph": 840
+          },
+          {
+            "level": 5500,
+            "rate_vph": 930
+          },
+          {
+            "level": 6000,
+            "rate_vph": 990
+          },
+          {
+            "level": 6500,
+            "rate_vph": 1080
+          }
+        ],
+        "mainline-inlet/ankeng-before-2": [
+          {
+            "level": 2000,
+            "rate_vph": 330
+          },
+          {
+            "level": 2500,
+            "rate_vph": 420
+          },
+          {
+            "level": 3000,
+            "rate_vph": 510
+          },
+          {
+            "level": 3500,
+            "rate_vph": 570
+          },
+          {
+            "level": 4000,
+            "rate_vph": 660
+          },
+          {
+            "level": 4500,
+            "rate_vph": 750
+          },
+          {
+            "level": 5000,
+            "rate_vph": 120
+          },
+          {
+            "level": 5500,
+            "rate_vph": 120
+          },
+          {
+            "level": 6000,
+            "rate_vph": 120
+          },
+          {
+            "level": 6500,
+            "rate_vph": 90
+          }
+        ],
+        "ramp-es/ankeng-ramp-es-0": [
+          {
+            "level": 2000,
+            "rate_vph": 330
+          },
+          {
+            "level": 2500,
+            "rate_vph": 420
+          },
+          {
+            "level": 3000,
+            "rate_vph": 510
+          },
+          {
+            "level": 3500,
+            "rate_vph": 570
+          },
+          {
+            "level": 4000,
+            "rate_vph": 660
+          },
+          {
+            "level": 4500,
+            "rate_vph": 750
+          },
+          {
+            "level": 5000,
+            "rate_vph": 750
+          },
+          {
+            "level": 5500,
+            "rate_vph": 210
+          },
+          {
+            "level": 6000,
+            "rate_vph": 120
+          },
+          {
+            "level": 6500,
+            "rate_vph": 90
+          }
+        ],
+        "ramp-es/ankeng-ramp-es-1": [
+          {
+            "level": 2000,
+            "rate_vph": 330
+          },
+          {
+            "level": 2500,
+            "rate_vph": 420
+          },
+          {
+            "level": 3000,
+            "rate_vph": 510
+          },
+          {
+            "level": 3500,
+            "rate_vph": 570
+          },
+          {
+            "level": 4000,
+            "rate_vph": 660
+          },
+          {
+            "level": 4500,
+            "rate_vph": 750
+          },
+          {
+            "level": 5000,
+            "rate_vph": 210
+          },
+          {
+            "level": 5500,
+            "rate_vph": 180
+          },
+          {
+            "level": 6000,
+            "rate_vph": 120
+          },
+          {
+            "level": 6500,
+            "rate_vph": 120
+          }
+        ],
+        "ramp-ws/ankeng-ramp-ws-0": [
+          {
+            "level": 2000,
+            "rate_vph": 330
+          },
+          {
+            "level": 2500,
+            "rate_vph": 420
+          },
+          {
+            "level": 3000,
+            "rate_vph": 510
+          },
+          {
+            "level": 3500,
+            "rate_vph": 570
+          },
+          {
+            "level": 4000,
+            "rate_vph": 480
+          },
+          {
+            "level": 4500,
+            "rate_vph": 240
+          },
+          {
+            "level": 5000,
+            "rate_vph": 210
+          },
+          {
+            "level": 5500,
+            "rate_vph": 210
+          },
+          {
+            "level": 6000,
+            "rate_vph": 120
+          },
+          {
+            "level": 6500,
+            "rate_vph": 120
+          }
+        ]
+      },
+      "requests": 2130,
+      "admitted_total": 1481,
+      "pending_at_end": 649,
+      "on_road_at_end": 526,
+      "downstream_per_minute": [
+        0,
+        26,
+        27,
+        28,
+        23,
+        25,
+        28,
+        26,
+        26,
+        30,
+        29,
+        30,
+        32,
+        33,
+        33,
+        33,
+        32,
+        34,
+        34,
+        36,
+        36,
+        35,
+        38,
+        40,
+        38,
+        40,
+        40,
+        40,
+        42,
+        42
+      ],
+      "merge_section_per_minute": [
+        11,
+        26,
+        28,
+        30,
+        26,
+        25,
+        25,
+        29,
+        27,
+        29,
+        31,
+        31,
+        31,
+        34,
+        33,
+        33,
+        34,
+        33,
+        35,
+        36,
+        36,
+        38,
+        37,
+        39,
+        39,
+        40,
+        40,
+        42,
+        41,
+        44
+      ]
+    },
+    {
+      "case": "full-field-share",
+      "engine": "cpp",
+      "spec": {
+        "lanes": [
+          "ankeng-before-0",
+          "ankeng-before-1",
+          "ankeng-before-2",
+          "ankeng-ramp-ws-0",
+          "ankeng-ramp-es-0",
+          "ankeng-ramp-es-1"
+        ],
+        "levels": [
+          2000,
+          2500,
+          3000,
+          3500,
+          4000,
+          4500,
+          5000,
+          5500,
+          6000,
+          6500
+        ],
+        "per_lane": false,
+        "share": {
+          "ankeng-before-0": 0.21893644617380026,
+          "ankeng-before-1": 0.17795071335927368,
+          "ankeng-before-2": 0.18417639429312582,
+          "ankeng-ramp-ws-0": 0.2238651102464332,
+          "ankeng-ramp-es-0": 0.10038910505836576,
+          "ankeng-ramp-es-1": 0.0946822308690013
+        },
+        "total_demand_per_level_vph": [
+          2000,
+          2500,
+          3000.0000000000005,
+          3500,
+          4000,
+          4500,
+          5000,
+          5500,
+          6000.000000000001,
+          6499.999999999999
+        ]
+      },
+      "downstream_by_level": [
+        {
+          "level": 2000,
+          "rate_vph": 1650
+        },
+        {
+          "level": 2500,
+          "rate_vph": 1620
+        },
+        {
+          "level": 3000,
+          "rate_vph": 1950
+        },
+        {
+          "level": 3500,
+          "rate_vph": 2040
+        },
+        {
+          "level": 4000,
+          "rate_vph": 2310
+        },
+        {
+          "level": 4500,
+          "rate_vph": 2280
+        },
+        {
+          "level": 5000,
+          "rate_vph": 2460
+        },
+        {
+          "level": 5500,
+          "rate_vph": 2550
+        },
+        {
+          "level": 6000,
+          "rate_vph": 2670
+        },
+        {
+          "level": 6500,
+          "rate_vph": 2790
+        }
+      ],
+      "downstream_sustained": {
+        "max_rate_vph": 2790,
+        "plateau_mean_vph": 2730,
+        "plateau_levels": 2
+      },
+      "merge_section_by_level": [
+        {
+          "level": 2000,
+          "rate_vph": 1770
+        },
+        {
+          "level": 2500,
+          "rate_vph": 1650
+        },
+        {
+          "level": 3000,
+          "rate_vph": 1950
+        },
+        {
+          "level": 3500,
+          "rate_vph": 2040
+        },
+        {
+          "level": 4000,
+          "rate_vph": 2280
+        },
+        {
+          "level": 4500,
+          "rate_vph": 2220
+        },
+        {
+          "level": 5000,
+          "rate_vph": 2490
+        },
+        {
+          "level": 5500,
+          "rate_vph": 2640
+        },
+        {
+          "level": 6000,
+          "rate_vph": 2760
+        },
+        {
+          "level": 6500,
+          "rate_vph": 2910
+        }
+      ],
+      "downstream_lane_by_level": {
+        "tunnel-0": [
+          {
+            "level": 2000,
+            "rate_vph": 420
+          },
+          {
+            "level": 2500,
+            "rate_vph": 540
+          },
+          {
+            "level": 3000,
+            "rate_vph": 660
+          },
+          {
+            "level": 3500,
+            "rate_vph": 780
+          },
+          {
+            "level": 4000,
+            "rate_vph": 870
+          },
+          {
+            "level": 4500,
+            "rate_vph": 990
+          },
+          {
+            "level": 5000,
+            "rate_vph": 1080
+          },
+          {
+            "level": 5500,
+            "rate_vph": 1140
+          },
+          {
+            "level": 6000,
+            "rate_vph": 1230
+          },
+          {
+            "level": 6500,
+            "rate_vph": 1320
+          }
+        ],
+        "tunnel-1": [
+          {
+            "level": 2000,
+            "rate_vph": 360
+          },
+          {
+            "level": 2500,
+            "rate_vph": 420
+          },
+          {
+            "level": 3000,
+            "rate_vph": 540
+          },
+          {
+            "level": 3500,
+            "rate_vph": 600
+          },
+          {
+            "level": 4000,
+            "rate_vph": 720
+          },
+          {
+            "level": 4500,
+            "rate_vph": 750
+          },
+          {
+            "level": 5000,
+            "rate_vph": 900
+          },
+          {
+            "level": 5500,
+            "rate_vph": 930
+          },
+          {
+            "level": 6000,
+            "rate_vph": 1050
+          },
+          {
+            "level": 6500,
+            "rate_vph": 1080
+          }
+        ],
+        "tunnel-2": [
+          {
+            "level": 2000,
+            "rate_vph": 870
+          },
+          {
+            "level": 2500,
+            "rate_vph": 660
+          },
+          {
+            "level": 3000,
+            "rate_vph": 750
+          },
+          {
+            "level": 3500,
+            "rate_vph": 660
+          },
+          {
+            "level": 4000,
+            "rate_vph": 720
+          },
+          {
+            "level": 4500,
+            "rate_vph": 540
+          },
+          {
+            "level": 5000,
+            "rate_vph": 480
+          },
+          {
+            "level": 5500,
+            "rate_vph": 480
+          },
+          {
+            "level": 6000,
+            "rate_vph": 390
+          },
+          {
+            "level": 6500,
+            "rate_vph": 390
+          }
+        ]
+      },
+      "merge_section_lane_by_level": {
+        "before-0": [
+          {
+            "level": 2000,
+            "rate_vph": 420
+          },
+          {
+            "level": 2500,
+            "rate_vph": 540
+          },
+          {
+            "level": 3000,
+            "rate_vph": 660
+          },
+          {
+            "level": 3500,
+            "rate_vph": 750
+          },
+          {
+            "level": 4000,
+            "rate_vph": 870
+          },
+          {
+            "level": 4500,
+            "rate_vph": 960
+          },
+          {
+            "level": 5000,
+            "rate_vph": 1080
+          },
+          {
+            "level": 5500,
+            "rate_vph": 1200
+          },
+          {
+            "level": 6000,
+            "rate_vph": 1260
+          },
+          {
+            "level": 6500,
+            "rate_vph": 1410
+          }
+        ],
+        "before-1": [
+          {
+            "level": 2000,
+            "rate_vph": 360
+          },
+          {
+            "level": 2500,
+            "rate_vph": 450
+          },
+          {
+            "level": 3000,
+            "rate_vph": 510
+          },
+          {
+            "level": 3500,
+            "rate_vph": 630
+          },
+          {
+            "level": 4000,
+            "rate_vph": 720
+          },
+          {
+            "level": 4500,
+            "rate_vph": 780
+          },
+          {
+            "level": 5000,
+            "rate_vph": 900
+          },
+          {
+            "level": 5500,
+            "rate_vph": 990
+          },
+          {
+            "level": 6000,
+            "rate_vph": 1080
+          },
+          {
+            "level": 6500,
+            "rate_vph": 1140
+          }
+        ],
+        "before-2": [
+          {
+            "level": 2000,
+            "rate_vph": 330
+          },
+          {
+            "level": 2500,
+            "rate_vph": 210
+          },
+          {
+            "level": 3000,
+            "rate_vph": 240
+          },
+          {
+            "level": 3500,
+            "rate_vph": 180
+          },
+          {
+            "level": 4000,
+            "rate_vph": 210
+          },
+          {
+            "level": 4500,
+            "rate_vph": 150
+          },
+          {
+            "level": 5000,
+            "rate_vph": 150
+          },
+          {
+            "level": 5500,
+            "rate_vph": 120
+          },
+          {
+            "level": 6000,
+            "rate_vph": 120
+          },
+          {
+            "level": 6500,
+            "rate_vph": 120
+          }
+        ],
+        "before-3": [
+          {
+            "level": 2000,
+            "rate_vph": 660
+          },
+          {
+            "level": 2500,
+            "rate_vph": 450
+          },
+          {
+            "level": 3000,
+            "rate_vph": 540
+          },
+          {
+            "level": 3500,
+            "rate_vph": 480
+          },
+          {
+            "level": 4000,
+            "rate_vph": 480
+          },
+          {
+            "level": 4500,
+            "rate_vph": 330
+          },
+          {
+            "level": 5000,
+            "rate_vph": 360
+          },
+          {
+            "level": 5500,
+            "rate_vph": 330
+          },
+          {
+            "level": 6000,
+            "rate_vph": 300
+          },
+          {
+            "level": 6500,
+            "rate_vph": 240
+          }
+        ]
+      },
+      "admitted_by_level": [
+        {
+          "level": 2000,
+          "rate_vph": 2010
+        },
+        {
+          "level": 2500,
+          "rate_vph": 2520
+        },
+        {
+          "level": 3000,
+          "rate_vph": 3030
+        },
+        {
+          "level": 3500,
+          "rate_vph": 3480
+        },
+        {
+          "level": 4000,
+          "rate_vph": 3510
+        },
+        {
+          "level": 4500,
+          "rate_vph": 3750
+        },
+        {
+          "level": 5000,
+          "rate_vph": 3420
+        },
+        {
+          "level": 5500,
+          "rate_vph": 3660
+        },
+        {
+          "level": 6000,
+          "rate_vph": 3540
+        },
+        {
+          "level": 6500,
+          "rate_vph": 3060
+        }
+      ],
+      "admitted_sustained": {
+        "max_rate_vph": 3750,
+        "plateau_mean_vph": 3705,
+        "plateau_levels": 2
+      },
+      "admitted_by_entry": {
+        "ramp-ws/ankeng-ramp-ws-0": [
+          {
+            "level": 2000,
+            "rate_vph": 450
+          },
+          {
+            "level": 2500,
+            "rate_vph": 570
+          },
+          {
+            "level": 3000,
+            "rate_vph": 690
+          },
+          {
+            "level": 3500,
+            "rate_vph": 780
+          },
+          {
+            "level": 4000,
+            "rate_vph": 390
+          },
+          {
+            "level": 4500,
+            "rate_vph": 390
+          },
+          {
+            "level": 5000,
+            "rate_vph": 300
+          },
+          {
+            "level": 5500,
+            "rate_vph": 270
+          },
+          {
+            "level": 6000,
+            "rate_vph": 120
+          },
+          {
+            "level": 6500,
+            "rate_vph": 90
+          }
+        ],
+        "mainline-inlet/ankeng-before-0": [
+          {
+            "level": 2000,
+            "rate_vph": 450
+          },
+          {
+            "level": 2500,
+            "rate_vph": 540
+          },
+          {
+            "level": 3000,
+            "rate_vph": 660
+          },
+          {
+            "level": 3500,
+            "rate_vph": 750
+          },
+          {
+            "level": 4000,
+            "rate_vph": 870
+          },
+          {
+            "level": 4500,
+            "rate_vph": 990
+          },
+          {
+            "level": 5000,
+            "rate_vph": 1110
+          },
+          {
+            "level": 5500,
+            "rate_vph": 1200
+          },
+          {
+            "level": 6000,
+            "rate_vph": 1320
+          },
+          {
+            "level": 6500,
+            "rate_vph": 1410
+          }
+        ],
+        "mainline-inlet/ankeng-before-2": [
+          {
+            "level": 2000,
+            "rate_vph": 360
+          },
+          {
+            "level": 2500,
+            "rate_vph": 450
+          },
+          {
+            "level": 3000,
+            "rate_vph": 570
+          },
+          {
+            "level": 3500,
+            "rate_vph": 630
+          },
+          {
+            "level": 4000,
+            "rate_vph": 750
+          },
+          {
+            "level": 4500,
+            "rate_vph": 690
+          },
+          {
+            "level": 5000,
+            "rate_vph": 150
+          },
+          {
+            "level": 5500,
+            "rate_vph": 120
+          },
+          {
+            "level": 6000,
+            "rate_vph": 150
+          },
+          {
+            "level": 6500,
+            "rate_vph": 120
+          }
+        ],
+        "mainline-inlet/ankeng-before-1": [
+          {
+            "level": 2000,
+            "rate_vph": 360
+          },
+          {
+            "level": 2500,
+            "rate_vph": 450
+          },
+          {
+            "level": 3000,
+            "rate_vph": 540
+          },
+          {
+            "level": 3500,
+            "rate_vph": 630
+          },
+          {
+            "level": 4000,
+            "rate_vph": 720
+          },
+          {
+            "level": 4500,
+            "rate_vph": 810
+          },
+          {
+            "level": 5000,
+            "rate_vph": 870
+          },
+          {
+            "level": 5500,
+            "rate_vph": 990
+          },
+          {
+            "level": 6000,
+            "rate_vph": 1050
+          },
+          {
+            "level": 6500,
+            "rate_vph": 1170
+          }
+        ],
+        "ramp-es/ankeng-ramp-es-0": [
+          {
+            "level": 2000,
+            "rate_vph": 210
+          },
+          {
+            "level": 2500,
+            "rate_vph": 270
+          },
+          {
+            "level": 3000,
+            "rate_vph": 300
+          },
+          {
+            "level": 3500,
+            "rate_vph": 360
+          },
+          {
+            "level": 4000,
+            "rate_vph": 390
+          },
+          {
+            "level": 4500,
+            "rate_vph": 450
+          },
+          {
+            "level": 5000,
+            "rate_vph": 510
+          },
+          {
+            "level": 5500,
+            "rate_vph": 570
+          },
+          {
+            "level": 6000,
+            "rate_vph": 600
+          },
+          {
+            "level": 6500,
+            "rate_vph": 180
+          }
+        ],
+        "ramp-es/ankeng-ramp-es-1": [
+          {
+            "level": 2000,
+            "rate_vph": 180
+          },
+          {
+            "level": 2500,
+            "rate_vph": 240
+          },
+          {
+            "level": 3000,
+            "rate_vph": 270
+          },
+          {
+            "level": 3500,
+            "rate_vph": 330
+          },
+          {
+            "level": 4000,
+            "rate_vph": 390
+          },
+          {
+            "level": 4500,
+            "rate_vph": 420
+          },
+          {
+            "level": 5000,
+            "rate_vph": 480
+          },
+          {
+            "level": 5500,
+            "rate_vph": 510
+          },
+          {
+            "level": 6000,
+            "rate_vph": 300
+          },
+          {
+            "level": 6500,
+            "rate_vph": 90
+          }
+        ]
+      },
+      "requests": 2126,
+      "admitted_total": 1619,
+      "pending_at_end": 507,
+      "on_road_at_end": 544,
+      "downstream_per_minute": [
+        1,
+        28,
+        27,
+        27,
+        27,
+        27,
+        27,
+        33,
+        32,
+        33,
+        33,
+        35,
+        34,
+        39,
+        38,
+        38,
+        39,
+        37,
+        38,
+        41,
+        41,
+        41,
+        43,
+        42,
+        46,
+        44,
+        45,
+        47,
+        45,
+        48
+      ],
+      "merge_section_per_minute": [
+        13,
+        30,
+        29,
+        28,
+        27,
+        28,
+        28,
+        33,
+        32,
+        34,
+        34,
+        34,
+        36,
+        38,
+        38,
+        41,
+        37,
+        37,
+        40,
+        41,
+        42,
+        42,
+        44,
+        44,
+        44,
+        46,
+        46,
+        47,
+        47,
+        50
+      ]
+    }
+  ]
+}

@@ -13,6 +13,7 @@ import { excerptVdInventory, excerptVdLive, selectCorridorDetectors } from "./me
 import { FIXTURES, computeRegistration, registrationMismatches } from "./meso-register.mjs";
 import { ENV_ROOT } from "./meso-references.mjs";
 import { assertUsable, loadLedger } from "../parity/ledger.mjs";
+import { LEDGER_V2_PATH, assertUsableV2, loadLedgerV2 } from "../parity/ledger-v2.mjs";
 
 // tisvcloud 使用下載資料應注意事項 (版本 202605061553) item 10: 重複擷取資料週期間距應大於40秒. Request starts are
 // spaced by 41 s (ruling after the Tasks 8+9 NEEDS_CONTEXT); every request counts, including 404s and retries.
@@ -154,17 +155,45 @@ export function createFetcher(options = {}) {
   };
 }
 
-// ---- G15 holdout days (final review M6). ----
+// ---- G15 holdout days (final review M6; v0.9 T6: the v2 ledger). ----
 // The shared fetcher refuses every date of a role-holdout row of research/fixtures/g15/data-ledger.json, read from the
-// row id (ankeng-YYYY-MM-DD) and held as hashes. The only exception is parity/ankeng-fetch.mjs fetchDay, the ledger's
-// probe_structural fetch: admitStructuralProbe re-checks the committed ledger (assertUsable, probe_structural) and
-// admits that one day until the returned release is called.
+// row id (ankeng-YYYY-MM-DD) and held as hashes. v0.9 (controller ruling at T6, STEP 0) adds the v2 ledger
+// (research/fixtures/g15/data-ledger-v2.json, parity/ledger-v2.mjs): its replacement holdout rows, its unpromoted
+// alternates and its contamination marks are held the same way. Contaminated days and alternates are never admitted;
+// a v2 replacement day is admitted only by the v2 probe (fetchDay with ledgerV2Path), which re-checks the ledger with
+// assertUsableV2. The v1 probe cannot admit a v2-only or contaminated day.
+// The only exception to the refusal is parity/ankeng-fetch.mjs fetchDay, the ledger's probe_structural fetch:
+// admitStructuralProbe re-checks the ledger (assertUsable / assertUsableV2, probe_structural) and admits that one day
+// until the returned release is called.
 const isoDateOf = (id) => /^ankeng-(\d{4}-\d{2}-\d{2})$/.exec(id)?.[1] ?? null;
-export function createHoldoutGuard({ ledger = loadLedger() } = {}) {
+const dayKey = (iso) => sha256(String(iso).replaceAll("-", ""));
+// `ledgerV2` is a merged ledger from loadLedgerV2. Default: with the default v1 ledger, the committed v2 ledger when the
+// file exists (an invalid file fails closed); with a custom v1 ledger (tests), none.
+export function createHoldoutGuard({ ledger, ledgerV2 } = {}) {
+  const customV1 = ledger !== undefined;
+  const v1 = ledger ?? loadLedger();
+  const v2 = ledgerV2 !== undefined ? ledgerV2 : customV1 || !existsSync(LEDGER_V2_PATH) ? null : loadLedgerV2();
   const held = new Map(); // sha256(YYYYMMDD) → ledger row id
-  for (const dataset of ledger.datasets) {
+  const v1Held = new Set();
+  const never = new Map(); // contaminated and alternate days: no admission at all
+  const v2Only = new Set(); // v2 replacement days: admissible through the v2 probe only
+  for (const dataset of v1.datasets) {
     const iso = dataset.role === "holdout" ? isoDateOf(dataset.id) : null;
-    if (iso) held.set(sha256(iso.replaceAll("-", "")), dataset.id);
+    if (iso) { held.set(dayKey(iso), dataset.id); v1Held.add(dayKey(iso)); }
+  }
+  if (v2) {
+    for (const row of v2.raw.datasets) {
+      const iso = row.role === "holdout" ? isoDateOf(row.id) : null;
+      if (iso) { held.set(dayKey(iso), row.id); v2Only.add(dayKey(iso)); }
+    }
+    for (const row of v2.raw.alternates) {
+      const iso = isoDateOf(row.id);
+      if (iso) { held.set(dayKey(iso), row.id); never.set(dayKey(iso), "an unpromoted alternate"); }
+    }
+    for (const mark of v2.raw.contamination) {
+      const iso = isoDateOf(mark.id);
+      if (iso) { held.set(dayKey(iso), mark.id); never.set(dayKey(iso), "marked contaminated"); }
+    }
   }
   const probing = new Set();
   const isHoldoutDay = (compact) => held.has(sha256(compact));
@@ -175,11 +204,18 @@ export function createHoldoutGuard({ ledger = loadLedger() } = {}) {
         if (isHoldoutDay(token) && !probing.has(sha256(token))) throw new Error("refusing a G15 holdout day (only the ledger's probe_structural fetch may request it)");
       }
     },
-    admitStructuralProbe(isoDate) {
-      const key = sha256(String(isoDate).replaceAll("-", ""));
+    // `probeLedgerV2` (a loadLedgerV2 result) selects the v2 probe; without it only a v1 holdout day can be admitted.
+    admitStructuralProbe(isoDate, { ledgerV2: probeLedgerV2 } = {}) {
+      const key = dayKey(isoDate);
       const id = held.get(key);
-      if (!id) throw new Error("admitStructuralProbe: not a G15 holdout day");
-      assertUsable(ledger, id, "probe_structural");
+      if (never.has(key)) throw new Error(`admitStructuralProbe: ${id} is ${never.get(key)}; no purpose allowed`);
+      if (probeLedgerV2) {
+        // A day outside the shared guard's holdout set (a synthetic ledger in tests) admits trivially: nothing refuses it.
+        assertUsableV2(probeLedgerV2, `ankeng-${isoDate}`, "probe_structural");
+      } else {
+        if (!id || !v1Held.has(key)) throw new Error(v2Only.has(key) ? "admitStructuralProbe: a v2 replacement day needs the v2 probe (fetchDay with ledgerV2Path)" : "admitStructuralProbe: not a G15 holdout day");
+        assertUsable(v1, id, "probe_structural");
+      }
       probing.add(key);
       return () => probing.delete(key);
     },
@@ -190,7 +226,7 @@ function defaultHoldoutGuard() {
   sharedHoldout ??= createHoldoutGuard();
   return sharedHoldout;
 }
-export const admitStructuralProbe = (isoDate) => defaultHoldoutGuard().admitStructuralProbe(isoDate);
+export const admitStructuralProbe = (isoDate, options) => defaultHoldoutGuard().admitStructuralProbe(isoDate, options);
 
 // Entry checks run before any request, whatever fetcher the caller passes, so a stub cannot bypass the URL check in
 // get() (review of Tasks 8+9). assertNotPoolDay ignores the allow path (parity/ankeng-fetch); assertDayAdmitted

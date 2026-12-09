@@ -1,0 +1,280 @@
+{
+ "core_cli": "junction_core_cli",
+ "packages": [
+  {
+   "name": "collision",
+   "stream_sha256": "966b0a665d46c756bc9659c37c089863db7d2c9f22df4a61b74a937b951f8b3e",
+   "raw_sha256": "1676c76f3716554aa4f66dcac6848a95cef5c8a686b82e35eca28344198db55b",
+   "frame_rows_sha256": "999bd92c5fb4cfd49c675c6f67e76c3fc1c89e1f95dc88c94d7ddac3e2a1558c",
+   "lines": 502,
+   "exposure": {
+    "interaction": false,
+    "stop_compliance": false,
+    "crossing_willingness_partial": 0,
+    "red_overrun_events": 0,
+    "batch3_reachable": false,
+    "batch4_reachable": false
+   }
+  },
+  {
+   "name": "lanechange",
+   "stream_sha256": "ac52d85ebb6b30de32346381309c0d5088473f9296f8a4a11fc443bdd4079390",
+   "raw_sha256": "a4909bc75234a8661c6c6ef631b4deae200a9894f70cf0d1acee8360369c6309",
+   "frame_rows_sha256": "1a611709083c0b101bc443255d2dae108350d244048ee9162d4874f431f4f7a2",
+   "lines": 4902,
+   "exposure": {
+    "interaction": false,
+    "stop_compliance": false,
+    "crossing_willingness_partial": 2,
+    "red_overrun_events": 0,
+    "batch3_reachable": true,
+    "batch4_reachable": false
+   }
+  },
+  {
+   "name": "signal",
+   "stream_sha256": "dffba4f11b10675f9694510ab2e0918d8e68296420627aad51f8a69d04a6b32a",
+   "raw_sha256": "a9946dce654eeeee52cf7ae40b9030960ff8c41aed5c16f92aad37dd2cda115e",
+   "frame_rows_sha256": "650cbfb22637842816defa0b6be443368eb05897f2772f3e8f777018632c2dac",
+   "lines": 3602,
+   "exposure": {
+    "interaction": false,
+    "stop_compliance": false,
+    "crossing_willingness_partial": 0,
+    "red_overrun_events": 0,
+    "batch3_reachable": false,
+    "batch4_reachable": false
+   }
+  },
+  {
+   "name": "rail",
+   "stream_sha256": "77a24a23eae7bd89c4f4fe886c75a0caa13bd498132d735288886f39f5b9182f",
+   "raw_sha256": "13f9018347c6996300ac641f637aa6c58150060e4f36035aefb53c9803e9ab2c",
+   "frame_rows_sha256": "9877cea9801facf101815ef1381f343051ce880da7c175e6cb00319dd7e4c6fc",
+   "lines": 502,
+   "exposure": {
+    "interaction": false,
+    "stop_compliance": false,
+    "crossing_willingness_partial": 0,
+    "red_overrun_events": 0,
+    "batch3_reachable": false,
+    "batch4_reachable": false
+   }
+  },
+  {
+   "name": "crash-ped",
+   "stream_sha256": "82044f13e812f92871116cc6ba881818b3a187df774eb9c2268d7920b1f988a6",
+   "raw_sha256": "01244de43a0b26229bc95ba836dceb527afe9f79e70d0460517d27a585a0b3d3",
+   "frame_rows_sha256": "70d9cb2fb9b3ac5f0a231c340c9984b1b6110d26ea7ebcb2cf868b0469ee0d76",
+   "lines": 202,
+   "exposure": {
+    "interaction": false,
+    "stop_compliance": false,
+    "crossing_willingness_partial": 0,
+    "red_overrun_events": 0,
+    "batch3_reachable": false,
+    "batch4_reachable": false
+   }
+  },
+  {
+   "name": "crash-moto",
+   "stream_sha256": "36ebcd386964046a47d00bb232e554d132b6f2ad2dd64029b3cc4a2519c5ef3e",
+   "raw_sha256": "e98b175e68c84e7000f9b794a7f9154991d6676616d3696ce61ac7e0e25049c7",
+   "frame_rows_sha256": "75a7c338b1fcef736b740c61496214bf0e441274b174712804d3b51cc6f372b5",
+   "lines": 302,
+   "exposure": {
+    "interaction": false,
+    "stop_compliance": false,
+    "crossing_willingness_partial": 0,
+    "red_overrun_events": 0,
+    "batch3_reachable": false,
+    "batch4_reachable": false
+   }
+  },
+  {
+   "name": "xwalk-signalised",
+   "stream_sha256": "2ceb733f6e3ded0f0fc2ce652dd6945de6b33a08ef8348d6631181ae37ed9c33",
+   "raw_sha256": "5d4b6f0eb774c0d3ca8ba968d1aa065abba15ed1b88f897440f744ae930984f2",
+   "frame_rows_sha256": "66f3fa1607389ae984b48a7e2623051272ee2007bcd7fad92dc08d94a9ffc82c",
+   "lines": 602,
+   "exposure": {
+    "interaction": false,
+    "stop_compliance": false,
+    "crossing_willingness_partial": 0,
+    "red_overrun_events": 0,
+    "batch3_reachable": false,
+    "batch4_reachable": false
+   }
+  },
+  {
+   "name": "xwalk-itinerary",
+   "stream_sha256": "049fe839645df5a92d8f94bcb02c236ae12979fb124fb94b37f7cb7573227c8f",
+   "raw_sha256": "1256bf461ae4faa0f1e909029c44dd17af7aade2a3ba2ca7058669093c92cb23",
+   "frame_rows_sha256": "dbcdcab4bf8677f89d7575d9f4c0905948899a42493b5bf792c3bf4df48e512c",
+   "lines": 602,
+   "exposure": {
+    "interaction": false,
+    "stop_compliance": false,
+    "crossing_willingness_partial": 0,
+    "red_overrun_events": 0,
+    "batch3_reachable": false,
+    "batch4_reachable": false
+   }
+  },
+  {
+   "name": "junction-s1",
+   "stream_sha256": "512f65bedc85a1cda4cb0b05f91027d7fb5a4ca21e9c7b4cc56f87051475bb2c",
+   "raw_sha256": "693c6068fb31dfa6dc12abd06ab79615b85f9dd3d2f688b6c7bf5aafce26cc0d",
+   "frame_rows_sha256": "0adfe3985a41bc28cc5e55feb5c4429425d94abb696343afbaf14b19021f6d3f",
+   "lines": 6002,
+   "exposure": {
+    "interaction": false,
+    "stop_compliance": false,
+    "crossing_willingness_partial": 0,
+    "red_overrun_events": 3,
+    "batch3_reachable": false,
+    "batch4_reachable": true
+   }
+  },
+  {
+   "name": "junction-s2",
+   "stream_sha256": "baa08a3a409515fc6ff080ba522138ace2135e5028e6f9de2006d6a26b61b909",
+   "raw_sha256": "b155e3fa08816e3954b90a46bbb037eb15e2fc48694db6a75379e7d8003ec382",
+   "frame_rows_sha256": "1bd1871ed38158d5a05d91a9c7ce43f6b868618f786d2516185974f0653a176a",
+   "lines": 6002,
+   "exposure": {
+    "interaction": false,
+    "stop_compliance": false,
+    "crossing_willingness_partial": 0,
+    "red_overrun_events": 3,
+    "batch3_reachable": false,
+    "batch4_reachable": true
+   }
+  },
+  {
+   "name": "junction-s3",
+   "stream_sha256": "c4b87bb5adec16256e20f043181c6cbe0a468233b5297f43201bfd2a322e8795",
+   "raw_sha256": "44ebaa8974e8120a69fc69c879db3d8a51144b52b6c89bdf31d8b2ad9d4829d8",
+   "frame_rows_sha256": "ce13a974ca47f7df33d0076e5475e3094d53e35b1286bd180c1b9898aa4c7dbd",
+   "lines": 6002,
+   "exposure": {
+    "interaction": false,
+    "stop_compliance": false,
+    "crossing_willingness_partial": 0,
+    "red_overrun_events": 3,
+    "batch3_reachable": false,
+    "batch4_reachable": true
+   }
+  },
+  {
+   "name": "multilane-heavy30-s2",
+   "stream_sha256": "ced275699bf6b324a7dd22ff2eaae7efe43b79f0d8c321fa5ffc27cef4371a3f",
+   "raw_sha256": "1c1e991b23889af4a64b0a8d21a03fd2371c7801e3e6a9c63cd063b8dbb8eee6",
+   "frame_rows_sha256": "454fab6b6efd5b7853106de34c37e36072c40b16c3cc58d2c38869800d8f2aee",
+   "lines": 6002,
+   "exposure": {
+    "interaction": false,
+    "stop_compliance": false,
+    "crossing_willingness_partial": 0,
+    "red_overrun_events": 3,
+    "batch3_reachable": false,
+    "batch4_reachable": true
+   }
+  },
+  {
+   "name": "multilane-heavy30-s1",
+   "stream_sha256": "e888afc555b1f15e5b4afc069840bd8e0a88352bcfdcc94c1207625debca4e25",
+   "raw_sha256": "bf188569d1b6657a7c05cff4b8079bd9ee43b92471feb725fa92f7127a31475e",
+   "frame_rows_sha256": "0df8a8ed97ac00c58990fa4933455860bda533d18d48216a961fca88cf4a5269",
+   "lines": 6002,
+   "exposure": {
+    "interaction": false,
+    "stop_compliance": false,
+    "crossing_willingness_partial": 0,
+    "red_overrun_events": 1,
+    "batch3_reachable": false,
+    "batch4_reachable": true
+   }
+  },
+  {
+   "name": "multilane-heavy30-s1-bare",
+   "stream_sha256": "c7a7584719f8ed25fc0ec8add7656d3103cf0f0996617f34aada2982c8f3c86d",
+   "raw_sha256": "b44d13a3e33b5cc030a599bfd440ed1261ea53541d49822c62a2b6480fe946af",
+   "frame_rows_sha256": "73795c496f8b97a403aa4f4b8794b5aded895dcab5599d306242a001fad3e226",
+   "lines": 6002,
+   "exposure": {
+    "interaction": false,
+    "stop_compliance": false,
+    "crossing_willingness_partial": 0,
+    "red_overrun_events": 1,
+    "batch3_reachable": false,
+    "batch4_reachable": true
+   }
+  },
+  {
+   "name": "multilane-heavy30-s2-bare",
+   "stream_sha256": "aaf607435ef6f8056db62fab0d861498f2f2a9be27015b6d3cff5e02c8569693",
+   "raw_sha256": "1373fd705842666c3569114745dbfe8a57f7c7ae53a3694171c85241483520b9",
+   "frame_rows_sha256": "38aca9701e29e396f3530b9e5fe3d91b25263277ee9a0d24114d9ab947ad3654",
+   "lines": 6002,
+   "exposure": {
+    "interaction": false,
+    "stop_compliance": false,
+    "crossing_willingness_partial": 0,
+    "red_overrun_events": 4,
+    "batch3_reachable": false,
+    "batch4_reachable": true
+   }
+  }
+ ],
+ "long": [
+  {
+   "name": "long-10km-light-s1",
+   "scenario": "long-freeway/10km",
+   "demand": "light",
+   "seed": 1,
+   "planner": "B-RULE",
+   "frames_sha256": "5caab761cf5dced0f4c53e19d721afaecf3edfdffc9130a8bcc2c48ea9b1a721",
+   "stream_sha256": "5caab761cf5dced0f4c53e19d721afaecf3edfdffc9130a8bcc2c48ea9b1a721",
+   "actions_sha256": "8c1221ccf1370167d4274adb1121cfebc65204525b8473099861c7914547e6c8",
+   "scenario_sha256": "09e9cbfc2b15cd97a02a78a351be2cc1b14dae2293b243598ffa8a9307dcbe3a",
+   "end_reason": "goal_reached",
+   "episode_ticks": 3665,
+   "progress_m": 10000.494086448925,
+   "valid": false,
+   "conserved": true
+  },
+  {
+   "name": "long-10km-heavy-s2",
+   "scenario": "long-freeway/10km",
+   "demand": "heavy",
+   "seed": 2,
+   "planner": "B-RULE",
+   "frames_sha256": "98217e6e5ac13f589d31795a266eb63e523b016b5e423022dd9da87d0375f9ff",
+   "stream_sha256": "98217e6e5ac13f589d31795a266eb63e523b016b5e423022dd9da87d0375f9ff",
+   "actions_sha256": "d28a6bca714871f44f13cf3a87f3a3f384ff752940e85af9e594e08e7d3a5398",
+   "scenario_sha256": "b96a994d9d45c626bc5d2273352dddc9098d262dbb9a24099ebccca590bf133c",
+   "end_reason": "goal_reached",
+   "episode_ticks": 3646,
+   "progress_m": 10000.77087387382,
+   "valid": false,
+   "conserved": true
+  },
+  {
+   "name": "long-100km-light-s1",
+   "scenario": "long-freeway/100km",
+   "demand": "light",
+   "seed": 1,
+   "planner": "B-RULE",
+   "frames_sha256": "4e4f6526dde784e166a3e8d2bf9c147f8f64cf0b88fb270efeb0f95f8ac18aea",
+   "stream_sha256": "4e4f6526dde784e166a3e8d2bf9c147f8f64cf0b88fb270efeb0f95f8ac18aea",
+   "actions_sha256": "0d1390ca1575121adc56947171a336a34786e82ca305c30aceb46d838638441d",
+   "scenario_sha256": "82ce951df057c5c131acd89718b770e09d5443c8d5cbcd5ab03a2ee6c16593fc",
+   "end_reason": "goal_reached",
+   "episode_ticks": 39157,
+   "progress_m": 100001.26955082074,
+   "valid": true,
+   "conserved": true
+  }
+ ]
+}

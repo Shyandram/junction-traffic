@@ -62,8 +62,8 @@ const includeThrough = observation => agent => TYPES.includes(agent.type) &&
  * line (controller ruling, Tasks 6+7 review: fragments re-acquired near the signal pole, not appearances; such a vehicle
  * keeps the 12 m entry, protocol packages.insertion.upstream).
  */
-export async function firstSeenUpstream(prefix, movement, { ledger = loadLedger(), load = loadAmitReplay, release = AMIT_RELEASE } = {}) {
-  ledgerClip(ledger, prefix, "develop");
+export async function firstSeenUpstream(prefix, movement, { ledger = loadLedger(), load = loadAmitReplay, release = AMIT_RELEASE, purpose = "develop" } = {}) {
+  ledgerClip(ledger, prefix, purpose); // v0.9 T23: the holdout gate passes `score_holdout` (the caller has already rehashed the files)
   const source = await load(prefix, { release });
   const { observation } = buildAmitThroughGeometry(source.map, movement);
   const stop = compileDirectedLine(observation.stop);

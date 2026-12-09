@@ -1,0 +1,1260 @@
+{
+  "schema": "v09-sumo-platoon-check-v1",
+  "sumo_version": "Eclipse SUMO sumo 1.28.0",
+  "step_s": 0.1,
+  "entry_gap_s": 3,
+  "run_s": 160,
+  "window_s": 30,
+  "criterion": 0.01,
+  "design": "half",
+  "results": [
+    {
+      "point": {
+        "tau": 1,
+        "speed": 15,
+        "length": 4.5,
+        "minGap": 1
+      },
+      "predicted": {
+        "H0": 1.3,
+        "H1": 1.3666666666666667,
+        "H2": 1.5
+      },
+      "measured_gap_s": 1.366733333333347,
+      "settled_followers": 19,
+      "spread_s": 0.000004208671546823695,
+      "speed_mps": 15,
+      "collisions": 0,
+      "inserted": 20
+    },
+    {
+      "point": {
+        "tau": 1,
+        "speed": 15,
+        "length": 7.5,
+        "minGap": 2.5
+      },
+      "predicted": {
+        "H0": 1.5,
+        "H1": 1.6666666666666665,
+        "H2": 1.5
+      },
+      "measured_gap_s": 1.666733333333347,
+      "settled_followers": 19,
+      "spread_s": 0.0000018665433174636092,
+      "speed_mps": 15,
+      "collisions": 0,
+      "inserted": 20
+    },
+    {
+      "point": {
+        "tau": 1,
+        "speed": 25,
+        "length": 4.5,
+        "minGap": 2.5
+      },
+      "predicted": {
+        "H0": 1.18,
+        "H1": 1.28,
+        "H2": 1.3
+      },
+      "measured_gap_s": 1.2800413055801765,
+      "settled_followers": 15,
+      "spread_s": 0.00042153287473589707,
+      "speed_mps": 25.000011,
+      "collisions": 0,
+      "inserted": 20
+    },
+    {
+      "point": {
+        "tau": 1,
+        "speed": 25,
+        "length": 7.5,
+        "minGap": 1
+      },
+      "predicted": {
+        "H0": 1.3,
+        "H1": 1.34,
+        "H2": 1.3
+      },
+      "measured_gap_s": 1.3400411839835167,
+      "settled_followers": 15,
+      "spread_s": 0.00033730156209665907,
+      "speed_mps": 25.00001,
+      "collisions": 0,
+      "inserted": 20
+    },
+    {
+      "point": {
+        "tau": 1.5,
+        "speed": 15,
+        "length": 4.5,
+        "minGap": 2.5
+      },
+      "predicted": {
+        "H0": 1.8,
+        "H1": 1.9666666666666668,
+        "H2": 2
+      },
+      "measured_gap_s": 1.9667334000000058,
+      "settled_followers": 19,
+      "spread_s": 0.00001712977597612131,
+      "speed_mps": 15,
+      "collisions": 0,
+      "inserted": 20
+    },
+    {
+      "point": {
+        "tau": 1.5,
+        "speed": 15,
+        "length": 7.5,
+        "minGap": 1
+      },
+      "predicted": {
+        "H0": 2,
+        "H1": 2.0666666666666664,
+        "H2": 2
+      },
+      "measured_gap_s": 2.0667333955511125,
+      "settled_followers": 19,
+      "spread_s": 0.000012714502451771637,
+      "speed_mps": 15,
+      "collisions": 0,
+      "inserted": 20
+    },
+    {
+      "point": {
+        "tau": 1.5,
+        "speed": 25,
+        "length": 4.5,
+        "minGap": 1
+      },
+      "predicted": {
+        "H0": 1.68,
+        "H1": 1.72,
+        "H2": 1.8
+      },
+      "measured_gap_s": 1.7200459014964735,
+      "settled_followers": 16,
+      "spread_s": 0.0006415346369890162,
+      "speed_mps": 25.000055500000002,
+      "collisions": 0,
+      "inserted": 20
+    },
+    {
+      "point": {
+        "tau": 1.5,
+        "speed": 25,
+        "length": 7.5,
+        "minGap": 2.5
+      },
+      "predicted": {
+        "H0": 1.8,
+        "H1": 1.9,
+        "H2": 1.8
+      },
+      "measured_gap_s": 1.900045719890268,
+      "settled_followers": 17,
+      "spread_s": 0.0006405818816475062,
+      "speed_mps": 25.00006,
+      "collisions": 0,
+      "inserted": 20
+    }
+  ],
+  "followers": {
+    "0": [
+      {
+        "id": "p01",
+        "gap_s": 1.366733333333347,
+        "speed_mps": 15,
+        "speed_range_mps": 0,
+        "settled": true
+      },
+      {
+        "id": "p02",
+        "gap_s": 1.3667333333333167,
+        "speed_mps": 15,
+        "speed_range_mps": 0,
+        "settled": true
+      },
+      {
+        "id": "p03",
+        "gap_s": 1.366733333333347,
+        "speed_mps": 15,
+        "speed_range_mps": 0,
+        "settled": true
+      },
+      {
+        "id": "p04",
+        "gap_s": 1.3667333333333167,
+        "speed_mps": 15,
+        "speed_range_mps": 0,
+        "settled": true
+      },
+      {
+        "id": "p05",
+        "gap_s": 1.366733333333347,
+        "speed_mps": 15,
+        "speed_range_mps": 0,
+        "settled": true
+      },
+      {
+        "id": "p06",
+        "gap_s": 1.3667333333333167,
+        "speed_mps": 15,
+        "speed_range_mps": 0,
+        "settled": true
+      },
+      {
+        "id": "p07",
+        "gap_s": 1.366733333333347,
+        "speed_mps": 15,
+        "speed_range_mps": 0,
+        "settled": true
+      },
+      {
+        "id": "p08",
+        "gap_s": 1.3667333333333318,
+        "speed_mps": 15,
+        "speed_range_mps": 0,
+        "settled": true
+      },
+      {
+        "id": "p09",
+        "gap_s": 1.3667333333333318,
+        "speed_mps": 15,
+        "speed_range_mps": 0,
+        "settled": true
+      },
+      {
+        "id": "p10",
+        "gap_s": 1.366733333333347,
+        "speed_mps": 15,
+        "speed_range_mps": 0,
+        "settled": true
+      },
+      {
+        "id": "p11",
+        "gap_s": 1.3667333333333318,
+        "speed_mps": 15,
+        "speed_range_mps": 9.999999992515995e-7,
+        "settled": true
+      },
+      {
+        "id": "p12",
+        "gap_s": 1.366733333333347,
+        "speed_mps": 15,
+        "speed_range_mps": 0.000002000000000279556,
+        "settled": true
+      },
+      {
+        "id": "p13",
+        "gap_s": 1.3667333999999907,
+        "speed_mps": 15,
+        "speed_range_mps": 0.000006000000000838668,
+        "settled": true
+      },
+      {
+        "id": "p14",
+        "gap_s": 1.3667334000000058,
+        "speed_mps": 15.000001,
+        "speed_range_mps": 0.000014999999999432134,
+        "settled": true
+      },
+      {
+        "id": "p15",
+        "gap_s": 1.3667335088844306,
+        "speed_mps": 15.000002,
+        "speed_range_mps": 0.00003500000000045134,
+        "settled": true
+      },
+      {
+        "id": "p16",
+        "gap_s": 1.3667337022043502,
+        "speed_mps": 15.000004,
+        "speed_range_mps": 0.0000800000000005241,
+        "settled": true
+      },
+      {
+        "id": "p17",
+        "gap_s": 1.3667341799594939,
+        "speed_mps": 15.000009,
+        "speed_range_mps": 0.0001829999999998222,
+        "settled": true
+      },
+      {
+        "id": "p18",
+        "gap_s": 1.3667352443530119,
+        "speed_mps": 15.00002,
+        "speed_range_mps": 0.0004129999999999967,
+        "settled": true
+      },
+      {
+        "id": "p19",
+        "gap_s": 1.3667375420048635,
+        "speed_mps": 15.000046,
+        "speed_range_mps": 0.0009280000000000399,
+        "settled": true
+      }
+    ],
+    "1": [
+      {
+        "id": "p01",
+        "gap_s": 1.666733333333347,
+        "speed_mps": 15,
+        "speed_range_mps": 0,
+        "settled": true
+      },
+      {
+        "id": "p02",
+        "gap_s": 1.6667333333333165,
+        "speed_mps": 15,
+        "speed_range_mps": 0,
+        "settled": true
+      },
+      {
+        "id": "p03",
+        "gap_s": 1.666733333333347,
+        "speed_mps": 15,
+        "speed_range_mps": 0,
+        "settled": true
+      },
+      {
+        "id": "p04",
+        "gap_s": 1.6667333333333165,
+        "speed_mps": 15,
+        "speed_range_mps": 0,
+        "settled": true
+      },
+      {
+        "id": "p05",
+        "gap_s": 1.666733333333347,
+        "speed_mps": 15,
+        "speed_range_mps": 0,
+        "settled": true
+      },
+      {
+        "id": "p06",
+        "gap_s": 1.6667333333333318,
+        "speed_mps": 15,
+        "speed_range_mps": 0,
+        "settled": true
+      },
+      {
+        "id": "p07",
+        "gap_s": 1.6667333333333318,
+        "speed_mps": 15,
+        "speed_range_mps": 0,
+        "settled": true
+      },
+      {
+        "id": "p08",
+        "gap_s": 1.6667333333333318,
+        "speed_mps": 15,
+        "speed_range_mps": 0,
+        "settled": true
+      },
+      {
+        "id": "p09",
+        "gap_s": 1.6667333333333318,
+        "speed_mps": 15,
+        "speed_range_mps": 0,
+        "settled": true
+      },
+      {
+        "id": "p10",
+        "gap_s": 1.6667333333333318,
+        "speed_mps": 15,
+        "speed_range_mps": 0,
+        "settled": true
+      },
+      {
+        "id": "p11",
+        "gap_s": 1.6667333333333318,
+        "speed_mps": 15,
+        "speed_range_mps": 9.999999992515995e-7,
+        "settled": true
+      },
+      {
+        "id": "p12",
+        "gap_s": 1.666733333333347,
+        "speed_mps": 15,
+        "speed_range_mps": 0.000002000000000279556,
+        "settled": true
+      },
+      {
+        "id": "p13",
+        "gap_s": 1.666733355551108,
+        "speed_mps": 15,
+        "speed_range_mps": 0.000004000000000559112,
+        "settled": true
+      },
+      {
+        "id": "p14",
+        "gap_s": 1.6667334000000058,
+        "speed_mps": 15,
+        "speed_range_mps": 0.000009000000000369823,
+        "settled": true
+      },
+      {
+        "id": "p15",
+        "gap_s": 1.6667334222177774,
+        "speed_mps": 15.000001,
+        "speed_range_mps": 0.000021000000000270802,
+        "settled": true
+      },
+      {
+        "id": "p16",
+        "gap_s": 1.666733511102196,
+        "speed_mps": 15.000002,
+        "speed_range_mps": 0.00004900000000063187,
+        "settled": true
+      },
+      {
+        "id": "p17",
+        "gap_s": 1.6667337333065022,
+        "speed_mps": 15.000005,
+        "speed_range_mps": 0.00010900000000013677,
+        "settled": true
+      },
+      {
+        "id": "p18",
+        "gap_s": 1.666734199945974,
+        "speed_mps": 15.000012,
+        "speed_range_mps": 0.00023900000000054433,
+        "settled": true
+      },
+      {
+        "id": "p19",
+        "gap_s": 1.666735199876634,
+        "speed_mps": 15.000026,
+        "speed_range_mps": 0.0005210000000008819,
+        "settled": true
+      }
+    ],
+    "2": [
+      {
+        "id": "p01",
+        "gap_s": 1.280040000000008,
+        "speed_mps": 25,
+        "speed_range_mps": 0,
+        "settled": true
+      },
+      {
+        "id": "p02",
+        "gap_s": 1.2800399999999899,
+        "speed_mps": 25,
+        "speed_range_mps": 0,
+        "settled": true
+      },
+      {
+        "id": "p03",
+        "gap_s": 1.280040000000008,
+        "speed_mps": 25,
+        "speed_range_mps": 0.0000010000000010279564,
+        "settled": true
+      },
+      {
+        "id": "p04",
+        "gap_s": 1.2800400400000036,
+        "speed_mps": 25,
+        "speed_range_mps": 0.000001999999998503199,
+        "settled": true
+      },
+      {
+        "id": "p05",
+        "gap_s": 1.2800400800000171,
+        "speed_mps": 25.000001,
+        "speed_range_mps": 0.000005999999999062311,
+        "settled": true
+      },
+      {
+        "id": "p06",
+        "gap_s": 1.28004021759679,
+        "speed_mps": 25.000002,
+        "speed_range_mps": 0.000015999999998683734,
+        "settled": true
+      },
+      {
+        "id": "p07",
+        "gap_s": 1.280040555193522,
+        "speed_mps": 25.000005,
+        "speed_range_mps": 0.000038999999997457735,
+        "settled": true
+      },
+      {
+        "id": "p08",
+        "gap_s": 1.2800413055801765,
+        "speed_mps": 25.000011,
+        "speed_range_mps": 0.00009400000000070463,
+        "settled": true
+      },
+      {
+        "id": "p09",
+        "gap_s": 1.2800430575534993,
+        "speed_mps": 25.000027,
+        "speed_range_mps": 0.00021999999999877673,
+        "settled": true
+      },
+      {
+        "id": "p10",
+        "gap_s": 1.2800469742816116,
+        "speed_mps": 25.000063,
+        "speed_range_mps": 0.0005079999999999529,
+        "settled": true
+      },
+      {
+        "id": "p11",
+        "gap_s": 1.2800558956758135,
+        "speed_mps": 25.000145,
+        "speed_range_mps": 0.0011639999999992767,
+        "settled": true
+      },
+      {
+        "id": "p12",
+        "gap_s": 1.2800762005880482,
+        "speed_mps": 25.000332,
+        "speed_range_mps": 0.002653999999999712,
+        "settled": true
+      },
+      {
+        "id": "p13",
+        "gap_s": 1.2801220891080378,
+        "speed_mps": 25.000756,
+        "speed_range_mps": 0.006032999999998623,
+        "settled": true
+      },
+      {
+        "id": "p14",
+        "gap_s": 1.2802261140704796,
+        "speed_mps": 25.001717,
+        "speed_range_mps": 0.013687999999998368,
+        "settled": true
+      },
+      {
+        "id": "p15",
+        "gap_s": 1.2804615328747257,
+        "speed_mps": 25.003896,
+        "speed_range_mps": 0.03102299999999758,
+        "settled": true
+      },
+      {
+        "id": "p16",
+        "gap_s": 1.280994404016272,
+        "speed_mps": 25.008829,
+        "speed_range_mps": 0.07027499999999876,
+        "settled": false
+      },
+      {
+        "id": "p17",
+        "gap_s": 1.282199908784967,
+        "speed_mps": 25.020001,
+        "speed_range_mps": 0.1591389999999997,
+        "settled": false
+      },
+      {
+        "id": "p18",
+        "gap_s": 1.2849251268461959,
+        "speed_mps": 25.045292,
+        "speed_range_mps": 0.3568479999999994,
+        "settled": false
+      },
+      {
+        "id": "p19",
+        "gap_s": 1.2910740824707523,
+        "speed_mps": 25.102551,
+        "speed_range_mps": 0.7944610000000019,
+        "settled": false
+      }
+    ],
+    "3": [
+      {
+        "id": "p01",
+        "gap_s": 1.3400400000000081,
+        "speed_mps": 25,
+        "speed_range_mps": 0,
+        "settled": true
+      },
+      {
+        "id": "p02",
+        "gap_s": 1.34003999999999,
+        "speed_mps": 25,
+        "speed_range_mps": 0,
+        "settled": true
+      },
+      {
+        "id": "p03",
+        "gap_s": 1.3400400000000081,
+        "speed_mps": 25,
+        "speed_range_mps": 0.0000010000000010279564,
+        "settled": true
+      },
+      {
+        "id": "p04",
+        "gap_s": 1.3400400399999852,
+        "speed_mps": 25,
+        "speed_range_mps": 0.000001999999998503199,
+        "settled": true
+      },
+      {
+        "id": "p05",
+        "gap_s": 1.340040080000017,
+        "speed_mps": 25.000001,
+        "speed_range_mps": 0.000005999999999062311,
+        "settled": true
+      },
+      {
+        "id": "p06",
+        "gap_s": 1.340040212796772,
+        "speed_mps": 25.000002,
+        "speed_range_mps": 0.000015000000001208491,
+        "settled": true
+      },
+      {
+        "id": "p07",
+        "gap_s": 1.3400405055935345,
+        "speed_mps": 25.000004,
+        "speed_range_mps": 0.00003599999999792658,
+        "settled": true
+      },
+      {
+        "id": "p08",
+        "gap_s": 1.3400411839835167,
+        "speed_mps": 25.00001,
+        "speed_range_mps": 0.00008599999999958641,
+        "settled": true
+      },
+      {
+        "id": "p09",
+        "gap_s": 1.3400426335590792,
+        "speed_mps": 25.000025,
+        "speed_range_mps": 0.00019900000000205864,
+        "settled": true
+      },
+      {
+        "id": "p10",
+        "gap_s": 1.3400460782967925,
+        "speed_mps": 25.000056,
+        "speed_range_mps": 0.00045300000000025875,
+        "settled": true
+      },
+      {
+        "id": "p11",
+        "gap_s": 1.3400535789256733,
+        "speed_mps": 25.000128,
+        "speed_range_mps": 0.0010229999999999961,
+        "settled": true
+      },
+      {
+        "id": "p12",
+        "gap_s": 1.3400703887863117,
+        "speed_mps": 25.000289,
+        "speed_range_mps": 0.0022969999999986612,
+        "settled": true
+      },
+      {
+        "id": "p13",
+        "gap_s": 1.3401078644041537,
+        "speed_mps": 25.000648,
+        "speed_range_mps": 0.005140999999998286,
+        "settled": true
+      },
+      {
+        "id": "p14",
+        "gap_s": 1.3401914025063089,
+        "speed_mps": 25.001449,
+        "speed_range_mps": 0.011479999999998824,
+        "settled": true
+      },
+      {
+        "id": "p15",
+        "gap_s": 1.3403773015620866,
+        "speed_mps": 25.003236,
+        "speed_range_mps": 0.025603000000000264,
+        "settled": true
+      },
+      {
+        "id": "p16",
+        "gap_s": 1.3407913539835805,
+        "speed_mps": 25.007216,
+        "speed_range_mps": 0.05706299999999942,
+        "settled": false
+      },
+      {
+        "id": "p17",
+        "gap_s": 1.341713102795237,
+        "speed_mps": 25.016082,
+        "speed_range_mps": 0.1271330000000006,
+        "settled": false
+      },
+      {
+        "id": "p18",
+        "gap_s": 1.3437633982975477,
+        "speed_mps": 25.03583,
+        "speed_range_mps": 0.2815599999999989,
+        "settled": false
+      },
+      {
+        "id": "p19",
+        "gap_s": 1.3483178821276698,
+        "speed_mps": 25.079812,
+        "speed_range_mps": 0.618934000000003,
+        "settled": false
+      }
+    ],
+    "4": [
+      {
+        "id": "p01",
+        "gap_s": 1.966733333333347,
+        "speed_mps": 15,
+        "speed_range_mps": 0,
+        "settled": true
+      },
+      {
+        "id": "p02",
+        "gap_s": 1.9667333333333166,
+        "speed_mps": 15,
+        "speed_range_mps": 0,
+        "settled": true
+      },
+      {
+        "id": "p03",
+        "gap_s": 1.966733333333347,
+        "speed_mps": 15,
+        "speed_range_mps": 0,
+        "settled": true
+      },
+      {
+        "id": "p04",
+        "gap_s": 1.9667333333333166,
+        "speed_mps": 15,
+        "speed_range_mps": 0,
+        "settled": true
+      },
+      {
+        "id": "p05",
+        "gap_s": 1.966733333333347,
+        "speed_mps": 15,
+        "speed_range_mps": 0,
+        "settled": true
+      },
+      {
+        "id": "p06",
+        "gap_s": 1.9667333333333317,
+        "speed_mps": 15,
+        "speed_range_mps": 0,
+        "settled": true
+      },
+      {
+        "id": "p07",
+        "gap_s": 1.966733333333347,
+        "speed_mps": 15,
+        "speed_range_mps": 0,
+        "settled": true
+      },
+      {
+        "id": "p08",
+        "gap_s": 1.9667333333333317,
+        "speed_mps": 15,
+        "speed_range_mps": 0,
+        "settled": true
+      },
+      {
+        "id": "p09",
+        "gap_s": 1.966733333333347,
+        "speed_mps": 15,
+        "speed_range_mps": 9.999999992515995e-7,
+        "settled": true
+      },
+      {
+        "id": "p10",
+        "gap_s": 1.9667334000000058,
+        "speed_mps": 15,
+        "speed_range_mps": 0.0000029999999995311555,
+        "settled": true
+      },
+      {
+        "id": "p11",
+        "gap_s": 1.9667334000000058,
+        "speed_mps": 15.000001,
+        "speed_range_mps": 0.000007999999999341867,
+        "settled": true
+      },
+      {
+        "id": "p12",
+        "gap_s": 1.9667334688844333,
+        "speed_mps": 15.000001,
+        "speed_range_mps": 0.000018000000000739647,
+        "settled": true
+      },
+      {
+        "id": "p13",
+        "gap_s": 1.9667336066532755,
+        "speed_mps": 15.000003,
+        "speed_range_mps": 0.00003899999999923409,
+        "settled": true
+      },
+      {
+        "id": "p14",
+        "gap_s": 1.9667338821908498,
+        "speed_mps": 15.000007,
+        "speed_range_mps": 0.00008300000000005525,
+        "settled": true
+      },
+      {
+        "id": "p15",
+        "gap_s": 1.9667344977144672,
+        "speed_mps": 15.000014,
+        "speed_range_mps": 0.00017300000000020077,
+        "settled": true
+      },
+      {
+        "id": "p16",
+        "gap_s": 1.9667356665286646,
+        "speed_mps": 15.00003,
+        "speed_range_mps": 0.00035199999999946385,
+        "settled": true
+      },
+      {
+        "id": "p17",
+        "gap_s": 1.9667380019321221,
+        "speed_mps": 15.000061,
+        "speed_range_mps": 0.0006990000000008934,
+        "settled": true
+      },
+      {
+        "id": "p18",
+        "gap_s": 1.966742337162328,
+        "speed_mps": 15.000122,
+        "speed_range_mps": 0.0013609999999992795,
+        "settled": true
+      },
+      {
+        "id": "p19",
+        "gap_s": 1.9667504631092927,
+        "speed_mps": 15.000239,
+        "speed_range_mps": 0.0026039999999998287,
+        "settled": true
+      }
+    ],
+    "5": [
+      {
+        "id": "p01",
+        "gap_s": 2.066733333333347,
+        "speed_mps": 15,
+        "speed_range_mps": 0,
+        "settled": true
+      },
+      {
+        "id": "p02",
+        "gap_s": 2.0667333333333167,
+        "speed_mps": 15,
+        "speed_range_mps": 0,
+        "settled": true
+      },
+      {
+        "id": "p03",
+        "gap_s": 2.066733333333347,
+        "speed_mps": 15,
+        "speed_range_mps": 0,
+        "settled": true
+      },
+      {
+        "id": "p04",
+        "gap_s": 2.0667333333333167,
+        "speed_mps": 15,
+        "speed_range_mps": 0,
+        "settled": true
+      },
+      {
+        "id": "p05",
+        "gap_s": 2.066733333333347,
+        "speed_mps": 15,
+        "speed_range_mps": 0,
+        "settled": true
+      },
+      {
+        "id": "p06",
+        "gap_s": 2.0667333333333318,
+        "speed_mps": 15,
+        "speed_range_mps": 0,
+        "settled": true
+      },
+      {
+        "id": "p07",
+        "gap_s": 2.0667333333333318,
+        "speed_mps": 15,
+        "speed_range_mps": 0,
+        "settled": true
+      },
+      {
+        "id": "p08",
+        "gap_s": 2.0667333333333318,
+        "speed_mps": 15,
+        "speed_range_mps": 0,
+        "settled": true
+      },
+      {
+        "id": "p09",
+        "gap_s": 2.066733333333347,
+        "speed_mps": 15,
+        "speed_range_mps": 9.999999992515995e-7,
+        "settled": true
+      },
+      {
+        "id": "p10",
+        "gap_s": 2.0667333955511125,
+        "speed_mps": 15,
+        "speed_range_mps": 0.0000029999999995311555,
+        "settled": true
+      },
+      {
+        "id": "p11",
+        "gap_s": 2.0667334000000057,
+        "speed_mps": 15,
+        "speed_range_mps": 0.000007000000000090267,
+        "settled": true
+      },
+      {
+        "id": "p12",
+        "gap_s": 2.0667334577688696,
+        "speed_mps": 15.000001,
+        "speed_range_mps": 0.000014999999999432134,
+        "settled": true
+      },
+      {
+        "id": "p13",
+        "gap_s": 2.0667335288844213,
+        "speed_mps": 15.000003,
+        "speed_range_mps": 0.00003300000000017178,
+        "settled": true
+      },
+      {
+        "id": "p14",
+        "gap_s": 2.066733773306493,
+        "speed_mps": 15.000006,
+        "speed_range_mps": 0.00007100000000015427,
+        "settled": true
+      },
+      {
+        "id": "p15",
+        "gap_s": 2.0667342177282477,
+        "speed_mps": 15.000012,
+        "speed_range_mps": 0.00014500000000161606,
+        "settled": true
+      },
+      {
+        "id": "p16",
+        "gap_s": 2.0667351554414153,
+        "speed_mps": 15.000025,
+        "speed_range_mps": 0.0002940000000002385,
+        "settled": true
+      },
+      {
+        "id": "p17",
+        "gap_s": 2.0667368442105216,
+        "speed_mps": 15.000051,
+        "speed_range_mps": 0.0005819999999996384,
+        "settled": true
+      },
+      {
+        "id": "p18",
+        "gap_s": 2.066740079500784,
+        "speed_mps": 15.000102,
+        "speed_range_mps": 0.0011289999999988254,
+        "settled": true
+      },
+      {
+        "id": "p19",
+        "gap_s": 2.0667460478357684,
+        "speed_mps": 15.000199,
+        "speed_range_mps": 0.002149999999998542,
+        "settled": true
+      }
+    ],
+    "6": [
+      {
+        "id": "p01",
+        "gap_s": 1.7200400000000082,
+        "speed_mps": 25,
+        "speed_range_mps": 0,
+        "settled": true
+      },
+      {
+        "id": "p02",
+        "gap_s": 1.72003999999999,
+        "speed_mps": 25,
+        "speed_range_mps": 0,
+        "settled": true
+      },
+      {
+        "id": "p03",
+        "gap_s": 1.7200400511984102,
+        "speed_mps": 25,
+        "speed_range_mps": 0.000001999999998503199,
+        "settled": true
+      },
+      {
+        "id": "p04",
+        "gap_s": 1.7200401199999942,
+        "speed_mps": 25.000001,
+        "speed_range_mps": 0.000005999999999062311,
+        "settled": true
+      },
+      {
+        "id": "p05",
+        "gap_s": 1.7200403423967614,
+        "speed_mps": 25.000003,
+        "speed_range_mps": 0.000018000000000739647,
+        "settled": true
+      },
+      {
+        "id": "p06",
+        "gap_s": 1.7200407983885813,
+        "speed_mps": 25.000007,
+        "speed_range_mps": 0.0000439999999990448,
+        "settled": true
+      },
+      {
+        "id": "p07",
+        "gap_s": 1.7200418079749207,
+        "speed_mps": 25.000016,
+        "speed_range_mps": 0.00010200000000182285,
+        "settled": true
+      },
+      {
+        "id": "p08",
+        "gap_s": 1.7200439119385245,
+        "speed_mps": 25.000035,
+        "speed_range_mps": 0.00022299999999830789,
+        "settled": true
+      },
+      {
+        "id": "p09",
+        "gap_s": 1.7200478910544226,
+        "speed_mps": 25.000076,
+        "speed_range_mps": 0.0004619999999988522,
+        "settled": true
+      },
+      {
+        "id": "p10",
+        "gap_s": 1.7200555756554274,
+        "speed_mps": 25.000155,
+        "speed_range_mps": 0.0009239999999977044,
+        "settled": true
+      },
+      {
+        "id": "p11",
+        "gap_s": 1.7200699687379777,
+        "speed_mps": 25.000308,
+        "speed_range_mps": 0.0017999999999993577,
+        "settled": true
+      },
+      {
+        "id": "p12",
+        "gap_s": 1.7200964552927875,
+        "speed_mps": 25.000598,
+        "speed_range_mps": 0.0034300000000015984,
+        "settled": true
+      },
+      {
+        "id": "p13",
+        "gap_s": 1.7201450189987397,
+        "speed_mps": 25.001138,
+        "speed_range_mps": 0.006433000000001243,
+        "settled": true
+      },
+      {
+        "id": "p14",
+        "gap_s": 1.7202333496906133,
+        "speed_mps": 25.002133,
+        "speed_range_mps": 0.011915999999999372,
+        "settled": true
+      },
+      {
+        "id": "p15",
+        "gap_s": 1.720393113809389,
+        "speed_mps": 25.003955,
+        "speed_range_mps": 0.021875999999998896,
+        "settled": true
+      },
+      {
+        "id": "p16",
+        "gap_s": 1.720681534636979,
+        "speed_mps": 25.007269,
+        "speed_range_mps": 0.03989699999999985,
+        "settled": true
+      },
+      {
+        "id": "p17",
+        "gap_s": 1.7212010022677948,
+        "speed_mps": 25.013275,
+        "speed_range_mps": 0.07242300000000057,
+        "settled": false
+      },
+      {
+        "id": "p18",
+        "gap_s": 1.7221356302314044,
+        "speed_mps": 25.024126,
+        "speed_range_mps": 0.13103200000000115,
+        "settled": false
+      },
+      {
+        "id": "p19",
+        "gap_s": 1.7238147786247473,
+        "speed_mps": 25.043697,
+        "speed_range_mps": 0.23582400000000092,
+        "settled": false
+      }
+    ],
+    "7": [
+      {
+        "id": "p01",
+        "gap_s": 1.9000400000000082,
+        "speed_mps": 25,
+        "speed_range_mps": 0,
+        "settled": true
+      },
+      {
+        "id": "p02",
+        "gap_s": 1.90003999999999,
+        "speed_mps": 25,
+        "speed_range_mps": 0,
+        "settled": true
+      },
+      {
+        "id": "p03",
+        "gap_s": 1.9000400400000035,
+        "speed_mps": 25,
+        "speed_range_mps": 0.000001999999998503199,
+        "settled": true
+      },
+      {
+        "id": "p04",
+        "gap_s": 1.9000400839984044,
+        "speed_mps": 25.000001,
+        "speed_range_mps": 0.000005000000001587068,
+        "settled": true
+      },
+      {
+        "id": "p05",
+        "gap_s": 1.9000402479967966,
+        "speed_mps": 25.000002,
+        "speed_range_mps": 0.000015000000001208491,
+        "settled": true
+      },
+      {
+        "id": "p06",
+        "gap_s": 1.900040623990242,
+        "speed_mps": 25.000005,
+        "speed_range_mps": 0.00003500000000045134,
+        "settled": true
+      },
+      {
+        "id": "p07",
+        "gap_s": 1.9000413679801411,
+        "speed_mps": 25.000013,
+        "speed_range_mps": 0.00008200000000258001,
+        "settled": true
+      },
+      {
+        "id": "p08",
+        "gap_s": 1.9000428759502637,
+        "speed_mps": 25.000028,
+        "speed_range_mps": 0.00017700000000075988,
+        "settled": true
+      },
+      {
+        "id": "p09",
+        "gap_s": 1.900045719890268,
+        "speed_mps": 25.00006,
+        "speed_range_mps": 0.000362000000002638,
+        "settled": true
+      },
+      {
+        "id": "p10",
+        "gap_s": 1.9000510397550028,
+        "speed_mps": 25.00012,
+        "speed_range_mps": 0.0007120000000000459,
+        "settled": true
+      },
+      {
+        "id": "p11",
+        "gap_s": 1.9000606594298077,
+        "speed_mps": 25.000235,
+        "speed_range_mps": 0.0013569999999987203,
+        "settled": true
+      },
+      {
+        "id": "p12",
+        "gap_s": 1.9000777826123671,
+        "speed_mps": 25.000446,
+        "speed_range_mps": 0.0025220000000025777,
+        "settled": true
+      },
+      {
+        "id": "p13",
+        "gap_s": 1.9001079444291944,
+        "speed_mps": 25.000827,
+        "speed_range_mps": 0.004592999999999847,
+        "settled": true
+      },
+      {
+        "id": "p14",
+        "gap_s": 1.9001605783203446,
+        "speed_mps": 25.001507,
+        "speed_range_mps": 0.008238999999999663,
+        "settled": true
+      },
+      {
+        "id": "p15",
+        "gap_s": 1.9002517967455066,
+        "speed_mps": 25.002706,
+        "speed_range_mps": 0.014602000000000004,
+        "settled": true
+      },
+      {
+        "id": "p16",
+        "gap_s": 1.9004093373417499,
+        "speed_mps": 25.004804,
+        "speed_range_mps": 0.025643999999999778,
+        "settled": true
+      },
+      {
+        "id": "p17",
+        "gap_s": 1.9006805818816375,
+        "speed_mps": 25.008453,
+        "speed_range_mps": 0.04472499999999968,
+        "settled": true
+      },
+      {
+        "id": "p18",
+        "gap_s": 1.901146530538039,
+        "speed_mps": 25.014772,
+        "speed_range_mps": 0.07760500000000192,
+        "settled": false
+      },
+      {
+        "id": "p19",
+        "gap_s": 1.9019460331903986,
+        "speed_mps": 25.025678,
+        "speed_range_mps": 0.13415799999999933,
+        "settled": false
+      }
+    ]
+  },
+  "verdict_over_registered_points": {
+    "H0": {
+      "max_relative_difference": 0.10003599856006495,
+      "holds": false
+    },
+    "H1": {
+      "max_relative_difference": 0.00004877810839486126,
+      "holds": true
+    },
+    "H2": {
+      "max_relative_difference": 0.10003599856006495,
+      "holds": false
+    }
+  }
+}

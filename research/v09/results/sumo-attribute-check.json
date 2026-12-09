@@ -1,0 +1,23 @@
+{
+ "schema": "v09-sumo-attribute-check-v1",
+ "sumo_version": "1.28.0",
+ "method": "a vType carrying the attribute, run with --xml-validation always on a one-edge network; a control attribute that does not exist is rejected",
+ "vType_attributes": {
+  "tau": "accepted",
+  "accel": "accepted",
+  "decel": "accepted",
+  "emergencyDecel": "accepted",
+  "apparentDecel": "accepted",
+  "minGap": "accepted",
+  "sigma": "accepted",
+  "speedFactor": "accepted",
+  "speedDev": "accepted",
+  "startupDelay": "accepted",
+  "jmStoplineGap": "accepted",
+  "jmCrossingGap": "accepted",
+  "minGapLat": "accepted",
+  "maxSpeedLat": "accepted",
+  "latAlignment": "accepted",
+  "bogusAttr": "rejected: Error: attribute 'bogusAttr' is not declared for element 'vType'"
+ }
+}

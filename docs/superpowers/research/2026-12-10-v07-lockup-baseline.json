@@ -657,7 +657,7 @@
  },
  "controls": {
   "age-multilane-heavy30-s1-bare": {
-   "stream_sha256": "f88013937caf08226e933171e88b996bc130a5d7d76a42b5b4ae8f16e2acfdef",
+   "stream_sha256": "c7a7584719f8ed25fc0ec8add7656d3103cf0f0996617f34aada2982c8f3c86d",
    "blockers": null,
    "vehicles_completed": 52,
    "longest_no_completion_s": 87.9,
@@ -2409,7 +2409,7 @@
    "name": "default-s12",
    "setting": "default",
    "seed": 12,
-   "stream_sha256": "31e8093123f81dab7b4275136abe259c81ef6a986cf050ccdd0bacca8748d27d",
+   "stream_sha256": "ff4d94ea86c2d9c4d7a925765b211a33f4cf6851db421f357565c25820e4f23d",
    "package_sha256": "60b777bf01181af662c5a50cad5b05938c0d1dd588eaf9b6fe6685694e7ce11c",
    "vehicles_completed": 329,
    "longest_no_completion_s": 39.4,

@@ -5,6 +5,8 @@
 #include <string_view>
 #include <vector>
 
+#include "world/engine_streams.h"
+
 namespace junction::world {
 
 // Unfitted priors for interaction.params. Uniform half-widths must keep the
@@ -30,8 +32,11 @@ struct ReactionTraits {
     double sidestep_probability;
 };
 
+// `keys` Legacy (the default, what the JS binding and its tests expect) hashes "purpose:seed:vehicle". Engine hashes the D11 text of
+// engine_streams.h with purposes engine.corridor.reaction_time (event keys [0] and [1], the two Box-Muller uniforms),
+// reaction_brake_jerk, reaction_intrusion_horizon, reaction_intrusion_speed and reaction_sidestep_probability (event key []).
 ReactionTraits sample_reaction_traits(std::int64_t seed, std::string_view vehicle_id,
-    const ReactionParams& params = {});
+    const ReactionParams& params = {}, DrawKeys keys = DrawKeys::Legacy);
 
 // R3(a) fallback. The unexpected shift defaults to the neutral unfitted prior.
 // The base delay and unexpected shift are nonnegative.

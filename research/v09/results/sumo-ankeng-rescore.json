@@ -1,0 +1,6246 @@
+{
+ "schema": "v09-t14b-sumo-ankeng-rescore-results-v1",
+ "day": "ankeng-2025-04-14",
+ "seeds": [
+  42,
+  43,
+  44
+ ],
+ "top_k": 5,
+ "warmup_minutes": 4,
+ "scoring": "per station speed_mae_kph / 5 and flow_wape / 0.15 pooled over the day's windows; combination = 0.5 x mean over the two stations of the two-term sum; null term = 10; failed run = +Infinity (register T14b)",
+ "primary": {
+  "setting": "primary",
+  "summary": [
+   {
+    "job": "reference",
+    "restart": null,
+    "rank": null,
+    "amit_f": null,
+    "seeds": [
+     42,
+     43,
+     44
+    ],
+    "objective_per_seed": [
+     2.031096373518581,
+     2.0311670659169545,
+     2.0398122024984033
+    ],
+    "objective_mean": 2.0340252139779795,
+    "objective_min": 2.031096373518581
+   },
+   {
+    "job": "restart-1-rank-1",
+    "restart": 1,
+    "rank": 1,
+    "amit_f": 8.063481291616995,
+    "seeds": [
+     42,
+     43,
+     44
+    ],
+    "objective_per_seed": [
+     2.383440358347266,
+     2.3835449604888383,
+     2.38457364006782
+    ],
+    "objective_mean": 2.3838529863013083,
+    "objective_min": 2.383440358347266
+   },
+   {
+    "job": "restart-1-rank-2",
+    "restart": 1,
+    "rank": 2,
+    "amit_f": 8.063612009312765,
+    "seeds": [
+     42,
+     43,
+     44
+    ],
+    "objective_per_seed": [
+     2.2572341834147145,
+     2.2588609846716494,
+     2.259891323112687
+    ],
+    "objective_mean": 2.258662163733017,
+    "objective_min": 2.2572341834147145
+   },
+   {
+    "job": "restart-1-rank-3",
+    "restart": 1,
+    "rank": 3,
+    "amit_f": 8.088666220063658,
+    "seeds": [
+     42,
+     43,
+     44
+    ],
+    "objective_per_seed": [
+     2.43038053058999,
+     2.4313925040053292,
+     2.4317372299276103
+    ],
+    "objective_mean": 2.43117008817431,
+    "objective_min": 2.43038053058999
+   },
+   {
+    "job": "restart-1-rank-4",
+    "restart": 1,
+    "rank": 4,
+    "amit_f": 8.096168468054385,
+    "seeds": [
+     42,
+     43,
+     44
+    ],
+    "objective_per_seed": [
+     2.4482941344088056,
+     2.449109639733358,
+     2.450973578481097
+    ],
+    "objective_mean": 2.4494591175410867,
+    "objective_min": 2.4482941344088056
+   },
+   {
+    "job": "restart-1-rank-5",
+    "restart": 1,
+    "rank": 5,
+    "amit_f": 8.131667715486698,
+    "seeds": [
+     42,
+     43,
+     44
+    ],
+    "objective_per_seed": [
+     2.2818148960005664,
+     2.281925973463669,
+     2.2852286002182463
+    ],
+    "objective_mean": 2.282989823227494,
+    "objective_min": 2.2818148960005664
+   },
+   {
+    "job": "restart-2-rank-1",
+    "restart": 2,
+    "rank": 1,
+    "amit_f": 8.019309269657688,
+    "seeds": [
+     42,
+     43,
+     44
+    ],
+    "objective_per_seed": [
+     2.368359497501504,
+     2.3687918706408935,
+     2.368932876650406
+    ],
+    "objective_mean": 2.368694748264268,
+    "objective_min": 2.368359497501504
+   },
+   {
+    "job": "restart-2-rank-2",
+    "restart": 2,
+    "rank": 2,
+    "amit_f": 8.100028390577327,
+    "seeds": [
+     42,
+     43,
+     44
+    ],
+    "objective_per_seed": [
+     2.318493920107204,
+     2.336812988160217,
+     2.3149312603810563
+    ],
+    "objective_mean": 2.3234127228828254,
+    "objective_min": 2.3149312603810563
+   },
+   {
+    "job": "restart-2-rank-3",
+    "restart": 2,
+    "rank": 3,
+    "amit_f": 8.104979975730075,
+    "seeds": [
+     42,
+     43,
+     44
+    ],
+    "objective_per_seed": [
+     2.533006065415445,
+     2.5367224594657665,
+     2.5372050797896812
+    ],
+    "objective_mean": 2.5356445348902974,
+    "objective_min": 2.533006065415445
+   },
+   {
+    "job": "restart-2-rank-4",
+    "restart": 2,
+    "rank": 4,
+    "amit_f": 8.19233667077966,
+    "seeds": [
+     42,
+     43,
+     44
+    ],
+    "objective_per_seed": [
+     2.387853911985494,
+     2.3907363873051866,
+     2.388646250677389
+    ],
+    "objective_mean": 2.3890788499893567,
+    "objective_min": 2.387853911985494
+   },
+   {
+    "job": "restart-2-rank-5",
+    "restart": 2,
+    "rank": 5,
+    "amit_f": 8.248642529673207,
+    "seeds": [
+     42,
+     43,
+     44
+    ],
+    "objective_per_seed": [
+     2.012692213588293,
+     2.005163940514046,
+     2.013952471568248
+    ],
+    "objective_mean": 2.010602875223529,
+    "objective_min": 2.005163940514046
+   },
+   {
+    "job": "restart-3-rank-1",
+    "restart": 3,
+    "rank": 1,
+    "amit_f": 8.235996636603048,
+    "seeds": [
+     42,
+     43,
+     44
+    ],
+    "objective_per_seed": [
+     2.132827611052547,
+     2.1380692693844714,
+     2.1406227787586465
+    ],
+    "objective_mean": 2.137173219731888,
+    "objective_min": 2.132827611052547
+   },
+   {
+    "job": "restart-3-rank-2",
+    "restart": 3,
+    "rank": 2,
+    "amit_f": 8.249370920142573,
+    "seeds": [
+     42,
+     43,
+     44
+    ],
+    "objective_per_seed": [
+     2.338929184601235,
+     2.339078827022905,
+     2.3411308182109103
+    ],
+    "objective_mean": 2.33971294327835,
+    "objective_min": 2.338929184601235
+   },
+   {
+    "job": "restart-3-rank-3",
+    "restart": 3,
+    "rank": 3,
+    "amit_f": 8.278009184608644,
+    "seeds": [
+     42,
+     43,
+     44
+    ],
+    "objective_per_seed": [
+     2.4443891272058864,
+     2.4451934136794646,
+     2.4465449072688883
+    ],
+    "objective_mean": 2.4453758160514134,
+    "objective_min": 2.4443891272058864
+   },
+   {
+    "job": "restart-3-rank-4",
+    "restart": 3,
+    "rank": 4,
+    "amit_f": 8.280203069797938,
+    "seeds": [
+     42,
+     43,
+     44
+    ],
+    "objective_per_seed": [
+     2.236815794506783,
+     2.236373858129112,
+     2.2397976980113645
+    ],
+    "objective_mean": 2.2376624502157534,
+    "objective_min": 2.236373858129112
+   },
+   {
+    "job": "restart-3-rank-5",
+    "restart": 3,
+    "rank": 5,
+    "amit_f": 8.302830638253681,
+    "seeds": [
+     42,
+     43,
+     44
+    ],
+    "objective_per_seed": [
+     2.09276486167073,
+     2.094169994898571,
+     2.0968905557431903
+    ],
+    "objective_mean": 2.094608470770831,
+    "objective_min": 2.09276486167073
+   }
+  ],
+  "rows": [
+   {
+    "key": "reference-seed-42",
+    "setting": "primary",
+    "restart": null,
+    "rank": null,
+    "seed": 42,
+    "amit_f": null,
+    "evaluations": null,
+    "x": null,
+    "failed": false,
+    "seconds": 21.814798516000003,
+    "pooled": {
+     "merge-section": {
+      "flow_wape": 0.323464305478694,
+      "speed_mae_kph": 10.94025761353033,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3614,
+      "abs_flow_error_sum": 1169,
+      "simulated_flow_sum": 2445
+     },
+     "downstream": {
+      "flow_wape": 0.30817076618603334,
+      "speed_mae_kph": 8.627167468017053,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3537,
+      "abs_flow_error_sum": 1090,
+      "simulated_flow_sum": 2447
+     }
+    },
+    "objective": 2.031096373518581,
+    "accounting": [
+     {
+      "requests": 3855,
+      "inserted": 3041,
+      "completed": 2602,
+      "queued_at_end": 814,
+      "on_road_at_end": 439,
+      "teleports": 0,
+      "collisions": 0,
+      "emergency_stops": 0,
+      "emergency_braking": 2
+     }
+    ]
+   },
+   {
+    "key": "reference-seed-43",
+    "setting": "primary",
+    "restart": null,
+    "rank": null,
+    "seed": 43,
+    "amit_f": null,
+    "evaluations": null,
+    "x": null,
+    "failed": false,
+    "seconds": 21.477910224,
+    "pooled": {
+     "merge-section": {
+      "flow_wape": 0.323464305478694,
+      "speed_mae_kph": 10.931323846609558,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3614,
+      "abs_flow_error_sum": 1169,
+      "simulated_flow_sum": 2445
+     },
+     "downstream": {
+      "flow_wape": 0.3087362171331637,
+      "speed_mae_kph": 8.61866671800094,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3537,
+      "abs_flow_error_sum": 1092,
+      "simulated_flow_sum": 2445
+     }
+    },
+    "objective": 2.0311670659169545,
+    "accounting": [
+     {
+      "requests": 3855,
+      "inserted": 3039,
+      "completed": 2601,
+      "queued_at_end": 816,
+      "on_road_at_end": 438,
+      "teleports": 0,
+      "collisions": 0,
+      "emergency_stops": 0,
+      "emergency_braking": 4
+     }
+    ]
+   },
+   {
+    "key": "reference-seed-44",
+    "setting": "primary",
+    "restart": null,
+    "rank": null,
+    "seed": 44,
+    "amit_f": null,
+    "evaluations": null,
+    "x": null,
+    "failed": false,
+    "seconds": 21.721341693000003,
+    "pooled": {
+     "merge-section": {
+      "flow_wape": 0.32457111234089653,
+      "speed_mae_kph": 10.961088305576128,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3614,
+      "abs_flow_error_sum": 1173,
+      "simulated_flow_sum": 2441
+     },
+     "downstream": {
+      "flow_wape": 0.31099802092168505,
+      "speed_mae_kph": 8.649517968972548,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3537,
+      "abs_flow_error_sum": 1100,
+      "simulated_flow_sum": 2437
+     }
+    },
+    "objective": 2.0398122024984033,
+    "accounting": [
+     {
+      "requests": 3855,
+      "inserted": 3031,
+      "completed": 2592,
+      "queued_at_end": 824,
+      "on_road_at_end": 439,
+      "teleports": 0,
+      "collisions": 0,
+      "emergency_stops": 0,
+      "emergency_braking": 1
+     }
+    ]
+   },
+   {
+    "key": "restart-1-rank-1-seed-42",
+    "setting": "primary",
+    "restart": 1,
+    "rank": 1,
+    "seed": 42,
+    "amit_f": 8.063481291616995,
+    "evaluations": 653,
+    "x": [
+     0.6931793577386998,
+     1.537263588351198,
+     4.003487250942271,
+     2.321489200985525,
+     0.4995051618316211,
+     2.1060114934807643,
+     1.3352893572300673,
+     0.5146757119800895,
+     3.542360906326212,
+     3.8637377423001453,
+     1.610416120965965,
+     0.26153111190069467,
+     2.8044978162506595,
+     1.861179558094591
+    ],
+    "failed": false,
+    "seconds": 23.609978189,
+    "pooled": {
+     "merge-section": {
+      "flow_wape": 0.3876591034864416,
+      "speed_mae_kph": 13.346147645389573,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3614,
+      "abs_flow_error_sum": 1401,
+      "simulated_flow_sum": 2213
+     },
+     "downstream": {
+      "flow_wape": 0.3760248798416737,
+      "speed_mae_kph": 8.866526743951901,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3537,
+      "abs_flow_error_sum": 1330,
+      "simulated_flow_sum": 2207
+     }
+    },
+    "objective": 2.383440358347266,
+    "accounting": [
+     {
+      "requests": 3855,
+      "inserted": 2835,
+      "completed": 2362,
+      "queued_at_end": 1020,
+      "on_road_at_end": 473,
+      "teleports": 0,
+      "collisions": 0,
+      "emergency_stops": 0,
+      "emergency_braking": 0
+     }
+    ]
+   },
+   {
+    "key": "restart-1-rank-1-seed-43",
+    "setting": "primary",
+    "restart": 1,
+    "rank": 1,
+    "seed": 43,
+    "amit_f": 8.063481291616995,
+    "evaluations": 653,
+    "x": [
+     0.6931793577386998,
+     1.537263588351198,
+     4.003487250942271,
+     2.321489200985525,
+     0.4995051618316211,
+     2.1060114934807643,
+     1.3352893572300673,
+     0.5146757119800895,
+     3.542360906326212,
+     3.8637377423001453,
+     1.610416120965965,
+     0.26153111190069467,
+     2.8044978162506595,
+     1.861179558094591
+    ],
+    "failed": false,
+    "seconds": 23.796923343000003,
+    "pooled": {
+     "merge-section": {
+      "flow_wape": 0.3876591034864416,
+      "speed_mae_kph": 13.346707622091364,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3614,
+      "abs_flow_error_sum": 1401,
+      "simulated_flow_sum": 2213
+     },
+     "downstream": {
+      "flow_wape": 0.3760248798416737,
+      "speed_mae_kph": 8.86805881008156,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3537,
+      "abs_flow_error_sum": 1330,
+      "simulated_flow_sum": 2207
+     }
+    },
+    "objective": 2.3835449604888383,
+    "accounting": [
+     {
+      "requests": 3855,
+      "inserted": 2836,
+      "completed": 2362,
+      "queued_at_end": 1019,
+      "on_road_at_end": 474,
+      "teleports": 0,
+      "collisions": 0,
+      "emergency_stops": 0,
+      "emergency_braking": 0
+     }
+    ]
+   },
+   {
+    "key": "restart-1-rank-1-seed-44",
+    "setting": "primary",
+    "restart": 1,
+    "rank": 1,
+    "seed": 44,
+    "amit_f": 8.063481291616995,
+    "evaluations": 653,
+    "x": [
+     0.6931793577386998,
+     1.537263588351198,
+     4.003487250942271,
+     2.321489200985525,
+     0.4995051618316211,
+     2.1060114934807643,
+     1.3352893572300673,
+     0.5146757119800895,
+     3.542360906326212,
+     3.8637377423001453,
+     1.610416120965965,
+     0.26153111190069467,
+     2.8044978162506595,
+     1.861179558094591
+    ],
+    "failed": false,
+    "seconds": 23.533963057,
+    "pooled": {
+     "merge-section": {
+      "flow_wape": 0.3879358052019923,
+      "speed_mae_kph": 13.354407184082406,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3614,
+      "abs_flow_error_sum": 1402,
+      "simulated_flow_sum": 2212
+     },
+     "downstream": {
+      "flow_wape": 0.3760248798416737,
+      "speed_mae_kph": 8.871709449151798,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3537,
+      "abs_flow_error_sum": 1330,
+      "simulated_flow_sum": 2207
+     }
+    },
+    "objective": 2.38457364006782,
+    "accounting": [
+     {
+      "requests": 3855,
+      "inserted": 2835,
+      "completed": 2362,
+      "queued_at_end": 1020,
+      "on_road_at_end": 473,
+      "teleports": 0,
+      "collisions": 0,
+      "emergency_stops": 0,
+      "emergency_braking": 0
+     }
+    ]
+   },
+   {
+    "key": "restart-1-rank-2-seed-42",
+    "setting": "primary",
+    "restart": 1,
+    "rank": 2,
+    "seed": 42,
+    "amit_f": 8.063612009312765,
+    "evaluations": 1255,
+    "x": [
+     0.6210771331643627,
+     1.633273699678103,
+     3.2676034141040873,
+     1.7274978363911941,
+     0.41646418029813503,
+     1.8033079065899074,
+     1.435562387574464,
+     0.5652854589970957,
+     3.117709422400367,
+     3.3872001079544134,
+     1.4141122086493851,
+     0.26175630294346774,
+     2.456226913691353,
+     1.3698267043146188
+    ],
+    "failed": false,
+    "seconds": 24.869661579999985,
+    "pooled": {
+     "merge-section": {
+      "flow_wape": 0.3669064748201439,
+      "speed_mae_kph": 12.307945388907708,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3614,
+      "abs_flow_error_sum": 1326,
+      "simulated_flow_sum": 2288
+     },
+     "downstream": {
+      "flow_wape": 0.3539722929035906,
+      "speed_mae_kph": 8.807446021928762,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3537,
+      "abs_flow_error_sum": 1252,
+      "simulated_flow_sum": 2285
+     }
+    },
+    "objective": 2.2572341834147145,
+    "accounting": [
+     {
+      "requests": 3855,
+      "inserted": 2950,
+      "completed": 2449,
+      "queued_at_end": 905,
+      "on_road_at_end": 501,
+      "teleports": 0,
+      "collisions": 0,
+      "emergency_stops": 0,
+      "emergency_braking": 0
+     }
+    ]
+   },
+   {
+    "key": "restart-1-rank-2-seed-43",
+    "setting": "primary",
+    "restart": 1,
+    "rank": 2,
+    "seed": 43,
+    "amit_f": 8.063612009312765,
+    "evaluations": 1255,
+    "x": [
+     0.6210771331643627,
+     1.633273699678103,
+     3.2676034141040873,
+     1.7274978363911941,
+     0.41646418029813503,
+     1.8033079065899074,
+     1.435562387574464,
+     0.5652854589970957,
+     3.117709422400367,
+     3.3872001079544134,
+     1.4141122086493851,
+     0.26175630294346774,
+     2.456226913691353,
+     1.3698267043146188
+    ],
+    "failed": false,
+    "seconds": 24.76945846600001,
+    "pooled": {
+     "merge-section": {
+      "flow_wape": 0.36718317653569454,
+      "speed_mae_kph": 12.320428964779113,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3614,
+      "abs_flow_error_sum": 1327,
+      "simulated_flow_sum": 2287
+     },
+     "downstream": {
+      "flow_wape": 0.3542550183771558,
+      "speed_mae_kph": 8.80885089822553,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3537,
+      "abs_flow_error_sum": 1253,
+      "simulated_flow_sum": 2284
+     }
+    },
+    "objective": 2.2588609846716494,
+    "accounting": [
+     {
+      "requests": 3855,
+      "inserted": 2949,
+      "completed": 2448,
+      "queued_at_end": 906,
+      "on_road_at_end": 501,
+      "teleports": 0,
+      "collisions": 0,
+      "emergency_stops": 0,
+      "emergency_braking": 1
+     }
+    ]
+   },
+   {
+    "key": "restart-1-rank-2-seed-44",
+    "setting": "primary",
+    "restart": 1,
+    "rank": 2,
+    "seed": 44,
+    "amit_f": 8.063612009312765,
+    "evaluations": 1255,
+    "x": [
+     0.6210771331643627,
+     1.633273699678103,
+     3.2676034141040873,
+     1.7274978363911941,
+     0.41646418029813503,
+     1.8033079065899074,
+     1.435562387574464,
+     0.5652854589970957,
+     3.117709422400367,
+     3.3872001079544134,
+     1.4141122086493851,
+     0.26175630294346774,
+     2.456226913691353,
+     1.3698267043146188
+    ],
+    "failed": false,
+    "seconds": 24.685672735,
+    "pooled": {
+     "merge-section": {
+      "flow_wape": 0.36718317653569454,
+      "speed_mae_kph": 12.330183826647058,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3614,
+      "abs_flow_error_sum": 1327,
+      "simulated_flow_sum": 2287
+     },
+     "downstream": {
+      "flow_wape": 0.35453774385072095,
+      "speed_mae_kph": 8.810278622726162,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3537,
+      "abs_flow_error_sum": 1254,
+      "simulated_flow_sum": 2283
+     }
+    },
+    "objective": 2.259891323112687,
+    "accounting": [
+     {
+      "requests": 3855,
+      "inserted": 2949,
+      "completed": 2447,
+      "queued_at_end": 906,
+      "on_road_at_end": 502,
+      "teleports": 0,
+      "collisions": 0,
+      "emergency_stops": 0,
+      "emergency_braking": 1
+     }
+    ]
+   },
+   {
+    "key": "restart-1-rank-3-seed-42",
+    "setting": "primary",
+    "restart": 1,
+    "rank": 3,
+    "seed": 42,
+    "amit_f": 8.088666220063658,
+    "evaluations": 1272,
+    "x": [
+     0.6546171927839168,
+     1.388644679814751,
+     3.3459238174764323,
+     2.4837225056216994,
+     0.3544472437570221,
+     1.6748604956446798,
+     1.6532800800923724,
+     0.5219796877572662,
+     3.195056581668905,
+     3.9978616980588413,
+     1.5338827293999202,
+     0.40347154940172913,
+     2.901024866674561,
+     1.7824250815319829
+    ],
+    "failed": false,
+    "seconds": 23.131166903000004,
+    "pooled": {
+     "merge-section": {
+      "flow_wape": 0.3942999446596569,
+      "speed_mae_kph": 13.807841033076263,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3614,
+      "abs_flow_error_sum": 1425,
+      "simulated_flow_sum": 2189
+     },
+     "downstream": {
+      "flow_wape": 0.3822448402601074,
+      "speed_mae_kph": 8.914943414731397,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3537,
+      "abs_flow_error_sum": 1352,
+      "simulated_flow_sum": 2185
+     }
+    },
+    "objective": 2.43038053058999,
+    "accounting": [
+     {
+      "requests": 3855,
+      "inserted": 2792,
+      "completed": 2327,
+      "queued_at_end": 1063,
+      "on_road_at_end": 465,
+      "teleports": 0,
+      "collisions": 0,
+      "emergency_stops": 0,
+      "emergency_braking": 0
+     }
+    ]
+   },
+   {
+    "key": "restart-1-rank-3-seed-43",
+    "setting": "primary",
+    "restart": 1,
+    "rank": 3,
+    "seed": 43,
+    "amit_f": 8.088666220063658,
+    "evaluations": 1272,
+    "x": [
+     0.6546171927839168,
+     1.388644679814751,
+     3.3459238174764323,
+     2.4837225056216994,
+     0.3544472437570221,
+     1.6748604956446798,
+     1.6532800800923724,
+     0.5219796877572662,
+     3.195056581668905,
+     3.9978616980588413,
+     1.5338827293999202,
+     0.40347154940172913,
+     2.901024866674561,
+     1.7824250815319829
+    ],
+    "failed": false,
+    "seconds": 23.03162685899998,
+    "pooled": {
+     "merge-section": {
+      "flow_wape": 0.3945766463752075,
+      "speed_mae_kph": 13.816509519244724,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3614,
+      "abs_flow_error_sum": 1426,
+      "simulated_flow_sum": 2188
+     },
+     "downstream": {
+      "flow_wape": 0.3825275657336726,
+      "speed_mae_kph": 8.907866823899193,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3537,
+      "abs_flow_error_sum": 1353,
+      "simulated_flow_sum": 2184
+     }
+    },
+    "objective": 2.4313925040053292,
+    "accounting": [
+     {
+      "requests": 3855,
+      "inserted": 2791,
+      "completed": 2327,
+      "queued_at_end": 1064,
+      "on_road_at_end": 464,
+      "teleports": 0,
+      "collisions": 0,
+      "emergency_stops": 0,
+      "emergency_braking": 0
+     }
+    ]
+   },
+   {
+    "key": "restart-1-rank-3-seed-44",
+    "setting": "primary",
+    "restart": 1,
+    "rank": 3,
+    "seed": 44,
+    "amit_f": 8.088666220063658,
+    "evaluations": 1272,
+    "x": [
+     0.6546171927839168,
+     1.388644679814751,
+     3.3459238174764323,
+     2.4837225056216994,
+     0.3544472437570221,
+     1.6748604956446798,
+     1.6532800800923724,
+     0.5219796877572662,
+     3.195056581668905,
+     3.9978616980588413,
+     1.5338827293999202,
+     0.40347154940172913,
+     2.901024866674561,
+     1.7824250815319829
+    ],
+    "failed": false,
+    "seconds": 23.156707298999972,
+    "pooled": {
+     "merge-section": {
+      "flow_wape": 0.3945766463752075,
+      "speed_mae_kph": 13.81790834790469,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3614,
+      "abs_flow_error_sum": 1426,
+      "simulated_flow_sum": 2188
+     },
+     "downstream": {
+      "flow_wape": 0.3825275657336726,
+      "speed_mae_kph": 8.91336251368485,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3537,
+      "abs_flow_error_sum": 1353,
+      "simulated_flow_sum": 2184
+     }
+    },
+    "objective": 2.4317372299276103,
+    "accounting": [
+     {
+      "requests": 3855,
+      "inserted": 2790,
+      "completed": 2325,
+      "queued_at_end": 1065,
+      "on_road_at_end": 465,
+      "teleports": 0,
+      "collisions": 0,
+      "emergency_stops": 0,
+      "emergency_braking": 1
+     }
+    ]
+   },
+   {
+    "key": "restart-1-rank-4-seed-42",
+    "setting": "primary",
+    "restart": 1,
+    "rank": 4,
+    "seed": 42,
+    "amit_f": 8.096168468054385,
+    "evaluations": 1106,
+    "x": [
+     0.5060154631501064,
+     1.6884737816289999,
+     3.890558361686999,
+     3.1101586017393856,
+     0.6639970019750763,
+     2.0106018217338715,
+     0.46318147832062095,
+     0.5174950647633523,
+     3.143147863578633,
+     3.824370572991029,
+     1.6233525377174374,
+     0.3351517664268613,
+     2.9272435913735535,
+     1.377922039362602
+    ],
+    "failed": false,
+    "seconds": 21.14289020099997,
+    "pooled": {
+     "merge-section": {
+      "flow_wape": 0.3973436635307139,
+      "speed_mae_kph": 14.049272657876193,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3614,
+      "abs_flow_error_sum": 1436,
+      "simulated_flow_sum": 2178
+     },
+     "downstream": {
+      "flow_wape": 0.3850720949957591,
+      "speed_mae_kph": 8.836084746084156,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3537,
+      "abs_flow_error_sum": 1362,
+      "simulated_flow_sum": 2175
+     }
+    },
+    "objective": 2.4482941344088056,
+    "accounting": [
+     {
+      "requests": 3855,
+      "inserted": 2773,
+      "completed": 2329,
+      "queued_at_end": 1082,
+      "on_road_at_end": 444,
+      "teleports": 0,
+      "collisions": 0,
+      "emergency_stops": 0,
+      "emergency_braking": 1
+     }
+    ]
+   },
+   {
+    "key": "restart-1-rank-4-seed-43",
+    "setting": "primary",
+    "restart": 1,
+    "rank": 4,
+    "seed": 43,
+    "amit_f": 8.096168468054385,
+    "evaluations": 1106,
+    "x": [
+     0.5060154631501064,
+     1.6884737816289999,
+     3.890558361686999,
+     3.1101586017393856,
+     0.6639970019750763,
+     2.0106018217338715,
+     0.46318147832062095,
+     0.5174950647633523,
+     3.143147863578633,
+     3.824370572991029,
+     1.6233525377174374,
+     0.3351517664268613,
+     2.9272435913735535,
+     1.377922039362602
+    ],
+    "failed": false,
+    "seconds": 21.22664433400001,
+    "pooled": {
+     "merge-section": {
+      "flow_wape": 0.3973436635307139,
+      "speed_mae_kph": 14.055574300036614,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3614,
+      "abs_flow_error_sum": 1436,
+      "simulated_flow_sum": 2178
+     },
+     "downstream": {
+      "flow_wape": 0.3853548204693243,
+      "speed_mae_kph": 8.836669027962603,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3537,
+      "abs_flow_error_sum": 1363,
+      "simulated_flow_sum": 2174
+     }
+    },
+    "objective": 2.449109639733358,
+    "accounting": [
+     {
+      "requests": 3855,
+      "inserted": 2753,
+      "completed": 2310,
+      "queued_at_end": 1102,
+      "on_road_at_end": 443,
+      "teleports": 0,
+      "collisions": 0,
+      "emergency_stops": 0,
+      "emergency_braking": 0
+     }
+    ]
+   },
+   {
+    "key": "restart-1-rank-4-seed-44",
+    "setting": "primary",
+    "restart": 1,
+    "rank": 4,
+    "seed": 44,
+    "amit_f": 8.096168468054385,
+    "evaluations": 1106,
+    "x": [
+     0.5060154631501064,
+     1.6884737816289999,
+     3.890558361686999,
+     3.1101586017393856,
+     0.6639970019750763,
+     2.0106018217338715,
+     0.46318147832062095,
+     0.5174950647633523,
+     3.143147863578633,
+     3.824370572991029,
+     1.6233525377174374,
+     0.3351517664268613,
+     2.9272435913735535,
+     1.377922039362602
+    ],
+    "failed": false,
+    "seconds": 20.963976347999996,
+    "pooled": {
+     "merge-section": {
+      "flow_wape": 0.39762036524626454,
+      "speed_mae_kph": 14.07706217570142,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3614,
+      "abs_flow_error_sum": 1437,
+      "simulated_flow_sum": 2177
+     },
+     "downstream": {
+      "flow_wape": 0.3853548204693243,
+      "speed_mae_kph": 8.843236536734228,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3537,
+      "abs_flow_error_sum": 1363,
+      "simulated_flow_sum": 2174
+     }
+    },
+    "objective": 2.450973578481097,
+    "accounting": [
+     {
+      "requests": 3855,
+      "inserted": 2769,
+      "completed": 2327,
+      "queued_at_end": 1086,
+      "on_road_at_end": 442,
+      "teleports": 0,
+      "collisions": 0,
+      "emergency_stops": 0,
+      "emergency_braking": 1
+     }
+    ]
+   },
+   {
+    "key": "restart-1-rank-5-seed-42",
+    "setting": "primary",
+    "restart": 1,
+    "rank": 5,
+    "seed": 42,
+    "amit_f": 8.131667715486698,
+    "evaluations": 1060,
+    "x": [
+     0.8736669301506481,
+     1.4518558864016087,
+     3.312787433329504,
+     1.4066992498010222,
+     0.4170959699804371,
+     2.5504695912313764,
+     1.3316837795864558,
+     0.5398902173619717,
+     3.6803561934837496,
+     3.5558685541909654,
+     1.695238377633359,
+     0.5851597305445466,
+     2.60996651941241,
+     1.0759712473955005
+    ],
+    "failed": false,
+    "seconds": 26.76933110000001,
+    "pooled": {
+     "merge-section": {
+      "flow_wape": 0.3746541228555617,
+      "speed_mae_kph": 12.193960748946193,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3614,
+      "abs_flow_error_sum": 1354,
+      "simulated_flow_sum": 2260
+     },
+     "downstream": {
+      "flow_wape": 0.36273678258411085,
+      "speed_mae_kph": 8.862640323076048,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3537,
+      "abs_flow_error_sum": 1283,
+      "simulated_flow_sum": 2254
+     }
+    },
+    "objective": 2.2818148960005664,
+    "accounting": [
+     {
+      "requests": 3855,
+      "inserted": 2927,
+      "completed": 2414,
+      "queued_at_end": 928,
+      "on_road_at_end": 513,
+      "teleports": 0,
+      "collisions": 0,
+      "emergency_stops": 0,
+      "emergency_braking": 0
+     }
+    ]
+   },
+   {
+    "key": "restart-1-rank-5-seed-43",
+    "setting": "primary",
+    "restart": 1,
+    "rank": 5,
+    "seed": 43,
+    "amit_f": 8.131667715486698,
+    "evaluations": 1060,
+    "x": [
+     0.8736669301506481,
+     1.4518558864016087,
+     3.312787433329504,
+     1.4066992498010222,
+     0.4170959699804371,
+     2.5504695912313764,
+     1.3316837795864558,
+     0.5398902173619717,
+     3.6803561934837496,
+     3.5558685541909654,
+     1.695238377633359,
+     0.5851597305445466,
+     2.60996651941241,
+     1.0759712473955005
+    ],
+    "failed": false,
+    "seconds": 26.675541201000044,
+    "pooled": {
+     "merge-section": {
+      "flow_wape": 0.3746541228555617,
+      "speed_mae_kph": 12.19557681146095,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3614,
+      "abs_flow_error_sum": 1354,
+      "simulated_flow_sum": 2260
+     },
+     "downstream": {
+      "flow_wape": 0.36273678258411085,
+      "speed_mae_kph": 8.863245809823336,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3537,
+      "abs_flow_error_sum": 1283,
+      "simulated_flow_sum": 2254
+     }
+    },
+    "objective": 2.281925973463669,
+    "accounting": [
+     {
+      "requests": 3855,
+      "inserted": 2927,
+      "completed": 2414,
+      "queued_at_end": 928,
+      "on_road_at_end": 513,
+      "teleports": 0,
+      "collisions": 0,
+      "emergency_stops": 0,
+      "emergency_braking": 0
+     }
+    ]
+   },
+   {
+    "key": "restart-1-rank-5-seed-44",
+    "setting": "primary",
+    "restart": 1,
+    "rank": 5,
+    "seed": 44,
+    "amit_f": 8.131667715486698,
+    "evaluations": 1060,
+    "x": [
+     0.8736669301506481,
+     1.4518558864016087,
+     3.312787433329504,
+     1.4066992498010222,
+     0.4170959699804371,
+     2.5504695912313764,
+     1.3316837795864558,
+     0.5398902173619717,
+     3.6803561934837496,
+     3.5558685541909654,
+     1.695238377633359,
+     0.5851597305445466,
+     2.60996651941241,
+     1.0759712473955005
+    ],
+    "failed": false,
+    "seconds": 26.533800219000025,
+    "pooled": {
+     "merge-section": {
+      "flow_wape": 0.3754842280022136,
+      "speed_mae_kph": 12.235302429620889,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3614,
+      "abs_flow_error_sum": 1357,
+      "simulated_flow_sum": 2257
+     },
+     "downstream": {
+      "flow_wape": 0.36273678258411085,
+      "speed_mae_kph": 8.861902555199888,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3537,
+      "abs_flow_error_sum": 1283,
+      "simulated_flow_sum": 2254
+     }
+    },
+    "objective": 2.2852286002182463,
+    "accounting": [
+     {
+      "requests": 3855,
+      "inserted": 2928,
+      "completed": 2414,
+      "queued_at_end": 927,
+      "on_road_at_end": 514,
+      "teleports": 0,
+      "collisions": 0,
+      "emergency_stops": 0,
+      "emergency_braking": 1
+     }
+    ]
+   },
+   {
+    "key": "restart-2-rank-1-seed-42",
+    "setting": "primary",
+    "restart": 2,
+    "rank": 1,
+    "seed": 42,
+    "amit_f": 8.019309269657688,
+    "evaluations": 1478,
+    "x": [
+     0.715606540790759,
+     1.8315467171982163,
+     2.540293789032603,
+     3.7438473180714027,
+     0.54172858742686,
+     2.425892749745799,
+     1.4723301334779535,
+     0.5782901776083236,
+     3.7393968862132176,
+     2.368301116083785,
+     1.9023638489670702,
+     0.3831917636130129,
+     2.613266029075021,
+     0.48103934000755544
+    ],
+    "failed": false,
+    "seconds": 20.147847358,
+    "pooled": {
+     "merge-section": {
+      "flow_wape": 0.39125622578859987,
+      "speed_mae_kph": 12.790618196511053,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3614,
+      "abs_flow_error_sum": 1414,
+      "simulated_flow_sum": 2200
+     },
+     "downstream": {
+      "flow_wape": 0.37856940910376025,
+      "speed_mae_kph": 8.915717257107021,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3537,
+      "abs_flow_error_sum": 1339,
+      "simulated_flow_sum": 2198
+     }
+    },
+    "objective": 2.368359497501504,
+    "accounting": [
+     {
+      "requests": 3855,
+      "inserted": 2753,
+      "completed": 2343,
+      "queued_at_end": 1102,
+      "on_road_at_end": 410,
+      "teleports": 0,
+      "collisions": 0,
+      "emergency_stops": 0,
+      "emergency_braking": 1
+     }
+    ]
+   },
+   {
+    "key": "restart-2-rank-1-seed-43",
+    "setting": "primary",
+    "restart": 2,
+    "rank": 1,
+    "seed": 43,
+    "amit_f": 8.019309269657688,
+    "evaluations": 1478,
+    "x": [
+     0.715606540790759,
+     1.8315467171982163,
+     2.540293789032603,
+     3.7438473180714027,
+     0.54172858742686,
+     2.425892749745799,
+     1.4723301334779535,
+     0.5782901776083236,
+     3.7393968862132176,
+     2.368301116083785,
+     1.9023638489670702,
+     0.3831917636130129,
+     2.613266029075021,
+     0.48103934000755544
+    ],
+    "failed": false,
+    "seconds": 20.17330619100004,
+    "pooled": {
+     "merge-section": {
+      "flow_wape": 0.39125622578859987,
+      "speed_mae_kph": 12.785702593475776,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3614,
+      "abs_flow_error_sum": 1414,
+      "simulated_flow_sum": 2200
+     },
+     "downstream": {
+      "flow_wape": 0.3788521345773254,
+      "speed_mae_kph": 8.91985614047791,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3537,
+      "abs_flow_error_sum": 1340,
+      "simulated_flow_sum": 2197
+     }
+    },
+    "objective": 2.3687918706408935,
+    "accounting": [
+     {
+      "requests": 3855,
+      "inserted": 2756,
+      "completed": 2348,
+      "queued_at_end": 1099,
+      "on_road_at_end": 408,
+      "teleports": 0,
+      "collisions": 0,
+      "emergency_stops": 0,
+      "emergency_braking": 0
+     }
+    ]
+   },
+   {
+    "key": "restart-2-rank-1-seed-44",
+    "setting": "primary",
+    "restart": 2,
+    "rank": 1,
+    "seed": 44,
+    "amit_f": 8.019309269657688,
+    "evaluations": 1478,
+    "x": [
+     0.715606540790759,
+     1.8315467171982163,
+     2.540293789032603,
+     3.7438473180714027,
+     0.54172858742686,
+     2.425892749745799,
+     1.4723301334779535,
+     0.5782901776083236,
+     3.7393968862132176,
+     2.368301116083785,
+     1.9023638489670702,
+     0.3831917636130129,
+     2.613266029075021,
+     0.48103934000755544
+    ],
+    "failed": false,
+    "seconds": 20.167400343000015,
+    "pooled": {
+     "merge-section": {
+      "flow_wape": 0.39125622578859987,
+      "speed_mae_kph": 12.780059037445731,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3614,
+      "abs_flow_error_sum": 1414,
+      "simulated_flow_sum": 2200
+     },
+     "downstream": {
+      "flow_wape": 0.3791348600508906,
+      "speed_mae_kph": 8.91889563424604,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3537,
+      "abs_flow_error_sum": 1341,
+      "simulated_flow_sum": 2196
+     }
+    },
+    "objective": 2.368932876650406,
+    "accounting": [
+     {
+      "requests": 3855,
+      "inserted": 2751,
+      "completed": 2342,
+      "queued_at_end": 1104,
+      "on_road_at_end": 409,
+      "teleports": 0,
+      "collisions": 0,
+      "emergency_stops": 0,
+      "emergency_braking": 0
+     }
+    ]
+   },
+   {
+    "key": "restart-2-rank-2-seed-42",
+    "setting": "primary",
+    "restart": 2,
+    "rank": 2,
+    "seed": 42,
+    "amit_f": 8.100028390577327,
+    "evaluations": 1227,
+    "x": [
+     1.3231773280604102,
+     1.5886961871139642,
+     2.3989260947982984,
+     2.215469813763775,
+     0.7429983784095384,
+     1.9345524782947905,
+     1.5930618652855628,
+     0.546616452276794,
+     2.9410463914508,
+     2.4014533592580847,
+     1.2824243124487111,
+     0.5655329763321788,
+     2.371626647247467,
+     0.8340514794181217
+    ],
+    "failed": false,
+    "seconds": 24.205034640000026,
+    "pooled": {
+     "merge-section": {
+      "flow_wape": 0.3796347537354732,
+      "speed_mae_kph": 12.679428414420839,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3614,
+      "abs_flow_error_sum": 1372,
+      "simulated_flow_sum": 2242
+     },
+     "downstream": {
+      "flow_wape": 0.36528131184619733,
+      "speed_mae_kph": 8.85991446833422,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3537,
+      "abs_flow_error_sum": 1292,
+      "simulated_flow_sum": 2245
+     }
+    },
+    "objective": 2.318493920107204,
+    "accounting": [
+     {
+      "requests": 3855,
+      "inserted": 2845,
+      "completed": 2394,
+      "queued_at_end": 1010,
+      "on_road_at_end": 451,
+      "teleports": 0,
+      "collisions": 0,
+      "emergency_stops": 0,
+      "emergency_braking": 1
+     }
+    ]
+   },
+   {
+    "key": "restart-2-rank-2-seed-43",
+    "setting": "primary",
+    "restart": 2,
+    "rank": 2,
+    "seed": 43,
+    "amit_f": 8.100028390577327,
+    "evaluations": 1227,
+    "x": [
+     1.3231773280604102,
+     1.5886961871139642,
+     2.3989260947982984,
+     2.215469813763775,
+     0.7429983784095384,
+     1.9345524782947905,
+     1.5930618652855628,
+     0.546616452276794,
+     2.9410463914508,
+     2.4014533592580847,
+     1.2824243124487111,
+     0.5655329763321788,
+     2.371626647247467,
+     0.8340514794181217
+    ],
+    "failed": false,
+    "seconds": 24.01474551800004,
+    "pooled": {
+     "merge-section": {
+      "flow_wape": 0.3829551743220808,
+      "speed_mae_kph": 12.830293191290204,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3614,
+      "abs_flow_error_sum": 1384,
+      "simulated_flow_sum": 2230
+     },
+     "downstream": {
+      "flow_wape": 0.3686740175289794,
+      "speed_mae_kph": 8.851660176878786,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3537,
+      "abs_flow_error_sum": 1304,
+      "simulated_flow_sum": 2233
+     }
+    },
+    "objective": 2.336812988160217,
+    "accounting": [
+     {
+      "requests": 3855,
+      "inserted": 2833,
+      "completed": 2380,
+      "queued_at_end": 1022,
+      "on_road_at_end": 453,
+      "teleports": 0,
+      "collisions": 0,
+      "emergency_stops": 0,
+      "emergency_braking": 1
+     }
+    ]
+   },
+   {
+    "key": "restart-2-rank-2-seed-44",
+    "setting": "primary",
+    "restart": 2,
+    "rank": 2,
+    "seed": 44,
+    "amit_f": 8.100028390577327,
+    "evaluations": 1227,
+    "x": [
+     1.3231773280604102,
+     1.5886961871139642,
+     2.3989260947982984,
+     2.215469813763775,
+     0.7429983784095384,
+     1.9345524782947905,
+     1.5930618652855628,
+     0.546616452276794,
+     2.9410463914508,
+     2.4014533592580847,
+     1.2824243124487111,
+     0.5655329763321788,
+     2.371626647247467,
+     0.8340514794181217
+    ],
+    "failed": false,
+    "seconds": 23.964050311999976,
+    "pooled": {
+     "merge-section": {
+      "flow_wape": 0.3785279468732706,
+      "speed_mae_kph": 12.706168301444267,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3614,
+      "abs_flow_error_sum": 1368,
+      "simulated_flow_sum": 2246
+     },
+     "downstream": {
+      "flow_wape": 0.36415040995193665,
+      "speed_mae_kph": 8.836511678669947,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3537,
+      "abs_flow_error_sum": 1288,
+      "simulated_flow_sum": 2249
+     }
+    },
+    "objective": 2.3149312603810563,
+    "accounting": [
+     {
+      "requests": 3855,
+      "inserted": 2848,
+      "completed": 2396,
+      "queued_at_end": 1007,
+      "on_road_at_end": 452,
+      "teleports": 0,
+      "collisions": 0,
+      "emergency_stops": 0,
+      "emergency_braking": 1
+     }
+    ]
+   },
+   {
+    "key": "restart-2-rank-3-seed-42",
+    "setting": "primary",
+    "restart": 2,
+    "rank": 3,
+    "seed": 42,
+    "amit_f": 8.104979975730075,
+    "evaluations": 1036,
+    "x": [
+     0.7294111275259638,
+     1.467171873722691,
+     2.7260532948130276,
+     3.5802672310637718,
+     0.6829616818213253,
+     2.3712124642552226,
+     1.4413437279436039,
+     0.5975647130326251,
+     1.7660131448923497,
+     2.2556892917891673,
+     1.3223240523439017,
+     0.4324175768852001,
+     1.3525405527470866,
+     1.2966355054086307
+    ],
+    "failed": false,
+    "seconds": 20.442473814000028,
+    "pooled": {
+     "merge-section": {
+      "flow_wape": 0.4172661870503597,
+      "speed_mae_kph": 14.278411181050046,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3614,
+      "abs_flow_error_sum": 1508,
+      "simulated_flow_sum": 2106
+     },
+     "downstream": {
+      "flow_wape": 0.4057110545660164,
+      "speed_mae_kph": 8.949135406712976,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3537,
+      "abs_flow_error_sum": 1435,
+      "simulated_flow_sum": 2102
+     }
+    },
+    "objective": 2.533006065415445,
+    "accounting": [
+     {
+      "requests": 3855,
+      "inserted": 2670,
+      "completed": 2253,
+      "queued_at_end": 1185,
+      "on_road_at_end": 417,
+      "teleports": 0,
+      "collisions": 0,
+      "emergency_stops": 0,
+      "emergency_braking": 2
+     }
+    ]
+   },
+   {
+    "key": "restart-2-rank-3-seed-43",
+    "setting": "primary",
+    "restart": 2,
+    "rank": 3,
+    "seed": 43,
+    "amit_f": 8.104979975730075,
+    "evaluations": 1036,
+    "x": [
+     0.7294111275259638,
+     1.467171873722691,
+     2.7260532948130276,
+     3.5802672310637718,
+     0.6829616818213253,
+     2.3712124642552226,
+     1.4413437279436039,
+     0.5975647130326251,
+     1.7660131448923497,
+     2.2556892917891673,
+     1.3223240523439017,
+     0.4324175768852001,
+     1.3525405527470866,
+     1.2966355054086307
+    ],
+    "failed": false,
+    "seconds": 20.440106530999998,
+    "pooled": {
+     "merge-section": {
+      "flow_wape": 0.417819590481461,
+      "speed_mae_kph": 14.326194317780873,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3614,
+      "abs_flow_error_sum": 1510,
+      "simulated_flow_sum": 2104
+     },
+     "downstream": {
+      "flow_wape": 0.4057110545660164,
+      "speed_mae_kph": 8.957233369951872,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3537,
+      "abs_flow_error_sum": 1435,
+      "simulated_flow_sum": 2102
+     }
+    },
+    "objective": 2.5367224594657665,
+    "accounting": [
+     {
+      "requests": 3855,
+      "inserted": 2668,
+      "completed": 2250,
+      "queued_at_end": 1187,
+      "on_road_at_end": 418,
+      "teleports": 0,
+      "collisions": 0,
+      "emergency_stops": 0,
+      "emergency_braking": 1
+     }
+    ]
+   },
+   {
+    "key": "restart-2-rank-3-seed-44",
+    "setting": "primary",
+    "restart": 2,
+    "rank": 3,
+    "seed": 44,
+    "amit_f": 8.104979975730075,
+    "evaluations": 1036,
+    "x": [
+     0.7294111275259638,
+     1.467171873722691,
+     2.7260532948130276,
+     3.5802672310637718,
+     0.6829616818213253,
+     2.3712124642552226,
+     1.4413437279436039,
+     0.5975647130326251,
+     1.7660131448923497,
+     2.2556892917891673,
+     1.3223240523439017,
+     0.4324175768852001,
+     1.3525405527470866,
+     1.2966355054086307
+    ],
+    "failed": false,
+    "seconds": 20.570721681999974,
+    "pooled": {
+     "merge-section": {
+      "flow_wape": 0.4183729939125623,
+      "speed_mae_kph": 14.31661692346834,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3614,
+      "abs_flow_error_sum": 1512,
+      "simulated_flow_sum": 2102
+     },
+     "downstream": {
+      "flow_wape": 0.4059937800395816,
+      "speed_mae_kph": 8.94859220725382,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3537,
+      "abs_flow_error_sum": 1436,
+      "simulated_flow_sum": 2101
+     }
+    },
+    "objective": 2.5372050797896812,
+    "accounting": [
+     {
+      "requests": 3855,
+      "inserted": 2670,
+      "completed": 2252,
+      "queued_at_end": 1185,
+      "on_road_at_end": 418,
+      "teleports": 0,
+      "collisions": 0,
+      "emergency_stops": 0,
+      "emergency_braking": 1
+     }
+    ]
+   },
+   {
+    "key": "restart-2-rank-4-seed-42",
+    "setting": "primary",
+    "restart": 2,
+    "rank": 4,
+    "seed": 42,
+    "amit_f": 8.19233667077966,
+    "evaluations": 799,
+    "x": [
+     0.8155518406711053,
+     1.5697620067279785,
+     3.1795117356668925,
+     2.7175340224493993,
+     0.42014644952723756,
+     2.348539737635292,
+     0.9572137367795222,
+     0.5390480576315895,
+     3.4870231101289395,
+     3.605576139743789,
+     1.7929548140091356,
+     0.5051879045349779,
+     2.2759778837207705,
+     1.791175464168191
+    ],
+    "failed": false,
+    "seconds": 22.71897487299994,
+    "pooled": {
+     "merge-section": {
+      "flow_wape": 0.387382401770891,
+      "speed_mae_kph": 13.405092286540981,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3614,
+      "abs_flow_error_sum": 1400,
+      "simulated_flow_sum": 2214
+     },
+     "downstream": {
+      "flow_wape": 0.3757421543681086,
+      "speed_mae_kph": 8.914500748535582,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3537,
+      "abs_flow_error_sum": 1329,
+      "simulated_flow_sum": 2208
+     }
+    },
+    "objective": 2.387853911985494,
+    "accounting": [
+     {
+      "requests": 3855,
+      "inserted": 2811,
+      "completed": 2363,
+      "queued_at_end": 1044,
+      "on_road_at_end": 448,
+      "teleports": 0,
+      "collisions": 0,
+      "emergency_stops": 0,
+      "emergency_braking": 0
+     }
+    ]
+   },
+   {
+    "key": "restart-2-rank-4-seed-43",
+    "setting": "primary",
+    "restart": 2,
+    "rank": 4,
+    "seed": 43,
+    "amit_f": 8.19233667077966,
+    "evaluations": 799,
+    "x": [
+     0.8155518406711053,
+     1.5697620067279785,
+     3.1795117356668925,
+     2.7175340224493993,
+     0.42014644952723756,
+     2.348539737635292,
+     0.9572137367795222,
+     0.5390480576315895,
+     3.4870231101289395,
+     3.605576139743789,
+     1.7929548140091356,
+     0.5051879045349779,
+     2.2759778837207705,
+     1.791175464168191
+    ],
+    "failed": false,
+    "seconds": 22.747414266000035,
+    "pooled": {
+     "merge-section": {
+      "flow_wape": 0.3879358052019923,
+      "speed_mae_kph": 13.448843793037454,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3614,
+      "abs_flow_error_sum": 1402,
+      "simulated_flow_sum": 2212
+     },
+     "downstream": {
+      "flow_wape": 0.3757421543681086,
+      "speed_mae_kph": 8.909951967396246,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3537,
+      "abs_flow_error_sum": 1329,
+      "simulated_flow_sum": 2208
+     }
+    },
+    "objective": 2.3907363873051866,
+    "accounting": [
+     {
+      "requests": 3855,
+      "inserted": 2809,
+      "completed": 2362,
+      "queued_at_end": 1046,
+      "on_road_at_end": 447,
+      "teleports": 0,
+      "collisions": 0,
+      "emergency_stops": 0,
+      "emergency_braking": 0
+     }
+    ]
+   },
+   {
+    "key": "restart-2-rank-4-seed-44",
+    "setting": "primary",
+    "restart": 2,
+    "rank": 4,
+    "seed": 44,
+    "amit_f": 8.19233667077966,
+    "evaluations": 799,
+    "x": [
+     0.8155518406711053,
+     1.5697620067279785,
+     3.1795117356668925,
+     2.7175340224493993,
+     0.42014644952723756,
+     2.348539737635292,
+     0.9572137367795222,
+     0.5390480576315895,
+     3.4870231101289395,
+     3.605576139743789,
+     1.7929548140091356,
+     0.5051879045349779,
+     2.2759778837207705,
+     1.791175464168191
+    ],
+    "failed": false,
+    "seconds": 22.82062415799999,
+    "pooled": {
+     "merge-section": {
+      "flow_wape": 0.3876591034864416,
+      "speed_mae_kph": 13.419572126963509,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3614,
+      "abs_flow_error_sum": 1401,
+      "simulated_flow_sum": 2213
+     },
+     "downstream": {
+      "flow_wape": 0.3757421543681086,
+      "speed_mae_kph": 8.906644291432603,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3537,
+      "abs_flow_error_sum": 1329,
+      "simulated_flow_sum": 2208
+     }
+    },
+    "objective": 2.388646250677389,
+    "accounting": [
+     {
+      "requests": 3855,
+      "inserted": 2809,
+      "completed": 2362,
+      "queued_at_end": 1046,
+      "on_road_at_end": 447,
+      "teleports": 0,
+      "collisions": 0,
+      "emergency_stops": 0,
+      "emergency_braking": 1
+     }
+    ]
+   },
+   {
+    "key": "restart-2-rank-5-seed-42",
+    "setting": "primary",
+    "restart": 2,
+    "rank": 5,
+    "seed": 42,
+    "amit_f": 8.248642529673207,
+    "evaluations": 1296,
+    "x": [
+     0.6512167363398476,
+     3.0216589221003236,
+     2.868948438695952,
+     2.5853577191628574,
+     0.7366725765205047,
+     1.8967394890787546,
+     1.405388828854484,
+     0.5452458060535719,
+     3.568025962564571,
+     3.3034544904803624,
+     1.4086872015468543,
+     0.5221521732564725,
+     2.3953039389598416,
+     1.9136377863615053
+    ],
+    "failed": false,
+    "seconds": 21.016953359000034,
+    "pooled": {
+     "merge-section": {
+      "flow_wape": 0.3190370780298838,
+      "speed_mae_kph": 10.907128001850717,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3614,
+      "abs_flow_error_sum": 1153,
+      "simulated_flow_sum": 2461
+     },
+     "downstream": {
+      "flow_wape": 0.30647441334464237,
+      "speed_mae_kph": 8.496333224097613,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3537,
+      "abs_flow_error_sum": 1084,
+      "simulated_flow_sum": 2473
+     }
+    },
+    "objective": 2.012692213588293,
+    "accounting": [
+     {
+      "requests": 3855,
+      "inserted": 3073,
+      "completed": 2634,
+      "queued_at_end": 782,
+      "on_road_at_end": 439,
+      "teleports": 0,
+      "collisions": 0,
+      "emergency_stops": 0,
+      "emergency_braking": 2
+     }
+    ]
+   },
+   {
+    "key": "restart-2-rank-5-seed-43",
+    "setting": "primary",
+    "restart": 2,
+    "rank": 5,
+    "seed": 43,
+    "amit_f": 8.248642529673207,
+    "evaluations": 1296,
+    "x": [
+     0.6512167363398476,
+     3.0216589221003236,
+     2.868948438695952,
+     2.5853577191628574,
+     0.7366725765205047,
+     1.8967394890787546,
+     1.405388828854484,
+     0.5452458060535719,
+     3.568025962564571,
+     3.3034544904803624,
+     1.4086872015468543,
+     0.5221521732564725,
+     2.3953039389598416,
+     1.9136377863615053
+    ],
+    "failed": false,
+    "seconds": 21.07384493500006,
+    "pooled": {
+     "merge-section": {
+      "flow_wape": 0.31737686773657997,
+      "speed_mae_kph": 10.91972800363021,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3614,
+      "abs_flow_error_sum": 1147,
+      "simulated_flow_sum": 2467
+     },
+     "downstream": {
+      "flow_wape": 0.3033644331354255,
+      "speed_mae_kph": 8.492174110917196,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3537,
+      "abs_flow_error_sum": 1073,
+      "simulated_flow_sum": 2474
+     }
+    },
+    "objective": 2.005163940514046,
+    "accounting": [
+     {
+      "requests": 3855,
+      "inserted": 3074,
+      "completed": 2633,
+      "queued_at_end": 781,
+      "on_road_at_end": 441,
+      "teleports": 0,
+      "collisions": 0,
+      "emergency_stops": 0,
+      "emergency_braking": 0
+     }
+    ]
+   },
+   {
+    "key": "restart-2-rank-5-seed-44",
+    "setting": "primary",
+    "restart": 2,
+    "rank": 5,
+    "seed": 44,
+    "amit_f": 8.248642529673207,
+    "evaluations": 1296,
+    "x": [
+     0.6512167363398476,
+     3.0216589221003236,
+     2.868948438695952,
+     2.5853577191628574,
+     0.7366725765205047,
+     1.8967394890787546,
+     1.405388828854484,
+     0.5452458060535719,
+     3.568025962564571,
+     3.3034544904803624,
+     1.4086872015468543,
+     0.5221521732564725,
+     2.3953039389598416,
+     1.9136377863615053
+    ],
+    "failed": false,
+    "seconds": 21.09160369800008,
+    "pooled": {
+     "merge-section": {
+      "flow_wape": 0.3193137797454344,
+      "speed_mae_kph": 10.904512308379095,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3614,
+      "abs_flow_error_sum": 1154,
+      "simulated_flow_sum": 2460
+     },
+     "downstream": {
+      "flow_wape": 0.3070398642917727,
+      "speed_mae_kph": 8.496082321745625,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3537,
+      "abs_flow_error_sum": 1086,
+      "simulated_flow_sum": 2471
+     }
+    },
+    "objective": 2.013952471568248,
+    "accounting": [
+     {
+      "requests": 3855,
+      "inserted": 3071,
+      "completed": 2632,
+      "queued_at_end": 784,
+      "on_road_at_end": 439,
+      "teleports": 0,
+      "collisions": 0,
+      "emergency_stops": 0,
+      "emergency_braking": 1
+     }
+    ]
+   },
+   {
+    "key": "restart-3-rank-1-seed-42",
+    "setting": "primary",
+    "restart": 3,
+    "rank": 1,
+    "seed": 42,
+    "amit_f": 8.235996636603048,
+    "evaluations": 1467,
+    "x": [
+     0.5783811141900514,
+     1.7938889169694452,
+     3.303306435628656,
+     1.3118223598712575,
+     0.5059559986893873,
+     2.734479031059891,
+     0.31386036022377084,
+     0.5013459280253301,
+     2.5470058047492783,
+     2.9180244931430934,
+     1.7615370695421007,
+     0.49439161309146584,
+     2.6376017129896354,
+     0.539438298670575
+    ],
+    "failed": false,
+    "seconds": 25.70452159000002,
+    "pooled": {
+     "merge-section": {
+      "flow_wape": 0.3519645821804095,
+      "speed_mae_kph": 10.966490487320218,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3614,
+      "abs_flow_error_sum": 1272,
+      "simulated_flow_sum": 2342
+     },
+     "downstream": {
+      "flow_wape": 0.3372914899632457,
+      "speed_mae_kph": 8.714859328942211,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3537,
+      "abs_flow_error_sum": 1193,
+      "simulated_flow_sum": 2344
+     }
+    },
+    "objective": 2.132827611052547,
+    "accounting": [
+     {
+      "requests": 3855,
+      "inserted": 3032,
+      "completed": 2507,
+      "queued_at_end": 823,
+      "on_road_at_end": 525,
+      "teleports": 0,
+      "collisions": 0,
+      "emergency_stops": 0,
+      "emergency_braking": 2
+     }
+    ]
+   },
+   {
+    "key": "restart-3-rank-1-seed-43",
+    "setting": "primary",
+    "restart": 3,
+    "rank": 1,
+    "seed": 43,
+    "amit_f": 8.235996636603048,
+    "evaluations": 1467,
+    "x": [
+     0.5783811141900514,
+     1.7938889169694452,
+     3.303306435628656,
+     1.3118223598712575,
+     0.5059559986893873,
+     2.734479031059891,
+     0.31386036022377084,
+     0.5013459280253301,
+     2.5470058047492783,
+     2.9180244931430934,
+     1.7615370695421007,
+     0.49439161309146584,
+     2.6376017129896354,
+     0.539438298670575
+    ],
+    "failed": false,
+    "seconds": 25.631213866999953,
+    "pooled": {
+     "merge-section": {
+      "flow_wape": 0.35279468732706143,
+      "speed_mae_kph": 10.984044848136827,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3614,
+      "abs_flow_error_sum": 1275,
+      "simulated_flow_sum": 2339
+     },
+     "downstream": {
+      "flow_wape": 0.3387051173310715,
+      "speed_mae_kph": 8.727347050948168,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3537,
+      "abs_flow_error_sum": 1198,
+      "simulated_flow_sum": 2339
+     }
+    },
+    "objective": 2.1380692693844714,
+    "accounting": [
+     {
+      "requests": 3855,
+      "inserted": 3027,
+      "completed": 2503,
+      "queued_at_end": 828,
+      "on_road_at_end": 524,
+      "teleports": 0,
+      "collisions": 0,
+      "emergency_stops": 0,
+      "emergency_braking": 2
+     }
+    ]
+   },
+   {
+    "key": "restart-3-rank-1-seed-44",
+    "setting": "primary",
+    "restart": 3,
+    "rank": 1,
+    "seed": 44,
+    "amit_f": 8.235996636603048,
+    "evaluations": 1467,
+    "x": [
+     0.5783811141900514,
+     1.7938889169694452,
+     3.303306435628656,
+     1.3118223598712575,
+     0.5059559986893873,
+     2.734479031059891,
+     0.31386036022377084,
+     0.5013459280253301,
+     2.5470058047492783,
+     2.9180244931430934,
+     1.7615370695421007,
+     0.49439161309146584,
+     2.6376017129896354,
+     0.539438298670575
+    ],
+    "failed": false,
+    "seconds": 25.84103407699999,
+    "pooled": {
+     "merge-section": {
+      "flow_wape": 0.35307138904261204,
+      "speed_mae_kph": 11.00163119299305,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3614,
+      "abs_flow_error_sum": 1276,
+      "simulated_flow_sum": 2338
+     },
+     "downstream": {
+      "flow_wape": 0.3389878428046367,
+      "speed_mae_kph": 8.742183320604918,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3537,
+      "abs_flow_error_sum": 1199,
+      "simulated_flow_sum": 2338
+     }
+    },
+    "objective": 2.1406227787586465,
+    "accounting": [
+     {
+      "requests": 3855,
+      "inserted": 3029,
+      "completed": 2501,
+      "queued_at_end": 826,
+      "on_road_at_end": 528,
+      "teleports": 0,
+      "collisions": 0,
+      "emergency_stops": 0,
+      "emergency_braking": 2
+     }
+    ]
+   },
+   {
+    "key": "restart-3-rank-2-seed-42",
+    "setting": "primary",
+    "restart": 3,
+    "rank": 2,
+    "seed": 42,
+    "amit_f": 8.249370920142573,
+    "evaluations": 1451,
+    "x": [
+     0.8950328089667892,
+     1.3784045181460916,
+     3.3685669641922686,
+     1.4665005964343436,
+     0.47525168685979224,
+     2.235156432067015,
+     1.6844329636660405,
+     0.5524164179951185,
+     3.8368910592631433,
+     3.6814885644876085,
+     1.6358015039600105,
+     0.5450587070808979,
+     2.4076103071110992,
+     0.34444379181877594
+    ],
+    "failed": false,
+    "seconds": 26.603056815000016,
+    "pooled": {
+     "merge-section": {
+      "flow_wape": 0.38461538461538464,
+      "speed_mae_kph": 12.6489612659374,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3614,
+      "abs_flow_error_sum": 1390,
+      "simulated_flow_sum": 2224
+     },
+     "downstream": {
+      "flow_wape": 0.3726321741588917,
+      "speed_mae_kph": 8.888037133611427,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3537,
+      "abs_flow_error_sum": 1318,
+      "simulated_flow_sum": 2219
+     }
+    },
+    "objective": 2.338929184601235,
+    "accounting": [
+     {
+      "requests": 3855,
+      "inserted": 2890,
+      "completed": 2378,
+      "queued_at_end": 965,
+      "on_road_at_end": 512,
+      "teleports": 0,
+      "collisions": 0,
+      "emergency_stops": 0,
+      "emergency_braking": 0
+     }
+    ]
+   },
+   {
+    "key": "restart-3-rank-2-seed-43",
+    "setting": "primary",
+    "restart": 3,
+    "rank": 2,
+    "seed": 43,
+    "amit_f": 8.249370920142573,
+    "evaluations": 1451,
+    "x": [
+     0.8950328089667892,
+     1.3784045181460916,
+     3.3685669641922686,
+     1.4665005964343436,
+     0.47525168685979224,
+     2.235156432067015,
+     1.6844329636660405,
+     0.5524164179951185,
+     3.8368910592631433,
+     3.6814885644876085,
+     1.6358015039600105,
+     0.5450587070808979,
+     2.4076103071110992,
+     0.34444379181877594
+    ],
+    "failed": false,
+    "seconds": 26.722073535999982,
+    "pooled": {
+     "merge-section": {
+      "flow_wape": 0.38461538461538464,
+      "speed_mae_kph": 12.644207316286824,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3614,
+      "abs_flow_error_sum": 1390,
+      "simulated_flow_sum": 2224
+     },
+     "downstream": {
+      "flow_wape": 0.3729148996324569,
+      "speed_mae_kph": 8.886359749243223,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3537,
+      "abs_flow_error_sum": 1319,
+      "simulated_flow_sum": 2218
+     }
+    },
+    "objective": 2.339078827022905,
+    "accounting": [
+     {
+      "requests": 3855,
+      "inserted": 2890,
+      "completed": 2378,
+      "queued_at_end": 965,
+      "on_road_at_end": 512,
+      "teleports": 0,
+      "collisions": 0,
+      "emergency_stops": 0,
+      "emergency_braking": 0
+     }
+    ]
+   },
+   {
+    "key": "restart-3-rank-2-seed-44",
+    "setting": "primary",
+    "restart": 3,
+    "rank": 2,
+    "seed": 44,
+    "amit_f": 8.249370920142573,
+    "evaluations": 1451,
+    "x": [
+     0.8950328089667892,
+     1.3784045181460916,
+     3.3685669641922686,
+     1.4665005964343436,
+     0.47525168685979224,
+     2.235156432067015,
+     1.6844329636660405,
+     0.5524164179951185,
+     3.8368910592631433,
+     3.6814885644876085,
+     1.6358015039600105,
+     0.5450587070808979,
+     2.4076103071110992,
+     0.34444379181877594
+    ],
+    "failed": false,
+    "seconds": 26.661609924999997,
+    "pooled": {
+     "merge-section": {
+      "flow_wape": 0.38489208633093525,
+      "speed_mae_kph": 12.676164442447863,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3614,
+      "abs_flow_error_sum": 1391,
+      "simulated_flow_sum": 2223
+     },
+     "downstream": {
+      "flow_wape": 0.3729148996324569,
+      "speed_mae_kph": 8.886219056323934,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3537,
+      "abs_flow_error_sum": 1319,
+      "simulated_flow_sum": 2218
+     }
+    },
+    "objective": 2.3411308182109103,
+    "accounting": [
+     {
+      "requests": 3855,
+      "inserted": 2889,
+      "completed": 2377,
+      "queued_at_end": 966,
+      "on_road_at_end": 512,
+      "teleports": 0,
+      "collisions": 0,
+      "emergency_stops": 0,
+      "emergency_braking": 0
+     }
+    ]
+   },
+   {
+    "key": "restart-3-rank-3-seed-42",
+    "setting": "primary",
+    "restart": 3,
+    "rank": 3,
+    "seed": 42,
+    "amit_f": 8.278009184608644,
+    "evaluations": 1422,
+    "x": [
+     0.9872761622646067,
+     1.4154922426822851,
+     2.63046049598438,
+     2.0266589824495895,
+     0.7084695870655651,
+     2.957785643011448,
+     0.05354308753339865,
+     0.505340896112557,
+     3.6559999414927002,
+     2.731788785333947,
+     1.312667028305441,
+     0.7008253529068043,
+     2.223478690320917,
+     0.367071560873228
+    ],
+    "failed": false,
+    "seconds": 25.217214340000066,
+    "pooled": {
+     "merge-section": {
+      "flow_wape": 0.40204759269507473,
+      "speed_mae_kph": 13.571709718017361,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3614,
+      "abs_flow_error_sum": 1453,
+      "simulated_flow_sum": 2161
+     },
+     "downstream": {
+      "flow_wape": 0.38987842804636696,
+      "speed_mae_kph": 8.918538801385642,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3537,
+      "abs_flow_error_sum": 1379,
+      "simulated_flow_sum": 2158
+     }
+    },
+    "objective": 2.4443891272058864,
+    "accounting": [
+     {
+      "requests": 3855,
+      "inserted": 2790,
+      "completed": 2312,
+      "queued_at_end": 1065,
+      "on_road_at_end": 478,
+      "teleports": 0,
+      "collisions": 0,
+      "emergency_stops": 0,
+      "emergency_braking": 0
+     }
+    ]
+   },
+   {
+    "key": "restart-3-rank-3-seed-43",
+    "setting": "primary",
+    "restart": 3,
+    "rank": 3,
+    "seed": 43,
+    "amit_f": 8.278009184608644,
+    "evaluations": 1422,
+    "x": [
+     0.9872761622646067,
+     1.4154922426822851,
+     2.63046049598438,
+     2.0266589824495895,
+     0.7084695870655651,
+     2.957785643011448,
+     0.05354308753339865,
+     0.505340896112557,
+     3.6559999414927002,
+     2.731788785333947,
+     1.312667028305441,
+     0.7008253529068043,
+     2.223478690320917,
+     0.367071560873228
+    ],
+    "failed": false,
+    "seconds": 25.204577972,
+    "pooled": {
+     "merge-section": {
+      "flow_wape": 0.40204759269507473,
+      "speed_mae_kph": 13.574092029364031,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3614,
+      "abs_flow_error_sum": 1453,
+      "simulated_flow_sum": 2161
+     },
+     "downstream": {
+      "flow_wape": 0.3904438789934973,
+      "speed_mae_kph": 8.913393854606188,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3537,
+      "abs_flow_error_sum": 1381,
+      "simulated_flow_sum": 2156
+     }
+    },
+    "objective": 2.4451934136794646,
+    "accounting": [
+     {
+      "requests": 3855,
+      "inserted": 2790,
+      "completed": 2312,
+      "queued_at_end": 1065,
+      "on_road_at_end": 478,
+      "teleports": 0,
+      "collisions": 0,
+      "emergency_stops": 0,
+      "emergency_braking": 0
+     }
+    ]
+   },
+   {
+    "key": "restart-3-rank-3-seed-44",
+    "setting": "primary",
+    "restart": 3,
+    "rank": 3,
+    "seed": 44,
+    "amit_f": 8.278009184608644,
+    "evaluations": 1422,
+    "x": [
+     0.9872761622646067,
+     1.4154922426822851,
+     2.63046049598438,
+     2.0266589824495895,
+     0.7084695870655651,
+     2.957785643011448,
+     0.05354308753339865,
+     0.505340896112557,
+     3.6559999414927002,
+     2.731788785333947,
+     1.312667028305441,
+     0.7008253529068043,
+     2.223478690320917,
+     0.367071560873228
+    ],
+    "failed": false,
+    "seconds": 25.196204368000036,
+    "pooled": {
+     "merge-section": {
+      "flow_wape": 0.402600996126176,
+      "speed_mae_kph": 13.577902187077232,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3614,
+      "abs_flow_error_sum": 1455,
+      "simulated_flow_sum": 2159
+     },
+     "downstream": {
+      "flow_wape": 0.3904438789934973,
+      "speed_mae_kph": 8.918166787644758,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3537,
+      "abs_flow_error_sum": 1381,
+      "simulated_flow_sum": 2156
+     }
+    },
+    "objective": 2.4465449072688883,
+    "accounting": [
+     {
+      "requests": 3855,
+      "inserted": 2790,
+      "completed": 2311,
+      "queued_at_end": 1065,
+      "on_road_at_end": 479,
+      "teleports": 0,
+      "collisions": 0,
+      "emergency_stops": 0,
+      "emergency_braking": 1
+     }
+    ]
+   },
+   {
+    "key": "restart-3-rank-4-seed-42",
+    "setting": "primary",
+    "restart": 3,
+    "rank": 4,
+    "seed": 42,
+    "amit_f": 8.280203069797938,
+    "evaluations": 1094,
+    "x": [
+     0.7052202794329787,
+     1.7361797693294658,
+     2.5723642891462077,
+     2.014077022604397,
+     0.3452244614600204,
+     2.274678576271981,
+     1.8314829496302991,
+     0.5345052175944147,
+     3.054461706363508,
+     3.3103305988588545,
+     1.4880671507035004,
+     0.45706145926487807,
+     2.197092156329745,
+     0.5083870914313593
+    ],
+    "failed": false,
+    "seconds": 23.93217674699996,
+    "pooled": {
+     "merge-section": {
+      "flow_wape": 0.3619258439402324,
+      "speed_mae_kph": 12.211536361990925,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3614,
+      "abs_flow_error_sum": 1308,
+      "simulated_flow_sum": 2306
+     },
+     "downstream": {
+      "flow_wape": 0.3486005089058524,
+      "speed_mae_kph": 8.840567766608574,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3537,
+      "abs_flow_error_sum": 1233,
+      "simulated_flow_sum": 2304
+     }
+    },
+    "objective": 2.236815794506783,
+    "accounting": [
+     {
+      "requests": 3855,
+      "inserted": 2941,
+      "completed": 2465,
+      "queued_at_end": 914,
+      "on_road_at_end": 476,
+      "teleports": 0,
+      "collisions": 0,
+      "emergency_stops": 0,
+      "emergency_braking": 0
+     }
+    ]
+   },
+   {
+    "key": "restart-3-rank-4-seed-43",
+    "setting": "primary",
+    "restart": 3,
+    "rank": 4,
+    "seed": 43,
+    "amit_f": 8.280203069797938,
+    "evaluations": 1094,
+    "x": [
+     0.7052202794329787,
+     1.7361797693294658,
+     2.5723642891462077,
+     2.014077022604397,
+     0.3452244614600204,
+     2.274678576271981,
+     1.8314829496302991,
+     0.5345052175944147,
+     3.054461706363508,
+     3.3103305988588545,
+     1.4880671507035004,
+     0.45706145926487807,
+     2.197092156329745,
+     0.5083870914313593
+    ],
+    "failed": false,
+    "seconds": 23.999766180000034,
+    "pooled": {
+     "merge-section": {
+      "flow_wape": 0.3622025456557831,
+      "speed_mae_kph": 12.21387745306891,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3614,
+      "abs_flow_error_sum": 1309,
+      "simulated_flow_sum": 2305
+     },
+     "downstream": {
+      "flow_wape": 0.34831778343228725,
+      "speed_mae_kph": 8.829588739910982,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3537,
+      "abs_flow_error_sum": 1232,
+      "simulated_flow_sum": 2305
+     }
+    },
+    "objective": 2.236373858129112,
+    "accounting": [
+     {
+      "requests": 3855,
+      "inserted": 2943,
+      "completed": 2466,
+      "queued_at_end": 912,
+      "on_road_at_end": 477,
+      "teleports": 0,
+      "collisions": 0,
+      "emergency_stops": 0,
+      "emergency_braking": 0
+     }
+    ]
+   },
+   {
+    "key": "restart-3-rank-4-seed-44",
+    "setting": "primary",
+    "restart": 3,
+    "rank": 4,
+    "seed": 44,
+    "amit_f": 8.280203069797938,
+    "evaluations": 1094,
+    "x": [
+     0.7052202794329787,
+     1.7361797693294658,
+     2.5723642891462077,
+     2.014077022604397,
+     0.3452244614600204,
+     2.274678576271981,
+     1.8314829496302991,
+     0.5345052175944147,
+     3.054461706363508,
+     3.3103305988588545,
+     1.4880671507035004,
+     0.45706145926487807,
+     2.197092156329745,
+     0.5083870914313593
+    ],
+    "failed": false,
+    "seconds": 24.024396532000043,
+    "pooled": {
+     "merge-section": {
+      "flow_wape": 0.3624792473713337,
+      "speed_mae_kph": 12.211686057461058,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3614,
+      "abs_flow_error_sum": 1310,
+      "simulated_flow_sum": 2304
+     },
+     "downstream": {
+      "flow_wape": 0.34944868532654794,
+      "speed_mae_kph": 8.853336812836847,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3537,
+      "abs_flow_error_sum": 1236,
+      "simulated_flow_sum": 2301
+     }
+    },
+    "objective": 2.2397976980113645,
+    "accounting": [
+     {
+      "requests": 3855,
+      "inserted": 2939,
+      "completed": 2462,
+      "queued_at_end": 916,
+      "on_road_at_end": 477,
+      "teleports": 0,
+      "collisions": 0,
+      "emergency_stops": 0,
+      "emergency_braking": 0
+     }
+    ]
+   },
+   {
+    "key": "restart-3-rank-5-seed-42",
+    "setting": "primary",
+    "restart": 3,
+    "rank": 5,
+    "seed": 42,
+    "amit_f": 8.302830638253681,
+    "evaluations": 1493,
+    "x": [
+     0.66132393123371,
+     1.7513315238385982,
+     2.9563660083576906,
+     1.3294035336684829,
+     0.37621803171987267,
+     2.2982654399311286,
+     1.0860115072100598,
+     0.5342732628487283,
+     1.5490078976170472,
+     2.7432234021089243,
+     1.3573277611476442,
+     0.5060894321568412,
+     2.4663185820718354,
+     0.3505253188050119
+    ],
+    "failed": false,
+    "seconds": 24.168708461999895,
+    "pooled": {
+     "merge-section": {
+      "flow_wape": 0.33259546209186497,
+      "speed_mae_kph": 11.48645948399362,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3614,
+      "abs_flow_error_sum": 1202,
+      "simulated_flow_sum": 2412
+     },
+     "downstream": {
+      "flow_wape": 0.32061068702290074,
+      "speed_mae_kph": 8.595299445595463,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3537,
+      "abs_flow_error_sum": 1134,
+      "simulated_flow_sum": 2425
+     }
+    },
+    "objective": 2.09276486167073,
+    "accounting": [
+     {
+      "requests": 3855,
+      "inserted": 3093,
+      "completed": 2588,
+      "queued_at_end": 762,
+      "on_road_at_end": 505,
+      "teleports": 0,
+      "collisions": 0,
+      "emergency_stops": 0,
+      "emergency_braking": 2
+     }
+    ]
+   },
+   {
+    "key": "restart-3-rank-5-seed-43",
+    "setting": "primary",
+    "restart": 3,
+    "rank": 5,
+    "seed": 43,
+    "amit_f": 8.302830638253681,
+    "evaluations": 1493,
+    "x": [
+     0.66132393123371,
+     1.7513315238385982,
+     2.9563660083576906,
+     1.3294035336684829,
+     0.37621803171987267,
+     2.2982654399311286,
+     1.0860115072100598,
+     0.5342732628487283,
+     1.5490078976170472,
+     2.7432234021089243,
+     1.3573277611476442,
+     0.5060894321568412,
+     2.4663185820718354,
+     0.3505253188050119
+    ],
+    "failed": false,
+    "seconds": 24.096718489000107,
+    "pooled": {
+     "merge-section": {
+      "flow_wape": 0.33231876037631436,
+      "speed_mae_kph": 11.5480643614291,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3614,
+      "abs_flow_error_sum": 1201,
+      "simulated_flow_sum": 2413
+     },
+     "downstream": {
+      "flow_wape": 0.3200452360757704,
+      "speed_mae_kph": 8.589868988139497,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3537,
+      "abs_flow_error_sum": 1132,
+      "simulated_flow_sum": 2427
+     }
+    },
+    "objective": 2.094169994898571,
+    "accounting": [
+     {
+      "requests": 3855,
+      "inserted": 3094,
+      "completed": 2590,
+      "queued_at_end": 761,
+      "on_road_at_end": 504,
+      "teleports": 0,
+      "collisions": 0,
+      "emergency_stops": 0,
+      "emergency_braking": 0
+     }
+    ]
+   },
+   {
+    "key": "restart-3-rank-5-seed-44",
+    "setting": "primary",
+    "restart": 3,
+    "rank": 5,
+    "seed": 44,
+    "amit_f": 8.302830638253681,
+    "evaluations": 1493,
+    "x": [
+     0.66132393123371,
+     1.7513315238385982,
+     2.9563660083576906,
+     1.3294035336684829,
+     0.37621803171987267,
+     2.2982654399311286,
+     1.0860115072100598,
+     0.5342732628487283,
+     1.5490078976170472,
+     2.7432234021089243,
+     1.3573277611476442,
+     0.5060894321568412,
+     2.4663185820718354,
+     0.3505253188050119
+    ],
+    "failed": false,
+    "seconds": 24.113475318,
+    "pooled": {
+     "merge-section": {
+      "flow_wape": 0.33287216380741563,
+      "speed_mae_kph": 11.546730600558327,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3614,
+      "abs_flow_error_sum": 1203,
+      "simulated_flow_sum": 2411
+     },
+     "downstream": {
+      "flow_wape": 0.3211761379700311,
+      "speed_mae_kph": 8.58947045505726,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3537,
+      "abs_flow_error_sum": 1136,
+      "simulated_flow_sum": 2425
+     }
+    },
+    "objective": 2.0968905557431903,
+    "accounting": [
+     {
+      "requests": 3855,
+      "inserted": 3093,
+      "completed": 2589,
+      "queued_at_end": 762,
+      "on_road_at_end": 504,
+      "teleports": 0,
+      "collisions": 0,
+      "emergency_stops": 0,
+      "emergency_braking": 1
+     }
+    ]
+   }
+  ]
+ },
+ "full_vtype": {
+  "setting": "full-vtype",
+  "note": "diagnostic; the reference is identical to the primary reference and is not rerun",
+  "summary": [
+   {
+    "job": "restart-1-rank-1",
+    "restart": 1,
+    "rank": 1,
+    "amit_f": 8.063481291616995,
+    "seeds": [
+     42,
+     43,
+     44
+    ],
+    "objective_per_seed": [
+     2.502731563061872,
+     2.5110420753326164,
+     2.5119506390302186
+    ],
+    "objective_mean": 2.508574759141569,
+    "objective_min": 2.502731563061872
+   },
+   {
+    "job": "restart-1-rank-2",
+    "restart": 1,
+    "rank": 2,
+    "amit_f": 8.063612009312765,
+    "seeds": [
+     42,
+     43,
+     44
+    ],
+    "objective_per_seed": [
+     2.3224047631552276,
+     2.322212111699212,
+     2.3243658020092273
+    ],
+    "objective_mean": 2.322994225621222,
+    "objective_min": 2.322212111699212
+   },
+   {
+    "job": "restart-1-rank-3",
+    "restart": 1,
+    "rank": 3,
+    "amit_f": 8.088666220063658,
+    "seeds": [
+     42,
+     43,
+     44
+    ],
+    "objective_per_seed": [
+     2.5170336757416485,
+     2.5164378096882203,
+     2.518634661449341
+    ],
+    "objective_mean": 2.5173687156264033,
+    "objective_min": 2.5164378096882203
+   },
+   {
+    "job": "restart-1-rank-4",
+    "restart": 1,
+    "rank": 4,
+    "amit_f": 8.096168468054385,
+    "seeds": [
+     42,
+     43,
+     44
+    ],
+    "objective_per_seed": [
+     2.560865086146175,
+     2.5531560725556472,
+     2.5720290329861664
+    ],
+    "objective_mean": 2.562016730562663,
+    "objective_min": 2.5531560725556472
+   },
+   {
+    "job": "restart-1-rank-5",
+    "restart": 1,
+    "rank": 5,
+    "amit_f": 8.131667715486698,
+    "seeds": [
+     42,
+     43,
+     44
+    ],
+    "objective_per_seed": [
+     2.380603752774742,
+     2.377359433634288,
+     2.3829111327522567
+    ],
+    "objective_mean": 2.3802914397204287,
+    "objective_min": 2.377359433634288
+   },
+   {
+    "job": "restart-2-rank-1",
+    "restart": 2,
+    "rank": 1,
+    "amit_f": 8.019309269657688,
+    "seeds": [
+     42,
+     43,
+     44
+    ],
+    "objective_per_seed": [
+     2.495477690432147,
+     2.493815340431153,
+     2.4903923421357677
+    ],
+    "objective_mean": 2.493228457666356,
+    "objective_min": 2.4903923421357677
+   },
+   {
+    "job": "restart-2-rank-2",
+    "restart": 2,
+    "rank": 2,
+    "amit_f": 8.100028390577327,
+    "seeds": [
+     42,
+     43,
+     44
+    ],
+    "objective_per_seed": [
+     2.4351907615816244,
+     2.444164300599553,
+     2.43876057877858
+    ],
+    "objective_mean": 2.439371880319919,
+    "objective_min": 2.4351907615816244
+   },
+   {
+    "job": "restart-2-rank-3",
+    "restart": 2,
+    "rank": 3,
+    "amit_f": 8.104979975730075,
+    "seeds": [
+     42,
+     43,
+     44
+    ],
+    "objective_per_seed": [
+     2.7419897544835954,
+     2.772691024158143,
+     2.743363230160433
+    ],
+    "objective_mean": 2.7526813362673903,
+    "objective_min": 2.7419897544835954
+   },
+   {
+    "job": "restart-2-rank-4",
+    "restart": 2,
+    "rank": 4,
+    "amit_f": 8.19233667077966,
+    "seeds": [
+     42,
+     43,
+     44
+    ],
+    "objective_per_seed": [
+     2.510524632313403,
+     2.510961278956501,
+     2.519221095283017
+    ],
+    "objective_mean": 2.513569002184307,
+    "objective_min": 2.510524632313403
+   },
+   {
+    "job": "restart-2-rank-5",
+    "restart": 2,
+    "rank": 5,
+    "amit_f": 8.248642529673207,
+    "seeds": [
+     42,
+     43,
+     44
+    ],
+    "objective_per_seed": [
+     2.0117187556112284,
+     2.0097001433885966,
+     1.9996378076043864
+    ],
+    "objective_mean": 2.0070189022014038,
+    "objective_min": 1.9996378076043864
+   },
+   {
+    "job": "restart-3-rank-1",
+    "restart": 3,
+    "rank": 1,
+    "amit_f": 8.235996636603048,
+    "seeds": [
+     42,
+     43,
+     44
+    ],
+    "objective_per_seed": [
+     2.199099598870143,
+     2.2002210483526645,
+     2.204042814137612
+    ],
+    "objective_mean": 2.2011211537868065,
+    "objective_min": 2.199099598870143
+   },
+   {
+    "job": "restart-3-rank-2",
+    "restart": 3,
+    "rank": 2,
+    "amit_f": 8.249370920142573,
+    "seeds": [
+     42,
+     43,
+     44
+    ],
+    "objective_per_seed": [
+     2.41449824744263,
+     2.4065448147603603,
+     2.413255574132073
+    ],
+    "objective_mean": 2.4114328787783545,
+    "objective_min": 2.4065448147603603
+   },
+   {
+    "job": "restart-3-rank-3",
+    "restart": 3,
+    "rank": 3,
+    "amit_f": 8.278009184608644,
+    "seeds": [
+     42,
+     43,
+     44
+    ],
+    "objective_per_seed": [
+     2.490862566410266,
+     2.4962061293068305,
+     2.4998616088278287
+    ],
+    "objective_mean": 2.4956434348483083,
+    "objective_min": 2.490862566410266
+   },
+   {
+    "job": "restart-3-rank-4",
+    "restart": 3,
+    "rank": 4,
+    "amit_f": 8.280203069797938,
+    "seeds": [
+     42,
+     43,
+     44
+    ],
+    "objective_per_seed": [
+     2.312290199873439,
+     2.3140653688956014,
+     2.3246899684544813
+    ],
+    "objective_mean": 2.3170151790745073,
+    "objective_min": 2.312290199873439
+   },
+   {
+    "job": "restart-3-rank-5",
+    "restart": 3,
+    "rank": 5,
+    "amit_f": 8.302830638253681,
+    "seeds": [
+     42,
+     43,
+     44
+    ],
+    "objective_per_seed": [
+     2.1587938146400205,
+     2.1628963433231863,
+     2.16166944873701
+    ],
+    "objective_mean": 2.1611198689000726,
+    "objective_min": 2.1587938146400205
+   }
+  ],
+  "rows": [
+   {
+    "key": "restart-1-rank-1-seed-42",
+    "setting": "full-vtype",
+    "restart": 1,
+    "rank": 1,
+    "seed": 42,
+    "amit_f": 8.063481291616995,
+    "evaluations": 653,
+    "x": [
+     0.6931793577386998,
+     1.537263588351198,
+     4.003487250942271,
+     2.321489200985525,
+     0.4995051618316211,
+     2.1060114934807643,
+     1.3352893572300673,
+     0.5146757119800895,
+     3.542360906326212,
+     3.8637377423001453,
+     1.610416120965965,
+     0.26153111190069467,
+     2.8044978162506595,
+     1.861179558094591
+    ],
+    "failed": false,
+    "seconds": 18.876940753000003,
+    "pooled": {
+     "merge-section": {
+      "flow_wape": 0.40453790813503043,
+      "speed_mae_kph": 14.56584316909023,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3614,
+      "abs_flow_error_sum": 1462,
+      "simulated_flow_sum": 2152
+     },
+     "downstream": {
+      "flow_wape": 0.39214023183488833,
+      "speed_mae_kph": 8.932850093149918,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3537,
+      "abs_flow_error_sum": 1387,
+      "simulated_flow_sum": 2150
+     }
+    },
+    "objective": 2.502731563061872,
+    "accounting": [
+     {
+      "requests": 3855,
+      "inserted": 2737,
+      "completed": 2304,
+      "queued_at_end": 1118,
+      "on_road_at_end": 433,
+      "teleports": 0,
+      "collisions": 0,
+      "emergency_stops": 0,
+      "emergency_braking": 1
+     }
+    ]
+   },
+   {
+    "key": "restart-1-rank-1-seed-43",
+    "setting": "full-vtype",
+    "restart": 1,
+    "rank": 1,
+    "seed": 43,
+    "amit_f": 8.063481291616995,
+    "evaluations": 653,
+    "x": [
+     0.6931793577386998,
+     1.537263588351198,
+     4.003487250942271,
+     2.321489200985525,
+     0.4995051618316211,
+     2.1060114934807643,
+     1.3352893572300673,
+     0.5146757119800895,
+     3.542360906326212,
+     3.8637377423001453,
+     1.610416120965965,
+     0.26153111190069467,
+     2.8044978162506595,
+     1.861179558094591
+    ],
+    "failed": false,
+    "seconds": 18.972487838000003,
+    "pooled": {
+     "merge-section": {
+      "flow_wape": 0.40592141671278364,
+      "speed_mae_kph": 14.61201153439847,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3614,
+      "abs_flow_error_sum": 1467,
+      "simulated_flow_sum": 2147
+     },
+     "downstream": {
+      "flow_wape": 0.39383658467627936,
+      "speed_mae_kph": 8.950229925951758,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3537,
+      "abs_flow_error_sum": 1393,
+      "simulated_flow_sum": 2144
+     }
+    },
+    "objective": 2.5110420753326164,
+    "accounting": [
+     {
+      "requests": 3855,
+      "inserted": 2728,
+      "completed": 2297,
+      "queued_at_end": 1127,
+      "on_road_at_end": 431,
+      "teleports": 0,
+      "collisions": 0,
+      "emergency_stops": 0,
+      "emergency_braking": 0
+     }
+    ]
+   },
+   {
+    "key": "restart-1-rank-1-seed-44",
+    "setting": "full-vtype",
+    "restart": 1,
+    "rank": 1,
+    "seed": 44,
+    "amit_f": 8.063481291616995,
+    "evaluations": 653,
+    "x": [
+     0.6931793577386998,
+     1.537263588351198,
+     4.003487250942271,
+     2.321489200985525,
+     0.4995051618316211,
+     2.1060114934807643,
+     1.3352893572300673,
+     0.5146757119800895,
+     3.542360906326212,
+     3.8637377423001453,
+     1.610416120965965,
+     0.26153111190069467,
+     2.8044978162506595,
+     1.861179558094591
+    ],
+    "failed": false,
+    "seconds": 18.958799593999995,
+    "pooled": {
+     "merge-section": {
+      "flow_wape": 0.405644714997233,
+      "speed_mae_kph": 14.619731020754639,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3614,
+      "abs_flow_error_sum": 1466,
+      "simulated_flow_sum": 2148
+     },
+     "downstream": {
+      "flow_wape": 0.39383658467627936,
+      "speed_mae_kph": 8.969905104065987,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3537,
+      "abs_flow_error_sum": 1393,
+      "simulated_flow_sum": 2144
+     }
+    },
+    "objective": 2.5119506390302186,
+    "accounting": [
+     {
+      "requests": 3855,
+      "inserted": 2732,
+      "completed": 2300,
+      "queued_at_end": 1123,
+      "on_road_at_end": 432,
+      "teleports": 0,
+      "collisions": 0,
+      "emergency_stops": 0,
+      "emergency_braking": 0
+     }
+    ]
+   },
+   {
+    "key": "restart-1-rank-2-seed-42",
+    "setting": "full-vtype",
+    "restart": 1,
+    "rank": 2,
+    "seed": 42,
+    "amit_f": 8.063612009312765,
+    "evaluations": 1255,
+    "x": [
+     0.6210771331643627,
+     1.633273699678103,
+     3.2676034141040873,
+     1.7274978363911941,
+     0.41646418029813503,
+     1.8033079065899074,
+     1.435562387574464,
+     0.5652854589970957,
+     3.117709422400367,
+     3.3872001079544134,
+     1.4141122086493851,
+     0.26175630294346774,
+     2.456226913691353,
+     1.3698267043146188
+    ],
+    "failed": false,
+    "seconds": 20.851537614,
+    "pooled": {
+     "merge-section": {
+      "flow_wape": 0.37659103486441614,
+      "speed_mae_kph": 12.944238902926601,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3614,
+      "abs_flow_error_sum": 1361,
+      "simulated_flow_sum": 2253
+     },
+     "downstream": {
+      "flow_wape": 0.3633022335312412,
+      "speed_mae_kph": 8.840747413656034,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3537,
+      "abs_flow_error_sum": 1285,
+      "simulated_flow_sum": 2252
+     }
+    },
+    "objective": 2.3224047631552276,
+    "accounting": [
+     {
+      "requests": 3855,
+      "inserted": 2882,
+      "completed": 2417,
+      "queued_at_end": 973,
+      "on_road_at_end": 465,
+      "teleports": 0,
+      "collisions": 0,
+      "emergency_stops": 0,
+      "emergency_braking": 0
+     }
+    ]
+   },
+   {
+    "key": "restart-1-rank-2-seed-43",
+    "setting": "full-vtype",
+    "restart": 1,
+    "rank": 2,
+    "seed": 43,
+    "amit_f": 8.063612009312765,
+    "evaluations": 1255,
+    "x": [
+     0.6210771331643627,
+     1.633273699678103,
+     3.2676034141040873,
+     1.7274978363911941,
+     0.41646418029813503,
+     1.8033079065899074,
+     1.435562387574464,
+     0.5652854589970957,
+     3.117709422400367,
+     3.3872001079544134,
+     1.4141122086493851,
+     0.26175630294346774,
+     2.456226913691353,
+     1.3698267043146188
+    ],
+    "failed": false,
+    "seconds": 20.800534828000004,
+    "pooled": {
+     "merge-section": {
+      "flow_wape": 0.37659103486441614,
+      "speed_mae_kph": 12.941963138973646,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3614,
+      "abs_flow_error_sum": 1361,
+      "simulated_flow_sum": 2253
+     },
+     "downstream": {
+      "flow_wape": 0.3633022335312412,
+      "speed_mae_kph": 8.839170148488675,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3537,
+      "abs_flow_error_sum": 1285,
+      "simulated_flow_sum": 2252
+     }
+    },
+    "objective": 2.322212111699212,
+    "accounting": [
+     {
+      "requests": 3855,
+      "inserted": 2881,
+      "completed": 2415,
+      "queued_at_end": 974,
+      "on_road_at_end": 466,
+      "teleports": 0,
+      "collisions": 0,
+      "emergency_stops": 0,
+      "emergency_braking": 0
+     }
+    ]
+   },
+   {
+    "key": "restart-1-rank-2-seed-44",
+    "setting": "full-vtype",
+    "restart": 1,
+    "rank": 2,
+    "seed": 44,
+    "amit_f": 8.063612009312765,
+    "evaluations": 1255,
+    "x": [
+     0.6210771331643627,
+     1.633273699678103,
+     3.2676034141040873,
+     1.7274978363911941,
+     0.41646418029813503,
+     1.8033079065899074,
+     1.435562387574464,
+     0.5652854589970957,
+     3.117709422400367,
+     3.3872001079544134,
+     1.4141122086493851,
+     0.26175630294346774,
+     2.456226913691353,
+     1.3698267043146188
+    ],
+    "failed": false,
+    "seconds": 20.880886046,
+    "pooled": {
+     "merge-section": {
+      "flow_wape": 0.3771444382955174,
+      "speed_mae_kph": 12.951549285904568,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3614,
+      "abs_flow_error_sum": 1363,
+      "simulated_flow_sum": 2251
+     },
+     "downstream": {
+      "flow_wape": 0.3638676844783715,
+      "speed_mae_kph": 8.835362661817008,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3537,
+      "abs_flow_error_sum": 1287,
+      "simulated_flow_sum": 2250
+     }
+    },
+    "objective": 2.3243658020092273,
+    "accounting": [
+     {
+      "requests": 3855,
+      "inserted": 2881,
+      "completed": 2415,
+      "queued_at_end": 974,
+      "on_road_at_end": 466,
+      "teleports": 0,
+      "collisions": 0,
+      "emergency_stops": 0,
+      "emergency_braking": 1
+     }
+    ]
+   },
+   {
+    "key": "restart-1-rank-3-seed-42",
+    "setting": "full-vtype",
+    "restart": 1,
+    "rank": 3,
+    "seed": 42,
+    "amit_f": 8.088666220063658,
+    "evaluations": 1272,
+    "x": [
+     0.6546171927839168,
+     1.388644679814751,
+     3.3459238174764323,
+     2.4837225056216994,
+     0.3544472437570221,
+     1.6748604956446798,
+     1.6532800800923724,
+     0.5219796877572662,
+     3.195056581668905,
+     3.9978616980588413,
+     1.5338827293999202,
+     0.40347154940172913,
+     2.901024866674561,
+     1.7824250815319829
+    ],
+    "failed": false,
+    "seconds": 20.548985652000017,
+    "pooled": {
+     "merge-section": {
+      "flow_wape": 0.4070282235749862,
+      "speed_mae_kph": 14.651692471745042,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3614,
+      "abs_flow_error_sum": 1471,
+      "simulated_flow_sum": 2143
+     },
+     "downstream": {
+      "flow_wape": 0.3946847610969748,
+      "speed_mae_kph": 8.965214887355897,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3537,
+      "abs_flow_error_sum": 1396,
+      "simulated_flow_sum": 2141
+     }
+    },
+    "objective": 2.5170336757416485,
+    "accounting": [
+     {
+      "requests": 3855,
+      "inserted": 2722,
+      "completed": 2283,
+      "queued_at_end": 1133,
+      "on_road_at_end": 439,
+      "teleports": 0,
+      "collisions": 0,
+      "emergency_stops": 0,
+      "emergency_braking": 0
+     }
+    ]
+   },
+   {
+    "key": "restart-1-rank-3-seed-43",
+    "setting": "full-vtype",
+    "restart": 1,
+    "rank": 3,
+    "seed": 43,
+    "amit_f": 8.088666220063658,
+    "evaluations": 1272,
+    "x": [
+     0.6546171927839168,
+     1.388644679814751,
+     3.3459238174764323,
+     2.4837225056216994,
+     0.3544472437570221,
+     1.6748604956446798,
+     1.6532800800923724,
+     0.5219796877572662,
+     3.195056581668905,
+     3.9978616980588413,
+     1.5338827293999202,
+     0.40347154940172913,
+     2.901024866674561,
+     1.7824250815319829
+    ],
+    "failed": false,
+    "seconds": 20.56315723899999,
+    "pooled": {
+     "merge-section": {
+      "flow_wape": 0.4067515218594355,
+      "speed_mae_kph": 14.649021838645549,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3614,
+      "abs_flow_error_sum": 1470,
+      "simulated_flow_sum": 2144
+     },
+     "downstream": {
+      "flow_wape": 0.3946847610969748,
+      "speed_mae_kph": 8.965191589905182,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3537,
+      "abs_flow_error_sum": 1396,
+      "simulated_flow_sum": 2141
+     }
+    },
+    "objective": 2.5164378096882203,
+    "accounting": [
+     {
+      "requests": 3855,
+      "inserted": 2716,
+      "completed": 2283,
+      "queued_at_end": 1139,
+      "on_road_at_end": 433,
+      "teleports": 0,
+      "collisions": 0,
+      "emergency_stops": 0,
+      "emergency_braking": 0
+     }
+    ]
+   },
+   {
+    "key": "restart-1-rank-3-seed-44",
+    "setting": "full-vtype",
+    "restart": 1,
+    "rank": 3,
+    "seed": 44,
+    "amit_f": 8.088666220063658,
+    "evaluations": 1272,
+    "x": [
+     0.6546171927839168,
+     1.388644679814751,
+     3.3459238174764323,
+     2.4837225056216994,
+     0.3544472437570221,
+     1.6748604956446798,
+     1.6532800800923724,
+     0.5219796877572662,
+     3.195056581668905,
+     3.9978616980588413,
+     1.5338827293999202,
+     0.40347154940172913,
+     2.901024866674561,
+     1.7824250815319829
+    ],
+    "failed": false,
+    "seconds": 20.539229733999992,
+    "pooled": {
+     "merge-section": {
+      "flow_wape": 0.4073049252905368,
+      "speed_mae_kph": 14.654063535329785,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3614,
+      "abs_flow_error_sum": 1472,
+      "simulated_flow_sum": 2142
+     },
+     "downstream": {
+      "flow_wape": 0.3955329375176703,
+      "speed_mae_kph": 8.957367600050128,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3537,
+      "abs_flow_error_sum": 1399,
+      "simulated_flow_sum": 2138
+     }
+    },
+    "objective": 2.518634661449341,
+    "accounting": [
+     {
+      "requests": 3855,
+      "inserted": 2718,
+      "completed": 2278,
+      "queued_at_end": 1137,
+      "on_road_at_end": 440,
+      "teleports": 0,
+      "collisions": 0,
+      "emergency_stops": 0,
+      "emergency_braking": 1
+     }
+    ]
+   },
+   {
+    "key": "restart-1-rank-4-seed-42",
+    "setting": "full-vtype",
+    "restart": 1,
+    "rank": 4,
+    "seed": 42,
+    "amit_f": 8.096168468054385,
+    "evaluations": 1106,
+    "x": [
+     0.5060154631501064,
+     1.6884737816289999,
+     3.890558361686999,
+     3.1101586017393856,
+     0.6639970019750763,
+     2.0106018217338715,
+     0.46318147832062095,
+     0.5174950647633523,
+     3.143147863578633,
+     3.824370572991029,
+     1.6233525377174374,
+     0.3351517664268613,
+     2.9272435913735535,
+     1.377922039362602
+    ],
+    "failed": false,
+    "seconds": 17.417408381999994,
+    "pooled": {
+     "merge-section": {
+      "flow_wape": 0.4136690647482014,
+      "speed_mae_kph": 15.126800672834143,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3614,
+      "abs_flow_error_sum": 1495,
+      "simulated_flow_sum": 2119
+     },
+     "downstream": {
+      "flow_wape": 0.40147017246253885,
+      "speed_mae_kph": 8.919193143064678,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3537,
+      "abs_flow_error_sum": 1420,
+      "simulated_flow_sum": 2117
+     }
+    },
+    "objective": 2.560865086146175,
+    "accounting": [
+     {
+      "requests": 3855,
+      "inserted": 2678,
+      "completed": 2270,
+      "queued_at_end": 1177,
+      "on_road_at_end": 408,
+      "teleports": 0,
+      "collisions": 0,
+      "emergency_stops": 0,
+      "emergency_braking": 2
+     }
+    ]
+   },
+   {
+    "key": "restart-1-rank-4-seed-43",
+    "setting": "full-vtype",
+    "restart": 1,
+    "rank": 4,
+    "seed": 43,
+    "amit_f": 8.096168468054385,
+    "evaluations": 1106,
+    "x": [
+     0.5060154631501064,
+     1.6884737816289999,
+     3.890558361686999,
+     3.1101586017393856,
+     0.6639970019750763,
+     2.0106018217338715,
+     0.46318147832062095,
+     0.5174950647633523,
+     3.143147863578633,
+     3.824370572991029,
+     1.6233525377174374,
+     0.3351517664268613,
+     2.9272435913735535,
+     1.377922039362602
+    ],
+    "failed": false,
+    "seconds": 17.705732520999998,
+    "pooled": {
+     "merge-section": {
+      "flow_wape": 0.41283895960154954,
+      "speed_mae_kph": 15.073146655429747,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3614,
+      "abs_flow_error_sum": 1492,
+      "simulated_flow_sum": 2122
+     },
+     "downstream": {
+      "flow_wape": 0.40005654509471306,
+      "speed_mae_kph": 8.893457972474438,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3537,
+      "abs_flow_error_sum": 1415,
+      "simulated_flow_sum": 2122
+     }
+    },
+    "objective": 2.5531560725556472,
+    "accounting": [
+     {
+      "requests": 3855,
+      "inserted": 2658,
+      "completed": 2258,
+      "queued_at_end": 1197,
+      "on_road_at_end": 400,
+      "teleports": 0,
+      "collisions": 0,
+      "emergency_stops": 0,
+      "emergency_braking": 0
+     }
+    ]
+   },
+   {
+    "key": "restart-1-rank-4-seed-44",
+    "setting": "full-vtype",
+    "restart": 1,
+    "rank": 4,
+    "seed": 44,
+    "amit_f": 8.096168468054385,
+    "evaluations": 1106,
+    "x": [
+     0.5060154631501064,
+     1.6884737816289999,
+     3.890558361686999,
+     3.1101586017393856,
+     0.6639970019750763,
+     2.0106018217338715,
+     0.46318147832062095,
+     0.5174950647633523,
+     3.143147863578633,
+     3.824370572991029,
+     1.6233525377174374,
+     0.3351517664268613,
+     2.9272435913735535,
+     1.377922039362602
+    ],
+    "failed": false,
+    "seconds": 17.498952682000002,
+    "pooled": {
+     "merge-section": {
+      "flow_wape": 0.4156059767570559,
+      "speed_mae_kph": 15.245951047141034,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3614,
+      "abs_flow_error_sum": 1502,
+      "simulated_flow_sum": 2112
+     },
+     "downstream": {
+      "flow_wape": 0.4028837998303647,
+      "speed_mae_kph": 8.911637059668276,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3537,
+      "abs_flow_error_sum": 1425,
+      "simulated_flow_sum": 2112
+     }
+    },
+    "objective": 2.5720290329861664,
+    "accounting": [
+     {
+      "requests": 3855,
+      "inserted": 2661,
+      "completed": 2265,
+      "queued_at_end": 1194,
+      "on_road_at_end": 396,
+      "teleports": 0,
+      "collisions": 0,
+      "emergency_stops": 0,
+      "emergency_braking": 1
+     }
+    ]
+   },
+   {
+    "key": "restart-1-rank-5-seed-42",
+    "setting": "full-vtype",
+    "restart": 1,
+    "rank": 5,
+    "seed": 42,
+    "amit_f": 8.131667715486698,
+    "evaluations": 1060,
+    "x": [
+     0.8736669301506481,
+     1.4518558864016087,
+     3.312787433329504,
+     1.4066992498010222,
+     0.4170959699804371,
+     2.5504695912313764,
+     1.3316837795864558,
+     0.5398902173619717,
+     3.6803561934837496,
+     3.5558685541909654,
+     1.695238377633359,
+     0.5851597305445466,
+     2.60996651941241,
+     1.0759712473955005
+    ],
+    "failed": false,
+    "seconds": 21.032917015000013,
+    "pooled": {
+     "merge-section": {
+      "flow_wape": 0.3879358052019923,
+      "speed_mae_kph": 13.214003282230019,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3614,
+      "abs_flow_error_sum": 1402,
+      "simulated_flow_sum": 2212
+     },
+     "downstream": {
+      "flow_wape": 0.37659033078880405,
+      "speed_mae_kph": 8.913867240238275,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3537,
+      "abs_flow_error_sum": 1332,
+      "simulated_flow_sum": 2205
+     }
+    },
+    "objective": 2.380603752774742,
+    "accounting": [
+     {
+      "requests": 3855,
+      "inserted": 2814,
+      "completed": 2365,
+      "queued_at_end": 1041,
+      "on_road_at_end": 449,
+      "teleports": 0,
+      "collisions": 0,
+      "emergency_stops": 0,
+      "emergency_braking": 0
+     }
+    ]
+   },
+   {
+    "key": "restart-1-rank-5-seed-43",
+    "setting": "full-vtype",
+    "restart": 1,
+    "rank": 5,
+    "seed": 43,
+    "amit_f": 8.131667715486698,
+    "evaluations": 1060,
+    "x": [
+     0.8736669301506481,
+     1.4518558864016087,
+     3.312787433329504,
+     1.4066992498010222,
+     0.4170959699804371,
+     2.5504695912313764,
+     1.3316837795864558,
+     0.5398902173619717,
+     3.6803561934837496,
+     3.5558685541909654,
+     1.695238377633359,
+     0.5851597305445466,
+     2.60996651941241,
+     1.0759712473955005
+    ],
+    "failed": false,
+    "seconds": 20.84504306300002,
+    "pooled": {
+     "merge-section": {
+      "flow_wape": 0.387382401770891,
+      "speed_mae_kph": 13.192452428437477,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3614,
+      "abs_flow_error_sum": 1400,
+      "simulated_flow_sum": 2214
+     },
+     "downstream": {
+      "flow_wape": 0.3760248798416737,
+      "speed_mae_kph": 8.907826857162792,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3537,
+      "abs_flow_error_sum": 1330,
+      "simulated_flow_sum": 2207
+     }
+    },
+    "objective": 2.377359433634288,
+    "accounting": [
+     {
+      "requests": 3855,
+      "inserted": 2818,
+      "completed": 2366,
+      "queued_at_end": 1037,
+      "on_road_at_end": 452,
+      "teleports": 0,
+      "collisions": 0,
+      "emergency_stops": 0,
+      "emergency_braking": 0
+     }
+    ]
+   },
+   {
+    "key": "restart-1-rank-5-seed-44",
+    "setting": "full-vtype",
+    "restart": 1,
+    "rank": 5,
+    "seed": 44,
+    "amit_f": 8.131667715486698,
+    "evaluations": 1060,
+    "x": [
+     0.8736669301506481,
+     1.4518558864016087,
+     3.312787433329504,
+     1.4066992498010222,
+     0.4170959699804371,
+     2.5504695912313764,
+     1.3316837795864558,
+     0.5398902173619717,
+     3.6803561934837496,
+     3.5558685541909654,
+     1.695238377633359,
+     0.5851597305445466,
+     2.60996651941241,
+     1.0759712473955005
+    ],
+    "failed": false,
+    "seconds": 20.96998534200003,
+    "pooled": {
+     "merge-section": {
+      "flow_wape": 0.3882125069175429,
+      "speed_mae_kph": 13.23584846331616,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3614,
+      "abs_flow_error_sum": 1403,
+      "simulated_flow_sum": 2211
+     },
+     "downstream": {
+      "flow_wape": 0.3768730562623692,
+      "speed_mae_kph": 8.919522085731904,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3537,
+      "abs_flow_error_sum": 1333,
+      "simulated_flow_sum": 2204
+     }
+    },
+    "objective": 2.3829111327522567,
+    "accounting": [
+     {
+      "requests": 3855,
+      "inserted": 2816,
+      "completed": 2364,
+      "queued_at_end": 1039,
+      "on_road_at_end": 452,
+      "teleports": 0,
+      "collisions": 0,
+      "emergency_stops": 0,
+      "emergency_braking": 0
+     }
+    ]
+   },
+   {
+    "key": "restart-2-rank-1-seed-42",
+    "setting": "full-vtype",
+    "restart": 2,
+    "rank": 1,
+    "seed": 42,
+    "amit_f": 8.019309269657688,
+    "evaluations": 1478,
+    "x": [
+     0.715606540790759,
+     1.8315467171982163,
+     2.540293789032603,
+     3.7438473180714027,
+     0.54172858742686,
+     2.425892749745799,
+     1.4723301334779535,
+     0.5782901776083236,
+     3.7393968862132176,
+     2.368301116083785,
+     1.9023638489670702,
+     0.3831917636130129,
+     2.613266029075021,
+     0.48103934000755544
+    ],
+    "failed": false,
+    "seconds": 16.219282285000023,
+    "pooled": {
+     "merge-section": {
+      "flow_wape": 0.40868843386828996,
+      "speed_mae_kph": 14.085919856824235,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3614,
+      "abs_flow_error_sum": 1477,
+      "simulated_flow_sum": 2137
+     },
+     "downstream": {
+      "flow_wape": 0.396663839411931,
+      "speed_mae_kph": 8.978558175811346,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3537,
+      "abs_flow_error_sum": 1403,
+      "simulated_flow_sum": 2134
+     }
+    },
+    "objective": 2.495477690432147,
+    "accounting": [
+     {
+      "requests": 3855,
+      "inserted": 2651,
+      "completed": 2280,
+      "queued_at_end": 1204,
+      "on_road_at_end": 371,
+      "teleports": 0,
+      "collisions": 0,
+      "emergency_stops": 0,
+      "emergency_braking": 3
+     }
+    ]
+   },
+   {
+    "key": "restart-2-rank-1-seed-43",
+    "setting": "full-vtype",
+    "restart": 2,
+    "rank": 1,
+    "seed": 43,
+    "amit_f": 8.019309269657688,
+    "evaluations": 1478,
+    "x": [
+     0.715606540790759,
+     1.8315467171982163,
+     2.540293789032603,
+     3.7438473180714027,
+     0.54172858742686,
+     2.425892749745799,
+     1.4723301334779535,
+     0.5782901776083236,
+     3.7393968862132176,
+     2.368301116083785,
+     1.9023638489670702,
+     0.3831917636130129,
+     2.613266029075021,
+     0.48103934000755544
+    ],
+    "failed": false,
+    "seconds": 16.240247379000007,
+    "pooled": {
+     "merge-section": {
+      "flow_wape": 0.4078583287216381,
+      "speed_mae_kph": 14.101024470998716,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3614,
+      "abs_flow_error_sum": 1474,
+      "simulated_flow_sum": 2140
+     },
+     "downstream": {
+      "flow_wape": 0.39638111393836584,
+      "speed_mae_kph": 8.967300915624218,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3537,
+      "abs_flow_error_sum": 1402,
+      "simulated_flow_sum": 2135
+     }
+    },
+    "objective": 2.493815340431153,
+    "accounting": [
+     {
+      "requests": 3855,
+      "inserted": 2658,
+      "completed": 2286,
+      "queued_at_end": 1197,
+      "on_road_at_end": 372,
+      "teleports": 0,
+      "collisions": 0,
+      "emergency_stops": 0,
+      "emergency_braking": 3
+     }
+    ]
+   },
+   {
+    "key": "restart-2-rank-1-seed-44",
+    "setting": "full-vtype",
+    "restart": 2,
+    "rank": 1,
+    "seed": 44,
+    "amit_f": 8.019309269657688,
+    "evaluations": 1478,
+    "x": [
+     0.715606540790759,
+     1.8315467171982163,
+     2.540293789032603,
+     3.7438473180714027,
+     0.54172858742686,
+     2.425892749745799,
+     1.4723301334779535,
+     0.5782901776083236,
+     3.7393968862132176,
+     2.368301116083785,
+     1.9023638489670702,
+     0.3831917636130129,
+     2.613266029075021,
+     0.48103934000755544
+    ],
+    "failed": false,
+    "seconds": 16.35372745800001,
+    "pooled": {
+     "merge-section": {
+      "flow_wape": 0.4078583287216381,
+      "speed_mae_kph": 14.056099312662774,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3614,
+      "abs_flow_error_sum": 1474,
+      "simulated_flow_sum": 2140
+     },
+     "downstream": {
+      "flow_wape": 0.3955329375176703,
+      "speed_mae_kph": 8.972038655408966,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3537,
+      "abs_flow_error_sum": 1399,
+      "simulated_flow_sum": 2138
+     }
+    },
+    "objective": 2.4903923421357677,
+    "accounting": [
+     {
+      "requests": 3855,
+      "inserted": 2658,
+      "completed": 2285,
+      "queued_at_end": 1197,
+      "on_road_at_end": 373,
+      "teleports": 0,
+      "collisions": 0,
+      "emergency_stops": 0,
+      "emergency_braking": 3
+     }
+    ]
+   },
+   {
+    "key": "restart-2-rank-2-seed-42",
+    "setting": "full-vtype",
+    "restart": 2,
+    "rank": 2,
+    "seed": 42,
+    "amit_f": 8.100028390577327,
+    "evaluations": 1227,
+    "x": [
+     1.3231773280604102,
+     1.5886961871139642,
+     2.3989260947982984,
+     2.215469813763775,
+     0.7429983784095384,
+     1.9345524782947905,
+     1.5930618652855628,
+     0.546616452276794,
+     2.9410463914508,
+     2.4014533592580847,
+     1.2824243124487111,
+     0.5655329763321788,
+     2.371626647247467,
+     0.8340514794181217
+    ],
+    "failed": false,
+    "seconds": 24.366921201999997,
+    "pooled": {
+     "merge-section": {
+      "flow_wape": 0.4009407858328722,
+      "speed_mae_kph": 13.539677841233978,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3614,
+      "abs_flow_error_sum": 1449,
+      "simulated_flow_sum": 2165
+     },
+     "downstream": {
+      "flow_wape": 0.38676844783715014,
+      "speed_mae_kph": 8.9071629347311,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3537,
+      "abs_flow_error_sum": 1368,
+      "simulated_flow_sum": 2169
+     }
+    },
+    "objective": 2.4351907615816244,
+    "accounting": [
+     {
+      "requests": 3855,
+      "inserted": 2769,
+      "completed": 2317,
+      "queued_at_end": 1086,
+      "on_road_at_end": 452,
+      "teleports": 0,
+      "collisions": 0,
+      "emergency_stops": 0,
+      "emergency_braking": 1
+     }
+    ]
+   },
+   {
+    "key": "restart-2-rank-2-seed-43",
+    "setting": "full-vtype",
+    "restart": 2,
+    "rank": 2,
+    "seed": 43,
+    "amit_f": 8.100028390577327,
+    "evaluations": 1227,
+    "x": [
+     1.3231773280604102,
+     1.5886961871139642,
+     2.3989260947982984,
+     2.215469813763775,
+     0.7429983784095384,
+     1.9345524782947905,
+     1.5930618652855628,
+     0.546616452276794,
+     2.9410463914508,
+     2.4014533592580847,
+     1.2824243124487111,
+     0.5655329763321788,
+     2.371626647247467,
+     0.8340514794181217
+    ],
+    "failed": false,
+    "seconds": 24.309532180999987,
+    "pooled": {
+     "merge-section": {
+      "flow_wape": 0.40232429441062534,
+      "speed_mae_kph": 13.594531117942651,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3614,
+      "abs_flow_error_sum": 1454,
+      "simulated_flow_sum": 2160
+     },
+     "downstream": {
+      "flow_wape": 0.388182075204976,
+      "speed_mae_kph": 8.938542573528364,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3537,
+      "abs_flow_error_sum": 1373,
+      "simulated_flow_sum": 2164
+     }
+    },
+    "objective": 2.444164300599553,
+    "accounting": [
+     {
+      "requests": 3855,
+      "inserted": 2765,
+      "completed": 2312,
+      "queued_at_end": 1090,
+      "on_road_at_end": 453,
+      "teleports": 0,
+      "collisions": 0,
+      "emergency_stops": 0,
+      "emergency_braking": 0
+     }
+    ]
+   },
+   {
+    "key": "restart-2-rank-2-seed-44",
+    "setting": "full-vtype",
+    "restart": 2,
+    "rank": 2,
+    "seed": 44,
+    "amit_f": 8.100028390577327,
+    "evaluations": 1227,
+    "x": [
+     1.3231773280604102,
+     1.5886961871139642,
+     2.3989260947982984,
+     2.215469813763775,
+     0.7429983784095384,
+     1.9345524782947905,
+     1.5930618652855628,
+     0.546616452276794,
+     2.9410463914508,
+     2.4014533592580847,
+     1.2824243124487111,
+     0.5655329763321788,
+     2.371626647247467,
+     0.8340514794181217
+    ],
+    "failed": false,
+    "seconds": 24.086603571999994,
+    "pooled": {
+     "merge-section": {
+      "flow_wape": 0.40149418926397346,
+      "speed_mae_kph": 13.55276844448888,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3614,
+      "abs_flow_error_sum": 1451,
+      "simulated_flow_sum": 2163
+     },
+     "downstream": {
+      "flow_wape": 0.38761662425784565,
+      "speed_mae_kph": 8.918749347022073,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3537,
+      "abs_flow_error_sum": 1371,
+      "simulated_flow_sum": 2166
+     }
+    },
+    "objective": 2.43876057877858,
+    "accounting": [
+     {
+      "requests": 3855,
+      "inserted": 2764,
+      "completed": 2314,
+      "queued_at_end": 1091,
+      "on_road_at_end": 450,
+      "teleports": 0,
+      "collisions": 0,
+      "emergency_stops": 0,
+      "emergency_braking": 0
+     }
+    ]
+   },
+   {
+    "key": "restart-2-rank-3-seed-42",
+    "setting": "full-vtype",
+    "restart": 2,
+    "rank": 3,
+    "seed": 42,
+    "amit_f": 8.104979975730075,
+    "evaluations": 1036,
+    "x": [
+     0.7294111275259638,
+     1.467171873722691,
+     2.7260532948130276,
+     3.5802672310637718,
+     0.6829616818213253,
+     2.3712124642552226,
+     1.4413437279436039,
+     0.5975647130326251,
+     1.7660131448923497,
+     2.2556892917891673,
+     1.3223240523439017,
+     0.4324175768852001,
+     1.3525405527470866,
+     1.2966355054086307
+    ],
+    "failed": false,
+    "seconds": 17.474320504,
+    "pooled": {
+     "merge-section": {
+      "flow_wape": 0.44798007747648033,
+      "speed_mae_kph": 16.27952380390592,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3614,
+      "abs_flow_error_sum": 1619,
+      "simulated_flow_sum": 1995
+     },
+     "downstream": {
+      "flow_wape": 0.4370935821317501,
+      "speed_mae_kph": 9.057815965491638,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3537,
+      "abs_flow_error_sum": 1546,
+      "simulated_flow_sum": 1991
+     }
+    },
+    "objective": 2.7419897544835954,
+    "accounting": [
+     {
+      "requests": 3855,
+      "inserted": 2519,
+      "completed": 2142,
+      "queued_at_end": 1336,
+      "on_road_at_end": 377,
+      "teleports": 0,
+      "collisions": 0,
+      "emergency_stops": 0,
+      "emergency_braking": 0
+     }
+    ]
+   },
+   {
+    "key": "restart-2-rank-3-seed-43",
+    "setting": "full-vtype",
+    "restart": 2,
+    "rank": 3,
+    "seed": 43,
+    "amit_f": 8.104979975730075,
+    "evaluations": 1036,
+    "x": [
+     0.7294111275259638,
+     1.467171873722691,
+     2.7260532948130276,
+     3.5802672310637718,
+     0.6829616818213253,
+     2.3712124642552226,
+     1.4413437279436039,
+     0.5975647130326251,
+     1.7660131448923497,
+     2.2556892917891673,
+     1.3223240523439017,
+     0.4324175768852001,
+     1.3525405527470866,
+     1.2966355054086307
+    ],
+    "failed": false,
+    "seconds": 17.546853240000026,
+    "pooled": {
+     "merge-section": {
+      "flow_wape": 0.4524073049252905,
+      "speed_mae_kph": 16.55962450768375,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3614,
+      "abs_flow_error_sum": 1635,
+      "simulated_flow_sum": 1979
+     },
+     "downstream": {
+      "flow_wape": 0.4421826406559231,
+      "speed_mae_kph": 9.074531122771992,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3537,
+      "abs_flow_error_sum": 1564,
+      "simulated_flow_sum": 1973
+     }
+    },
+    "objective": 2.772691024158143,
+    "accounting": [
+     {
+      "requests": 3855,
+      "inserted": 2503,
+      "completed": 2122,
+      "queued_at_end": 1352,
+      "on_road_at_end": 381,
+      "teleports": 0,
+      "collisions": 0,
+      "emergency_stops": 0,
+      "emergency_braking": 1
+     }
+    ]
+   },
+   {
+    "key": "restart-2-rank-3-seed-44",
+    "setting": "full-vtype",
+    "restart": 2,
+    "rank": 3,
+    "seed": 44,
+    "amit_f": 8.104979975730075,
+    "evaluations": 1036,
+    "x": [
+     0.7294111275259638,
+     1.467171873722691,
+     2.7260532948130276,
+     3.5802672310637718,
+     0.6829616818213253,
+     2.3712124642552226,
+     1.4413437279436039,
+     0.5975647130326251,
+     1.7660131448923497,
+     2.2556892917891673,
+     1.3223240523439017,
+     0.4324175768852001,
+     1.3525405527470866,
+     1.2966355054086307
+    ],
+    "failed": false,
+    "seconds": 17.587348468000013,
+    "pooled": {
+     "merge-section": {
+      "flow_wape": 0.4485334809075816,
+      "speed_mae_kph": 16.32196482741777,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3614,
+      "abs_flow_error_sum": 1621,
+      "simulated_flow_sum": 1993
+     },
+     "downstream": {
+      "flow_wape": 0.4368108566581849,
+      "speed_mae_kph": 9.03382185693201,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3537,
+      "abs_flow_error_sum": 1545,
+      "simulated_flow_sum": 1992
+     }
+    },
+    "objective": 2.743363230160433,
+    "accounting": [
+     {
+      "requests": 3855,
+      "inserted": 2524,
+      "completed": 2143,
+      "queued_at_end": 1331,
+      "on_road_at_end": 381,
+      "teleports": 0,
+      "collisions": 0,
+      "emergency_stops": 0,
+      "emergency_braking": 1
+     }
+    ]
+   },
+   {
+    "key": "restart-2-rank-4-seed-42",
+    "setting": "full-vtype",
+    "restart": 2,
+    "rank": 4,
+    "seed": 42,
+    "amit_f": 8.19233667077966,
+    "evaluations": 799,
+    "x": [
+     0.8155518406711053,
+     1.5697620067279785,
+     3.1795117356668925,
+     2.7175340224493993,
+     0.42014644952723756,
+     2.348539737635292,
+     0.9572137367795222,
+     0.5390480576315895,
+     3.4870231101289395,
+     3.605576139743789,
+     1.7929548140091356,
+     0.5051879045349779,
+     2.2759778837207705,
+     1.791175464168191
+    ],
+    "failed": false,
+    "seconds": 18.343384936000046,
+    "pooled": {
+     "merge-section": {
+      "flow_wape": 0.40536801328168237,
+      "speed_mae_kph": 14.598870047040174,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3614,
+      "abs_flow_error_sum": 1465,
+      "simulated_flow_sum": 2149
+     },
+     "downstream": {
+      "flow_wape": 0.3935538592027142,
+      "speed_mae_kph": 8.980893516414667,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3537,
+      "abs_flow_error_sum": 1392,
+      "simulated_flow_sum": 2145
+     }
+    },
+    "objective": 2.510524632313403,
+    "accounting": [
+     {
+      "requests": 3855,
+      "inserted": 2707,
+      "completed": 2299,
+      "queued_at_end": 1148,
+      "on_road_at_end": 408,
+      "teleports": 0,
+      "collisions": 0,
+      "emergency_stops": 0,
+      "emergency_braking": 0
+     }
+    ]
+   },
+   {
+    "key": "restart-2-rank-4-seed-43",
+    "setting": "full-vtype",
+    "restart": 2,
+    "rank": 4,
+    "seed": 43,
+    "amit_f": 8.19233667077966,
+    "evaluations": 799,
+    "x": [
+     0.8155518406711053,
+     1.5697620067279785,
+     3.1795117356668925,
+     2.7175340224493993,
+     0.42014644952723756,
+     2.348539737635292,
+     0.9572137367795222,
+     0.5390480576315895,
+     3.4870231101289395,
+     3.605576139743789,
+     1.7929548140091356,
+     0.5051879045349779,
+     2.2759778837207705,
+     1.791175464168191
+    ],
+    "failed": false,
+    "seconds": 18.18832409500005,
+    "pooled": {
+     "merge-section": {
+      "flow_wape": 0.405644714997233,
+      "speed_mae_kph": 14.602996017414617,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3614,
+      "abs_flow_error_sum": 1466,
+      "simulated_flow_sum": 2148
+     },
+     "downstream": {
+      "flow_wape": 0.3935538592027142,
+      "speed_mae_kph": 8.97627708838383,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3537,
+      "abs_flow_error_sum": 1392,
+      "simulated_flow_sum": 2145
+     }
+    },
+    "objective": 2.510961278956501,
+    "accounting": [
+     {
+      "requests": 3855,
+      "inserted": 2701,
+      "completed": 2299,
+      "queued_at_end": 1154,
+      "on_road_at_end": 402,
+      "teleports": 0,
+      "collisions": 0,
+      "emergency_stops": 0,
+      "emergency_braking": 0
+     }
+    ]
+   },
+   {
+    "key": "restart-2-rank-4-seed-44",
+    "setting": "full-vtype",
+    "restart": 2,
+    "rank": 4,
+    "seed": 44,
+    "amit_f": 8.19233667077966,
+    "evaluations": 799,
+    "x": [
+     0.8155518406711053,
+     1.5697620067279785,
+     3.1795117356668925,
+     2.7175340224493993,
+     0.42014644952723756,
+     2.348539737635292,
+     0.9572137367795222,
+     0.5390480576315895,
+     3.4870231101289395,
+     3.605576139743789,
+     1.7929548140091356,
+     0.5051879045349779,
+     2.2759778837207705,
+     1.791175464168191
+    ],
+    "failed": false,
+    "seconds": 18.31533366299997,
+    "pooled": {
+     "merge-section": {
+      "flow_wape": 0.4067515218594355,
+      "speed_mae_kph": 14.687981806475843,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3614,
+      "abs_flow_error_sum": 1470,
+      "simulated_flow_sum": 2144
+     },
+     "downstream": {
+      "flow_wape": 0.3944020356234097,
+      "speed_mae_kph": 8.99132151642299,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3537,
+      "abs_flow_error_sum": 1395,
+      "simulated_flow_sum": 2142
+     }
+    },
+    "objective": 2.519221095283017,
+    "accounting": [
+     {
+      "requests": 3855,
+      "inserted": 2699,
+      "completed": 2296,
+      "queued_at_end": 1156,
+      "on_road_at_end": 403,
+      "teleports": 0,
+      "collisions": 0,
+      "emergency_stops": 0,
+      "emergency_braking": 1
+     }
+    ]
+   },
+   {
+    "key": "restart-2-rank-5-seed-42",
+    "setting": "full-vtype",
+    "restart": 2,
+    "rank": 5,
+    "seed": 42,
+    "amit_f": 8.248642529673207,
+    "evaluations": 1296,
+    "x": [
+     0.6512167363398476,
+     3.0216589221003236,
+     2.868948438695952,
+     2.5853577191628574,
+     0.7366725765205047,
+     1.8967394890787546,
+     1.405388828854484,
+     0.5452458060535719,
+     3.568025962564571,
+     3.3034544904803624,
+     1.4086872015468543,
+     0.5221521732564725,
+     2.3953039389598416,
+     1.9136377863615053
+    ],
+    "failed": false,
+    "seconds": 17.885316650999943,
+    "pooled": {
+     "merge-section": {
+      "flow_wape": 0.3148865522966242,
+      "speed_mae_kph": 11.207593761503812,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3614,
+      "abs_flow_error_sum": 1138,
+      "simulated_flow_sum": 2476
+     },
+     "downstream": {
+      "flow_wape": 0.3011026293469042,
+      "speed_mae_kph": 8.493808629269804,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3537,
+      "abs_flow_error_sum": 1065,
+      "simulated_flow_sum": 2492
+     }
+    },
+    "objective": 2.0117187556112284,
+    "accounting": [
+     {
+      "requests": 3855,
+      "inserted": 3063,
+      "completed": 2652,
+      "queued_at_end": 792,
+      "on_road_at_end": 411,
+      "teleports": 0,
+      "collisions": 0,
+      "emergency_stops": 0,
+      "emergency_braking": 4
+     }
+    ]
+   },
+   {
+    "key": "restart-2-rank-5-seed-43",
+    "setting": "full-vtype",
+    "restart": 2,
+    "rank": 5,
+    "seed": 43,
+    "amit_f": 8.248642529673207,
+    "evaluations": 1296,
+    "x": [
+     0.6512167363398476,
+     3.0216589221003236,
+     2.868948438695952,
+     2.5853577191628574,
+     0.7366725765205047,
+     1.8967394890787546,
+     1.405388828854484,
+     0.5452458060535719,
+     3.568025962564571,
+     3.3034544904803624,
+     1.4086872015468543,
+     0.5221521732564725,
+     2.3953039389598416,
+     1.9136377863615053
+    ],
+    "failed": false,
+    "seconds": 17.951040116999998,
+    "pooled": {
+     "merge-section": {
+      "flow_wape": 0.314333148865523,
+      "speed_mae_kph": 11.23222405467096,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3614,
+      "abs_flow_error_sum": 1136,
+      "simulated_flow_sum": 2478
+     },
+     "downstream": {
+      "flow_wape": 0.2999717274526435,
+      "speed_mae_kph": 8.484949602495425,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3537,
+      "abs_flow_error_sum": 1061,
+      "simulated_flow_sum": 2486
+     }
+    },
+    "objective": 2.0097001433885966,
+    "accounting": [
+     {
+      "requests": 3855,
+      "inserted": 3058,
+      "completed": 2646,
+      "queued_at_end": 797,
+      "on_road_at_end": 412,
+      "teleports": 0,
+      "collisions": 0,
+      "emergency_stops": 0,
+      "emergency_braking": 5
+     }
+    ]
+   },
+   {
+    "key": "restart-2-rank-5-seed-44",
+    "setting": "full-vtype",
+    "restart": 2,
+    "rank": 5,
+    "seed": 44,
+    "amit_f": 8.248642529673207,
+    "evaluations": 1296,
+    "x": [
+     0.6512167363398476,
+     3.0216589221003236,
+     2.868948438695952,
+     2.5853577191628574,
+     0.7366725765205047,
+     1.8967394890787546,
+     1.405388828854484,
+     0.5452458060535719,
+     3.568025962564571,
+     3.3034544904803624,
+     1.4086872015468543,
+     0.5221521732564725,
+     2.3953039389598416,
+     1.9136377863615053
+    ],
+    "failed": false,
+    "seconds": 18.04262788399996,
+    "pooled": {
+     "merge-section": {
+      "flow_wape": 0.3115661317100166,
+      "speed_mae_kph": 11.153648464237367,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3614,
+      "abs_flow_error_sum": 1126,
+      "simulated_flow_sum": 2488
+     },
+     "downstream": {
+      "flow_wape": 0.29940627650551316,
+      "speed_mae_kph": 8.473360747332698,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3537,
+      "abs_flow_error_sum": 1059,
+      "simulated_flow_sum": 2498
+     }
+    },
+    "objective": 1.9996378076043864,
+    "accounting": [
+     {
+      "requests": 3855,
+      "inserted": 3073,
+      "completed": 2659,
+      "queued_at_end": 782,
+      "on_road_at_end": 414,
+      "teleports": 0,
+      "collisions": 0,
+      "emergency_stops": 0,
+      "emergency_braking": 3
+     }
+    ]
+   },
+   {
+    "key": "restart-3-rank-1-seed-42",
+    "setting": "full-vtype",
+    "restart": 3,
+    "rank": 1,
+    "seed": 42,
+    "amit_f": 8.235996636603048,
+    "evaluations": 1467,
+    "x": [
+     0.5783811141900514,
+     1.7938889169694452,
+     3.303306435628656,
+     1.3118223598712575,
+     0.5059559986893873,
+     2.734479031059891,
+     0.31386036022377084,
+     0.5013459280253301,
+     2.5470058047492783,
+     2.9180244931430934,
+     1.7615370695421007,
+     0.49439161309146584,
+     2.6376017129896354,
+     0.539438298670575
+    ],
+    "failed": false,
+    "seconds": 19.631560479999987,
+    "pooled": {
+     "merge-section": {
+      "flow_wape": 0.3555617044825678,
+      "speed_mae_kph": 11.995370208923452,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3614,
+      "abs_flow_error_sum": 1285,
+      "simulated_flow_sum": 2329
+     },
+     "downstream": {
+      "flow_wape": 0.3418150975402884,
+      "speed_mae_kph": 8.740728367717537,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3537,
+      "abs_flow_error_sum": 1209,
+      "simulated_flow_sum": 2328
+     }
+    },
+    "objective": 2.199099598870143,
+    "accounting": [
+     {
+      "requests": 3855,
+      "inserted": 2953,
+      "completed": 2491,
+      "queued_at_end": 902,
+      "on_road_at_end": 462,
+      "teleports": 0,
+      "collisions": 0,
+      "emergency_stops": 0,
+      "emergency_braking": 2
+     }
+    ]
+   },
+   {
+    "key": "restart-3-rank-1-seed-43",
+    "setting": "full-vtype",
+    "restart": 3,
+    "rank": 1,
+    "seed": 43,
+    "amit_f": 8.235996636603048,
+    "evaluations": 1467,
+    "x": [
+     0.5783811141900514,
+     1.7938889169694452,
+     3.303306435628656,
+     1.3118223598712575,
+     0.5059559986893873,
+     2.734479031059891,
+     0.31386036022377084,
+     0.5013459280253301,
+     2.5470058047492783,
+     2.9180244931430934,
+     1.7615370695421007,
+     0.49439161309146584,
+     2.6376017129896354,
+     0.539438298670575
+    ],
+    "failed": false,
+    "seconds": 19.48909412299993,
+    "pooled": {
+     "merge-section": {
+      "flow_wape": 0.3563918096292197,
+      "speed_mae_kph": 11.967381455733461,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3614,
+      "abs_flow_error_sum": 1288,
+      "simulated_flow_sum": 2326
+     },
+     "downstream": {
+      "flow_wape": 0.34209782301385355,
+      "speed_mae_kph": 8.754051756550721,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3537,
+      "abs_flow_error_sum": 1210,
+      "simulated_flow_sum": 2327
+     }
+    },
+    "objective": 2.2002210483526645,
+    "accounting": [
+     {
+      "requests": 3855,
+      "inserted": 2941,
+      "completed": 2490,
+      "queued_at_end": 914,
+      "on_road_at_end": 451,
+      "teleports": 0,
+      "collisions": 0,
+      "emergency_stops": 0,
+      "emergency_braking": 1
+     }
+    ]
+   },
+   {
+    "key": "restart-3-rank-1-seed-44",
+    "setting": "full-vtype",
+    "restart": 3,
+    "rank": 1,
+    "seed": 44,
+    "amit_f": 8.235996636603048,
+    "evaluations": 1467,
+    "x": [
+     0.5783811141900514,
+     1.7938889169694452,
+     3.303306435628656,
+     1.3118223598712575,
+     0.5059559986893873,
+     2.734479031059891,
+     0.31386036022377084,
+     0.5013459280253301,
+     2.5470058047492783,
+     2.9180244931430934,
+     1.7615370695421007,
+     0.49439161309146584,
+     2.6376017129896354,
+     0.539438298670575
+    ],
+    "failed": false,
+    "seconds": 19.49491953099996,
+    "pooled": {
+     "merge-section": {
+      "flow_wape": 0.35666851134477034,
+      "speed_mae_kph": 12.00575958969144,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3614,
+      "abs_flow_error_sum": 1289,
+      "simulated_flow_sum": 2325
+     },
+     "downstream": {
+      "flow_wape": 0.34294599943454906,
+      "speed_mae_kph": 8.754613000416818,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3537,
+      "abs_flow_error_sum": 1213,
+      "simulated_flow_sum": 2324
+     }
+    },
+    "objective": 2.204042814137612,
+    "accounting": [
+     {
+      "requests": 3855,
+      "inserted": 2950,
+      "completed": 2487,
+      "queued_at_end": 905,
+      "on_road_at_end": 463,
+      "teleports": 0,
+      "collisions": 0,
+      "emergency_stops": 0,
+      "emergency_braking": 1
+     }
+    ]
+   },
+   {
+    "key": "restart-3-rank-2-seed-42",
+    "setting": "full-vtype",
+    "restart": 3,
+    "rank": 2,
+    "seed": 42,
+    "amit_f": 8.249370920142573,
+    "evaluations": 1451,
+    "x": [
+     0.8950328089667892,
+     1.3784045181460916,
+     3.3685669641922686,
+     1.4665005964343436,
+     0.47525168685979224,
+     2.235156432067015,
+     1.6844329636660405,
+     0.5524164179951185,
+     3.8368910592631433,
+     3.6814885644876085,
+     1.6358015039600105,
+     0.5450587070808979,
+     2.4076103071110992,
+     0.34444379181877594
+    ],
+    "failed": false,
+    "seconds": 21.841182837,
+    "pooled": {
+     "merge-section": {
+      "flow_wape": 0.39568345323741005,
+      "speed_mae_kph": 13.375692806130601,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3614,
+      "abs_flow_error_sum": 1430,
+      "simulated_flow_sum": 2184
+     },
+     "downstream": {
+      "flow_wape": 0.38394119310149843,
+      "speed_mae_kph": 8.926783931425046,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3537,
+      "abs_flow_error_sum": 1358,
+      "simulated_flow_sum": 2179
+     }
+    },
+    "objective": 2.41449824744263,
+    "accounting": [
+     {
+      "requests": 3855,
+      "inserted": 2813,
+      "completed": 2338,
+      "queued_at_end": 1042,
+      "on_road_at_end": 475,
+      "teleports": 0,
+      "collisions": 0,
+      "emergency_stops": 0,
+      "emergency_braking": 0
+     }
+    ]
+   },
+   {
+    "key": "restart-3-rank-2-seed-43",
+    "setting": "full-vtype",
+    "restart": 3,
+    "rank": 2,
+    "seed": 43,
+    "amit_f": 8.249370920142573,
+    "evaluations": 1451,
+    "x": [
+     0.8950328089667892,
+     1.3784045181460916,
+     3.3685669641922686,
+     1.4665005964343436,
+     0.47525168685979224,
+     2.235156432067015,
+     1.6844329636660405,
+     0.5524164179951185,
+     3.8368910592631433,
+     3.6814885644876085,
+     1.6358015039600105,
+     0.5450587070808979,
+     2.4076103071110992,
+     0.34444379181877594
+    ],
+    "failed": false,
+    "seconds": 22.13082370399998,
+    "pooled": {
+     "merge-section": {
+      "flow_wape": 0.3945766463752075,
+      "speed_mae_kph": 13.2905512781017,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3614,
+      "abs_flow_error_sum": 1426,
+      "simulated_flow_sum": 2188
+     },
+     "downstream": {
+      "flow_wape": 0.38281029120723775,
+      "speed_mae_kph": 8.92744709769066,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3537,
+      "abs_flow_error_sum": 1354,
+      "simulated_flow_sum": 2183
+     }
+    },
+    "objective": 2.4065448147603603,
+    "accounting": [
+     {
+      "requests": 3855,
+      "inserted": 2810,
+      "completed": 2342,
+      "queued_at_end": 1045,
+      "on_road_at_end": 468,
+      "teleports": 0,
+      "collisions": 0,
+      "emergency_stops": 0,
+      "emergency_braking": 0
+     }
+    ]
+   },
+   {
+    "key": "restart-3-rank-2-seed-44",
+    "setting": "full-vtype",
+    "restart": 3,
+    "rank": 2,
+    "seed": 44,
+    "amit_f": 8.249370920142573,
+    "evaluations": 1451,
+    "x": [
+     0.8950328089667892,
+     1.3784045181460916,
+     3.3685669641922686,
+     1.4665005964343436,
+     0.47525168685979224,
+     2.235156432067015,
+     1.6844329636660405,
+     0.5524164179951185,
+     3.8368910592631433,
+     3.6814885644876085,
+     1.6358015039600105,
+     0.5450587070808979,
+     2.4076103071110992,
+     0.34444379181877594
+    ],
+    "failed": false,
+    "seconds": 22.093164379999973,
+    "pooled": {
+     "merge-section": {
+      "flow_wape": 0.39568345323741005,
+      "speed_mae_kph": 13.349614974804746,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3614,
+      "abs_flow_error_sum": 1430,
+      "simulated_flow_sum": 2184
+     },
+     "downstream": {
+      "flow_wape": 0.38394119310149843,
+      "speed_mae_kph": 8.928008296539756,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3537,
+      "abs_flow_error_sum": 1358,
+      "simulated_flow_sum": 2179
+     }
+    },
+    "objective": 2.413255574132073,
+    "accounting": [
+     {
+      "requests": 3855,
+      "inserted": 2803,
+      "completed": 2338,
+      "queued_at_end": 1052,
+      "on_road_at_end": 465,
+      "teleports": 0,
+      "collisions": 0,
+      "emergency_stops": 0,
+      "emergency_braking": 0
+     }
+    ]
+   },
+   {
+    "key": "restart-3-rank-3-seed-42",
+    "setting": "full-vtype",
+    "restart": 3,
+    "rank": 3,
+    "seed": 42,
+    "amit_f": 8.278009184608644,
+    "evaluations": 1422,
+    "x": [
+     0.9872761622646067,
+     1.4154922426822851,
+     2.63046049598438,
+     2.0266589824495895,
+     0.7084695870655651,
+     2.957785643011448,
+     0.05354308753339865,
+     0.505340896112557,
+     3.6559999414927002,
+     2.731788785333947,
+     1.312667028305441,
+     0.7008253529068043,
+     2.223478690320917,
+     0.367071560873228
+    ],
+    "failed": false,
+    "seconds": 19.79518345200003,
+    "pooled": {
+     "merge-section": {
+      "flow_wape": 0.4073049252905368,
+      "speed_mae_kph": 14.139296897743234,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3614,
+      "abs_flow_error_sum": 1472,
+      "simulated_flow_sum": 2142
+     },
+     "downstream": {
+      "flow_wape": 0.39496748657054,
+      "speed_mae_kph": 8.935540701759527,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3537,
+      "abs_flow_error_sum": 1397,
+      "simulated_flow_sum": 2140
+     }
+    },
+    "objective": 2.490862566410266,
+    "accounting": [
+     {
+      "requests": 3855,
+      "inserted": 2732,
+      "completed": 2295,
+      "queued_at_end": 1123,
+      "on_road_at_end": 437,
+      "teleports": 0,
+      "collisions": 0,
+      "emergency_stops": 0,
+      "emergency_braking": 1
+     }
+    ]
+   },
+   {
+    "key": "restart-3-rank-3-seed-43",
+    "setting": "full-vtype",
+    "restart": 3,
+    "rank": 3,
+    "seed": 43,
+    "amit_f": 8.278009184608644,
+    "evaluations": 1422,
+    "x": [
+     0.9872761622646067,
+     1.4154922426822851,
+     2.63046049598438,
+     2.0266589824495895,
+     0.7084695870655651,
+     2.957785643011448,
+     0.05354308753339865,
+     0.505340896112557,
+     3.6559999414927002,
+     2.731788785333947,
+     1.312667028305441,
+     0.7008253529068043,
+     2.223478690320917,
+     0.367071560873228
+    ],
+    "failed": false,
+    "seconds": 19.414533785999986,
+    "pooled": {
+     "merge-section": {
+      "flow_wape": 0.4075816270060874,
+      "speed_mae_kph": 14.227347255897248,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3614,
+      "abs_flow_error_sum": 1473,
+      "simulated_flow_sum": 2141
+     },
+     "downstream": {
+      "flow_wape": 0.39496748657054,
+      "speed_mae_kph": 8.945138211018453,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3537,
+      "abs_flow_error_sum": 1397,
+      "simulated_flow_sum": 2140
+     }
+    },
+    "objective": 2.4962061293068305,
+    "accounting": [
+     {
+      "requests": 3855,
+      "inserted": 2727,
+      "completed": 2295,
+      "queued_at_end": 1128,
+      "on_road_at_end": 432,
+      "teleports": 0,
+      "collisions": 0,
+      "emergency_stops": 0,
+      "emergency_braking": 1
+     }
+    ]
+   },
+   {
+    "key": "restart-3-rank-3-seed-44",
+    "setting": "full-vtype",
+    "restart": 3,
+    "rank": 3,
+    "seed": 44,
+    "amit_f": 8.278009184608644,
+    "evaluations": 1422,
+    "x": [
+     0.9872761622646067,
+     1.4154922426822851,
+     2.63046049598438,
+     2.0266589824495895,
+     0.7084695870655651,
+     2.957785643011448,
+     0.05354308753339865,
+     0.505340896112557,
+     3.6559999414927002,
+     2.731788785333947,
+     1.312667028305441,
+     0.7008253529068043,
+     2.223478690320917,
+     0.367071560873228
+    ],
+    "failed": false,
+    "seconds": 19.590742972000037,
+    "pooled": {
+     "merge-section": {
+      "flow_wape": 0.40841173215273935,
+      "speed_mae_kph": 14.233260781227795,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3614,
+      "abs_flow_error_sum": 1476,
+      "simulated_flow_sum": 2138
+     },
+     "downstream": {
+      "flow_wape": 0.39638111393836584,
+      "speed_mae_kph": 8.937543192291944,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3537,
+      "abs_flow_error_sum": 1402,
+      "simulated_flow_sum": 2135
+     }
+    },
+    "objective": 2.4998616088278287,
+    "accounting": [
+     {
+      "requests": 3855,
+      "inserted": 2720,
+      "completed": 2291,
+      "queued_at_end": 1135,
+      "on_road_at_end": 429,
+      "teleports": 0,
+      "collisions": 0,
+      "emergency_stops": 0,
+      "emergency_braking": 4
+     }
+    ]
+   },
+   {
+    "key": "restart-3-rank-4-seed-42",
+    "setting": "full-vtype",
+    "restart": 3,
+    "rank": 4,
+    "seed": 42,
+    "amit_f": 8.280203069797938,
+    "evaluations": 1094,
+    "x": [
+     0.7052202794329787,
+     1.7361797693294658,
+     2.5723642891462077,
+     2.014077022604397,
+     0.3452244614600204,
+     2.274678576271981,
+     1.8314829496302991,
+     0.5345052175944147,
+     3.054461706363508,
+     3.3103305988588545,
+     1.4880671507035004,
+     0.45706145926487807,
+     2.197092156329745,
+     0.5083870914313593
+    ],
+    "failed": false,
+    "seconds": 19.86951110200002,
+    "pooled": {
+     "merge-section": {
+      "flow_wape": 0.37216380741560595,
+      "speed_mae_kph": 12.983563070786325,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3614,
+      "abs_flow_error_sum": 1345,
+      "simulated_flow_sum": 2269
+     },
+     "downstream": {
+      "flow_wape": 0.3593440769013288,
+      "speed_mae_kph": 8.878644782784635,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3537,
+      "abs_flow_error_sum": 1271,
+      "simulated_flow_sum": 2266
+     }
+    },
+    "objective": 2.312290199873439,
+    "accounting": [
+     {
+      "requests": 3855,
+      "inserted": 2868,
+      "completed": 2427,
+      "queued_at_end": 987,
+      "on_road_at_end": 441,
+      "teleports": 0,
+      "collisions": 0,
+      "emergency_stops": 0,
+      "emergency_braking": 0
+     }
+    ]
+   },
+   {
+    "key": "restart-3-rank-4-seed-43",
+    "setting": "full-vtype",
+    "restart": 3,
+    "rank": 4,
+    "seed": 43,
+    "amit_f": 8.280203069797938,
+    "evaluations": 1094,
+    "x": [
+     0.7052202794329787,
+     1.7361797693294658,
+     2.5723642891462077,
+     2.014077022604397,
+     0.3452244614600204,
+     2.274678576271981,
+     1.8314829496302991,
+     0.5345052175944147,
+     3.054461706363508,
+     3.3103305988588545,
+     1.4880671507035004,
+     0.45706145926487807,
+     2.197092156329745,
+     0.5083870914313593
+    ],
+    "failed": false,
+    "seconds": 19.743643639000016,
+    "pooled": {
+     "merge-section": {
+      "flow_wape": 0.3724405091311566,
+      "speed_mae_kph": 13.011910037465894,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3614,
+      "abs_flow_error_sum": 1346,
+      "simulated_flow_sum": 2268
+     },
+     "downstream": {
+      "flow_wape": 0.359626802374894,
+      "speed_mae_kph": 8.867153623577785,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3537,
+      "abs_flow_error_sum": 1272,
+      "simulated_flow_sum": 2265
+     }
+    },
+    "objective": 2.3140653688956014,
+    "accounting": [
+     {
+      "requests": 3855,
+      "inserted": 2867,
+      "completed": 2427,
+      "queued_at_end": 988,
+      "on_road_at_end": 440,
+      "teleports": 0,
+      "collisions": 0,
+      "emergency_stops": 0,
+      "emergency_braking": 0
+     }
+    ]
+   },
+   {
+    "key": "restart-3-rank-4-seed-44",
+    "setting": "full-vtype",
+    "restart": 3,
+    "rank": 4,
+    "seed": 44,
+    "amit_f": 8.280203069797938,
+    "evaluations": 1094,
+    "x": [
+     0.7052202794329787,
+     1.7361797693294658,
+     2.5723642891462077,
+     2.014077022604397,
+     0.3452244614600204,
+     2.274678576271981,
+     1.8314829496302991,
+     0.5345052175944147,
+     3.054461706363508,
+     3.3103305988588545,
+     1.4880671507035004,
+     0.45706145926487807,
+     2.197092156329745,
+     0.5083870914313593
+    ],
+    "failed": false,
+    "seconds": 19.71524115399993,
+    "pooled": {
+     "merge-section": {
+      "flow_wape": 0.37410071942446044,
+      "speed_mae_kph": 13.062345750060276,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3614,
+      "abs_flow_error_sum": 1352,
+      "simulated_flow_sum": 2262
+     },
+     "downstream": {
+      "flow_wape": 0.36188860616341534,
+      "speed_mae_kph": 8.898476099433491,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3537,
+      "abs_flow_error_sum": 1280,
+      "simulated_flow_sum": 2257
+     }
+    },
+    "objective": 2.3246899684544813,
+    "accounting": [
+     {
+      "requests": 3855,
+      "inserted": 2862,
+      "completed": 2418,
+      "queued_at_end": 993,
+      "on_road_at_end": 444,
+      "teleports": 0,
+      "collisions": 0,
+      "emergency_stops": 0,
+      "emergency_braking": 0
+     }
+    ]
+   },
+   {
+    "key": "restart-3-rank-5-seed-42",
+    "setting": "full-vtype",
+    "restart": 3,
+    "rank": 5,
+    "seed": 42,
+    "amit_f": 8.302830638253681,
+    "evaluations": 1493,
+    "x": [
+     0.66132393123371,
+     1.7513315238385982,
+     2.9563660083576906,
+     1.3294035336684829,
+     0.37621803171987267,
+     2.2982654399311286,
+     1.0860115072100598,
+     0.5342732628487283,
+     1.5490078976170472,
+     2.7432234021089243,
+     1.3573277611476442,
+     0.5060894321568412,
+     2.4663185820718354,
+     0.3505253188050119
+    ],
+    "failed": false,
+    "seconds": 19.988068908999907,
+    "pooled": {
+     "merge-section": {
+      "flow_wape": 0.3406198118428334,
+      "speed_mae_kph": 12.272388367991471,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3614,
+      "abs_flow_error_sum": 1231,
+      "simulated_flow_sum": 2383
+     },
+     "downstream": {
+      "flow_wape": 0.3282442748091603,
+      "speed_mae_kph": 8.608018369742485,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3537,
+      "abs_flow_error_sum": 1161,
+      "simulated_flow_sum": 2398
+     }
+    },
+    "objective": 2.1587938146400205,
+    "accounting": [
+     {
+      "requests": 3855,
+      "inserted": 3032,
+      "completed": 2562,
+      "queued_at_end": 823,
+      "on_road_at_end": 470,
+      "teleports": 0,
+      "collisions": 0,
+      "emergency_stops": 0,
+      "emergency_braking": 0
+     }
+    ]
+   },
+   {
+    "key": "restart-3-rank-5-seed-43",
+    "setting": "full-vtype",
+    "restart": 3,
+    "rank": 5,
+    "seed": 43,
+    "amit_f": 8.302830638253681,
+    "evaluations": 1493,
+    "x": [
+     0.66132393123371,
+     1.7513315238385982,
+     2.9563660083576906,
+     1.3294035336684829,
+     0.37621803171987267,
+     2.2982654399311286,
+     1.0860115072100598,
+     0.5342732628487283,
+     1.5490078976170472,
+     2.7432234021089243,
+     1.3573277611476442,
+     0.5060894321568412,
+     2.4663185820718354,
+     0.3505253188050119
+    ],
+    "failed": false,
+    "seconds": 19.661564384999917,
+    "pooled": {
+     "merge-section": {
+      "flow_wape": 0.3408965135583841,
+      "speed_mae_kph": 12.326263840577377,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3614,
+      "abs_flow_error_sum": 1232,
+      "simulated_flow_sum": 2382
+     },
+     "downstream": {
+      "flow_wape": 0.32880972575629064,
+      "speed_mae_kph": 8.608121715397186,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3537,
+      "abs_flow_error_sum": 1163,
+      "simulated_flow_sum": 2396
+     }
+    },
+    "objective": 2.1628963433231863,
+    "accounting": [
+     {
+      "requests": 3855,
+      "inserted": 3028,
+      "completed": 2560,
+      "queued_at_end": 827,
+      "on_road_at_end": 468,
+      "teleports": 0,
+      "collisions": 0,
+      "emergency_stops": 0,
+      "emergency_braking": 1
+     }
+    ]
+   },
+   {
+    "key": "restart-3-rank-5-seed-44",
+    "setting": "full-vtype",
+    "restart": 3,
+    "rank": 5,
+    "seed": 44,
+    "amit_f": 8.302830638253681,
+    "evaluations": 1493,
+    "x": [
+     0.66132393123371,
+     1.7513315238385982,
+     2.9563660083576906,
+     1.3294035336684829,
+     0.37621803171987267,
+     2.2982654399311286,
+     1.0860115072100598,
+     0.5342732628487283,
+     1.5490078976170472,
+     2.7432234021089243,
+     1.3573277611476442,
+     0.5060894321568412,
+     2.4663185820718354,
+     0.3505253188050119
+    ],
+    "failed": false,
+    "seconds": 19.797772057999975,
+    "pooled": {
+     "merge-section": {
+      "flow_wape": 0.3408965135583841,
+      "speed_mae_kph": 12.285477561476473,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3614,
+      "abs_flow_error_sum": 1232,
+      "simulated_flow_sum": 2382
+     },
+     "downstream": {
+      "flow_wape": 0.329375176703421,
+      "speed_mae_kph": 8.60552173787023,
+      "paired_flow_minutes": 47,
+      "paired_speed_minutes": 47,
+      "field_flow_sum": 3537,
+      "abs_flow_error_sum": 1165,
+      "simulated_flow_sum": 2396
+     }
+    },
+    "objective": 2.16166944873701,
+    "accounting": [
+     {
+      "requests": 3855,
+      "inserted": 3024,
+      "completed": 2559,
+      "queued_at_end": 831,
+      "on_road_at_end": 465,
+      "teleports": 0,
+      "collisions": 0,
+      "emergency_stops": 0,
+      "emergency_braking": 0
+     }
+    ]
+   }
+  ]
+ },
+ "failures": [],
+ "heavy": {
+  "chunks": [
+   {
+    "chunk": "chunk1",
+    "rc": 3,
+    "seconds": 1104,
+    "peak_tctl_c": 67
+   },
+   {
+    "chunk": "chunk2",
+    "rc": 0,
+    "seconds": 26,
+    "peak_tctl_c": 63
+   },
+   {
+    "chunk": "chunk3",
+    "rc": 0,
+    "seconds": 884,
+    "peak_tctl_c": 67
+   }
+  ],
+  "seconds": 2014,
+  "hours": 0.5594444444444444,
+  "peak_tctl_c": 67
+ },
+ "input_sha256": {
+  "research/v09/results/sumo-calibration-evaluations.jsonl.gz": "6e5f560d20bdb4d378c28a65f26b003ab2d98f916b3a7232d80f95b2b093f895",
+  "research/v09/results/sumo-calibration.json": "c1230dfb28ade7e5599cbd66fb177e6fc853a3c958a59072b993510de26c9ad3",
+  "research/v09/results/sumo-reference.json": "f150700b2b4e3f50a1f4b41f7a02b1619ba0225c8321ba12fa367f4b4492802e",
+  "research/v09/sumo-ankeng.mjs": "351275243d48411f4865cf2f2f5c9902eeb63cb9d01073cf5a0ba231b388727d",
+  "research/ankeng-sumo.py": "c9dc0a013f5ecef291207758cb8b9c81bea033a5733c0ac495165ee5001848ca"
+ }
+}

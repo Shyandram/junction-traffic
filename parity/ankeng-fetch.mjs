@@ -14,6 +14,7 @@ import { fileURLToPath } from "node:url";
 import { gunzipSync } from "node:zlib";
 import { admitStructuralProbe, assertNotPoolDay, createFetcher } from "../research/meso-data-fetch.mjs";
 import { assertUsable, loadLedger } from "./ledger.mjs";
+import { assertUsableV2, loadLedgerV2 } from "./ledger-v2.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, "..");
@@ -101,18 +102,45 @@ export async function archiveBytes(url, fetcher = (archive ??= createFetcher()))
 
 /** Download one day, verify every gzip, then write all files. Existing files are kept, never overwritten. */
 // `fetcher` (default: the shared archive fetcher) or `fetchBytes` (a test stub that bypasses the shared fetcher).
-export async function fetchDay(date, { referenceRawDir, referenceWarmupRawDir, outRoot = join(ROOT, DATA_DIR), fetcher, fetchBytes, concurrency = 4, ledger = loadLedger() } = {}) {
+// `ledgerV2Path` (v0.9, ruling C16) switches the gate to the merged v1 + v2 ledger (parity/ledger-v2.mjs): a day the v2 ledger
+// marks contaminated or lists as an unpromoted alternate is refused for every purpose, a v2 replacement day is admitted for
+// probe_structural. Absent, the default path is the v1 ledger exactly as before. `ledgerPath` only points the v1 side elsewhere (tests).
+export async function fetchDay(date, { referenceRawDir, referenceWarmupRawDir, outRoot = join(ROOT, DATA_DIR), fetcher, fetchBytes, concurrency = 4, ledgerPath, ledger = loadLedger(ledgerPath), ledgerV2Path } = {}) {
   if (/^\d{4}-\d{2}-\d{2}$/.test(date ?? "")) assertNotPoolDay(compact(date));
   // Gate order. Before any download, the day is entered in research/fixtures/g15/data-ledger.json as
   // `role: "holdout"`, `status: "local"`, with every file path listed and `sha256`/`bytes` empty. While any hash is
   // empty, assertUsable refuses every purpose except `probe_structural` (this fetch), and `ledger verify` fails, until
   // `node parity/ledger.mjs fill` writes the hashes. There is no separate `pending` status (Tasks 4+5 rulings).
   // Downloading is a structural probe of a holdout day: only gzip integrity may leave it (pre-flight F4, R10).
-  assertUsable(ledger, `ankeng-${date}`, "probe_structural");
-  // Through the shared fetcher, the probe admits this one holdout day (re-checked against the committed ledger).
-  const release = fetchBytes ? () => {} : admitStructuralProbe(date);
+  // v2 mode: the same entry, in data-ledger-v2.json (`files: null` before the download), is the registration.
+  const v2 = ledgerV2Path ? loadLedgerV2({ ledgerV2Path, ...(ledgerPath ? { ledgerPath } : {}) }) : null;
+  if (v2) assertUsableV2(v2, `ankeng-${date}`, "probe_structural");
+  else assertUsable(ledger, `ankeng-${date}`, "probe_structural");
+  // Through the shared fetcher, the probe admits this one holdout day. The shared fetcher's holdout guard holds the v1 holdout
+  // days and (v0.9 T6) the v2 replacement days, alternates and contaminated days: a v2 day is admitted only here, by the v2
+  // probe, which re-checks the merged ledger (assertUsableV2); a contaminated day or an alternate is never admitted.
+  const release = fetchBytes ? () => {} : admitStructuralProbe(date, v2 ? { ledgerV2: v2 } : undefined);
   try {
     return await download(date, { referenceRawDir, referenceWarmupRawDir, outRoot, concurrency, fetchBytes: fetchBytes ?? ((url) => archiveBytes(url, fetcher)) });
+  } finally {
+    release();
+  }
+}
+
+/**
+ * File names of one registered day's archive directory listing (v0.9 T6 covariate check): names only, from the HTML index.
+ * Same gate as fetchDay (probe_structural, v2 ledger required). No archive file is requested and nothing is parsed.
+ */
+export async function listDay(date, { fetcher, ledgerV2Path, ledgerPath } = {}) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date ?? "")) throw new Error(`G15 fetch: bad date ${date}`);
+  assertNotPoolDay(compact(date));
+  if (!ledgerV2Path) throw new Error("G15 fetch: listDay needs the v2 ledger path");
+  const v2 = loadLedgerV2({ ledgerV2Path, ...(ledgerPath ? { ledgerPath } : {}) });
+  assertUsableV2(v2, `ankeng-${date}`, "probe_structural");
+  const release = admitStructuralProbe(date, { ledgerV2: v2 });
+  try {
+    const html = (await archiveBytes(`${ARCHIVE_BASE}${compact(date)}/`, fetcher)).toString("utf8");
+    return [...html.matchAll(/href="([^"?/][^"]*)"/g)].map(match => match[1]).sort();
   } finally {
     release();
   }
@@ -168,10 +196,17 @@ async function main(argv) {
     return 0;
   }
   const date = flag("--date");
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date ?? "")) { console.error("usage: node parity/ankeng-fetch.mjs --date YYYY-MM-DD | --select"); return 2; }
-  const referenceRawDir = join(ROOT, DATA_DIR, "ankeng-20250428", "raw");
-  const referenceWarmupRawDir = join(ROOT, DATA_DIR, "ankeng-20250428-warmup", "raw");
-  console.log(JSON.stringify(await fetchDay(date, { referenceRawDir, referenceWarmupRawDir })));
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date ?? "")) { console.error("usage: node parity/ankeng-fetch.mjs --date YYYY-MM-DD [--ledger-v2 PATH] [--data-root DIR] [--list] | --select"); return 2; }
+  // --data-root: the data directory that holds the reference day and receives the download (a worktree has no .junction-env).
+  const dataRoot = flag("--data-root") ? resolve(flag("--data-root")) : join(ROOT, DATA_DIR);
+  const ledgerV2Path = flag("--ledger-v2") ? resolve(flag("--ledger-v2")) : undefined;
+  if (argv.includes("--list")) {
+    console.log(JSON.stringify({ date, names: await listDay(date, { ledgerV2Path }) }));
+    return 0;
+  }
+  const referenceRawDir = join(dataRoot, "ankeng-20250428", "raw");
+  const referenceWarmupRawDir = join(dataRoot, "ankeng-20250428-warmup", "raw");
+  console.log(JSON.stringify(await fetchDay(date, { referenceRawDir, referenceWarmupRawDir, outRoot: dataRoot, ledgerV2Path })));
   return 0;
 }
 

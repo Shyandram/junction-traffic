@@ -9,6 +9,11 @@
 #include "roadside_projection.h"
 #include "sweep.h"
 #include "traffic_control.h"
+#include "world/behaviour/parameter_set.h"
+#include "world/behaviour/comfort.h"
+#include "world/behaviour/start_response.h"
+#include "world/behaviour/yellow_decision.h"
+#include "world/behaviour/stop_setback.h"
 
 #include <algorithm>
 #include <array>
@@ -129,6 +134,10 @@ double braking_distance(double speed, double braking, double dt) noexcept {
     return std::max(0.0, dt * steps * (speed - reduction * (steps + 1.0) / 2.0));
 }
 
+// v0.9 T12 (D32): the vehicle's desired-speed factor (closed_loop.behaviour_set), 1 without one. It scales the cruise speed of the arrival (set once
+// where the arrival is built) and the posted lane limits (road_speed_limit); every other cap (incident, rail, junction movement, sight, curve, capability) stays hard.
+double speed_scale(const VehicleProfile& profile) noexcept { return profile.desired_speed_factor > 0 ? profile.desired_speed_factor : 1.0; }
+
 struct RoadLimit {
     double from;
     double until;
@@ -144,7 +153,7 @@ double road_speed_limit(
     double front,
     double cruise,
     double braking,
-    double dt, const RoadLimits* limits = nullptr) {
+    double dt, const RoadLimits* limits = nullptr, double posted_scale = 1.0) {
     if (posted_limits.empty() && !route.has_movement_speed_limits && (!limits || limits->empty())) {
         return std::numeric_limits<double>::infinity();
     }
@@ -158,7 +167,7 @@ double road_speed_limit(
         if (seg->location.kind == SegmentLocation::Kind::Lane) {
             auto it = posted_limits.find(seg->location.lane_id);
             if (it != posted_limits.end()) {
-                cap = it->second;
+                cap = it->second * posted_scale;  // v0.9 T12 (D32): the vehicle's speed factor scales the posted lane limit; 1.0 leaves the bits as they were
                 has_cap = true;
             }
         } else if (seg->has_speed_limit) {
@@ -446,6 +455,8 @@ struct ControlPlan {
     std::unordered_set<std::string> exogenous_sources;
     std::vector<IntrusionActor> intrusion_actors;
     std::vector<double> intrusion_owners;
+    behaviour::StartState* start_state = nullptr;  // v0.9 T11: set when closed_loop.behaviour.start_response is on
+    const behaviour::YellowState* yellow_state = nullptr;  // v0.9 T12: set when closed_loop.behaviour.yellow_decision is on
 };
 
 bool has_stopped(const Agent* agent, const MovementPermit& permit, double dt) {
@@ -573,18 +584,14 @@ void append_json_string(std::string& out, const std::string& text) {
 bool willing_to_roll(const StopCompliance& config,const Agent& agent,bool phase_1b) {
     const auto probability = config.probabilities.find(agent.type);
     if (probability == config.probabilities.end()) return false;
-    std::string text = "[";
-    if (phase_1b) text += "\"g27-engine-streams-v1\"," + std::to_string(config.seed) + ",\"engine.corridor.stop_compliance\",";
-    else text += "\"corridor-stop-compliance-v1\"," + std::to_string(config.seed) + ",";
-    append_json_string(text,agent.id);
-    text += phase_1b ? ",[]]" : "]";
-    const auto digest = detail::sha256_bytes(reinterpret_cast<const std::uint8_t*>(text.data()),text.size());
     double fraction;
     if (phase_1b) {
-        const std::uint64_t hi = (std::uint64_t(digest[0]) << 24) | (std::uint64_t(digest[1]) << 16) | (std::uint64_t(digest[2]) << 8) | digest[3];
-        const std::uint64_t lo = (std::uint64_t(digest[4]) << 24) | (std::uint64_t(digest[5]) << 16) | (std::uint64_t(digest[6]) << 8) | digest[7];
-        fraction = (static_cast<double>(hi * 1048576ULL + (lo >> 12)) + 0.5) / 4503599627370496.0;
+        fraction = engine_uniform(config.seed,"engine.corridor.stop_compliance",agent.id);
     } else {
+        std::string text = "[\"corridor-stop-compliance-v1\"," + std::to_string(config.seed) + ",";
+        append_json_string(text,agent.id);
+        text += "]";
+        const auto digest = detail::sha256_bytes(reinterpret_cast<const std::uint8_t*>(text.data()),text.size());
         const std::uint64_t word = std::uint64_t(digest[0]) | (std::uint64_t(digest[1]) << 8) | (std::uint64_t(digest[2]) << 16) | (std::uint64_t(digest[3]) << 24);
         fraction = static_cast<double>(word) / 4294967296.0;
     }
@@ -673,6 +680,9 @@ std::optional<std::pair<double, double>> joint_single_lane_span(const JointSingl
 struct GateResult {
     double gap = std::numeric_limits<double>::infinity();
     std::string reason;
+    std::string light;  // v0.9 batch 4: the signal state at the moment, set with reason "signal"
+    GateResult(double g = std::numeric_limits<double>::infinity(), std::string r = {}, std::string l = {})
+        : gap(g), reason(std::move(r)), light(std::move(l)) {}
 };
 
 void plan_pullover(Agent& agent, const Scenario& scenario, double cap,
@@ -802,6 +812,16 @@ void reserve_emergency_peer(RoadOccupancyIndex& occupied, SegmentIntervalsMap& m
         {bounds.min-passage.offset,bounds.max-passage.offset,0});
 }
 
+DrivingWeather driving_weather(const Scenario& scenario, const Agent& agent, int64_t tick);
+
+// v0.9 T11 (D28; research/corridor-world.mjs signalSetbackGate, C-13 and C-14): a vehicle held by a red or yellow signal stops `setback` short of
+// its stop line, where setback is its drawn distance capped at the comfortable stop (min(drawn, seen - v^2 / (2 b))). The gate is the distance to
+// that line while the front is upstream of it and within the horizon; past it the ordinary stop-line gate applies. It holds only where the ordinary
+// signal gate of gate_ahead would hold (same exceptions: right turn on red, an emergency vehicle's priority, a red entry window).
+std::optional<GateResult> signal_setback_gate(const Scenario& scenario, const Route& route, const Agent& agent, const RouteTransition& tr,
+    const MovementPermit& permit, const std::unordered_map<std::string, SignalStateSnapshot>& signal_states, const ControlPlan* plan,
+    int64_t tick, double front, double horizon);
+
 GateResult gate_ahead(
     const Route& route,
     const std::string& agent_id,
@@ -854,6 +874,11 @@ GateResult gate_ahead(
                 return {std::max(0.0, hold - front), section.source == "uncontrolled" ? "single_lane_yield" : "single_lane_control"};
             }
         }
+        // v0.9 T12 (D24): a vehicle that chose to go at the yellow onset is held by neither signal gate of this movement until its front crosses the line.
+        const bool committed = agent && plan && plan->yellow_state && plan->yellow_state->committed(agent->id, tr.movement_id);
+        if (scenario.signal_stop && agent && !committed) {  // v0.9 T11 (D28)
+            if (const auto setback = signal_setback_gate(scenario, route, *agent, tr, permit, signal_states, plan, tick, front, horizon)) return *setback;
+        }
         if (tr.entry > front + horizon) break;
         const double gap = std::max(0.0, tr.entry - front);
         if (plan && permit.rail >= 0 && plan->rail_crossings[permit.rail].phase != "open") {
@@ -899,13 +924,13 @@ GateResult gate_ahead(
                 const auto hold = plan->yields.find(agent_id);
                 if (hold != plan->yields.end() && hold->second == permit.key) return {gap, "yield"};
             }
-        } else if (!permit.signal_group_id.empty() && !signal_proceeds(signal)) {
+        } else if (!committed && !permit.signal_group_id.empty() && !signal_proceeds(signal)) {
             const auto* window = agent && agent->red_entry ? &*agent->red_entry : nullptr;
             const auto priority = plan ? plan->emergency_red.find(agent_id) : decltype(plan->emergency_red)::const_iterator{};
             const bool emergency = plan && priority != plan->emergency_red.end() && priority->second == permit.key &&
                 (signal == "red" || signal == "yellow");
             if (!right_turn && !emergency && !(signal == "red" && window && plan && window->movement == permit.movement_id &&
-                window->tick <= plan->tick && plan->tick < window->until)) return {gap,"signal"};
+                window->tick <= plan->tick && plan->tick < window->until)) return {gap,"signal",signal};
         }
         if (entering && !permit.conflict_keys.empty()) {
             return {gap, "conflict"};
@@ -919,10 +944,12 @@ GateResult gate_ahead(
                 }
             }
         }
-        const double required = tr.exit + length_m - tr.entry +
+        // C-106: a concurrent-followers movement measures its receiving room from the exit (corridor-world.mjs:1104)
+        const double start = permit.concurrent_followers ? tr.exit : tr.entry;
+        const double required = permit.concurrent_followers ? length_m : tr.exit + length_m - tr.entry +
             (permit.rail >= 0 ? scenario.rail_crossings[permit.rail].exit_buffer : 0);
         const double ahead = query_room_ahead(
-            occupied, meta, owners, route, agent_id, tr.entry, required, gap_m).room;
+            occupied, meta, owners, route, agent_id, start, required, gap_m).room;
         if (ahead < required - kTolerance) {
             return {gap, "downstream_queue"};
         }
@@ -1016,7 +1043,7 @@ double required_transfer_room_req(const ArrivalRequest& req, double center) noex
 double admission_buffer(const Scenario& scenario, const ArrivalRequest& req, double braking) {
     const auto& interaction = scenario.interaction;
     if (!interaction.longitudinal()) return 0.0;
-    return interaction.response_buffer(sample_reaction_traits(interaction.seed, req.id, interaction.params), braking);
+    return interaction.response_buffer(sample_reaction_traits(interaction.seed, req.id, interaction.params_for(req.type), interaction.keys), braking);
 }
 
 // The highest speed from which the car can stop within `room`. Without a buffer this is the instant-braking speed sqrt(2 b room); with one it is
@@ -1143,7 +1170,7 @@ bool try_admit_to_road(
     if (speed > 0.0 && !scenario.oracle_entry &&
         (scenario.any_posted_limits() || req.route.has_movement_speed_limits)) {
         const double limit = road_speed_limit(
-            scenario.posted_for(req.type), req.route, rear, front, speed, braking, scenario.dt);
+            scenario.posted_for(req.type), req.route, rear, front, speed, braking, scenario.dt, nullptr, speed_scale(req.profile));
         speed = std::min(speed, limit);
     }
     if (demand && speed < requested - kDemandSpeedTolerance) {
@@ -1645,6 +1672,34 @@ DrivingWeather driving_weather(const Scenario& scenario, const Agent& agent, int
     return conditions;
 }
 
+std::optional<GateResult> signal_setback_gate(const Scenario& scenario, const Route& route, const Agent& agent, const RouteTransition& tr,
+    const MovementPermit& permit, const std::unordered_map<std::string, SignalStateSnapshot>& signal_states, const ControlPlan* plan,
+    int64_t tick, double front, double horizon) {
+    if (permit.signal_group_id.empty()) return std::nullopt;
+    const auto signal = control_signal(signal_states, permit);
+    if (signal != "red" && signal != "yellow") return std::nullopt;
+    const double drawn = scenario.signal_stop->setback(agent.id, agent.type, scenario.legacy_draws);
+    if (!(drawn > 0)) return std::nullopt;
+    const double grip = driving_weather(scenario, agent, tick).grip;
+    const double braking = braking_capability(agent.profile, scenario.phase_1b, grip);
+    // D15: the comfortable deceleration is the vehicle's own trait when one was drawn (closed_loop.behaviour_set), else the capability.
+    const double comfortable = behaviour::preferred_braking(braking, agent.profile.comfort_decel_mps2, grip);  // T12: the same value the planner reads
+    const double setback = behaviour::comfort_gated_setback(drawn, tr.entry - front, agent.speed, comfortable);
+    if (!setback) return std::nullopt;
+    const double target = std::max(route_part_at(route, std::max(0.0, tr.entry - kTolerance * 2)).offset, tr.entry - setback);
+    if (!(front <= target + kTolerance && target <= front + horizon)) return std::nullopt;
+    if (junction_active(scenario, permit, signal_states)) return std::nullopt;
+    const bool right_turn = plan && can_turn_on_red(permit, signal_states, plan->tick);
+    const auto priority = plan ? plan->emergency_red.find(agent.id) : decltype(plan->emergency_red)::const_iterator{};
+    const bool emergency = plan && priority != plan->emergency_red.end() && priority->second == permit.key;
+    const auto* window = agent.red_entry ? &*agent.red_entry : nullptr;
+    if (right_turn || emergency ||
+        (signal == "red" && window && plan && window->movement == permit.movement_id && window->tick <= plan->tick && plan->tick < window->until)) {
+        return std::nullopt;
+    }
+    return GateResult{std::max(0.0, target - front), "signal", signal};
+}
+
 // Rejoin the planned path as the agent moves, without snapping a stopped agent back into overlap.
 Pose end_traffic_pose(Agent& agent, const Pose& start) {
     Pose end = compute_agent_pose(agent);
@@ -1736,10 +1791,11 @@ struct ContactOperand {
     bool physical = false;
     std::string event_type;
     bool exogenous = false;
+    std::string light;  // batch 4: signal state on a red_overrun offer; empty elsewhere and under pre-g27
 
     void offer(double distance, const char* origin, const std::string& why, const std::string& key,
-               const char* type, bool touches = false, const std::string& other_id = {}) {
-        if (distance < room) *this = {distance, origin, why, key, other_id, touches, type};
+               const char* type, bool touches = false, const std::string& other_id = {}, const std::string& state = {}) {
+        if (distance < room) *this = {distance, origin, why, key, other_id, touches, type, false, state};
     }
 };
 
@@ -1753,9 +1809,9 @@ void offer_body(ContactOperand& contact, double distance, const OccupancyInterva
 }
 
 void offer_gate(ContactOperand& contact, double distance, const std::string& reason,
-                const std::string& movement) {
+                const std::string& movement, const std::string& light) {
     if (reason == "pedestrian_crossing") contact.offer(distance, "closedGate", reason, movement, "pedestrian_crossing_overrun");
-    if (reason == "signal") contact.offer(distance, "closedGate", reason, movement, "red_overrun");
+    if (reason == "signal") contact.offer(distance, "closedGate", reason, movement, "red_overrun", false, {}, light);
     if (reason == "conflict") contact.offer(distance, "gateAhead", reason, movement, "conflict_overrun");
     if (reason == "downstream_queue") {
         contact.offer(distance, "canReceive", reason, movement, "downstream_queue_overrun");
@@ -1801,6 +1857,7 @@ void record_longitudinal(Agent& updated, const Agent& agent, bool phase_1b, bool
                 ev.overrun_exogenous = contact.exogenous || !updated.infeasible_constraint.empty();
                 ev.overrun_physical = contact.physical;
                 ev.contact_room_m = contact.room;
+                ev.light = contact.light;
             }
         }
         if (gap_intrusion) {
@@ -2211,10 +2268,10 @@ std::vector<RoomResult> recognize_intrusions(const Scenario& scenario, const Age
         const bool seen = response.detected_intrusions.count(actor.id) != 0;
         double edge_noise = 0, speed_noise = 0;
         if (!projection.in_lane && config.distraction_probability > 0 &&
-            interaction_draw("distraction", config.seed, agent.id, actor.id) < config.distraction_probability) {
-            edge_noise = (2 * interaction_draw("intrusion-edge-noise", config.seed, agent.id, actor.id) - 1) *
+            interaction_draw("distraction", config.seed, agent.id, actor.id, config.keys) < config.distraction_probability) {
+            edge_noise = (2 * interaction_draw("intrusion-edge-noise", config.seed, agent.id, actor.id, config.keys) - 1) *
                 config.edge_noise_half_width_m;
-            speed_noise = (2 * interaction_draw("intrusion-speed-noise", config.seed, agent.id, actor.id) - 1) *
+            speed_noise = (2 * interaction_draw("intrusion-speed-noise", config.seed, agent.id, actor.id, config.keys) - 1) *
                 config.speed_noise_half_width_mps;
         }
         const bool inbound = !projection.in_lane && detects_lateral_intrusion(projection.predicted_edge,
@@ -2290,7 +2347,7 @@ std::optional<SidestepState> select_sidestep(const Agent& agent, const Scenario&
     const double limit = *lane_width / 2 - half - margin;
     const double left = nearest.leader.max_lateral + half + margin;
     const double right = nearest.leader.min_lateral - half - margin;
-    const double draw = interaction_draw("in-lane-sidestep", scenario.interaction.seed, agent.id, nearest.leader.id);
+    const double draw = interaction_draw("in-lane-sidestep", scenario.interaction.seed, agent.id, nearest.leader.id, scenario.interaction.keys);
     const double probability = agent.interaction_response->traits.sidestep_probability;
     for (double target : left <= -right ? std::array{left, right} : std::array{right, left}) {
         const double shift = target - agent.lateral_offset_m;
@@ -2370,13 +2427,13 @@ Agent advance_scalar_agent(
 
     double road_cap = road_speed_limit(
         scenario.posted_for(agent.type), agent.route, agent.position - envelope, agent.position + envelope,
-        std::max(cruise, agent.speed), braking, dt, &control_plan.road_limits);
+        std::max(cruise, agent.speed), braking, dt, &control_plan.road_limits, speed_scale(agent.profile));
     if (agent.has_lane_change &&
         (scenario.any_posted_limits() || agent.lane_change.route.has_movement_speed_limits || !control_plan.road_limits.empty())) {
         const double target = LaneChangeSystem::target_position(agent.lane_change, agent.position);
         const double target_cap = road_speed_limit(
             scenario.posted_for(agent.type), agent.lane_change.route, target - envelope, target + envelope,
-            std::max(cruise, agent.speed) * ratio, braking * ratio, dt, &control_plan.road_limits) / ratio;
+            std::max(cruise, agent.speed) * ratio, braking * ratio, dt, &control_plan.road_limits, speed_scale(agent.profile)) / ratio;
         road_cap = std::min(road_cap, target_cap);
     }
 
@@ -2508,7 +2565,10 @@ Agent advance_scalar_agent(
         std::max(agent.speed - braking * dt, road_cap),
         std::max(agent.speed - braking * dt, std::min(cap_limit, filter_cap)),
     });
-    const double horizon = free_speed * dt + (free_speed * free_speed) / (2.0 * braking) + free_speed * safety_buffer;
+    // v0.9 T12 (D15; corridor-world.mjs :1867, :2317): the planner brakes at the comfortable deceleration of the vehicle when it has a trait, so it looks as far
+    // ahead as that stop needs. Without a trait preferred == braking and the expressions are the ones before.
+    const double preferred = behaviour::preferred_braking(braking, agent.profile.comfort_decel_mps2, weather.grip);
+    const double horizon = free_speed * dt + (free_speed * free_speed) / (2.0 * preferred) + free_speed * safety_buffer;
     const double normal_headway = leader_headway(scenario, agent.speed, &agent.profile);
     const double headway = std::max(normal_headway, safety_buffer);
     const double following_horizon = scenario.has_leader_braking
@@ -2706,7 +2766,7 @@ Agent advance_scalar_agent(
                 ? std::max(0.0, leader.speed_mps - leader.braking_mps2 * dt) * dt : 0.0;
             offer_body(contact, std::max(0.0, physical_nearest.raw + leader_travel), &leader);
         }
-        if (gate.gap < contact.room) offer_gate(contact, gate.gap, gate.reason, next_gate_id(agent));
+        if (gate.gap < contact.room) offer_gate(contact, gate.gap, gate.reason, next_gate_id(agent), scenario.legacy_draws ? std::string() : gate.light);
         contact.offer(boundary_gap, "room", "boundary_queue", "route_end", "boundary_overrun", true);
         contact.offer(merge_gap, "room", "merge_queue", merge_target, "merge_overrun");
         contact.offer(target_spacing, "room", "lane_change_target", agent.id, "lane_change_target_overrun", true);
@@ -2722,7 +2782,7 @@ Agent advance_scalar_agent(
         room,
         stopping_room,
         braking,
-        braking,
+        preferred,
         dt,
         kTolerance,
         inf,
@@ -2739,6 +2799,16 @@ Agent advance_scalar_agent(
         response && interaction.jerk ? response->traits.brake_jerk_mps3 : 0.0,
         response ? response->brake_mps2 : 0.0,
     });
+    // v0.9 T11 (D29; corridor-world.mjs asksStartResponse): a vehicle that would start this step stays at rest while its start response lasts.
+    bool start_held = false;
+    if (control_plan.start_state && !step_res.rest_held &&
+        (step_res.next_speed > kTolerance ||
+         (!(step_res.safety_brake || step_res.overrun || step_res.gap_intrusion) && step_res.planned_speed > kTolerance)) &&
+        control_plan.start_state->hold(scenario, agent, decision_tick, signal_states, events)) {
+        start_held = true;
+        step_res.next_speed = 0;
+        step_res.next_position = step_res.held_position;
+    }
     if (delayed && contact.exogenous && step_res.next_position - agent.position > contact.room + kTolerance) {
         step_res.overrun = true;
         step_res.gap_intrusion = false;
@@ -2937,7 +3007,7 @@ Agent advance_scalar_agent(
             ++updated.transit_index;
         }
     }
-    updated.wait = (step_res.next_speed == 0.0 && !std::isinf(room)) ? reason : std::string{};
+    updated.wait = start_held ? "queue_start_response" : (step_res.next_speed == 0.0 && !std::isinf(room)) ? reason : std::string{};
     LaneChangeSystem::finish_step(updated, decision_tick, events, agent.position);
     return updated;
 }
@@ -3327,6 +3397,8 @@ Observation World::reset(const Scenario& scenario) {
     physics_objects_.clear();
     crash_ = {};
     tolerated_touch_streaks_.clear();
+    start_state_.reset();  // v0.9 T11
+    yellow_state_.reset();  // v0.9 T12
     if (scenario.external_flow) {
         for (const auto& req : scenario.requests) {
             reserved_ids_.insert(req.id);
@@ -3486,21 +3558,27 @@ std::vector<std::string> World::project_swept_lanes(
 }
 
 void World::refresh_signals(const std::unordered_map<std::string, std::string>* external_overrides) {
-    signal_states_.clear();
-    if (!scenario_) return;
+    signal_states_ = signals_at(tick_, external_overrides);
+}
+
+// The signal states of `tick`: the scenario's plan with faults, fail-safe fallbacks and the external overrides (v0.9 T11: factored out of refresh_signals).
+std::unordered_map<std::string, SignalStateSnapshot> World::signals_at(
+    int64_t tick, const std::unordered_map<std::string, std::string>* external_overrides) const {
+    std::unordered_map<std::string, SignalStateSnapshot> signals;
+    if (!scenario_) return signals;
     for (const auto& group : scenario_->signal_groups) {
         if (external_overrides) {
             auto ov_it = external_overrides->find(group.id);
             if (ov_it != external_overrides->end()) {
-                signal_states_.emplace(group.id, SignalStateSnapshot{
-                    group.id, ov_it->second, true, tick_, tick_ + 1, "external"
+                signals.emplace(group.id, SignalStateSnapshot{
+                    group.id, ov_it->second, true, tick, tick + 1, "external"
                 });
                 continue;
             }
         }
-        auto signal = signal_state_at(*scenario_,group.id,tick_);
+        auto signal = signal_state_at(*scenario_,group.id,tick);
         for (const auto& fault : scenario_->signal_faults) {
-            if (fault.group != group.id || tick_ < fault.from || tick_ >= fault.until) continue;
+            if (fault.group != group.id || tick < fault.from || tick >= fault.until) continue;
             signal.commanded = signal.state;
             signal.state = fault.state;
             signal.fault_id = fault.id;
@@ -3511,7 +3589,7 @@ void World::refresh_signals(const std::unordered_map<std::string, std::string>* 
             break;
         }
         for (const auto& fallback : scenario_->signal_fallbacks) {
-            if (tick_ < fallback.from || tick_ >= fallback.until) continue;
+            if (tick < fallback.from || tick >= fallback.until) continue;
             const auto display = fallback.displays.find(group.id);
             if (display == fallback.displays.end()) continue;
             if (signal.commanded.empty()) signal.commanded = signal.state;
@@ -3523,8 +3601,9 @@ void World::refresh_signals(const std::unordered_map<std::string, std::string>* 
             signal.until_tick = fallback.until;
             break;
         }
-        signal_states_.emplace(group.id,std::move(signal));
+        signals.emplace(group.id,std::move(signal));
     }
+    return signals;
 }
 
 void World::advance_external_pedestrians(const StepActions& actions, int64_t tick, std::vector<WorldEvent>& events) {
@@ -3758,6 +3837,7 @@ ArrivalRequest World::prepare_external_arrival(const ExternalArrivalInput& in, i
     req.end_lane_id = in.end_lane_id;
     req.cruise_mps = in.desired_mps;
     req.profile = *base_profile;
+    if (scenario_->behaviour_set) scenario_->behaviour_set->apply(req.profile, req.id, req.type, scenario_->dt);  // v0.9 T10
     req.boundary_external = scenario_->synchronous_boundary;
     req.response_role = in.response_role;
     req.response_to = in.response_to;
@@ -3798,6 +3878,7 @@ ArrivalRequest World::prepare_external_arrival(const ExternalArrivalInput& in, i
         throw std::runtime_error("Invalid entry speed for " + req.id);
     }
 
+    apply_desired_speed_factor(req);  // v0.9 T12 (D32)
     resolve_arrival_route(*scenario_, req, in.route_lane_ids);
     req.explicit_route = !in.route_lane_ids.empty();
     if (req.has_entry_front) {
@@ -5186,7 +5267,7 @@ StepResult World::step(const StepActions& actions_in) {
     if (interaction.perception()) {
         for (auto& agent : agents_) {
             if (!agent.interaction_response) {
-                agent.interaction_response = ReactionState{sample_reaction_traits(interaction.seed, agent.id, interaction.params), 0, {}, {}};
+                agent.interaction_response = ReactionState{sample_reaction_traits(interaction.seed, agent.id, interaction.params_for(agent.type), interaction.keys), 0, {}, {}};
             }
             const auto cap = actions.speed_caps.find(agent.id);
             const auto target = actions.target_speeds.find(agent.id);
@@ -5282,6 +5363,16 @@ StepResult World::step(const StepActions& actions_in) {
     start_poses.reserve(agents_.size());
     for (const auto& agent : agents_) {
         start_poses.push_back(compute_agent_pose(agent, false));
+    }
+    if (scenario_->start_response) {  // v0.9 T11 (D29): the start response sees the frame of tick_ and the signals of the next tick (a green onset opens a window)
+        start_state_.observe(*scenario_, agents_, start_poses, tick_, signal_states_,
+            signals_at(tick_ + 1, actions.signals.empty() ? nullptr : &actions.signals), events);
+    }
+
+    if (scenario_->yellow_decision) {  // v0.9 T12 (D24): the yellow decision sees the frame of tick_ and the signals of tick_ (N-115 (a))
+        yellow_state_.observe(*scenario_, agents_, tick_, signal_states_, [&](const Agent& agent) {
+            return braking_capability(agent.profile, scenario_->phase_1b, driving_weather(*scenario_, agent, tick_).grip);
+        }, events);
     }
 
     struct RequestOutcome {
@@ -5447,6 +5538,8 @@ StepResult World::step(const StepActions& actions_in) {
     control_plan.intrusion_owners = std::move(intrusion_owners);
     junction_alternating_ = control_plan.junction_alternating;
     control_plan.tick = tick_;
+    if (scenario_->start_response) control_plan.start_state = &start_state_;  // v0.9 T11
+    if (scenario_->yellow_decision) control_plan.yellow_state = &yellow_state_;  // v0.9 T12
     plan_yield_approaches(control_plan,*scenario_,signal_states_,agents_,occupied,meta,owners);
     if (!scenario_->emergency_passages.empty() && !emergency_warnings_.empty()) {
         for (const auto& driver : agents_) {
@@ -5852,6 +5945,9 @@ StepResult World::step(const StepActions& actions_in) {
     };
     auto can_batch = [&](const Agent& a) {
         if (a.lateral || actions.lateral_targets.count(a.id) || needs_interaction_scalar(a)) return false;
+        if (scenario_->signal_stop || scenario_->start_response || scenario_->yellow_decision) return false;  // v0.9 T11, T12: these live on the scalar path only
+        if ((a.profile.comfort_decel_mps2 > 0 && a.profile.comfort_decel_mps2 < a.profile.braking_mps2) ||
+            (a.profile.desired_speed_factor > 0 && a.profile.desired_speed_factor != 1.0 && scenario_->any_posted_limits())) return false;  // v0.9 T12: D15, D32 traits that change the plan
         if (!control_plan.emergency_red.empty() || !emergency_priority_.empty() || scenario_->has_yield_rules || flashing_stop || !scenario_->path_conflicts.empty() || !scenario_->rail_crossings.empty() || a.parking || a.failure || a.transit_index < a.transit_stops.size() || scenario_->stop_compliance || a.red_entry || !scenario_->emergency_passages.empty()) return false;
         return scenario_->crosswalks.empty() && incident_blocks.empty() && control_plan.road_limits.empty() && control_plan.closed_lanes.empty() && scenario_->single_lanes.empty() && scenario_->waiting_areas.empty() && scenario_->lane_filtering.empty() && scenario_->junctions.empty() && !has_stop_rules && !a.has_lane_change && !a.has_lane_change_intent && !a.required_transfer &&
                !is_controlled_longitudinal(a) && !(scenario_->phase_1b && scenario_->merge_guard && !scenario_->merge_guard->empty());
@@ -6078,6 +6174,7 @@ StepResult World::step(const StepActions& actions_in) {
         std::vector<double> merges;
         std::vector<double> merge_states;
         std::vector<std::string> gate_reasons(count, "queue");
+        std::vector<std::string> gate_lights(count);
         std::vector<double> jobs(count * centered_job_stride, 0.0);
         std::size_t sweep_capacity = 0;
 
@@ -6189,6 +6286,7 @@ StepResult World::step(const StepActions& actions_in) {
                     if (sig_it == signal_states_.end() || !signal_proceeds(sig_it->second.state)) {
                         gate_gap = std::max(0.0, tr.entry - front);
                         gate_reasons[k] = "signal";
+                        gate_lights[k] = sig_it == signal_states_.end() ? "unknown" : sig_it->second.state;
                         break;
                     }
                     auto conf_it = conflict_ranges.find(permit.key);
@@ -6203,8 +6301,8 @@ StepResult World::step(const StepActions& actions_in) {
                     }
                     gates.push_back(tr.entry);
                     gates.push_back(tr.exit);
-                    gates.push_back(tr.entry);
-                    gates.push_back(tr.exit + agent.profile.length_m - tr.entry);
+                    gates.push_back(permit.concurrent_followers ? tr.exit : tr.entry);  // C-106: CheckStart, as corridor-world.mjs:1759
+                    gates.push_back(permit.concurrent_followers ? agent.profile.length_m : tr.exit + agent.profile.length_m - tr.entry);
                     gates.push_back(static_cast<double>(permit.key));
                     gates.push_back(static_cast<double>(conf_it->second.first));
                     gates.push_back(static_cast<double>(conf_it->second.second));
@@ -6382,7 +6480,8 @@ StepResult World::step(const StepActions& actions_in) {
                         movement = scenario_->permits[static_cast<std::size_t>(gates[gate_row * centered_gate_stride + 4])].movement_id;
                     }
                     offer_gate(contact, contact_room,
-                        gate_flag == 16 ? "conflict" : gate_flag == 8 ? "downstream_queue" : gate_reasons[k], movement);
+                        gate_flag == 16 ? "conflict" : gate_flag == 8 ? "downstream_queue" : gate_reasons[k], movement,
+                        scenario_->legacy_draws ? std::string() : gate_lights[k]);
                 }
                 if (contact_winner == 3) {
                     contact.offer(contact_room, "room", "boundary_queue", "route_end", "boundary_overrun", true);

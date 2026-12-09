@@ -1,0 +1,119 @@
+{
+ "schema": "v09-budget-v1",
+ "measured": {
+  "a03_clip_s": [
+   0.10363570699999991,
+   0.09878880549999985,
+   0.11186147199999982
+  ],
+  "a03_sum_s": 0.31428598449999956,
+  "a02_clip_s": [
+   0.27389950649999995,
+   0.23080942950000008,
+   0.22494060300000035
+  ],
+  "a02_sum_s": 0.7296495390000004,
+  "ankeng_calibration_day_s": 86.0215712555,
+  "ankeng_development_days": [
+   {
+    "day": "ankeng-2025-04-21",
+    "seconds": 89.36363832850004
+   },
+   {
+    "day": "ankeng-2025-04-28",
+    "seconds": 73.96079081300012
+   }
+  ]
+ },
+ "constants": {
+  "max_evaluations_per_restart": 1500,
+  "hours": 8,
+  "restarts": 3,
+  "min_evaluations_per_dimension": 40,
+  "seeds_per_candidate": 3
+ },
+ "dimensions": [
+  8,
+  12
+ ],
+ "readings": [
+  {
+   "name": "candidate = 3 seeds x (A03-01..03 + Ankeng calibration day)",
+   "t_eval_s": 259.00757172000004,
+   "n_per_restart": 37,
+   "decisions": [
+    {
+     "d": 8,
+     "floor": 320,
+     "n": 37,
+     "runs_de": false,
+     "max_supported_dimension": 0
+    },
+    {
+     "d": 12,
+     "floor": 480,
+     "n": 37,
+     "runs_de": false,
+     "max_supported_dimension": 0
+    }
+   ]
+  },
+  {
+   "name": "candidate = 3 seeds x A03-01..03 only (Ankeng calibration day scored at the end)",
+   "t_eval_s": 0.9428579534999987,
+   "n_per_restart": 1500,
+   "decisions": [
+    {
+     "d": 8,
+     "floor": 320,
+     "n": 1500,
+     "runs_de": true,
+     "max_supported_dimension": 37
+    },
+    {
+     "d": 12,
+     "floor": 480,
+     "n": 1500,
+     "runs_de": true,
+     "max_supported_dimension": 37
+    }
+   ]
+  },
+  {
+   "name": "one simulation = the Ankeng calibration day",
+   "t_eval_s": 86.0215712555,
+   "n_per_restart": 111,
+   "decisions": [
+    {
+     "d": 8,
+     "floor": 320,
+     "n": 111,
+     "runs_de": false,
+     "max_supported_dimension": 2
+    },
+    {
+     "d": 12,
+     "floor": 480,
+     "n": 111,
+     "runs_de": false,
+     "max_supported_dimension": 2
+    }
+   ]
+  }
+ ],
+ "locked_reading": "candidate = 3 seeds x (A03-01..03 + Ankeng calibration day)",
+ "heavy_hours": {
+  "t15_junction_de": 7.986066794700001,
+  "t14_sumo_calibration_equal_budget": 8.129692841133751,
+  "t16_confirmation": 5.7428786341333335,
+  "t23_holdout": 1.4781372987027779,
+  "t24_us101_single_run": 0.5,
+  "t19_puding": 0.5,
+  "t7_baseline": 0.27821103991166685,
+  "total_cpu_hours": 24.614986608581532,
+  "limit_days": 3,
+  "limit_hours": 72,
+  "within_limit": true,
+  "margin_factor_to_limit": 2.9250472951668645
+ }
+}

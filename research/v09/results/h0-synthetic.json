@@ -1,0 +1,812 @@
+{
+  "schema": "v09-h0-synthetic",
+  "register": [
+    "K-520",
+    "K-531",
+    "T22-6"
+  ],
+  "note": "synthetic draws only; no dataset and no simulation was read or run; labelled_A06 is the registered claim scope (protocol-v2 holdout_plan); the other two scenarios say what the odds would be if the report-only suites were labelled too",
+  "protocol_sha256": "5413c486d753ded2a8114e9c88c46db87682c8c9fbef2d9e5c969cd3cb6452cf",
+  "draws": 10000,
+  "seed": 42,
+  "rng": "parity/stats.mjs createLcg + Box-Muller",
+  "upper_multiplier": 1.645,
+  "suites": {
+    "amit": [
+      "headway_w1_s",
+      "sub_half_second_share",
+      "lead_mae_s",
+      "exit_flow_wape_car",
+      "exit_flow_wape_motorcycle",
+      "travel_time_mae_s"
+    ],
+    "ankeng_report_only_would_be": [
+      "flow_wape",
+      "speed_mae_kph"
+    ]
+  },
+  "registered": {
+    "rule": "s_m = sqrt(2) * delta_m / 1.96; U = theta + 1.645 * s_m",
+    "per_measure": {
+      "amit-A06": [
+        {
+          "measure": "headway_w1_s",
+          "delta": 0.1627567042970338,
+          "s": 0.11743507070612888,
+          "upper_minus_theta": 0.193180691311582,
+          "empirical": {
+            "pass": 0.3983,
+            "equivalent-within-δ": 0,
+            "worse": 0.5005,
+            "insufficient_data": 0.1012
+          },
+          "analytic": {
+            "pass": 0.3977903594302214,
+            "equivalent-within-δ": 0,
+            "worse": 0.5000000150000002,
+            "insufficient_data": 0.10220962556977836
+          }
+        },
+        {
+          "measure": "sub_half_second_share",
+          "delta": 0.018723149238774585,
+          "s": 0.01350945488969924,
+          "upper_minus_theta": 0.02222305329355525,
+          "empirical": {
+            "pass": 0.4009,
+            "equivalent-within-δ": 0,
+            "worse": 0.4968,
+            "insufficient_data": 0.1023
+          },
+          "analytic": {
+            "pass": 0.3977903594302214,
+            "equivalent-within-δ": 0,
+            "worse": 0.5000000150000002,
+            "insufficient_data": 0.10220962556977836
+          }
+        },
+        {
+          "measure": "lead_mae_s",
+          "delta": 0.4093201075508144,
+          "s": 0.2953398201277427,
+          "upper_minus_theta": 0.4858340041101367,
+          "empirical": {
+            "pass": 0.4009,
+            "equivalent-within-δ": 0,
+            "worse": 0.493,
+            "insufficient_data": 0.1061
+          },
+          "analytic": {
+            "pass": 0.3977903594302214,
+            "equivalent-within-δ": 0,
+            "worse": 0.5000000150000002,
+            "insufficient_data": 0.10220962556977836
+          }
+        },
+        {
+          "measure": "exit_flow_wape_car",
+          "delta": 0.1,
+          "s": 0.07215375318230079,
+          "upper_minus_theta": 0.11869292398488479,
+          "empirical": {
+            "pass": 0.4011,
+            "equivalent-within-δ": 0,
+            "worse": 0.5039,
+            "insufficient_data": 0.095
+          },
+          "analytic": {
+            "pass": 0.3977903594302214,
+            "equivalent-within-δ": 0,
+            "worse": 0.5000000150000002,
+            "insufficient_data": 0.10220962556977836
+          }
+        },
+        {
+          "measure": "exit_flow_wape_motorcycle",
+          "delta": 0.09532904689863822,
+          "s": 0.06878348521028317,
+          "upper_minus_theta": 0.11314883317091581,
+          "empirical": {
+            "pass": 0.4113,
+            "equivalent-within-δ": 0,
+            "worse": 0.4862,
+            "insufficient_data": 0.1025
+          },
+          "analytic": {
+            "pass": 0.3977903594302214,
+            "equivalent-within-δ": 0,
+            "worse": 0.5000000150000002,
+            "insufficient_data": 0.10220962556977836
+          }
+        },
+        {
+          "measure": "travel_time_mae_s",
+          "delta": 0.5214067279588122,
+          "s": 0.3762145235673118,
+          "upper_minus_theta": 0.6188728912682279,
+          "empirical": {
+            "pass": 0.394,
+            "equivalent-within-δ": 0,
+            "worse": 0.5018,
+            "insufficient_data": 0.1042
+          },
+          "analytic": {
+            "pass": 0.3977903594302214,
+            "equivalent-within-δ": 0,
+            "worse": 0.5000000150000002,
+            "insufficient_data": 0.10220962556977836
+          }
+        }
+      ],
+      "amit-A04": [
+        {
+          "measure": "headway_w1_s",
+          "delta": 0.1627567042970338,
+          "s": 0.11743507070612888,
+          "upper_minus_theta": 0.193180691311582,
+          "empirical": {
+            "pass": 0.3974,
+            "equivalent-within-δ": 0,
+            "worse": 0.5022,
+            "insufficient_data": 0.1004
+          },
+          "analytic": {
+            "pass": 0.3977903594302214,
+            "equivalent-within-δ": 0,
+            "worse": 0.5000000150000002,
+            "insufficient_data": 0.10220962556977836
+          }
+        },
+        {
+          "measure": "sub_half_second_share",
+          "delta": 0.018723149238774585,
+          "s": 0.01350945488969924,
+          "upper_minus_theta": 0.02222305329355525,
+          "empirical": {
+            "pass": 0.4002,
+            "equivalent-within-δ": 0,
+            "worse": 0.4943,
+            "insufficient_data": 0.1055
+          },
+          "analytic": {
+            "pass": 0.3977903594302214,
+            "equivalent-within-δ": 0,
+            "worse": 0.5000000150000002,
+            "insufficient_data": 0.10220962556977836
+          }
+        },
+        {
+          "measure": "lead_mae_s",
+          "delta": 0.4093201075508144,
+          "s": 0.2953398201277427,
+          "upper_minus_theta": 0.4858340041101367,
+          "empirical": {
+            "pass": 0.3994,
+            "equivalent-within-δ": 0,
+            "worse": 0.5007,
+            "insufficient_data": 0.0999
+          },
+          "analytic": {
+            "pass": 0.3977903594302214,
+            "equivalent-within-δ": 0,
+            "worse": 0.5000000150000002,
+            "insufficient_data": 0.10220962556977836
+          }
+        },
+        {
+          "measure": "exit_flow_wape_car",
+          "delta": 0.1,
+          "s": 0.07215375318230079,
+          "upper_minus_theta": 0.11869292398488479,
+          "empirical": {
+            "pass": 0.3917,
+            "equivalent-within-δ": 0,
+            "worse": 0.5068,
+            "insufficient_data": 0.1015
+          },
+          "analytic": {
+            "pass": 0.3977903594302214,
+            "equivalent-within-δ": 0,
+            "worse": 0.5000000150000002,
+            "insufficient_data": 0.10220962556977836
+          }
+        },
+        {
+          "measure": "exit_flow_wape_motorcycle",
+          "delta": 0.09532904689863822,
+          "s": 0.06878348521028317,
+          "upper_minus_theta": 0.11314883317091581,
+          "empirical": {
+            "pass": 0.3888,
+            "equivalent-within-δ": 0,
+            "worse": 0.5081,
+            "insufficient_data": 0.1031
+          },
+          "analytic": {
+            "pass": 0.3977903594302214,
+            "equivalent-within-δ": 0,
+            "worse": 0.5000000150000002,
+            "insufficient_data": 0.10220962556977836
+          }
+        },
+        {
+          "measure": "travel_time_mae_s",
+          "delta": 0.5214067279588122,
+          "s": 0.3762145235673118,
+          "upper_minus_theta": 0.6188728912682279,
+          "empirical": {
+            "pass": 0.4005,
+            "equivalent-within-δ": 0,
+            "worse": 0.5057,
+            "insufficient_data": 0.0938
+          },
+          "analytic": {
+            "pass": 0.3977903594302214,
+            "equivalent-within-δ": 0,
+            "worse": 0.5000000150000002,
+            "insufficient_data": 0.10220962556977836
+          }
+        }
+      ],
+      "amit-A05": [
+        {
+          "measure": "headway_w1_s",
+          "delta": 0.1627567042970338,
+          "s": 0.11743507070612888,
+          "upper_minus_theta": 0.193180691311582,
+          "empirical": {
+            "pass": 0.4011,
+            "equivalent-within-δ": 0,
+            "worse": 0.4949,
+            "insufficient_data": 0.104
+          },
+          "analytic": {
+            "pass": 0.3977903594302214,
+            "equivalent-within-δ": 0,
+            "worse": 0.5000000150000002,
+            "insufficient_data": 0.10220962556977836
+          }
+        },
+        {
+          "measure": "sub_half_second_share",
+          "delta": 0.018723149238774585,
+          "s": 0.01350945488969924,
+          "upper_minus_theta": 0.02222305329355525,
+          "empirical": {
+            "pass": 0.3928,
+            "equivalent-within-δ": 0,
+            "worse": 0.5081,
+            "insufficient_data": 0.0991
+          },
+          "analytic": {
+            "pass": 0.3977903594302214,
+            "equivalent-within-δ": 0,
+            "worse": 0.5000000150000002,
+            "insufficient_data": 0.10220962556977836
+          }
+        },
+        {
+          "measure": "lead_mae_s",
+          "delta": 0.4093201075508144,
+          "s": 0.2953398201277427,
+          "upper_minus_theta": 0.4858340041101367,
+          "empirical": {
+            "pass": 0.3902,
+            "equivalent-within-δ": 0,
+            "worse": 0.5032,
+            "insufficient_data": 0.1066
+          },
+          "analytic": {
+            "pass": 0.3977903594302214,
+            "equivalent-within-δ": 0,
+            "worse": 0.5000000150000002,
+            "insufficient_data": 0.10220962556977836
+          }
+        },
+        {
+          "measure": "exit_flow_wape_car",
+          "delta": 0.1,
+          "s": 0.07215375318230079,
+          "upper_minus_theta": 0.11869292398488479,
+          "empirical": {
+            "pass": 0.4003,
+            "equivalent-within-δ": 0,
+            "worse": 0.499,
+            "insufficient_data": 0.1007
+          },
+          "analytic": {
+            "pass": 0.3977903594302214,
+            "equivalent-within-δ": 0,
+            "worse": 0.5000000150000002,
+            "insufficient_data": 0.10220962556977836
+          }
+        },
+        {
+          "measure": "exit_flow_wape_motorcycle",
+          "delta": 0.09532904689863822,
+          "s": 0.06878348521028317,
+          "upper_minus_theta": 0.11314883317091581,
+          "empirical": {
+            "pass": 0.3967,
+            "equivalent-within-δ": 0,
+            "worse": 0.5004,
+            "insufficient_data": 0.1029
+          },
+          "analytic": {
+            "pass": 0.3977903594302214,
+            "equivalent-within-δ": 0,
+            "worse": 0.5000000150000002,
+            "insufficient_data": 0.10220962556977836
+          }
+        },
+        {
+          "measure": "travel_time_mae_s",
+          "delta": 0.5214067279588122,
+          "s": 0.3762145235673118,
+          "upper_minus_theta": 0.6188728912682279,
+          "empirical": {
+            "pass": 0.4011,
+            "equivalent-within-δ": 0,
+            "worse": 0.4985,
+            "insufficient_data": 0.1004
+          },
+          "analytic": {
+            "pass": 0.3977903594302214,
+            "equivalent-within-δ": 0,
+            "worse": 0.5000000150000002,
+            "insufficient_data": 0.10220962556977836
+          }
+        }
+      ],
+      "ankeng-replacement": [
+        {
+          "measure": "flow_wape",
+          "delta": 0.012815151105442337,
+          "s": 0.009246612498559754,
+          "upper_minus_theta": 0.015210677560130795,
+          "empirical": {
+            "pass": 0.3982,
+            "equivalent-within-δ": 0,
+            "worse": 0.4952,
+            "insufficient_data": 0.1066
+          },
+          "analytic": {
+            "pass": 0.3977903594302214,
+            "equivalent-within-δ": 0,
+            "worse": 0.5000000150000002,
+            "insufficient_data": 0.10220962556977836
+          }
+        },
+        {
+          "measure": "speed_mae_kph",
+          "delta": 0.858095737186094,
+          "s": 0.6191482802770986,
+          "upper_minus_theta": 1.018498921055827,
+          "empirical": {
+            "pass": 0.3996,
+            "equivalent-within-δ": 0,
+            "worse": 0.4957,
+            "insufficient_data": 0.1047
+          },
+          "analytic": {
+            "pass": 0.3977903594302214,
+            "equivalent-within-δ": 0,
+            "worse": 0.5000000150000002,
+            "insufficient_data": 0.10220962556977836
+          }
+        }
+      ]
+    },
+    "scenarios": {
+      "labelled_A06": {
+        "all_pass": 0.0038,
+        "all_pass_or_equivalent": 0.0038,
+        "no_worse": 0.016,
+        "no_worse_and_no_insufficient": 0.0038
+      },
+      "all_amit_holdouts": {
+        "all_pass": 0,
+        "all_pass_or_equivalent": 0,
+        "no_worse": 0,
+        "no_worse_and_no_insufficient": 0
+      },
+      "all_amit_plus_ankeng": {
+        "all_pass": 0,
+        "all_pass_or_equivalent": 0,
+        "no_worse": 0,
+        "no_worse_and_no_insufficient": 0
+      }
+    },
+    "analytic_scenarios": {
+      "labelled_A06": {
+        "all_pass": 0.003962100815473702,
+        "all_pass_or_equivalent": 0.003962100815473702,
+        "no_worse": 0.015624997187500165,
+        "no_worse_and_no_insufficient": 0.003962100815473702
+      },
+      "all_amit_holdouts": {
+        "all_pass": 6.219802088456575e-8,
+        "all_pass_or_equivalent": 6.219802088456575e-8,
+        "no_worse": 0.0000038146952056889685,
+        "no_worse_and_no_insufficient": 6.219802088456575e-8
+      },
+      "all_amit_plus_ankeng": {
+        "all_pass": 9.842038807834329e-9,
+        "all_pass_or_equivalent": 9.842038807834329e-9,
+        "no_worse": 9.53673744201814e-7,
+        "no_worse_and_no_insufficient": 9.842038807834329e-9
+      }
+    }
+  },
+  "sensitivity_realised_width": {
+    "rule": "not registered; s_m = w_m / 1.96 and U = theta + w_m with w_m = U - theta of the A02 confirmation contrast of the same measure (development data already reported)",
+    "widths": {
+      "headway_w1_s": 0.06782230236913955,
+      "sub_half_second_share": 0.004718514963716331,
+      "lead_mae_s": 0.1566869002306318,
+      "exit_flow_wape_car": 0.05860149984730062,
+      "exit_flow_wape_motorcycle": 0.04317303749109666,
+      "travel_time_mae_s": 0.6462081712553709
+    },
+    "per_measure": {
+      "amit-A06": [
+        {
+          "measure": "headway_w1_s",
+          "delta": 0.1627567042970338,
+          "s": 0.03460321549445896,
+          "upper_minus_theta": 0.06782230236913955,
+          "empirical": {
+            "pass": 0.51,
+            "equivalent-within-δ": 0.4862,
+            "worse": 0.0038,
+            "insufficient_data": 0
+          },
+          "analytic": {
+            "pass": 0.49999998499999976,
+            "equivalent-within-δ": 0.49696074110116684,
+            "worse": 0.0030392738988334056,
+            "insufficient_data": 0
+          }
+        },
+        {
+          "measure": "sub_half_second_share",
+          "delta": 0.018723149238774585,
+          "s": 0.0024074055937328216,
+          "upper_minus_theta": 0.004718514963716331,
+          "empirical": {
+            "pass": 0.4994,
+            "equivalent-within-δ": 0.5006,
+            "worse": 0,
+            "insufficient_data": 0
+          },
+          "analytic": {
+            "pass": 0.49999998499999976,
+            "equivalent-within-δ": 0.5000000120099634,
+            "worse": 2.990036884753522e-9,
+            "insufficient_data": 0
+          }
+        },
+        {
+          "measure": "lead_mae_s",
+          "delta": 0.4093201075508144,
+          "s": 0.07994229603603664,
+          "upper_minus_theta": 0.1566869002306318,
+          "empirical": {
+            "pass": 0.5054,
+            "equivalent-within-δ": 0.494,
+            "worse": 0.0006,
+            "insufficient_data": 0
+          },
+          "analytic": {
+            "pass": 0.49999998499999976,
+            "equivalent-within-δ": 0.4992116958094315,
+            "worse": 0.0007883191905687648,
+            "insufficient_data": 0
+          }
+        },
+        {
+          "measure": "exit_flow_wape_car",
+          "delta": 0.1,
+          "s": 0.02989872441188807,
+          "upper_minus_theta": 0.05860149984730062,
+          "empirical": {
+            "pass": 0.5075,
+            "equivalent-within-δ": 0.4112,
+            "worse": 0.0813,
+            "insufficient_data": 0
+          },
+          "analytic": {
+            "pass": 0.49999998499999976,
+            "equivalent-within-δ": 0.41691632203827345,
+            "worse": 0.0830836929617268,
+            "insufficient_data": 0
+          }
+        },
+        {
+          "measure": "exit_flow_wape_motorcycle",
+          "delta": 0.09532904689863822,
+          "s": 0.022027059944437072,
+          "upper_minus_theta": 0.04317303749109666,
+          "empirical": {
+            "pass": 0.4968,
+            "equivalent-within-δ": 0.4935,
+            "worse": 0.0097,
+            "insufficient_data": 0
+          },
+          "analytic": {
+            "pass": 0.49999998499999976,
+            "equivalent-within-δ": 0.49105328242856294,
+            "worse": 0.0089467325714373,
+            "insufficient_data": 0
+          }
+        },
+        {
+          "measure": "travel_time_mae_s",
+          "delta": 0.5214067279588122,
+          "s": 0.3296980465588627,
+          "upper_minus_theta": 0.6462081712553709,
+          "empirical": {
+            "pass": 0.3487,
+            "equivalent-within-δ": 0,
+            "worse": 0.5107,
+            "insufficient_data": 0.1406
+          },
+          "analytic": {
+            "pass": 0.352517504420363,
+            "equivalent-within-δ": 0,
+            "worse": 0.5000000150000002,
+            "insufficient_data": 0.14748248057963675
+          }
+        }
+      ],
+      "amit-A04": [
+        {
+          "measure": "headway_w1_s",
+          "delta": 0.1627567042970338,
+          "s": 0.03460321549445896,
+          "upper_minus_theta": 0.06782230236913955,
+          "empirical": {
+            "pass": 0.4989,
+            "equivalent-within-δ": 0.4987,
+            "worse": 0.0024,
+            "insufficient_data": 0
+          },
+          "analytic": {
+            "pass": 0.49999998499999976,
+            "equivalent-within-δ": 0.49696074110116684,
+            "worse": 0.0030392738988334056,
+            "insufficient_data": 0
+          }
+        },
+        {
+          "measure": "sub_half_second_share",
+          "delta": 0.018723149238774585,
+          "s": 0.0024074055937328216,
+          "upper_minus_theta": 0.004718514963716331,
+          "empirical": {
+            "pass": 0.4999,
+            "equivalent-within-δ": 0.5001,
+            "worse": 0,
+            "insufficient_data": 0
+          },
+          "analytic": {
+            "pass": 0.49999998499999976,
+            "equivalent-within-δ": 0.5000000120099634,
+            "worse": 2.990036884753522e-9,
+            "insufficient_data": 0
+          }
+        },
+        {
+          "measure": "lead_mae_s",
+          "delta": 0.4093201075508144,
+          "s": 0.07994229603603664,
+          "upper_minus_theta": 0.1566869002306318,
+          "empirical": {
+            "pass": 0.4983,
+            "equivalent-within-δ": 0.501,
+            "worse": 0.0007,
+            "insufficient_data": 0
+          },
+          "analytic": {
+            "pass": 0.49999998499999976,
+            "equivalent-within-δ": 0.4992116958094315,
+            "worse": 0.0007883191905687648,
+            "insufficient_data": 0
+          }
+        },
+        {
+          "measure": "exit_flow_wape_car",
+          "delta": 0.1,
+          "s": 0.02989872441188807,
+          "upper_minus_theta": 0.05860149984730062,
+          "empirical": {
+            "pass": 0.4971,
+            "equivalent-within-δ": 0.4215,
+            "worse": 0.0814,
+            "insufficient_data": 0
+          },
+          "analytic": {
+            "pass": 0.49999998499999976,
+            "equivalent-within-δ": 0.41691632203827345,
+            "worse": 0.0830836929617268,
+            "insufficient_data": 0
+          }
+        },
+        {
+          "measure": "exit_flow_wape_motorcycle",
+          "delta": 0.09532904689863822,
+          "s": 0.022027059944437072,
+          "upper_minus_theta": 0.04317303749109666,
+          "empirical": {
+            "pass": 0.5025,
+            "equivalent-within-δ": 0.4884,
+            "worse": 0.0091,
+            "insufficient_data": 0
+          },
+          "analytic": {
+            "pass": 0.49999998499999976,
+            "equivalent-within-δ": 0.49105328242856294,
+            "worse": 0.0089467325714373,
+            "insufficient_data": 0
+          }
+        },
+        {
+          "measure": "travel_time_mae_s",
+          "delta": 0.5214067279588122,
+          "s": 0.3296980465588627,
+          "upper_minus_theta": 0.6462081712553709,
+          "empirical": {
+            "pass": 0.3586,
+            "equivalent-within-δ": 0,
+            "worse": 0.498,
+            "insufficient_data": 0.1434
+          },
+          "analytic": {
+            "pass": 0.352517504420363,
+            "equivalent-within-δ": 0,
+            "worse": 0.5000000150000002,
+            "insufficient_data": 0.14748248057963675
+          }
+        }
+      ],
+      "amit-A05": [
+        {
+          "measure": "headway_w1_s",
+          "delta": 0.1627567042970338,
+          "s": 0.03460321549445896,
+          "upper_minus_theta": 0.06782230236913955,
+          "empirical": {
+            "pass": 0.4962,
+            "equivalent-within-δ": 0.5,
+            "worse": 0.0038,
+            "insufficient_data": 0
+          },
+          "analytic": {
+            "pass": 0.49999998499999976,
+            "equivalent-within-δ": 0.49696074110116684,
+            "worse": 0.0030392738988334056,
+            "insufficient_data": 0
+          }
+        },
+        {
+          "measure": "sub_half_second_share",
+          "delta": 0.018723149238774585,
+          "s": 0.0024074055937328216,
+          "upper_minus_theta": 0.004718514963716331,
+          "empirical": {
+            "pass": 0.4921,
+            "equivalent-within-δ": 0.5079,
+            "worse": 0,
+            "insufficient_data": 0
+          },
+          "analytic": {
+            "pass": 0.49999998499999976,
+            "equivalent-within-δ": 0.5000000120099634,
+            "worse": 2.990036884753522e-9,
+            "insufficient_data": 0
+          }
+        },
+        {
+          "measure": "lead_mae_s",
+          "delta": 0.4093201075508144,
+          "s": 0.07994229603603664,
+          "upper_minus_theta": 0.1566869002306318,
+          "empirical": {
+            "pass": 0.5026,
+            "equivalent-within-δ": 0.4969,
+            "worse": 0.0005,
+            "insufficient_data": 0
+          },
+          "analytic": {
+            "pass": 0.49999998499999976,
+            "equivalent-within-δ": 0.4992116958094315,
+            "worse": 0.0007883191905687648,
+            "insufficient_data": 0
+          }
+        },
+        {
+          "measure": "exit_flow_wape_car",
+          "delta": 0.1,
+          "s": 0.02989872441188807,
+          "upper_minus_theta": 0.05860149984730062,
+          "empirical": {
+            "pass": 0.4995,
+            "equivalent-within-δ": 0.4208,
+            "worse": 0.0797,
+            "insufficient_data": 0
+          },
+          "analytic": {
+            "pass": 0.49999998499999976,
+            "equivalent-within-δ": 0.41691632203827345,
+            "worse": 0.0830836929617268,
+            "insufficient_data": 0
+          }
+        },
+        {
+          "measure": "exit_flow_wape_motorcycle",
+          "delta": 0.09532904689863822,
+          "s": 0.022027059944437072,
+          "upper_minus_theta": 0.04317303749109666,
+          "empirical": {
+            "pass": 0.5072,
+            "equivalent-within-δ": 0.4829,
+            "worse": 0.0099,
+            "insufficient_data": 0
+          },
+          "analytic": {
+            "pass": 0.49999998499999976,
+            "equivalent-within-δ": 0.49105328242856294,
+            "worse": 0.0089467325714373,
+            "insufficient_data": 0
+          }
+        },
+        {
+          "measure": "travel_time_mae_s",
+          "delta": 0.5214067279588122,
+          "s": 0.3296980465588627,
+          "upper_minus_theta": 0.6462081712553709,
+          "empirical": {
+            "pass": 0.3515,
+            "equivalent-within-δ": 0,
+            "worse": 0.5064,
+            "insufficient_data": 0.1421
+          },
+          "analytic": {
+            "pass": 0.352517504420363,
+            "equivalent-within-δ": 0,
+            "worse": 0.5000000150000002,
+            "insufficient_data": 0.14748248057963675
+          }
+        }
+      ]
+    },
+    "scenarios": {
+      "labelled_A06": {
+        "all_pass": 0.011,
+        "all_pass_or_equivalent": 0.3155,
+        "no_worse": 0.4435,
+        "no_worse_and_no_insufficient": 0.3155
+      },
+      "all_amit_holdouts": {
+        "all_pass": 0,
+        "all_pass_or_equivalent": 0.0311,
+        "no_worse": 0.0896,
+        "no_worse_and_no_insufficient": 0.0311
+      }
+    },
+    "analytic_scenarios": {
+      "labelled_A06": {
+        "all_pass": 0.011016170360710613,
+        "all_pass_or_equivalent": 0.31911185054224367,
+        "no_worse": 0.45261843308121225,
+        "no_worse_and_no_insufficient": 0.31911185054224367
+      },
+      "all_amit_holdouts": {
+        "all_pass": 0.0000013368784740248495,
+        "all_pass_or_equivalent": 0.032495917043077506,
+        "no_worse": 0.0927249719082469,
+        "no_worse_and_no_insufficient": 0.032495917043077506
+      }
+    }
+  }
+}

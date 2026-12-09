@@ -1,0 +1,5750 @@
+{
+ "schema": "v09-t16a-rescore-junction-v1",
+ "rows": [
+  {
+   "key": "restart-1-rank-1",
+   "restart": 1,
+   "rank": 1,
+   "f_logged": 18.18615097718178,
+   "x": [
+    0.3112748296223581,
+    1.2080496164265715,
+    0.5109592739398068,
+    0.5027834977954626,
+    4.47243048393284,
+    1.0824909954372923,
+    2.577082392621728,
+    0.6983781574904759,
+    0.2478723183990591
+   ],
+   "f": 18.18615097718178,
+   "per_seed_j": {
+    "42": 18.204218373788375,
+    "43": 18.25407859411799,
+    "44": 18.18615097718178,
+    "45": 18.460965293363078,
+    "46": 18.045843867796236,
+    "47": 18.38396868153506,
+    "48": 18.36729985758822,
+    "49": 18.34682017172221,
+    "50": 18.02609917053393,
+    "51": 18.172843109410973
+   },
+   "detail": {
+    "42": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.3252032520325204,
+       "exit_flow_wape_motorcycle": 0.6593406593406593,
+       "lead_mae_s": 2.0889231256,
+       "headway_median_abs_diff_s": 2.21924750666665,
+       "headway_w1_s": 3.112817307466329,
+       "travel_time_mae_s": 9.840532818530306
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.6666666666666667,
+       "lead_mae_s": 4.303653219,
+       "headway_median_abs_diff_s": 1.2230632849999938,
+       "headway_w1_s": 2.303709006863067,
+       "travel_time_mae_s": 9.1540377257563
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.5128205128205129,
+       "lead_mae_s": 4.1764235007999995,
+       "headway_median_abs_diff_s": 0.530572986666682,
+       "headway_w1_s": 2.9039579865490173,
+       "travel_time_mae_s": 7.519035988956838
+      },
+      "collisions": 0
+     }
+    },
+    "43": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.3252032520325204,
+       "exit_flow_wape_motorcycle": 0.6593406593406593,
+       "lead_mae_s": 2.2493053736000004,
+       "headway_median_abs_diff_s": 2.2242943933333,
+       "headway_w1_s": 3.0891564498716124,
+       "travel_time_mae_s": 10.175196852083335
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.6666666666666667,
+       "lead_mae_s": 3.8209707965,
+       "headway_median_abs_diff_s": 1.1963530050000002,
+       "headway_w1_s": 2.3392464507172104,
+       "travel_time_mae_s": 9.414325242991593
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.5128205128205129,
+       "lead_mae_s": 4.096343420799999,
+       "headway_median_abs_diff_s": 0.3432948500000155,
+       "headway_w1_s": 2.816663048220353,
+       "travel_time_mae_s": 7.76040523572662
+      },
+      "collisions": 0
+     }
+    },
+    "44": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.3252032520325204,
+       "exit_flow_wape_motorcycle": 0.9523809523809523,
+       "lead_mae_s": 1.3042807072000007,
+       "headway_median_abs_diff_s": 2.396878754999996,
+       "headway_w1_s": 3.2211009543125693,
+       "travel_time_mae_s": 9.888965667712123
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.6666666666666667,
+       "lead_mae_s": 3.7168084365,
+       "headway_median_abs_diff_s": 1.1737433616666637,
+       "headway_w1_s": 2.343285363244824,
+       "travel_time_mae_s": 9.455797622126047
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.5128205128205129,
+       "lead_mae_s": 4.4166637408,
+       "headway_median_abs_diff_s": 0.3669031666666811,
+       "headway_w1_s": 2.8895416114640486,
+       "travel_time_mae_s": 7.854762588302152
+      },
+      "collisions": 0
+     }
+    },
+    "45": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.3252032520325204,
+       "exit_flow_wape_motorcycle": 0.7326007326007327,
+       "lead_mae_s": 2.1449510788,
+       "headway_median_abs_diff_s": 2.2223953649999713,
+       "headway_w1_s": 3.079557453049943,
+       "travel_time_mae_s": 9.883107811515156
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.6666666666666667,
+       "lead_mae_s": 3.7668584865,
+       "headway_median_abs_diff_s": 1.322064936666667,
+       "headway_w1_s": 2.3904074715562125,
+       "travel_time_mae_s": 9.45529239766386
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.6837606837606838,
+       "lead_mae_s": 4.2815518807999995,
+       "headway_median_abs_diff_s": 0.3289472116666836,
+       "headway_w1_s": 2.94516442279365,
+       "travel_time_mae_s": 8.08171645636691
+      },
+      "collisions": 0
+     }
+    },
+    "46": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.3252032520325204,
+       "exit_flow_wape_motorcycle": 0.7326007326007327,
+       "lead_mae_s": 1.8858337652000003,
+       "headway_median_abs_diff_s": 2.295698583333324,
+       "headway_w1_s": 3.1482417012649857,
+       "travel_time_mae_s": 9.89048764775
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.6666666666666667,
+       "lead_mae_s": 4.294848923,
+       "headway_median_abs_diff_s": 1.3544578766666682,
+       "headway_w1_s": 2.2224514267416766,
+       "travel_time_mae_s": 8.89656368646218
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.5128205128205129,
+       "lead_mae_s": 4.056303380799999,
+       "headway_median_abs_diff_s": 0.47689616500001664,
+       "headway_w1_s": 2.894407874435835,
+       "travel_time_mae_s": 7.411399835964026
+      },
+      "collisions": 0
+     }
+    },
+    "47": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.3252032520325204,
+       "exit_flow_wape_motorcycle": 0.8058608058608059,
+       "lead_mae_s": 2.0336923752000002,
+       "headway_median_abs_diff_s": 2.1861987666666494,
+       "headway_w1_s": 3.106250751066428,
+       "travel_time_mae_s": 9.870120710492426
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.6666666666666667,
+       "lead_mae_s": 4.3674590855,
+       "headway_median_abs_diff_s": 1.3264131199999993,
+       "headway_w1_s": 2.254325183165823,
+       "travel_time_mae_s": 9.646024557672266
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.5128205128205129,
+       "lead_mae_s": 4.096343420799999,
+       "headway_median_abs_diff_s": 0.3133799633333467,
+       "headway_w1_s": 2.849774242246498,
+       "travel_time_mae_s": 7.718723058431662
+      },
+      "collisions": 0
+     }
+    },
+    "48": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.3252032520325204,
+       "exit_flow_wape_motorcycle": 0.7326007326007327,
+       "lead_mae_s": 2.203947546,
+       "headway_median_abs_diff_s": 2.2258721516666453,
+       "headway_w1_s": 3.1211924671155984,
+       "travel_time_mae_s": 9.430988615371215
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.6666666666666667,
+       "lead_mae_s": 4.3900192,
+       "headway_median_abs_diff_s": 1.057679190000016,
+       "headway_w1_s": 2.330837299256,
+       "travel_time_mae_s": 9.92612613685714
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.5128205128205129,
+       "lead_mae_s": 4.0563033808,
+       "headway_median_abs_diff_s": 0.5961699333333452,
+       "headway_w1_s": 2.934340855299718,
+       "travel_time_mae_s": 7.518482060294969
+      },
+      "collisions": 0
+     }
+    },
+    "49": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.3252032520325204,
+       "exit_flow_wape_motorcycle": 0.6593406593406593,
+       "lead_mae_s": 1.5974993836000007,
+       "headway_median_abs_diff_s": 2.2113234166666462,
+       "headway_w1_s": 3.1092829229167056,
+       "travel_time_mae_s": 10.244178180204544
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.6666666666666667,
+       "lead_mae_s": 3.8310014574999998,
+       "headway_median_abs_diff_s": 1.2941966049999998,
+       "headway_w1_s": 2.317542012331942,
+       "travel_time_mae_s": 9.959625541747897
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.5128205128205129,
+       "lead_mae_s": 4.2565035808000005,
+       "headway_median_abs_diff_s": 0.45003957666668093,
+       "headway_w1_s": 2.829887830272641,
+       "travel_time_mae_s": 7.702699343949645
+      },
+      "collisions": 0
+     }
+    },
+    "50": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.3252032520325204,
+       "exit_flow_wape_motorcycle": 0.7326007326007327,
+       "lead_mae_s": 2.1224120448,
+       "headway_median_abs_diff_s": 2.2057899166666437,
+       "headway_w1_s": 3.053693894475912,
+       "travel_time_mae_s": 9.40808240968939
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.4583333333333335,
+       "lead_mae_s": 4.2300030920000005,
+       "headway_median_abs_diff_s": 1.0823611266666688,
+       "headway_w1_s": 2.331038227901596,
+       "travel_time_mae_s": 9.66953967779831
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.5128205128205129,
+       "lead_mae_s": 4.1363834608,
+       "headway_median_abs_diff_s": 0.47163361666668163,
+       "headway_w1_s": 2.825160468397757,
+       "travel_time_mae_s": 7.440592172302158
+      },
+      "collisions": 0
+     }
+    },
+    "51": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.3252032520325204,
+       "exit_flow_wape_motorcycle": 0.6593406593406593,
+       "lead_mae_s": 2.3997210376,
+       "headway_median_abs_diff_s": 2.23566083999998,
+       "headway_w1_s": 3.0232739330082756,
+       "travel_time_mae_s": 9.842142281265152
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.6666666666666667,
+       "lead_mae_s": 3.8714423665,
+       "headway_median_abs_diff_s": 1.2110533533333343,
+       "headway_w1_s": 2.3228505876903642,
+       "travel_time_mae_s": 9.444623358092432
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.5128205128205129,
+       "lead_mae_s": 4.1363834608,
+       "headway_median_abs_diff_s": 0.4113520016666798,
+       "headway_w1_s": 2.901989925241592,
+       "travel_time_mae_s": 7.481355519525177
+      },
+      "collisions": 0
+     }
+    }
+   },
+   "nulls": []
+  },
+  {
+   "key": "restart-1-rank-2",
+   "restart": 1,
+   "rank": 2,
+   "f_logged": 18.65729134877697,
+   "x": [
+    0.6175176286702955,
+    0.8247934984168405,
+    0.5255895497080928,
+    0.6358904112012169,
+    3.7772751202746804,
+    1.2711641391126067,
+    2.2156221064150716,
+    1.1868543353611516,
+    0.2075511592764115
+   ],
+   "f": 18.65729134877697,
+   "per_seed_j": {
+    "42": 19.011834947352092,
+    "43": 19.16031061092188,
+    "44": 18.65729134877697,
+    "45": 19.36735284739115,
+    "46": 19.599387858831587,
+    "47": 19.463314521128805,
+    "48": 18.968974704306607,
+    "49": 19.741264896984607,
+    "50": 18.666799468800182,
+    "51": 19.194954796099573
+   },
+   "detail": {
+    "42": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.3252032520325204,
+       "exit_flow_wape_motorcycle": 0.6593406593406593,
+       "lead_mae_s": 1.9194748719999999,
+       "headway_median_abs_diff_s": 2.3431924599999774,
+       "headway_w1_s": 3.3130539083473622,
+       "travel_time_mae_s": 9.823412869151516
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.6666666666666667,
+       "lead_mae_s": 4.9323363874999995,
+       "headway_median_abs_diff_s": 0.8772552233333405,
+       "headway_w1_s": 2.3398792872738134,
+       "travel_time_mae_s": 9.626531304865544
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.5128205128205129,
+       "lead_mae_s": 4.0867427432,
+       "headway_median_abs_diff_s": 0.8279158100000128,
+       "headway_w1_s": 3.0864892224575127,
+       "travel_time_mae_s": 8.622540090417267
+      },
+      "collisions": 0
+     }
+    },
+    "43": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.6504065040650407,
+       "exit_flow_wape_motorcycle": 0.6593406593406593,
+       "lead_mae_s": 2.5074656672,
+       "headway_median_abs_diff_s": 2.2728914933333044,
+       "headway_w1_s": 3.3379818952300764,
+       "travel_time_mae_s": 9.761890820212116
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.6666666666666667,
+       "lead_mae_s": 3.8974631855000004,
+       "headway_median_abs_diff_s": 1.2815634566666745,
+       "headway_w1_s": 2.5355152664374927,
+       "travel_time_mae_s": 10.125375999764703
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.5128205128205129,
+       "lead_mae_s": 3.9666226232,
+       "headway_median_abs_diff_s": 0.5808609166666834,
+       "headway_w1_s": 3.1162540010121353,
+       "travel_time_mae_s": 8.535162592
+      },
+      "collisions": 0
+     }
+    },
+    "44": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.3252032520325204,
+       "exit_flow_wape_motorcycle": 0.9523809523809523,
+       "lead_mae_s": 1.4802999784000002,
+       "headway_median_abs_diff_s": 2.2928432283333087,
+       "headway_w1_s": 3.3400071184511746,
+       "travel_time_mae_s": 9.86814519490909
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.6666666666666667,
+       "lead_mae_s": 3.8214790574999995,
+       "headway_median_abs_diff_s": 1.1167062816666655,
+       "headway_w1_s": 2.44483479350852,
+       "travel_time_mae_s": 9.92789704054621
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.5128205128205129,
+       "lead_mae_s": 4.3670230232,
+       "headway_median_abs_diff_s": 0.5704605216666803,
+       "headway_w1_s": 3.010284007117028,
+       "travel_time_mae_s": 8.202172844482012
+      },
+      "collisions": 0
+     }
+    },
+    "45": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.3252032520325204,
+       "exit_flow_wape_motorcycle": 0.8791208791208792,
+       "lead_mae_s": 2.3579810296,
+       "headway_median_abs_diff_s": 2.328005789999986,
+       "headway_w1_s": 3.2313619621043754,
+       "travel_time_mae_s": 10.200309394969695
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.4583333333333335,
+       "lead_mae_s": 4.5063470425,
+       "headway_median_abs_diff_s": 1.2224762433333325,
+       "headway_w1_s": 2.497683942162485,
+       "travel_time_mae_s": 10.298898955428571
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.6837606837606838,
+       "lead_mae_s": 3.9714250131999997,
+       "headway_median_abs_diff_s": 0.52145141666666,
+       "headway_w1_s": 3.1557362563473363,
+       "travel_time_mae_s": 8.39131377496403
+      },
+      "collisions": 0
+     }
+    },
+    "46": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.3252032520325204,
+       "exit_flow_wape_motorcycle": 0.8791208791208792,
+       "lead_mae_s": 2.3964190440000004,
+       "headway_median_abs_diff_s": 2.2352695199999792,
+       "headway_w1_s": 3.2784919082164174,
+       "travel_time_mae_s": 11.11305771748485
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.6666666666666667,
+       "lead_mae_s": 5.1588656385,
+       "headway_median_abs_diff_s": 1.0622909866666674,
+       "headway_w1_s": 2.3706433995883582,
+       "travel_time_mae_s": 9.917672162630248
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.6837606837606838,
+       "lead_mae_s": 3.9954850619999993,
+       "headway_median_abs_diff_s": 0.4916722416666749,
+       "headway_w1_s": 3.094759905158729,
+       "travel_time_mae_s": 8.056134936352514
+      },
+      "collisions": 0
+     }
+    },
+    "47": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.6504065040650407,
+       "exit_flow_wape_motorcycle": 1.0256410256410258,
+       "lead_mae_s": 2.5863124548000003,
+       "headway_median_abs_diff_s": 2.2186503266666455,
+       "headway_w1_s": 3.3446185654993377,
+       "travel_time_mae_s": 9.918041822840912
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.6666666666666667,
+       "lead_mae_s": 4.3667472755,
+       "headway_median_abs_diff_s": 1.194590146666658,
+       "headway_w1_s": 2.4307736022852184,
+       "travel_time_mae_s": 10.153376831596638
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.6837606837606838,
+       "lead_mae_s": 4.265917754399999,
+       "headway_median_abs_diff_s": 0.4398101966666805,
+       "headway_w1_s": 3.0623233186741348,
+       "travel_time_mae_s": 8.309656815007198
+      },
+      "collisions": 0
+     }
+    },
+    "48": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.3252032520325204,
+       "exit_flow_wape_motorcycle": 0.8791208791208792,
+       "lead_mae_s": 2.2391094344000004,
+       "headway_median_abs_diff_s": 2.1567486466666472,
+       "headway_w1_s": 3.3347018620056845,
+       "travel_time_mae_s": 10.321440359984848
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.4583333333333335,
+       "lead_mae_s": 4.2869019665,
+       "headway_median_abs_diff_s": 1.168380296666669,
+       "headway_w1_s": 2.4427127014423795,
+       "travel_time_mae_s": 10.296848447126042
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.5128205128205129,
+       "lead_mae_s": 4.006662663199999,
+       "headway_median_abs_diff_s": 0.5756491366666783,
+       "headway_w1_s": 2.974738403807655,
+       "travel_time_mae_s": 7.854902644496407
+      },
+      "collisions": 0
+     }
+    },
+    "49": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.6504065040650407,
+       "exit_flow_wape_motorcycle": 0.6593406593406593,
+       "lead_mae_s": 1.9046418736000004,
+       "headway_median_abs_diff_s": 2.5004871766666557,
+       "headway_w1_s": 3.388462795667788,
+       "travel_time_mae_s": 9.822459957378786
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.4583333333333335,
+       "lead_mae_s": 4.538867684,
+       "headway_median_abs_diff_s": 1.2232861633333356,
+       "headway_w1_s": 2.5351841925513217,
+       "travel_time_mae_s": 11.45109795446218
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.6837606837606838,
+       "lead_mae_s": 3.736730312,
+       "headway_median_abs_diff_s": 0.539414196666684,
+       "headway_w1_s": 3.031601740031744,
+       "travel_time_mae_s": 9.027069891446036
+      },
+      "collisions": 0
+     }
+    },
+    "50": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.3252032520325204,
+       "exit_flow_wape_motorcycle": 0.7326007326007327,
+       "lead_mae_s": 2.0126882876000005,
+       "headway_median_abs_diff_s": 2.3741792399999837,
+       "headway_w1_s": 3.2698247948821546,
+       "travel_time_mae_s": 9.294519469666673
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.4583333333333335,
+       "lead_mae_s": 4.5069132309999995,
+       "headway_median_abs_diff_s": 1.1015324683333372,
+       "headway_w1_s": 2.402874556639964,
+       "travel_time_mae_s": 9.767625364033615
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.6837606837606838,
+       "lead_mae_s": 4.1265559648000005,
+       "headway_median_abs_diff_s": 0.5354940833333455,
+       "headway_w1_s": 3.000311518461249,
+       "travel_time_mae_s": 8.335331853273384
+      },
+      "collisions": 0
+     }
+    },
+    "51": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.3252032520325204,
+       "exit_flow_wape_motorcycle": 0.8791208791208792,
+       "lead_mae_s": 2.5176272228000003,
+       "headway_median_abs_diff_s": 2.2790816599999886,
+       "headway_w1_s": 3.2554138294662245,
+       "travel_time_mae_s": 10.184357125606066
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.4583333333333335,
+       "lead_mae_s": 4.476902064,
+       "headway_median_abs_diff_s": 1.3038608966666665,
+       "headway_w1_s": 2.538104146321278,
+       "travel_time_mae_s": 9.944817435285712
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.5128205128205129,
+       "lead_mae_s": 4.145625155199999,
+       "headway_median_abs_diff_s": 0.6089583466666681,
+       "headway_w1_s": 3.086141536638653,
+       "travel_time_mae_s": 7.995847419690641
+      },
+      "collisions": 0
+     }
+    }
+   },
+   "nulls": []
+  },
+  {
+   "key": "restart-1-rank-3",
+   "restart": 1,
+   "rank": 3,
+   "f_logged": 18.70810232069261,
+   "x": [
+    0.2738087846458366,
+    1.431046378109568,
+    0.5523258464585524,
+    0.64124931851984,
+    4.110654431438888,
+    1.2426655809359508,
+    2.0036247157360765,
+    1.1139797648605463,
+    0.22993575661947563
+   ],
+   "f": 18.70810232069261,
+   "per_seed_j": {
+    "42": 18.919733918086646,
+    "43": 19.23891539798566,
+    "44": 18.70810232069261,
+    "45": 19.08757035733114,
+    "46": 19.253434747689965,
+    "47": 19.19421628593614,
+    "48": 18.98213700492029,
+    "49": 19.145590485740502,
+    "50": 18.78757406600805,
+    "51": 19.106653564480855
+   },
+   "detail": {
+    "42": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.3252032520325204,
+       "exit_flow_wape_motorcycle": 0.6593406593406593,
+       "lead_mae_s": 2.191838308,
+       "headway_median_abs_diff_s": 2.3838816266666405,
+       "headway_w1_s": 3.1686226276132023,
+       "travel_time_mae_s": 9.878386318060603
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.6666666666666667,
+       "lead_mae_s": 5.247751217,
+       "headway_median_abs_diff_s": 1.1923536933333345,
+       "headway_w1_s": 2.345547106369068,
+       "travel_time_mae_s": 9.653370800025202
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.5128205128205129,
+       "lead_mae_s": 4.091752208,
+       "headway_median_abs_diff_s": 0.8049900933333495,
+       "headway_w1_s": 2.9787673689673166,
+       "travel_time_mae_s": 7.585259723381287
+      },
+      "collisions": 0
+     }
+    },
+    "43": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.3252032520325204,
+       "exit_flow_wape_motorcycle": 0.6593406593406593,
+       "lead_mae_s": 3.0106393531999998,
+       "headway_median_abs_diff_s": 2.256591223333304,
+       "headway_w1_s": 3.190435658156564,
+       "travel_time_mae_s": 10.285806368431816
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.4583333333333335,
+       "lead_mae_s": 4.465051874,
+       "headway_median_abs_diff_s": 1.3794846566666645,
+       "headway_w1_s": 2.496253272460085,
+       "travel_time_mae_s": 9.976429907436975
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.6837606837606838,
+       "lead_mae_s": 3.7181798844,
+       "headway_median_abs_diff_s": 0.5526758116666801,
+       "headway_w1_s": 2.9930631097499956,
+       "travel_time_mae_s": 8.19284757333813
+      },
+      "collisions": 0
+     }
+    },
+    "44": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.3252032520325204,
+       "exit_flow_wape_motorcycle": 0.9523809523809523,
+       "lead_mae_s": 1.4268068976000001,
+       "headway_median_abs_diff_s": 2.4550916099999873,
+       "headway_w1_s": 3.312498459440196,
+       "travel_time_mae_s": 9.974165933295454
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.4583333333333335,
+       "lead_mae_s": 4.4873057435,
+       "headway_median_abs_diff_s": 1.2025789933333306,
+       "headway_w1_s": 2.4323366152058217,
+       "travel_time_mae_s": 9.95790928614286
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.5128205128205129,
+       "lead_mae_s": 3.8742858823999997,
+       "headway_median_abs_diff_s": 0.42832997000001133,
+       "headway_w1_s": 2.989118593583565,
+       "travel_time_mae_s": 8.262491354359714
+      },
+      "collisions": 0
+     }
+    },
+    "45": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.3252032520325204,
+       "exit_flow_wape_motorcycle": 0.7326007326007327,
+       "lead_mae_s": 2.4710077452000005,
+       "headway_median_abs_diff_s": 2.2186611299999845,
+       "headway_w1_s": 3.136427524463638,
+       "travel_time_mae_s": 9.882756447606063
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.4583333333333335,
+       "lead_mae_s": 4.904516414000001,
+       "headway_median_abs_diff_s": 1.3380376433333416,
+       "headway_w1_s": 2.471473994063213,
+       "travel_time_mae_s": 9.94119002915126
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.5128205128205129,
+       "lead_mae_s": 4.0030052056,
+       "headway_median_abs_diff_s": 0.6179499466666805,
+       "headway_w1_s": 2.985476739450978,
+       "travel_time_mae_s": 8.190600849021584
+      },
+      "collisions": 0
+     }
+    },
+    "46": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.3252032520325204,
+       "exit_flow_wape_motorcycle": 0.7326007326007327,
+       "lead_mae_s": 2.7839215468,
+       "headway_median_abs_diff_s": 2.445145284999981,
+       "headway_w1_s": 3.2269488306958434,
+       "travel_time_mae_s": 10.399470815386366
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.4583333333333335,
+       "lead_mae_s": 5.560599947,
+       "headway_median_abs_diff_s": 1.2010351899999943,
+       "headway_w1_s": 2.354150686074725,
+       "travel_time_mae_s": 9.913272356260498
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.5128205128205129,
+       "lead_mae_s": 3.8114719280000005,
+       "headway_median_abs_diff_s": 0.6080693300000147,
+       "headway_w1_s": 2.9274606256675972,
+       "travel_time_mae_s": 7.427150298748205
+      },
+      "collisions": 0
+     }
+    },
+    "47": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.3252032520325204,
+       "exit_flow_wape_motorcycle": 0.8058608058608059,
+       "lead_mae_s": 2.8096980516,
+       "headway_median_abs_diff_s": 2.1712486866666465,
+       "headway_w1_s": 3.147569022982601,
+       "travel_time_mae_s": 9.914674431249999
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.6666666666666667,
+       "lead_mae_s": 4.8726541275,
+       "headway_median_abs_diff_s": 1.476112443333335,
+       "headway_w1_s": 2.3748644718996403,
+       "travel_time_mae_s": 10.14989996862185
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.5128205128205129,
+       "lead_mae_s": 4.131792248000001,
+       "headway_median_abs_diff_s": 0.5213224200000152,
+       "headway_w1_s": 2.914484998463814,
+       "travel_time_mae_s": 7.715127177460436
+      },
+      "collisions": 0
+     }
+    },
+    "48": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.3252032520325204,
+       "exit_flow_wape_motorcycle": 0.7326007326007327,
+       "lead_mae_s": 2.0676891012,
+       "headway_median_abs_diff_s": 2.369744756666634,
+       "headway_w1_s": 3.188837537866202,
+       "travel_time_mae_s": 9.89692242265909
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.4583333333333335,
+       "lead_mae_s": 5.0258097995,
+       "headway_median_abs_diff_s": 1.5073035366666687,
+       "headway_w1_s": 2.438854021705225,
+       "travel_time_mae_s": 9.896641568991596
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.5128205128205129,
+       "lead_mae_s": 3.971632087999999,
+       "headway_median_abs_diff_s": 0.8059021333333405,
+       "headway_w1_s": 3.090687354483657,
+       "travel_time_mae_s": 7.5847792902517925
+      },
+      "collisions": 0
+     }
+    },
+    "49": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.3252032520325204,
+       "exit_flow_wape_motorcycle": 0.6593406593406593,
+       "lead_mae_s": 1.8146228968,
+       "headway_median_abs_diff_s": 2.3287421333333214,
+       "headway_w1_s": 3.2315419319324086,
+       "travel_time_mae_s": 10.241016056924243
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.4583333333333335,
+       "lead_mae_s": 4.521380297,
+       "headway_median_abs_diff_s": 1.5617402099999822,
+       "headway_w1_s": 2.5042623255533836,
+       "travel_time_mae_s": 10.523148393731088
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.5128205128205129,
+       "lead_mae_s": 3.9017274576,
+       "headway_median_abs_diff_s": 0.5009769733333485,
+       "headway_w1_s": 2.9079436657292215,
+       "travel_time_mae_s": 8.37132178510791
+      },
+      "collisions": 0
+     }
+    },
+    "50": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.3252032520325204,
+       "exit_flow_wape_motorcycle": 0.7326007326007327,
+       "lead_mae_s": 2.247923814,
+       "headway_median_abs_diff_s": 2.326090269999976,
+       "headway_w1_s": 3.1599180606022848,
+       "travel_time_mae_s": 9.892960519219693
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.4583333333333335,
+       "lead_mae_s": 5.1530396945,
+       "headway_median_abs_diff_s": 1.2532473666666692,
+       "headway_w1_s": 2.3734422185250352,
+       "travel_time_mae_s": 9.624422011647052
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.5128205128205129,
+       "lead_mae_s": 3.6214471776000003,
+       "headway_median_abs_diff_s": 0.5400006966666797,
+       "headway_w1_s": 2.9384363541960745,
+       "travel_time_mae_s": 8.13018661096402
+      },
+      "collisions": 0
+     }
+    },
+    "51": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.3252032520325204,
+       "exit_flow_wape_motorcycle": 0.6593406593406593,
+       "lead_mae_s": 2.6320527512000003,
+       "headway_median_abs_diff_s": 2.304002353333316,
+       "headway_w1_s": 3.066319342093835,
+       "travel_time_mae_s": 9.853307957712126
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.4583333333333335,
+       "lead_mae_s": 4.997765999,
+       "headway_median_abs_diff_s": 1.584681193333332,
+       "headway_w1_s": 2.5044259891832312,
+       "travel_time_mae_s": 10.003657262546213
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.5128205128205129,
+       "lead_mae_s": 4.270754740000001,
+       "headway_median_abs_diff_s": 0.601473890000032,
+       "headway_w1_s": 2.9835834702595685,
+       "travel_time_mae_s": 7.489588414604313
+      },
+      "collisions": 0
+     }
+    }
+   },
+   "nulls": []
+  },
+  {
+   "key": "restart-1-rank-4",
+   "restart": 1,
+   "rank": 4,
+   "f_logged": 18.72975411220397,
+   "x": [
+    0.429992098708764,
+    1.5563644865739197,
+    0.5172135488777713,
+    0.6347141139046926,
+    3.7002602721022413,
+    2.3353652567556087,
+    2.214410144710639,
+    0.6562351013921094,
+    0.2939440511384151
+   ],
+   "f": 18.72975411220397,
+   "per_seed_j": {
+    "42": 19.053814713213352,
+    "43": 18.979247097073213,
+    "44": 18.72975411220397,
+    "45": 20.107155119005743,
+    "46": 19.530504334587683,
+    "47": 19.136233118500567,
+    "48": 19.06289389865236,
+    "49": 19.2095652517265,
+    "50": 18.916608266736763,
+    "51": 19.231210143106953
+   },
+   "detail": {
+    "42": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.3252032520325204,
+       "exit_flow_wape_motorcycle": 0.6593406593406593,
+       "lead_mae_s": 1.9261257468000004,
+       "headway_median_abs_diff_s": 2.3886412633333087,
+       "headway_w1_s": 3.3403806218883245,
+       "travel_time_mae_s": 9.888432202272726
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.4583333333333335,
+       "lead_mae_s": 4.6251919405,
+       "headway_median_abs_diff_s": 1.0764220566666676,
+       "headway_w1_s": 2.4558319371586816,
+       "travel_time_mae_s": 10.12061027933613
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.5128205128205129,
+       "lead_mae_s": 4.188550792,
+       "headway_median_abs_diff_s": 0.9271682100000097,
+       "headway_w1_s": 3.1723628435723583,
+       "travel_time_mae_s": 8.023378915935252
+      },
+      "collisions": 0
+     }
+    },
+    "43": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.6504065040650407,
+       "exit_flow_wape_motorcycle": 0.7326007326007327,
+       "lead_mae_s": 2.0748616687999997,
+       "headway_median_abs_diff_s": 2.3280099366666462,
+       "headway_w1_s": 3.3272129800589196,
+       "travel_time_mae_s": 9.895496322234852
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.4583333333333335,
+       "lead_mae_s": 3.7875517065,
+       "headway_median_abs_diff_s": 1.2469031300000033,
+       "headway_w1_s": 2.554303133187791,
+       "travel_time_mae_s": 10.09977054920168
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.5128205128205129,
+       "lead_mae_s": 4.068430672,
+       "headway_median_abs_diff_s": 0.7653530666666816,
+       "headway_w1_s": 3.1103264371820676,
+       "travel_time_mae_s": 8.252711033251806
+      },
+      "collisions": 0
+     }
+    },
+    "44": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.3252032520325204,
+       "exit_flow_wape_motorcycle": 0.8058608058608059,
+       "lead_mae_s": 1.046202668,
+       "headway_median_abs_diff_s": 2.5018407966666465,
+       "headway_w1_s": 3.383050247061895,
+       "travel_time_mae_s": 9.949708593363638
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.4583333333333335,
+       "lead_mae_s": 3.897234374999999,
+       "headway_median_abs_diff_s": 1.0764220566666676,
+       "headway_w1_s": 2.536712441205607,
+       "travel_time_mae_s": 10.12507592132773
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.5128205128205129,
+       "lead_mae_s": 3.9710844664,
+       "headway_median_abs_diff_s": 0.6400238200000146,
+       "headway_w1_s": 3.146056447510735,
+       "travel_time_mae_s": 8.740983026712227
+      },
+      "collisions": 0
+     }
+    },
+    "45": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.6504065040650407,
+       "exit_flow_wape_motorcycle": 0.8791208791208792,
+       "lead_mae_s": 2.4754282279999997,
+       "headway_median_abs_diff_s": 2.3866445866666437,
+       "headway_w1_s": 3.449503182686809,
+       "travel_time_mae_s": 10.809380047696974
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.4583333333333335,
+       "lead_mae_s": 4.3622681085,
+       "headway_median_abs_diff_s": 1.3968350399999945,
+       "headway_w1_s": 2.60085081663191,
+       "travel_time_mae_s": 10.5170136155042
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.6837606837606838,
+       "lead_mae_s": 4.0762027192,
+       "headway_median_abs_diff_s": 0.7929778833333501,
+       "headway_w1_s": 3.1594795082203526,
+       "travel_time_mae_s": 8.550610647647478
+      },
+      "collisions": 0
+     }
+    },
+    "46": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.6504065040650407,
+       "exit_flow_wape_motorcycle": 0.7326007326007327,
+       "lead_mae_s": 2.233105574,
+       "headway_median_abs_diff_s": 2.4558878866666474,
+       "headway_w1_s": 3.3186381193406254,
+       "travel_time_mae_s": 10.827016019204548
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.4583333333333335,
+       "lead_mae_s": 4.9227905530000005,
+       "headway_median_abs_diff_s": 1.1977572199999997,
+       "headway_w1_s": 2.443813009744757,
+       "travel_time_mae_s": 10.111711179235293
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.5128205128205129,
+       "lead_mae_s": 4.068430672,
+       "headway_median_abs_diff_s": 0.6778499900000146,
+       "headway_w1_s": 3.0621748723753477,
+       "travel_time_mae_s": 7.8455272527266215
+      },
+      "collisions": 0
+     }
+    },
+    "47": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.3252032520325204,
+       "exit_flow_wape_motorcycle": 0.8791208791208792,
+       "lead_mae_s": 2.2436750624000004,
+       "headway_median_abs_diff_s": 2.371114843333307,
+       "headway_w1_s": 3.258804737034518,
+       "travel_time_mae_s": 10.222239339431814
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.4583333333333335,
+       "lead_mae_s": 4.2991578075,
+       "headway_median_abs_diff_s": 1.4401905199999998,
+       "headway_w1_s": 2.469043609947866,
+       "travel_time_mae_s": 10.166388821470582
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.5128205128205129,
+       "lead_mae_s": 4.188550792,
+       "headway_median_abs_diff_s": 0.563975816666682,
+       "headway_w1_s": 2.983135701990315,
+       "travel_time_mae_s": 7.954294753769789
+      },
+      "collisions": 0
+     }
+    },
+    "48": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.6504065040650407,
+       "exit_flow_wape_motorcycle": 0.7326007326007327,
+       "lead_mae_s": 2.3775170136,
+       "headway_median_abs_diff_s": 2.4015348033333135,
+       "headway_w1_s": 3.365736510917506,
+       "travel_time_mae_s": 9.923075299015148
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.4583333333333335,
+       "lead_mae_s": 4.5394885825,
+       "headway_median_abs_diff_s": 1.1910556449999987,
+       "headway_w1_s": 2.4898064358269307,
+       "travel_time_mae_s": 9.641563461865545
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.5128205128205129,
+       "lead_mae_s": 4.108470712000001,
+       "headway_median_abs_diff_s": 0.8844803733333488,
+       "headway_w1_s": 3.1214339839234335,
+       "travel_time_mae_s": 7.717708219172662
+      },
+      "collisions": 0
+     }
+    },
+    "49": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.6504065040650407,
+       "exit_flow_wape_motorcycle": 0.6593406593406593,
+       "lead_mae_s": 2.3516893868000004,
+       "headway_median_abs_diff_s": 2.489975938333317,
+       "headway_w1_s": 3.417955777749717,
+       "travel_time_mae_s": 9.914363186833334
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.6666666666666667,
+       "lead_mae_s": 3.6499687850000004,
+       "headway_median_abs_diff_s": 1.267801973333329,
+       "headway_w1_s": 2.4617259942842487,
+       "travel_time_mae_s": 10.34940739009243
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.5128205128205129,
+       "lead_mae_s": 3.8595635496,
+       "headway_median_abs_diff_s": 0.7280825433333504,
+       "headway_w1_s": 3.020488086399623,
+       "travel_time_mae_s": 8.555789227877696
+      },
+      "collisions": 0
+     }
+    },
+    "50": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.3252032520325204,
+       "exit_flow_wape_motorcycle": 0.7326007326007327,
+       "lead_mae_s": 2.0081497472,
+       "headway_median_abs_diff_s": 2.553596189999977,
+       "headway_w1_s": 3.309141125861392,
+       "travel_time_mae_s": 9.938377413113635
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.4583333333333335,
+       "lead_mae_s": 4.358693736,
+       "headway_median_abs_diff_s": 1.2394180100000027,
+       "headway_w1_s": 2.4203029153339157,
+       "travel_time_mae_s": 10.054628285184865
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.5128205128205129,
+       "lead_mae_s": 3.579283269599999,
+       "headway_median_abs_diff_s": 0.5886510500000124,
+       "headway_w1_s": 3.0418609670625565,
+       "travel_time_mae_s": 8.556114687417265
+      },
+      "collisions": 0
+     }
+    },
+    "51": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.3252032520325204,
+       "exit_flow_wape_motorcycle": 0.7326007326007327,
+       "lead_mae_s": 2.2045773395999997,
+       "headway_median_abs_diff_s": 2.3420588766666457,
+       "headway_w1_s": 3.213219768195845,
+       "travel_time_mae_s": 9.85812449473485
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.4583333333333335,
+       "lead_mae_s": 4.5520594160000005,
+       "headway_median_abs_diff_s": 1.5629953133333412,
+       "headway_w1_s": 2.5877163474128375,
+       "travel_time_mae_s": 10.142549208899148
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.5128205128205129,
+       "lead_mae_s": 4.247433203999999,
+       "headway_median_abs_diff_s": 0.803368201666667,
+       "headway_w1_s": 3.0889837826626283,
+       "travel_time_mae_s": 7.98893707271223
+      },
+      "collisions": 0
+     }
+    }
+   },
+   "nulls": []
+  },
+  {
+   "key": "restart-1-rank-5",
+   "restart": 1,
+   "rank": 5,
+   "f_logged": 18.75007549294927,
+   "x": [
+    0.446877417038837,
+    0.7976329071012435,
+    0.5325068488078614,
+    0.6861695088300621,
+    4.484293639027101,
+    1.2670665853393228,
+    2.4686581660444022,
+    1.0642910603253106,
+    0.614868547890593
+   ],
+   "f": 18.75007549294927,
+   "per_seed_j": {
+    "42": 18.91460286886763,
+    "43": 18.75007549294927,
+    "44": 18.902298858432584,
+    "45": 19.41804771422184,
+    "46": 19.298026352831112,
+    "47": 19.024288721818365,
+    "48": 18.857600565752435,
+    "49": 18.953859751231874,
+    "50": 18.572125491435976,
+    "51": 19.433804198413572
+   },
+   "detail": {
+    "42": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.3252032520325204,
+       "exit_flow_wape_motorcycle": 0.6593406593406593,
+       "lead_mae_s": 1.749349494,
+       "headway_median_abs_diff_s": 2.170295069999983,
+       "headway_w1_s": 3.2201479603845313,
+       "travel_time_mae_s": 9.767186780840914
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.6666666666666667,
+       "lead_mae_s": 4.6072240575,
+       "headway_median_abs_diff_s": 1.2105848000000017,
+       "headway_w1_s": 2.4348573381970238,
+       "travel_time_mae_s": 9.64507019646219
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.6837606837606838,
+       "lead_mae_s": 4.2225961904,
+       "headway_median_abs_diff_s": 0.8450572566666755,
+       "headway_w1_s": 3.1920928403849187,
+       "travel_time_mae_s": 8.271725787316552
+      },
+      "collisions": 0
+     }
+    },
+    "43": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.3252032520325204,
+       "exit_flow_wape_motorcycle": 0.8791208791208792,
+       "lead_mae_s": 1.8899511011999999,
+       "headway_median_abs_diff_s": 2.3970514666666416,
+       "headway_w1_s": 3.3012565344872433,
+       "travel_time_mae_s": 9.785180161257582
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.6666666666666667,
+       "lead_mae_s": 3.725779205,
+       "headway_median_abs_diff_s": 1.212892476666667,
+       "headway_w1_s": 2.5411929777321602,
+       "travel_time_mae_s": 9.986737689495795
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.5128205128205129,
+       "lead_mae_s": 3.9763613088,
+       "headway_median_abs_diff_s": 0.7443091700000231,
+       "headway_w1_s": 3.095123838668818,
+       "travel_time_mae_s": 8.137929665582734
+      },
+      "collisions": 0
+     }
+    },
+    "44": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.6504065040650407,
+       "exit_flow_wape_motorcycle": 1.0256410256410258,
+       "lead_mae_s": 1.4109950596000005,
+       "headway_median_abs_diff_s": 2.409905489999981,
+       "headway_w1_s": 3.360365435777714,
+       "travel_time_mae_s": 9.983785092522723
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.6666666666666667,
+       "lead_mae_s": 3.8336864939999997,
+       "headway_median_abs_diff_s": 1.3047375866666697,
+       "headway_w1_s": 2.5605557956902376,
+       "travel_time_mae_s": 9.963051202226891
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.5128205128205129,
+       "lead_mae_s": 4.416801748799999,
+       "headway_median_abs_diff_s": 0.6028811866666883,
+       "headway_w1_s": 3.009653927878124,
+       "travel_time_mae_s": 7.9222932736259
+      },
+      "collisions": 0
+     }
+    },
+    "45": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.3252032520325204,
+       "exit_flow_wape_motorcycle": 0.8791208791208792,
+       "lead_mae_s": 2.1778249792000004,
+       "headway_median_abs_diff_s": 2.555095399999979,
+       "headway_w1_s": 3.2949278842003356,
+       "travel_time_mae_s": 9.980219940136363
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.6666666666666667,
+       "lead_mae_s": 4.229319629,
+       "headway_median_abs_diff_s": 1.3834064633333358,
+       "headway_w1_s": 2.5487994261138276,
+       "travel_time_mae_s": 10.048739367420165
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.5128205128205129,
+       "lead_mae_s": 3.9676943864000003,
+       "headway_median_abs_diff_s": 0.78669303333335,
+       "headway_w1_s": 3.135567878943043,
+       "travel_time_mae_s": 8.68939387129496
+      },
+      "collisions": 0
+     }
+    },
+    "46": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.6504065040650407,
+       "exit_flow_wape_motorcycle": 0.7326007326007327,
+       "lead_mae_s": 2.0784437024,
+       "headway_median_abs_diff_s": 2.3692215916666446,
+       "headway_w1_s": 3.25754681768799,
+       "travel_time_mae_s": 10.44209886506061
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.4583333333333335,
+       "lead_mae_s": 4.8857537535,
+       "headway_median_abs_diff_s": 1.3839042666666521,
+       "headway_w1_s": 2.4361542775768448,
+       "travel_time_mae_s": 9.707970829050417
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.6837606837606838,
+       "lead_mae_s": 4.1004543288,
+       "headway_median_abs_diff_s": 0.5107932766666797,
+       "headway_w1_s": 3.0422899490009305,
+       "travel_time_mae_s": 8.081696574007196
+      },
+      "collisions": 0
+     }
+    },
+    "47": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.3252032520325204,
+       "exit_flow_wape_motorcycle": 0.8791208791208792,
+       "lead_mae_s": 2.2844560568,
+       "headway_median_abs_diff_s": 2.379308279999985,
+       "headway_w1_s": 3.25499827925265,
+       "travel_time_mae_s": 9.83825848439394
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.6666666666666667,
+       "lead_mae_s": 4.3348267235,
+       "headway_median_abs_diff_s": 1.1935189333333323,
+       "headway_w1_s": 2.43050932659607,
+       "travel_time_mae_s": 10.16554737764706
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.5128205128205129,
+       "lead_mae_s": 4.176561508799999,
+       "headway_median_abs_diff_s": 0.7405413566666871,
+       "headway_w1_s": 2.9992689256788028,
+       "travel_time_mae_s": 7.818610029496409
+      },
+      "collisions": 0
+     }
+    },
+    "48": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.6504065040650407,
+       "exit_flow_wape_motorcycle": 0.8791208791208792,
+       "lead_mae_s": 2.0300541468000004,
+       "headway_median_abs_diff_s": 2.324035669999975,
+       "headway_w1_s": 3.26795995255263,
+       "travel_time_mae_s": 9.439814089878787
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.6666666666666667,
+       "lead_mae_s": 4.1721846639999995,
+       "headway_median_abs_diff_s": 1.3524396566666517,
+       "headway_w1_s": 2.517393467096776,
+       "travel_time_mae_s": 9.993464396084036
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.5128205128205129,
+       "lead_mae_s": 4.0964814288,
+       "headway_median_abs_diff_s": 0.692173755000017,
+       "headway_w1_s": 3.0123343250629526,
+       "travel_time_mae_s": 7.892802009992799
+      },
+      "collisions": 0
+     }
+    },
+    "49": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.6504065040650407,
+       "exit_flow_wape_motorcycle": 0.8791208791208792,
+       "lead_mae_s": 1.6373152972000002,
+       "headway_median_abs_diff_s": 2.4184442066666634,
+       "headway_w1_s": 3.3880424341288258,
+       "travel_time_mae_s": 9.846401860181818
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.6666666666666667,
+       "lead_mae_s": 3.8595366085,
+       "headway_median_abs_diff_s": 1.2037107566666687,
+       "headway_w1_s": 2.365769549922827,
+       "travel_time_mae_s": 10.8206868292437
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.5128205128205129,
+       "lead_mae_s": 4.1765615088,
+       "headway_median_abs_diff_s": 0.6588025966666811,
+       "headway_w1_s": 2.967246536259079,
+       "travel_time_mae_s": 7.737396934136688
+      },
+      "collisions": 0
+     }
+    },
+    "50": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.3252032520325204,
+       "exit_flow_wape_motorcycle": 0.8791208791208792,
+       "lead_mae_s": 2.0210279556,
+       "headway_median_abs_diff_s": 2.3931448833333135,
+       "headway_w1_s": 3.2215058691746115,
+       "travel_time_mae_s": 9.463080698689392
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.4583333333333335,
+       "lead_mae_s": 4.2724845285,
+       "headway_median_abs_diff_s": 1.3263905200000004,
+       "headway_w1_s": 2.4664429683251883,
+       "travel_time_mae_s": 9.636965469285714
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.5128205128205129,
+       "lead_mae_s": 4.1365214688,
+       "headway_median_abs_diff_s": 0.9123336200000114,
+       "headway_w1_s": 3.024492514714823,
+       "travel_time_mae_s": 7.593858427928056
+      },
+      "collisions": 0
+     }
+    },
+    "51": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.6504065040650407,
+       "exit_flow_wape_motorcycle": 0.8791208791208792,
+       "lead_mae_s": 2.1980628724,
+       "headway_median_abs_diff_s": 2.28687667166664,
+       "headway_w1_s": 3.2577704874326585,
+       "travel_time_mae_s": 9.8685632709697
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.6666666666666667,
+       "lead_mae_s": 4.459659642,
+       "headway_median_abs_diff_s": 1.36171783,
+       "headway_w1_s": 2.4906530127337896,
+       "travel_time_mae_s": 9.942888659361344
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.6837606837606838,
+       "lead_mae_s": 4.3827563504,
+       "headway_median_abs_diff_s": 0.620494813333347,
+       "headway_w1_s": 3.1225604083134884,
+       "travel_time_mae_s": 8.356804270366908
+      },
+      "collisions": 0
+     }
+    }
+   },
+   "nulls": []
+  },
+  {
+   "key": "restart-2-rank-1",
+   "restart": 2,
+   "rank": 1,
+   "f_logged": 18.27419971649664,
+   "x": [
+    0.385942950310766,
+    0.9267839675187672,
+    0.592541946645315,
+    0.5241645891316011,
+    3.9385149730915145,
+    1.8014494680188953,
+    2.464070786447313,
+    0.8578583982734233,
+    0.3919570560360723
+   ],
+   "f": 18.27419971649664,
+   "per_seed_j": {
+    "42": 18.27419971649664,
+    "43": 18.59804596177246,
+    "44": 18.445189636980373,
+    "45": 18.75995342241499,
+    "46": 19.15029395893593,
+    "47": 18.428297433215217,
+    "48": 18.77244939803318,
+    "49": 18.65239384832772,
+    "50": 18.353647724266256,
+    "51": 18.873640806411114
+   },
+   "detail": {
+    "42": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.6504065040650407,
+       "exit_flow_wape_motorcycle": 0.6593406593406593,
+       "lead_mae_s": 1.9427576419999997,
+       "headway_median_abs_diff_s": 2.2016840699999802,
+       "headway_w1_s": 3.3211199658754182,
+       "travel_time_mae_s": 10.270607349659095
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.6666666666666667,
+       "lead_mae_s": 3.5508260875,
+       "headway_median_abs_diff_s": 0.8034273666666655,
+       "headway_w1_s": 2.2404786932422622,
+       "travel_time_mae_s": 9.204144544579826
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.5128205128205129,
+       "lead_mae_s": 4.1293115192,
+       "headway_median_abs_diff_s": 0.6148637300000341,
+       "headway_w1_s": 3.0666963716414526,
+       "travel_time_mae_s": 7.914797893582735
+      },
+      "collisions": 0
+     }
+    },
+    "43": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.6504065040650407,
+       "exit_flow_wape_motorcycle": 0.7326007326007327,
+       "lead_mae_s": 1.9729725064,
+       "headway_median_abs_diff_s": 2.3131519183333182,
+       "headway_w1_s": 3.3100844979405153,
+       "travel_time_mae_s": 10.310499256560608
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.6666666666666667,
+       "lead_mae_s": 3.427345845,
+       "headway_median_abs_diff_s": 0.8757243000000041,
+       "headway_w1_s": 2.3602298838256126,
+       "travel_time_mae_s": 9.66311380517647
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.5128205128205129,
+       "lead_mae_s": 4.009191399200001,
+       "headway_median_abs_diff_s": 0.5939179300000141,
+       "headway_w1_s": 3.079718429538746,
+       "travel_time_mae_s": 8.243044124539564
+      },
+      "collisions": 0
+     }
+    },
+    "44": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.3252032520325204,
+       "exit_flow_wape_motorcycle": 1.0256410256410258,
+       "lead_mae_s": 1.3419800720000006,
+       "headway_median_abs_diff_s": 2.348412543333307,
+       "headway_w1_s": 3.360759252505609,
+       "travel_time_mae_s": 10.73581785123485
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.6666666666666667,
+       "lead_mae_s": 2.9273937954999996,
+       "headway_median_abs_diff_s": 1.0653926866666656,
+       "headway_w1_s": 2.453435543545825,
+       "travel_time_mae_s": 9.708411193907562
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.5128205128205129,
+       "lead_mae_s": 4.4095917992,
+       "headway_median_abs_diff_s": 0.4465893633333466,
+       "headway_w1_s": 2.9942168422345947,
+       "travel_time_mae_s": 7.940586937669061
+      },
+      "collisions": 0
+     }
+    },
+    "45": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.3252032520325204,
+       "exit_flow_wape_motorcycle": 0.8791208791208792,
+       "lead_mae_s": 2.1292513184,
+       "headway_median_abs_diff_s": 2.323005453333309,
+       "headway_w1_s": 3.332671196032545,
+       "travel_time_mae_s": 10.258663290659094
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.6666666666666667,
+       "lead_mae_s": 3.4565406065,
+       "headway_median_abs_diff_s": 0.8631506966666732,
+       "headway_w1_s": 2.330670092319141,
+       "travel_time_mae_s": 9.837011571932772
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.6837606837606838,
+       "lead_mae_s": 4.226562716799999,
+       "headway_median_abs_diff_s": 0.43044010333334864,
+       "headway_w1_s": 3.076106044829131,
+       "travel_time_mae_s": 8.38838612220864
+      },
+      "collisions": 0
+     }
+    },
+    "46": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.6504065040650407,
+       "exit_flow_wape_motorcycle": 0.8791208791208792,
+       "lead_mae_s": 2.2784775528,
+       "headway_median_abs_diff_s": 2.3647416599999835,
+       "headway_w1_s": 3.427383103179504,
+       "travel_time_mae_s": 10.85402051460607
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.6666666666666667,
+       "lead_mae_s": 3.9214707604999997,
+       "headway_median_abs_diff_s": 1.0333023016666663,
+       "headway_w1_s": 2.3177491580550043,
+       "travel_time_mae_s": 9.483988418378148
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.6837606837606838,
+       "lead_mae_s": 3.5551255131999993,
+       "headway_median_abs_diff_s": 0.513554380000012,
+       "headway_w1_s": 3.114350495821426,
+       "travel_time_mae_s": 8.634113712338133
+      },
+      "collisions": 0
+     }
+    },
+    "47": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.3252032520325204,
+       "exit_flow_wape_motorcycle": 0.8791208791208792,
+       "lead_mae_s": 2.1716739616000003,
+       "headway_median_abs_diff_s": 2.302692276666652,
+       "headway_w1_s": 3.2428423507851103,
+       "travel_time_mae_s": 9.856153582068183
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.6666666666666667,
+       "lead_mae_s": 3.6475227955,
+       "headway_median_abs_diff_s": 1.1169151616666717,
+       "headway_w1_s": 2.3163544040084827,
+       "travel_time_mae_s": 9.717465690403358
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.5128205128205129,
+       "lead_mae_s": 4.1693515592,
+       "headway_median_abs_diff_s": 0.3487805350000128,
+       "headway_w1_s": 2.9679362654786097,
+       "travel_time_mae_s": 7.97074283397842
+      },
+      "collisions": 0
+     }
+    },
+    "48": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.6504065040650407,
+       "exit_flow_wape_motorcycle": 0.8791208791208792,
+       "lead_mae_s": 2.2846422184,
+       "headway_median_abs_diff_s": 2.324743776666652,
+       "headway_w1_s": 3.410174080229824,
+       "travel_time_mae_s": 10.772253481795453
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.6666666666666667,
+       "lead_mae_s": 3.206800715,
+       "headway_median_abs_diff_s": 0.9550256400000023,
+       "headway_w1_s": 2.3281703885465572,
+       "travel_time_mae_s": 9.685195894630251
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.5128205128205129,
+       "lead_mae_s": 4.1293115192,
+       "headway_median_abs_diff_s": 0.6101791666666875,
+       "headway_w1_s": 3.076400380080297,
+       "travel_time_mae_s": 7.7527867975611455
+      },
+      "collisions": 0
+     }
+    },
+    "49": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.3252032520325204,
+       "exit_flow_wape_motorcycle": 0.7326007326007327,
+       "lead_mae_s": 1.5831814268000004,
+       "headway_median_abs_diff_s": 2.355779329999977,
+       "headway_w1_s": 3.296512875786211,
+       "travel_time_mae_s": 9.787375659325752
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.6666666666666667,
+       "lead_mae_s": 3.3263351099999996,
+       "headway_median_abs_diff_s": 1.1887822733333369,
+       "headway_w1_s": 2.451600127418621,
+       "travel_time_mae_s": 10.9187450392605
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.6837606837606838,
+       "lead_mae_s": 3.9888146499999992,
+       "headway_median_abs_diff_s": 0.43028183333333914,
+       "headway_w1_s": 3.024711333828197,
+       "travel_time_mae_s": 8.12418097818705
+      },
+      "collisions": 0
+     }
+    },
+    "50": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.3252032520325204,
+       "exit_flow_wape_motorcycle": 0.8791208791208792,
+       "lead_mae_s": 2.0918748552,
+       "headway_median_abs_diff_s": 2.428170976666652,
+       "headway_w1_s": 3.2854707704096513,
+       "travel_time_mae_s": 10.318328146621212
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.4583333333333335,
+       "lead_mae_s": 2.8499211795,
+       "headway_median_abs_diff_s": 0.9305148666666696,
+       "headway_w1_s": 2.2795060388999735,
+       "travel_time_mae_s": 9.401040278697478
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.6837606837606838,
+       "lead_mae_s": 3.46644623,
+       "headway_median_abs_diff_s": 0.8012635533333483,
+       "headway_w1_s": 3.084927979734126,
+       "travel_time_mae_s": 8.704410576172668
+      },
+      "collisions": 0
+     }
+    },
+    "51": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.6504065040650407,
+       "exit_flow_wape_motorcycle": 0.8791208791208792,
+       "lead_mae_s": 2.3694932532,
+       "headway_median_abs_diff_s": 2.2057692499999844,
+       "headway_w1_s": 3.288746606617862,
+       "travel_time_mae_s": 10.702664505984847
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.4583333333333335,
+       "lead_mae_s": 3.7104856119999994,
+       "headway_median_abs_diff_s": 0.9865021050000008,
+       "headway_w1_s": 2.300299170210661,
+       "travel_time_mae_s": 9.479751921285716
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.6837606837606838,
+       "lead_mae_s": 4.2571427732,
+       "headway_median_abs_diff_s": 0.41328046333334834,
+       "headway_w1_s": 3.115039404694443,
+       "travel_time_mae_s": 8.047476380776978
+      },
+      "collisions": 0
+     }
+    }
+   },
+   "nulls": []
+  },
+  {
+   "key": "restart-2-rank-2",
+   "restart": 2,
+   "rank": 2,
+   "f_logged": 18.472037596201915,
+   "x": [
+    0.2813289464276654,
+    1.0339028451799521,
+    0.502057099013291,
+    0.5799449621081294,
+    4.259669566760749,
+    1.7447953936968896,
+    1.9597329735145932,
+    1.1527952683972162,
+    0.2788755412278968
+   ],
+   "f": 18.472037596201915,
+   "per_seed_j": {
+    "42": 18.472037596201915,
+    "43": 18.475358397717724,
+    "44": 18.92025676343361,
+    "45": 19.180915772702818,
+    "46": 18.0727337057228,
+    "47": 18.65238622322525,
+    "48": 18.415973027959385,
+    "49": 18.51605872094645,
+    "50": 18.753521634391948,
+    "51": 18.603155740320897
+   },
+   "detail": {
+    "42": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.3252032520325204,
+       "exit_flow_wape_motorcycle": 0.6593406593406593,
+       "lead_mae_s": 2.3997280008000006,
+       "headway_median_abs_diff_s": 2.2268276299999754,
+       "headway_w1_s": 3.0469139451767675,
+       "travel_time_mae_s": 10.151364402742425
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.6666666666666667,
+       "lead_mae_s": 4.9195374444999995,
+       "headway_median_abs_diff_s": 1.1429688500000006,
+       "headway_w1_s": 2.195659584479919,
+       "travel_time_mae_s": 9.12261145815126
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.5128205128205129,
+       "lead_mae_s": 4.09373778,
+       "headway_median_abs_diff_s": 0.5047226633333443,
+       "headway_w1_s": 2.8452194969337046,
+       "travel_time_mae_s": 7.5301408689784175
+      },
+      "collisions": 0
+     }
+    },
+    "43": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.3252032520325204,
+       "exit_flow_wape_motorcycle": 0.6593406593406593,
+       "lead_mae_s": 2.3049845963999998,
+       "headway_median_abs_diff_s": 2.22148319666663,
+       "headway_w1_s": 3.0712426762626257,
+       "travel_time_mae_s": 10.105677209075756
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.6666666666666667,
+       "lead_mae_s": 4.4083647105,
+       "headway_median_abs_diff_s": 1.1142970316666683,
+       "headway_w1_s": 2.275540752106648,
+       "travel_time_mae_s": 9.636337746142852
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.5128205128205129,
+       "lead_mae_s": 3.8534975399999993,
+       "headway_median_abs_diff_s": 0.40171414666666294,
+       "headway_w1_s": 2.8187318789467763,
+       "travel_time_mae_s": 7.977523045208626
+      },
+      "collisions": 0
+     }
+    },
+    "44": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.3252032520325204,
+       "exit_flow_wape_motorcycle": 0.9523809523809523,
+       "lead_mae_s": 1.7110263780000001,
+       "headway_median_abs_diff_s": 2.3863558633333133,
+       "headway_w1_s": 3.1999748400505053,
+       "travel_time_mae_s": 9.87006336931061
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.6666666666666667,
+       "lead_mae_s": 4.7858473870000005,
+       "headway_median_abs_diff_s": 1.1973721900000027,
+       "headway_w1_s": 2.3853330806994673,
+       "travel_time_mae_s": 9.956413424882346
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.6837606837606838,
+       "lead_mae_s": 4.1487807420000005,
+       "headway_median_abs_diff_s": 0.3465961350000146,
+       "headway_w1_s": 2.8705266027499987,
+       "travel_time_mae_s": 8.201819149784173
+      },
+      "collisions": 0
+     }
+    },
+    "45": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.3252032520325204,
+       "exit_flow_wape_motorcycle": 0.8791208791208792,
+       "lead_mae_s": 2.7639027172,
+       "headway_median_abs_diff_s": 2.2162532533333135,
+       "headway_w1_s": 3.082486439910211,
+       "travel_time_mae_s": 10.141036496530308
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.6666666666666667,
+       "lead_mae_s": 5.036097637,
+       "headway_median_abs_diff_s": 1.1795702066666656,
+       "headway_w1_s": 2.3227701899348316,
+       "travel_time_mae_s": 9.92793314295798
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.6837606837606838,
+       "lead_mae_s": 3.991586807600001,
+       "headway_median_abs_diff_s": 0.27596649666668566,
+       "headway_w1_s": 2.882966043826329,
+       "travel_time_mae_s": 8.0947768322518
+      },
+      "collisions": 0
+     }
+    },
+    "46": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.3252032520325204,
+       "exit_flow_wape_motorcycle": 0.7326007326007327,
+       "lead_mae_s": 2.1667053432,
+       "headway_median_abs_diff_s": 2.351858856666643,
+       "headway_w1_s": 3.0735504481072398,
+       "travel_time_mae_s": 9.872919873886364
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.6666666666666667,
+       "lead_mae_s": 4.781632783000001,
+       "headway_median_abs_diff_s": 1.2970934700000036,
+       "headway_w1_s": 2.1127131666596473,
+       "travel_time_mae_s": 8.892661144117644
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.5128205128205129,
+       "lead_mae_s": 3.8534975399999993,
+       "headway_median_abs_diff_s": 0.3501533516666792,
+       "headway_w1_s": 2.7672882380941606,
+       "travel_time_mae_s": 7.388186165000004
+      },
+      "collisions": 0
+     }
+    },
+    "47": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.3252032520325204,
+       "exit_flow_wape_motorcycle": 0.8058608058608059,
+       "lead_mae_s": 3.0043586684,
+       "headway_median_abs_diff_s": 2.1117012399999764,
+       "headway_w1_s": 3.0457010040179573,
+       "travel_time_mae_s": 10.27166708577273
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.6666666666666667,
+       "lead_mae_s": 4.431282433,
+       "headway_median_abs_diff_s": 1.3871950933333466,
+       "headway_w1_s": 2.146897477922256,
+       "travel_time_mae_s": 9.12740050366387
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.5128205128205129,
+       "lead_mae_s": 4.112580152,
+       "headway_median_abs_diff_s": 0.3012356600000151,
+       "headway_w1_s": 2.771489834183004,
+       "travel_time_mae_s": 7.862448707352516
+      },
+      "collisions": 0
+     }
+    },
+    "48": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.3252032520325204,
+       "exit_flow_wape_motorcycle": 0.6593406593406593,
+       "lead_mae_s": 2.0043654,
+       "headway_median_abs_diff_s": 2.3296660033333145,
+       "headway_w1_s": 3.103138353507346,
+       "travel_time_mae_s": 9.868272044401515
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.6666666666666667,
+       "lead_mae_s": 4.858815160500001,
+       "headway_median_abs_diff_s": 1.2980928249999983,
+       "headway_w1_s": 2.22131697737254,
+       "travel_time_mae_s": 9.267758499840337
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.5128205128205129,
+       "lead_mae_s": 3.9736176599999995,
+       "headway_median_abs_diff_s": 0.508863460000016,
+       "headway_w1_s": 2.9124558236937412,
+       "travel_time_mae_s": 7.664876212719421
+      },
+      "collisions": 0
+     }
+    },
+    "49": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.3252032520325204,
+       "exit_flow_wape_motorcycle": 0.8058608058608059,
+       "lead_mae_s": 1.9657104452000003,
+       "headway_median_abs_diff_s": 2.151627983333313,
+       "headway_w1_s": 3.144951583775448,
+       "travel_time_mae_s": 10.126359545295456
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.6666666666666667,
+       "lead_mae_s": 4.5144135755,
+       "headway_median_abs_diff_s": 0.9107726450000028,
+       "headway_w1_s": 2.2707757613210453,
+       "travel_time_mae_s": 9.98545449079832
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.5128205128205129,
+       "lead_mae_s": 4.232700272000001,
+       "headway_median_abs_diff_s": 0.45617384666668315,
+       "headway_w1_s": 2.741178885559287,
+       "travel_time_mae_s": 7.664856318359715
+      },
+      "collisions": 0
+     }
+    },
+    "50": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.3252032520325204,
+       "exit_flow_wape_motorcycle": 0.8791208791208792,
+       "lead_mae_s": 2.5851348764000006,
+       "headway_median_abs_diff_s": 2.20430144999997,
+       "headway_w1_s": 3.0389182690460155,
+       "travel_time_mae_s": 9.820619850681817
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.4583333333333335,
+       "lead_mae_s": 5.212221357500001,
+       "headway_median_abs_diff_s": 1.0388688266666672,
+       "headway_w1_s": 2.2678656343792776,
+       "travel_time_mae_s": 9.820488753142856
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.5128205128205129,
+       "lead_mae_s": 4.1125801520000005,
+       "headway_median_abs_diff_s": 0.506154933333347,
+       "headway_w1_s": 2.7588624393856187,
+       "travel_time_mae_s": 7.646420810683456
+      },
+      "collisions": 0
+     }
+    },
+    "51": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.6504065040650407,
+       "exit_flow_wape_motorcycle": 0.6593406593406593,
+       "lead_mae_s": 2.693027434,
+       "headway_median_abs_diff_s": 2.257119898333314,
+       "headway_w1_s": 2.988008495216048,
+       "travel_time_mae_s": 9.8274590175303
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.6666666666666667,
+       "lead_mae_s": 4.45841476,
+       "headway_median_abs_diff_s": 1.2523097566666674,
+       "headway_w1_s": 2.250809308067842,
+       "travel_time_mae_s": 9.001543902714284
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.5128205128205129,
+       "lead_mae_s": 4.0238331496,
+       "headway_median_abs_diff_s": 0.3864025000000086,
+       "headway_w1_s": 2.8231747500112023,
+       "travel_time_mae_s": 8.28548033328057
+      },
+      "collisions": 0
+     }
+    }
+   },
+   "nulls": []
+  },
+  {
+   "key": "restart-2-rank-3",
+   "restart": 2,
+   "rank": 3,
+   "f_logged": 18.47668448824315,
+   "x": [
+    0.27469511924842666,
+    0.7050862181986812,
+    0.5927319404960144,
+    0.5126952037680894,
+    4.000277081562672,
+    1.67903440503063,
+    1.8586157800765766,
+    0.7903545142576329,
+    0.4284196924813154
+   ],
+   "f": 18.47668448824315,
+   "per_seed_j": {
+    "42": 18.793441780553785,
+    "43": 18.649282480279172,
+    "44": 18.47668448824315,
+    "45": 19.17819011741496,
+    "46": 18.81015699004872,
+    "47": 19.467992407240796,
+    "48": 18.820131447209054,
+    "49": 19.089137629494882,
+    "50": 18.763275290708634,
+    "51": 19.098902539248797
+   },
+   "detail": {
+    "42": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.3252032520325204,
+       "exit_flow_wape_motorcycle": 0.6593406593406593,
+       "lead_mae_s": 2.4569899452,
+       "headway_median_abs_diff_s": 2.1306346466666546,
+       "headway_w1_s": 3.119623262431481,
+       "travel_time_mae_s": 9.840717513454551
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.6666666666666667,
+       "lead_mae_s": 5.523148875,
+       "headway_median_abs_diff_s": 1.0765175200000021,
+       "headway_w1_s": 2.280557309984794,
+       "travel_time_mae_s": 9.677972053176466
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.5128205128205129,
+       "lead_mae_s": 4.0501460616000005,
+       "headway_median_abs_diff_s": 0.4753386533333496,
+       "headway_w1_s": 2.9156322740379323,
+       "travel_time_mae_s": 7.596366563266188
+      },
+      "collisions": 0
+     }
+    },
+    "43": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.3252032520325204,
+       "exit_flow_wape_motorcycle": 0.6593406593406593,
+       "lead_mae_s": 2.3148035447999997,
+       "headway_median_abs_diff_s": 2.361873543333317,
+       "headway_w1_s": 3.1413233285273305,
+       "travel_time_mae_s": 10.196921124424245
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.6666666666666667,
+       "lead_mae_s": 4.312921901,
+       "headway_median_abs_diff_s": 1.0041040683333395,
+       "headway_w1_s": 2.2975853223447418,
+       "travel_time_mae_s": 10.152860658554621
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.5128205128205129,
+       "lead_mae_s": 3.8687882336,
+       "headway_median_abs_diff_s": 0.334344883333344,
+       "headway_w1_s": 2.856471003378798,
+       "travel_time_mae_s": 7.869169165697843
+      },
+      "collisions": 0
+     }
+    },
+    "44": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.3252032520325204,
+       "exit_flow_wape_motorcycle": 0.9523809523809523,
+       "lead_mae_s": 1.6362387388,
+       "headway_median_abs_diff_s": 2.35421158333331,
+       "headway_w1_s": 3.30519121162623,
+       "travel_time_mae_s": 9.933955208803036
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.6666666666666667,
+       "lead_mae_s": 4.381573960000001,
+       "headway_median_abs_diff_s": 1.1737710899999998,
+       "headway_w1_s": 2.335567554204518,
+       "travel_time_mae_s": 9.500003427327732
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.5128205128205129,
+       "lead_mae_s": 4.210306221600001,
+       "headway_median_abs_diff_s": 0.28970666166668213,
+       "headway_w1_s": 2.8811897431918196,
+       "travel_time_mae_s": 7.898617107625895
+      },
+      "collisions": 0
+     }
+    },
+    "45": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.3252032520325204,
+       "exit_flow_wape_motorcycle": 0.8791208791208792,
+       "lead_mae_s": 2.8689741064000005,
+       "headway_median_abs_diff_s": 2.16435287166665,
+       "headway_w1_s": 3.1832628963608283,
+       "travel_time_mae_s": 10.347042595734854
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.6666666666666667,
+       "lead_mae_s": 5.000529112,
+       "headway_median_abs_diff_s": 0.9425412533333363,
+       "headway_w1_s": 2.349963502984686,
+       "travel_time_mae_s": 9.962493723873955
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.5128205128205129,
+       "lead_mae_s": 4.2103062216,
+       "headway_median_abs_diff_s": 0.3755887766666799,
+       "headway_w1_s": 2.8701118875423717,
+       "travel_time_mae_s": 7.802942520791371
+      },
+      "collisions": 0
+     }
+    },
+    "46": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.6504065040650407,
+       "exit_flow_wape_motorcycle": 0.7326007326007327,
+       "lead_mae_s": 2.1626310388,
+       "headway_median_abs_diff_s": 2.38126302999999,
+       "headway_w1_s": 3.1754273042531227,
+       "travel_time_mae_s": 9.9466525359697
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.6666666666666667,
+       "lead_mae_s": 5.545096753,
+       "headway_median_abs_diff_s": 1.0627946466666554,
+       "headway_w1_s": 2.255950063668948,
+       "travel_time_mae_s": 9.92643367052941
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.5128205128205129,
+       "lead_mae_s": 3.7698657816,
+       "headway_median_abs_diff_s": 0.26160516166667,
+       "headway_w1_s": 2.8627241579948866,
+       "travel_time_mae_s": 7.444882837194249
+      },
+      "collisions": 0
+     }
+    },
+    "47": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.3252032520325204,
+       "exit_flow_wape_motorcycle": 0.8791208791208792,
+       "lead_mae_s": 2.9345804628000005,
+       "headway_median_abs_diff_s": 2.2294028866666515,
+       "headway_w1_s": 3.1636693864983134,
+       "travel_time_mae_s": 10.27049676342424
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.6666666666666667,
+       "lead_mae_s": 5.1595905265,
+       "headway_median_abs_diff_s": 1.1752367066666856,
+       "headway_w1_s": 2.311307170759205,
+       "travel_time_mae_s": 10.164352611806725
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.6837606837606838,
+       "lead_mae_s": 4.1820841328,
+       "headway_median_abs_diff_s": 0.1362811566666859,
+       "headway_w1_s": 2.9501843088963557,
+       "travel_time_mae_s": 8.0993900540072
+      },
+      "collisions": 0
+     }
+    },
+    "48": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.6504065040650407,
+       "exit_flow_wape_motorcycle": 0.7326007326007327,
+       "lead_mae_s": 2.1005687204,
+       "headway_median_abs_diff_s": 2.187671493333312,
+       "headway_w1_s": 3.184981360398377,
+       "travel_time_mae_s": 9.920382857742425
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.6666666666666667,
+       "lead_mae_s": 5.3307805759999995,
+       "headway_median_abs_diff_s": 1.093133486666673,
+       "headway_w1_s": 2.32884617164766,
+       "travel_time_mae_s": 9.728756012621847
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.5128205128205129,
+       "lead_mae_s": 3.9300259416000003,
+       "headway_median_abs_diff_s": 0.5185926300000165,
+       "headway_w1_s": 2.925681570054612,
+       "travel_time_mae_s": 7.575829532359719
+      },
+      "collisions": 0
+     }
+    },
+    "49": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.6504065040650407,
+       "exit_flow_wape_motorcycle": 0.6593406593406593,
+       "lead_mae_s": 2.4340865868000003,
+       "headway_median_abs_diff_s": 2.347739494999986,
+       "headway_w1_s": 3.249604670044892,
+       "travel_time_mae_s": 10.657316114287882
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.6666666666666667,
+       "lead_mae_s": 4.6570667795,
+       "headway_median_abs_diff_s": 1.1814497999999927,
+       "headway_w1_s": 2.263073534487598,
+       "travel_time_mae_s": 9.743384186058817
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.5128205128205129,
+       "lead_mae_s": 4.2691886336,
+       "headway_median_abs_diff_s": 0.3653217416666873,
+       "headway_w1_s": 2.82065907282728,
+       "travel_time_mae_s": 7.716638358669063
+      },
+      "collisions": 0
+     }
+    },
+    "50": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.3252032520325204,
+       "exit_flow_wape_motorcycle": 0.8791208791208792,
+       "lead_mae_s": 2.5184795288,
+       "headway_median_abs_diff_s": 2.223831926666648,
+       "headway_w1_s": 3.099526437697221,
+       "travel_time_mae_s": 9.822016791537882
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.6666666666666667,
+       "lead_mae_s": 4.97711295,
+       "headway_median_abs_diff_s": 1.0137523866666658,
+       "headway_w1_s": 2.212768548335891,
+       "travel_time_mae_s": 9.35064986052101
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.6837606837606838,
+       "lead_mae_s": 4.1745561028,
+       "headway_median_abs_diff_s": 0.4193289900000252,
+       "headway_w1_s": 2.9573152091148436,
+       "travel_time_mae_s": 7.893086085755395
+      },
+      "collisions": 0
+     }
+    },
+    "51": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.6504065040650407,
+       "exit_flow_wape_motorcycle": 0.8058608058608059,
+       "lead_mae_s": 2.6181916936000005,
+       "headway_median_abs_diff_s": 2.127907214999983,
+       "headway_w1_s": 3.112867345589224,
+       "travel_time_mae_s": 10.244706769696974
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.6666666666666667,
+       "lead_mae_s": 5.2444676675,
+       "headway_median_abs_diff_s": 1.0934024800000113,
+       "headway_w1_s": 2.338509176705768,
+       "travel_time_mae_s": 9.699439425613445
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.5128205128205129,
+       "lead_mae_s": 4.3893087536,
+       "headway_median_abs_diff_s": 0.36934210000001266,
+       "headway_w1_s": 2.825721330694912,
+       "travel_time_mae_s": 7.524439597683458
+      },
+      "collisions": 0
+     }
+    }
+   },
+   "nulls": []
+  },
+  {
+   "key": "restart-2-rank-4",
+   "restart": 2,
+   "rank": 4,
+   "f_logged": 18.4903116820898,
+   "x": [
+    0.3971026943936282,
+    1.489918418394394,
+    0.5057098656277959,
+    0.8419715235811509,
+    4.000417438943259,
+    1.686215036774648,
+    2.6618030540737374,
+    1.1265436510758158,
+    0.34994365896996055
+   ],
+   "f": 18.4903116820898,
+   "per_seed_j": {
+    "42": 19.471289791671886,
+    "43": 19.085703758584863,
+    "44": 18.4903116820898,
+    "45": 19.541518611580365,
+    "46": 19.386658757200436,
+    "47": 19.523919176593832,
+    "48": 19.13873468691743,
+    "49": 18.938386507719343,
+    "50": 18.667007619457603,
+    "51": 18.997974188202846
+   },
+   "detail": {
+    "42": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.6504065040650407,
+       "exit_flow_wape_motorcycle": 0.6593406593406593,
+       "lead_mae_s": 1.9934456708000003,
+       "headway_median_abs_diff_s": 2.525114321666635,
+       "headway_w1_s": 3.408016201980921,
+       "travel_time_mae_s": 10.306647130969703
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.4583333333333335,
+       "lead_mae_s": 4.2787414905,
+       "headway_median_abs_diff_s": 1.2586221166666656,
+       "headway_w1_s": 2.5816873036483114,
+       "travel_time_mae_s": 10.43887002992436
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.5128205128205129,
+       "lead_mae_s": 4.170268227999999,
+       "headway_median_abs_diff_s": 1.0105495000000118,
+       "headway_w1_s": 3.1881020118225942,
+       "travel_time_mae_s": 7.900254786827334
+      },
+      "collisions": 0
+     }
+    },
+    "43": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.6504065040650407,
+       "exit_flow_wape_motorcycle": 0.7326007326007327,
+       "lead_mae_s": 2.0532363368000004,
+       "headway_median_abs_diff_s": 2.441028983333306,
+       "headway_w1_s": 3.391028069736249,
+       "travel_time_mae_s": 10.283864639871213
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.4583333333333335,
+       "lead_mae_s": 3.476824193,
+       "headway_median_abs_diff_s": 1.3582235799999984,
+       "headway_w1_s": 2.6504482298381693,
+       "travel_time_mae_s": 9.685558662907559
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.5128205128205129,
+       "lead_mae_s": 4.050148108,
+       "headway_median_abs_diff_s": 0.9616919366666821,
+       "headway_w1_s": 3.221115463830064,
+       "travel_time_mae_s": 8.257132416302156
+      },
+      "collisions": 0
+     }
+    },
+    "44": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.3252032520325204,
+       "exit_flow_wape_motorcycle": 0.9523809523809523,
+       "lead_mae_s": 1.1606420772000003,
+       "headway_median_abs_diff_s": 2.6355272466666455,
+       "headway_w1_s": 3.460126052763461,
+       "travel_time_mae_s": 9.569192434606064
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.4583333333333335,
+       "lead_mae_s": 3.5338771875,
+       "headway_median_abs_diff_s": 1.339810073333343,
+       "headway_w1_s": 2.649635562208324,
+       "travel_time_mae_s": 9.523847490260499
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.5128205128205129,
+       "lead_mae_s": 3.8727218224,
+       "headway_median_abs_diff_s": 0.8941782233333366,
+       "headway_w1_s": 3.1706240072268876,
+       "travel_time_mae_s": 8.33936524555395
+      },
+      "collisions": 0
+     }
+    },
+    "45": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.6504065040650407,
+       "exit_flow_wape_motorcycle": 0.8791208791208792,
+       "lead_mae_s": 1.9923492652,
+       "headway_median_abs_diff_s": 2.494336278333315,
+       "headway_w1_s": 3.485381640513466,
+       "travel_time_mae_s": 10.35841880999243
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.4583333333333335,
+       "lead_mae_s": 3.7389772764999996,
+       "headway_median_abs_diff_s": 1.424021238333344,
+       "headway_w1_s": 2.5709376176790273,
+       "travel_time_mae_s": 10.305874364756297
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.5128205128205129,
+       "lead_mae_s": 4.490588547999999,
+       "headway_median_abs_diff_s": 0.9953112200000191,
+       "headway_w1_s": 3.140611550184871,
+       "travel_time_mae_s": 8.05441722325899
+      },
+      "collisions": 0
+     }
+    },
+    "46": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.6504065040650407,
+       "exit_flow_wape_motorcycle": 0.7326007326007327,
+       "lead_mae_s": 2.1882922612000004,
+       "headway_median_abs_diff_s": 2.5100329833333155,
+       "headway_w1_s": 3.395677881467451,
+       "travel_time_mae_s": 10.511122858098485
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.4583333333333335,
+       "lead_mae_s": 4.6007794245,
+       "headway_median_abs_diff_s": 1.4140186933333374,
+       "headway_w1_s": 2.509335106991421,
+       "travel_time_mae_s": 9.92898925923529
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.5128205128205129,
+       "lead_mae_s": 4.050148108,
+       "headway_median_abs_diff_s": 0.6978911200000109,
+       "headway_w1_s": 3.0367633219943935,
+       "travel_time_mae_s": 7.8901145979784095
+      },
+      "collisions": 0
+     }
+    },
+    "47": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.6504065040650407,
+       "exit_flow_wape_motorcycle": 0.8791208791208792,
+       "lead_mae_s": 2.2711308368000003,
+       "headway_median_abs_diff_s": 2.4091434099999782,
+       "headway_w1_s": 3.298306724976556,
+       "travel_time_mae_s": 9.947105043371215
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.4583333333333335,
+       "lead_mae_s": 4.2286914405000005,
+       "headway_median_abs_diff_s": 1.4986347666666688,
+       "headway_w1_s": 2.6077286358227445,
+       "travel_time_mae_s": 10.665999999823523
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.5128205128205129,
+       "lead_mae_s": 4.170268227999999,
+       "headway_median_abs_diff_s": 0.7212949533333439,
+       "headway_w1_s": 3.160566488095236,
+       "travel_time_mae_s": 8.019556200402882
+      },
+      "collisions": 0
+     }
+    },
+    "48": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.6504065040650407,
+       "exit_flow_wape_motorcycle": 0.7326007326007327,
+       "lead_mae_s": 2.002458172,
+       "headway_median_abs_diff_s": 2.5602956833333046,
+       "headway_w1_s": 3.4232216275112224,
+       "travel_time_mae_s": 9.930047491409093
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.4583333333333335,
+       "lead_mae_s": 3.903372029,
+       "headway_median_abs_diff_s": 1.2864124066666647,
+       "headway_w1_s": 2.603446918906269,
+       "travel_time_mae_s": 10.107464335386553
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.5128205128205129,
+       "lead_mae_s": 4.130228187999999,
+       "headway_median_abs_diff_s": 1.0313011900000113,
+       "headway_w1_s": 3.2282900377030797,
+       "travel_time_mae_s": 7.782855325366909
+      },
+      "collisions": 0
+     }
+    },
+    "49": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.6504065040650407,
+       "exit_flow_wape_motorcycle": 0.8058608058608059,
+       "lead_mae_s": 2.0141113040000005,
+       "headway_median_abs_diff_s": 2.4026785183333184,
+       "headway_w1_s": 3.5137084323288432,
+       "travel_time_mae_s": 9.904607383742427
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.4583333333333335,
+       "lead_mae_s": 3.2296198199999995,
+       "headway_median_abs_diff_s": 1.38091963333333,
+       "headway_w1_s": 2.503242640462257,
+       "travel_time_mae_s": 10.373847747932768
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.5128205128205129,
+       "lead_mae_s": 4.210308268,
+       "headway_median_abs_diff_s": 0.9074540333333541,
+       "headway_w1_s": 3.074062937372547,
+       "travel_time_mae_s": 7.800528075589921
+      },
+      "collisions": 0
+     }
+    },
+    "50": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.3252032520325204,
+       "exit_flow_wape_motorcycle": 0.8791208791208792,
+       "lead_mae_s": 1.6853361020000004,
+       "headway_median_abs_diff_s": 2.3767242433333102,
+       "headway_w1_s": 3.370128820519077,
+       "travel_time_mae_s": 9.631930340590912
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.4583333333333335,
+       "lead_mae_s": 3.7615481194999996,
+       "headway_median_abs_diff_s": 1.5289247700000057,
+       "headway_w1_s": 2.6078524475104228,
+       "travel_time_mae_s": 10.141054287226886
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.5128205128205129,
+       "lead_mae_s": 4.090188148,
+       "headway_median_abs_diff_s": 0.7205540000000132,
+       "headway_w1_s": 3.114057795310922,
+       "travel_time_mae_s": 7.724596234424451
+      },
+      "collisions": 0
+     }
+    },
+    "51": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.6504065040650407,
+       "exit_flow_wape_motorcycle": 0.7326007326007327,
+       "lead_mae_s": 2.1876968068000004,
+       "headway_median_abs_diff_s": 2.3950424149999705,
+       "headway_w1_s": 3.3002004582491566,
+       "travel_time_mae_s": 9.505585257689395
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.4583333333333335,
+       "lead_mae_s": 3.9447034674999997,
+       "headway_median_abs_diff_s": 1.4943171283333356,
+       "headway_w1_s": 2.5786428354970363,
+       "travel_time_mae_s": 9.962557771764704
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.5128205128205129,
+       "lead_mae_s": 4.130228188,
+       "headway_median_abs_diff_s": 0.9063759133333468,
+       "headway_w1_s": 3.13905966676377,
+       "travel_time_mae_s": 8.022702000208627
+      },
+      "collisions": 0
+     }
+    }
+   },
+   "nulls": []
+  },
+  {
+   "key": "restart-2-rank-5",
+   "restart": 2,
+   "rank": 5,
+   "f_logged": 18.517987422482292,
+   "x": [
+    0.5171604441775708,
+    0.9541422608279972,
+    0.653288082499057,
+    0.5725816913181916,
+    4.2500286948052235,
+    2.1504383539943954,
+    2.677505285989617,
+    0.5841897290494704,
+    0.29757276191600707
+   ],
+   "f": 18.517987422482292,
+   "per_seed_j": {
+    "42": 18.82884614511043,
+    "43": 18.987439150274348,
+    "44": 18.517987422482292,
+    "45": 19.142541533962007,
+    "46": 18.948519983540837,
+    "47": 18.33407234074102,
+    "48": 18.742172238006148,
+    "49": 18.832741266702765,
+    "50": 18.581073813272763,
+    "51": 18.75707195294143
+   },
+   "detail": {
+    "42": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.6504065040650407,
+       "exit_flow_wape_motorcycle": 0.8791208791208792,
+       "lead_mae_s": 1.8593341748,
+       "headway_median_abs_diff_s": 2.2735019666666467,
+       "headway_w1_s": 3.444073740084947,
+       "travel_time_mae_s": 10.314929458863642
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.4583333333333335,
+       "lead_mae_s": 3.221700835,
+       "headway_median_abs_diff_s": 0.9355373916666654,
+       "headway_w1_s": 2.3220385235611865,
+       "travel_time_mae_s": 9.650879223957983
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.5128205128205129,
+       "lead_mae_s": 4.268630871999999,
+       "headway_median_abs_diff_s": 0.9022347000000271,
+       "headway_w1_s": 3.209675555215684,
+       "travel_time_mae_s": 8.510671191525175
+      },
+      "collisions": 0
+     }
+    },
+    "43": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.6504065040650407,
+       "exit_flow_wape_motorcycle": 0.8791208791208792,
+       "lead_mae_s": 2.1918784120000003,
+       "headway_median_abs_diff_s": 2.297680973333319,
+       "headway_w1_s": 3.4925316048423083,
+       "travel_time_mae_s": 10.275382792174243
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.4583333333333335,
+       "lead_mae_s": 3.0196080645000003,
+       "headway_median_abs_diff_s": 1.1377682266666749,
+       "headway_w1_s": 2.38337832778369,
+       "travel_time_mae_s": 9.998505332151256
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.6837606837606838,
+       "lead_mae_s": 4.148510752,
+       "headway_median_abs_diff_s": 0.48747869666668553,
+       "headway_w1_s": 3.202504649559522,
+       "travel_time_mae_s": 8.582818646215832
+      },
+      "collisions": 0
+     }
+    },
+    "44": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.3252032520325204,
+       "exit_flow_wape_motorcycle": 1.0256410256410258,
+       "lead_mae_s": 1.5280658736,
+       "headway_median_abs_diff_s": 2.3300631899999757,
+       "headway_w1_s": 3.432750422853534,
+       "travel_time_mae_s": 10.266566874166667
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.4583333333333335,
+       "lead_mae_s": 2.571208838,
+       "headway_median_abs_diff_s": 1.1156800800000137,
+       "headway_w1_s": 2.4362646538015014,
+       "travel_time_mae_s": 9.681349349899156
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.5128205128205129,
+       "lead_mae_s": 3.9710844664,
+       "headway_median_abs_diff_s": 0.7515757200000195,
+       "headway_w1_s": 3.2539714619253024,
+       "travel_time_mae_s": 8.820733640323743
+      },
+      "collisions": 0
+     }
+    },
+    "45": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.6504065040650407,
+       "exit_flow_wape_motorcycle": 0.8791208791208792,
+       "lead_mae_s": 2.0653678768,
+       "headway_median_abs_diff_s": 2.3577703466666478,
+       "headway_w1_s": 3.4463255832811313,
+       "travel_time_mae_s": 10.79786857987122
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.4583333333333335,
+       "lead_mae_s": 3.104500374,
+       "headway_median_abs_diff_s": 1.0811698333333435,
+       "headway_w1_s": 2.3806394927993946,
+       "travel_time_mae_s": 10.393768868386552
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.5128205128205129,
+       "lead_mae_s": 4.4665008215999995,
+       "headway_median_abs_diff_s": 0.5781898933333467,
+       "headway_w1_s": 3.1804072360840334,
+       "travel_time_mae_s": 8.00178489374101
+      },
+      "collisions": 0
+     }
+    },
+    "46": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.6504065040650407,
+       "exit_flow_wape_motorcycle": 0.8791208791208792,
+       "lead_mae_s": 2.1419975620000002,
+       "headway_median_abs_diff_s": 2.417123533333315,
+       "headway_w1_s": 3.397973389664228,
+       "travel_time_mae_s": 11.16675966340909
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.4583333333333335,
+       "lead_mae_s": 3.4584658384999996,
+       "headway_median_abs_diff_s": 0.9154911116666635,
+       "headway_w1_s": 2.364155072752905,
+       "travel_time_mae_s": 9.664936278168067
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.5128205128205129,
+       "lead_mae_s": 4.148510752,
+       "headway_median_abs_diff_s": 0.5598687900000154,
+       "headway_w1_s": 3.1472111644985987,
+       "travel_time_mae_s": 7.889735992640286
+      },
+      "collisions": 0
+     }
+    },
+    "47": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.3252032520325204,
+       "exit_flow_wape_motorcycle": 0.8791208791208792,
+       "lead_mae_s": 2.3865720016,
+       "headway_median_abs_diff_s": 2.2872714749999785,
+       "headway_w1_s": 3.317794338684061,
+       "travel_time_mae_s": 9.812992522189395
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.6666666666666667,
+       "lead_mae_s": 2.8904514539999995,
+       "headway_median_abs_diff_s": 0.9920896933333267,
+       "headway_w1_s": 2.319819812619814,
+       "travel_time_mae_s": 9.712067989999996
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.5128205128205129,
+       "lead_mae_s": 4.228590832,
+       "headway_median_abs_diff_s": 0.5636784000000139,
+       "headway_w1_s": 3.045835860923594,
+       "travel_time_mae_s": 7.988591758582731
+      },
+      "collisions": 0
+     }
+    },
+    "48": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.6504065040650407,
+       "exit_flow_wape_motorcycle": 0.8791208791208792,
+       "lead_mae_s": 2.0874463576,
+       "headway_median_abs_diff_s": 2.335815619999977,
+       "headway_w1_s": 3.459461899530476,
+       "travel_time_mae_s": 10.341255173030305
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.4583333333333335,
+       "lead_mae_s": 2.802748529,
+       "headway_median_abs_diff_s": 0.9921304966666611,
+       "headway_w1_s": 2.366185723689169,
+       "travel_time_mae_s": 10.036251974747893
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.5128205128205129,
+       "lead_mae_s": 4.228590832,
+       "headway_median_abs_diff_s": 0.8053646400000147,
+       "headway_w1_s": 3.1792685934696525,
+       "travel_time_mae_s": 8.01866607229496
+      },
+      "collisions": 0
+     }
+    },
+    "49": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.6504065040650407,
+       "exit_flow_wape_motorcycle": 0.8791208791208792,
+       "lead_mae_s": 1.9801231712,
+       "headway_median_abs_diff_s": 2.3863216649999806,
+       "headway_w1_s": 3.4503780601599328,
+       "travel_time_mae_s": 9.872391064575757
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.4583333333333335,
+       "lead_mae_s": 2.9834865704999998,
+       "headway_median_abs_diff_s": 1.2298952816666673,
+       "headway_w1_s": 2.445148435751591,
+       "travel_time_mae_s": 10.393389180789914
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.5128205128205129,
+       "lead_mae_s": 3.7394434296,
+       "headway_median_abs_diff_s": 0.6999739466666692,
+       "headway_w1_s": 3.114024239848736,
+       "travel_time_mae_s": 8.630317952359714
+      },
+      "collisions": 0
+     }
+    },
+    "50": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.3252032520325204,
+       "exit_flow_wape_motorcycle": 0.8791208791208792,
+       "lead_mae_s": 1.9921109368,
+       "headway_median_abs_diff_s": 2.391971299999985,
+       "headway_w1_s": 3.4228934529577146,
+       "travel_time_mae_s": 10.74663717481061
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.4583333333333335,
+       "lead_mae_s": 2.9371516769999997,
+       "headway_median_abs_diff_s": 1.1762810633333487,
+       "headway_w1_s": 2.40681269868492,
+       "travel_time_mae_s": 10.094900991050425
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.5128205128205129,
+       "lead_mae_s": 4.188550791999999,
+       "headway_median_abs_diff_s": 0.4048169066666822,
+       "headway_w1_s": 3.0406270219822424,
+       "travel_time_mae_s": 7.6923398745755405
+      },
+      "collisions": 0
+     }
+    },
+    "51": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.6504065040650407,
+       "exit_flow_wape_motorcycle": 0.8791208791208792,
+       "lead_mae_s": 2.13085608,
+       "headway_median_abs_diff_s": 2.3703227299999696,
+       "headway_w1_s": 3.3996670259574344,
+       "travel_time_mae_s": 10.245503772409089
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.4583333333333335,
+       "lead_mae_s": 3.3313425675,
+       "headway_median_abs_diff_s": 1.1439201116666735,
+       "headway_w1_s": 2.382899215600905,
+       "travel_time_mae_s": 9.66546098363025
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.5128205128205129,
+       "lead_mae_s": 4.228590832,
+       "headway_median_abs_diff_s": 0.5731947166666806,
+       "headway_w1_s": 3.185755995583803,
+       "travel_time_mae_s": 8.040371025820143
+      },
+      "collisions": 0
+     }
+    }
+   },
+   "nulls": []
+  },
+  {
+   "key": "restart-3-rank-1",
+   "restart": 3,
+   "rank": 1,
+   "f_logged": 18.529124562444476,
+   "x": [
+    0.3777379521927774,
+    1.5603259849884594,
+    0.5479878539921629,
+    0.5102490531626245,
+    4.49830818873761,
+    1.457347339403437,
+    2.3428182163052407,
+    0.5509242735258065,
+    0.3984426608041778
+   ],
+   "f": 18.529124562444476,
+   "per_seed_j": {
+    "42": 19.307184427281587,
+    "43": 18.976655193375777,
+    "44": 18.529124562444476,
+    "45": 19.146515198314034,
+    "46": 19.50549155816551,
+    "47": 19.226656313525737,
+    "48": 19.04361012870291,
+    "49": 18.675676106433176,
+    "50": 18.71885503708204,
+    "51": 18.64761040007283
+   },
+   "detail": {
+    "42": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.3252032520325204,
+       "exit_flow_wape_motorcycle": 0.6593406593406593,
+       "lead_mae_s": 2.0874638372000005,
+       "headway_median_abs_diff_s": 2.3726638099999775,
+       "headway_w1_s": 3.1738521441341754,
+       "travel_time_mae_s": 9.789168353159093
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.6666666666666667,
+       "lead_mae_s": 4.688602400000001,
+       "headway_median_abs_diff_s": 1.173027486666669,
+       "headway_w1_s": 2.4007527970066254,
+       "travel_time_mae_s": 9.906987283966389
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.6837606837606838,
+       "lead_mae_s": 4.059563024400001,
+       "headway_median_abs_diff_s": 0.6759425350000144,
+       "headway_w1_s": 3.1090540354444425,
+       "travel_time_mae_s": 9.076854740417268
+      },
+      "collisions": 0
+     }
+    },
+    "43": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.3252032520325204,
+       "exit_flow_wape_motorcycle": 0.8791208791208792,
+       "lead_mae_s": 2.1659571140000002,
+       "headway_median_abs_diff_s": 2.3909665299999836,
+       "headway_w1_s": 3.2708005647632077,
+       "travel_time_mae_s": 9.751540284871211
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.6666666666666667,
+       "lead_mae_s": 3.848451781,
+       "headway_median_abs_diff_s": 1.2814224266666705,
+       "headway_w1_s": 2.5419004835538166,
+       "travel_time_mae_s": 9.908228422781516
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.6837606837606838,
+       "lead_mae_s": 3.9881498667999993,
+       "headway_median_abs_diff_s": 0.5717773250000195,
+       "headway_w1_s": 3.060543795424603,
+       "travel_time_mae_s": 8.522825931035971
+      },
+      "collisions": 0
+     }
+    },
+    "44": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.3252032520325204,
+       "exit_flow_wape_motorcycle": 0.8058608058608059,
+       "lead_mae_s": 1.2369267460000004,
+       "headway_median_abs_diff_s": 2.546752543333308,
+       "headway_w1_s": 3.3556313346156275,
+       "travel_time_mae_s": 9.962110571462125
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.4583333333333335,
+       "lead_mae_s": 3.839930208,
+       "headway_median_abs_diff_s": 1.2302783000000015,
+       "headway_w1_s": 2.5471356680525696,
+       "travel_time_mae_s": 9.9541680975126
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.5128205128205129,
+       "lead_mae_s": 4.4169638472,
+       "headway_median_abs_diff_s": 0.446163126666684,
+       "headway_w1_s": 2.9923282953621184,
+       "travel_time_mae_s": 7.884117472431649
+      },
+      "collisions": 0
+     }
+    },
+    "45": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.3252032520325204,
+       "exit_flow_wape_motorcycle": 0.7326007326007327,
+       "lead_mae_s": 2.0731931412,
+       "headway_median_abs_diff_s": 2.393280603333305,
+       "headway_w1_s": 3.2655179097202556,
+       "travel_time_mae_s": 9.470392984287884
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.4583333333333335,
+       "lead_mae_s": 4.2396056325,
+       "headway_median_abs_diff_s": 1.1927904999999939,
+       "headway_w1_s": 2.48044020236885,
+       "travel_time_mae_s": 10.277199730563025
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.6837606837606838,
+       "lead_mae_s": 3.7392427044,
+       "headway_median_abs_diff_s": 0.8160184116666807,
+       "headway_w1_s": 3.2289832146547592,
+       "travel_time_mae_s": 8.990332985870504
+      },
+      "collisions": 0
+     }
+    },
+    "46": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.6504065040650407,
+       "exit_flow_wape_motorcycle": 0.7326007326007327,
+       "lead_mae_s": 2.3645003788,
+       "headway_median_abs_diff_s": 2.3928231283333132,
+       "headway_w1_s": 3.317022390409649,
+       "travel_time_mae_s": 10.460424927901519
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.6666666666666667,
+       "lead_mae_s": 4.9620059505,
+       "headway_median_abs_diff_s": 1.203441319999996,
+       "headway_w1_s": 2.404691487367222,
+       "travel_time_mae_s": 9.89180847757983
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.6837606837606838,
+       "lead_mae_s": 4.068229946800001,
+       "headway_median_abs_diff_s": 0.5952548066666926,
+       "headway_w1_s": 3.038840654827262,
+       "travel_time_mae_s": 8.011347045568348
+      },
+      "collisions": 0
+     }
+    },
+    "47": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.3252032520325204,
+       "exit_flow_wape_motorcycle": 0.8791208791208792,
+       "lead_mae_s": 2.4974743984,
+       "headway_median_abs_diff_s": 2.4033302899999796,
+       "headway_w1_s": 3.248181554646463,
+       "travel_time_mae_s": 9.869860527409093
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.6666666666666667,
+       "lead_mae_s": 4.409548905,
+       "headway_median_abs_diff_s": 1.1965522500000012,
+       "headway_w1_s": 2.410217155457803,
+       "travel_time_mae_s": 10.134263733848739
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.6837606837606838,
+       "lead_mae_s": 4.2684301468,
+       "headway_median_abs_diff_s": 0.4977650033333436,
+       "headway_w1_s": 3.01751927613492,
+       "travel_time_mae_s": 8.099424645316553
+      },
+      "collisions": 0
+     }
+    },
+    "48": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.6504065040650407,
+       "exit_flow_wape_motorcycle": 0.7326007326007327,
+       "lead_mae_s": 2.0820837408000004,
+       "headway_median_abs_diff_s": 2.390395256666646,
+       "headway_w1_s": 3.2500824429431376,
+       "travel_time_mae_s": 9.796820949333327
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.6666666666666667,
+       "lead_mae_s": 4.4405015325,
+       "headway_median_abs_diff_s": 1.0813932766666787,
+       "headway_w1_s": 2.416144781760616,
+       "travel_time_mae_s": 9.917505971840333
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.6837606837606838,
+       "lead_mae_s": 4.1826371996,
+       "headway_median_abs_diff_s": 0.7689588966666843,
+       "headway_w1_s": 3.12225593401307,
+       "travel_time_mae_s": 7.875966243575545
+      },
+      "collisions": 0
+     }
+    },
+    "49": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.3252032520325204,
+       "exit_flow_wape_motorcycle": 0.6593406593406593,
+       "lead_mae_s": 1.7910221468,
+       "headway_median_abs_diff_s": 2.3233267733333207,
+       "headway_w1_s": 3.267186190748607,
+       "travel_time_mae_s": 9.390873957553033
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.6666666666666667,
+       "lead_mae_s": 3.7265366600000003,
+       "headway_median_abs_diff_s": 1.5389816750000072,
+       "headway_w1_s": 2.4951223761853543,
+       "travel_time_mae_s": 10.830151116067219
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.5128205128205129,
+       "lead_mae_s": 4.2568036872,
+       "headway_median_abs_diff_s": 0.5193037250000125,
+       "headway_w1_s": 2.9236098902041943,
+       "travel_time_mae_s": 7.727429457697847
+      },
+      "collisions": 0
+     }
+    },
+    "50": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.3252032520325204,
+       "exit_flow_wape_motorcycle": 0.8791208791208792,
+       "lead_mae_s": 2.0896319599999997,
+       "headway_median_abs_diff_s": 2.413907149999967,
+       "headway_w1_s": 3.164440033934044,
+       "travel_time_mae_s": 9.404575211348485
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.4583333333333335,
+       "lead_mae_s": 4.4568678045,
+       "headway_median_abs_diff_s": 1.0751817166666675,
+       "headway_w1_s": 2.420973629464538,
+       "travel_time_mae_s": 10.054687050705876
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.6837606837606838,
+       "lead_mae_s": 4.228390106800001,
+       "headway_median_abs_diff_s": 0.6158511966666829,
+       "headway_w1_s": 3.011436030349204,
+       "travel_time_mae_s": 7.801555499913664
+      },
+      "collisions": 0
+     }
+    },
+    "51": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.3252032520325204,
+       "exit_flow_wape_motorcycle": 0.6593406593406593,
+       "lead_mae_s": 2.1832260208000003,
+       "headway_median_abs_diff_s": 2.288440476666646,
+       "headway_w1_s": 3.1187543246042995,
+       "travel_time_mae_s": 9.393008217590905
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.6666666666666667,
+       "lead_mae_s": 4.319688622,
+       "headway_median_abs_diff_s": 1.3066110300000016,
+       "headway_w1_s": 2.4805342950179217,
+       "travel_time_mae_s": 9.912904476386554
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.5128205128205129,
+       "lead_mae_s": 4.1366835671999995,
+       "headway_median_abs_diff_s": 0.803910933333351,
+       "headway_w1_s": 3.0629536092455623,
+       "travel_time_mae_s": 7.699434963863313
+      },
+      "collisions": 0
+     }
+    }
+   },
+   "nulls": []
+  },
+  {
+   "key": "restart-3-rank-2",
+   "restart": 3,
+   "rank": 2,
+   "f_logged": 18.561499155501675,
+   "x": [
+    0.3018911560383299,
+    1.2135920499492765,
+    0.5698560547143643,
+    0.5481903460533886,
+    4.311633561240114,
+    0.9853326401329667,
+    2.1724732657498365,
+    0.9825217362305388,
+    0.27623128228522065
+   ],
+   "f": 18.561499155501675,
+   "per_seed_j": {
+    "42": 18.86585156029488,
+    "43": 18.733922389710795,
+    "44": 18.561499155501675,
+    "45": 18.766320320671472,
+    "46": 19.258754044905714,
+    "47": 19.292577262047363,
+    "48": 18.920594109181195,
+    "49": 18.743028588908327,
+    "50": 18.763410988603663,
+    "51": 18.89253081228929
+   },
+   "detail": {
+    "42": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.3252032520325204,
+       "exit_flow_wape_motorcycle": 0.6593406593406593,
+       "lead_mae_s": 2.0585961892,
+       "headway_median_abs_diff_s": 2.2491033966666407,
+       "headway_w1_s": 3.112608798746025,
+       "travel_time_mae_s": 9.831502920742423
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.6666666666666667,
+       "lead_mae_s": 5.136332277,
+       "headway_median_abs_diff_s": 1.1882376800000038,
+       "headway_w1_s": 2.3235685566753546,
+       "travel_time_mae_s": 9.655749486184869
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.6837606837606838,
+       "lead_mae_s": 4.0837755728,
+       "headway_median_abs_diff_s": 0.5835253800000147,
+       "headway_w1_s": 3.0336300347357588,
+       "travel_time_mae_s": 7.933303553683456
+      },
+      "collisions": 0
+     }
+    },
+    "43": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.3252032520325204,
+       "exit_flow_wape_motorcycle": 0.6593406593406593,
+       "lead_mae_s": 2.3063042152,
+       "headway_median_abs_diff_s": 2.2654765366666396,
+       "headway_w1_s": 3.11793614050096,
+       "travel_time_mae_s": 10.161508326575762
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.6666666666666667,
+       "lead_mae_s": 4.0658468535,
+       "headway_median_abs_diff_s": 1.2135382299999975,
+       "headway_w1_s": 2.4675021425067873,
+       "travel_time_mae_s": 9.977101986042024
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.6837606837606838,
+       "lead_mae_s": 3.8435353327999997,
+       "headway_median_abs_diff_s": 0.2260710033333524,
+       "headway_w1_s": 2.9786415990028,
+       "travel_time_mae_s": 8.170683968553961
+      },
+      "collisions": 0
+     }
+    },
+    "44": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.3252032520325204,
+       "exit_flow_wape_motorcycle": 0.9523809523809523,
+       "lead_mae_s": 1.3221760560000002,
+       "headway_median_abs_diff_s": 2.362633456666643,
+       "headway_w1_s": 3.3103569162116497,
+       "travel_time_mae_s": 9.946424670265145
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.6666666666666667,
+       "lead_mae_s": 4.2057168335,
+       "headway_median_abs_diff_s": 1.0901133600000033,
+       "headway_w1_s": 2.4335222739643743,
+       "travel_time_mae_s": 9.98894466471428
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.5128205128205129,
+       "lead_mae_s": 4.3733192756,
+       "headway_median_abs_diff_s": 0.3527249916666827,
+       "headway_w1_s": 2.898047978574656,
+       "travel_time_mae_s": 7.870796032791361
+      },
+      "collisions": 0
+     }
+    },
+    "45": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.3252032520325204,
+       "exit_flow_wape_motorcycle": 0.7326007326007327,
+       "lead_mae_s": 2.4869381108,
+       "headway_median_abs_diff_s": 2.1602810066666462,
+       "headway_w1_s": 3.1216588619767767,
+       "travel_time_mae_s": 9.853258434750005
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.6666666666666667,
+       "lead_mae_s": 4.645664765499999,
+       "headway_median_abs_diff_s": 1.1981499733333343,
+       "headway_w1_s": 2.404636151610731,
+       "travel_time_mae_s": 9.684006335016807
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.5128205128205129,
+       "lead_mae_s": 4.373319275599999,
+       "headway_median_abs_diff_s": 0.3792390866666799,
+       "headway_w1_s": 2.9099966736903387,
+       "travel_time_mae_s": 7.7718715496330955
+      },
+      "collisions": 0
+     }
+    },
+    "46": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.3252032520325204,
+       "exit_flow_wape_motorcycle": 0.7326007326007327,
+       "lead_mae_s": 2.5434907559999997,
+       "headway_median_abs_diff_s": 2.379775873333312,
+       "headway_w1_s": 3.198204752028618,
+       "travel_time_mae_s": 10.42783194566667
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.6666666666666667,
+       "lead_mae_s": 5.094484856999999,
+       "headway_median_abs_diff_s": 1.2061930299999921,
+       "headway_w1_s": 2.318901365075485,
+       "travel_time_mae_s": 9.917362442352944
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.6837606837606838,
+       "lead_mae_s": 3.9636554528000003,
+       "headway_median_abs_diff_s": 0.4645375900000145,
+       "headway_w1_s": 3.0032173127787094,
+       "travel_time_mae_s": 7.777725849971222
+      },
+      "collisions": 0
+     }
+    },
+    "47": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.3252032520325204,
+       "exit_flow_wape_motorcycle": 0.8791208791208792,
+       "lead_mae_s": 2.8999511104000004,
+       "headway_median_abs_diff_s": 2.1976960716666483,
+       "headway_w1_s": 3.1153199721212106,
+       "travel_time_mae_s": 9.903959797734846
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.6666666666666667,
+       "lead_mae_s": 4.680733243500001,
+       "headway_median_abs_diff_s": 1.3177156366666765,
+       "headway_w1_s": 2.3607536715488204,
+       "travel_time_mae_s": 10.164509828151264
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.6837606837606838,
+       "lead_mae_s": 4.2038956928,
+       "headway_median_abs_diff_s": 0.3424315000000119,
+       "headway_w1_s": 2.972624010789915,
+       "travel_time_mae_s": 8.090740196532368
+      },
+      "collisions": 0
+     }
+    },
+    "48": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.6504065040650407,
+       "exit_flow_wape_motorcycle": 0.7326007326007327,
+       "lead_mae_s": 2.0196850584000003,
+       "headway_median_abs_diff_s": 2.289379059999964,
+       "headway_w1_s": 3.1898124328987696,
+       "travel_time_mae_s": 9.460934122333335
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.6666666666666667,
+       "lead_mae_s": 4.7269726215,
+       "headway_median_abs_diff_s": 1.2012967199999973,
+       "headway_w1_s": 2.37715808470403,
+       "travel_time_mae_s": 9.943974336092431
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.6837606837606838,
+       "lead_mae_s": 4.1719267148,
+       "headway_median_abs_diff_s": 0.6279691300000086,
+       "headway_w1_s": 3.0979998492306224,
+       "travel_time_mae_s": 7.848590037841731
+      },
+      "collisions": 0
+     }
+    },
+    "49": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.3252032520325204,
+       "exit_flow_wape_motorcycle": 0.6593406593406593,
+       "lead_mae_s": 1.8180236235999998,
+       "headway_median_abs_diff_s": 2.2093928099999736,
+       "headway_w1_s": 3.181223422513924,
+       "travel_time_mae_s": 10.152385568825752
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.6666666666666667,
+       "lead_mae_s": 4.2420997015,
+       "headway_median_abs_diff_s": 1.4039422066666656,
+       "headway_w1_s": 2.455506263094386,
+       "travel_time_mae_s": 10.331090196042014
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.5128205128205129,
+       "lead_mae_s": 4.1919614476,
+       "headway_median_abs_diff_s": 0.4465950366666801,
+       "headway_w1_s": 2.8355510196481033,
+       "travel_time_mae_s": 7.72463380705755
+      },
+      "collisions": 0
+     }
+    },
+    "50": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.3252032520325204,
+       "exit_flow_wape_motorcycle": 0.8791208791208792,
+       "lead_mae_s": 2.4696670204,
+       "headway_median_abs_diff_s": 2.304418303333312,
+       "headway_w1_s": 3.1126000843692356,
+       "travel_time_mae_s": 9.419222453712115
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.4583333333333335,
+       "lead_mae_s": 4.865781486,
+       "headway_median_abs_diff_s": 1.1441906933333357,
+       "headway_w1_s": 2.3939530175344865,
+       "travel_time_mae_s": 9.697539764504205
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.6837606837606838,
+       "lead_mae_s": 4.1826980248000005,
+       "headway_median_abs_diff_s": 0.4630112233333487,
+       "headway_w1_s": 2.9578049102558337,
+       "travel_time_mae_s": 7.860278263338132
+      },
+      "collisions": 0
+     }
+    },
+    "51": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.3252032520325204,
+       "exit_flow_wape_motorcycle": 0.6593406593406593,
+       "lead_mae_s": 2.6196967239999998,
+       "headway_median_abs_diff_s": 2.268379033333313,
+       "headway_w1_s": 3.0406606789430133,
+       "travel_time_mae_s": 9.788460493719704
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.6666666666666667,
+       "lead_mae_s": 4.738442425000001,
+       "headway_median_abs_diff_s": 1.3772942166666624,
+       "headway_w1_s": 2.4422256958031947,
+       "travel_time_mae_s": 9.969912075563018
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.5128205128205129,
+       "lead_mae_s": 4.191961447599999,
+       "headway_median_abs_diff_s": 0.5187439366666762,
+       "headway_w1_s": 2.983920508227821,
+       "travel_time_mae_s": 7.501214537834536
+      },
+      "collisions": 0
+     }
+    }
+   },
+   "nulls": []
+  },
+  {
+   "key": "restart-3-rank-3",
+   "restart": 3,
+   "rank": 3,
+   "f_logged": 18.64276495676418,
+   "x": [
+    0.4207111109879702,
+    0.9212529960416459,
+    0.5244229881231149,
+    0.629436855493168,
+    3.6927847539482173,
+    2.522788155282882,
+    2.0372158323696925,
+    0.7108882520340555,
+    0.3126698267989535
+   ],
+   "f": 18.64276495676418,
+   "per_seed_j": {
+    "42": 19.27745681580321,
+    "43": 19.146946844793174,
+    "44": 18.64276495676418,
+    "45": 19.583701958644596,
+    "46": 19.35508482012789,
+    "47": 19.35352972470039,
+    "48": 19.15783756631218,
+    "49": 19.150734937790773,
+    "50": 19.318152663478347,
+    "51": 19.0762826818704
+   },
+   "detail": {
+    "42": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.3252032520325204,
+       "exit_flow_wape_motorcycle": 0.6593406593406593,
+       "lead_mae_s": 2.1972504136000004,
+       "headway_median_abs_diff_s": 2.296717581666652,
+       "headway_w1_s": 3.242994562951737,
+       "travel_time_mae_s": 9.844426054507583
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.6666666666666667,
+       "lead_mae_s": 5.106672506500001,
+       "headway_median_abs_diff_s": 0.8527479300000012,
+       "headway_w1_s": 2.32545635236342,
+       "travel_time_mae_s": 10.152352627899157
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.6837606837606838,
+       "lead_mae_s": 4.228590832,
+       "headway_median_abs_diff_s": 0.6744770266666815,
+       "headway_w1_s": 3.110862462106438,
+       "travel_time_mae_s": 8.392201262697851
+      },
+      "collisions": 0
+     }
+    },
+    "43": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.6504065040650407,
+       "exit_flow_wape_motorcycle": 0.6593406593406593,
+       "lead_mae_s": 2.4012023660000006,
+       "headway_median_abs_diff_s": 2.2335878799999804,
+       "headway_w1_s": 3.2236747788804707,
+       "travel_time_mae_s": 9.826185192492424
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.6666666666666667,
+       "lead_mae_s": 4.1662260955,
+       "headway_median_abs_diff_s": 1.2082899800000022,
+       "headway_w1_s": 2.443985138266537,
+       "travel_time_mae_s": 10.154842211386555
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.5128205128205129,
+       "lead_mae_s": 3.7394434296,
+       "headway_median_abs_diff_s": 0.5679550899999934,
+       "headway_w1_s": 3.035479127725487,
+       "travel_time_mae_s": 8.87808532898561
+      },
+      "collisions": 0
+     }
+    },
+    "44": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.3252032520325204,
+       "exit_flow_wape_motorcycle": 0.8058608058608059,
+       "lead_mae_s": 1.1558982168,
+       "headway_median_abs_diff_s": 2.266035926666656,
+       "headway_w1_s": 3.2570842410289824,
+       "travel_time_mae_s": 9.847057780363636
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.6666666666666667,
+       "lead_mae_s": 4.459193207,
+       "headway_median_abs_diff_s": 1.0580353399999847,
+       "headway_w1_s": 2.4141490395568588,
+       "travel_time_mae_s": 10.16648230461345
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.5128205128205129,
+       "lead_mae_s": 4.388750992,
+       "headway_median_abs_diff_s": 0.499701081666674,
+       "headway_w1_s": 2.9677325558899637,
+       "travel_time_mae_s": 8.064973374676258
+      },
+      "collisions": 0
+     }
+    },
+    "45": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.3252032520325204,
+       "exit_flow_wape_motorcycle": 0.8791208791208792,
+       "lead_mae_s": 2.3822713644,
+       "headway_median_abs_diff_s": 2.33030486833331,
+       "headway_w1_s": 3.2511441789393927,
+       "travel_time_mae_s": 10.260430865681817
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.6666666666666667,
+       "lead_mae_s": 4.4658239405,
+       "headway_median_abs_diff_s": 1.1866788399999944,
+       "headway_w1_s": 2.434921362779408,
+       "travel_time_mae_s": 10.139069631428574
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.6837606837606838,
+       "lead_mae_s": 3.770530504399999,
+       "headway_median_abs_diff_s": 0.6315256483333561,
+       "headway_w1_s": 3.1060986733968226,
+       "travel_time_mae_s": 9.164904943510791
+      },
+      "collisions": 0
+     }
+    },
+    "46": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.3252032520325204,
+       "exit_flow_wape_motorcycle": 0.7326007326007327,
+       "lead_mae_s": 2.2837031816000004,
+       "headway_median_abs_diff_s": 2.340344609999979,
+       "headway_w1_s": 3.1957733045033643,
+       "travel_time_mae_s": 10.760063730204543
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.4583333333333335,
+       "lead_mae_s": 5.404487383499999,
+       "headway_median_abs_diff_s": 1.109493920000002,
+       "headway_w1_s": 2.3399192701183864,
+       "travel_time_mae_s": 10.141467973504199
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.5128205128205129,
+       "lead_mae_s": 3.9483105519999997,
+       "headway_median_abs_diff_s": 0.6658165500000143,
+       "headway_w1_s": 2.930246844545283,
+       "travel_time_mae_s": 7.844019736971218
+      },
+      "collisions": 0
+     }
+    },
+    "47": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.3252032520325204,
+       "exit_flow_wape_motorcycle": 0.8791208791208792,
+       "lead_mae_s": 2.302362278,
+       "headway_median_abs_diff_s": 2.173917753333304,
+       "headway_w1_s": 3.130896813849397,
+       "travel_time_mae_s": 10.168426864090913
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.6666666666666667,
+       "lead_mae_s": 4.772217174500001,
+       "headway_median_abs_diff_s": 1.2066201999999986,
+       "headway_w1_s": 2.3547921115998682,
+       "travel_time_mae_s": 10.186133040067226
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.6837606837606838,
+       "lead_mae_s": 4.348710952,
+       "headway_median_abs_diff_s": 0.45539060333334697,
+       "headway_w1_s": 3.0292306942838456,
+       "travel_time_mae_s": 8.304489634812946
+      },
+      "collisions": 0
+     }
+    },
+    "48": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.6504065040650407,
+       "exit_flow_wape_motorcycle": 0.7326007326007327,
+       "lead_mae_s": 2.3675582567999998,
+       "headway_median_abs_diff_s": 2.364254373333316,
+       "headway_w1_s": 3.2817892608613906,
+       "travel_time_mae_s": 10.264551607454546
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.6666666666666667,
+       "lead_mae_s": 4.636420666,
+       "headway_median_abs_diff_s": 1.1624568266666677,
+       "headway_w1_s": 2.330544845529491,
+       "travel_time_mae_s": 10.131799738378145
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.5128205128205129,
+       "lead_mae_s": 4.096017334,
+       "headway_median_abs_diff_s": 0.46948904000000624,
+       "headway_w1_s": 3.040557340096044,
+       "travel_time_mae_s": 7.6929294210143935
+      },
+      "collisions": 0
+     }
+    },
+    "49": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.6504065040650407,
+       "exit_flow_wape_motorcycle": 0.6593406593406593,
+       "lead_mae_s": 2.5003489532000005,
+       "headway_median_abs_diff_s": 2.2712242899999797,
+       "headway_w1_s": 3.272898846512343,
+       "travel_time_mae_s": 9.877147761348482
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.6666666666666667,
+       "lead_mae_s": 3.993993054,
+       "headway_median_abs_diff_s": 1.1012361800000026,
+       "headway_w1_s": 2.3097243669841245,
+       "travel_time_mae_s": 10.391235191394953
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.6837606837606838,
+       "lead_mae_s": 4.1752798288,
+       "headway_median_abs_diff_s": 0.5486137000000232,
+       "headway_w1_s": 2.9978520810382805,
+       "travel_time_mae_s": 8.279826473611507
+      },
+      "collisions": 0
+     }
+    },
+    "50": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.3252032520325204,
+       "exit_flow_wape_motorcycle": 0.7326007326007327,
+       "lead_mae_s": 2.1710934447999994,
+       "headway_median_abs_diff_s": 2.364337919999979,
+       "headway_w1_s": 3.2333026387093144,
+       "travel_time_mae_s": 10.279050342893942
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.4583333333333335,
+       "lead_mae_s": 4.845363174,
+       "headway_median_abs_diff_s": 1.1856154099999947,
+       "headway_w1_s": 2.3954324379982617,
+       "travel_time_mae_s": 10.113732435815116
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.6837606837606838,
+       "lead_mae_s": 4.367553324,
+       "headway_median_abs_diff_s": 0.6948626933333498,
+       "headway_w1_s": 3.016109660760037,
+       "travel_time_mae_s": 8.015456933748208
+      },
+      "collisions": 0
+     }
+    },
+    "51": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.3252032520325204,
+       "exit_flow_wape_motorcycle": 0.6593406593406593,
+       "lead_mae_s": 2.4563129048,
+       "headway_median_abs_diff_s": 2.280226973333311,
+       "headway_w1_s": 3.137544337760941,
+       "travel_time_mae_s": 9.794868961893943
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.6666666666666667,
+       "lead_mae_s": 4.510970858,
+       "headway_median_abs_diff_s": 1.3783014766666688,
+       "headway_w1_s": 2.4602795022135346,
+       "travel_time_mae_s": 10.169995236714282
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.5128205128205129,
+       "lead_mae_s": 4.327513284,
+       "headway_median_abs_diff_s": 0.501229166666679,
+       "headway_w1_s": 2.994506856627449,
+       "travel_time_mae_s": 7.980417823424461
+      },
+      "collisions": 0
+     }
+    }
+   },
+   "nulls": []
+  },
+  {
+   "key": "restart-3-rank-4",
+   "restart": 3,
+   "rank": 4,
+   "f_logged": 18.7072330324079,
+   "x": [
+    0.3850909544742093,
+    1.1083898502311205,
+    0.5937485220521921,
+    0.7612580317545508,
+    4.345065944160524,
+    1.5281114366836843,
+    2.227066174246262,
+    0.9461541827195775,
+    0.21143160941897818
+   ],
+   "f": 18.7072330324079,
+   "per_seed_j": {
+    "42": 18.7072330324079,
+    "43": 19.361975525869088,
+    "44": 19.08992825244816,
+    "45": 19.461512159428448,
+    "46": 19.173126203321456,
+    "47": 18.9908492076915,
+    "48": 18.907721535544923,
+    "49": 19.066651191929065,
+    "50": 18.781932566415513,
+    "51": 19.102944422410005
+   },
+   "detail": {
+    "42": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.3252032520325204,
+       "exit_flow_wape_motorcycle": 0.6593406593406593,
+       "lead_mae_s": 1.9688731536000001,
+       "headway_median_abs_diff_s": 2.206088413333311,
+       "headway_w1_s": 3.2517741180864173,
+       "travel_time_mae_s": 9.889155860053034
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.4583333333333335,
+       "lead_mae_s": 4.6512632225,
+       "headway_median_abs_diff_s": 1.22191425666666,
+       "headway_w1_s": 2.3813227854990764,
+       "travel_time_mae_s": 9.666743481336137
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.5128205128205129,
+       "lead_mae_s": 4.0547742287999995,
+       "headway_median_abs_diff_s": 0.7218330733333467,
+       "headway_w1_s": 3.1634105027096155,
+       "travel_time_mae_s": 7.916198671129497
+      },
+      "collisions": 0
+     }
+    },
+    "43": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.6504065040650407,
+       "exit_flow_wape_motorcycle": 0.6593406593406593,
+       "lead_mae_s": 2.5092299848,
+       "headway_median_abs_diff_s": 2.3049104449999787,
+       "headway_w1_s": 3.2923163349045987,
+       "travel_time_mae_s": 10.275899328015146
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.4583333333333335,
+       "lead_mae_s": 4.0187200905000005,
+       "headway_median_abs_diff_s": 1.4455382033333328,
+       "headway_w1_s": 2.5449035363017276,
+       "travel_time_mae_s": 10.151671989731094
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.5128205128205129,
+       "lead_mae_s": 3.9746941488,
+       "headway_median_abs_diff_s": 0.7845106000000139,
+       "headway_w1_s": 3.1535523659906612,
+       "travel_time_mae_s": 8.276428968021582
+      },
+      "collisions": 0
+     }
+    },
+    "44": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.6504065040650407,
+       "exit_flow_wape_motorcycle": 0.9523809523809523,
+       "lead_mae_s": 1.6169630768,
+       "headway_median_abs_diff_s": 2.382435019999984,
+       "headway_w1_s": 3.447064713465206,
+       "travel_time_mae_s": 10.328654252522728
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.4583333333333335,
+       "lead_mae_s": 4.314713632,
+       "headway_median_abs_diff_s": 1.2169498033333308,
+       "headway_w1_s": 2.47141769317693,
+       "travel_time_mae_s": 9.969980593386554
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.5128205128205129,
+       "lead_mae_s": 3.8773479431999993,
+       "headway_median_abs_diff_s": 0.5887661799999933,
+       "headway_w1_s": 3.0921588940952356,
+       "travel_time_mae_s": 8.31674208011511
+      },
+      "collisions": 0
+     }
+    },
+    "45": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.3252032520325204,
+       "exit_flow_wape_motorcycle": 0.8791208791208792,
+       "lead_mae_s": 2.5876169451999997,
+       "headway_median_abs_diff_s": 2.276401839999996,
+       "headway_w1_s": 3.318061104093537,
+       "travel_time_mae_s": 10.42896727088636
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.4583333333333335,
+       "lead_mae_s": 4.265240996999999,
+       "headway_median_abs_diff_s": 1.1631751033333397,
+       "headway_w1_s": 2.462640945839366,
+       "travel_time_mae_s": 9.940171204823534
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.6837606837606838,
+       "lead_mae_s": 4.1817225704,
+       "headway_median_abs_diff_s": 0.7550029133333543,
+       "headway_w1_s": 3.1995922786587285,
+       "travel_time_mae_s": 8.386875583820142
+      },
+      "collisions": 0
+     }
+    },
+    "46": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.3252032520325204,
+       "exit_flow_wape_motorcycle": 0.7326007326007327,
+       "lead_mae_s": 2.4360341212,
+       "headway_median_abs_diff_s": 2.3870726449999857,
+       "headway_w1_s": 3.308864296849045,
+       "travel_time_mae_s": 10.450895003606062
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.4583333333333335,
+       "lead_mae_s": 4.905663067499999,
+       "headway_median_abs_diff_s": 1.221359626666668,
+       "headway_w1_s": 2.3880582522971645,
+       "travel_time_mae_s": 9.921286574428569
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.5128205128205129,
+       "lead_mae_s": 3.9746941488,
+       "headway_median_abs_diff_s": 0.6601341466666829,
+       "headway_w1_s": 3.032093650268905,
+       "travel_time_mae_s": 7.731615673244606
+      },
+      "collisions": 0
+     }
+    },
+    "47": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.3252032520325204,
+       "exit_flow_wape_motorcycle": 0.8791208791208792,
+       "lead_mae_s": 2.4025291340000003,
+       "headway_median_abs_diff_s": 2.1873950633333195,
+       "headway_w1_s": 3.209782623006387,
+       "travel_time_mae_s": 9.889046471946974
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.4583333333333335,
+       "lead_mae_s": 4.493919282,
+       "headway_median_abs_diff_s": 1.2585509500000096,
+       "headway_w1_s": 2.418049999285325,
+       "travel_time_mae_s": 10.167287108638654
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.5128205128205129,
+       "lead_mae_s": 4.0948142687999995,
+       "headway_median_abs_diff_s": 0.6081255966666829,
+       "headway_w1_s": 3.0070748374547147,
+       "travel_time_mae_s": 7.987844737985617
+      },
+      "collisions": 0
+     }
+    },
+    "48": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.6504065040650407,
+       "exit_flow_wape_motorcycle": 0.7326007326007327,
+       "lead_mae_s": 2.3048901656000003,
+       "headway_median_abs_diff_s": 2.2612476549999747,
+       "headway_w1_s": 3.2835578264590315,
+       "travel_time_mae_s": 9.946284396734852
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.4583333333333335,
+       "lead_mae_s": 4.316930267,
+       "headway_median_abs_diff_s": 1.42954857333334,
+       "headway_w1_s": 2.469136319653526,
+       "travel_time_mae_s": 9.9241467434958
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.5128205128205129,
+       "lead_mae_s": 4.0147341888,
+       "headway_median_abs_diff_s": 0.6788895766666769,
+       "headway_w1_s": 3.079431112041081,
+       "travel_time_mae_s": 7.587557126381297
+      },
+      "collisions": 0
+     }
+    },
+    "49": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.6504065040650407,
+       "exit_flow_wape_motorcycle": 0.6593406593406593,
+       "lead_mae_s": 2.1162777928,
+       "headway_median_abs_diff_s": 2.3309935316666426,
+       "headway_w1_s": 3.364698020959595,
+       "travel_time_mae_s": 9.90020402812121
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.4583333333333335,
+       "lead_mae_s": 3.852074749,
+       "headway_median_abs_diff_s": 1.364742011666665,
+       "headway_w1_s": 2.4486611002483336,
+       "travel_time_mae_s": 10.871931047529415
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.5128205128205129,
+       "lead_mae_s": 4.214934388800001,
+       "headway_median_abs_diff_s": 0.6128466166666809,
+       "headway_w1_s": 3.000594466802984,
+       "travel_time_mae_s": 7.76844523931655
+      },
+      "collisions": 0
+     }
+    },
+    "50": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.3252032520325204,
+       "exit_flow_wape_motorcycle": 0.8791208791208792,
+       "lead_mae_s": 2.1244801659999997,
+       "headway_median_abs_diff_s": 2.4170804049999837,
+       "headway_w1_s": 3.313057241961278,
+       "travel_time_mae_s": 10.032093413363636
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.4583333333333335,
+       "lead_mae_s": 4.421289461,
+       "headway_median_abs_diff_s": 1.0953414816666667,
+       "headway_w1_s": 2.365473959632066,
+       "travel_time_mae_s": 9.81483806406722
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.5128205128205129,
+       "lead_mae_s": 4.054774228800001,
+       "headway_median_abs_diff_s": 0.7089872233333476,
+       "headway_w1_s": 3.046324429796451,
+       "travel_time_mae_s": 7.70393007466907
+      },
+      "collisions": 0
+     }
+    },
+    "51": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.3252032520325204,
+       "exit_flow_wape_motorcycle": 0.8058608058608059,
+       "lead_mae_s": 2.4124410296,
+       "headway_median_abs_diff_s": 2.2786762233333135,
+       "headway_w1_s": 3.2344975327161536,
+       "travel_time_mae_s": 10.28650236997727
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.4583333333333335,
+       "lead_mae_s": 4.279836875999999,
+       "headway_median_abs_diff_s": 1.4788777566666649,
+       "headway_w1_s": 2.4909422819292653,
+       "travel_time_mae_s": 9.979537829176472
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.5128205128205129,
+       "lead_mae_s": 4.1536966808,
+       "headway_median_abs_diff_s": 0.7541067433333382,
+       "headway_w1_s": 3.0770011757777733,
+       "travel_time_mae_s": 7.707849291223021
+      },
+      "collisions": 0
+     }
+    }
+   },
+   "nulls": []
+  },
+  {
+   "key": "restart-3-rank-5",
+   "restart": 3,
+   "rank": 5,
+   "f_logged": 18.726178217332333,
+   "x": [
+    0.5674229013392701,
+    0.9703850292994338,
+    0.5121312819988816,
+    0.6751098438653571,
+    3.844555586001661,
+    1.5254837499638523,
+    2.5061605697273355,
+    1.3182142835204989,
+    0.49195702630130833
+   ],
+   "f": 18.726178217332333,
+   "per_seed_j": {
+    "42": 19.300707110545865,
+    "43": 19.02051011542692,
+    "44": 18.726178217332333,
+    "45": 19.41199120268691,
+    "46": 19.843537186755572,
+    "47": 19.234681436530114,
+    "48": 18.978018083062928,
+    "49": 19.05294082117764,
+    "50": 18.838392288586835,
+    "51": 19.170372690886996
+   },
+   "detail": {
+    "42": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.6504065040650407,
+       "exit_flow_wape_motorcycle": 0.7326007326007327,
+       "lead_mae_s": 1.911724286,
+       "headway_median_abs_diff_s": 2.431855559999967,
+       "headway_w1_s": 3.4087353961251385,
+       "travel_time_mae_s": 9.88811370263636
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.6666666666666667,
+       "lead_mae_s": 4.3656535355,
+       "headway_median_abs_diff_s": 1.1537057900000007,
+       "headway_w1_s": 2.4216837367883133,
+       "travel_time_mae_s": 9.647822357529414
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.6837606837606838,
+       "lead_mae_s": 4.108877252799999,
+       "headway_median_abs_diff_s": 0.7856399100000127,
+       "headway_w1_s": 3.264301114206347,
+       "travel_time_mae_s": 8.707924530309345
+      },
+      "collisions": 0
+     }
+    },
+    "43": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.6504065040650407,
+       "exit_flow_wape_motorcycle": 0.8791208791208792,
+       "lead_mae_s": 2.0808574068,
+       "headway_median_abs_diff_s": 2.438950578333312,
+       "headway_w1_s": 3.446859774845676,
+       "travel_time_mae_s": 9.359352283098492
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.4583333333333335,
+       "lead_mae_s": 3.5568574345000004,
+       "headway_median_abs_diff_s": 1.3804439199999972,
+       "headway_w1_s": 2.617374032770718,
+       "travel_time_mae_s": 10.241424801739498
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.5128205128205129,
+       "lead_mae_s": 3.9448966692,
+       "headway_median_abs_diff_s": 0.742403980000012,
+       "headway_w1_s": 3.1361416637591017,
+       "travel_time_mae_s": 8.542636999244612
+      },
+      "collisions": 0
+     }
+    },
+    "44": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.3252032520325204,
+       "exit_flow_wape_motorcycle": 1.0256410256410258,
+       "lead_mae_s": 1.2139822012000003,
+       "headway_median_abs_diff_s": 2.3709382399999632,
+       "headway_w1_s": 3.368070079390477,
+       "travel_time_mae_s": 9.821430100106065
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.6666666666666667,
+       "lead_mae_s": 3.603130729,
+       "headway_median_abs_diff_s": 1.3283759,
+       "headway_w1_s": 2.630127378292606,
+       "travel_time_mae_s": 9.994906420428567
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.5128205128205129,
+       "lead_mae_s": 4.408144016,
+       "headway_median_abs_diff_s": 0.5598113150000147,
+       "headway_w1_s": 3.036274667114336,
+       "travel_time_mae_s": 8.240362575654675
+      },
+      "collisions": 0
+     }
+    },
+    "45": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.3252032520325204,
+       "exit_flow_wape_motorcycle": 0.8791208791208792,
+       "lead_mae_s": 2.0564837892000005,
+       "headway_median_abs_diff_s": 2.369517851666645,
+       "headway_w1_s": 3.3559444201430972,
+       "travel_time_mae_s": 10.285955906598488
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.4583333333333335,
+       "lead_mae_s": 3.9710177115,
+       "headway_median_abs_diff_s": 1.4537517499999808,
+       "headway_w1_s": 2.5799482189355922,
+       "travel_time_mae_s": 10.335716040075623
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.5128205128205129,
+       "lead_mae_s": 4.488224096,
+       "headway_median_abs_diff_s": 0.8400365733333359,
+       "headway_w1_s": 3.206985089953314,
+       "travel_time_mae_s": 8.044264610697835
+      },
+      "collisions": 0
+     }
+    },
+    "46": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.6504065040650407,
+       "exit_flow_wape_motorcycle": 0.8791208791208792,
+       "lead_mae_s": 2.2988486067999996,
+       "headway_median_abs_diff_s": 2.4407165966666433,
+       "headway_w1_s": 3.3697803663546795,
+       "travel_time_mae_s": 11.228952831909094
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.4583333333333335,
+       "lead_mae_s": 4.7400690325,
+       "headway_median_abs_diff_s": 1.2905913666666655,
+       "headway_w1_s": 2.4587669161789933,
+       "travel_time_mae_s": 9.979831479268901
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.6837606837606838,
+       "lead_mae_s": 4.028797172799999,
+       "headway_median_abs_diff_s": 0.5802268433333468,
+       "headway_w1_s": 3.1274706038373012,
+       "travel_time_mae_s": 8.242288771021583
+      },
+      "collisions": 0
+     }
+    },
+    "47": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.6504065040650407,
+       "exit_flow_wape_motorcycle": 0.8791208791208792,
+       "lead_mae_s": 2.1123903428,
+       "headway_median_abs_diff_s": 2.3282678433333066,
+       "headway_w1_s": 3.336981962244665,
+       "travel_time_mae_s": 9.561545640674241
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.6666666666666667,
+       "lead_mae_s": 4.035052717,
+       "headway_median_abs_diff_s": 1.1900352133333314,
+       "headway_w1_s": 2.453429039193005,
+       "travel_time_mae_s": 10.179884441672264
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.6837606837606838,
+       "lead_mae_s": 4.188957332799999,
+       "headway_median_abs_diff_s": 0.848091350000028,
+       "headway_w1_s": 3.1102778842838443,
+       "travel_time_mae_s": 8.406526235992809
+      },
+      "collisions": 0
+     }
+    },
+    "48": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.6504065040650407,
+       "exit_flow_wape_motorcycle": 0.8791208791208792,
+       "lead_mae_s": 2.0729122812000003,
+       "headway_median_abs_diff_s": 2.342956699999969,
+       "headway_w1_s": 3.341662624779256,
+       "travel_time_mae_s": 9.432754402825756
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.4583333333333335,
+       "lead_mae_s": 4.066885146000001,
+       "headway_median_abs_diff_s": 1.2647948699999982,
+       "headway_w1_s": 2.5368604710133598,
+       "travel_time_mae_s": 10.137664527378147
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.5128205128205129,
+       "lead_mae_s": 4.047783656,
+       "headway_median_abs_diff_s": 0.919543496666672,
+       "headway_w1_s": 3.1280075562427605,
+       "travel_time_mae_s": 8.068897715093529
+      },
+      "collisions": 0
+     }
+    },
+    "49": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.6504065040650407,
+       "exit_flow_wape_motorcycle": 0.8791208791208792,
+       "lead_mae_s": 1.5512871784000002,
+       "headway_median_abs_diff_s": 2.3759342533333103,
+       "headway_w1_s": 3.418739624245257,
+       "travel_time_mae_s": 9.449505079348485
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.6666666666666667,
+       "lead_mae_s": 3.7528950310000004,
+       "headway_median_abs_diff_s": 1.1592613000000067,
+       "headway_w1_s": 2.506560485807539,
+       "travel_time_mae_s": 10.853303757722687
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.6837606837606838,
+       "lead_mae_s": 3.4973235859999994,
+       "headway_median_abs_diff_s": 0.5131525500000105,
+       "headway_w1_s": 3.0551897390674583,
+       "travel_time_mae_s": 9.073065572345323
+      },
+      "collisions": 0
+     }
+    },
+    "50": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.3252032520325204,
+       "exit_flow_wape_motorcycle": 0.8791208791208792,
+       "lead_mae_s": 1.9252104804000005,
+       "headway_median_abs_diff_s": 2.4276025449999734,
+       "headway_w1_s": 3.3396623642340035,
+       "travel_time_mae_s": 9.34886362901515
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.4583333333333335,
+       "lead_mae_s": 4.4285602625000005,
+       "headway_median_abs_diff_s": 1.2740142766666671,
+       "headway_w1_s": 2.542322256464647,
+       "travel_time_mae_s": 10.320528210361338
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.5128205128205129,
+       "lead_mae_s": 4.131587371199999,
+       "headway_median_abs_diff_s": 0.7483057083333478,
+       "headway_w1_s": 3.0555460375278427,
+       "travel_time_mae_s": 7.724846174100722
+      },
+      "collisions": 0
+     }
+    },
+    "51": {
+     "A03-01": {
+      "terms": {
+       "exit_flow_wape_car": 0.6504065040650407,
+       "exit_flow_wape_motorcycle": 0.8791208791208792,
+       "lead_mae_s": 2.2742969356000002,
+       "headway_median_abs_diff_s": 2.3239370666666423,
+       "headway_w1_s": 3.337666045878047,
+       "travel_time_mae_s": 10.268196471757575
+      },
+      "collisions": 0
+     },
+     "A03-02": {
+      "terms": {
+       "exit_flow_wape_car": 0.6837606837606838,
+       "exit_flow_wape_motorcycle": 1.4583333333333335,
+       "lead_mae_s": 4.1468706740000005,
+       "headway_median_abs_diff_s": 1.195263476666663,
+       "headway_w1_s": 2.490442303630933,
+       "travel_time_mae_s": 9.95455688372269
+      },
+      "collisions": 0
+     },
+     "A03-03": {
+      "terms": {
+       "exit_flow_wape_car": 1.388888888888889,
+       "exit_flow_wape_motorcycle": 0.5128205128205129,
+       "lead_mae_s": 4.127863736,
+       "headway_median_abs_diff_s": 0.6695551400000118,
+       "headway_w1_s": 3.1305067836339857,
+       "travel_time_mae_s": 8.018631753115109
+      },
+      "collisions": 0
+     }
+    }
+   },
+   "nulls": []
+  }
+ ]
+}

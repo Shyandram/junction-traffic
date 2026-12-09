@@ -43,7 +43,7 @@ test("v07 positive control: the constructed stall package is flagged by lockupMe
 test("v07 positive control: the pending-age measurement reports the 570 s wait of the T0 supplementary package", { skip: !cli }, async () => {
   const [pkg] = await baselinePackages({ root: scratch(), only: ["multilane-heavy30-s1-bare"], supplementary: true });
   const { metrics, stream_sha256: hash } = await runLockup({ cli, dir: pkg.dir });
-  assert.equal(hash, "f88013937caf08226e933171e88b996bc130a5d7d76a42b5b4ae8f16e2acfdef", "same stream as the T0 baseline table");
+  assert.equal(hash, "c7a7584719f8ed25fc0ec8add7656d3103cf0f0996617f34aada2982c8f3c86d", "same stream as the T0 baseline table");
   assert.ok(metrics.max_pending_age_s >= 300, `age ${metrics.max_pending_age_s}`);
   assert.ok(metrics.over_bound_pedestrians > 0);
 });

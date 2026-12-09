@@ -1,0 +1,90 @@
+{
+ "schema": "v09-sumo-mapping-table-v1",
+ "register": [
+  "K-522",
+  "K-523"
+ ],
+ "sumo_version": "1.28.0",
+ "group_a": "Krauss",
+ "purpose": "unit conversion and initial values only; never a SUMO default for the calibration (K-522)",
+ "evidence": {
+  "sumo_platoon_check": "research/v09/results/sumo-platoon-half.json (registered 8 points) and sumo-platoon-complement.json (8 out-of-design points)",
+  "junction_platoon_check": "research/v09/results/junction-platoon-car.json and junction-platoon-motorcycle.json",
+  "verdict": {
+   "H0": "fails (max relative difference 10.0%)",
+   "H1": "holds (max relative difference 0.0049%, all 16 points under 0.005%)",
+   "H2": "fails (max relative difference 10.0%)"
+  }
+ },
+ "total_head_to_head_time_gap": {
+  "sumo": "tau + (L + minGap) / v",
+  "junction": "leader_headway_s + (L + gap_m) / v",
+  "note": "L is the vehicle length of each engine (Junction car 4.63 m, motorcycle 1.8 m: native/core/world/profile.h)"
+ },
+ "rows": [
+  {
+   "junction": "profile.leader_headway_s (closed_loop.leader_headway_s)",
+   "sumo": "vType tau",
+   "conversion": "identity",
+   "status": "verified",
+   "note": "both are the net time gap beyond the standstill gap; Junction low-speed smoothing (leader_low_speed_headway) has no SUMO counterpart and is not set in R0"
+  },
+  {
+   "junction": "profile.gap_m",
+   "sumo": "vType minGap",
+   "conversion": "identity",
+   "status": "verified",
+   "note": "standstill net gap; library defaults differ (Junction car 1.7 m, SUMO 2.5 m), so equal total gaps at one speed need tau = leader_headway_s + (gap_m - minGap) / v (speed dependent): the table equates the two parameters, not the totals"
+  },
+  {
+   "junction": "profile.acceleration_mps2",
+   "sumo": "vType accel",
+   "conversion": "identity",
+   "status": "not verified by the platoon check"
+  },
+  {
+   "junction": "preferred (comfort) braking (min(2, braking_mps2) in the core today; D14, D15)",
+   "sumo": "vType decel",
+   "conversion": "identity by definition",
+   "status": "not verified by the platoon check (no effect at steady state)"
+  },
+  {
+   "junction": "profile.braking_mps2 (maximum braking capability, D14)",
+   "sumo": "vType emergencyDecel",
+   "conversion": "identity by definition",
+   "status": "not verified by the platoon check; not in the SUMO search space"
+  },
+  {
+   "junction": "closed_loop.behaviour.signal_stop.setback_m (C-13/C-14)",
+   "sumo": "vType jmStoplineGap",
+   "conversion": "identity (front-of-vehicle distance to the stop line)",
+   "status": "as in the E2 experiment translation (parity/experiment.mjs TRAIT_KEYS), not re-measured here"
+  },
+  {
+   "junction": "closed_loop.behaviour.start_response (C-15, C-16)",
+   "sumo": "vType startupDelay",
+   "conversion": "one SUMO delay per vType, no queue position (research note car-following-study.md:69)",
+   "status": "not verified here"
+  },
+  {
+   "junction": "none in R0 (no driver imperfection)",
+   "sumo": "vType sigma",
+   "conversion": "none",
+   "status": "SUMO-only search dimension"
+  },
+  {
+   "junction": "arrival desired_mps / desired_speed_factor (T10)",
+   "sumo": "vType maxSpeed, speedFactor",
+   "conversion": "none for the search",
+   "status": "speedFactor is not searchable on the A03 line (register T14 amendment)"
+  },
+  {
+   "junction": "none",
+   "sumo": "minGapLat, maxSpeedLat, latAlignment",
+   "conversion": "none",
+   "status": "unavailable on this scoring line (sumoRun takes no sumo_args; no sublane)"
+  }
+ ],
+ "search_units": "each engine searches in its own units; bounds are registered per engine (SUMO: register T14 section D)",
+ "group_b": "EIDM not run (budget and time: group A took all the heavy time; optional per K-523)"
+}

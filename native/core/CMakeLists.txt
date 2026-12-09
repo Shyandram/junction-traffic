@@ -23,8 +23,18 @@ add_library(junction_core_lib STATIC
   physics_return.cpp
   rollover.cpp
   world/bare_junction.cpp
+  world/behaviour/families.cpp
+  world/behaviour/normal.cpp
+  world/behaviour/parameter_set.cpp
+  world/behaviour/pooling.cpp
+  world/behaviour/sampler.cpp
+  world/behaviour/start_response.cpp
+  world/behaviour/stop_setback.cpp
+  world/behaviour/yellow_decision.cpp
   world/capacity.cpp
+  world/concurrent_followers.cpp
   world/crash_physics.cpp
+  world/engine_streams.cpp
   world/freeway.cpp
   world/freeway_weave.cpp
   world/freeway_gap_seek.cpp
@@ -84,6 +94,17 @@ if(MSVC)
   target_compile_options(junction_core_cli PRIVATE /W4 /fp:strict)
 else()
   target_compile_options(junction_core_cli PRIVATE -Wall -Wextra -Wpedantic -fno-fast-math -ffp-contract=off)
+endif()
+
+# v0.9 T10: native checks of the behaviour sampler against the JavaScript vectors (research/v09/behaviour-vectors.json, library/behaviour/golden-vectors.json).
+add_executable(junction_behaviour_sampler_test world/smoke/behaviour_sampler_test.cpp)
+target_compile_features(junction_behaviour_sampler_test PRIVATE cxx_std_17)
+target_link_libraries(junction_behaviour_sampler_test PRIVATE junction_core_lib)
+set_target_properties(junction_behaviour_sampler_test PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/$<0:>")
+if(MSVC)
+  target_compile_options(junction_behaviour_sampler_test PRIVATE /W4 /fp:strict)
+else()
+  target_compile_options(junction_behaviour_sampler_test PRIVATE -Wall -Wextra -Wpedantic -fno-fast-math -ffp-contract=off)
 endif()
 
 # v0.7 T3: forks a World carrying pedestrian_crowd walkers and compares it with the original (research/corridor-native-v07-crowd.test.mjs).

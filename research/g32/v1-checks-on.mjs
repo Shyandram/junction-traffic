@@ -102,7 +102,9 @@ function traitsOf(block, ids) {
   if (extra.length) throw new Error(`ON checks assume the default trait distributions; params ${extra.join(", ")} change them`);
   const seed = block.params?.seed ?? 0;
   return Object.fromEntries(ids.map(id => {
-    const traits = nativeCore.sampleReactionTraits(seed, id);
+    // v0.9 T2 (batch 3): the core draws the traits with the g27-engine-streams-v1 keys unless closed_loop.stream_keys is "pre-g27"; a core without
+    // sampleReactionTraitsEngine predates that change and draws with the legacy keys.
+    const traits = (nativeCore.sampleReactionTraitsEngine ?? nativeCore.sampleReactionTraits)(seed, id);
     return [id, { reaction_time_s: traits.reactionTimeS, brake_jerk_mps3: traits.brakeJerkMps3 }];
   }));
 }

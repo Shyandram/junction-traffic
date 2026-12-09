@@ -1,4 +1,5 @@
 #include "world/lane_change.h"
+#include "world/engine_streams.h"
 #include "world/freeway_gap_seek.h"
 #include "world/freeway.h"
 #include "world/merge_guard.h"
@@ -148,6 +149,10 @@ namespace {
 bool willing_to_cross(const std::string& agent_id, const CompiledLaneChangeZone& zone) {
     if (!zone.has_crossing || zone.crossing.willingness_probability == 1.0) return true;
     if (zone.crossing.willingness_probability == 0.0) return false;
+    if (!zone.crossing.legacy_key) {
+        return engine_uniform(zone.crossing.seed, "engine.corridor.no_crossing_line", agent_id,
+            {EventKeyPart::of_text(zone.id)}) < zone.crossing.willingness_probability;
+    }
     yyjson_mut_doc* doc = yyjson_mut_doc_new(nullptr);
     yyjson_mut_val* arr = yyjson_mut_arr(doc);
     yyjson_mut_doc_set_root(doc, arr);
@@ -1091,6 +1096,7 @@ void LaneChangeSystem::build(
                 row.crossing_willingness_probability,
                 marking_fraction,
                 progress_for_lateral_fraction(marking_fraction),
+                row.crossing_legacy_keys,
             };
         }
 

@@ -144,7 +144,8 @@ export async function baselinePackages({ root, only, supplementary = false } = {
 export function streamSha256(stdout) {
   const newline = stdout.indexOf("\n");
   const row = JSON.parse(stdout.slice(0, newline));
-  if (row?.manifest?.closed_loop) delete row.manifest.closed_loop.behaviour_legacy;
+  // v0.9 T2: `stream_keys` ("pre-g27", research/v09/baseline-hashes.mjs --legacy-keys) is a draw-key switch, not a behaviour: it is dropped from the echo like behaviour_legacy.
+  if (row?.manifest?.closed_loop) { delete row.manifest.closed_loop.behaviour_legacy; delete row.manifest.closed_loop.stream_keys; }
   return sha256(`${canonicalJson(row)}\n${stdout.slice(newline + 1)}`);
 }
 

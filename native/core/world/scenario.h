@@ -17,6 +17,7 @@
 #include "world/route.h"
 #include "world/weather.h"
 
+#include <algorithm>
 #include <cstdint>
 #include <memory>
 #include <string>
@@ -24,6 +25,8 @@
 #include <vector>
 
 struct yyjson_doc;
+
+namespace junction::world::behaviour { class BehaviourSet; class SignalStop; class StartResponseConfig; class YellowDecisionConfig; }
 
 namespace junction::world {
 
@@ -114,6 +117,13 @@ struct StopLine {
     std::string id;
     std::string lane_id;
     std::vector<Vec3> line_m;
+};
+
+// v0.9 T11: a map stop line with the last two points of its lane's centreline (the approach direction), read by closed_loop.behaviour.start_response.
+struct StopSite {
+    std::vector<Vec3> line_m;
+    Vec3 lane_from{};
+    Vec3 lane_to{};
 };
 
 struct SignalInterval {
@@ -268,6 +278,7 @@ struct MovementPermit {
     int junction = -1;
     int junction_approach = -1;
     std::vector<JunctionPriority> priorities;
+    bool concurrent_followers = false;  // C-106 allow_concurrent_followers (world/concurrent_followers.h)
 };
 
 struct SeamFilteringZone {
@@ -422,6 +433,9 @@ struct Scenario {
     double dt = 0.0;
 
     bool phase_1b = true;
+    // v0.9 T2: closed_loop.stream_keys "pre-g27" (or behaviour_legacy "pre-g27") keeps the pre-v0.9 draw keys of the reaction traits, the
+    // interaction draws and the prohibited-crossing draw, and leaves the `light` field off red_overrun. Absent: the g27-engine-streams-v1 keys.
+    bool legacy_draws = false;
     InteractionConfig interaction;
     std::unordered_set<std::string> bare_junction_exits;
     std::unordered_set<std::string> controlled_junction_movements;
@@ -430,6 +444,15 @@ struct Scenario {
     bool has_leader_braking = false;
     double leader_headway_s = -1.0;
     bool behaviour_library = false;  // closed_loop.behaviour_source = "library-v1" (V6-06): arrivals may carry a profile override
+    // v0.9 T10: closed_loop.behaviour_set, a compiled parameter set; each arrival's class profile is replaced by per-vehicle draws. Null = absent.
+    std::shared_ptr<const behaviour::BehaviourSet> behaviour_set;
+    // v0.9 T11 (D28, D29): closed_loop.behaviour.signal_stop and closed_loop.behaviour.start_response. Null = absent (byte-identical output).
+    // Either one keeps every vehicle on the scalar path (the batch path has neither the setback gate nor the start hold).
+    std::shared_ptr<const behaviour::SignalStop> signal_stop;
+    std::shared_ptr<const behaviour::StartResponseConfig> start_response;
+    // v0.9 T12 (D24): closed_loop.behaviour.yellow_decision. Null = absent: yellow is red (N-022). Keeps vehicles on the scalar path.
+    std::shared_ptr<const behaviour::YellowDecisionConfig> yellow_decision;
+    std::unordered_map<std::string, StopSite> stop_sites;
     double low_speed_headway_s = 0;
     double full_headway_speed_mps = 0;
 
@@ -515,5 +538,11 @@ Scenario load_scenario(const std::string& path_or_dir);
 void resolve_transit_stops(const Scenario& scenario, ArrivalRequest& request, const std::vector<std::string>& stops);
 Weather parse_weather_json(const std::string& text);  // a weather.json document; throws on an invalid one
 void resolve_arrival_route(const Scenario& scenario, ArrivalRequest& request, const std::vector<std::string>& explicit_route = {});
+
+// v0.9 T12 (D32): the arrival's cruise speed becomes desired_mps x the vehicle's desired-speed factor (closed_loop.behaviour_set), never below the
+// speed it enters with (an arrival must not start above its own desired speed). Without a factor nothing changes.
+inline void apply_desired_speed_factor(ArrivalRequest& request) {
+    if (request.profile.desired_speed_factor > 0) request.cruise_mps = std::max(request.cruise_mps * request.profile.desired_speed_factor, request.entry_speed_mps);
+}
 
 }  // namespace junction::world

@@ -1,0 +1,281 @@
+{
+  "schema": "v09-ankeng-scene-audit-synthetic-1",
+  "engine": "sumo",
+  "synthetic": {
+    "desired_mps": 25,
+    "entry_speed_mps": 22,
+    "step_minutes": 3,
+    "measured_minutes_per_step": 2,
+    "entry_front_s_m": 16.5
+  },
+  "results": [
+    {
+      "case": "full-balanced",
+      "engine": "sumo",
+      "sumo_version": "Eclipse SUMO sumo 1.28.0",
+      "seed": 42,
+      "spec": {
+        "lanes": [
+          "ankeng-before-0",
+          "ankeng-before-1",
+          "ankeng-before-2",
+          "ankeng-ramp-ws-0",
+          "ankeng-ramp-es-0",
+          "ankeng-ramp-es-1"
+        ],
+        "levels": [
+          2000,
+          2500,
+          3000,
+          3500,
+          4000,
+          4500,
+          5000,
+          5500,
+          6000,
+          6500
+        ],
+        "per_lane": false,
+        "share": {
+          "ankeng-before-0": 0.3333333333333333,
+          "ankeng-before-1": 0.3333333333333333,
+          "ankeng-before-2": 0.16666666666666666,
+          "ankeng-ramp-ws-0": 0.05555555555555555,
+          "ankeng-ramp-es-0": 0.05555555555555555,
+          "ankeng-ramp-es-1": 0.05555555555555555
+        }
+      },
+      "downstream_by_level": [
+        {
+          "level": 2000,
+          "rate_vph": 1950
+        },
+        {
+          "level": 2500,
+          "rate_vph": 2550
+        },
+        {
+          "level": 3000,
+          "rate_vph": 3030
+        },
+        {
+          "level": 3500,
+          "rate_vph": 3480
+        },
+        {
+          "level": 4000,
+          "rate_vph": 3960
+        },
+        {
+          "level": 4500,
+          "rate_vph": 4470
+        },
+        {
+          "level": 5000,
+          "rate_vph": 4980
+        },
+        {
+          "level": 5500,
+          "rate_vph": 5490
+        },
+        {
+          "level": 6000,
+          "rate_vph": 5940
+        },
+        {
+          "level": 6500,
+          "rate_vph": 6480
+        }
+      ],
+      "downstream_sustained": {
+        "max_rate_vph": 6480,
+        "plateau_mean_vph": 6480,
+        "plateau_levels": 1
+      },
+      "merge_section_by_level": [
+        {
+          "level": 2000,
+          "rate_vph": 1980
+        },
+        {
+          "level": 2500,
+          "rate_vph": 2490
+        },
+        {
+          "level": 3000,
+          "rate_vph": 3000
+        },
+        {
+          "level": 3500,
+          "rate_vph": 3510
+        },
+        {
+          "level": 4000,
+          "rate_vph": 3960
+        },
+        {
+          "level": 4500,
+          "rate_vph": 4500
+        },
+        {
+          "level": 5000,
+          "rate_vph": 5040
+        },
+        {
+          "level": 5500,
+          "rate_vph": 5490
+        },
+        {
+          "level": 6000,
+          "rate_vph": 6000
+        },
+        {
+          "level": 6500,
+          "rate_vph": 6480
+        }
+      ],
+      "accounting": {
+        "requests": 2125,
+        "inserted": 2125,
+        "completed": 2017,
+        "queued_at_end": 0,
+        "on_road_at_end": 108,
+        "teleports": 0,
+        "collisions": 0,
+        "emergency_stops": 0,
+        "by_entry_lane": {
+          "ankeng-before-0": {
+            "requests": 708,
+            "inserted": 708,
+            "completed": 674,
+            "queued_at_end": 0,
+            "on_road_at_end": 34,
+            "passages_including_warmup": {
+              "merge-section": 691,
+              "downstream": 675
+            }
+          },
+          "ankeng-before-1": {
+            "requests": 708,
+            "inserted": 708,
+            "completed": 674,
+            "queued_at_end": 0,
+            "on_road_at_end": 34,
+            "passages_including_warmup": {
+              "merge-section": 691,
+              "downstream": 675
+            }
+          },
+          "ankeng-before-2": {
+            "requests": 355,
+            "inserted": 355,
+            "completed": 338,
+            "queued_at_end": 0,
+            "on_road_at_end": 17,
+            "passages_including_warmup": {
+              "merge-section": 346,
+              "downstream": 338
+            }
+          },
+          "ankeng-ramp-es-0": {
+            "requests": 118,
+            "inserted": 118,
+            "completed": 110,
+            "queued_at_end": 0,
+            "on_road_at_end": 8,
+            "passages_including_warmup": {
+              "merge-section": 113,
+              "downstream": 110
+            }
+          },
+          "ankeng-ramp-es-1": {
+            "requests": 118,
+            "inserted": 118,
+            "completed": 110,
+            "queued_at_end": 0,
+            "on_road_at_end": 8,
+            "passages_including_warmup": {
+              "merge-section": 113,
+              "downstream": 110
+            }
+          },
+          "ankeng-ramp-ws-0": {
+            "requests": 118,
+            "inserted": 118,
+            "completed": 111,
+            "queued_at_end": 0,
+            "on_road_at_end": 7,
+            "passages_including_warmup": {
+              "merge-section": 114,
+              "downstream": 111
+            }
+          }
+        }
+      },
+      "downstream_per_minute": [
+        2,
+        32,
+        33,
+        33,
+        44,
+        41,
+        43,
+        50,
+        51,
+        48,
+        58,
+        58,
+        60,
+        66,
+        66,
+        69,
+        73,
+        76,
+        75,
+        82,
+        84,
+        82,
+        92,
+        91,
+        94,
+        99,
+        99,
+        102,
+        108,
+        108
+      ],
+      "merge_section_per_minute": [
+        16,
+        32,
+        34,
+        38,
+        43,
+        40,
+        47,
+        50,
+        50,
+        52,
+        61,
+        56,
+        64,
+        66,
+        66,
+        71,
+        75,
+        75,
+        77,
+        83,
+        85,
+        87,
+        91,
+        92,
+        96,
+        99,
+        101,
+        105,
+        108,
+        108
+      ]
+    }
+  ]
+}

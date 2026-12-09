@@ -2,6 +2,8 @@
 
 #include "roadside_projection.h"
 #include "world/bare_junction.h"
+#include "world/behaviour/start_response.h"
+#include "world/behaviour/yellow_decision.h"
 #include "world/crash_physics.h"
 #include "world/lane_change.h"
 #include "world/live_controls.h"
@@ -424,6 +426,7 @@ struct WorldEvent {
     double planned_travel_m = 0.0;
     double allowed_travel_m = 0.0;
     std::string overrun_source;
+    std::string light;  // red_overrun only: the signal state at the moment (absent under stream_keys "pre-g27")
     std::string constraint_id;
     std::string other_id;
     std::string filter_agent_id;
@@ -442,6 +445,16 @@ struct WorldEvent {
     bool has_preview_source_s = false;
     double preview_source_s_m = 0.0;
     std::string trigger;
+    // v0.9 T11: queue_start_position, queue_start_release and queue_start_wait (corridor-queue-start.mjs event fields)
+    bool has_queue_start = false;
+    std::string qs_base, qs_group, qs_leader_id;
+    bool qs_has_leader = false;
+    int64_t qs_green_tick = 0, qs_base_tick = 0, qs_ready_tick = 0, qs_delay_ticks = 0;
+    int qs_position = 0;
+    double qs_delay_s = 0.0;
+    // v0.9 T12: yellow_decision (decision pass/stop, reason critical_time/not_stoppable) and yellow_commit_crossed (D24)
+    bool has_yellow = false;
+    double yd_speed_mps = 0.0, yd_distance_m = 0.0, yd_stop_distance_m = 0.0, yd_ttl_s = 0.0, yd_critical_s = 0.0;
     std::string lead_vehicle_id;
     std::string obstruction_id;
     std::string marking_crossing;
@@ -891,6 +904,8 @@ private:
     std::unordered_map<std::string, ArrivalQueue> queues_;
     std::unordered_map<std::string, int64_t> pending_;
     std::unordered_map<std::string, SignalStateSnapshot> signal_states_;
+    behaviour::StartState start_state_;  // v0.9 T11: the green-light start response (closed_loop.behaviour.start_response)
+    behaviour::YellowState yellow_state_;  // v0.9 T12: the yellow-light decision (closed_loop.behaviour.yellow_decision)
     ActiveRestrictions active_restrictions_;
     mutable Perception perception_;
     struct ParkingQueues {
@@ -977,6 +992,8 @@ private:
         double length, double width, double height,
         std::vector<ProjectedRoadInterval>* intervals = nullptr) const;
     void refresh_signals(const std::unordered_map<std::string, std::string>* external_overrides = nullptr);
+    std::unordered_map<std::string, SignalStateSnapshot> signals_at(
+        int64_t tick, const std::unordered_map<std::string, std::string>* external_overrides) const;  // v0.9 T11
     void queue_arrival(const ArrivalRequest& request, std::vector<WorldEvent>& events);
     ArrivalRequest prepare_external_arrival(const ExternalArrivalInput& in, int64_t tick) const;
 };

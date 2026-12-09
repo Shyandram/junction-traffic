@@ -1,0 +1,1497 @@
+{
+  "schema": "v09-ankeng-scene-audit-synthetic-1",
+  "engine": "sumo",
+  "synthetic": {
+    "desired_mps": 25,
+    "entry_speed_mps": 22,
+    "step_minutes": 3,
+    "measured_minutes_per_step": 2,
+    "entry_front_s_m": 16.5
+  },
+  "results": [
+    {
+      "case": "entry-before-0",
+      "engine": "sumo",
+      "sumo_version": "Eclipse SUMO sumo 1.28.0",
+      "seed": 42,
+      "spec": {
+        "lanes": [
+          "ankeng-before-0"
+        ],
+        "levels": [
+          600,
+          900,
+          1200,
+          1500,
+          1800,
+          2100,
+          2400
+        ],
+        "per_lane": true,
+        "share": {
+          "ankeng-before-0": 1
+        }
+      },
+      "downstream_by_level": [
+        {
+          "level": 600,
+          "rate_vph": 600
+        },
+        {
+          "level": 900,
+          "rate_vph": 900
+        },
+        {
+          "level": 1200,
+          "rate_vph": 1200
+        },
+        {
+          "level": 1500,
+          "rate_vph": 1500
+        },
+        {
+          "level": 1800,
+          "rate_vph": 1800
+        },
+        {
+          "level": 2100,
+          "rate_vph": 2100
+        },
+        {
+          "level": 2400,
+          "rate_vph": 2400
+        }
+      ],
+      "downstream_sustained": {
+        "max_rate_vph": 2400,
+        "plateau_mean_vph": 2400,
+        "plateau_levels": 1
+      },
+      "merge_section_by_level": [
+        {
+          "level": 600,
+          "rate_vph": 600
+        },
+        {
+          "level": 900,
+          "rate_vph": 900
+        },
+        {
+          "level": 1200,
+          "rate_vph": 1200
+        },
+        {
+          "level": 1500,
+          "rate_vph": 1500
+        },
+        {
+          "level": 1800,
+          "rate_vph": 1800
+        },
+        {
+          "level": 2100,
+          "rate_vph": 2100
+        },
+        {
+          "level": 2400,
+          "rate_vph": 2400
+        }
+      ],
+      "accounting": {
+        "requests": 525,
+        "inserted": 525,
+        "completed": 487,
+        "queued_at_end": 0,
+        "on_road_at_end": 38,
+        "teleports": 0,
+        "collisions": 0,
+        "emergency_stops": 0,
+        "by_entry_lane": {
+          "ankeng-before-0": {
+            "requests": 525,
+            "inserted": 525,
+            "completed": 487,
+            "queued_at_end": 0,
+            "on_road_at_end": 38,
+            "passages_including_warmup": {
+              "merge-section": 506,
+              "downstream": 488
+            }
+          }
+        }
+      },
+      "downstream_per_minute": [
+        1,
+        10,
+        10,
+        10,
+        15,
+        15,
+        16,
+        20,
+        20,
+        20,
+        25,
+        25,
+        25,
+        30,
+        30,
+        31,
+        35,
+        35,
+        35,
+        40,
+        40
+      ],
+      "merge_section_per_minute": [
+        5,
+        10,
+        10,
+        13,
+        15,
+        15,
+        17,
+        20,
+        20,
+        23,
+        25,
+        25,
+        28,
+        30,
+        30,
+        32,
+        35,
+        35,
+        38,
+        40,
+        40
+      ]
+    },
+    {
+      "case": "entry-before-1",
+      "engine": "sumo",
+      "sumo_version": "Eclipse SUMO sumo 1.28.0",
+      "seed": 42,
+      "spec": {
+        "lanes": [
+          "ankeng-before-1"
+        ],
+        "levels": [
+          600,
+          900,
+          1200,
+          1500,
+          1800,
+          2100,
+          2400
+        ],
+        "per_lane": true,
+        "share": {
+          "ankeng-before-1": 1
+        }
+      },
+      "downstream_by_level": [
+        {
+          "level": 600,
+          "rate_vph": 600
+        },
+        {
+          "level": 900,
+          "rate_vph": 900
+        },
+        {
+          "level": 1200,
+          "rate_vph": 1200
+        },
+        {
+          "level": 1500,
+          "rate_vph": 1500
+        },
+        {
+          "level": 1800,
+          "rate_vph": 1800
+        },
+        {
+          "level": 2100,
+          "rate_vph": 2100
+        },
+        {
+          "level": 2400,
+          "rate_vph": 2400
+        }
+      ],
+      "downstream_sustained": {
+        "max_rate_vph": 2400,
+        "plateau_mean_vph": 2400,
+        "plateau_levels": 1
+      },
+      "merge_section_by_level": [
+        {
+          "level": 600,
+          "rate_vph": 600
+        },
+        {
+          "level": 900,
+          "rate_vph": 900
+        },
+        {
+          "level": 1200,
+          "rate_vph": 1200
+        },
+        {
+          "level": 1500,
+          "rate_vph": 1500
+        },
+        {
+          "level": 1800,
+          "rate_vph": 1800
+        },
+        {
+          "level": 2100,
+          "rate_vph": 2100
+        },
+        {
+          "level": 2400,
+          "rate_vph": 2400
+        }
+      ],
+      "accounting": {
+        "requests": 525,
+        "inserted": 525,
+        "completed": 487,
+        "queued_at_end": 0,
+        "on_road_at_end": 38,
+        "teleports": 0,
+        "collisions": 0,
+        "emergency_stops": 0,
+        "by_entry_lane": {
+          "ankeng-before-1": {
+            "requests": 525,
+            "inserted": 525,
+            "completed": 487,
+            "queued_at_end": 0,
+            "on_road_at_end": 38,
+            "passages_including_warmup": {
+              "merge-section": 506,
+              "downstream": 488
+            }
+          }
+        }
+      },
+      "downstream_per_minute": [
+        1,
+        10,
+        10,
+        10,
+        15,
+        15,
+        15,
+        20,
+        20,
+        21,
+        25,
+        25,
+        25,
+        30,
+        30,
+        31,
+        35,
+        35,
+        35,
+        40,
+        40
+      ],
+      "merge_section_per_minute": [
+        5,
+        10,
+        10,
+        13,
+        15,
+        15,
+        17,
+        20,
+        20,
+        23,
+        25,
+        25,
+        28,
+        30,
+        30,
+        32,
+        35,
+        35,
+        38,
+        40,
+        40
+      ]
+    },
+    {
+      "case": "entry-before-2",
+      "engine": "sumo",
+      "sumo_version": "Eclipse SUMO sumo 1.28.0",
+      "seed": 42,
+      "spec": {
+        "lanes": [
+          "ankeng-before-2"
+        ],
+        "levels": [
+          600,
+          900,
+          1200,
+          1500,
+          1800,
+          2100,
+          2400
+        ],
+        "per_lane": true,
+        "share": {
+          "ankeng-before-2": 1
+        }
+      },
+      "downstream_by_level": [
+        {
+          "level": 600,
+          "rate_vph": 600
+        },
+        {
+          "level": 900,
+          "rate_vph": 900
+        },
+        {
+          "level": 1200,
+          "rate_vph": 1200
+        },
+        {
+          "level": 1500,
+          "rate_vph": 1500
+        },
+        {
+          "level": 1800,
+          "rate_vph": 1800
+        },
+        {
+          "level": 2100,
+          "rate_vph": 2100
+        },
+        {
+          "level": 2400,
+          "rate_vph": 2400
+        }
+      ],
+      "downstream_sustained": {
+        "max_rate_vph": 2400,
+        "plateau_mean_vph": 2400,
+        "plateau_levels": 1
+      },
+      "merge_section_by_level": [
+        {
+          "level": 600,
+          "rate_vph": 600
+        },
+        {
+          "level": 900,
+          "rate_vph": 900
+        },
+        {
+          "level": 1200,
+          "rate_vph": 1200
+        },
+        {
+          "level": 1500,
+          "rate_vph": 1500
+        },
+        {
+          "level": 1800,
+          "rate_vph": 1800
+        },
+        {
+          "level": 2100,
+          "rate_vph": 2100
+        },
+        {
+          "level": 2400,
+          "rate_vph": 2400
+        }
+      ],
+      "accounting": {
+        "requests": 525,
+        "inserted": 525,
+        "completed": 487,
+        "queued_at_end": 0,
+        "on_road_at_end": 38,
+        "teleports": 0,
+        "collisions": 0,
+        "emergency_stops": 0,
+        "by_entry_lane": {
+          "ankeng-before-2": {
+            "requests": 525,
+            "inserted": 525,
+            "completed": 487,
+            "queued_at_end": 0,
+            "on_road_at_end": 38,
+            "passages_including_warmup": {
+              "merge-section": 506,
+              "downstream": 488
+            }
+          }
+        }
+      },
+      "downstream_per_minute": [
+        1,
+        10,
+        10,
+        10,
+        15,
+        15,
+        15,
+        20,
+        20,
+        21,
+        25,
+        25,
+        25,
+        30,
+        30,
+        30,
+        35,
+        35,
+        36,
+        40,
+        40
+      ],
+      "merge_section_per_minute": [
+        5,
+        10,
+        10,
+        13,
+        15,
+        15,
+        17,
+        20,
+        20,
+        23,
+        25,
+        25,
+        28,
+        30,
+        30,
+        32,
+        35,
+        35,
+        38,
+        40,
+        40
+      ]
+    },
+    {
+      "case": "entry-ws",
+      "engine": "sumo",
+      "sumo_version": "Eclipse SUMO sumo 1.28.0",
+      "seed": 42,
+      "spec": {
+        "lanes": [
+          "ankeng-ramp-ws-0"
+        ],
+        "levels": [
+          600,
+          900,
+          1200,
+          1500,
+          1800,
+          2100,
+          2400
+        ],
+        "per_lane": true,
+        "share": {
+          "ankeng-ramp-ws-0": 1
+        }
+      },
+      "downstream_by_level": [
+        {
+          "level": 600,
+          "rate_vph": 540
+        },
+        {
+          "level": 900,
+          "rate_vph": 900
+        },
+        {
+          "level": 1200,
+          "rate_vph": 1170
+        },
+        {
+          "level": 1500,
+          "rate_vph": 1470
+        },
+        {
+          "level": 1800,
+          "rate_vph": 1770
+        },
+        {
+          "level": 2100,
+          "rate_vph": 2070
+        },
+        {
+          "level": 2400,
+          "rate_vph": 2370
+        }
+      ],
+      "downstream_sustained": {
+        "max_rate_vph": 2370,
+        "plateau_mean_vph": 2370,
+        "plateau_levels": 1
+      },
+      "merge_section_by_level": [
+        {
+          "level": 600,
+          "rate_vph": 600
+        },
+        {
+          "level": 900,
+          "rate_vph": 900
+        },
+        {
+          "level": 1200,
+          "rate_vph": 1200
+        },
+        {
+          "level": 1500,
+          "rate_vph": 1500
+        },
+        {
+          "level": 1800,
+          "rate_vph": 1800
+        },
+        {
+          "level": 2100,
+          "rate_vph": 2100
+        },
+        {
+          "level": 2400,
+          "rate_vph": 2400
+        }
+      ],
+      "accounting": {
+        "requests": 525,
+        "inserted": 525,
+        "completed": 478,
+        "queued_at_end": 0,
+        "on_road_at_end": 47,
+        "teleports": 0,
+        "collisions": 0,
+        "emergency_stops": 0,
+        "by_entry_lane": {
+          "ankeng-ramp-ws-0": {
+            "requests": 525,
+            "inserted": 525,
+            "completed": 478,
+            "queued_at_end": 0,
+            "on_road_at_end": 47,
+            "passages_including_warmup": {
+              "merge-section": 496,
+              "downstream": 478
+            }
+          }
+        }
+      },
+      "downstream_per_minute": [
+        0,
+        8,
+        10,
+        10,
+        15,
+        15,
+        15,
+        19,
+        20,
+        20,
+        24,
+        25,
+        25,
+        29,
+        30,
+        30,
+        34,
+        35,
+        35,
+        39,
+        40
+      ],
+      "merge_section_per_minute": [
+        3,
+        10,
+        10,
+        11,
+        15,
+        15,
+        17,
+        20,
+        20,
+        21,
+        25,
+        25,
+        27,
+        30,
+        30,
+        31,
+        35,
+        35,
+        36,
+        40,
+        40
+      ]
+    },
+    {
+      "case": "entry-es-0",
+      "engine": "sumo",
+      "sumo_version": "Eclipse SUMO sumo 1.28.0",
+      "seed": 42,
+      "spec": {
+        "lanes": [
+          "ankeng-ramp-es-0"
+        ],
+        "levels": [
+          600,
+          900,
+          1200,
+          1500,
+          1800,
+          2100,
+          2400
+        ],
+        "per_lane": true,
+        "share": {
+          "ankeng-ramp-es-0": 1
+        }
+      },
+      "downstream_by_level": [
+        {
+          "level": 600,
+          "rate_vph": 510
+        },
+        {
+          "level": 900,
+          "rate_vph": 870
+        },
+        {
+          "level": 1200,
+          "rate_vph": 1140
+        },
+        {
+          "level": 1500,
+          "rate_vph": 1470
+        },
+        {
+          "level": 1800,
+          "rate_vph": 1740
+        },
+        {
+          "level": 2100,
+          "rate_vph": 2070
+        },
+        {
+          "level": 2400,
+          "rate_vph": 2340
+        }
+      ],
+      "downstream_sustained": {
+        "max_rate_vph": 2340,
+        "plateau_mean_vph": 2340,
+        "plateau_levels": 1
+      },
+      "merge_section_by_level": [
+        {
+          "level": 600,
+          "rate_vph": 600
+        },
+        {
+          "level": 900,
+          "rate_vph": 900
+        },
+        {
+          "level": 1200,
+          "rate_vph": 1200
+        },
+        {
+          "level": 1500,
+          "rate_vph": 1500
+        },
+        {
+          "level": 1800,
+          "rate_vph": 1800
+        },
+        {
+          "level": 2100,
+          "rate_vph": 2100
+        },
+        {
+          "level": 2400,
+          "rate_vph": 2400
+        }
+      ],
+      "accounting": {
+        "requests": 525,
+        "inserted": 525,
+        "completed": 472,
+        "queued_at_end": 0,
+        "on_road_at_end": 53,
+        "teleports": 0,
+        "collisions": 0,
+        "emergency_stops": 0,
+        "by_entry_lane": {
+          "ankeng-ramp-es-0": {
+            "requests": 525,
+            "inserted": 525,
+            "completed": 472,
+            "queued_at_end": 0,
+            "on_road_at_end": 53,
+            "passages_including_warmup": {
+              "merge-section": 491,
+              "downstream": 473
+            }
+          }
+        }
+      },
+      "downstream_per_minute": [
+        0,
+        7,
+        10,
+        10,
+        14,
+        15,
+        15,
+        18,
+        20,
+        20,
+        24,
+        25,
+        25,
+        28,
+        30,
+        30,
+        34,
+        35,
+        35,
+        38,
+        40
+      ],
+      "merge_section_per_minute": [
+        2,
+        10,
+        10,
+        10,
+        15,
+        15,
+        16,
+        20,
+        20,
+        21,
+        25,
+        25,
+        26,
+        30,
+        30,
+        30,
+        35,
+        35,
+        36,
+        40,
+        40
+      ]
+    },
+    {
+      "case": "entry-es-1",
+      "engine": "sumo",
+      "sumo_version": "Eclipse SUMO sumo 1.28.0",
+      "seed": 42,
+      "spec": {
+        "lanes": [
+          "ankeng-ramp-es-1"
+        ],
+        "levels": [
+          600,
+          900,
+          1200,
+          1500,
+          1800,
+          2100,
+          2400
+        ],
+        "per_lane": true,
+        "share": {
+          "ankeng-ramp-es-1": 1
+        }
+      },
+      "downstream_by_level": [
+        {
+          "level": 600,
+          "rate_vph": 510
+        },
+        {
+          "level": 900,
+          "rate_vph": 840
+        },
+        {
+          "level": 1200,
+          "rate_vph": 1140
+        },
+        {
+          "level": 1500,
+          "rate_vph": 1470
+        },
+        {
+          "level": 1800,
+          "rate_vph": 1770
+        },
+        {
+          "level": 2100,
+          "rate_vph": 2070
+        },
+        {
+          "level": 2400,
+          "rate_vph": 2340
+        }
+      ],
+      "downstream_sustained": {
+        "max_rate_vph": 2340,
+        "plateau_mean_vph": 2340,
+        "plateau_levels": 1
+      },
+      "merge_section_by_level": [
+        {
+          "level": 600,
+          "rate_vph": 600
+        },
+        {
+          "level": 900,
+          "rate_vph": 900
+        },
+        {
+          "level": 1200,
+          "rate_vph": 1200
+        },
+        {
+          "level": 1500,
+          "rate_vph": 1500
+        },
+        {
+          "level": 1800,
+          "rate_vph": 1800
+        },
+        {
+          "level": 2100,
+          "rate_vph": 2100
+        },
+        {
+          "level": 2400,
+          "rate_vph": 2400
+        }
+      ],
+      "accounting": {
+        "requests": 525,
+        "inserted": 525,
+        "completed": 472,
+        "queued_at_end": 0,
+        "on_road_at_end": 53,
+        "teleports": 0,
+        "collisions": 0,
+        "emergency_stops": 0,
+        "by_entry_lane": {
+          "ankeng-ramp-es-1": {
+            "requests": 525,
+            "inserted": 525,
+            "completed": 472,
+            "queued_at_end": 0,
+            "on_road_at_end": 53,
+            "passages_including_warmup": {
+              "merge-section": 491,
+              "downstream": 473
+            }
+          }
+        }
+      },
+      "downstream_per_minute": [
+        0,
+        7,
+        10,
+        10,
+        14,
+        14,
+        16,
+        18,
+        20,
+        20,
+        24,
+        25,
+        24,
+        29,
+        30,
+        30,
+        34,
+        35,
+        35,
+        38,
+        40
+      ],
+      "merge_section_per_minute": [
+        1,
+        10,
+        10,
+        11,
+        15,
+        15,
+        16,
+        20,
+        20,
+        21,
+        25,
+        25,
+        25,
+        30,
+        30,
+        31,
+        35,
+        35,
+        36,
+        40,
+        40
+      ]
+    },
+    {
+      "case": "full-uniform",
+      "engine": "sumo",
+      "sumo_version": "Eclipse SUMO sumo 1.28.0",
+      "seed": 42,
+      "spec": {
+        "lanes": [
+          "ankeng-before-0",
+          "ankeng-before-1",
+          "ankeng-before-2",
+          "ankeng-ramp-ws-0",
+          "ankeng-ramp-es-0",
+          "ankeng-ramp-es-1"
+        ],
+        "levels": [
+          2000,
+          2500,
+          3000,
+          3500,
+          4000,
+          4500,
+          5000,
+          5500,
+          6000,
+          6500
+        ],
+        "per_lane": false,
+        "share": {
+          "ankeng-before-0": 0.16666666666666666,
+          "ankeng-before-1": 0.16666666666666666,
+          "ankeng-before-2": 0.16666666666666666,
+          "ankeng-ramp-ws-0": 0.16666666666666666,
+          "ankeng-ramp-es-0": 0.16666666666666666,
+          "ankeng-ramp-es-1": 0.16666666666666666
+        }
+      },
+      "downstream_by_level": [
+        {
+          "level": 2000,
+          "rate_vph": 1920
+        },
+        {
+          "level": 2500,
+          "rate_vph": 2460
+        },
+        {
+          "level": 3000,
+          "rate_vph": 2940
+        },
+        {
+          "level": 3500,
+          "rate_vph": 3480
+        },
+        {
+          "level": 4000,
+          "rate_vph": 3930
+        },
+        {
+          "level": 4500,
+          "rate_vph": 4260
+        },
+        {
+          "level": 5000,
+          "rate_vph": 4530
+        },
+        {
+          "level": 5500,
+          "rate_vph": 4350
+        },
+        {
+          "level": 6000,
+          "rate_vph": 4650
+        },
+        {
+          "level": 6500,
+          "rate_vph": 4620
+        }
+      ],
+      "downstream_sustained": {
+        "max_rate_vph": 4650,
+        "plateau_mean_vph": 4600,
+        "plateau_levels": 3
+      },
+      "merge_section_by_level": [
+        {
+          "level": 2000,
+          "rate_vph": 1980
+        },
+        {
+          "level": 2500,
+          "rate_vph": 2490
+        },
+        {
+          "level": 3000,
+          "rate_vph": 3060
+        },
+        {
+          "level": 3500,
+          "rate_vph": 3540
+        },
+        {
+          "level": 4000,
+          "rate_vph": 3990
+        },
+        {
+          "level": 4500,
+          "rate_vph": 4410
+        },
+        {
+          "level": 5000,
+          "rate_vph": 4500
+        },
+        {
+          "level": 5500,
+          "rate_vph": 4320
+        },
+        {
+          "level": 6000,
+          "rate_vph": 4440
+        },
+        {
+          "level": 6500,
+          "rate_vph": 4650
+        }
+      ],
+      "accounting": {
+        "requests": 2130,
+        "inserted": 2033,
+        "completed": 1784,
+        "queued_at_end": 97,
+        "on_road_at_end": 249,
+        "teleports": 0,
+        "collisions": 0,
+        "emergency_stops": 0,
+        "by_entry_lane": {
+          "ankeng-before-0": {
+            "requests": 355,
+            "inserted": 355,
+            "completed": 338,
+            "queued_at_end": 0,
+            "on_road_at_end": 17,
+            "passages_including_warmup": {
+              "merge-section": 346,
+              "downstream": 338
+            }
+          },
+          "ankeng-before-1": {
+            "requests": 355,
+            "inserted": 355,
+            "completed": 338,
+            "queued_at_end": 0,
+            "on_road_at_end": 17,
+            "passages_including_warmup": {
+              "merge-section": 346,
+              "downstream": 338
+            }
+          },
+          "ankeng-before-2": {
+            "requests": 355,
+            "inserted": 355,
+            "completed": 338,
+            "queued_at_end": 0,
+            "on_road_at_end": 17,
+            "passages_including_warmup": {
+              "merge-section": 346,
+              "downstream": 338
+            }
+          },
+          "ankeng-ramp-es-0": {
+            "requests": 355,
+            "inserted": 355,
+            "completed": 290,
+            "queued_at_end": 0,
+            "on_road_at_end": 65,
+            "passages_including_warmup": {
+              "merge-section": 296,
+              "downstream": 290
+            }
+          },
+          "ankeng-ramp-es-1": {
+            "requests": 355,
+            "inserted": 318,
+            "completed": 239,
+            "queued_at_end": 37,
+            "on_road_at_end": 79,
+            "passages_including_warmup": {
+              "merge-section": 241,
+              "downstream": 239
+            }
+          },
+          "ankeng-ramp-ws-0": {
+            "requests": 355,
+            "inserted": 295,
+            "completed": 241,
+            "queued_at_end": 60,
+            "on_road_at_end": 54,
+            "passages_including_warmup": {
+              "merge-section": 244,
+              "downstream": 241
+            }
+          }
+        }
+      },
+      "downstream_per_minute": [
+        0,
+        31,
+        33,
+        35,
+        40,
+        42,
+        43,
+        49,
+        49,
+        51,
+        57,
+        59,
+        59,
+        64,
+        67,
+        66,
+        69,
+        73,
+        74,
+        75,
+        76,
+        75,
+        72,
+        73,
+        71,
+        77,
+        78,
+        72,
+        77,
+        77
+      ],
+      "merge_section_per_minute": [
+        13,
+        30,
+        36,
+        39,
+        42,
+        41,
+        43,
+        52,
+        50,
+        52,
+        59,
+        59,
+        60,
+        67,
+        66,
+        68,
+        73,
+        74,
+        75,
+        76,
+        74,
+        75,
+        72,
+        72,
+        74,
+        74,
+        74,
+        74,
+        77,
+        78
+      ]
+    },
+    {
+      "case": "full-field-share",
+      "engine": "sumo",
+      "sumo_version": "Eclipse SUMO sumo 1.28.0",
+      "seed": 42,
+      "spec": {
+        "lanes": [
+          "ankeng-before-0",
+          "ankeng-before-1",
+          "ankeng-before-2",
+          "ankeng-ramp-ws-0",
+          "ankeng-ramp-es-0",
+          "ankeng-ramp-es-1"
+        ],
+        "levels": [
+          2000,
+          2500,
+          3000,
+          3500,
+          4000,
+          4500,
+          5000,
+          5500,
+          6000,
+          6500
+        ],
+        "per_lane": false,
+        "share": {
+          "ankeng-before-0": 0.21893644617380026,
+          "ankeng-before-1": 0.17795071335927368,
+          "ankeng-before-2": 0.18417639429312582,
+          "ankeng-ramp-ws-0": 0.2238651102464332,
+          "ankeng-ramp-es-0": 0.10038910505836576,
+          "ankeng-ramp-es-1": 0.0946822308690013
+        }
+      },
+      "downstream_by_level": [
+        {
+          "level": 2000,
+          "rate_vph": 1920
+        },
+        {
+          "level": 2500,
+          "rate_vph": 2430
+        },
+        {
+          "level": 3000,
+          "rate_vph": 2970
+        },
+        {
+          "level": 3500,
+          "rate_vph": 3480
+        },
+        {
+          "level": 4000,
+          "rate_vph": 3960
+        },
+        {
+          "level": 4500,
+          "rate_vph": 4470
+        },
+        {
+          "level": 5000,
+          "rate_vph": 4800
+        },
+        {
+          "level": 5500,
+          "rate_vph": 4830
+        },
+        {
+          "level": 6000,
+          "rate_vph": 3750
+        },
+        {
+          "level": 6500,
+          "rate_vph": 3960
+        }
+      ],
+      "downstream_sustained": {
+        "max_rate_vph": 4830,
+        "plateau_mean_vph": 4815,
+        "plateau_levels": 2
+      },
+      "merge_section_by_level": [
+        {
+          "level": 2000,
+          "rate_vph": 1980
+        },
+        {
+          "level": 2500,
+          "rate_vph": 2460
+        },
+        {
+          "level": 3000,
+          "rate_vph": 2970
+        },
+        {
+          "level": 3500,
+          "rate_vph": 3480
+        },
+        {
+          "level": 4000,
+          "rate_vph": 4020
+        },
+        {
+          "level": 4500,
+          "rate_vph": 4470
+        },
+        {
+          "level": 5000,
+          "rate_vph": 4860
+        },
+        {
+          "level": 5500,
+          "rate_vph": 4710
+        },
+        {
+          "level": 6000,
+          "rate_vph": 3810
+        },
+        {
+          "level": 6500,
+          "rate_vph": 4020
+        }
+      ],
+      "accounting": {
+        "requests": 2126,
+        "inserted": 2058,
+        "completed": 1766,
+        "queued_at_end": 68,
+        "on_road_at_end": 292,
+        "teleports": 0,
+        "collisions": 0,
+        "emergency_stops": 0,
+        "by_entry_lane": {
+          "ankeng-ramp-ws-0": {
+            "requests": 476,
+            "inserted": 408,
+            "completed": 332,
+            "queued_at_end": 68,
+            "on_road_at_end": 76,
+            "passages_including_warmup": {
+              "merge-section": 335,
+              "downstream": 332
+            }
+          },
+          "ankeng-before-0": {
+            "requests": 465,
+            "inserted": 465,
+            "completed": 443,
+            "queued_at_end": 0,
+            "on_road_at_end": 22,
+            "passages_including_warmup": {
+              "merge-section": 454,
+              "downstream": 443
+            }
+          },
+          "ankeng-before-2": {
+            "requests": 391,
+            "inserted": 391,
+            "completed": 332,
+            "queued_at_end": 0,
+            "on_road_at_end": 59,
+            "passages_including_warmup": {
+              "merge-section": 340,
+              "downstream": 332
+            }
+          },
+          "ankeng-before-1": {
+            "requests": 378,
+            "inserted": 378,
+            "completed": 360,
+            "queued_at_end": 0,
+            "on_road_at_end": 18,
+            "passages_including_warmup": {
+              "merge-section": 369,
+              "downstream": 360
+            }
+          },
+          "ankeng-ramp-es-0": {
+            "requests": 215,
+            "inserted": 215,
+            "completed": 159,
+            "queued_at_end": 0,
+            "on_road_at_end": 56,
+            "passages_including_warmup": {
+              "merge-section": 164,
+              "downstream": 159
+            }
+          },
+          "ankeng-ramp-es-1": {
+            "requests": 201,
+            "inserted": 201,
+            "completed": 140,
+            "queued_at_end": 0,
+            "on_road_at_end": 61,
+            "passages_including_warmup": {
+              "merge-section": 141,
+              "downstream": 140
+            }
+          }
+        }
+      },
+      "downstream_per_minute": [
+        1,
+        30,
+        34,
+        34,
+        40,
+        41,
+        42,
+        50,
+        49,
+        52,
+        58,
+        58,
+        58,
+        66,
+        66,
+        68,
+        74,
+        75,
+        75,
+        80,
+        80,
+        80,
+        85,
+        76,
+        73,
+        63,
+        62,
+        64,
+        67,
+        65
+      ],
+      "merge_section_per_minute": [
+        13,
+        34,
+        32,
+        37,
+        42,
+        40,
+        47,
+        49,
+        50,
+        55,
+        57,
+        59,
+        61,
+        67,
+        67,
+        71,
+        74,
+        75,
+        78,
+        82,
+        80,
+        83,
+        82,
+        75,
+        68,
+        63,
+        64,
+        64,
+        67,
+        67
+      ]
+    }
+  ]
+}

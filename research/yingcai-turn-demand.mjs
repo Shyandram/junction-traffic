@@ -267,8 +267,8 @@ export function createYingcaiScenario({ counts, osm, source }, periodId, plan, s
   return { scenario, period };
 }
 
-export function runYingcai({ scenario, period }, { onSignalPass, onVehicleEvent, includeSameSection = false } = {}) {
-  const world = new CorridorWorld();
+export function runYingcai({ scenario, period }, { onSignalPass, onVehicleEvent, includeSameSection = false, world = new CorridorWorld() } = {}) {
+  // v0.9 T23: `world` may be another world with reset() and step() (research/v09/core-world.mjs, the C++ core CLI); absent: the JS world, as before.
   world.reset(scenario);
   const movements = period.turns.map(row => ({ ...row, admitted: 0, crossed_during_window: 0, crossed_after_window: 0, completed: 0 }));
   const byId = new Map(movements.map(row => [row.id, row]));

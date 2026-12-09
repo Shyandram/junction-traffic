@@ -1,0 +1,150 @@
+{
+  "schema": "v09-junction-platoon-check-v1",
+  "step_s": 0.1,
+  "run_s": 160,
+  "window_s": 30,
+  "type": "motorcycle",
+  "results": [
+    {
+      "point": {
+        "type": "motorcycle",
+        "headway": 1,
+        "speed": 15,
+        "gap": 1
+      },
+      "length_m": 1.8,
+      "predicted_net_s": 1,
+      "predicted_total_s": 1.1866666666666665,
+      "measured_net_s": 1.000000123984004,
+      "measured_total_s": 1.1866667808609834,
+      "abs_diff_net_s": 1.2398400395241538e-7,
+      "settled_followers": 19,
+      "spread_net_s": 0.00008805669063360888,
+      "events": 40
+    },
+    {
+      "point": {
+        "type": "motorcycle",
+        "headway": 1,
+        "speed": 15,
+        "gap": 2.5
+      },
+      "length_m": 1.8,
+      "predicted_net_s": 1,
+      "predicted_total_s": 1.2866666666666666,
+      "measured_net_s": 1.000000111035856,
+      "measured_total_s": 1.2866667642013327,
+      "abs_diff_net_s": 1.1103585606520028e-7,
+      "settled_followers": 19,
+      "spread_net_s": 0.00007486373691145687,
+      "events": 40
+    },
+    {
+      "point": {
+        "type": "motorcycle",
+        "headway": 1,
+        "speed": 25,
+        "gap": 1
+      },
+      "length_m": 1.8,
+      "predicted_net_s": 1,
+      "predicted_total_s": 1.112,
+      "measured_net_s": 1.0000154210167727,
+      "measured_total_s": 1.1120149580629566,
+      "abs_diff_net_s": 0.000015421016772654283,
+      "settled_followers": 13,
+      "spread_net_s": 0.001004650134480034,
+      "events": 40
+    },
+    {
+      "point": {
+        "type": "motorcycle",
+        "headway": 1,
+        "speed": 25,
+        "gap": 2.5
+      },
+      "length_m": 1.8,
+      "predicted_net_s": 1,
+      "predicted_total_s": 1.172,
+      "measured_net_s": 1.0000146343271947,
+      "measured_total_s": 1.172013955221384,
+      "abs_diff_net_s": 0.000014634327194729124,
+      "settled_followers": 13,
+      "spread_net_s": 0.0008889152634750097,
+      "events": 40
+    },
+    {
+      "point": {
+        "type": "motorcycle",
+        "headway": 1.5,
+        "speed": 15,
+        "gap": 1
+      },
+      "length_m": 1.8,
+      "predicted_net_s": 1.5,
+      "predicted_total_s": 1.6866666666666665,
+      "measured_net_s": 1.500000854150587,
+      "measured_total_s": 1.6866674512217372,
+      "abs_diff_net_s": 8.541505869263943e-7,
+      "settled_followers": 19,
+      "spread_net_s": 0.0002727131882760414,
+      "events": 40
+    },
+    {
+      "point": {
+        "type": "motorcycle",
+        "headway": 1.5,
+        "speed": 15,
+        "gap": 2.5
+      },
+      "length_m": 1.8,
+      "predicted_net_s": 1.5,
+      "predicted_total_s": 1.7866666666666666,
+      "measured_net_s": 1.5000007561281994,
+      "measured_total_s": 1.7866673279642393,
+      "abs_diff_net_s": 7.561281993861968e-7,
+      "settled_followers": 19,
+      "spread_net_s": 0.00023459993153296388,
+      "events": 40
+    },
+    {
+      "point": {
+        "type": "motorcycle",
+        "headway": 1.5,
+        "speed": 25,
+        "gap": 1
+      },
+      "length_m": 1.8,
+      "predicted_net_s": 1.5,
+      "predicted_total_s": 1.612,
+      "measured_net_s": 1.5000430202787407,
+      "measured_total_s": 1.6120416298170417,
+      "abs_diff_net_s": 0.00004302027874070191,
+      "settled_followers": 14,
+      "spread_net_s": 0.0014413253686482719,
+      "events": 40
+    },
+    {
+      "point": {
+        "type": "motorcycle",
+        "headway": 1.5,
+        "speed": 25,
+        "gap": 2.5
+      },
+      "length_m": 1.8,
+      "predicted_net_s": 1.5,
+      "predicted_total_s": 1.672,
+      "measured_net_s": 1.5000409267717958,
+      "measured_total_s": 1.672038889682395,
+      "abs_diff_net_s": 0.00004092677179579063,
+      "settled_followers": 14,
+      "spread_net_s": 0.0013057434966381454,
+      "events": 40
+    }
+  ],
+  "verdict": {
+    "max_abs_diff_net_s": 0.00004302027874070191,
+    "tolerance_s": 0.1,
+    "holds": true
+  }
+}

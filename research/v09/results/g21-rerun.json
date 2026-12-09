@@ -1,0 +1,1278 @@
+{
+ "schema": "v09-t17-g21-rerun-v1",
+ "registered": "docs/superpowers/research/2026-12-09-v09-rules-register.md, T17 登記 (T17-1 to T17-10), committed before any run",
+ "cpr_cited": {
+  "source": "docs/car-traffic-parity-results.md, section P2 (Task 14, E2 S2)",
+  "engine": "JS corridor world, before G27 phase 1b, setback sampled (S2), seeds 42-51, A03 only",
+  "yellow_stationary_before_line": 10,
+  "unit": "(vehicle, seed) pairs: one vehicle (amit:3637:3850, A03-02) times 10 seeds",
+  "note": "cited, not rerun; not the same population as the T17 counts (first vehicles, E2 S2, JS)"
+ },
+ "hash_check_vs_t7": [
+  {
+   "column": "baseline",
+   "clip": "A02-01",
+   "t7_mode": "off",
+   "frames_sha256_equal": true,
+   "t7_deterministic": true
+  },
+  {
+   "column": "baseline",
+   "clip": "A02-02",
+   "t7_mode": "off",
+   "frames_sha256_equal": true,
+   "t7_deterministic": true
+  },
+  {
+   "column": "baseline",
+   "clip": "A02-03",
+   "t7_mode": "off",
+   "frames_sha256_equal": true,
+   "t7_deterministic": true
+  },
+  {
+   "column": "baseline",
+   "clip": "A03-01",
+   "t7_mode": "off",
+   "frames_sha256_equal": true,
+   "t7_deterministic": true
+  },
+  {
+   "column": "baseline",
+   "clip": "A03-02",
+   "t7_mode": "off",
+   "frames_sha256_equal": true,
+   "t7_deterministic": true
+  },
+  {
+   "column": "baseline",
+   "clip": "A03-03",
+   "t7_mode": "off",
+   "frames_sha256_equal": true,
+   "t7_deterministic": true
+  },
+  {
+   "column": "control",
+   "clip": "A02-01",
+   "t7_mode": "pre-g27",
+   "frames_sha256_equal": true,
+   "t7_deterministic": true
+  },
+  {
+   "column": "control",
+   "clip": "A02-02",
+   "t7_mode": "pre-g27",
+   "frames_sha256_equal": true,
+   "t7_deterministic": true
+  },
+  {
+   "column": "control",
+   "clip": "A02-03",
+   "t7_mode": "pre-g27",
+   "frames_sha256_equal": true,
+   "t7_deterministic": true
+  },
+  {
+   "column": "control",
+   "clip": "A03-01",
+   "t7_mode": "pre-g27",
+   "frames_sha256_equal": true,
+   "t7_deterministic": true
+  },
+  {
+   "column": "control",
+   "clip": "A03-02",
+   "t7_mode": "pre-g27",
+   "frames_sha256_equal": true,
+   "t7_deterministic": true
+  },
+  {
+   "column": "control",
+   "clip": "A03-03",
+   "t7_mode": "pre-g27",
+   "frames_sha256_equal": true,
+   "t7_deterministic": true
+  }
+ ],
+ "metrics_vs_t7_max_abs_diff": 0,
+ "columns": {
+  "baseline": {
+   "gate": {
+    "runs": 6,
+    "decel_observations": 144942,
+    "max_ratio": 1.0000000000000084,
+    "worst": {
+     "ratio": 1.0000000000000084,
+     "agent_id": "amit:10025:52010",
+     "tick": 10068,
+     "decel_mps2": 3.5000000000000293,
+     "capability_mps2": 3.5,
+     "key": "baseline-A02-01-none"
+    },
+    "max_decel_mps2": 4.000000000000023,
+    "violations": 0,
+    "runs_with_violation": 0,
+    "passes": true,
+    "event_capability_checks": 383,
+    "event_capability_mismatches": 0
+   },
+   "by_clip": {
+    "A02-01": {
+     "runs": 1,
+     "yellow_onsets_per_run": 7,
+     "yellow_in_window_pairs": 3,
+     "yellow_stationary_pairs": 0,
+     "yellow_stationary_strictly_zero_pairs": 0,
+     "yellow_stationary_on_line_pairs": 0,
+     "yellow_stationary_distinct_vehicles": 0,
+     "yellow_stationary_vehicle_ids": [],
+     "runs_with_a_stationary_vehicle": 0,
+     "queue_overrun": 0,
+     "red_overrun": 2,
+     "red_overrun_by_light": {
+      "yellow": 2
+     },
+     "all_overrun_events": 86,
+     "overrun_counts_as_collision": 0,
+     "tolerated_touch": 0,
+     "contact": 0,
+     "safety_brake": 0,
+     "model_collisions": 0,
+     "pending_at_end": 0,
+     "metrics": {
+      "stop_distance_w1_m": {
+       "median": 0.9385999999999967,
+       "min": 0.9385999999999967,
+       "max": 0.9385999999999967,
+       "values": [
+        0.9385999999999967
+       ]
+      },
+      "green_to_move_w1_s": {
+       "median": 0.7700007692307694,
+       "min": 0.7700007692307694,
+       "max": 0.7700007692307694,
+       "values": [
+        0.7700007692307694
+       ]
+      },
+      "lead_mae_s": {
+       "median": 1.744280616,
+       "min": 1.744280616,
+       "max": 1.744280616,
+       "values": [
+        1.744280616
+       ]
+      }
+     }
+    },
+    "A02-02": {
+     "runs": 1,
+     "yellow_onsets_per_run": 8,
+     "yellow_in_window_pairs": 6,
+     "yellow_stationary_pairs": 0,
+     "yellow_stationary_strictly_zero_pairs": 0,
+     "yellow_stationary_on_line_pairs": 0,
+     "yellow_stationary_distinct_vehicles": 0,
+     "yellow_stationary_vehicle_ids": [],
+     "runs_with_a_stationary_vehicle": 0,
+     "queue_overrun": 0,
+     "red_overrun": 4,
+     "red_overrun_by_light": {
+      "yellow": 4
+     },
+     "all_overrun_events": 107,
+     "overrun_counts_as_collision": 0,
+     "tolerated_touch": 0,
+     "contact": 0,
+     "safety_brake": 0,
+     "model_collisions": 0,
+     "pending_at_end": 1,
+     "metrics": {
+      "stop_distance_w1_m": {
+       "median": 1.116493446643276,
+       "min": 1.116493446643276,
+       "max": 1.116493446643276,
+       "values": [
+        1.116493446643276
+       ]
+      },
+      "green_to_move_w1_s": {
+       "median": 1.0934010923076922,
+       "min": 1.0934010923076922,
+       "max": 1.0934010923076922,
+       "values": [
+        1.0934010923076922
+       ]
+      },
+      "lead_mae_s": {
+       "median": 2.266856015,
+       "min": 2.266856015,
+       "max": 2.266856015,
+       "values": [
+        2.266856015
+       ]
+      }
+     }
+    },
+    "A02-03": {
+     "runs": 1,
+     "yellow_onsets_per_run": 10,
+     "yellow_in_window_pairs": 3,
+     "yellow_stationary_pairs": 0,
+     "yellow_stationary_strictly_zero_pairs": 0,
+     "yellow_stationary_on_line_pairs": 0,
+     "yellow_stationary_distinct_vehicles": 0,
+     "yellow_stationary_vehicle_ids": [],
+     "runs_with_a_stationary_vehicle": 0,
+     "queue_overrun": 0,
+     "red_overrun": 1,
+     "red_overrun_by_light": {
+      "yellow": 1
+     },
+     "all_overrun_events": 106,
+     "overrun_counts_as_collision": 0,
+     "tolerated_touch": 0,
+     "contact": 0,
+     "safety_brake": 0,
+     "model_collisions": 0,
+     "pending_at_end": 0,
+     "metrics": {
+      "stop_distance_w1_m": {
+       "median": 0.6490749377025671,
+       "min": 0.6490749377025671,
+       "max": 0.6490749377025671,
+       "values": [
+        0.6490749377025671
+       ]
+      },
+      "green_to_move_w1_s": {
+       "median": 0.47825603333333344,
+       "min": 0.47825603333333344,
+       "max": 0.47825603333333344,
+       "values": [
+        0.47825603333333344
+       ]
+      },
+      "lead_mae_s": {
+       "median": 1.4348778067499997,
+       "min": 1.4348778067499997,
+       "max": 1.4348778067499997,
+       "values": [
+        1.4348778067499997
+       ]
+      }
+     }
+    },
+    "A03-01": {
+     "runs": 1,
+     "yellow_onsets_per_run": 7,
+     "yellow_in_window_pairs": 5,
+     "yellow_stationary_pairs": 0,
+     "yellow_stationary_strictly_zero_pairs": 0,
+     "yellow_stationary_on_line_pairs": 0,
+     "yellow_stationary_distinct_vehicles": 0,
+     "yellow_stationary_vehicle_ids": [],
+     "runs_with_a_stationary_vehicle": 0,
+     "queue_overrun": 0,
+     "red_overrun": 2,
+     "red_overrun_by_light": {
+      "yellow": 2
+     },
+     "all_overrun_events": 29,
+     "overrun_counts_as_collision": 0,
+     "tolerated_touch": 0,
+     "contact": 0,
+     "safety_brake": 0,
+     "model_collisions": 0,
+     "pending_at_end": 0,
+     "metrics": {
+      "stop_distance_w1_m": {
+       "median": 3.6440000000000015,
+       "min": 3.6440000000000015,
+       "max": 3.6440000000000015,
+       "values": [
+        3.6440000000000015
+       ]
+      },
+      "green_to_move_w1_s": {
+       "median": 2.34234234,
+       "min": 2.34234234,
+       "max": 2.34234234,
+       "values": [
+        2.34234234
+       ]
+      },
+      "lead_mae_s": {
+       "median": 3.8779346679999995,
+       "min": 3.8779346679999995,
+       "max": 3.8779346679999995,
+       "values": [
+        3.8779346679999995
+       ]
+      }
+     }
+    },
+    "A03-02": {
+     "runs": 1,
+     "yellow_onsets_per_run": 6,
+     "yellow_in_window_pairs": 2,
+     "yellow_stationary_pairs": 0,
+     "yellow_stationary_strictly_zero_pairs": 0,
+     "yellow_stationary_on_line_pairs": 0,
+     "yellow_stationary_distinct_vehicles": 0,
+     "yellow_stationary_vehicle_ids": [],
+     "runs_with_a_stationary_vehicle": 0,
+     "queue_overrun": 0,
+     "red_overrun": 1,
+     "red_overrun_by_light": {
+      "yellow": 1
+     },
+     "all_overrun_events": 27,
+     "overrun_counts_as_collision": 0,
+     "tolerated_touch": 0,
+     "contact": 0,
+     "safety_brake": 0,
+     "model_collisions": 0,
+     "pending_at_end": 0,
+     "metrics": {
+      "stop_distance_w1_m": {
+       "median": 6.133750000000001,
+       "min": 6.133750000000001,
+       "max": 6.133750000000001,
+       "values": [
+        6.133750000000001
+       ]
+      },
+      "green_to_move_w1_s": {
+       "median": 2.335669,
+       "min": 2.335669,
+       "max": 2.335669,
+       "values": [
+        2.335669
+       ]
+      },
+      "lead_mae_s": {
+       "median": 4.68376713175,
+       "min": 4.68376713175,
+       "max": 4.68376713175,
+       "values": [
+        4.68376713175
+       ]
+      }
+     }
+    },
+    "A03-03": {
+     "runs": 1,
+     "yellow_onsets_per_run": 6,
+     "yellow_in_window_pairs": 1,
+     "yellow_stationary_pairs": 0,
+     "yellow_stationary_strictly_zero_pairs": 0,
+     "yellow_stationary_on_line_pairs": 0,
+     "yellow_stationary_distinct_vehicles": 0,
+     "yellow_stationary_vehicle_ids": [],
+     "runs_with_a_stationary_vehicle": 0,
+     "queue_overrun": 0,
+     "red_overrun": 1,
+     "red_overrun_by_light": {
+      "yellow": 1
+     },
+     "all_overrun_events": 28,
+     "overrun_counts_as_collision": 0,
+     "tolerated_touch": 0,
+     "contact": 0,
+     "safety_brake": 0,
+     "model_collisions": 0,
+     "pending_at_end": 0,
+     "metrics": {
+      "stop_distance_w1_m": {
+       "median": 2.6846000000000014,
+       "min": 2.6846000000000014,
+       "max": 2.6846000000000014,
+       "values": [
+        2.6846000000000014
+       ]
+      },
+      "green_to_move_w1_s": {
+       "median": 2.090979866666667,
+       "min": 2.090979866666667,
+       "max": 2.090979866666667,
+       "values": [
+        2.090979866666667
+       ]
+      },
+      "lead_mae_s": {
+       "median": 3.4949534356000003,
+       "min": 3.4949534356000003,
+       "max": 3.4949534356000003,
+       "values": [
+        3.4949534356000003
+       ]
+      }
+     }
+    }
+   },
+   "yellow_total": {
+    "stationary_pairs": 0,
+    "strictly_zero_pairs": 0,
+    "on_line_pairs": 0
+   }
+  },
+  "control": {
+   "gate": {
+    "runs": 6,
+    "decel_observations": 170151,
+    "max_ratio": 32.92503059278379,
+    "worst": {
+     "ratio": 32.92503059278379,
+     "agent_id": "amit:3099:2490",
+     "tick": 3118,
+     "decel_mps2": 115.23760707474328,
+     "capability_mps2": 3.5,
+     "key": "control-A03-03-none"
+    },
+    "max_decel_mps2": 128.33194584140864,
+    "violations": 649,
+    "runs_with_violation": 6,
+    "passes": false,
+    "event_capability_checks": 0,
+    "event_capability_mismatches": 0
+   },
+   "by_clip": {
+    "A02-01": {
+     "runs": 1,
+     "yellow_onsets_per_run": 7,
+     "yellow_in_window_pairs": 3,
+     "yellow_stationary_pairs": 0,
+     "yellow_stationary_strictly_zero_pairs": 0,
+     "yellow_stationary_on_line_pairs": 0,
+     "yellow_stationary_distinct_vehicles": 0,
+     "yellow_stationary_vehicle_ids": [],
+     "runs_with_a_stationary_vehicle": 0,
+     "queue_overrun": 0,
+     "red_overrun": 0,
+     "red_overrun_by_light": {},
+     "all_overrun_events": 0,
+     "overrun_counts_as_collision": 0,
+     "tolerated_touch": 0,
+     "contact": 0,
+     "safety_brake": 141,
+     "model_collisions": 0,
+     "pending_at_end": 0,
+     "metrics": {
+      "stop_distance_w1_m": {
+       "median": 0.9385999999999967,
+       "min": 0.9385999999999967,
+       "max": 0.9385999999999967,
+       "values": [
+        0.9385999999999967
+       ]
+      },
+      "green_to_move_w1_s": {
+       "median": 0.7700007692307694,
+       "min": 0.7700007692307694,
+       "max": 0.7700007692307694,
+       "values": [
+        0.7700007692307694
+       ]
+      },
+      "lead_mae_s": {
+       "median": 1.744280616,
+       "min": 1.744280616,
+       "max": 1.744280616,
+       "values": [
+        1.744280616
+       ]
+      }
+     }
+    },
+    "A02-02": {
+     "runs": 1,
+     "yellow_onsets_per_run": 8,
+     "yellow_in_window_pairs": 8,
+     "yellow_stationary_pairs": 0,
+     "yellow_stationary_strictly_zero_pairs": 0,
+     "yellow_stationary_on_line_pairs": 0,
+     "yellow_stationary_distinct_vehicles": 0,
+     "yellow_stationary_vehicle_ids": [],
+     "runs_with_a_stationary_vehicle": 0,
+     "queue_overrun": 0,
+     "red_overrun": 0,
+     "red_overrun_by_light": {},
+     "all_overrun_events": 0,
+     "overrun_counts_as_collision": 0,
+     "tolerated_touch": 0,
+     "contact": 0,
+     "safety_brake": 184,
+     "model_collisions": 0,
+     "pending_at_end": 4,
+     "metrics": {
+      "stop_distance_w1_m": {
+       "median": 1.116493446643276,
+       "min": 1.116493446643276,
+       "max": 1.116493446643276,
+       "values": [
+        1.116493446643276
+       ]
+      },
+      "green_to_move_w1_s": {
+       "median": 0.9453898333333335,
+       "min": 0.9453898333333335,
+       "max": 0.9453898333333335,
+       "values": [
+        0.9453898333333335
+       ]
+      },
+      "lead_mae_s": {
+       "median": 2.266856015,
+       "min": 2.266856015,
+       "max": 2.266856015,
+       "values": [
+        2.266856015
+       ]
+      }
+     }
+    },
+    "A02-03": {
+     "runs": 1,
+     "yellow_onsets_per_run": 10,
+     "yellow_in_window_pairs": 8,
+     "yellow_stationary_pairs": 1,
+     "yellow_stationary_strictly_zero_pairs": 1,
+     "yellow_stationary_on_line_pairs": 1,
+     "yellow_stationary_distinct_vehicles": 1,
+     "yellow_stationary_vehicle_ids": [
+      "amit:49:4722"
+     ],
+     "runs_with_a_stationary_vehicle": 1,
+     "queue_overrun": 0,
+     "red_overrun": 0,
+     "red_overrun_by_light": {},
+     "all_overrun_events": 0,
+     "overrun_counts_as_collision": 0,
+     "tolerated_touch": 0,
+     "contact": 0,
+     "safety_brake": 197,
+     "model_collisions": 0,
+     "pending_at_end": 0,
+     "metrics": {
+      "stop_distance_w1_m": {
+       "median": 0.6490749377025671,
+       "min": 0.6490749377025671,
+       "max": 0.6490749377025671,
+       "values": [
+        0.6490749377025671
+       ]
+      },
+      "green_to_move_w1_s": {
+       "median": 0.6083006076923078,
+       "min": 0.6083006076923078,
+       "max": 0.6083006076923078,
+       "values": [
+        0.6083006076923078
+       ]
+      },
+      "lead_mae_s": {
+       "median": 1.4348778067499997,
+       "min": 1.4348778067499997,
+       "max": 1.4348778067499997,
+       "values": [
+        1.4348778067499997
+       ]
+      }
+     }
+    },
+    "A03-01": {
+     "runs": 1,
+     "yellow_onsets_per_run": 7,
+     "yellow_in_window_pairs": 6,
+     "yellow_stationary_pairs": 0,
+     "yellow_stationary_strictly_zero_pairs": 0,
+     "yellow_stationary_on_line_pairs": 0,
+     "yellow_stationary_distinct_vehicles": 0,
+     "yellow_stationary_vehicle_ids": [],
+     "runs_with_a_stationary_vehicle": 0,
+     "queue_overrun": 0,
+     "red_overrun": 0,
+     "red_overrun_by_light": {},
+     "all_overrun_events": 0,
+     "overrun_counts_as_collision": 0,
+     "tolerated_touch": 0,
+     "contact": 0,
+     "safety_brake": 43,
+     "model_collisions": 0,
+     "pending_at_end": 0,
+     "metrics": {
+      "stop_distance_w1_m": {
+       "median": 3.6440000000000015,
+       "min": 3.6440000000000015,
+       "max": 3.6440000000000015,
+       "values": [
+        3.6440000000000015
+       ]
+      },
+      "green_to_move_w1_s": {
+       "median": 2.5525525499999997,
+       "min": 2.5525525499999997,
+       "max": 2.5525525499999997,
+       "values": [
+        2.5525525499999997
+       ]
+      },
+      "lead_mae_s": {
+       "median": 3.8779346679999995,
+       "min": 3.8779346679999995,
+       "max": 3.8779346679999995,
+       "values": [
+        3.8779346679999995
+       ]
+      }
+     }
+    },
+    "A03-02": {
+     "runs": 1,
+     "yellow_onsets_per_run": 6,
+     "yellow_in_window_pairs": 5,
+     "yellow_stationary_pairs": 2,
+     "yellow_stationary_strictly_zero_pairs": 2,
+     "yellow_stationary_on_line_pairs": 2,
+     "yellow_stationary_distinct_vehicles": 2,
+     "yellow_stationary_vehicle_ids": [
+      "amit:1242:1410",
+      "amit:3637:3850"
+     ],
+     "runs_with_a_stationary_vehicle": 1,
+     "queue_overrun": 0,
+     "red_overrun": 0,
+     "red_overrun_by_light": {},
+     "all_overrun_events": 0,
+     "overrun_counts_as_collision": 0,
+     "tolerated_touch": 0,
+     "contact": 0,
+     "safety_brake": 38,
+     "model_collisions": 0,
+     "pending_at_end": 0,
+     "metrics": {
+      "stop_distance_w1_m": {
+       "median": 6.133750000000001,
+       "min": 6.133750000000001,
+       "max": 6.133750000000001,
+       "values": [
+        6.133750000000001
+       ]
+      },
+      "green_to_move_w1_s": {
+       "median": 2.7027027,
+       "min": 2.7027027,
+       "max": 2.7027027,
+       "values": [
+        2.7027027
+       ]
+      },
+      "lead_mae_s": {
+       "median": 4.68376713175,
+       "min": 4.68376713175,
+       "max": 4.68376713175,
+       "values": [
+        4.68376713175
+       ]
+      }
+     }
+    },
+    "A03-03": {
+     "runs": 1,
+     "yellow_onsets_per_run": 6,
+     "yellow_in_window_pairs": 2,
+     "yellow_stationary_pairs": 0,
+     "yellow_stationary_strictly_zero_pairs": 0,
+     "yellow_stationary_on_line_pairs": 0,
+     "yellow_stationary_distinct_vehicles": 0,
+     "yellow_stationary_vehicle_ids": [],
+     "runs_with_a_stationary_vehicle": 0,
+     "queue_overrun": 0,
+     "red_overrun": 0,
+     "red_overrun_by_light": {},
+     "all_overrun_events": 0,
+     "overrun_counts_as_collision": 0,
+     "tolerated_touch": 0,
+     "contact": 0,
+     "safety_brake": 46,
+     "model_collisions": 0,
+     "pending_at_end": 0,
+     "metrics": {
+      "stop_distance_w1_m": {
+       "median": 2.6846000000000014,
+       "min": 2.6846000000000014,
+       "max": 2.6846000000000014,
+       "values": [
+        2.6846000000000014
+       ]
+      },
+      "green_to_move_w1_s": {
+       "median": 2.046490933333333,
+       "min": 2.046490933333333,
+       "max": 2.046490933333333,
+       "values": [
+        2.046490933333333
+       ]
+      },
+      "lead_mae_s": {
+       "median": 3.4949534356000003,
+       "min": 3.4949534356000003,
+       "max": 3.4949534356000003,
+       "values": [
+        3.4949534356000003
+       ]
+      }
+     }
+    }
+   },
+   "yellow_total": {
+    "stationary_pairs": 3,
+    "strictly_zero_pairs": 3,
+    "on_line_pairs": 3
+   }
+  },
+  "frozen": {
+   "gate": {
+    "runs": 60,
+    "decel_observations": 1838077,
+    "max_ratio": 1.0000000000000058,
+    "worst": {
+     "ratio": 1.0000000000000058,
+     "agent_id": "amit:10085:52039",
+     "tick": 10137,
+     "decel_mps2": 3.5000000000000204,
+     "capability_mps2": 3.5,
+     "key": "frozen-A02-01-42"
+    },
+    "max_decel_mps2": 7.790000000000019,
+    "violations": 0,
+    "runs_with_violation": 0,
+    "passes": true,
+    "event_capability_checks": 2236,
+    "event_capability_mismatches": 0
+   },
+   "by_clip": {
+    "A02-01": {
+     "runs": 10,
+     "yellow_onsets_per_run": 7,
+     "yellow_in_window_pairs": 30,
+     "yellow_stationary_pairs": 0,
+     "yellow_stationary_strictly_zero_pairs": 0,
+     "yellow_stationary_on_line_pairs": 0,
+     "yellow_stationary_distinct_vehicles": 0,
+     "yellow_stationary_vehicle_ids": [],
+     "runs_with_a_stationary_vehicle": 0,
+     "queue_overrun": 0,
+     "red_overrun": 20,
+     "red_overrun_by_light": {
+      "yellow": 20
+     },
+     "all_overrun_events": 548,
+     "overrun_counts_as_collision": 0,
+     "tolerated_touch": 0,
+     "contact": 0,
+     "safety_brake": 0,
+     "model_collisions": 0,
+     "pending_at_end": 0,
+     "metrics": {
+      "stop_distance_w1_m": {
+       "median": 0.3407281804141874,
+       "min": 0.2506674806741216,
+       "max": 0.37535434816240065
+      },
+      "green_to_move_w1_s": {
+       "median": 2.6642026615384617,
+       "min": 2.3100023076923075,
+       "max": 2.918302915384616
+      },
+      "lead_mae_s": {
+       "median": 1.11086928375,
+       "min": 0.9611215383333332,
+       "max": 1.3705954725
+      }
+     }
+    },
+    "A02-02": {
+     "runs": 10,
+     "yellow_onsets_per_run": 8,
+     "yellow_in_window_pairs": 61,
+     "yellow_stationary_pairs": 0,
+     "yellow_stationary_strictly_zero_pairs": 0,
+     "yellow_stationary_on_line_pairs": 0,
+     "yellow_stationary_distinct_vehicles": 0,
+     "yellow_stationary_vehicle_ids": [],
+     "runs_with_a_stationary_vehicle": 0,
+     "queue_overrun": 0,
+     "red_overrun": 15,
+     "red_overrun_by_light": {
+      "yellow": 15
+     },
+     "all_overrun_events": 500,
+     "overrun_counts_as_collision": 0,
+     "tolerated_touch": 0,
+     "contact": 0,
+     "safety_brake": 0,
+     "model_collisions": 0,
+     "pending_at_end": 60,
+     "metrics": {
+      "stop_distance_w1_m": {
+       "median": 0.7200080521996929,
+       "min": 0.6729094164372049,
+       "max": 0.7488836004938577
+      },
+      "green_to_move_w1_s": {
+       "median": 2.3978523954545454,
+       "min": 1.8818818800000001,
+       "max": 2.63263263
+      },
+      "lead_mae_s": {
+       "median": 1.5020509415,
+       "min": 1.3970721643333335,
+       "max": 1.6945715955
+      }
+     }
+    },
+    "A02-03": {
+     "runs": 10,
+     "yellow_onsets_per_run": 10,
+     "yellow_in_window_pairs": 103,
+     "yellow_stationary_pairs": 0,
+     "yellow_stationary_strictly_zero_pairs": 0,
+     "yellow_stationary_on_line_pairs": 0,
+     "yellow_stationary_distinct_vehicles": 0,
+     "yellow_stationary_vehicle_ids": [],
+     "runs_with_a_stationary_vehicle": 0,
+     "queue_overrun": 0,
+     "red_overrun": 28,
+     "red_overrun_by_light": {
+      "yellow": 28
+     },
+     "all_overrun_events": 637,
+     "overrun_counts_as_collision": 0,
+     "tolerated_touch": 0,
+     "contact": 0,
+     "safety_brake": 0,
+     "model_collisions": 0,
+     "pending_at_end": 0,
+     "metrics": {
+      "stop_distance_w1_m": {
+       "median": 0.4911982606686748,
+       "min": 0.3535362548060836,
+       "max": 0.5987732862389668
+      },
+      "green_to_move_w1_s": {
+       "median": 2.866502863636363,
+       "min": 2.6943610250000005,
+       "max": 3.0849030818181813
+      },
+      "lead_mae_s": {
+       "median": 1.4135090018124998,
+       "min": 1.303977196375,
+       "max": 1.5296613973750002
+      }
+     }
+    },
+    "A03-01": {
+     "runs": 10,
+     "yellow_onsets_per_run": 7,
+     "yellow_in_window_pairs": 67,
+     "yellow_stationary_pairs": 1,
+     "yellow_stationary_strictly_zero_pairs": 0,
+     "yellow_stationary_on_line_pairs": 0,
+     "yellow_stationary_distinct_vehicles": 1,
+     "yellow_stationary_vehicle_ids": [
+      "amit:5240:4837"
+     ],
+     "runs_with_a_stationary_vehicle": 1,
+     "queue_overrun": 0,
+     "red_overrun": 18,
+     "red_overrun_by_light": {
+      "yellow": 18
+     },
+     "all_overrun_events": 206,
+     "overrun_counts_as_collision": 0,
+     "tolerated_touch": 0,
+     "contact": 0,
+     "safety_brake": 0,
+     "model_collisions": 0,
+     "pending_at_end": 0,
+     "metrics": {
+      "stop_distance_w1_m": {
+       "median": 2.18533564329503,
+       "min": 2.1138399982996505,
+       "max": 2.354773542084412
+      },
+      "green_to_move_w1_s": {
+       "median": 0.5005005000000001,
+       "min": 0.35035035000000014,
+       "max": 1.7017017
+      },
+      "lead_mae_s": {
+       "median": 1.0528337926,
+       "min": 0.6521403536000003,
+       "max": 1.1998605188
+      }
+     }
+    },
+    "A03-02": {
+     "runs": 10,
+     "yellow_onsets_per_run": 6,
+     "yellow_in_window_pairs": 89,
+     "yellow_stationary_pairs": 0,
+     "yellow_stationary_strictly_zero_pairs": 0,
+     "yellow_stationary_on_line_pairs": 0,
+     "yellow_stationary_distinct_vehicles": 0,
+     "yellow_stationary_vehicle_ids": [],
+     "runs_with_a_stationary_vehicle": 0,
+     "queue_overrun": 0,
+     "red_overrun": 15,
+     "red_overrun_by_light": {
+      "yellow": 15
+     },
+     "all_overrun_events": 170,
+     "overrun_counts_as_collision": 0,
+     "tolerated_touch": 0,
+     "contact": 0,
+     "safety_brake": 0,
+     "model_collisions": 0,
+     "pending_at_end": 0,
+     "metrics": {
+      "stop_distance_w1_m": {
+       "median": 5.587625053472033,
+       "min": 5.322209343598014,
+       "max": 5.863236447567811
+      },
+      "green_to_move_w1_s": {
+       "median": 0.9634634625,
+       "min": 0.3503503499999998,
+       "max": 1.426426425
+      },
+      "lead_mae_s": {
+       "median": 2.025361364625,
+       "min": 1.85840421825,
+       "max": 2.1950096
+      }
+     }
+    },
+    "A03-03": {
+     "runs": 10,
+     "yellow_onsets_per_run": 6,
+     "yellow_in_window_pairs": 31,
+     "yellow_stationary_pairs": 0,
+     "yellow_stationary_strictly_zero_pairs": 0,
+     "yellow_stationary_on_line_pairs": 0,
+     "yellow_stationary_distinct_vehicles": 0,
+     "yellow_stationary_vehicle_ids": [],
+     "runs_with_a_stationary_vehicle": 0,
+     "queue_overrun": 0,
+     "red_overrun": 29,
+     "red_overrun_by_light": {
+      "yellow": 29
+     },
+     "all_overrun_events": 175,
+     "overrun_counts_as_collision": 10,
+     "tolerated_touch": 0,
+     "contact": 0,
+     "safety_brake": 0,
+     "model_collisions": 0,
+     "pending_at_end": 0,
+     "metrics": {
+      "stop_distance_w1_m": {
+       "median": 1.040570850066795,
+       "min": 1.040570850066795,
+       "max": 1.047534323593312
+      },
+      "green_to_move_w1_s": {
+       "median": 1.0653510642857142,
+       "min": 0.7340673999999998,
+       "max": 1.9019018999999997
+      },
+      "lead_mae_s": {
+       "median": 2.0681917304,
+       "min": 2.0281516903999997,
+       "max": 2.2083318704
+      }
+     }
+    }
+   },
+   "yellow_total": {
+    "stationary_pairs": 1,
+    "strictly_zero_pairs": 0,
+    "on_line_pairs": 0
+   }
+  }
+ },
+ "watched_vehicle_a03_02": {
+  "baseline": [
+   {
+    "seed": null,
+    "agent_id": "amit:3637:3850",
+    "present": true,
+    "ticks": 80,
+    "max_decel_mps2": 3.5000000000000027,
+    "max_decel_tick": 3669,
+    "max_ratio": 1.0000000000000007,
+    "first_stationary_tick": null,
+    "first_stationary_front_to_line_m": null,
+    "first_stationary_signal": null,
+    "at_yellow_onset": [
+     {
+      "tick": 3690,
+      "front_to_line_m": 8.287570413731686,
+      "speed_mps": 8.612653254614488,
+      "in_window": false
+     }
+    ]
+   }
+  ],
+  "control": [
+   {
+    "seed": null,
+    "agent_id": "amit:3637:3850",
+    "present": true,
+    "ticks": 650,
+    "max_decel_mps2": 65.53926894523322,
+    "max_decel_tick": 3685,
+    "max_ratio": 18.725505412923777,
+    "first_stationary_tick": 3656,
+    "first_stationary_front_to_line_m": -11.995157971315741,
+    "first_stationary_signal": "green",
+    "at_yellow_onset": [
+     {
+      "tick": 3690,
+      "front_to_line_m": 0,
+      "speed_mps": 0,
+      "in_window": true
+     }
+    ]
+   }
+  ],
+  "frozen": [
+   {
+    "seed": 42,
+    "agent_id": "amit:3637:3850",
+    "present": true,
+    "ticks": 667,
+    "max_decel_mps2": 1.063995208261731,
+    "max_decel_tick": 3692,
+    "max_ratio": 0.30399863093192314,
+    "first_stationary_tick": 3720,
+    "first_stationary_front_to_line_m": -2.4502161055376845,
+    "first_stationary_signal": "red",
+    "at_yellow_onset": [
+     {
+      "tick": 3690,
+      "front_to_line_m": -7.018330765121959,
+      "speed_mps": 2.4087952835452624,
+      "in_window": true
+     }
+    ]
+   },
+   {
+    "seed": 43,
+    "agent_id": "amit:3637:3850",
+    "present": true,
+    "ticks": 656,
+    "max_decel_mps2": 1.2536557525527565,
+    "max_decel_tick": 3698,
+    "max_ratio": 0.35818735787221617,
+    "first_stationary_tick": 3717,
+    "first_stationary_front_to_line_m": -1.1514871357105179,
+    "first_stationary_signal": "yellow",
+    "at_yellow_onset": [
+     {
+      "tick": 3690,
+      "front_to_line_m": -6.117485904756862,
+      "speed_mps": 2.5292622434388687,
+      "in_window": true
+     }
+    ]
+   },
+   {
+    "seed": 44,
+    "agent_id": "amit:3637:3850",
+    "present": true,
+    "ticks": 661,
+    "max_decel_mps2": 1.2511979001253186,
+    "max_decel_tick": 3701,
+    "max_ratio": 0.3574851143215196,
+    "first_stationary_tick": 3665,
+    "first_stationary_front_to_line_m": -11.995157971315741,
+    "first_stationary_signal": "green",
+    "at_yellow_onset": [
+     {
+      "tick": 3690,
+      "front_to_line_m": -6.384529677209759,
+      "speed_mps": 2.646282859456666,
+      "in_window": true
+     }
+    ]
+   },
+   {
+    "seed": 45,
+    "agent_id": "amit:3637:3850",
+    "present": true,
+    "ticks": 659,
+    "max_decel_mps2": 1.2524483706452263,
+    "max_decel_tick": 3699,
+    "max_ratio": 0.3578423916129218,
+    "first_stationary_tick": 3717,
+    "first_stationary_front_to_line_m": -1.154337376092844,
+    "first_stationary_signal": "yellow",
+    "at_yellow_onset": [
+     {
+      "tick": 3690,
+      "front_to_line_m": -6.121527029795235,
+      "speed_mps": 2.614305748928944,
+      "in_window": true
+     }
+    ]
+   },
+   {
+    "seed": 46,
+    "agent_id": "amit:3637:3850",
+    "present": true,
+    "ticks": 661,
+    "max_decel_mps2": 1.2531192483787892,
+    "max_decel_tick": 3698,
+    "max_ratio": 0.3580340709653683,
+    "first_stationary_tick": 3663,
+    "first_stationary_front_to_line_m": -11.995157971315741,
+    "first_stationary_signal": "green",
+    "at_yellow_onset": [
+     {
+      "tick": 3690,
+      "front_to_line_m": -6.002203827678095,
+      "speed_mps": 2.5402978356713755,
+      "in_window": true
+     }
+    ]
+   },
+   {
+    "seed": 47,
+    "agent_id": "amit:3637:3850",
+    "present": true,
+    "ticks": 656,
+    "max_decel_mps2": 1.2521514579464559,
+    "max_decel_tick": 3698,
+    "max_ratio": 0.3577575594132731,
+    "first_stationary_tick": 3662,
+    "first_stationary_front_to_line_m": -11.995157971315741,
+    "first_stationary_signal": "green",
+    "at_yellow_onset": [
+     {
+      "tick": 3690,
+      "front_to_line_m": -5.800829624360738,
+      "speed_mps": 2.5482427769714042,
+      "in_window": true
+     }
+    ]
+   },
+   {
+    "seed": 48,
+    "agent_id": "amit:3637:3850",
+    "present": true,
+    "ticks": 675,
+    "max_decel_mps2": 1.0807247116978975,
+    "max_decel_tick": 3683,
+    "max_ratio": 0.30877848905654215,
+    "first_stationary_tick": 3663,
+    "first_stationary_front_to_line_m": -11.995157971315741,
+    "first_stationary_signal": "green",
+    "at_yellow_onset": [
+     {
+      "tick": 3690,
+      "front_to_line_m": -5.96791294621881,
+      "speed_mps": 2.445485349621569,
+      "in_window": true
+     }
+    ]
+   },
+   {
+    "seed": 49,
+    "agent_id": "amit:3637:3850",
+    "present": true,
+    "ticks": 661,
+    "max_decel_mps2": 1.2530250722202252,
+    "max_decel_tick": 3695,
+    "max_ratio": 0.3580071634914929,
+    "first_stationary_tick": 3660,
+    "first_stationary_front_to_line_m": -11.995157971315741,
+    "first_stationary_signal": "green",
+    "at_yellow_onset": [
+     {
+      "tick": 3690,
+      "front_to_line_m": -5.286699046267401,
+      "speed_mps": 2.763320339184618,
+      "in_window": true
+     }
+    ]
+   },
+   {
+    "seed": 50,
+    "agent_id": "amit:3637:3850",
+    "present": true,
+    "ticks": 670,
+    "max_decel_mps2": 1.0726931575074254,
+    "max_decel_tick": 3689,
+    "max_ratio": 0.30648375928783583,
+    "first_stationary_tick": 3723,
+    "first_stationary_front_to_line_m": -2.783987310857583,
+    "first_stationary_signal": "red",
+    "at_yellow_onset": [
+     {
+      "tick": 3690,
+      "front_to_line_m": -8.075418641797597,
+      "speed_mps": 2.55014571828688,
+      "in_window": true
+     }
+    ]
+   },
+   {
+    "seed": 51,
+    "agent_id": "amit:3637:3850",
+    "present": true,
+    "ticks": 675,
+    "max_decel_mps2": 1.0807247116978889,
+    "max_decel_tick": 3684,
+    "max_ratio": 0.30877848905653965,
+    "first_stationary_tick": 3717,
+    "first_stationary_front_to_line_m": -2.215735845439003,
+    "first_stationary_signal": "yellow",
+    "at_yellow_onset": [
+     {
+      "tick": 3690,
+      "front_to_line_m": -6.144001793781008,
+      "speed_mps": 2.3344893238215976,
+      "in_window": true
+     }
+    ]
+   }
+  ]
+ },
+ "gate_all_registered_runs": {
+  "runs": 66,
+  "passes": true,
+  "max_ratio": 1.0000000000000084,
+  "tolerance": 1e-9
+ },
+ "run_seconds_by_column": {
+  "baseline": 1.139914796,
+  "control": 1.1935045899999996,
+  "frozen": 11.492823377999999
+ },
+ "provenance": {
+  "node": "v24.22.3",
+  "junction_core_cli_sha256": "3355a48da114ed6dfe674a6f05c2b216030974e320be87be64a6afa7aa3a76ae",
+  "frozen_file_sha256": "de2d929815a8256b20b7a3c9ac032860fa39d474cd1291e0295e924b96b96e10",
+  "baseline_field_amit_sha256": "37f61dd80a2623a211feec6d07c0ac15a636dce3b476a58a45bcf349269ba8b6",
+  "rows_files_sha256": {
+   "baseline": "04bfa250cb9712eb9b3524af87f74892e7593c2d1cba0032df4d28f6d5643e4e",
+   "control": "45a47c8d759a5361da5523a3962f382bb62119ca9c7add69d65847b188c48dd6",
+   "frozen": "ba95e846f82a84f6ceb048c3040c4297cf866a17e94b561dff19ffef7d72071f"
+  },
+  "note": "rows files are untracked scratch; the per-run aggregates are committed in g21-rerun-runs.json (no trajectories, no field values)"
+ }
+}

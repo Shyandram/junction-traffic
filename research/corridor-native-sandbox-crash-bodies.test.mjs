@@ -32,7 +32,7 @@ const CAR = { length: 4.63, width: 1.78, height: 1.435, mass: 1275 };
 // T0 baseline (docs/superpowers/research/2026-12-09-v06-baseline.md): the stream_sha256 of the four smoke packages.
 const BASELINE = {
   collision: "966b0a665d46c756bc9659c37c089863db7d2c9f22df4a61b74a937b951f8b3e",
-  lanechange: "4e27141a7da8b9f6b425a5761236238d6e465b2074a337893bc5fbe99acdf83e",
+  lanechange: "ac52d85ebb6b30de32346381309c0d5088473f9296f8a4a11fc443bdd4079390",
   signal: "dffba4f11b10675f9694510ab2e0918d8e68296420627aad51f8a69d04a6b32a",
   rail: "77a24a23eae7bd89c4f4fe886c75a0caa13bd498132d735288886f39f5b9182f",
 };

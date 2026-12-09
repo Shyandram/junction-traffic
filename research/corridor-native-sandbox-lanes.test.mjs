@@ -27,7 +27,7 @@ after(() => rmSync(work, { recursive: true, force: true }));
 
 // T0 baseline (docs/superpowers/research/2026-12-09-v06-baseline.md): the stream_sha256 of the lane-change and signal smoke packages.
 const SMOKE = {
-  lanechange: { script: "native/core/world/smoke/export-lanechange-scene.mjs", sha256: "4e27141a7da8b9f6b425a5761236238d6e465b2074a337893bc5fbe99acdf83e" },
+  lanechange: { script: "native/core/world/smoke/export-lanechange-scene.mjs", sha256: "ac52d85ebb6b30de32346381309c0d5088473f9296f8a4a11fc443bdd4079390" },
   signal: { script: "native/core/world/smoke/export-signal-scene.mjs", sha256: "dffba4f11b10675f9694510ab2e0918d8e68296420627aad51f8a69d04a6b32a" },
 };
 

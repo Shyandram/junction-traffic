@@ -1,0 +1,211 @@
+{
+  "schema": "g15-protocol-v2",
+  "status": "draft",
+  "plan": "docs/superpowers/plans/2026-12-09-v09-field-calibration.md",
+  "register": "docs/superpowers/research/2026-12-09-v09-rules-register.md",
+  "note": "Draft written by v0.9 Task 1, updated by Task 22 only where the register already decided something (T22-1 in the register lists every change). Task 22 copies it to research/fixtures/g15/protocol-v2.json with status locked and the hash fields filled, and writes protocol-v2.lock.json (research/v09/protocol-v2-lock.mjs). No number of any model run is written here; the frozen parameter set, the core binaries and the development result files are referenced by SHA-256 only.",
+  "data_ledger_sha256": null,
+  "data_ledger_v2_sha256": null,
+  "inherits": {
+    "v1_protocol_sha256": null,
+    "v1_deltas_sha256": null,
+    "rule": "The locked v1 delta table is used by hash, never copied (K-502). v2 may fill a suite v1 left pending and add metrics; it never overrides a locked v1 row."
+  },
+  "seeds": {
+    "register": ["K-500", "K-501"],
+    "field": [42, 43, 44, 45, 46, 47, 48, 49, 50, 51],
+    "restart": [1, 2, 3],
+    "bootstrap": { "draws": 10000, "seed": 42, "interval": "95% percentile", "rule": "field-bootstrap-v1" }
+  },
+  "delta_rule": {
+    "register": ["K-502"],
+    "id": "field-bootstrap-v1",
+    "basis": "inherited from protocol v1 (parity/protocol.mjs); no measure is new in v2: the AMIT δ table is the locked v1 table, used by hash"
+  },
+  "deltas": {},
+  "scoring_suites": ["amit"],
+  "report_only_suites": {
+    "register": ["T22-2", "K-502"],
+    "rule": "Scored and reported in the holdout result with θ, U and the locked v1 δ where one exists. No K-520 label is assigned, and none of them counts toward the 'flow part' claim.",
+    "suites": {
+      "seattle": { "reason": "the v1 δ table is pending and v0.9 reads no external-check data to compute it (controller ruling after T1)", "register": ["K-502", "controller ruling after T1"] },
+      "yingcai": { "reason": "same as seattle", "register": ["K-502", "controller ruling after T1"] },
+      "ankeng": { "reason": "user decision 2026-12-09: no Ankeng scene fix and no C++ merge fix, Ankeng is report-only; the scene caps any engine at 79-93% of the field tunnel flow and the C++ lane-drop merge passes about 477 veh/h (T6b)", "register": ["user decision 2026-12-09 (entry and merge)", "controller ruling after T6b", "T16b-9"] }
+    }
+  },
+  "holdout_plan": {
+    "register": ["T22-3"],
+    "labelled": { "ledger_ids": ["amit-A06-01", "amit-A06-02", "amit-A06-03", "amit-A06-04"], "suite": "amit", "scorable": "only the approaches field-probes.json marks scorable (v1 ledger row note)" },
+    "report_only_used_holdouts": { "ledger_ids": ["amit-A04-01", "amit-A04-02", "amit-A04-03", "amit-A05-01", "amit-A05-02", "amit-A05-03", "amit-A05-04"], "reason": "already contaminated (read before); plan 5.2 'report'" },
+    "report_only_other": ["the Ankeng replacement holdout rows of the v2 ledger (role holdout, report-only, see report_only_suites.ankeng)", "seattle-2011", "yingcai-c01"],
+    "open_once": "each is scored once by Task 23; a failure may only be a plumbing error before the first holdout data row is read (plan Task 23)"
+  },
+  "collision_policy": {
+    "register": ["K-513"],
+    "gate": false,
+    "report": ["model_collision", "tolerated_touch", "queue_overrun", "red_overrun"],
+    "red_overrun_carries": "light (red or yellow), from Task 2",
+    "deviation_from": ["GPD §8.2", "DES §6.1 point 7 (collisions must be zero)"],
+    "reason": "user rule 2026-12-05: tolerated contact is allowed and zero contact is not a gate"
+  },
+  "replacement_days": {
+    "register": ["K-514"],
+    "ledger": "research/fixtures/g15/data-ledger-v2.json",
+    "role": "holdout",
+    "rule": "selected by the controller before download by conditions (a) to (e) with the registered fallback; the days are rows of the v2 ledger, locked here by the ledger hash",
+    "contaminated_days": "marked in the v2 ledger; refused for every purpose"
+  },
+  "mapping_table": {
+    "register": ["K-522", "K-523"],
+    "status": "locked",
+    "sumo_version": "1.28.0",
+    "junction_leader_headway_s": "net time gap (see register K-522, reading of native/core/longitudinal.cpp moving_leader_speed)",
+    "hypotheses": [
+      { "id": "H0", "total_headway": "tau + L / v" },
+      { "id": "H1", "total_headway": "tau + (L + minGap) / v" },
+      { "id": "H2", "total_headway": "tau + 7.5 m / v" }
+    ],
+    "platoon_check": { "vehicles": 20, "sigma": 0, "tau_s": [1.0, 1.5], "speed_mps": [15, 25], "length_m": [4.5, 7.5], "min_gap_m": [1.0, 2.5], "design_points": 8, "relative_tolerance": 0.01 },
+    "fallback": "no hypothesis within tolerance: map by the measured equilibrium headway table (a unit conversion, not a calibration)",
+    "result": {
+      "table": "research/v09/results/sumo-mapping-table.json",
+      "table_sha256": "ac03349d7d25da6f7454c34f219ac1031f0deec5cb7582073a94149282415572",
+      "verdict": "H1 holds (max relative difference 0.0049%); H0 and H2 fail (10.0%); Junction leader_headway_s is the net time gap (max difference 1.5e-5 s)"
+    },
+    "group_a": "Krauss",
+    "group_b": "EIDM (optional; not run, controller ruling after T14)"
+  },
+  "budget": {
+    "register": ["K-503", "K-526", "T7-2", "controller ruling after T7", "T14-5", "T15-8"],
+    "status": "locked",
+    "formula": "N = min(1500, floor(8 h / single_evaluation_time / 3)) per restart",
+    "max_evaluations_per_restart": 1500,
+    "hours": 8,
+    "restarts": 3,
+    "restart_seeds": [1, 2, 3],
+    "min_evaluations_per_dimension": 40,
+    "below_floor": ["freeze the weakest-identified parameters until N >= 40 x D", "surrogate search, final score by closed-loop simulation", "hand to the controller (C7)"],
+    "heavy_work_cap_calendar_days": 3,
+    "evaluations_per_restart": 1500,
+    "two_stage_objective": "controller ruling after T7: the search objective uses AMIT A03 only; Ankeng is not in the search loop and is re-scored (report-only) for the top 5 of each restart",
+    "dimensions": { "junction": 9, "sumo": 14 },
+    "floors": { "junction": 360, "sumo": 560 },
+    "executed": { "junction": "3 restarts x 1500 evaluations (T15)", "sumo": "3 restarts x 1500 evaluations, 0 failures (T14)" }
+  },
+  "fitting": {
+    "register": ["K-517", "K-518", "K-519", "K-505", "K-530"],
+    "optimizer": { "name": "differential evolution", "population_per_dimension": 10, "F": 0.5, "CR": 0.9, "strategy": "rand/1/bin" },
+    "stochastic_objective": { "name": "MRMin", "runs": 3, "seeds": [42, 43, 44] },
+    "objective_weights": { "amit": 1, "ankeng": 0.5 },
+    "ankeng_in_search": false,
+    "objective_scale": { "flow_wape": 0.15, "lead_mae_s": 0.5, "headway_median_s": 0.3, "ankeng_speed_mae_kph": 5, "headway_w1_s": 0.3, "travel_time_mae_s": 1 },
+    "bounds": "parameter-library column range intersected with the G7 prior range, else the current value +-50%",
+    "min_cell_n": { "two_parameter": 30, "location_only": 10, "identifiability_upgrade_events": 30 },
+    "identifiability": { "max_abs_rho": 0.5, "no_main_parameter_on_a_bound": true, "restart_spread_below_seed_noise": true, "profile_points": 9, "on_bound_fraction_of_range": 0.01 },
+    "cf3": "swap vehicle-class labels; discriminating when the target value worsens by more than that measure's delta",
+    "ks": { "sample": "two", "sides": "two", "p_value": "asymptotic" }
+  },
+  "frozen": {
+    "register": ["T16b", "T22-5", "user decision 2026-12-09 (entry and merge)"],
+    "status": "frozen",
+    "label": "fitted but not identified (both engines; K-505, K-518, K-530, T16a-R8)",
+    "file": "research/v09/results/frozen-params-v1.json",
+    "file_sha256": "de2d929815a8256b20b7a3c9ac032860fa39d474cd1291e0295e924b96b96e10",
+    "choice_rule": "ranking (a): the minimum AMIT f over the 15 candidates of each engine (controller ruling after the user decision)",
+    "junction": { "candidate_key": "restart-1-rank-1", "dimension": 9, "x_sha256": "eda3ea2444b376edc3c8d68e6e9230c6d7a1956a54571c5cf6f1539ca49ee58b" },
+    "sumo": { "candidate_key": "restart-2-rank-1", "dimension": 14, "x_sha256": "33f0b87adfab66bd76638e566d17cbd24a6b6970ba9be0c279345ddb3233cbb2", "version": "1.28.0", "binary_sha256": "37ef70b9dc5c8f76d85eba82ede452037b95a5c0e217041b2aa34e4a33208b64", "applied_to_ankeng": "car tau, accel, decel, minGap, sigma only (primary setting)" },
+    "parameter_set": {
+      "file": "research/v09/results/param-set-v1.json",
+      "file_sha256": "5c953b5e029f3bf209bcc16e63eb63e9f49cb17d9958172af3895bd492f54dff",
+      "canonical_sha256": "ec39d3ba366e1b9d94a5d8dbe41325d048d47ee3025b048308e9a948bd5a8536",
+      "model_version": "v09-param-set-v1"
+    },
+    "core": {
+      "build": "v0.9 T12 build (.worktrees/v09-t12/.verification/v09/nbuild); native/ is unchanged from that commit to the commit this protocol was locked at",
+      "junction_core_cli_sha256": "3355a48da114ed6dfe674a6f05c2b216030974e320be87be64a6afa7aa3a76ae",
+      "junction_core_node_sha256": "982c79ea4c6c155d5b1e574af3dacdaa517c6c06afd990b60ce725dfd5722111",
+      "junction_behaviour_sampler_test_sha256": "f5af0a2aa92b14495e62d659ffdaa47088260e69f1cb470eb594d3a80e60a4b2",
+      "native_core_git_tree": "cf5669427fd286472f9e0df99833d9dcd85771bc"
+    },
+    "development_results": {
+      "confirmation_round_1": { "file": "research/v09/results/confirmation-round-1.json", "sha256": "29816f09cef69f3d94858d2e3bf089ad46a7e1a1d61e57373d3db4f403a18910" },
+      "identifiability": { "file": "research/v09/results/identifiability.json", "sha256": "77faef5182407991785a2f82a5a50648890a6d3371fa049766a8a4fc468246cb" },
+      "g21_rerun": { "file": "research/v09/results/g21-rerun.json", "sha256": "8cd10e64483a9ddd2887d510cb1732a412d5433e37b5d1dcbe2452f562110886" },
+      "g10_puding_compare": { "file": "research/v09/results/incident-cpp-compare.json", "sha256": "23782f76600551c974d4fec63405440d1e39f6e99b14faa7086579cd74d687a8" },
+      "sumo_calibration": { "file": "research/v09/results/sumo-calibration.json", "sha256": "c1230dfb28ade7e5599cbd66fb177e6fc853a3c958a59072b993510de26c9ad3" },
+      "junction_candidates": { "file": "research/v09/results/closed-loop-candidates.json", "sha256": "a4828de56b6424fa230e8f6266b0fbd1b79b1a9e9db3ad0f130ea7b30d9d49a2" }
+    },
+    "no_change_after_lock": "any change to the frozen vectors, the parameter set, the core binaries or the SUMO binary voids the holdout run (plan Task 23 step 1 compares these hashes with the ones recorded here)"
+  },
+  "confirmation": {
+    "register": ["K-516"],
+    "round_1": ["A02-01", "A02-02", "A02-03", "D1", "D2", "D3"],
+    "round_2": ["A01", "D4", "D5", "D6"],
+    "d_numbering": "the six Ankeng development days sorted by date, earliest first",
+    "revision_allowed_if_confirmed_worse_than_in_sample_by": "2 delta on any main measure",
+    "max_revision_rounds": 1,
+    "diagnostics_feed_selection": false,
+    "executed": {
+      "register": ["T7-5", "controller ruling after T7", "T16b"],
+      "round_1": "AMIT A02-01..03 (K-520 labels, seeds 42-51) plus two Ankeng development days (report-only); run once, no re-run, no setting changed after a score",
+      "round_2_used": false,
+      "revision_round": "not allowed (K-516 feasibility: four of the seven Ankeng development days cannot build a scene) and not done"
+    }
+  },
+  "labels": {
+    "register": ["K-520", "K-507"],
+    "values": ["pass", "equivalent-within-δ", "worse", "insufficient_data"],
+    "rule": "pass: theta <= 0 and U <= delta; equivalent-within-δ: theta > 0 and U <= delta; worse: theta > 0 and U > delta; insufficient_data: denominators below K-507 or theta <= 0 with U > delta (sub-label interval too wide)",
+    "denominators": { "min_cycles": 5, "min_events": 30, "min_blocks": 2 },
+    "worse_wording": "the words 'worse than SUMO' only for the label worse, with theta, U and delta",
+    "claim": "flow part only (C23); no 'on par with SUMO' wording while any worse"
+  },
+  "h0": {
+    "register": ["K-520", "K-531", "T22-6"],
+    "draws": 10000,
+    "seed": 42,
+    "s_m": "sqrt(2) * delta_m / 1.96",
+    "upper_bound_multiplier": 1.645,
+    "predictions": "docs/superpowers/research/2026-12-09-v09-predictions.md (committed before the holdout opens)"
+  },
+  "machine_learning": {
+    "register": ["K-508", "K-509"],
+    "trigger_all_of": [
+      "after round-1 confirmation a G4 AMIT-side main measure still fails its absolute threshold",
+      "the identifiability report shows every releasable parameter is released or on a bound",
+      "the failure is not a measurement artefact (CF3 discriminates, denominators meet K-507)"
+    ],
+    "ankeng_error_alone_triggers": false,
+    "gate": "learned model beats the parametric baseline in closed loop on the held-out days or sites of the one holdout run: theta (learned - parametric) <= 0 and the 95% upper bound < 0",
+    "training_data": "calibration data, leave-one-clip-out only",
+    "decision": "not triggered; Task 21 closed (controller ruling after T16b: condition 3 does not hold, CF3 has no discriminating swap, and the largest Junction error is the structural entry residual)"
+  },
+  "us101": {
+    "register": ["K-521"],
+    "r_us": ["N-017", "N-018", "N-092", "N-094", "cut-in body perceived as static"],
+    "open_condition": "at least one member of r_us is promoted to F1 and passes identifiability in the frozen parameter set; otherwise deferred and US-101 stays closed (opening it anyway needs the user)",
+    "max_reads": 1,
+    "decision": "closed: no r_us member has a fitted value in the frozen set, no interaction block, car front-brake events 28 < 30, and neither engine is identified (T16a-R10, controller ruling after T16a)"
+  },
+  "user_decisions": [
+    { "date": "2026-12-09", "id": "U-ankeng", "text": "No Ankeng scene fix and no C++ merge fix: Ankeng is report-only; Ankeng is not used for calibration or selection; G15 'not worse than SUMO' has no valid evidence in the merge scenario.", "register": ["使用者決定（2026-12-09，入場與匯流）", "T6b-R8"] },
+    { "date": "2026-12-09", "id": "U-entry", "text": "N-033 and N-114 stay unchanged; the AMIT travel-time error is a structural residual of the entry mechanism (T15b).", "register": ["使用者決定（2026-12-09，入場與匯流）", "T15b-R1", "T15b2-R2"] },
+    { "date": "2026-12-09", "id": "U-motorcycle", "text": "The diagnostic of how much of the gap comes from motorcycles (T16c) is cancelled ('失敗就失敗'): round-1 results stand as the final development result; the report states only that SUMO has no motorcycle lateral model and that the motorcycle share of the gap was not measured.", "register": ["使用者決定（2026-12-09，機車差距診斷）"] }
+  ],
+  "known_limits": [
+    { "id": "L-ankeng-scene", "text": "Ankeng scene: fixed lane assignment caps any engine at 79-93% of the field tunnel flow (T6b-R3, S3 and S5 hold).", "register": ["T6b-R3", "T6b-R5"] },
+    { "id": "L-ankeng-merge", "text": "C++ lane-drop merge passes about 477 veh/h (SUMO about 1,320) and deadlocks under overload; unchanged by user decision (N-043 and the merge-zone mode stay).", "register": ["T6b-R4"] },
+    { "id": "L-entry", "text": "AMIT entry mechanism (N-033 queued entry speed, N-114 head-of-queue only) is a structural residual of the travel-time error; nine fitted parameters do not act on it.", "register": ["T15b-R1", "T15b-R3"] },
+    { "id": "L-motorcycle", "text": "Both engines run the same car and motorcycle demand; SUMO has no sublane model in this scoring line (lateral parameters unavailable); the motorcycle share of the Junction-SUMO gap was not measured (T16c cancelled).", "register": ["T14 D", "使用者決定（2026-12-09，機車差距診斷）"] },
+    { "id": "L-not-identified", "text": "Both frozen points are fitted but not identified; the K-520 labels belong to these values, not to the model form.", "register": ["T16a-R8", "T16b-R1"] },
+    { "id": "L-confirmation", "text": "Confirmation round 1 has no revision round and no round 2; A02 was looked at three times in v0.9 (T7, T16b, T17).", "register": ["T7-5", "T17-R8"] }
+  ],
+  "usage": {
+    "ledger_check": "node parity/ledger.mjs verify and parity/ledger-v2.mjs verify hash the data files under the repository root; the data lives only in the main checkout, so a worktree calls verifyLedger with that root (T22-9)"
+  },
+  "data_roles": {
+    "register": ["K-514"],
+    "draft": "docs/superpowers/research/2026-12-09-v09-data-roles.md",
+    "rule": "data with no role in a ledger is not read; roles are registered before use"
+  }
+}

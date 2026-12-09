@@ -8,7 +8,7 @@ export function compareRecoveryTimeline(reference, incident, { step_ns: stepNs, 
   requireValid(Array.isArray(reference) && Array.isArray(incident) && reference.length > 0 && reference.length === incident.length &&
     clock(stepNs) && stepNs > 0 && clock(confirmation) && confirmation > 0, "Expected recovery traces with a shared clock and confirmation window");
   const episodes = [];
-  let episode, previous, previousReference, queueStreak = 0, recoveryStreak = 0;
+  let episode, previous, previousReference, hasFullClosure = false, queueStreak = 0, recoveryStreak = 0;
   let peak_queue_vehicles = 0, peak_queue_length_m = 0, peak_exit_deficit = 0, excessQueueTicks = 0, unknown_queue_ticks = 0;
   for (const [index, current] of incident.entries()) {
     const control = reference[index];
@@ -21,11 +21,14 @@ export function compareRecoveryTimeline(reference, incident, { step_ns: stepNs, 
         "Recovery passage and exit counts must be cumulative");
     }
     const { tick, status, queue } = current;
-    if (status === "closed" && previous?.status !== "closed") {
+    const startsRestriction = status !== "open" && (!previous || previous.status === "open");
+    const reclosesAfterPartialRelease = status === "closed" && previous?.status === "restricted" && episode.reopen_tick !== null;
+    if (startsRestriction || reclosesAfterPartialRelease) {
       if (episode && episode.recovery_tick === null) episode.status = "reclosed";
       episode = { close_tick: tick, left_censored: previous === undefined, reopen_tick: null, full_release_tick: null, first_passage_tick: null,
         queue_clear_tick: null, recovery_tick: null, recovery_confirmed_tick: null, status: "right_censored" };
       episodes.push(episode);
+      hasFullClosure = false;
       queueStreak = recoveryStreak = 0;
     }
     if (episode) {
@@ -38,7 +41,9 @@ export function compareRecoveryTimeline(reference, incident, { step_ns: stepNs, 
       const covered = queue !== null && control.queue !== null;
       if (covered) excessQueueTicks += Math.max(0, queue.vehicles - control.queue.vehicles);
       else unknown_queue_ticks++;
-      if (status !== "closed") {
+      if (status === "closed") hasFullClosure = true;
+      const released = status === "open" || (status === "restricted" && hasFullClosure);
+      if (released) {
         episode.reopen_tick ??= tick;
         if (status === "open") episode.full_release_tick ??= tick;
         if (current.passed > previous.passed) episode.first_passage_tick ??= tick;

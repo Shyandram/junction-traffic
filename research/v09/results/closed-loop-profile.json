@@ -1,0 +1,3164 @@
+{
+ "schema": "v09-t15-profile-v1",
+ "rows": [
+  {
+   "key": "restart-1-p0-g0",
+   "restart": 1,
+   "param": "gap_motorcycle_m",
+   "grid_index": 0,
+   "value": 0.264,
+   "f": 17.92752188527348,
+   "per_seed": [
+    18.132168709920183,
+    17.92752188527348,
+    18.279206915717044
+   ]
+  },
+  {
+   "key": "restart-1-p0-g1",
+   "restart": 1,
+   "param": "gap_motorcycle_m",
+   "grid_index": 1,
+   "value": 0.344125,
+   "f": 18.25720209903949,
+   "per_seed": [
+    18.25720209903949,
+    18.323762455074753,
+    18.446180122738273
+   ]
+  },
+  {
+   "key": "restart-1-p0-g2",
+   "restart": 1,
+   "param": "gap_motorcycle_m",
+   "grid_index": 2,
+   "value": 0.42425,
+   "f": 18.423311791868485,
+   "per_seed": [
+    18.539207622919886,
+    18.423311791868485,
+    18.554238668838565
+   ]
+  },
+  {
+   "key": "restart-1-p0-g3",
+   "restart": 1,
+   "param": "gap_motorcycle_m",
+   "grid_index": 3,
+   "value": 0.504375,
+   "f": 18.419392712357023,
+   "per_seed": [
+    18.84959545199281,
+    18.742305972192142,
+    18.419392712357023
+   ]
+  },
+  {
+   "key": "restart-1-p0-g4",
+   "restart": 1,
+   "param": "gap_motorcycle_m",
+   "grid_index": 4,
+   "value": 0.5845,
+   "f": 18.647484358771575,
+   "per_seed": [
+    18.697871628509404,
+    18.93162807421589,
+    18.647484358771575
+   ]
+  },
+  {
+   "key": "restart-1-p0-g5",
+   "restart": 1,
+   "param": "gap_motorcycle_m",
+   "grid_index": 5,
+   "value": 0.664625,
+   "f": 18.308263139797713,
+   "per_seed": [
+    18.912626219014765,
+    19.179323255644917,
+    18.308263139797713
+   ]
+  },
+  {
+   "key": "restart-1-p0-g6",
+   "restart": 1,
+   "param": "gap_motorcycle_m",
+   "grid_index": 6,
+   "value": 0.74475,
+   "f": 18.761998511673053,
+   "per_seed": [
+    19.107931239701458,
+    18.941055749072095,
+    18.761998511673053
+   ]
+  },
+  {
+   "key": "restart-1-p0-g7",
+   "restart": 1,
+   "param": "gap_motorcycle_m",
+   "grid_index": 7,
+   "value": 0.824875,
+   "f": 18.77350126918195,
+   "per_seed": [
+    19.27032815567652,
+    19.675337833140976,
+    18.77350126918195
+   ]
+  },
+  {
+   "key": "restart-1-p0-g8",
+   "restart": 1,
+   "param": "gap_motorcycle_m",
+   "grid_index": 8,
+   "value": 0.905,
+   "f": 19.075591711140447,
+   "per_seed": [
+    19.431145389423076,
+    19.455492346673456,
+    19.075591711140447
+   ]
+  },
+  {
+   "key": "restart-1-p1-g0",
+   "restart": 1,
+   "param": "gap_car_m",
+   "grid_index": 0,
+   "value": 0.703,
+   "f": 17.992204418424482,
+   "per_seed": [
+    17.992204418424482,
+    18.445811432127055,
+    18.360586092840055
+   ]
+  },
+  {
+   "key": "restart-1-p1-g1",
+   "restart": 1,
+   "param": "gap_car_m",
+   "grid_index": 1,
+   "value": 1.015125,
+   "f": 17.165805880775395,
+   "per_seed": [
+    17.165805880775395,
+    17.719469839910932,
+    17.61623606071153
+   ]
+  },
+  {
+   "key": "restart-1-p1-g2",
+   "restart": 1,
+   "param": "gap_car_m",
+   "grid_index": 2,
+   "value": 1.32725,
+   "f": 18.211539564928657,
+   "per_seed": [
+    18.27048130791658,
+    18.513904263232845,
+    18.211539564928657
+   ]
+  },
+  {
+   "key": "restart-1-p1-g3",
+   "restart": 1,
+   "param": "gap_car_m",
+   "grid_index": 3,
+   "value": 1.6393750000000002,
+   "f": 18.57041104359404,
+   "per_seed": [
+    18.57041104359404,
+    18.572572558284538,
+    18.659701767999078
+   ]
+  },
+  {
+   "key": "restart-1-p1-g4",
+   "restart": 1,
+   "param": "gap_car_m",
+   "grid_index": 4,
+   "value": 1.9515000000000002,
+   "f": 18.634909980306954,
+   "per_seed": [
+    18.722672051671456,
+    18.938744456260928,
+    18.634909980306954
+   ]
+  },
+  {
+   "key": "restart-1-p1-g5",
+   "restart": 1,
+   "param": "gap_car_m",
+   "grid_index": 5,
+   "value": 2.263625,
+   "f": 18.559189595223234,
+   "per_seed": [
+    18.77449937995903,
+    18.559189595223234,
+    18.646932460833096
+   ]
+  },
+  {
+   "key": "restart-1-p1-g6",
+   "restart": 1,
+   "param": "gap_car_m",
+   "grid_index": 6,
+   "value": 2.57575,
+   "f": 18.508145576153343,
+   "per_seed": [
+    18.508145576153343,
+    18.95416880627818,
+    18.75394777763816
+   ]
+  },
+  {
+   "key": "restart-1-p1-g7",
+   "restart": 1,
+   "param": "gap_car_m",
+   "grid_index": 7,
+   "value": 2.887875,
+   "f": 18.995689196023722,
+   "per_seed": [
+    18.995689196023722,
+    19.201707920250787,
+    19.256374547901014
+   ]
+  },
+  {
+   "key": "restart-1-p1-g8",
+   "restart": 1,
+   "param": "gap_car_m",
+   "grid_index": 8,
+   "value": 3.2,
+   "f": 18.93195615694669,
+   "per_seed": [
+    18.93195615694669,
+    19.52984854400415,
+    19.045420745774212
+   ]
+  },
+  {
+   "key": "restart-1-p2-g0",
+   "restart": 1,
+   "param": "headway_motorcycle_s",
+   "grid_index": 0,
+   "value": 0.5,
+   "f": 17.668403037290233,
+   "per_seed": [
+    17.668403037290233,
+    18.23480445534767,
+    18.258759983178216
+   ]
+  },
+  {
+   "key": "restart-1-p2-g1",
+   "restart": 1,
+   "param": "headway_motorcycle_s",
+   "grid_index": 1,
+   "value": 0.6,
+   "f": 18.43592049564567,
+   "per_seed": [
+    18.64133055962274,
+    18.486009974032726,
+    18.43592049564567
+   ]
+  },
+  {
+   "key": "restart-1-p2-g2",
+   "restart": 1,
+   "param": "headway_motorcycle_s",
+   "grid_index": 2,
+   "value": 0.7,
+   "f": 18.882533092455898,
+   "per_seed": [
+    19.00428430421069,
+    18.882533092455898,
+    19.07282409466372
+   ]
+  },
+  {
+   "key": "restart-1-p2-g3",
+   "restart": 1,
+   "param": "headway_motorcycle_s",
+   "grid_index": 3,
+   "value": 0.8,
+   "f": 19.08213268970745,
+   "per_seed": [
+    19.08213268970745,
+    19.12066376819607,
+    19.425280943428092
+   ]
+  },
+  {
+   "key": "restart-1-p2-g4",
+   "restart": 1,
+   "param": "headway_motorcycle_s",
+   "grid_index": 4,
+   "value": 0.9,
+   "f": 19.191750697113168,
+   "per_seed": [
+    19.191750697113168,
+    19.950949356065724,
+    19.7375851338187
+   ]
+  },
+  {
+   "key": "restart-1-p2-g5",
+   "restart": 1,
+   "param": "headway_motorcycle_s",
+   "grid_index": 5,
+   "value": 1,
+   "f": 20.12546669843363,
+   "per_seed": [
+    20.12546669843363,
+    20.29351923381417,
+    20.920378848903425
+   ]
+  },
+  {
+   "key": "restart-1-p2-g6",
+   "restart": 1,
+   "param": "headway_motorcycle_s",
+   "grid_index": 6,
+   "value": 1.1,
+   "f": 20.517920494980835,
+   "per_seed": [
+    20.517920494980835,
+    20.801309535789585,
+    20.949900631278076
+   ]
+  },
+  {
+   "key": "restart-1-p2-g7",
+   "restart": 1,
+   "param": "headway_motorcycle_s",
+   "grid_index": 7,
+   "value": 1.2000000000000002,
+   "f": 20.685931718831938,
+   "per_seed": [
+    20.685931718831938,
+    20.80714359454064,
+    21.217503914884357
+   ]
+  },
+  {
+   "key": "restart-1-p2-g8",
+   "restart": 1,
+   "param": "headway_motorcycle_s",
+   "grid_index": 8,
+   "value": 1.3,
+   "f": 21.541452218392294,
+   "per_seed": [
+    21.63860821082081,
+    21.541452218392294,
+    21.909001093143853
+   ]
+  },
+  {
+   "key": "restart-1-p3-g0",
+   "restart": 1,
+   "param": "headway_car_s",
+   "grid_index": 0,
+   "value": 0.5,
+   "f": 18.186278049032662,
+   "per_seed": [
+    18.2120248834478,
+    18.252894697474968,
+    18.186278049032662
+   ]
+  },
+  {
+   "key": "restart-1-p3-g1",
+   "restart": 1,
+   "param": "headway_car_s",
+   "grid_index": 1,
+   "value": 0.625,
+   "f": 18.468152205710663,
+   "per_seed": [
+    18.48537768200886,
+    18.52279186492233,
+    18.468152205710663
+   ]
+  },
+  {
+   "key": "restart-1-p3-g2",
+   "restart": 1,
+   "param": "headway_car_s",
+   "grid_index": 2,
+   "value": 0.75,
+   "f": 18.336572967532007,
+   "per_seed": [
+    18.336572967532007,
+    18.86814656525955,
+    18.72348977731257
+   ]
+  },
+  {
+   "key": "restart-1-p3-g3",
+   "restart": 1,
+   "param": "headway_car_s",
+   "grid_index": 3,
+   "value": 0.875,
+   "f": 18.567688343069893,
+   "per_seed": [
+    18.567688343069893,
+    19.24201206552156,
+    18.711654631644898
+   ]
+  },
+  {
+   "key": "restart-1-p3-g4",
+   "restart": 1,
+   "param": "headway_car_s",
+   "grid_index": 4,
+   "value": 1,
+   "f": 18.903742881796607,
+   "per_seed": [
+    18.903742881796607,
+    19.026570387667423,
+    18.944952184900206
+   ]
+  },
+  {
+   "key": "restart-1-p3-g5",
+   "restart": 1,
+   "param": "headway_car_s",
+   "grid_index": 5,
+   "value": 1.125,
+   "f": 18.661875376888887,
+   "per_seed": [
+    18.661875376888887,
+    19.279124483438462,
+    19.262561062577323
+   ]
+  },
+  {
+   "key": "restart-1-p3-g6",
+   "restart": 1,
+   "param": "headway_car_s",
+   "grid_index": 6,
+   "value": 1.25,
+   "f": 19.024402765209384,
+   "per_seed": [
+    19.024402765209384,
+    19.73628109079685,
+    19.318667969914838
+   ]
+  },
+  {
+   "key": "restart-1-p3-g7",
+   "restart": 1,
+   "param": "headway_car_s",
+   "grid_index": 7,
+   "value": 1.375,
+   "f": 19.325941836561288,
+   "per_seed": [
+    19.325941836561288,
+    19.819186368382827,
+    19.540968184016975
+   ]
+  },
+  {
+   "key": "restart-1-p3-g8",
+   "restart": 1,
+   "param": "headway_car_s",
+   "grid_index": 8,
+   "value": 1.5,
+   "f": 19.28477529202056,
+   "per_seed": [
+    19.28477529202056,
+    19.81929590240889,
+    19.766382103501616
+   ]
+  },
+  {
+   "key": "restart-1-p4-g0",
+   "restart": 1,
+   "param": "acceleration_motorcycle_mps2",
+   "grid_index": 0,
+   "value": 1.5,
+   "f": 20.742902206960856,
+   "per_seed": [
+    21.005611375916065,
+    20.742902206960856,
+    21.051626583569533
+   ]
+  },
+  {
+   "key": "restart-1-p4-g1",
+   "restart": 1,
+   "param": "acceleration_motorcycle_mps2",
+   "grid_index": 1,
+   "value": 1.875,
+   "f": 20.170980054110068,
+   "per_seed": [
+    20.28618822650594,
+    20.569930852763033,
+    20.170980054110068
+   ]
+  },
+  {
+   "key": "restart-1-p4-g2",
+   "restart": 1,
+   "param": "acceleration_motorcycle_mps2",
+   "grid_index": 2,
+   "value": 2.25,
+   "f": 18.946314900589503,
+   "per_seed": [
+    18.946314900589503,
+    19.48026449427071,
+    19.462873568284575
+   ]
+  },
+  {
+   "key": "restart-1-p4-g3",
+   "restart": 1,
+   "param": "acceleration_motorcycle_mps2",
+   "grid_index": 3,
+   "value": 2.625,
+   "f": 19.197861066721003,
+   "per_seed": [
+    19.24073969907956,
+    19.63746660557071,
+    19.197861066721003
+   ]
+  },
+  {
+   "key": "restart-1-p4-g4",
+   "restart": 1,
+   "param": "acceleration_motorcycle_mps2",
+   "grid_index": 4,
+   "value": 3,
+   "f": 18.697049096581,
+   "per_seed": [
+    18.77594261582431,
+    18.741574144844733,
+    18.697049096581
+   ]
+  },
+  {
+   "key": "restart-1-p4-g5",
+   "restart": 1,
+   "param": "acceleration_motorcycle_mps2",
+   "grid_index": 5,
+   "value": 3.375,
+   "f": 18.298818165808683,
+   "per_seed": [
+    18.67229819903194,
+    18.61627527851525,
+    18.298818165808683
+   ]
+  },
+  {
+   "key": "restart-1-p4-g6",
+   "restart": 1,
+   "param": "acceleration_motorcycle_mps2",
+   "grid_index": 6,
+   "value": 3.75,
+   "f": 18.51605643592585,
+   "per_seed": [
+    18.62804780710444,
+    18.606431465881816,
+    18.51605643592585
+   ]
+  },
+  {
+   "key": "restart-1-p4-g7",
+   "restart": 1,
+   "param": "acceleration_motorcycle_mps2",
+   "grid_index": 7,
+   "value": 4.125,
+   "f": 18.359624672224157,
+   "per_seed": [
+    18.470568912170272,
+    18.427734515387304,
+    18.359624672224157
+   ]
+  },
+  {
+   "key": "restart-1-p4-g8",
+   "restart": 1,
+   "param": "acceleration_motorcycle_mps2",
+   "grid_index": 8,
+   "value": 4.5,
+   "f": 18.17565495957368,
+   "per_seed": [
+    18.23737166792015,
+    18.17565495957368,
+    18.188819993509018
+   ]
+  },
+  {
+   "key": "restart-1-p5-g0",
+   "restart": 1,
+   "param": "setback_m",
+   "grid_index": 0,
+   "value": 0.846,
+   "f": 18.10857696767648,
+   "per_seed": [
+    18.24023101870569,
+    18.315447315258492,
+    18.10857696767648
+   ]
+  },
+  {
+   "key": "restart-1-p5-g1",
+   "restart": 1,
+   "param": "setback_m",
+   "grid_index": 1,
+   "value": 1.0574999999999999,
+   "f": 18.18730717040906,
+   "per_seed": [
+    18.213804036556333,
+    18.257179727951385,
+    18.18730717040906
+   ]
+  },
+  {
+   "key": "restart-1-p5-g2",
+   "restart": 1,
+   "param": "setback_m",
+   "grid_index": 2,
+   "value": 1.269,
+   "f": 18.16970287384495,
+   "per_seed": [
+    18.321574189435296,
+    18.29326915480851,
+    18.16970287384495
+   ]
+  },
+  {
+   "key": "restart-1-p5-g3",
+   "restart": 1,
+   "param": "setback_m",
+   "grid_index": 3,
+   "value": 1.4804999999999997,
+   "f": 18.161344104056663,
+   "per_seed": [
+    18.222323567205724,
+    18.262126029086243,
+    18.161344104056663
+   ]
+  },
+  {
+   "key": "restart-1-p5-g4",
+   "restart": 1,
+   "param": "setback_m",
+   "grid_index": 4,
+   "value": 1.6919999999999997,
+   "f": 18.17025130317415,
+   "per_seed": [
+    18.193598072864614,
+    18.367105815634066,
+    18.17025130317415
+   ]
+  },
+  {
+   "key": "restart-1-p5-g5",
+   "restart": 1,
+   "param": "setback_m",
+   "grid_index": 5,
+   "value": 1.9034999999999997,
+   "f": 18.25664089660991,
+   "per_seed": [
+    18.25664089660991,
+    18.337900928859767,
+    18.337515869384557
+   ]
+  },
+  {
+   "key": "restart-1-p5-g6",
+   "restart": 1,
+   "param": "setback_m",
+   "grid_index": 6,
+   "value": 2.1149999999999998,
+   "f": 18.347974908106575,
+   "per_seed": [
+    18.398699347293693,
+    18.407107772594873,
+    18.347974908106575
+   ]
+  },
+  {
+   "key": "restart-1-p5-g7",
+   "restart": 1,
+   "param": "setback_m",
+   "grid_index": 7,
+   "value": 2.3265,
+   "f": 18.31758860376796,
+   "per_seed": [
+    18.383078158632156,
+    18.31758860376796,
+    18.342281389203986
+   ]
+  },
+  {
+   "key": "restart-1-p5-g8",
+   "restart": 1,
+   "param": "setback_m",
+   "grid_index": 8,
+   "value": 2.538,
+   "f": 18.305978254125083,
+   "per_seed": [
+    18.384135320491563,
+    18.305978254125083,
+    18.347237385828354
+   ]
+  },
+  {
+   "key": "restart-1-p6-g0",
+   "restart": 1,
+   "param": "start_head_median_s",
+   "grid_index": 0,
+   "value": 0.9206341959186627,
+   "f": 19.57836002468765,
+   "per_seed": [
+    19.57836002468765,
+    19.760473207931494,
+    19.65507750038049
+   ]
+  },
+  {
+   "key": "restart-1-p6-g1",
+   "restart": 1,
+   "param": "start_head_median_s",
+   "grid_index": 1,
+   "value": 1.1507927448983284,
+   "f": 19.333798445130412,
+   "per_seed": [
+    19.333798445130412,
+    19.522594561592204,
+    19.38926476106703
+   ]
+  },
+  {
+   "key": "restart-1-p6-g2",
+   "restart": 1,
+   "param": "start_head_median_s",
+   "grid_index": 2,
+   "value": 1.380951293877994,
+   "f": 18.93194533807173,
+   "per_seed": [
+    19.124702752472675,
+    19.195772597157955,
+    18.93194533807173
+   ]
+  },
+  {
+   "key": "restart-1-p6-g3",
+   "restart": 1,
+   "param": "start_head_median_s",
+   "grid_index": 3,
+   "value": 1.6111098428576596,
+   "f": 18.67569425826082,
+   "per_seed": [
+    18.764485732043944,
+    18.83485692911211,
+    18.67569425826082
+   ]
+  },
+  {
+   "key": "restart-1-p6-g4",
+   "restart": 1,
+   "param": "start_head_median_s",
+   "grid_index": 4,
+   "value": 1.8412683918373252,
+   "f": 18.521400770300108,
+   "per_seed": [
+    18.587531585434192,
+    18.603857408228304,
+    18.521400770300108
+   ]
+  },
+  {
+   "key": "restart-1-p6-g5",
+   "restart": 1,
+   "param": "start_head_median_s",
+   "grid_index": 5,
+   "value": 2.0714269408169907,
+   "f": 18.32793257585222,
+   "per_seed": [
+    18.46987379294768,
+    18.464262377390114,
+    18.32793257585222
+   ]
+  },
+  {
+   "key": "restart-1-p6-g6",
+   "restart": 1,
+   "param": "start_head_median_s",
+   "grid_index": 6,
+   "value": 2.301585489796657,
+   "f": 18.24206454486907,
+   "per_seed": [
+    18.335309165106565,
+    18.33493126681696,
+    18.24206454486907
+   ]
+  },
+  {
+   "key": "restart-1-p6-g7",
+   "restart": 1,
+   "param": "start_head_median_s",
+   "grid_index": 7,
+   "value": 2.5317440387763224,
+   "f": 18.18551841079928,
+   "per_seed": [
+    18.25905058561888,
+    18.23979727266141,
+    18.18551841079928
+   ]
+  },
+  {
+   "key": "restart-1-p6-g8",
+   "restart": 1,
+   "param": "start_head_median_s",
+   "grid_index": 8,
+   "value": 2.761902587755988,
+   "f": 18.140450836518635,
+   "per_seed": [
+    18.140450836518635,
+    18.211352009109408,
+    18.20545732529802
+   ]
+  },
+  {
+   "key": "restart-1-p7-g0",
+   "restart": 1,
+   "param": "start_car_follower_median_s",
+   "grid_index": 0,
+   "value": 0.46265893158580207,
+   "f": 18.110802766657667,
+   "per_seed": [
+    18.145760673165295,
+    18.33521770924248,
+    18.110802766657667
+   ]
+  },
+  {
+   "key": "restart-1-p7-g1",
+   "restart": 1,
+   "param": "start_car_follower_median_s",
+   "grid_index": 1,
+   "value": 0.5783236644822526,
+   "f": 18.108958076428223,
+   "per_seed": [
+    18.1792943633301,
+    18.294146008541844,
+    18.108958076428223
+   ]
+  },
+  {
+   "key": "restart-1-p7-g2",
+   "restart": 1,
+   "param": "start_car_follower_median_s",
+   "grid_index": 2,
+   "value": 0.6939883973787031,
+   "f": 18.18615097718178,
+   "per_seed": [
+    18.204218373788375,
+    18.25407859411799,
+    18.18615097718178
+   ]
+  },
+  {
+   "key": "restart-1-p7-g3",
+   "restart": 1,
+   "param": "start_car_follower_median_s",
+   "grid_index": 3,
+   "value": 0.8096531302751536,
+   "f": 18.21292726585596,
+   "per_seed": [
+    18.248676724428197,
+    18.292528795300438,
+    18.21292726585596
+   ]
+  },
+  {
+   "key": "restart-1-p7-g4",
+   "restart": 1,
+   "param": "start_car_follower_median_s",
+   "grid_index": 4,
+   "value": 0.9253178631716041,
+   "f": 18.207646292801677,
+   "per_seed": [
+    18.236119779715924,
+    18.27767948308461,
+    18.207646292801677
+   ]
+  },
+  {
+   "key": "restart-1-p7-g5",
+   "restart": 1,
+   "param": "start_car_follower_median_s",
+   "grid_index": 5,
+   "value": 1.0409825960680545,
+   "f": 18.19918764524189,
+   "per_seed": [
+    18.217615422169004,
+    18.325834139270974,
+    18.19918764524189
+   ]
+  },
+  {
+   "key": "restart-1-p7-g6",
+   "restart": 1,
+   "param": "start_car_follower_median_s",
+   "grid_index": 6,
+   "value": 1.1566473289645052,
+   "f": 18.203904269049726,
+   "per_seed": [
+    18.226058773250738,
+    18.311446958162996,
+    18.203904269049726
+   ]
+  },
+  {
+   "key": "restart-1-p7-g7",
+   "restart": 1,
+   "param": "start_car_follower_median_s",
+   "grid_index": 7,
+   "value": 1.2723120618609558,
+   "f": 18.19991060378535,
+   "per_seed": [
+    18.19991060378535,
+    18.276928250166097,
+    18.21291911995247
+   ]
+  },
+  {
+   "key": "restart-1-p7-g8",
+   "restart": 1,
+   "param": "start_car_follower_median_s",
+   "grid_index": 8,
+   "value": 1.3879767947574062,
+   "f": 18.189484154684312,
+   "per_seed": [
+    18.189484154684312,
+    18.29827113321103,
+    18.21357096061423
+   ]
+  },
+  {
+   "key": "restart-1-p8-g0",
+   "restart": 1,
+   "param": "start_motorcycle_follower_median_s",
+   "grid_index": 0,
+   "value": 0.20751343678022213,
+   "f": 18.151781713530212,
+   "per_seed": [
+    18.18310654268301,
+    18.245306947605005,
+    18.151781713530212
+   ]
+  },
+  {
+   "key": "restart-1-p8-g1",
+   "restart": 1,
+   "param": "start_motorcycle_follower_median_s",
+   "grid_index": 1,
+   "value": 0.2593917959752777,
+   "f": 18.186400083441892,
+   "per_seed": [
+    18.20972673609007,
+    18.23751355236181,
+    18.186400083441892
+   ]
+  },
+  {
+   "key": "restart-1-p8-g2",
+   "restart": 1,
+   "param": "start_motorcycle_follower_median_s",
+   "grid_index": 2,
+   "value": 0.3112701551703332,
+   "f": 18.215790559919594,
+   "per_seed": [
+    18.24374350729687,
+    18.279181298548146,
+    18.215790559919594
+   ]
+  },
+  {
+   "key": "restart-1-p8-g3",
+   "restart": 1,
+   "param": "start_motorcycle_follower_median_s",
+   "grid_index": 3,
+   "value": 0.36314851436538875,
+   "f": 18.275624089422525,
+   "per_seed": [
+    18.31973319713934,
+    18.45803820818608,
+    18.275624089422525
+   ]
+  },
+  {
+   "key": "restart-1-p8-g4",
+   "restart": 1,
+   "param": "start_motorcycle_follower_median_s",
+   "grid_index": 4,
+   "value": 0.4150268735604442,
+   "f": 18.271505875341536,
+   "per_seed": [
+    18.271505875341536,
+    18.573225778080523,
+    18.45147039860805
+   ]
+  },
+  {
+   "key": "restart-1-p8-g5",
+   "restart": 1,
+   "param": "start_motorcycle_follower_median_s",
+   "grid_index": 5,
+   "value": 0.4669052327554998,
+   "f": 18.389506762039677,
+   "per_seed": [
+    18.389506762039677,
+    18.61100978358675,
+    18.489202828907825
+   ]
+  },
+  {
+   "key": "restart-1-p8-g6",
+   "restart": 1,
+   "param": "start_motorcycle_follower_median_s",
+   "grid_index": 6,
+   "value": 0.5187835919505553,
+   "f": 18.420758179840764,
+   "per_seed": [
+    18.420758179840764,
+    18.645537993501623,
+    18.534011798413086
+   ]
+  },
+  {
+   "key": "restart-1-p8-g7",
+   "restart": 1,
+   "param": "start_motorcycle_follower_median_s",
+   "grid_index": 7,
+   "value": 0.5706619511456108,
+   "f": 18.435068461735,
+   "per_seed": [
+    18.435068461735,
+    18.74356186392825,
+    18.544744278860968
+   ]
+  },
+  {
+   "key": "restart-1-p8-g8",
+   "restart": 1,
+   "param": "start_motorcycle_follower_median_s",
+   "grid_index": 8,
+   "value": 0.6225403103406664,
+   "f": 18.44281940187743,
+   "per_seed": [
+    18.44281940187743,
+    18.744633468871964,
+    18.55221227924356
+   ]
+  },
+  {
+   "key": "restart-2-p0-g0",
+   "restart": 2,
+   "param": "gap_motorcycle_m",
+   "grid_index": 0,
+   "value": 0.264,
+   "f": 17.977399337957152,
+   "per_seed": [
+    17.977399337957152,
+    18.642722895693485,
+    17.985630403513497
+   ]
+  },
+  {
+   "key": "restart-2-p0-g1",
+   "restart": 2,
+   "param": "gap_motorcycle_m",
+   "grid_index": 1,
+   "value": 0.344125,
+   "f": 17.989622070203556,
+   "per_seed": [
+    17.989622070203556,
+    18.69003013223585,
+    18.347114833420765
+   ]
+  },
+  {
+   "key": "restart-2-p0-g2",
+   "restart": 2,
+   "param": "gap_motorcycle_m",
+   "grid_index": 2,
+   "value": 0.42425,
+   "f": 18.227620148634696,
+   "per_seed": [
+    18.227620148634696,
+    18.755398558628894,
+    18.47140963063293
+   ]
+  },
+  {
+   "key": "restart-2-p0-g3",
+   "restart": 2,
+   "param": "gap_motorcycle_m",
+   "grid_index": 3,
+   "value": 0.504375,
+   "f": 18.329480566493405,
+   "per_seed": [
+    18.784983247899888,
+    18.80552591784276,
+    18.329480566493405
+   ]
+  },
+  {
+   "key": "restart-2-p0-g4",
+   "restart": 2,
+   "param": "gap_motorcycle_m",
+   "grid_index": 4,
+   "value": 0.5845,
+   "f": 18.44432379131081,
+   "per_seed": [
+    18.948763221811124,
+    19.047108956500235,
+    18.44432379131081
+   ]
+  },
+  {
+   "key": "restart-2-p0-g5",
+   "restart": 2,
+   "param": "gap_motorcycle_m",
+   "grid_index": 5,
+   "value": 0.664625,
+   "f": 18.90124996108019,
+   "per_seed": [
+    18.90124996108019,
+    19.114855470990253,
+    18.92319522173994
+   ]
+  },
+  {
+   "key": "restart-2-p0-g6",
+   "restart": 2,
+   "param": "gap_motorcycle_m",
+   "grid_index": 6,
+   "value": 0.74475,
+   "f": 18.854501711693782,
+   "per_seed": [
+    19.106946647447952,
+    18.854501711693782,
+    19.007747876999296
+   ]
+  },
+  {
+   "key": "restart-2-p0-g7",
+   "restart": 2,
+   "param": "gap_motorcycle_m",
+   "grid_index": 7,
+   "value": 0.824875,
+   "f": 18.852955747604014,
+   "per_seed": [
+    19.1276340834843,
+    18.852955747604014,
+    19.557186492468983
+   ]
+  },
+  {
+   "key": "restart-2-p0-g8",
+   "restart": 2,
+   "param": "gap_motorcycle_m",
+   "grid_index": 8,
+   "value": 0.905,
+   "f": 19.22504697047027,
+   "per_seed": [
+    19.356979684017578,
+    19.22504697047027,
+    19.798635315851527
+   ]
+  },
+  {
+   "key": "restart-2-p1-g0",
+   "restart": 2,
+   "param": "gap_car_m",
+   "grid_index": 0,
+   "value": 0.703,
+   "f": 18.26324736455614,
+   "per_seed": [
+    18.26324736455614,
+    19.145637612119923,
+    18.9420349213164
+   ]
+  },
+  {
+   "key": "restart-2-p1-g1",
+   "restart": 2,
+   "param": "gap_car_m",
+   "grid_index": 1,
+   "value": 1.015125,
+   "f": 18.598613302807692,
+   "per_seed": [
+    18.598613302807692,
+    19.20889261173513,
+    18.9153772732604
+   ]
+  },
+  {
+   "key": "restart-2-p1-g2",
+   "restart": 2,
+   "param": "gap_car_m",
+   "grid_index": 2,
+   "value": 1.32725,
+   "f": 18.945815623474598,
+   "per_seed": [
+    18.945815623474598,
+    19.265781930785362,
+    19.592353730844618
+   ]
+  },
+  {
+   "key": "restart-2-p1-g3",
+   "restart": 2,
+   "param": "gap_car_m",
+   "grid_index": 3,
+   "value": 1.6393750000000002,
+   "f": 19.057046973886763,
+   "per_seed": [
+    19.057046973886763,
+    19.265280712712666,
+    19.477121516809017
+   ]
+  },
+  {
+   "key": "restart-2-p1-g4",
+   "restart": 2,
+   "param": "gap_car_m",
+   "grid_index": 4,
+   "value": 1.9515000000000002,
+   "f": 19.10233495234377,
+   "per_seed": [
+    19.10233495234377,
+    19.324916800043056,
+    19.52412621224003
+   ]
+  },
+  {
+   "key": "restart-2-p1-g5",
+   "restart": 2,
+   "param": "gap_car_m",
+   "grid_index": 5,
+   "value": 2.263625,
+   "f": 18.978802379048872,
+   "per_seed": [
+    18.978802379048872,
+    19.578982264900876,
+    19.40406915740044
+   ]
+  },
+  {
+   "key": "restart-2-p1-g6",
+   "restart": 2,
+   "param": "gap_car_m",
+   "grid_index": 6,
+   "value": 2.57575,
+   "f": 18.96928949732686,
+   "per_seed": [
+    18.96928949732686,
+    19.313199567146572,
+    19.724783270675097
+   ]
+  },
+  {
+   "key": "restart-2-p1-g7",
+   "restart": 2,
+   "param": "gap_car_m",
+   "grid_index": 7,
+   "value": 2.887875,
+   "f": 19.088598302581897,
+   "per_seed": [
+    19.088598302581897,
+    19.47463332790517,
+    19.589376387709137
+   ]
+  },
+  {
+   "key": "restart-2-p1-g8",
+   "restart": 2,
+   "param": "gap_car_m",
+   "grid_index": 8,
+   "value": 3.2,
+   "f": 19.906355752337173,
+   "per_seed": [
+    19.906355752337173,
+    20.24314985187539,
+    20.21021399106355
+   ]
+  },
+  {
+   "key": "restart-2-p2-g0",
+   "restart": 2,
+   "param": "headway_motorcycle_s",
+   "grid_index": 0,
+   "value": 0.5,
+   "f": 17.956185425880577,
+   "per_seed": [
+    17.956185425880577,
+    18.008229438799965,
+    18.137205701529066
+   ]
+  },
+  {
+   "key": "restart-2-p2-g1",
+   "restart": 2,
+   "param": "headway_motorcycle_s",
+   "grid_index": 1,
+   "value": 0.6,
+   "f": 18.231907957548387,
+   "per_seed": [
+    18.231907957548387,
+    18.71839203839058,
+    18.445442678611403
+   ]
+  },
+  {
+   "key": "restart-2-p2-g2",
+   "restart": 2,
+   "param": "headway_motorcycle_s",
+   "grid_index": 2,
+   "value": 0.7,
+   "f": 18.520709137716477,
+   "per_seed": [
+    18.520709137716477,
+    18.919561388617726,
+    18.707302704543423
+   ]
+  },
+  {
+   "key": "restart-2-p2-g3",
+   "restart": 2,
+   "param": "headway_motorcycle_s",
+   "grid_index": 3,
+   "value": 0.8,
+   "f": 18.864016355130165,
+   "per_seed": [
+    18.864016355130165,
+    19.696290730065154,
+    19.0373769484186
+   ]
+  },
+  {
+   "key": "restart-2-p2-g4",
+   "restart": 2,
+   "param": "headway_motorcycle_s",
+   "grid_index": 4,
+   "value": 0.9,
+   "f": 19.517429574058166,
+   "per_seed": [
+    19.645045131325656,
+    19.625899590004792,
+    19.517429574058166
+   ]
+  },
+  {
+   "key": "restart-2-p2-g5",
+   "restart": 2,
+   "param": "headway_motorcycle_s",
+   "grid_index": 5,
+   "value": 1,
+   "f": 20.06345476658687,
+   "per_seed": [
+    20.06345476658687,
+    20.21232577888826,
+    20.37091340278968
+   ]
+  },
+  {
+   "key": "restart-2-p2-g6",
+   "restart": 2,
+   "param": "headway_motorcycle_s",
+   "grid_index": 6,
+   "value": 1.1,
+   "f": 20.090716916496138,
+   "per_seed": [
+    20.090716916496138,
+    20.42179194952093,
+    20.930229364585625
+   ]
+  },
+  {
+   "key": "restart-2-p2-g7",
+   "restart": 2,
+   "param": "headway_motorcycle_s",
+   "grid_index": 7,
+   "value": 1.2000000000000002,
+   "f": 20.67131449712723,
+   "per_seed": [
+    20.741007605778588,
+    20.67131449712723,
+    21.537980273581983
+   ]
+  },
+  {
+   "key": "restart-2-p2-g8",
+   "restart": 2,
+   "param": "headway_motorcycle_s",
+   "grid_index": 8,
+   "value": 1.3,
+   "f": 21.15189421596054,
+   "per_seed": [
+    21.353127380066326,
+    21.15189421596054,
+    21.705543715176464
+   ]
+  },
+  {
+   "key": "restart-2-p3-g0",
+   "restart": 2,
+   "param": "headway_car_s",
+   "grid_index": 0,
+   "value": 0.5,
+   "f": 17.818230434498698,
+   "per_seed": [
+    17.818230434498698,
+    18.487744811646024,
+    18.50465418078137
+   ]
+  },
+  {
+   "key": "restart-2-p3-g1",
+   "restart": 2,
+   "param": "headway_car_s",
+   "grid_index": 1,
+   "value": 0.625,
+   "f": 18.71414466801571,
+   "per_seed": [
+    18.71414466801571,
+    19.154535849613,
+    19.713066064681602
+   ]
+  },
+  {
+   "key": "restart-2-p3-g2",
+   "restart": 2,
+   "param": "headway_car_s",
+   "grid_index": 2,
+   "value": 0.75,
+   "f": 18.757488040032484,
+   "per_seed": [
+    18.757488040032484,
+    19.2249645267904,
+    19.468268532334704
+   ]
+  },
+  {
+   "key": "restart-2-p3-g3",
+   "restart": 2,
+   "param": "headway_car_s",
+   "grid_index": 3,
+   "value": 0.875,
+   "f": 18.94722440559049,
+   "per_seed": [
+    18.94722440559049,
+    19.193398519783347,
+    19.38782099113318
+   ]
+  },
+  {
+   "key": "restart-2-p3-g4",
+   "restart": 2,
+   "param": "headway_car_s",
+   "grid_index": 4,
+   "value": 1,
+   "f": 18.998375562203403,
+   "per_seed": [
+    18.998375562203403,
+    19.3039088748731,
+    19.50085498086214
+   ]
+  },
+  {
+   "key": "restart-2-p3-g5",
+   "restart": 2,
+   "param": "headway_car_s",
+   "grid_index": 5,
+   "value": 1.125,
+   "f": 19.020518997025466,
+   "per_seed": [
+    19.020518997025466,
+    19.33870434022139,
+    19.73012260875183
+   ]
+  },
+  {
+   "key": "restart-2-p3-g6",
+   "restart": 2,
+   "param": "headway_car_s",
+   "grid_index": 6,
+   "value": 1.25,
+   "f": 18.999647105018216,
+   "per_seed": [
+    18.999647105018216,
+    19.634396478096175,
+    19.92352342266923
+   ]
+  },
+  {
+   "key": "restart-2-p3-g7",
+   "restart": 2,
+   "param": "headway_car_s",
+   "grid_index": 7,
+   "value": 1.375,
+   "f": 19.680706680237698,
+   "per_seed": [
+    19.680706680237698,
+    20.128658145727382,
+    20.166465798630824
+   ]
+  },
+  {
+   "key": "restart-2-p3-g8",
+   "restart": 2,
+   "param": "headway_car_s",
+   "grid_index": 8,
+   "value": 1.5,
+   "f": 19.999427182666953,
+   "per_seed": [
+    19.999427182666953,
+    20.217714432110643,
+    20.32263744840802
+   ]
+  },
+  {
+   "key": "restart-2-p4-g0",
+   "restart": 2,
+   "param": "acceleration_motorcycle_mps2",
+   "grid_index": 0,
+   "value": 1.5,
+   "f": 21.17203083310127,
+   "per_seed": [
+    21.42581065720616,
+    21.17203083310127,
+    22.131363182372244
+   ]
+  },
+  {
+   "key": "restart-2-p4-g1",
+   "restart": 2,
+   "param": "acceleration_motorcycle_mps2",
+   "grid_index": 1,
+   "value": 1.875,
+   "f": 20.246847331371075,
+   "per_seed": [
+    20.450480084703404,
+    20.246847331371075,
+    20.314803904869567
+   ]
+  },
+  {
+   "key": "restart-2-p4-g2",
+   "restart": 2,
+   "param": "acceleration_motorcycle_mps2",
+   "grid_index": 2,
+   "value": 2.25,
+   "f": 19.809876623967437,
+   "per_seed": [
+    19.995334240671273,
+    20.39942988741736,
+    19.809876623967437
+   ]
+  },
+  {
+   "key": "restart-2-p4-g3",
+   "restart": 2,
+   "param": "acceleration_motorcycle_mps2",
+   "grid_index": 3,
+   "value": 2.625,
+   "f": 19.154910960439626,
+   "per_seed": [
+    19.154910960439626,
+    19.36537621992049,
+    19.196027963228342
+   ]
+  },
+  {
+   "key": "restart-2-p4-g4",
+   "restart": 2,
+   "param": "acceleration_motorcycle_mps2",
+   "grid_index": 4,
+   "value": 3,
+   "f": 18.837784296677743,
+   "per_seed": [
+    18.837784296677743,
+    19.28283527196456,
+    19.155218229562212
+   ]
+  },
+  {
+   "key": "restart-2-p4-g5",
+   "restart": 2,
+   "param": "acceleration_motorcycle_mps2",
+   "grid_index": 5,
+   "value": 3.375,
+   "f": 18.786156635438633,
+   "per_seed": [
+    18.786156635438633,
+    19.436769078603973,
+    19.137096806067564
+   ]
+  },
+  {
+   "key": "restart-2-p4-g6",
+   "restart": 2,
+   "param": "acceleration_motorcycle_mps2",
+   "grid_index": 6,
+   "value": 3.75,
+   "f": 18.49553031230327,
+   "per_seed": [
+    18.49553031230327,
+    18.827651968103634,
+    18.69810100878892
+   ]
+  },
+  {
+   "key": "restart-2-p4-g7",
+   "restart": 2,
+   "param": "acceleration_motorcycle_mps2",
+   "grid_index": 7,
+   "value": 4.125,
+   "f": 17.90714654537079,
+   "per_seed": [
+    17.90714654537079,
+    18.561704160179925,
+    18.313159962256822
+   ]
+  },
+  {
+   "key": "restart-2-p4-g8",
+   "restart": 2,
+   "param": "acceleration_motorcycle_mps2",
+   "grid_index": 8,
+   "value": 4.5,
+   "f": 18.640405114558593,
+   "per_seed": [
+    18.640405114558593,
+    19.33026534200189,
+    18.814767348093195
+   ]
+  },
+  {
+   "key": "restart-2-p5-g0",
+   "restart": 2,
+   "param": "setback_m",
+   "grid_index": 0,
+   "value": 0.846,
+   "f": 18.34165238186554,
+   "per_seed": [
+    18.34165238186554,
+    18.85947099634848,
+    18.791295899227
+   ]
+  },
+  {
+   "key": "restart-2-p5-g1",
+   "restart": 2,
+   "param": "setback_m",
+   "grid_index": 1,
+   "value": 1.0574999999999999,
+   "f": 18.420338161929884,
+   "per_seed": [
+    18.420338161929884,
+    18.827867581364266,
+    18.78492386349728
+   ]
+  },
+  {
+   "key": "restart-2-p5-g2",
+   "restart": 2,
+   "param": "setback_m",
+   "grid_index": 2,
+   "value": 1.269,
+   "f": 18.129538727660673,
+   "per_seed": [
+    18.129538727660673,
+    18.521687320466633,
+    18.433587975333594
+   ]
+  },
+  {
+   "key": "restart-2-p5-g3",
+   "restart": 2,
+   "param": "setback_m",
+   "grid_index": 3,
+   "value": 1.4804999999999997,
+   "f": 18.11049777869721,
+   "per_seed": [
+    18.11049777869721,
+    18.59825133028752,
+    18.432422182269516
+   ]
+  },
+  {
+   "key": "restart-2-p5-g4",
+   "restart": 2,
+   "param": "setback_m",
+   "grid_index": 4,
+   "value": 1.6919999999999997,
+   "f": 18.092761964290684,
+   "per_seed": [
+    18.092761964290684,
+    18.647025659603077,
+    18.44175836498934
+   ]
+  },
+  {
+   "key": "restart-2-p5-g5",
+   "restart": 2,
+   "param": "setback_m",
+   "grid_index": 5,
+   "value": 1.9034999999999997,
+   "f": 18.336388839691505,
+   "per_seed": [
+    18.336388839691505,
+    18.599481302889252,
+    18.43986951068879
+   ]
+  },
+  {
+   "key": "restart-2-p5-g6",
+   "restart": 2,
+   "param": "setback_m",
+   "grid_index": 6,
+   "value": 2.1149999999999998,
+   "f": 18.3385178363995,
+   "per_seed": [
+    18.574371470921836,
+    18.620542700168567,
+    18.3385178363995
+   ]
+  },
+  {
+   "key": "restart-2-p5-g7",
+   "restart": 2,
+   "param": "setback_m",
+   "grid_index": 7,
+   "value": 2.3265,
+   "f": 18.275196366907313,
+   "per_seed": [
+    18.275196366907313,
+    18.59872350733199,
+    18.346183869003145
+   ]
+  },
+  {
+   "key": "restart-2-p5-g8",
+   "restart": 2,
+   "param": "setback_m",
+   "grid_index": 8,
+   "value": 2.538,
+   "f": 18.243930206811815,
+   "per_seed": [
+    18.243930206811815,
+    18.453429614578507,
+    18.344653179873557
+   ]
+  },
+  {
+   "key": "restart-2-p6-g0",
+   "restart": 2,
+   "param": "start_head_median_s",
+   "grid_index": 0,
+   "value": 0.9206341959186627,
+   "f": 19.32813153587616,
+   "per_seed": [
+    19.32813153587616,
+    19.722965080194733,
+    19.74892981331506
+   ]
+  },
+  {
+   "key": "restart-2-p6-g1",
+   "restart": 2,
+   "param": "start_head_median_s",
+   "grid_index": 1,
+   "value": 1.1507927448983284,
+   "f": 19.251169696909518,
+   "per_seed": [
+    19.251169696909518,
+    19.58103505472208,
+    19.371724359001412
+   ]
+  },
+  {
+   "key": "restart-2-p6-g2",
+   "restart": 2,
+   "param": "start_head_median_s",
+   "grid_index": 2,
+   "value": 1.380951293877994,
+   "f": 18.91732047710795,
+   "per_seed": [
+    18.91732047710795,
+    19.25207166456254,
+    19.0514817660934
+   ]
+  },
+  {
+   "key": "restart-2-p6-g3",
+   "restart": 2,
+   "param": "start_head_median_s",
+   "grid_index": 3,
+   "value": 1.6111098428576596,
+   "f": 18.695331085881886,
+   "per_seed": [
+    18.695331085881886,
+    18.91438556558369,
+    18.808317814613247
+   ]
+  },
+  {
+   "key": "restart-2-p6-g4",
+   "restart": 2,
+   "param": "start_head_median_s",
+   "grid_index": 4,
+   "value": 1.8412683918373252,
+   "f": 18.606301693375535,
+   "per_seed": [
+    18.606301693375535,
+    18.829614504446123,
+    18.611259339391513
+   ]
+  },
+  {
+   "key": "restart-2-p6-g5",
+   "restart": 2,
+   "param": "start_head_median_s",
+   "grid_index": 5,
+   "value": 2.0714269408169907,
+   "f": 18.451612611540032,
+   "per_seed": [
+    18.451612611540032,
+    18.73289128197317,
+    18.513828678881552
+   ]
+  },
+  {
+   "key": "restart-2-p6-g6",
+   "restart": 2,
+   "param": "start_head_median_s",
+   "grid_index": 6,
+   "value": 2.301585489796657,
+   "f": 18.3320190234919,
+   "per_seed": [
+    18.3320190234919,
+    18.650438867450422,
+    18.454885953126908
+   ]
+  },
+  {
+   "key": "restart-2-p6-g7",
+   "restart": 2,
+   "param": "start_head_median_s",
+   "grid_index": 7,
+   "value": 2.5317440387763224,
+   "f": 18.278861432206543,
+   "per_seed": [
+    18.278861432206543,
+    18.628343658428896,
+    18.40535800535675
+   ]
+  },
+  {
+   "key": "restart-2-p6-g8",
+   "restart": 2,
+   "param": "start_head_median_s",
+   "grid_index": 8,
+   "value": 2.761902587755988,
+   "f": 18.281864317186265,
+   "per_seed": [
+    18.281864317186265,
+    18.633123727546078,
+    18.458518429541527
+   ]
+  },
+  {
+   "key": "restart-2-p7-g0",
+   "restart": 2,
+   "param": "start_car_follower_median_s",
+   "grid_index": 0,
+   "value": 0.46265893158580207,
+   "f": 18.189855675096794,
+   "per_seed": [
+    18.189855675096794,
+    18.58163337492466,
+    18.40525246018032
+   ]
+  },
+  {
+   "key": "restart-2-p7-g1",
+   "restart": 2,
+   "param": "start_car_follower_median_s",
+   "grid_index": 1,
+   "value": 0.5783236644822526,
+   "f": 18.208827112888585,
+   "per_seed": [
+    18.208827112888585,
+    18.57781058833142,
+    18.40735726542771
+   ]
+  },
+  {
+   "key": "restart-2-p7-g2",
+   "restart": 2,
+   "param": "start_car_follower_median_s",
+   "grid_index": 2,
+   "value": 0.6939883973787031,
+   "f": 18.251273152738708,
+   "per_seed": [
+    18.251273152738708,
+    18.57662830552894,
+    18.41690369020824
+   ]
+  },
+  {
+   "key": "restart-2-p7-g3",
+   "restart": 2,
+   "param": "start_car_follower_median_s",
+   "grid_index": 3,
+   "value": 0.8096531302751536,
+   "f": 18.273323233960678,
+   "per_seed": [
+    18.273323233960678,
+    18.597297916883477,
+    18.44801864008315
+   ]
+  },
+  {
+   "key": "restart-2-p7-g4",
+   "restart": 2,
+   "param": "start_car_follower_median_s",
+   "grid_index": 4,
+   "value": 0.9253178631716041,
+   "f": 18.269501446585494,
+   "per_seed": [
+    18.269501446585494,
+    18.62108763050892,
+    18.4595898807009
+   ]
+  },
+  {
+   "key": "restart-2-p7-g5",
+   "restart": 2,
+   "param": "start_car_follower_median_s",
+   "grid_index": 5,
+   "value": 1.0409825960680545,
+   "f": 18.271786176196006,
+   "per_seed": [
+    18.271786176196006,
+    18.642480715142632,
+    18.60757802434688
+   ]
+  },
+  {
+   "key": "restart-2-p7-g6",
+   "restart": 2,
+   "param": "start_car_follower_median_s",
+   "grid_index": 6,
+   "value": 1.1566473289645052,
+   "f": 18.297565694735848,
+   "per_seed": [
+    18.297565694735848,
+    18.686412653843345,
+    18.60467777467493
+   ]
+  },
+  {
+   "key": "restart-2-p7-g7",
+   "restart": 2,
+   "param": "start_car_follower_median_s",
+   "grid_index": 7,
+   "value": 1.2723120618609558,
+   "f": 18.2834150765454,
+   "per_seed": [
+    18.2834150765454,
+    18.735638429988892,
+    18.60603673358877
+   ]
+  },
+  {
+   "key": "restart-2-p7-g8",
+   "restart": 2,
+   "param": "start_car_follower_median_s",
+   "grid_index": 8,
+   "value": 1.3879767947574062,
+   "f": 18.27125006088124,
+   "per_seed": [
+    18.27125006088124,
+    18.73311932058722,
+    18.603255408041374
+   ]
+  },
+  {
+   "key": "restart-2-p8-g0",
+   "restart": 2,
+   "param": "start_motorcycle_follower_median_s",
+   "grid_index": 0,
+   "value": 0.20751343678022213,
+   "f": 18.074858172948435,
+   "per_seed": [
+    18.074858172948435,
+    18.256932241889047,
+    18.26521574535055
+   ]
+  },
+  {
+   "key": "restart-2-p8-g1",
+   "restart": 2,
+   "param": "start_motorcycle_follower_median_s",
+   "grid_index": 1,
+   "value": 0.2593917959752777,
+   "f": 18.11844743669501,
+   "per_seed": [
+    18.11844743669501,
+    18.254249549767554,
+    18.292716070802072
+   ]
+  },
+  {
+   "key": "restart-2-p8-g2",
+   "restart": 2,
+   "param": "start_motorcycle_follower_median_s",
+   "grid_index": 2,
+   "value": 0.3112701551703332,
+   "f": 18.24219969562963,
+   "per_seed": [
+    18.24219969562963,
+    18.48723897435669,
+    18.312384773477277
+   ]
+  },
+  {
+   "key": "restart-2-p8-g3",
+   "restart": 2,
+   "param": "start_motorcycle_follower_median_s",
+   "grid_index": 3,
+   "value": 0.36314851436538875,
+   "f": 18.26471584236215,
+   "per_seed": [
+    18.26471584236215,
+    18.555778502590393,
+    18.41751447629515
+   ]
+  },
+  {
+   "key": "restart-2-p8-g4",
+   "restart": 2,
+   "param": "start_motorcycle_follower_median_s",
+   "grid_index": 4,
+   "value": 0.4150268735604442,
+   "f": 18.272633820688537,
+   "per_seed": [
+    18.272633820688537,
+    18.620024147911806,
+    18.452760168534407
+   ]
+  },
+  {
+   "key": "restart-2-p8-g5",
+   "restart": 2,
+   "param": "start_motorcycle_follower_median_s",
+   "grid_index": 5,
+   "value": 0.4669052327554998,
+   "f": 18.321394436197078,
+   "per_seed": [
+    18.321394436197078,
+    18.705223794918155,
+    18.642062594133787
+   ]
+  },
+  {
+   "key": "restart-2-p8-g6",
+   "restart": 2,
+   "param": "start_motorcycle_follower_median_s",
+   "grid_index": 6,
+   "value": 0.5187835919505553,
+   "f": 18.31612180686059,
+   "per_seed": [
+    18.31612180686059,
+    18.79824388022178,
+    18.62398361495078
+   ]
+  },
+  {
+   "key": "restart-2-p8-g7",
+   "restart": 2,
+   "param": "start_motorcycle_follower_median_s",
+   "grid_index": 7,
+   "value": 0.5706619511456108,
+   "f": 18.371582305727035,
+   "per_seed": [
+    18.371582305727035,
+    18.88224550454944,
+    18.647914380175713
+   ]
+  },
+  {
+   "key": "restart-2-p8-g8",
+   "restart": 2,
+   "param": "start_motorcycle_follower_median_s",
+   "grid_index": 8,
+   "value": 0.6225403103406664,
+   "f": 18.412105393872352,
+   "per_seed": [
+    18.412105393872352,
+    18.876832045794686,
+    18.648408580123863
+   ]
+  },
+  {
+   "key": "restart-3-p0-g0",
+   "restart": 3,
+   "param": "gap_motorcycle_m",
+   "grid_index": 0,
+   "value": 0.264,
+   "f": 18.81379211813274,
+   "per_seed": [
+    19.094658620456332,
+    18.81379211813274,
+    18.81717113070719
+   ]
+  },
+  {
+   "key": "restart-3-p0-g1",
+   "restart": 3,
+   "param": "gap_motorcycle_m",
+   "grid_index": 1,
+   "value": 0.344125,
+   "f": 18.645418995796362,
+   "per_seed": [
+    19.170669885508016,
+    18.892455016067583,
+    18.645418995796362
+   ]
+  },
+  {
+   "key": "restart-3-p0-g2",
+   "restart": 3,
+   "param": "gap_motorcycle_m",
+   "grid_index": 2,
+   "value": 0.42425,
+   "f": 18.867451436119822,
+   "per_seed": [
+    18.867451436119822,
+    18.958059582048985,
+    18.896893754289454
+   ]
+  },
+  {
+   "key": "restart-3-p0-g3",
+   "restart": 3,
+   "param": "gap_motorcycle_m",
+   "grid_index": 3,
+   "value": 0.504375,
+   "f": 19.0596126695679,
+   "per_seed": [
+    19.08356747331937,
+    19.336416943614342,
+    19.0596126695679
+   ]
+  },
+  {
+   "key": "restart-3-p0-g4",
+   "restart": 3,
+   "param": "gap_motorcycle_m",
+   "grid_index": 4,
+   "value": 0.5845,
+   "f": 19.07036423683348,
+   "per_seed": [
+    19.53118932176683,
+    19.35565387022049,
+    19.07036423683348
+   ]
+  },
+  {
+   "key": "restart-3-p0-g5",
+   "restart": 3,
+   "param": "gap_motorcycle_m",
+   "grid_index": 5,
+   "value": 0.664625,
+   "f": 18.99930054414662,
+   "per_seed": [
+    19.645689624330593,
+    19.49497862088999,
+    18.99930054414662
+   ]
+  },
+  {
+   "key": "restart-3-p0-g6",
+   "restart": 3,
+   "param": "gap_motorcycle_m",
+   "grid_index": 6,
+   "value": 0.74475,
+   "f": 19.15545112620479,
+   "per_seed": [
+    19.97734166114896,
+    19.381482384794726,
+    19.15545112620479
+   ]
+  },
+  {
+   "key": "restart-3-p0-g7",
+   "restart": 3,
+   "param": "gap_motorcycle_m",
+   "grid_index": 7,
+   "value": 0.824875,
+   "f": 19.354917432835563,
+   "per_seed": [
+    19.930592424250094,
+    19.780794609642935,
+    19.354917432835563
+   ]
+  },
+  {
+   "key": "restart-3-p0-g8",
+   "restart": 3,
+   "param": "gap_motorcycle_m",
+   "grid_index": 8,
+   "value": 0.905,
+   "f": 19.26308981317113,
+   "per_seed": [
+    19.26308981317113,
+    19.805107554230705,
+    19.59296056736373
+   ]
+  },
+  {
+   "key": "restart-3-p1-g0",
+   "restart": 3,
+   "param": "gap_car_m",
+   "grid_index": 0,
+   "value": 0.703,
+   "f": 18.103319667697907,
+   "per_seed": [
+    18.76488235073717,
+    18.434765602307152,
+    18.103319667697907
+   ]
+  },
+  {
+   "key": "restart-3-p1-g1",
+   "restart": 3,
+   "param": "gap_car_m",
+   "grid_index": 1,
+   "value": 1.015125,
+   "f": 18.15647135271074,
+   "per_seed": [
+    18.16487983449077,
+    18.301142776871952,
+    18.15647135271074
+   ]
+  },
+  {
+   "key": "restart-3-p1-g2",
+   "restart": 3,
+   "param": "gap_car_m",
+   "grid_index": 2,
+   "value": 1.32725,
+   "f": 18.723539686444038,
+   "per_seed": [
+    18.845229317923813,
+    18.723539686444038,
+    18.82527685390865
+   ]
+  },
+  {
+   "key": "restart-3-p1-g3",
+   "restart": 3,
+   "param": "gap_car_m",
+   "grid_index": 3,
+   "value": 1.6393750000000002,
+   "f": 18.6923488866305,
+   "per_seed": [
+    19.138037186999657,
+    19.467213084915045,
+    18.6923488866305
+   ]
+  },
+  {
+   "key": "restart-3-p1-g4",
+   "restart": 3,
+   "param": "gap_car_m",
+   "grid_index": 4,
+   "value": 1.9515000000000002,
+   "f": 18.689378306468086,
+   "per_seed": [
+    18.689378306468086,
+    19.520739286845085,
+    18.710180354808475
+   ]
+  },
+  {
+   "key": "restart-3-p1-g5",
+   "restart": 3,
+   "param": "gap_car_m",
+   "grid_index": 5,
+   "value": 2.263625,
+   "f": 18.730300267698777,
+   "per_seed": [
+    18.730300267698777,
+    19.405100654051353,
+    18.9389358118606
+   ]
+  },
+  {
+   "key": "restart-3-p1-g6",
+   "restart": 3,
+   "param": "gap_car_m",
+   "grid_index": 6,
+   "value": 2.57575,
+   "f": 18.929815126475123,
+   "per_seed": [
+    19.256273034404842,
+    19.3092733912431,
+    18.929815126475123
+   ]
+  },
+  {
+   "key": "restart-3-p1-g7",
+   "restart": 3,
+   "param": "gap_car_m",
+   "grid_index": 7,
+   "value": 2.887875,
+   "f": 19.413376658873663,
+   "per_seed": [
+    19.413376658873663,
+    19.824430891468406,
+    19.41363756083002
+   ]
+  },
+  {
+   "key": "restart-3-p1-g8",
+   "restart": 3,
+   "param": "gap_car_m",
+   "grid_index": 8,
+   "value": 3.2,
+   "f": 19.166839180556593,
+   "per_seed": [
+    19.166839180556593,
+    19.950231359903878,
+    19.500022179951973
+   ]
+  },
+  {
+   "key": "restart-3-p2-g0",
+   "restart": 3,
+   "param": "headway_motorcycle_s",
+   "grid_index": 0,
+   "value": 0.5,
+   "f": 18.600291030787027,
+   "per_seed": [
+    18.600291030787027,
+    18.88260961076555,
+    19.041569912458915
+   ]
+  },
+  {
+   "key": "restart-3-p2-g1",
+   "restart": 3,
+   "param": "headway_motorcycle_s",
+   "grid_index": 1,
+   "value": 0.6,
+   "f": 18.92307661082621,
+   "per_seed": [
+    19.160332984733092,
+    19.479627885412526,
+    18.92307661082621
+   ]
+  },
+  {
+   "key": "restart-3-p2-g2",
+   "restart": 3,
+   "param": "headway_motorcycle_s",
+   "grid_index": 2,
+   "value": 0.7,
+   "f": 19.28344952036341,
+   "per_seed": [
+    19.28344952036341,
+    19.61598954657096,
+    19.437034044812986
+   ]
+  },
+  {
+   "key": "restart-3-p2-g3",
+   "restart": 3,
+   "param": "headway_motorcycle_s",
+   "grid_index": 3,
+   "value": 0.8,
+   "f": 19.551267413544934,
+   "per_seed": [
+    19.777620435292473,
+    20.031223205336413,
+    19.551267413544934
+   ]
+  },
+  {
+   "key": "restart-3-p2-g4",
+   "restart": 3,
+   "param": "headway_motorcycle_s",
+   "grid_index": 4,
+   "value": 0.9,
+   "f": 19.85658754824056,
+   "per_seed": [
+    19.85658754824056,
+    20.612412364485603,
+    20.44091767407097
+   ]
+  },
+  {
+   "key": "restart-3-p2-g5",
+   "restart": 3,
+   "param": "headway_motorcycle_s",
+   "grid_index": 5,
+   "value": 1,
+   "f": 20.43531277366638,
+   "per_seed": [
+    20.43531277366638,
+    20.697341522906445,
+    21.065475829426763
+   ]
+  },
+  {
+   "key": "restart-3-p2-g6",
+   "restart": 3,
+   "param": "headway_motorcycle_s",
+   "grid_index": 6,
+   "value": 1.1,
+   "f": 20.996470236748447,
+   "per_seed": [
+    21.046459579164978,
+    20.996470236748447,
+    21.214813780209123
+   ]
+  },
+  {
+   "key": "restart-3-p2-g7",
+   "restart": 3,
+   "param": "headway_motorcycle_s",
+   "grid_index": 7,
+   "value": 1.2000000000000002,
+   "f": 21.2153078055569,
+   "per_seed": [
+    21.2153078055569,
+    21.492574442145894,
+    21.80477395986765
+   ]
+  },
+  {
+   "key": "restart-3-p2-g8",
+   "restart": 3,
+   "param": "headway_motorcycle_s",
+   "grid_index": 8,
+   "value": 1.3,
+   "f": 21.838861151367865,
+   "per_seed": [
+    21.838861151367865,
+    22.014099250309993,
+    22.187512376565934
+   ]
+  },
+  {
+   "key": "restart-3-p3-g0",
+   "restart": 3,
+   "param": "headway_car_s",
+   "grid_index": 0,
+   "value": 0.5,
+   "f": 18.521841818109817,
+   "per_seed": [
+    19.054301960530978,
+    18.975114312777855,
+    18.521841818109817
+   ]
+  },
+  {
+   "key": "restart-3-p3-g1",
+   "restart": 3,
+   "param": "headway_car_s",
+   "grid_index": 1,
+   "value": 0.625,
+   "f": 18.661950715407915,
+   "per_seed": [
+    18.797760716950172,
+    19.547724965892094,
+    18.661950715407915
+   ]
+  },
+  {
+   "key": "restart-3-p3-g2",
+   "restart": 3,
+   "param": "headway_car_s",
+   "grid_index": 2,
+   "value": 0.75,
+   "f": 19.18902393394072,
+   "per_seed": [
+    19.226421629344543,
+    19.439854968545486,
+    19.18902393394072
+   ]
+  },
+  {
+   "key": "restart-3-p3-g3",
+   "restart": 3,
+   "param": "headway_car_s",
+   "grid_index": 3,
+   "value": 0.875,
+   "f": 19.096014468773067,
+   "per_seed": [
+    19.096014468773067,
+    19.484668788097085,
+    19.145999463047044
+   ]
+  },
+  {
+   "key": "restart-3-p3-g4",
+   "restart": 3,
+   "param": "headway_car_s",
+   "grid_index": 4,
+   "value": 1,
+   "f": 19.165963922777404,
+   "per_seed": [
+    19.203933750356878,
+    19.582077149779227,
+    19.165963922777404
+   ]
+  },
+  {
+   "key": "restart-3-p3-g5",
+   "restart": 3,
+   "param": "headway_car_s",
+   "grid_index": 5,
+   "value": 1.125,
+   "f": 19.314057332969963,
+   "per_seed": [
+    19.314057332969963,
+    19.89112043478688,
+    19.49392831055289
+   ]
+  },
+  {
+   "key": "restart-3-p3-g6",
+   "restart": 3,
+   "param": "headway_car_s",
+   "grid_index": 6,
+   "value": 1.25,
+   "f": 19.494010309164256,
+   "per_seed": [
+    19.494010309164256,
+    20.100306618204126,
+    19.743156428175215
+   ]
+  },
+  {
+   "key": "restart-3-p3-g7",
+   "restart": 3,
+   "param": "headway_car_s",
+   "grid_index": 7,
+   "value": 1.375,
+   "f": 19.808818863025557,
+   "per_seed": [
+    19.808818863025557,
+    20.20450098198229,
+    19.828825581407056
+   ]
+  },
+  {
+   "key": "restart-3-p3-g8",
+   "restart": 3,
+   "param": "headway_car_s",
+   "grid_index": 8,
+   "value": 1.5,
+   "f": 19.737164171231708,
+   "per_seed": [
+    19.853405002614913,
+    20.747023774919413,
+    19.737164171231708
+   ]
+  },
+  {
+   "key": "restart-3-p4-g0",
+   "restart": 3,
+   "param": "acceleration_motorcycle_mps2",
+   "grid_index": 0,
+   "value": 1.5,
+   "f": 21.582785204998213,
+   "per_seed": [
+    22.050319693394826,
+    21.582785204998213,
+    22.630041957519392
+   ]
+  },
+  {
+   "key": "restart-3-p4-g1",
+   "restart": 3,
+   "param": "acceleration_motorcycle_mps2",
+   "grid_index": 1,
+   "value": 1.875,
+   "f": 20.520409840111252,
+   "per_seed": [
+    20.520409840111252,
+    20.690367611846295,
+    20.624143281994638
+   ]
+  },
+  {
+   "key": "restart-3-p4-g2",
+   "restart": 3,
+   "param": "acceleration_motorcycle_mps2",
+   "grid_index": 2,
+   "value": 2.25,
+   "f": 19.191911517545233,
+   "per_seed": [
+    19.96648363110924,
+    19.76191405911542,
+    19.191911517545233
+   ]
+  },
+  {
+   "key": "restart-3-p4-g3",
+   "restart": 3,
+   "param": "acceleration_motorcycle_mps2",
+   "grid_index": 3,
+   "value": 2.625,
+   "f": 19.395287279873024,
+   "per_seed": [
+    19.470819741364537,
+    19.90059321479608,
+    19.395287279873024
+   ]
+  },
+  {
+   "key": "restart-3-p4-g4",
+   "restart": 3,
+   "param": "acceleration_motorcycle_mps2",
+   "grid_index": 4,
+   "value": 3,
+   "f": 19.07645319477591,
+   "per_seed": [
+    19.07645319477591,
+    19.17220474631088,
+    19.170559682151325
+   ]
+  },
+  {
+   "key": "restart-3-p4-g5",
+   "restart": 3,
+   "param": "acceleration_motorcycle_mps2",
+   "grid_index": 5,
+   "value": 3.375,
+   "f": 19.055064554043184,
+   "per_seed": [
+    19.055064554043184,
+    19.174188060400038,
+    19.069809456422647
+   ]
+  },
+  {
+   "key": "restart-3-p4-g6",
+   "restart": 3,
+   "param": "acceleration_motorcycle_mps2",
+   "grid_index": 6,
+   "value": 3.75,
+   "f": 18.603663368043172,
+   "per_seed": [
+    19.284815521975307,
+    19.136435725286123,
+    18.603663368043172
+   ]
+  },
+  {
+   "key": "restart-3-p4-g7",
+   "restart": 3,
+   "param": "acceleration_motorcycle_mps2",
+   "grid_index": 7,
+   "value": 4.125,
+   "f": 18.443634416084667,
+   "per_seed": [
+    18.972486150921117,
+    19.19112703859428,
+    18.443634416084667
+   ]
+  },
+  {
+   "key": "restart-3-p4-g8",
+   "restart": 3,
+   "param": "acceleration_motorcycle_mps2",
+   "grid_index": 8,
+   "value": 4.5,
+   "f": 18.52931232674429,
+   "per_seed": [
+    19.319717882738455,
+    18.969647907595593,
+    18.52931232674429
+   ]
+  },
+  {
+   "key": "restart-3-p5-g0",
+   "restart": 3,
+   "param": "setback_m",
+   "grid_index": 0,
+   "value": 0.846,
+   "f": 18.628182948408547,
+   "per_seed": [
+    19.17648642202834,
+    18.974256179868615,
+    18.628182948408547
+   ]
+  },
+  {
+   "key": "restart-3-p5-g1",
+   "restart": 3,
+   "param": "setback_m",
+   "grid_index": 1,
+   "value": 1.0574999999999999,
+   "f": 18.61397219598145,
+   "per_seed": [
+    19.27632702330243,
+    18.950923993585715,
+    18.61397219598145
+   ]
+  },
+  {
+   "key": "restart-3-p5-g2",
+   "restart": 3,
+   "param": "setback_m",
+   "grid_index": 2,
+   "value": 1.269,
+   "f": 18.602352323108338,
+   "per_seed": [
+    19.253669456180717,
+    18.977238046405024,
+    18.602352323108338
+   ]
+  },
+  {
+   "key": "restart-3-p5-g3",
+   "restart": 3,
+   "param": "setback_m",
+   "grid_index": 3,
+   "value": 1.4804999999999997,
+   "f": 18.526779917161853,
+   "per_seed": [
+    19.304214034213405,
+    18.97498257224053,
+    18.526779917161853
+   ]
+  },
+  {
+   "key": "restart-3-p5-g4",
+   "restart": 3,
+   "param": "setback_m",
+   "grid_index": 4,
+   "value": 1.6919999999999997,
+   "f": 18.584865091156633,
+   "per_seed": [
+    19.413248648698147,
+    18.995465826805823,
+    18.584865091156633
+   ]
+  },
+  {
+   "key": "restart-3-p5-g5",
+   "restart": 3,
+   "param": "setback_m",
+   "grid_index": 5,
+   "value": 1.9034999999999997,
+   "f": 18.8249409048223,
+   "per_seed": [
+    19.483514801630832,
+    18.952539815791393,
+    18.8249409048223
+   ]
+  },
+  {
+   "key": "restart-3-p5-g6",
+   "restart": 3,
+   "param": "setback_m",
+   "grid_index": 6,
+   "value": 2.1149999999999998,
+   "f": 18.901036162305548,
+   "per_seed": [
+    19.519190265837562,
+    19.064713571583056,
+    18.901036162305548
+   ]
+  },
+  {
+   "key": "restart-3-p5-g7",
+   "restart": 3,
+   "param": "setback_m",
+   "grid_index": 7,
+   "value": 2.3265,
+   "f": 18.885881017130384,
+   "per_seed": [
+    19.365882992788002,
+    19.010731524169785,
+    18.885881017130384
+   ]
+  },
+  {
+   "key": "restart-3-p5-g8",
+   "restart": 3,
+   "param": "setback_m",
+   "grid_index": 8,
+   "value": 2.538,
+   "f": 18.917160786136574,
+   "per_seed": [
+    19.365674121505318,
+    18.917160786136574,
+    19.018503811464168
+   ]
+  },
+  {
+   "key": "restart-3-p6-g0",
+   "restart": 3,
+   "param": "start_head_median_s",
+   "grid_index": 0,
+   "value": 0.9206341959186627,
+   "f": 19.968623144658185,
+   "per_seed": [
+    20.781095730869538,
+    20.43872179495435,
+    19.968623144658185
+   ]
+  },
+  {
+   "key": "restart-3-p6-g1",
+   "restart": 3,
+   "param": "start_head_median_s",
+   "grid_index": 1,
+   "value": 1.1507927448983284,
+   "f": 19.612566082897118,
+   "per_seed": [
+    20.538468607558006,
+    20.15698979887752,
+    19.612566082897118
+   ]
+  },
+  {
+   "key": "restart-3-p6-g2",
+   "restart": 3,
+   "param": "start_head_median_s",
+   "grid_index": 2,
+   "value": 1.380951293877994,
+   "f": 19.307208667920182,
+   "per_seed": [
+    20.25313953260495,
+    19.91086488755315,
+    19.307208667920182
+   ]
+  },
+  {
+   "key": "restart-3-p6-g3",
+   "restart": 3,
+   "param": "start_head_median_s",
+   "grid_index": 3,
+   "value": 1.6111098428576596,
+   "f": 19.071999428508054,
+   "per_seed": [
+    19.905649977429906,
+    19.556594445913703,
+    19.071999428508054
+   ]
+  },
+  {
+   "key": "restart-3-p6-g4",
+   "restart": 3,
+   "param": "start_head_median_s",
+   "grid_index": 4,
+   "value": 1.8412683918373252,
+   "f": 18.848473157658113,
+   "per_seed": [
+    19.712226819566478,
+    19.282847850720938,
+    18.848473157658113
+   ]
+  },
+  {
+   "key": "restart-3-p6-g5",
+   "restart": 3,
+   "param": "start_head_median_s",
+   "grid_index": 5,
+   "value": 2.0714269408169907,
+   "f": 18.658378259515832,
+   "per_seed": [
+    19.502175181047576,
+    19.095012475081525,
+    18.658378259515832
+   ]
+  },
+  {
+   "key": "restart-3-p6-g6",
+   "restart": 3,
+   "param": "start_head_median_s",
+   "grid_index": 6,
+   "value": 2.301585489796657,
+   "f": 18.550337959321098,
+   "per_seed": [
+    19.321986763634516,
+    19.02816261925834,
+    18.550337959321098
+   ]
+  },
+  {
+   "key": "restart-3-p6-g7",
+   "restart": 3,
+   "param": "start_head_median_s",
+   "grid_index": 7,
+   "value": 2.5317440387763224,
+   "f": 18.549201998887924,
+   "per_seed": [
+    19.1963384939089,
+    18.99290534568915,
+    18.549201998887924
+   ]
+  },
+  {
+   "key": "restart-3-p6-g8",
+   "restart": 3,
+   "param": "start_head_median_s",
+   "grid_index": 8,
+   "value": 2.761902587755988,
+   "f": 18.577754669061978,
+   "per_seed": [
+    19.10249391767937,
+    18.942671077758373,
+    18.577754669061978
+   ]
+  },
+  {
+   "key": "restart-3-p7-g0",
+   "restart": 3,
+   "param": "start_car_follower_median_s",
+   "grid_index": 0,
+   "value": 0.46265893158580207,
+   "f": 18.48982614146348,
+   "per_seed": [
+    19.305524747543377,
+    18.90534746543238,
+    18.48982614146348
+   ]
+  },
+  {
+   "key": "restart-3-p7-g1",
+   "restart": 3,
+   "param": "start_car_follower_median_s",
+   "grid_index": 1,
+   "value": 0.5783236644822526,
+   "f": 18.52534448373034,
+   "per_seed": [
+    19.30693503810458,
+    18.97808307343115,
+    18.52534448373034
+   ]
+  },
+  {
+   "key": "restart-3-p7-g2",
+   "restart": 3,
+   "param": "start_car_follower_median_s",
+   "grid_index": 2,
+   "value": 0.6939883973787031,
+   "f": 18.767539122737205,
+   "per_seed": [
+    19.330503000060514,
+    19.050318565455857,
+    18.767539122737205
+   ]
+  },
+  {
+   "key": "restart-3-p7-g3",
+   "restart": 3,
+   "param": "start_car_follower_median_s",
+   "grid_index": 3,
+   "value": 0.8096531302751536,
+   "f": 18.789085858007045,
+   "per_seed": [
+    19.37447591063088,
+    19.094593964227236,
+    18.789085858007045
+   ]
+  },
+  {
+   "key": "restart-3-p7-g4",
+   "restart": 3,
+   "param": "start_car_follower_median_s",
+   "grid_index": 4,
+   "value": 0.9253178631716041,
+   "f": 18.769179096083317,
+   "per_seed": [
+    19.356245726485607,
+    19.13219121219711,
+    18.769179096083317
+   ]
+  },
+  {
+   "key": "restart-3-p7-g5",
+   "restart": 3,
+   "param": "start_car_follower_median_s",
+   "grid_index": 5,
+   "value": 1.0409825960680545,
+   "f": 18.787495633355938,
+   "per_seed": [
+    19.381586771190197,
+    19.116513951949127,
+    18.787495633355938
+   ]
+  },
+  {
+   "key": "restart-3-p7-g6",
+   "restart": 3,
+   "param": "start_car_follower_median_s",
+   "grid_index": 6,
+   "value": 1.1566473289645052,
+   "f": 18.76781716038302,
+   "per_seed": [
+    19.396162232416305,
+    19.11293919088557,
+    18.76781716038302
+   ]
+  },
+  {
+   "key": "restart-3-p7-g7",
+   "restart": 3,
+   "param": "start_car_follower_median_s",
+   "grid_index": 7,
+   "value": 1.2723120618609558,
+   "f": 18.752202143449733,
+   "per_seed": [
+    19.398456282886304,
+    19.098247048355685,
+    18.752202143449733
+   ]
+  },
+  {
+   "key": "restart-3-p7-g8",
+   "restart": 3,
+   "param": "start_car_follower_median_s",
+   "grid_index": 8,
+   "value": 1.3879767947574062,
+   "f": 18.74344530600798,
+   "per_seed": [
+    19.354848289098765,
+    19.039381808304995,
+    18.74344530600798
+   ]
+  },
+  {
+   "key": "restart-3-p8-g0",
+   "restart": 3,
+   "param": "start_motorcycle_follower_median_s",
+   "grid_index": 0,
+   "value": 0.20751343678022213,
+   "f": 18.376990169132608,
+   "per_seed": [
+    19.241480218566583,
+    18.712729844118197,
+    18.376990169132608
+   ]
+  },
+  {
+   "key": "restart-3-p8-g1",
+   "restart": 3,
+   "param": "start_motorcycle_follower_median_s",
+   "grid_index": 1,
+   "value": 0.2593917959752777,
+   "f": 18.383133407259763,
+   "per_seed": [
+    19.268661156844924,
+    18.72552065147211,
+    18.383133407259763
+   ]
+  },
+  {
+   "key": "restart-3-p8-g2",
+   "restart": 3,
+   "param": "start_motorcycle_follower_median_s",
+   "grid_index": 2,
+   "value": 0.3112701551703332,
+   "f": 18.47118463464106,
+   "per_seed": [
+    19.28753753235934,
+    18.77434875297905,
+    18.47118463464106
+   ]
+  },
+  {
+   "key": "restart-3-p8-g3",
+   "restart": 3,
+   "param": "start_motorcycle_follower_median_s",
+   "grid_index": 3,
+   "value": 0.36314851436538875,
+   "f": 18.47060445147238,
+   "per_seed": [
+    19.308477414914414,
+    18.895603696575943,
+    18.47060445147238
+   ]
+  },
+  {
+   "key": "restart-3-p8-g4",
+   "restart": 3,
+   "param": "start_motorcycle_follower_median_s",
+   "grid_index": 4,
+   "value": 0.4150268735604442,
+   "f": 18.769704198740225,
+   "per_seed": [
+    19.30650235269,
+    18.986572530903768,
+    18.769704198740225
+   ]
+  },
+  {
+   "key": "restart-3-p8-g5",
+   "restart": 3,
+   "param": "start_motorcycle_follower_median_s",
+   "grid_index": 5,
+   "value": 0.4669052327554998,
+   "f": 18.84563091272062,
+   "per_seed": [
+    19.3600119348817,
+    19.02754756693279,
+    18.84563091272062
+   ]
+  },
+  {
+   "key": "restart-3-p8-g6",
+   "restart": 3,
+   "param": "start_motorcycle_follower_median_s",
+   "grid_index": 6,
+   "value": 0.5187835919505553,
+   "f": 18.916460007491164,
+   "per_seed": [
+    19.381474798893088,
+    19.117735879891676,
+    18.916460007491164
+   ]
+  },
+  {
+   "key": "restart-3-p8-g7",
+   "restart": 3,
+   "param": "start_motorcycle_follower_median_s",
+   "grid_index": 7,
+   "value": 0.5706619511456108,
+   "f": 18.963999394672744,
+   "per_seed": [
+    19.417678345211495,
+    19.17163447802123,
+    18.963999394672744
+   ]
+  },
+  {
+   "key": "restart-3-p8-g8",
+   "restart": 3,
+   "param": "start_motorcycle_follower_median_s",
+   "grid_index": 8,
+   "value": 0.6225403103406664,
+   "f": 18.971210825279737,
+   "per_seed": [
+    19.419854291022457,
+    19.196988293368378,
+    18.971210825279737
+   ]
+  }
+ ]
+}

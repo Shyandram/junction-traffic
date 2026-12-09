@@ -1,0 +1,436 @@
+{
+ "schema": "v09-t19-g10-compare-v1",
+ "ledger_row": "g10-puding-tunnels",
+ "seed": 42,
+ "registered": "docs/superpowers/research/2026-12-09-v09-rules-register.md T19 登記",
+ "backends": {
+  "junction_cpp": {
+   "engine": "Junction C++ core (junction_core_cli), frozen behaviour_set",
+   "run_hashes": {
+    "demand_sha256": "8bd78eeb84521acd14e24874b5ef25cfbd5d8ac9faae71c85bc92ee5530259e3",
+    "demand_file_sha256": "02426a4bd4d6f6deae46b3aa1d51df08a092373c7acd332395d110e5763eb599",
+    "open_demand_sha256": "8bd78eeb84521acd14e24874b5ef25cfbd5d8ac9faae71c85bc92ee5530259e3",
+    "realised_network_sha256": "ae63fdae27e09e2869179d355a321c00079ec1e565ed2faf82fa8f33d54313e3"
+   },
+   "accounting": {
+    "open": {
+     "requested": 2582,
+     "admitted": 2364,
+     "completed": 2219,
+     "active": 145,
+     "pending": 218,
+     "collisions": 0,
+     "teleports": 0,
+     "lane_changes_events": 670,
+     "missed_exits": 0
+    },
+    "closed": {
+     "requested": 2582,
+     "admitted": 2223,
+     "completed": 1938,
+     "active": 285,
+     "pending": 359,
+     "collisions": 0,
+     "teleports": 0,
+     "lane_changes_events": 572,
+     "missed_exits": 0
+    }
+   },
+   "scores": {
+    "upstream": {
+     "closure": {
+      "minute_pairs": 25,
+      "expected_minutes": 25,
+      "complete_pairs": true,
+      "observed_count": 1574,
+      "simulated_count": 1299,
+      "signed_error_pct": -17.47141041931385,
+      "cumulative_error_pct": 17.47141041931385,
+      "minute_wape_pct": 18.742058449809402
+     },
+     "after": {
+      "minute_pairs": 8,
+      "expected_minutes": 8,
+      "complete_pairs": true,
+      "observed_count": 750,
+      "simulated_count": 479,
+      "signed_error_pct": -36.13333333333333,
+      "cumulative_error_pct": 36.13333333333333,
+      "minute_wape_pct": 36.13333333333333
+     },
+     "first_left_pass": {
+      "status": "observed",
+      "minute_start_s": 0,
+      "prior_missing_minutes": 0
+     },
+     "speed_recovery_proxy": {
+      "status": "unconfirmed_in_available_minutes",
+      "seconds_after_release": null
+     }
+    },
+    "downstream": {
+     "closure": {
+      "minute_pairs": 25,
+      "expected_minutes": 25,
+      "complete_pairs": true,
+      "observed_count": 1573,
+      "simulated_count": 1313,
+      "signed_error_pct": -16.52892561983471,
+      "cumulative_error_pct": 16.52892561983471,
+      "minute_wape_pct": 17.67323585505404
+     },
+     "after": {
+      "minute_pairs": 8,
+      "expected_minutes": 8,
+      "complete_pairs": true,
+      "observed_count": 747,
+      "simulated_count": 466,
+      "signed_error_pct": -37.61713520749665,
+      "cumulative_error_pct": 37.61713520749665,
+      "minute_wape_pct": 37.61713520749665
+     },
+     "first_left_pass": {
+      "status": "observed",
+      "minute_start_s": 0,
+      "prior_missing_minutes": 0
+     },
+     "speed_recovery_proxy": {
+      "status": "unconfirmed_in_available_minutes",
+      "seconds_after_release": null
+     }
+    }
+   },
+   "observer_recovery": {
+    "episodes": 1,
+    "status": "right_censored",
+    "label": "insufficient_data (right_censored)",
+    "close_tick": 1501,
+    "reopen_tick": 9001,
+    "first_passage_after_reopen_s": 1.4000000000000001,
+    "queue_clear_after_reopen_s": null,
+    "recovery_after_reopen_s": null,
+    "recovery_confirmed_after_reopen_s": null,
+    "peak_queue_vehicles": 500,
+    "peak_queue_length_m": 1267.685,
+    "peak_exit_deficit": 425,
+    "unknown_queue_ticks": 0,
+    "excess_queue_vehicle_seconds": 535429.2,
+    "closure_ticks_expected": [
+     1500,
+     9000
+    ]
+   },
+   "single_lane_restriction": {
+    "closed_run_entries_per_lane": [
+     0,
+     417,
+     448,
+     423
+    ],
+    "open_run_entries_per_lane": [
+     437,
+     424,
+     439,
+     405
+    ],
+    "window_ticks": [
+     1501,
+     8999
+    ],
+    "a_no_entry_into_closed_lane": true,
+    "b_other_lanes_carry_traffic": true,
+    "c_open_reference_uses_lane": true,
+    "d_closure_events_correct": true,
+    "takes_effect": true,
+    "failing": []
+   },
+   "lane_changes_on_approach": {
+    "open": 670,
+    "closed": 572
+   },
+   "closure_events": [
+    {
+     "type": "lane_closed",
+     "lane": "controlled-0",
+     "tick": 1501
+    },
+    {
+     "type": "lane_reopened",
+     "lane": "controlled-0",
+     "tick": 9001
+    }
+   ]
+  },
+  "sumo": {
+   "engine": "SUMO 1.28.0, frozen car vType set",
+   "run_hashes": {
+    "demand_sha256": "8bd78eeb84521acd14e24874b5ef25cfbd5d8ac9faae71c85bc92ee5530259e3",
+    "demand_file_sha256": "02426a4bd4d6f6deae46b3aa1d51df08a092373c7acd332395d110e5763eb599",
+    "open_demand_sha256": "8bd78eeb84521acd14e24874b5ef25cfbd5d8ac9faae71c85bc92ee5530259e3",
+    "realised_network_sha256": "7a5f8ee19923d3bdb4d0aa96f8762816fd972fdc25b9f82f9c9c968e056ab796"
+   },
+   "accounting": {
+    "open": {
+     "requested": 2582,
+     "admitted": 2582,
+     "completed": 2460,
+     "active": 122,
+     "pending": 0,
+     "collisions": 0,
+     "teleports": 0
+    },
+    "closed": {
+     "requested": 2582,
+     "admitted": 2582,
+     "completed": 2460,
+     "active": 122,
+     "pending": 0,
+     "collisions": 0,
+     "teleports": 0
+    }
+   },
+   "scores": {
+    "upstream": {
+     "closure": {
+      "minute_pairs": 25,
+      "expected_minutes": 25,
+      "complete_pairs": true,
+      "observed_count": 1574,
+      "simulated_count": 1556,
+      "signed_error_pct": -1.1435832274459974,
+      "cumulative_error_pct": 1.1435832274459974,
+      "minute_wape_pct": 23.761118170266837
+     },
+     "after": {
+      "minute_pairs": 8,
+      "expected_minutes": 8,
+      "complete_pairs": true,
+      "observed_count": 750,
+      "simulated_count": 547,
+      "signed_error_pct": -27.066666666666666,
+      "cumulative_error_pct": 27.066666666666666,
+      "minute_wape_pct": 31.066666666666666
+     },
+     "first_left_pass": {
+      "status": "observed",
+      "minute_start_s": 0,
+      "prior_missing_minutes": 0
+     },
+     "speed_recovery_proxy": {
+      "status": "observed_speed_proxy",
+      "seconds_after_release": 60
+     }
+    },
+    "downstream": {
+     "closure": {
+      "minute_pairs": 25,
+      "expected_minutes": 25,
+      "complete_pairs": true,
+      "observed_count": 1573,
+      "simulated_count": 1559,
+      "signed_error_pct": -0.8900190718372537,
+      "cumulative_error_pct": 0.8900190718372537,
+      "minute_wape_pct": 23.26764144945963
+     },
+     "after": {
+      "minute_pairs": 8,
+      "expected_minutes": 8,
+      "complete_pairs": true,
+      "observed_count": 747,
+      "simulated_count": 546,
+      "signed_error_pct": -26.907630522088354,
+      "cumulative_error_pct": 26.907630522088354,
+      "minute_wape_pct": 31.191432396251674
+     },
+     "first_left_pass": {
+      "status": "observed",
+      "minute_start_s": 0,
+      "prior_missing_minutes": 0
+     },
+     "speed_recovery_proxy": {
+      "status": "no_sampled_speed_deficit",
+      "seconds_after_release": null
+     }
+    }
+   },
+   "observer_recovery": {
+    "episodes": 1,
+    "status": "right_censored",
+    "label": "insufficient_data (right_censored)",
+    "close_tick": 1501,
+    "reopen_tick": 9001,
+    "first_passage_after_reopen_s": 0.2,
+    "queue_clear_after_reopen_s": 51,
+    "recovery_after_reopen_s": null,
+    "recovery_confirmed_after_reopen_s": null,
+    "peak_queue_vehicles": 58,
+    "peak_queue_length_m": 843.0409999999999,
+    "peak_exit_deficit": 78,
+    "unknown_queue_ticks": 0,
+    "excess_queue_vehicle_seconds": 40543.6,
+    "closure_ticks_expected": [
+     1500,
+     9000
+    ]
+   },
+   "single_lane_restriction": {
+    "closed_run_entries_per_lane": [
+     0,
+     707,
+     465,
+     377
+    ],
+    "open_run_entries_per_lane": [
+     425,
+     393,
+     423,
+     381
+    ],
+    "window_ticks": [
+     1501,
+     8999
+    ],
+    "a_no_entry_into_closed_lane": true,
+    "b_other_lanes_carry_traffic": true,
+    "c_open_reference_uses_lane": true,
+    "d_closure_events_correct": true,
+    "takes_effect": true,
+    "failing": []
+   },
+   "lane_changes_on_approach": {
+    "open": 0,
+    "closed": 418
+   }
+  }
+ },
+ "provenance": {
+  "frozen_params_file_sha256": "de2d929815a8256b20b7a3c9ac032860fa39d474cd1291e0295e924b96b96e10",
+  "frozen_junction_x_sha256": "eda3ea2444b376edc3c8d68e6e9230c6d7a1956a54571c5cf6f1539ca49ee58b",
+  "frozen_sumo_x_sha256": "33f0b87adfab66bd76638e566d17cbd24a6b6970ba9be0c279345ddb3233cbb2",
+  "behaviour_set_canonical_sha256": "740fba960a64ad9e52275808132d27bd5b1fdacff7590915606b38ede7f51be8",
+  "sumo_vtype_overrides": {
+   "all": {
+    "jmStoplineGap": "0"
+   },
+   "car": {
+    "tau": "0.715606540791",
+    "accel": "1.8315467172",
+    "decel": "2.54029378903",
+    "minGap": "3.74384731807",
+    "sigma": "0.541728587427"
+   }
+  },
+  "applied_junction_entries": [
+   "comfort_decel_mps2:car",
+   "acceleration:car",
+   "max_decel_mps2:car",
+   "gap:car",
+   "headway_s:car"
+  ],
+  "inert_junction_columns": [
+   "gap_motorcycle_m",
+   "headway_motorcycle_s",
+   "acceleration_motorcycle_mps2",
+   "setback_m",
+   "start_head_median_s",
+   "start_car_follower_median_s",
+   "start_motorcycle_follower_median_s"
+  ],
+  "heavy_vehicle_junction": "no entry in the parameter set (class heavy_vehicle, group heavy): C++ defaults",
+  "heavy_vehicle_sumo": "vType unchanged from the development script",
+  "core_cli_sha256": "3355a48da114ed6dfe674a6f05c2b216030974e320be87be64a6afa7aa3a76ae",
+  "sumo_version": "Eclipse SUMO sumo 1.28.0"
+ },
+ "hash_checks": {
+  "demand_sha256_equal": true,
+  "demand_requests_rehash_equal": true,
+  "demand_file_sha256_equal": true,
+  "map_spec_sha256": "d6c22dd2c1f9d5d48279e2a44f7fdfbbb3a0f63b5d0e525db0899faad63a6c03",
+  "realised_network_hashes": {
+   "junction_map_json": "ae63fdae27e09e2869179d355a321c00079ec1e565ed2faf82fa8f33d54313e3",
+   "sumo_road_net": "7a5f8ee19923d3bdb4d0aa96f8762816fd972fdc25b9f82f9c9c968e056ab796",
+   "note": "different representations; information only"
+  },
+  "all_required_equal": true
+ },
+ "field": {
+  "file_sha256": "6210a5fa3c30f75d31ab3bf2f4c41fe7909cc24681f2ceb8a76c5a2040785d3c",
+  "demand_file_sha256": "02426a4bd4d6f6deae46b3aa1d51df08a092373c7acd332395d110e5763eb599",
+  "demand_sha256": "8bd78eeb84521acd14e24874b5ef25cfbd5d8ac9faae71c85bc92ee5530259e3",
+  "map_spec_sha256": "d6c22dd2c1f9d5d48279e2a44f7fdfbbb3a0f63b5d0e525db0899faad63a6c03",
+  "recovery_proxy": {
+   "upstream": {
+    "status": "unconfirmed_in_available_minutes",
+    "seconds_after_release": null
+   },
+   "downstream": {
+    "status": "no_sampled_speed_deficit",
+    "seconds_after_release": null
+   }
+  },
+  "first_left_pass": {
+   "upstream": {
+    "status": "observed",
+    "minute_start_s": 120,
+    "prior_missing_minutes": 0
+   },
+   "downstream": {
+    "status": "observed",
+    "minute_start_s": 0,
+    "prior_missing_minutes": 0
+   }
+  },
+  "window_totals": {
+   "upstream": {
+    "closure": 1574,
+    "after": 750
+   },
+   "downstream": {
+    "closure": 1573,
+    "after": 747
+   }
+  }
+ },
+ "k511": {
+  "upstream": {
+   "closure": {
+    "junction_pct": 17.47141041931385,
+    "sumo_pct": 1.1435832274459974,
+    "margin_pp": 16.327827191867854,
+    "within_bound": false
+   },
+   "after": {
+    "junction_pct": 36.13333333333333,
+    "sumo_pct": 27.066666666666666,
+    "margin_pp": 9.066666666666666,
+    "within_bound": false
+   }
+  },
+  "downstream": {
+   "closure": {
+    "junction_pct": 16.52892561983471,
+    "sumo_pct": 0.8900190718372537,
+    "margin_pp": 15.638906547997456,
+    "within_bound": false
+   },
+   "after": {
+    "junction_pct": 37.61713520749665,
+    "sumo_pct": 26.907630522088354,
+    "margin_pp": 10.709504685408298,
+    "within_bound": false
+   }
+  }
+ },
+ "recovery_comparison": {
+  "field_speed_recovery_downstream": {
+   "label": "insufficient_data",
+   "status": "no_sampled_speed_deficit"
+  },
+  "field_speed_recovery_upstream": {
+   "label": "insufficient_data",
+   "status": "unconfirmed_in_available_minutes"
+  },
+  "model_vs_field_comparable": false,
+  "note": "field recovery is insufficient_data, so model recovery times are listed side by side and not compared with the field"
+ }
+}

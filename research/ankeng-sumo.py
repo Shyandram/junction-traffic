@@ -258,7 +258,26 @@ def make_detectors(directory, bindings, lanes, compiled, handoff=None, handoff_s
     return detector_map
 
 
-def write_demand(directory, arrivals, next_lane, duration_ticks, *, adaptive_entry_speed=False, demand_sources=("mainline-inlet", "ramp-ws", "ramp-es")):
+# Car-following attributes a caller may override per vehicle class (research/v09 SUMO calibration). Geometry and speed attributes
+# (length, width, maxSpeed, speedFactor, speedDev) stay under this script's control.
+OVERRIDABLE_VTYPE_ATTRIBUTES = ("tau", "accel", "decel", "minGap", "sigma", "startupDelay", "jmStoplineGap")
+
+
+def checked_vtype_overrides(overrides):
+    """Validate { "all"?: {...}, <class>?: {...} } and return it ({} when None); attribute values are written as given text."""
+    if overrides is None:
+        return {}
+    require(isinstance(overrides, dict) and set(overrides) <= {"all", *VEHICLE_TYPES}, "vType overrides must be keyed by all or an Ankeng class")
+    for group in overrides.values():
+        require(isinstance(group, dict) and set(group) <= set(OVERRIDABLE_VTYPE_ATTRIBUTES),
+                f"vType overrides may set only {', '.join(OVERRIDABLE_VTYPE_ATTRIBUTES)}")
+        require(all(isinstance(value, str) and value for value in group.values()), "vType override values must be non-empty text")
+    return overrides
+
+
+def write_demand(directory, arrivals, next_lane, duration_ticks, *, adaptive_entry_speed=False, demand_sources=("mainline-inlet", "ramp-ws", "ramp-es"),
+                 vtype_overrides=None):
+    overrides = checked_vtype_overrides(vtype_overrides)
     root = ET.Element("routes")
     presets = sorted({(row["desired_mps"], row["type"]) for row in arrivals})
     mixed = any(kind != "car" for _, kind in presets)
@@ -269,7 +288,8 @@ def write_demand(directory, arrivals, next_lane, duration_ticks, *, adaptive_ent
         vehicle_class, length, width = VEHICLE_TYPES[kind]
         attributes = {"width": number(width)} if mixed else {}
         ET.SubElement(root, "vType", id=type_id, vClass=vehicle_class, carFollowModel="Krauss",
-                      length=number(length), maxSpeed=number(speed), speedFactor="1", speedDev="0", **attributes)
+                      length=number(length), maxSpeed=number(speed), speedFactor="1", speedDev="0", **attributes,
+                      **{**overrides.get("all", {}), **overrides.get(kind, {})})
     by_route = {}
     for row in arrivals:
         start, end = row["start_lane_id"], row["end_lane_id"]
@@ -410,8 +430,9 @@ def run(args):
                                compiled_lanes(directory, netconvert, lanes), handoff, handoff_station)
     cut = manifest["generation"].get("experiment") == "ankeng-merge-section-boundary-v1"
     sources = ("merge-section",) if cut else ("mainline-inlet", "ramp-ws", "ramp-es")
+    vtype_overrides = read_json(args.vtype_overrides) if args.vtype_overrides else None
     vehicles = write_demand(directory, arrivals, next_lane, duration, adaptive_entry_speed=args.adaptive_entry_speed,
-                            demand_sources=sources)
+                            demand_sources=sources, vtype_overrides=vtype_overrides)
     duration_s = window["minutes"] * 60
     sumo_options = [
         "--net-file", "network.net.xml", "--route-files", "demand.rou.xml", "--additional-files", "detectors.add.xml",
@@ -439,6 +460,7 @@ def run(args):
         "sumo_options": sumo_options,
         "network_sha256": sha256((directory / "network.net.xml").read_bytes()).hexdigest(),
         "tunnel_speed_cap_mps": tunnel_cap,
+        **({"vtype_overrides": vtype_overrides} if vtype_overrides else {}),
         "model": {
             "car_following": "Krauss per-class defaults with fixed seed" if mixed else "Krauss passenger defaults with fixed seed",
             **({"vehicle_types": {kind: {"sumo_class": VEHICLE_TYPES[kind][0], "length_m": VEHICLE_TYPES[kind][1],
@@ -484,6 +506,8 @@ def main():
                         help="Position along each upstream handoff lane; default 30 m")
     parser.add_argument("--adaptive-entry-speed", action="store_true",
                         help="Test SUMO's safe adaptive departure speed at the same requested times and positions")
+    parser.add_argument("--vtype-overrides", type=Path,
+                        help="JSON file { all?, car?, heavy_vehicle?, articulated_vehicle? } of Krauss attributes to write on the vTypes")
     parser.add_argument("--tunnel-speed-cap-mps", type=float,
                         help="Cap only the three downstream measurement lanes, in m/s")
     args = parser.parse_args()

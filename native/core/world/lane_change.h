@@ -60,6 +60,7 @@ struct LaneChangeZoneInput {
     bool has_prohibited_crossing = false;
     int64_t crossing_seed = 0;
     double crossing_willingness_probability = 0.0;
+    bool crossing_legacy_keys = false;  // closed_loop.stream_keys "pre-g27": the legacy [seed, zone, agent] key
     bool has_marking_fraction = false;
     double crossing_marking_fraction = 0.5;
 };
@@ -100,6 +101,7 @@ struct ProhibitedCrossing {
     double willingness_probability = 0.0;
     double marking_fraction = 0.5;
     double progress_at_marking = 0.5;
+    bool legacy_key = false;
 };
 
 struct CompiledLaneChangeZone {

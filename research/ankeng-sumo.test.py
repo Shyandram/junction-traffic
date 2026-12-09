@@ -42,6 +42,29 @@ class DemandTest(unittest.TestCase):
                                           ET.parse(directory / "demand.rou.xml").getroot().findall("vehicle"), strict=True):
                 self.assertEqual(adaptive.attrib, {**baseline.attrib, "departSpeed": "max"})
 
+    def test_vtype_overrides_reach_only_the_named_classes_and_default_to_nothing(self):
+        arrivals = [
+            {"id": kind, "tick": i + 1, "type": kind, "start_lane_id": "in", "end_lane_id": "out",
+             "desired_mps": 14, "entry_speed_mps": 5, "vd_origin": {"detector_id": "mainline-inlet"}}
+            for i, kind in enumerate(("car", "heavy_vehicle"))
+        ]
+        with TemporaryDirectory() as folder:
+            directory = Path(folder)
+            ankeng_sumo.write_demand(directory, arrivals, {"in": "out"}, 600)
+            plain = (directory / "demand.rou.xml").read_bytes()
+            ankeng_sumo.write_demand(directory, arrivals, {"in": "out"}, 600, vtype_overrides={})
+            self.assertEqual((directory / "demand.rou.xml").read_bytes(), plain)
+            ankeng_sumo.write_demand(directory, arrivals, {"in": "out"}, 600,
+                                     vtype_overrides={"all": {"jmStoplineGap": "0"}, "car": {"tau": "1.25", "minGap": "2"}})
+            types = {row.get("vClass"): row.attrib for row in ET.parse(directory / "demand.rou.xml").getroot().findall("vType")}
+            self.assertEqual((types["passenger"]["tau"], types["passenger"]["minGap"], types["passenger"]["jmStoplineGap"]), ("1.25", "2", "0"))
+            self.assertNotIn("tau", types["truck"])
+            self.assertEqual(types["truck"]["jmStoplineGap"], "0")
+            self.assertEqual(types["passenger"]["length"], "4.63")
+        for bad in ({"motorcycle": {"tau": "1"}}, {"car": {"maxSpeed": "50"}}, {"car": {"tau": 1.0}}, ["car"]):
+            with self.assertRaises(ValueError):
+                ankeng_sumo.checked_vtype_overrides(bad)
+
     def test_depart_pos_is_exact_for_sumos_insertion_check(self):
         # Ruling T12-b: SUMO 1.28.0 recomputes a vehicle's front as (pos - length) + length, so a departPos whose round trip
         # loses an ulp hides a co-located vehicle from the insertion check. Reference values from research/amit-sumo.mjs

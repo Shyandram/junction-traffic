@@ -1,0 +1,593 @@
+{
+  "schema": "v09-ankeng-scene-audit-geometry-1",
+  "day": "ankeng-2025-04-14",
+  "windows": 1,
+  "inventory": [
+    {
+      "id": "VD-N3-S-31.470-N-LOOP",
+      "link_id": "0000300003100F",
+      "lane_count": 3,
+      "road_direction": "S",
+      "lat": 24.9719959,
+      "lon": 121.5225257,
+      "other_keys": [
+        "road_id",
+        "location_type",
+        "location_mile"
+      ]
+    },
+    {
+      "id": "VD-N3-S-32.190-M-LOOP",
+      "link_id": "0000300003200F",
+      "lane_count": 4,
+      "road_direction": "S",
+      "lat": 24.9767005,
+      "lon": 121.5175969,
+      "other_keys": [
+        "road_id",
+        "location_type",
+        "location_mile"
+      ]
+    },
+    {
+      "id": "VD-N3-S-32.990-M-LOOP",
+      "link_id": "0000300003260F",
+      "lane_count": 3,
+      "road_direction": "S",
+      "lat": 24.978218,
+      "lon": 121.511272,
+      "other_keys": [
+        "road_id",
+        "location_type",
+        "location_mile"
+      ]
+    },
+    {
+      "id": "VD-N3-S-31-I-WS-21-安坑",
+      "link_id": "0000301010110F",
+      "lane_count": 1,
+      "road_direction": "S",
+      "lat": 24.9700483,
+      "lon": 121.5253145,
+      "other_keys": [
+        "road_id",
+        "location_type",
+        "location_mile"
+      ]
+    },
+    {
+      "id": "VD-N3-S-31-I-ES-22-安坑",
+      "link_id": "0000301010120F",
+      "lane_count": 2,
+      "road_direction": "S",
+      "lat": 24.9681795,
+      "lon": 121.5236658,
+      "other_keys": [
+        "road_id",
+        "location_type",
+        "location_mile"
+      ]
+    }
+  ],
+  "scene": {
+    "lane_count": 15,
+    "lanes": [
+      {
+        "id": "ankeng-before-0",
+        "length_m": 750.3,
+        "road_class": "highway",
+        "width_m": 3.5,
+        "speed_limit_mps": null,
+        "allowed_types": [
+          "car",
+          "heavy_vehicle",
+          "articulated_vehicle"
+        ],
+        "successors": [
+          "ankeng-after-drop-0"
+        ],
+        "points": 259
+      },
+      {
+        "id": "ankeng-after-drop-0",
+        "length_m": 390.1,
+        "road_class": "highway",
+        "width_m": 3.5,
+        "speed_limit_mps": null,
+        "allowed_types": [
+          "car",
+          "heavy_vehicle",
+          "articulated_vehicle"
+        ],
+        "successors": [
+          "ankeng-tunnel-0"
+        ],
+        "points": 134
+      },
+      {
+        "id": "ankeng-tunnel-0",
+        "length_m": 281.7,
+        "road_class": "tunnel",
+        "width_m": 3.5,
+        "speed_limit_mps": null,
+        "allowed_types": [
+          "car",
+          "heavy_vehicle",
+          "articulated_vehicle"
+        ],
+        "successors": [],
+        "points": 101
+      },
+      {
+        "id": "ankeng-before-1",
+        "length_m": 751.7,
+        "road_class": "highway",
+        "width_m": 3.5,
+        "speed_limit_mps": null,
+        "allowed_types": [
+          "car",
+          "heavy_vehicle",
+          "articulated_vehicle"
+        ],
+        "successors": [
+          "ankeng-after-drop-1"
+        ],
+        "points": 259
+      },
+      {
+        "id": "ankeng-after-drop-1",
+        "length_m": 391.4,
+        "road_class": "highway",
+        "width_m": 3.5,
+        "speed_limit_mps": null,
+        "allowed_types": [
+          "car",
+          "heavy_vehicle",
+          "articulated_vehicle"
+        ],
+        "successors": [
+          "ankeng-tunnel-1"
+        ],
+        "points": 134
+      },
+      {
+        "id": "ankeng-tunnel-1",
+        "length_m": 282.3,
+        "road_class": "tunnel",
+        "width_m": 3.5,
+        "speed_limit_mps": null,
+        "allowed_types": [
+          "car",
+          "heavy_vehicle",
+          "articulated_vehicle"
+        ],
+        "successors": [],
+        "points": 101
+      },
+      {
+        "id": "ankeng-before-2",
+        "length_m": 753,
+        "road_class": "highway",
+        "width_m": 3.5,
+        "speed_limit_mps": null,
+        "allowed_types": [
+          "car",
+          "heavy_vehicle",
+          "articulated_vehicle"
+        ],
+        "successors": [
+          "ankeng-after-drop-2"
+        ],
+        "points": 260
+      },
+      {
+        "id": "ankeng-after-drop-2",
+        "length_m": 392.8,
+        "road_class": "highway",
+        "width_m": 3.5,
+        "speed_limit_mps": null,
+        "allowed_types": [
+          "car",
+          "heavy_vehicle",
+          "articulated_vehicle"
+        ],
+        "successors": [
+          "ankeng-tunnel-2"
+        ],
+        "points": 134
+      },
+      {
+        "id": "ankeng-tunnel-2",
+        "length_m": 282.9,
+        "road_class": "tunnel",
+        "width_m": 3.5,
+        "speed_limit_mps": null,
+        "allowed_types": [
+          "car",
+          "heavy_vehicle",
+          "articulated_vehicle"
+        ],
+        "successors": [],
+        "points": 101
+      },
+      {
+        "id": "ankeng-before-3",
+        "length_m": 421.6,
+        "road_class": "highway",
+        "width_m": 3.5,
+        "speed_limit_mps": null,
+        "allowed_types": [
+          "car",
+          "heavy_vehicle",
+          "articulated_vehicle"
+        ],
+        "successors": [
+          "ankeng-after-drop-2"
+        ],
+        "points": 147
+      },
+      {
+        "id": "ankeng-ramp-ws-0",
+        "length_m": 361.5,
+        "road_class": "ramp",
+        "width_m": 3.5,
+        "speed_limit_mps": null,
+        "allowed_types": [
+          "car",
+          "heavy_vehicle",
+          "articulated_vehicle"
+        ],
+        "successors": [
+          "ankeng-ramp-connector-1"
+        ],
+        "points": 82
+      },
+      {
+        "id": "ankeng-ramp-es-0",
+        "length_m": 556.8,
+        "road_class": "ramp",
+        "width_m": 3.5,
+        "speed_limit_mps": null,
+        "allowed_types": [
+          "car",
+          "heavy_vehicle",
+          "articulated_vehicle"
+        ],
+        "successors": [
+          "ankeng-ramp-connector-0"
+        ],
+        "points": 204
+      },
+      {
+        "id": "ankeng-ramp-es-1",
+        "length_m": 563.7,
+        "road_class": "ramp",
+        "width_m": 3.5,
+        "speed_limit_mps": null,
+        "allowed_types": [
+          "car",
+          "heavy_vehicle",
+          "articulated_vehicle"
+        ],
+        "successors": [
+          "ankeng-ramp-connector-1"
+        ],
+        "points": 204
+      },
+      {
+        "id": "ankeng-ramp-connector-0",
+        "length_m": 323,
+        "road_class": "ramp",
+        "width_m": 3.5,
+        "speed_limit_mps": null,
+        "allowed_types": [
+          "car",
+          "heavy_vehicle",
+          "articulated_vehicle"
+        ],
+        "successors": [
+          "ankeng-before-3"
+        ],
+        "points": 111
+      },
+      {
+        "id": "ankeng-ramp-connector-1",
+        "length_m": 323.2,
+        "road_class": "ramp",
+        "width_m": 3.5,
+        "speed_limit_mps": null,
+        "allowed_types": [
+          "car",
+          "heavy_vehicle",
+          "articulated_vehicle"
+        ],
+        "successors": [
+          "ankeng-before-3"
+        ],
+        "points": 111
+      }
+    ],
+    "detectors": [
+      {
+        "id": "merge-section",
+        "lanes": [
+          {
+            "id": "0",
+            "lane_id": "ankeng-before-0",
+            "station_m": 730.8
+          },
+          {
+            "id": "1",
+            "lane_id": "ankeng-before-1",
+            "station_m": 732
+          },
+          {
+            "id": "2",
+            "lane_id": "ankeng-before-2",
+            "station_m": 733.1
+          },
+          {
+            "id": "3",
+            "lane_id": "ankeng-before-3",
+            "station_m": 401.2
+          }
+        ]
+      },
+      {
+        "id": "downstream",
+        "lanes": [
+          {
+            "id": "0",
+            "lane_id": "ankeng-tunnel-0",
+            "station_m": 256.7
+          },
+          {
+            "id": "1",
+            "lane_id": "ankeng-tunnel-1",
+            "station_m": 257.3
+          },
+          {
+            "id": "2",
+            "lane_id": "ankeng-tunnel-2",
+            "station_m": 257.9
+          }
+        ]
+      },
+      {
+        "id": "mainline-inlet",
+        "lanes": [
+          {
+            "id": "0",
+            "lane_id": "ankeng-before-0",
+            "station_m": 7
+          },
+          {
+            "id": "1",
+            "lane_id": "ankeng-before-1",
+            "station_m": 7
+          },
+          {
+            "id": "2",
+            "lane_id": "ankeng-before-2",
+            "station_m": 7
+          }
+        ]
+      },
+      {
+        "id": "ramp-ws",
+        "lanes": [
+          {
+            "id": "0",
+            "lane_id": "ankeng-ramp-ws-0",
+            "station_m": 7
+          }
+        ]
+      },
+      {
+        "id": "ramp-es",
+        "lanes": [
+          {
+            "id": "0",
+            "lane_id": "ankeng-ramp-es-0",
+            "station_m": 7
+          },
+          {
+            "id": "1",
+            "lane_id": "ankeng-ramp-es-1",
+            "station_m": 7
+          }
+        ]
+      }
+    ],
+    "merge_zones": [
+      {
+        "target_lane_id": "ankeng-after-drop-2",
+        "approach_lane_ids": [
+          "ankeng-before-2",
+          "ankeng-before-3"
+        ],
+        "hold_distance_m": 15,
+        "outlet_clearance_m": 9,
+        "approach_hold_by_type_m": {
+          "ankeng-before-2": {
+            "car": 11,
+            "heavy_vehicle": 14,
+            "articulated_vehicle": 14
+          },
+          "ankeng-before-3": {
+            "car": 12,
+            "heavy_vehicle": 12,
+            "articulated_vehicle": 9
+          }
+        }
+      },
+      {
+        "target_lane_id": "ankeng-ramp-connector-1",
+        "approach_lane_ids": [
+          "ankeng-ramp-ws-0",
+          "ankeng-ramp-es-1"
+        ],
+        "hold_distance_m": 39,
+        "outlet_clearance_m": 9
+      },
+      {
+        "target_lane_id": "ankeng-before-3",
+        "approach_lane_ids": [
+          "ankeng-ramp-connector-0",
+          "ankeng-ramp-connector-1"
+        ],
+        "hold_distance_m": 27,
+        "outlet_clearance_m": 9
+      }
+    ],
+    "path_conflicts": [
+      {
+        "id": "ankeng-final-drop-foes",
+        "paths": [
+          [
+            {
+              "lane_id": "ankeng-before-1",
+              "start_s_m": 745.8075601682194,
+              "end_s_m": 751.6800606419849
+            },
+            {
+              "lane_id": "ankeng-after-drop-1",
+              "start_s_m": 0,
+              "end_s_m": 16.53257386910723
+            }
+          ],
+          [
+            {
+              "lane_id": "ankeng-before-3",
+              "start_s_m": 416.5918401299041,
+              "end_s_m": 421.6358233684426
+            }
+          ]
+        ],
+        "vehicle_types": [
+          [
+            "car",
+            "heavy_vehicle",
+            "articulated_vehicle"
+          ],
+          [
+            "heavy_vehicle",
+            "articulated_vehicle"
+          ]
+        ]
+      }
+    ],
+    "destination_groups": [
+      {
+        "id": "ankeng-southbound-exit",
+        "lane_ids": [
+          "ankeng-tunnel-0",
+          "ankeng-tunnel-1",
+          "ankeng-tunnel-2"
+        ]
+      }
+    ],
+    "lane_change_zones": [],
+    "axis": {
+      "inlet_along_m": 2192.8,
+      "outlet_along_m": 2861.7,
+      "upstream_along_m": 1467.6,
+      "ramp_join_along_m": 1793.2,
+      "lane_drop_along_m": 2212.5,
+      "axis_distance_inlet_to_outlet_m": 668.9,
+      "upstream_to_outlet_m": 1394.1,
+      "tunnel_entrance_chainage_m": 32585,
+      "modeled_taper_m": 14,
+      "modeled_lane_width_m": 3.5,
+      "detector_offsets_m": {
+        "inlet": 1.52,
+        "outlet": 15.29,
+        "upstream": 1.83
+      }
+    },
+    "ramps": {
+      "source": {
+        "attribution": "© OpenStreetMap contributors",
+        "copyright_url": "https://www.openstreetmap.org/copyright",
+        "license": "Open Data Commons Open Database License 1.0",
+        "license_url": "https://opendatacommons.org/licenses/odbl/1-0/",
+        "extract_provider": "Geofabrik",
+        "extract_url": "https://download.geofabrik.de/asia/taiwan-latest.osm.pbf",
+        "extract_sha256": "1aae6bdf285072cf2b842ac961c72f5f158a935a42278982d8ec8c46a1bea7f3",
+        "replication_timestamp": "2026-11-20T21:21:21Z"
+      },
+      "elevation_model": "Flat at the receiving lane elevation. Ramp elevations are unmeasured.",
+      "lane_width_m": 3.5,
+      "confluence_node_id": "1223577482",
+      "mainline_connection_node_id": "48078428",
+      "confluence_blend_m": 30,
+      "confluence_hold_m": 35,
+      "receiver_offset_m": 6.650965656131912,
+      "connector": {
+        "way_ids": [
+          200015407
+        ],
+        "lane_count": 2,
+        "lane_count_basis": "The archived OSM connector has no lane count. The 2019 field survey describes a two-lane entry ramp.",
+        "length_m": 323.0869945929621,
+        "taper_m": 35,
+        "receiver_alignment": {
+          "reference": "Modeled mainline auxiliary lane extended upstream. The lateral alignment is an assumption.",
+          "blend_start_upstream_m": 120,
+          "blend_end_upstream_m": 80
+        }
+      },
+      "approaches": [
+        {
+          "detector_id": "ramp-ws",
+          "field_detector_id": "VD-N3-S-31-I-WS-21-安坑",
+          "link_id": "0000301010110F",
+          "lane_count": 1,
+          "way_ids": [
+            106304895,
+            106304960
+          ],
+          "length_m": 361.5102169097799,
+          "mapped_length_m": 530.5126223152689,
+          "detector_along_m": 7,
+          "detector_offset_m": 1.6256880071066249,
+          "detector_way_id": 106304895
+        },
+        {
+          "detector_id": "ramp-es",
+          "field_detector_id": "VD-N3-S-31-I-ES-22-安坑",
+          "link_id": "0000301010120F",
+          "lane_count": 2,
+          "way_ids": [
+            106304952,
+            106304944,
+            106304878
+          ],
+          "length_m": 560.7520088587044,
+          "mapped_length_m": 651.5547124152267,
+          "detector_along_m": 7,
+          "detector_offset_m": 0.7025235770158222,
+          "detector_way_id": 106304952
+        }
+      ]
+    },
+    "manifest": {
+      "step_ns": 100000000,
+      "closed_loop": {
+        "model": "lane-following-v1",
+        "behaviour_legacy": "pre-g27"
+      },
+      "generation": {
+        "window": {
+          "start_minute_index": 0,
+          "minutes": 51,
+          "first_label_utc": "2025-04-13T23:44:00.000Z"
+        },
+        "min_cruise_mps": 14,
+        "merge_mode": "exclusive",
+        "vehicle_classes": "measured",
+        "entry_front_s_m": 16.5
+      }
+    }
+  }
+}

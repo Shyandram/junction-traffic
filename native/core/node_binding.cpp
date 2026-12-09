@@ -14,6 +14,9 @@
 #include "wheel.h"
 #include "world.h"
 #include "world/reaction.h"
+#include "world/engine_streams.h"
+#include "world/interaction.h"
+#include "yyjson.h"
 #include "world/kinematics.h"
 
 #include <algorithm>
@@ -269,6 +272,105 @@ Value JUNCTION_CALL sample_reaction_traits(Env env, CallbackInfo callback) noexc
             {"sidestepProbability", traits.sidestep_probability}});
     } catch (...) {
         node.throw_error(env, nullptr, "Unable to sample reaction traits");
+        return nullptr;
+    }
+}
+
+// v0.9 T2 (test surface): the same traits with the g27-engine-streams-v1 keys (engine_streams.h).
+Value JUNCTION_CALL sample_reaction_traits_engine(Env env, CallbackInfo callback) noexcept {
+    const auto& node = api();
+    std::array<Value, 3> args{};
+    if (!read_arguments(env, callback, args, "sampleReactionTraitsEngine requires a seed and vehicle ID")) return nullptr;
+    double seed;
+    std::size_t length;
+    if (node.get_value_double(env, args[0], &seed) != ok || !reaction_safe_integer(seed) ||
+        node.get_value_string_utf8(env, args[1], nullptr, 0, &length) != ok) {
+        node.throw_type_error(env, nullptr, "Expected a safe integer seed and string vehicle ID");
+        return nullptr;
+    }
+    try {
+        std::string id(length + 1, '\0');
+        if (node.get_value_string_utf8(env, args[1], id.data(), id.size(), &length) != ok) return nullptr;
+        id.resize(length);
+        const auto traits = junction::world::sample_reaction_traits(static_cast<std::int64_t>(seed), id, {},
+            junction::world::DrawKeys::Engine);
+        return reaction_fields(env, {{"reactionTimeS", traits.reaction_time_s},
+            {"brakeJerkMps3", traits.brake_jerk_mps3}, {"predictionHorizonS", traits.prediction_horizon_s},
+            {"intrusionSpeedThresholdMps", traits.intrusion_speed_threshold_mps},
+            {"sidestepProbability", traits.sidestep_probability}});
+    } catch (...) {
+        node.throw_error(env, nullptr, "Unable to sample reaction traits");
+        return nullptr;
+    }
+}
+
+// v0.9 T2 (test surface): engineStreamUniform(seed, purpose, subjectId, eventKeyJson) -> u of engine_streams.h. The event key is a JSON array
+// of non-empty strings and safe integers >= 0; the result must equal library/behaviour/engine-streams.js engineUniform bit for bit.
+Value JUNCTION_CALL engine_stream_uniform(Env env, CallbackInfo callback) noexcept {
+    const auto& node = api();
+    std::array<Value, 5> args{};
+    if (!read_arguments(env, callback, args, "engineStreamUniform requires a seed, purpose, subject ID and event key JSON")) return nullptr;
+    double seed;
+    if (node.get_value_double(env, args[0], &seed) != ok || !reaction_safe_integer(seed)) {
+        node.throw_type_error(env, nullptr, "Expected a safe integer seed");
+        return nullptr;
+    }
+    try {
+        std::array<std::string, 3> texts;
+        for (std::size_t index = 0; index < texts.size(); ++index) {
+            std::size_t length;
+            if (node.get_value_string_utf8(env, args[index + 1], nullptr, 0, &length) != ok) return nullptr;
+            texts[index].assign(length + 1, '\0');
+            if (node.get_value_string_utf8(env, args[index + 1], texts[index].data(), texts[index].size(), &length) != ok) return nullptr;
+            texts[index].resize(length);
+        }
+        yyjson_doc* doc = yyjson_read(texts[2].data(), texts[2].size(), 0);
+        if (!doc || !yyjson_is_arr(yyjson_doc_get_root(doc))) {
+            yyjson_doc_free(doc);
+            node.throw_type_error(env, nullptr, "Expected an event key JSON array");
+            return nullptr;
+        }
+        std::vector<junction::world::EventKeyPart> key;
+        std::size_t idx = 0, max = 0;
+        yyjson_val* element = nullptr;
+        yyjson_arr_foreach(yyjson_doc_get_root(doc), idx, max, element) {
+            if (yyjson_is_str(element)) key.push_back(junction::world::EventKeyPart::of_text(yyjson_get_str(element)));
+            else if (yyjson_is_uint(element)) key.push_back(junction::world::EventKeyPart::of_count(yyjson_get_uint(element)));
+            else { yyjson_doc_free(doc); node.throw_type_error(env, nullptr, "Event key elements are strings or counts"); return nullptr; }
+        }
+        yyjson_doc_free(doc);
+        return reaction_value(env, junction::world::engine_uniform(static_cast<std::int64_t>(seed), texts[0], texts[1], key));
+    } catch (...) {
+        node.throw_error(env, nullptr, "Unable to draw");
+        return nullptr;
+    }
+}
+
+// v0.9 T2 (test surface): interactionDraw(purpose, seed, id, source, engineKeys) with the legacy (0) or the engine (1) key format.
+Value JUNCTION_CALL interaction_draw_binding(Env env, CallbackInfo callback) noexcept {
+    const auto& node = api();
+    std::array<Value, 6> args{};
+    if (!read_arguments(env, callback, args, "interactionDraw requires a purpose, seed, ID, source and key flag")) return nullptr;
+    double seed, flag;
+    if (node.get_value_double(env, args[1], &seed) != ok || !reaction_safe_integer(seed) ||
+        node.get_value_double(env, args[4], &flag) != ok || (flag != 0.0 && flag != 1.0)) {
+        node.throw_type_error(env, nullptr, "Expected a safe integer seed and a 0 or 1 key flag");
+        return nullptr;
+    }
+    try {
+        std::array<std::string, 3> texts;
+        const std::array<std::size_t, 3> at{0, 2, 3};
+        for (std::size_t index = 0; index < texts.size(); ++index) {
+            std::size_t length;
+            if (node.get_value_string_utf8(env, args[at[index]], nullptr, 0, &length) != ok) return nullptr;
+            texts[index].assign(length + 1, '\0');
+            if (node.get_value_string_utf8(env, args[at[index]], texts[index].data(), texts[index].size(), &length) != ok) return nullptr;
+            texts[index].resize(length);
+        }
+        return reaction_value(env, junction::world::interaction_draw(texts[0], static_cast<std::int64_t>(seed), texts[1], texts[2],
+            flag == 1.0 ? junction::world::DrawKeys::Engine : junction::world::DrawKeys::Legacy));
+    } catch (...) {
+        node.throw_error(env, nullptr, "Unable to draw");
         return nullptr;
     }
 }
@@ -2332,6 +2434,9 @@ extern "C" JUNCTION_EXPORT Value JUNCTION_CALL napi_register_module_v1(Env env, 
         export_method(env, exports, "predictPriorityApproaches", predict_priority_approaches) &&
         export_method(env, exports, "chooseMotorcycleFiltering", choose_motorcycle_filtering) &&
         export_method(env, exports, "sampleReactionTraits", sample_reaction_traits) &&
+        export_method(env, exports, "sampleReactionTraitsEngine", sample_reaction_traits_engine) &&
+        export_method(env, exports, "engineStreamUniform", engine_stream_uniform) &&
+        export_method(env, exports, "interactionDraw", interaction_draw_binding) &&
         export_method(env, exports, "adjustReactionDelay", adjust_reaction_delay) &&
         export_method(env, exports, "perceptionDueNs", perception_due_ns) &&
         export_method(env, exports, "duePerceptions", due_perceptions) &&

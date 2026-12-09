@@ -1,0 +1,181 @@
+{
+ "schema": "v09-sumo-calibration-v1",
+ "dimensions": 14,
+ "budget_per_restart": 1500,
+ "restarts": [
+  {
+   "restart": 1,
+   "evaluations": 1500,
+   "search_objective": 8.063481291616995,
+   "rescored_objective": 8.063481291616995,
+   "seeds": [
+    {
+     "seed": 42,
+     "score": 8.063481291616995
+    },
+    {
+     "seed": 43,
+     "score": 8.092751057306238
+    },
+    {
+     "seed": 44,
+     "score": 8.078691360830687
+    }
+   ],
+   "mean_term_over_seeds_and_clips": {
+    "exit_flow_wape_car": 0.39173789173789175,
+    "exit_flow_wape_motorcycle": 0.4075091575091575,
+    "lead_mae_s": 2.5177748636777775,
+    "headway_median_abs_diff_s": 0.2259295633333249,
+    "headway_w1_s": 0.91919215054907,
+    "travel_time_mae_s": 3.6161642764440862
+   },
+   "collisions": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "at_bound_within_1_percent": [],
+   "x": {
+    "car.tau": 0.6931793577386998,
+    "car.accel": 1.537263588351198,
+    "car.decel": 4.003487250942271,
+    "car.minGap": 2.321489200985525,
+    "car.sigma": 0.4995051618316211,
+    "car.startupDelay": 2.1060114934807643,
+    "car.jmStoplineGap": 1.3352893572300673,
+    "motorcycle.tau": 0.5146757119800895,
+    "motorcycle.accel": 3.542360906326212,
+    "motorcycle.decel": 3.8637377423001453,
+    "motorcycle.minGap": 1.610416120965965,
+    "motorcycle.sigma": 0.26153111190069467,
+    "motorcycle.startupDelay": 2.8044978162506595,
+    "motorcycle.jmStoplineGap": 1.861179558094591
+   }
+  },
+  {
+   "restart": 2,
+   "evaluations": 1500,
+   "search_objective": 8.019309269657688,
+   "rescored_objective": 8.019309269657688,
+   "seeds": [
+    {
+     "seed": 42,
+     "score": 8.385657635933
+    },
+    {
+     "seed": 43,
+     "score": 8.019309269657688
+    },
+    {
+     "seed": 44,
+     "score": 8.361735825196366
+    }
+   ],
+   "mean_term_over_seeds_and_clips": {
+    "exit_flow_wape_car": 0.39173789173789175,
+    "exit_flow_wape_motorcycle": 0.39122914122914126,
+    "lead_mae_s": 2.7413471701222223,
+    "headway_median_abs_diff_s": 0.20618110166665404,
+    "headway_w1_s": 0.9666499044345128,
+    "travel_time_mae_s": 3.5584223677385958
+   },
+   "collisions": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "at_bound_within_1_percent": [
+    "car.minGap"
+   ],
+   "x": {
+    "car.tau": 0.715606540790759,
+    "car.accel": 1.8315467171982163,
+    "car.decel": 2.540293789032603,
+    "car.minGap": 3.7438473180714027,
+    "car.sigma": 0.54172858742686,
+    "car.startupDelay": 2.425892749745799,
+    "car.jmStoplineGap": 1.4723301334779535,
+    "motorcycle.tau": 0.5782901776083236,
+    "motorcycle.accel": 3.7393968862132176,
+    "motorcycle.decel": 2.368301116083785,
+    "motorcycle.minGap": 1.9023638489670702,
+    "motorcycle.sigma": 0.3831917636130129,
+    "motorcycle.startupDelay": 2.613266029075021,
+    "motorcycle.jmStoplineGap": 0.48103934000755544
+   }
+  },
+  {
+   "restart": 3,
+   "evaluations": 1500,
+   "search_objective": 8.235996636603048,
+   "rescored_objective": 8.235996636603048,
+   "seeds": [
+    {
+     "seed": 42,
+     "score": 8.248750883054532
+    },
+    {
+     "seed": 43,
+     "score": 8.267919270060196
+    },
+    {
+     "seed": 44,
+     "score": 8.235996636603048
+    }
+   ],
+   "mean_term_over_seeds_and_clips": {
+    "exit_flow_wape_car": 0.39173789173789175,
+    "exit_flow_wape_motorcycle": 0.5540293040293041,
+    "lead_mae_s": 2.776713866477778,
+    "headway_median_abs_diff_s": 0.2996312198148028,
+    "headway_w1_s": 0.9539416944344438,
+    "travel_time_mae_s": 3.274834953411706
+   },
+   "collisions": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "at_bound_within_1_percent": [
+    "motorcycle.tau"
+   ],
+   "x": {
+    "car.tau": 0.5783811141900514,
+    "car.accel": 1.7938889169694452,
+    "car.decel": 3.303306435628656,
+    "car.minGap": 1.3118223598712575,
+    "car.sigma": 0.5059559986893873,
+    "car.startupDelay": 2.734479031059891,
+    "car.jmStoplineGap": 0.31386036022377084,
+    "motorcycle.tau": 0.5013459280253301,
+    "motorcycle.accel": 2.5470058047492783,
+    "motorcycle.decel": 2.9180244931430934,
+    "motorcycle.minGap": 1.7615370695421007,
+    "motorcycle.sigma": 0.49439161309146584,
+    "motorcycle.startupDelay": 2.6376017129896354,
+    "motorcycle.jmStoplineGap": 0.539438298670575
+   }
+  }
+ ],
+ "restart_objective_mean": 8.106262399292577,
+ "restart_objective_sd": 0.11450336732555313
+}

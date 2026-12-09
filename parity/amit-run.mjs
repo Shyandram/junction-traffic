@@ -280,7 +280,7 @@ const snapLineFraction = row => ({ ...row, line_fraction: Math.round(row.line_fr
  * audits. Cycles are the known-onset green windows; `queued` follows compareAmitSignalAcceptance
  * (research/amit-signal-acceptance.mjs:39-43).
  */
-function assembleRun({ engine, clip, site, dataRole, variant, seed, stepNs, durationTicks, channels, observation, cohort, entries,
+export function assembleRun({ engine, clip, site, dataRole, variant, seed, stepNs, durationTicks, channels, observation, cohort, entries,
   summary, discharge, queue, motion, admissions, pendingAtEnd, collisions, safetyBrakes, framesSha256, startReleases }) {
   const endNs = durationTicks * stepNs;
   // The same stop-line filter as measureAmitSignalDischarge (research/amit-signal-acceptance.mjs:6-10).
@@ -413,7 +413,7 @@ export function g15PackageScenario(clip, { datasetId, insertion, desiredMps, pro
  * and have been built under the locked protocol. A synthetic test package (`synthetic: true`) may not reuse a ledger
  * dataset id and must state its role and its start rule (`start_rule: { jitter_m, window_m }`, no fixture covers it).
  */
-function packageIdentity(scenario, dataRole, protocolPath) {
+export function packageIdentity(scenario, dataRole, protocolPath, purpose = "develop") {
   const g15 = scenario.manifest.closed_loop?.study?.g15;
   if (g15?.schema !== G15_PACKAGE_SCHEMA || !id(g15.clip) || !id(g15.site))
     throw new Error("G15 run: not a G15 package (closed_loop.study.g15 is missing; build it with node parity/cli.mjs package)");
@@ -426,7 +426,7 @@ function packageIdentity(scenario, dataRole, protocolPath) {
     return { clip: g15.clip, site: g15.site, dataRole, g15 };
   }
   if (g15.dataset_id !== `amit-${g15.clip}`) throw new Error(`G15 run: package dataset ${g15.dataset_id} does not match clip ${g15.clip}`);
-  assertUsable(ledger, g15.dataset_id, "develop");
+  assertUsable(ledger, g15.dataset_id, purpose);
   const role = ledger.datasets.find(d => d.id === g15.dataset_id).role;
   if (dataRole !== undefined && dataRole !== role) throw new Error(`G15 run: dataRole ${dataRole} differs from the ledger role ${role} of ${g15.dataset_id}`);
   const locked = protocolSha256(protocolPath);
@@ -435,12 +435,13 @@ function packageIdentity(scenario, dataRole, protocolPath) {
 }
 
 /** The start rule of a model run's package (startOptions); a synthetic package's own start_rule. */
-function modelStartOptions(identity, channelSpec) {
-  const rule = identity.g15.synthetic === true ? { jitterM: identity.g15.start_rule.jitter_m, windowM: identity.g15.start_rule.window_m } : {};
+export function modelStartOptions(identity, channelSpec) {
+  // v0.9 T23: a holdout package carries its own start rule (no per-site fixture covers a holdout site); absent => the fixtures, as before.
+  const rule = identity.g15.synthetic === true || identity.g15.start_rule !== undefined ? { jitterM: identity.g15.start_rule.jitter_m, windowM: identity.g15.start_rule.window_m } : {};
   return startOptions(channelSpec, identity.clip, { model: true, ...rule });
 }
 
-function channelsFor(site, channels) {
+export function channelsFor(site, channels) {
   if (channels !== undefined) return channels;
   const row = JSON.parse(readFileSync(CHANNELS_PATH, "utf8"))[site];
   if (!row) throw new Error(`G15 channels: no entry for site ${site}`);
@@ -448,7 +449,7 @@ function channelsFor(site, channels) {
 }
 
 /** Manifest overrides of an experiment group: `null` unsets a field (protocol.experiment_value_forms). */
-function applyClosedLoop(closedLoop, overrides) {
+export function applyClosedLoop(closedLoop, overrides) {
   for (const [key, value] of Object.entries(overrides ?? {})) {
     if (value === null) delete closedLoop[key];
     else closedLoop[key] = structuredClone(value);
@@ -464,21 +465,21 @@ export function modelCollisionAudit() {
   return createCorridorFootprintAudit({ includeMovements: true, includeSameSection: true });
 }
 
-const monitoringLines = observation => [
+export const monitoringLines = observation => [
   { ...observation.upstream, id: "entry", signal_group_id: observation.signal_group_id },
   { ...observation.stop, id: "stop", signal_group_id: observation.signal_group_id },
   { ...observation.exit_line, id: "exit" }];
 
 /** Records after their agent's entry crossing (prepareClip's cohort rule, research/amit-calibration.mjs). */
-function cohortOf(records) {
+export function cohortOf(records) {
   const entries = records.filter(record => record.line_id === "entry");
   const entryByAgent = new Map(entries.map(entry => [entry.agent_id, entry.time_ns]));
   return { entries, cohort: records.filter(record => entryByAgent.get(record.agent_id) <= record.time_ns) };
 }
 
-const byRequest = (a, b) => a.request_s - b.request_s || compareIds(a.agent_id, b.agent_id);
+export const byRequest = (a, b) => a.request_s - b.request_s || compareIds(a.agent_id, b.agent_id);
 
-function fieldEntry(g15, agentId) {
+export function fieldEntry(g15, agentId) {
   const value = g15.field_entry_mps?.[agentId];
   return finite(value) ? value : null;
 }
@@ -569,7 +570,7 @@ const SUMO_VARIANT_KEYS = ["name", "depart_speed", "vtype", "vtype_distribution"
  * null (SUMO reports no binding rule). collisions is statistic-output `safety collisions` (R8); safety_brakes is null;
  * frames_sha256 hashes the FCD from <fcd-export> on.
  */
-export async function sumoRun(packageManifestPath, { variant, seed, dataRole, channels, protocolPath } = {}) {
+export async function sumoRun(packageManifestPath, { variant, seed, dataRole, channels, protocolPath, purpose = "develop" } = {}) {
   loadLockedProtocol(protocolPath === undefined ? {} : { protocolPath });
   if (!Number.isSafeInteger(seed)) throw new Error("G15 SUMO run: needs an integer seed");
   if (variant === null || typeof variant !== "object" || Array.isArray(variant))
@@ -580,7 +581,7 @@ export async function sumoRun(packageManifestPath, { variant, seed, dataRole, ch
   if (!id(spec.name)) throw new Error("G15 SUMO run: the variant needs a name");
   checkVtypeDistribution(spec);
   const scenario = await loadCorridorScenario(packageManifestPath);
-  const identity = packageIdentity(scenario, dataRole, protocolPath);
+  const identity = packageIdentity(scenario, dataRole, protocolPath, purpose);
   if (identity.g15.insertion !== undefined && identity.g15.insertion !== "line12")
     throw new Error(`G15 SUMO run: SUMO runs the line12 package only (protocol.packages.sumo); got ${identity.g15.insertion}`);
   const channelSpec = channelsFor(identity.site, channels);

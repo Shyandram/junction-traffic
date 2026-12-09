@@ -1,0 +1,113 @@
+{
+  "schema": "v09-ankeng-scene-audit-sumo-baseline-1",
+  "day": "ankeng-2025-04-14",
+  "engine": "sumo",
+  "sumo_version": "Eclipse SUMO sumo 1.28.0",
+  "seed": 42,
+  "scored_minutes": 47,
+  "station_scored_volume": {
+    "merge-section": 2446,
+    "downstream": 2447
+  },
+  "accounting": {
+    "requests": 3855,
+    "inserted": 3041,
+    "completed": 2602,
+    "queued_at_end": 814,
+    "on_road_at_end": 439,
+    "teleports": 0,
+    "collisions": 0,
+    "emergency_stops": 0,
+    "by_source": {
+      "mainline-inlet": {
+        "requests": 2240,
+        "inserted": 2151,
+        "completed": 2021,
+        "queued_at_end": 89,
+        "on_road_at_end": 130
+      },
+      "ramp-ws": {
+        "requests": 863,
+        "inserted": 271,
+        "completed": 196,
+        "queued_at_end": 592,
+        "on_road_at_end": 75
+      },
+      "ramp-es": {
+        "requests": 752,
+        "inserted": 619,
+        "completed": 385,
+        "queued_at_end": 133,
+        "on_road_at_end": 234
+      }
+    },
+    "by_entry_lane": {
+      "ankeng-before-0": {
+        "requests": 844,
+        "inserted": 844,
+        "completed": 816,
+        "queued_at_end": 0,
+        "on_road_at_end": 28,
+        "passages_including_warmup": {
+          "merge-section": 829,
+          "downstream": 817
+        }
+      },
+      "ankeng-before-1": {
+        "requests": 686,
+        "inserted": 686,
+        "completed": 664,
+        "queued_at_end": 0,
+        "on_road_at_end": 22,
+        "passages_including_warmup": {
+          "merge-section": 675,
+          "downstream": 664
+        }
+      },
+      "ankeng-ramp-ws-0": {
+        "requests": 863,
+        "inserted": 271,
+        "completed": 196,
+        "queued_at_end": 592,
+        "on_road_at_end": 75,
+        "passages_including_warmup": {
+          "merge-section": 199,
+          "downstream": 196
+        }
+      },
+      "ankeng-before-2": {
+        "requests": 710,
+        "inserted": 621,
+        "completed": 541,
+        "queued_at_end": 89,
+        "on_road_at_end": 80,
+        "passages_including_warmup": {
+          "merge-section": 554,
+          "downstream": 542
+        }
+      },
+      "ankeng-ramp-es-0": {
+        "requests": 387,
+        "inserted": 387,
+        "completed": 253,
+        "queued_at_end": 0,
+        "on_road_at_end": 134,
+        "passages_including_warmup": {
+          "merge-section": 259,
+          "downstream": 253
+        }
+      },
+      "ankeng-ramp-es-1": {
+        "requests": 365,
+        "inserted": 232,
+        "completed": 132,
+        "queued_at_end": 133,
+        "on_road_at_end": 100,
+        "passages_including_warmup": {
+          "merge-section": 135,
+          "downstream": 132
+        }
+      }
+    }
+  }
+}

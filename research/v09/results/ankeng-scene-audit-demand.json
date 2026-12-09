@@ -1,0 +1,226 @@
+{
+  "schema": "v09-ankeng-scene-audit-demand-1",
+  "day": "ankeng-2025-04-14",
+  "windows": 1,
+  "demand": {
+    "window": {
+      "start_minute_index": 0,
+      "minutes": 51,
+      "scored_minutes": 47
+    },
+    "requests": 3855,
+    "requests_after_warmup": 3571,
+    "requests_by_class": {
+      "S": 3567,
+      "L": 216,
+      "T": 72
+    },
+    "requests_by_type": {
+      "car": 3567,
+      "heavy_vehicle": 216,
+      "articulated_vehicle": 72
+    },
+    "entries": {
+      "mainline-inlet/ankeng-before-0": {
+        "requests": 844,
+        "by_class": {
+          "S": 833,
+          "L": 10,
+          "T": 1
+        },
+        "minutes_with_requests": 51,
+        "mean_desired_mps": 14.76,
+        "mean_entry_speed_mps": 8.44,
+        "fallback_speed_requests": 0
+      },
+      "mainline-inlet/ankeng-before-1": {
+        "requests": 686,
+        "by_class": {
+          "S": 559,
+          "L": 83,
+          "T": 44
+        },
+        "minutes_with_requests": 51,
+        "mean_desired_mps": 15.37,
+        "mean_entry_speed_mps": 9.94,
+        "fallback_speed_requests": 0
+      },
+      "ramp-ws/ankeng-ramp-ws-0": {
+        "requests": 863,
+        "by_class": {
+          "S": 828,
+          "L": 27,
+          "T": 8
+        },
+        "minutes_with_requests": 51,
+        "mean_desired_mps": 14,
+        "mean_entry_speed_mps": 4.54,
+        "fallback_speed_requests": 0
+      },
+      "mainline-inlet/ankeng-before-2": {
+        "requests": 710,
+        "by_class": {
+          "S": 644,
+          "L": 52,
+          "T": 14
+        },
+        "minutes_with_requests": 51,
+        "mean_desired_mps": 15.18,
+        "mean_entry_speed_mps": 10.24,
+        "fallback_speed_requests": 0
+      },
+      "ramp-es/ankeng-ramp-es-0": {
+        "requests": 387,
+        "by_class": {
+          "S": 370,
+          "L": 17
+        },
+        "minutes_with_requests": 51,
+        "mean_desired_mps": 14,
+        "mean_entry_speed_mps": 1.52,
+        "fallback_speed_requests": 0
+      },
+      "ramp-es/ankeng-ramp-es-1": {
+        "requests": 365,
+        "by_class": {
+          "S": 333,
+          "L": 27,
+          "T": 5
+        },
+        "minutes_with_requests": 51,
+        "mean_desired_mps": 14,
+        "mean_entry_speed_mps": 1.51,
+        "fallback_speed_requests": 0
+      }
+    },
+    "field_stations": {
+      "mainline-inlet": {
+        "lanes": {
+          "0": {
+            "all_minutes_volume": 844,
+            "scored_minutes_volume": 778,
+            "scored_null_minutes": 0,
+            "scored_mean_speed_kph": 28.7
+          },
+          "1": {
+            "all_minutes_volume": 686,
+            "scored_minutes_volume": 634,
+            "scored_null_minutes": 0,
+            "scored_mean_speed_kph": 33.1
+          },
+          "2": {
+            "all_minutes_volume": 710,
+            "scored_minutes_volume": 667,
+            "scored_null_minutes": 0,
+            "scored_mean_speed_kph": 34.7
+          }
+        },
+        "all_minutes_volume": 2240,
+        "scored_minutes_volume": 2079,
+        "scored_paired_minutes": 47
+      },
+      "ramp-ws": {
+        "lanes": {
+          "0": {
+            "all_minutes_volume": 863,
+            "scored_minutes_volume": 796,
+            "scored_null_minutes": 0,
+            "scored_mean_speed_kph": 16.2
+          }
+        },
+        "all_minutes_volume": 863,
+        "scored_minutes_volume": 796,
+        "scored_paired_minutes": 47
+      },
+      "ramp-es": {
+        "lanes": {
+          "0": {
+            "all_minutes_volume": 387,
+            "scored_minutes_volume": 358,
+            "scored_null_minutes": 0,
+            "scored_mean_speed_kph": 5.4
+          },
+          "1": {
+            "all_minutes_volume": 365,
+            "scored_minutes_volume": 338,
+            "scored_null_minutes": 0,
+            "scored_mean_speed_kph": 5.5
+          }
+        },
+        "all_minutes_volume": 752,
+        "scored_minutes_volume": 696,
+        "scored_paired_minutes": 47
+      },
+      "merge-section": {
+        "lanes": {
+          "0": {
+            "all_minutes_volume": 1210,
+            "scored_minutes_volume": 1110,
+            "scored_null_minutes": 0,
+            "scored_mean_speed_kph": 26.2
+          },
+          "1": {
+            "all_minutes_volume": 1175,
+            "scored_minutes_volume": 1081,
+            "scored_null_minutes": 0,
+            "scored_mean_speed_kph": 27.9
+          },
+          "2": {
+            "all_minutes_volume": 875,
+            "scored_minutes_volume": 812,
+            "scored_null_minutes": 0,
+            "scored_mean_speed_kph": 15.1
+          },
+          "3": {
+            "all_minutes_volume": 674,
+            "scored_minutes_volume": 611,
+            "scored_null_minutes": 0,
+            "scored_mean_speed_kph": 17.7
+          }
+        },
+        "all_minutes_volume": 3934,
+        "scored_minutes_volume": 3614,
+        "scored_paired_minutes": 47
+      },
+      "downstream": {
+        "lanes": {
+          "0": {
+            "all_minutes_volume": 1343,
+            "scored_minutes_volume": 1231,
+            "scored_null_minutes": 0,
+            "scored_mean_speed_kph": 46.9
+          },
+          "1": {
+            "all_minutes_volume": 1284,
+            "scored_minutes_volume": 1167,
+            "scored_null_minutes": 0,
+            "scored_mean_speed_kph": 43.6
+          },
+          "2": {
+            "all_minutes_volume": 1249,
+            "scored_minutes_volume": 1139,
+            "scored_null_minutes": 0,
+            "scored_mean_speed_kph": 42.9
+          }
+        },
+        "all_minutes_volume": 3876,
+        "scored_minutes_volume": 3537,
+        "scored_paired_minutes": 47
+      }
+    },
+    "conservation": {
+      "inlet_sum_all_minutes": 3855,
+      "inlet_sum_scored_minutes": 3571,
+      "merge_section_scored": 3614,
+      "downstream_scored": 3537,
+      "merge_section_all": 3934,
+      "downstream_all": 3876,
+      "inlet_over_downstream_scored": 1.0096,
+      "inlet_over_merge_scored": 0.9881,
+      "merge_over_downstream_scored": 1.0218,
+      "field_downstream_rate_vph": 4515,
+      "field_merge_rate_vph": 4614,
+      "demand_rate_vph_all_minutes": 4535
+    }
+  }
+}

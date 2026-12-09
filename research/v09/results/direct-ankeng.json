@@ -1,0 +1,180 @@
+{
+  "schema": "v09-direct-ankeng-v1",
+  "day": "ankeng-2025-04-14",
+  "purpose": "fit",
+  "minutes": 51,
+  "stations": {
+    "upstream-reference": {
+      "lane_minutes": 153,
+      "with_speed": 153,
+      "free_flow": 15,
+      "speed_mps_all": {
+        "n": 153,
+        "p10": 23.055555555555554,
+        "p50": 25.555555555555554,
+        "p90": 27.5
+      },
+      "speed_mps_free": {
+        "n": 15,
+        "p10": 25.555555555555554,
+        "p50": 27.22222222222222,
+        "p90": 28.166666666666664
+      },
+      "volume_per_lane_minute": {
+        "n": 153,
+        "p10": 13,
+        "p50": 18,
+        "p90": 24
+      },
+      "occupancy_pct": {
+        "n": 153,
+        "p10": 5,
+        "p50": 9,
+        "p90": 13
+      }
+    },
+    "mainline-inlet": {
+      "lane_minutes": 153,
+      "with_speed": 153,
+      "free_flow": 47,
+      "speed_mps_all": {
+        "n": 153,
+        "p10": 3.0555555555555554,
+        "p50": 6.944444444444445,
+        "p90": 18.777777777777786
+      },
+      "speed_mps_free": {
+        "n": 47,
+        "p10": 2.5,
+        "p50": 10.833333333333334,
+        "p90": 19.555555555555554
+      },
+      "volume_per_lane_minute": {
+        "n": 153,
+        "p10": 11,
+        "p50": 14,
+        "p90": 19
+      },
+      "occupancy_pct": {
+        "n": 153,
+        "p10": 15.200000000000001,
+        "p50": 53,
+        "p90": 85.80000000000001
+      }
+    },
+    "ramp-ws": {
+      "lane_minutes": 51,
+      "with_speed": 51,
+      "free_flow": 5,
+      "speed_mps_all": {
+        "n": 51,
+        "p10": 3.333333333333333,
+        "p50": 4.444444444444445,
+        "p90": 5.555555555555555
+      },
+      "speed_mps_free": {
+        "n": 5,
+        "p10": 3.611111111111111,
+        "p50": 3.888888888888889,
+        "p90": 4.444444444444445
+      },
+      "volume_per_lane_minute": {
+        "n": 51,
+        "p10": 13,
+        "p50": 17,
+        "p90": 20
+      },
+      "occupancy_pct": {
+        "n": 51,
+        "p10": 69,
+        "p50": 79,
+        "p90": 87
+      }
+    },
+    "ramp-es": {
+      "lane_minutes": 102,
+      "with_speed": 102,
+      "free_flow": 100,
+      "speed_mps_all": {
+        "n": 102,
+        "p10": 1.1111111111111112,
+        "p50": 1.3888888888888888,
+        "p90": 1.9166666666666683
+      },
+      "speed_mps_free": {
+        "n": 100,
+        "p10": 1.1111111111111112,
+        "p50": 1.3888888888888888,
+        "p90": 1.6666666666666665
+      },
+      "volume_per_lane_minute": {
+        "n": 102,
+        "p10": 5,
+        "p50": 7,
+        "p90": 9
+      },
+      "occupancy_pct": {
+        "n": 102,
+        "p10": 86,
+        "p50": 94,
+        "p90": 99
+      }
+    },
+    "merge-section": {
+      "lane_minutes": 204,
+      "with_speed": 204,
+      "free_flow": 21,
+      "speed_mps_all": {
+        "n": 204,
+        "p10": 3.0555555555555554,
+        "p50": 5.555555555555555,
+        "p90": 8.61111111111111
+      },
+      "speed_mps_free": {
+        "n": 21,
+        "p10": 2.7777777777777777,
+        "p50": 4.444444444444445,
+        "p90": 7.222222222222222
+      },
+      "volume_per_lane_minute": {
+        "n": 204,
+        "p10": 12.3,
+        "p50": 19,
+        "p90": 27
+      },
+      "occupancy_pct": {
+        "n": 204,
+        "p10": 53.6,
+        "p50": 79,
+        "p90": 91
+      }
+    },
+    "downstream": {
+      "lane_minutes": 153,
+      "with_speed": 153,
+      "free_flow": 0,
+      "speed_mps_all": {
+        "n": 153,
+        "p10": 8.88888888888889,
+        "p50": 12.777777777777777,
+        "p90": 15
+      },
+      "speed_mps_free": {
+        "n": 0
+      },
+      "volume_per_lane_minute": {
+        "n": 153,
+        "p10": 22,
+        "p50": 25,
+        "p90": 29
+      },
+      "occupancy_pct": {
+        "n": 153,
+        "p10": 36,
+        "p50": 42,
+        "p90": 56
+      }
+    }
+  },
+  "note": "lane-minute means: the scenario sets each vehicle's desired speed from the VD lane-minute speed (vd_origin), so the factor's centre is 1 by construction and the vehicle spread is not in the data"
+}

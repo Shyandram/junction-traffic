@@ -336,7 +336,7 @@
 
 ## 七、出處登錄提案
 
-以下依 `library/README.md` 的 `sources` 形狀，只收這次實際打開的。`retrieved` 都是 2026-11-26。**這個區塊不進 `library/data/`**，G27 階段 1b 整合時才加。沿用的既有出處不重複列（見表後）。
+以下依 `library/README.md` 的 `sources` 形狀，只收這次實際打開的。`retrieved` 都是 2026-11-26。**這個區塊原本不進 `library/data/`**；v0.9 T8（2026-12-09）已把它寫進 `library/data/v2/sources.js`（參數集 `library-v2`，預設關，引擎不讀，見第九節）。沿用的既有出處不重複列（見表後）。
 
 ```js
 export const PROPOSED_SOURCES = [
@@ -529,3 +529,25 @@ export const PROPOSED_SOURCES = [
 - 換算減速度都用 `v²/2s`，單位換算與逐次計算用 Python 重算過一遍（g = 9.80665 m/s²）。
 - 轉彎半徑的圖片讀數（NLMA 圖 1.1 到 1.6）：已用 R 與軸距的自行車幾何交叉驗證 P 與 BUS 兩張；SU、WB12、WB15、WB18 的 MIN 與 MAX 只讀了圖，沒有第二來源。
 - 沒有取得的出處與嘗試過的失敗路徑，列在第六節與第七節末。
+
+## 九、寫進參數集 library-v2（v0.9 T8，2026-12-09）
+
+本筆記的有出處值與 T8 新讀的來源，寫成參數集 `library-v2`（`library/v2.js`、`library/data/v2/`）。**預設關**：`library/index.js` 與 `library/data/index.js` 都不匯入它，引擎讀的值一個都沒變；需要先驗的程式要自己匯入 `library/v2.js`。每一列記出處、頁或表（locator）、閱讀等級、讀取日期，以及量的定義（`basis`：`v2s` 是 v²/2s 含建立時間，`steady` 是穩態，`mfdd` 是法規 MFDD，`rider_achieved` 是騎士達到的值，另有加速度與間距的定義，彼此不換算、不混用）。只讀到搜尋摘錄的數字沒有進任何列。總覽與 N-001 十八格的結果見 `docs/superpowers/research/2026-12-09-v09-g7-sources.md`。
+
+T8 重讀原文的來源（2026-12-09，curl 取原檔再讀）：NHTSA 2001 公告（六個組平均距離全部相符）、Altoona XD40（煞車四個平均距離與第 4.1 節加速時間）、SAE 2009-01-2918（Table C、E 的穩態逐次值與筆記相符）、auto-data 的 Corolla E210、Corolla Cross、VW T6.1 三頁。T8 新增來源：清奈 UAV 軌跡的停止最小間距（arXiv 預印本）、印度號誌進口道加速與減速（Periodica Polytechnica，CC BY）、Parkin 與 Rotheram 的自行車加速度（只有摘要）、Gogoro S1 廠商規格、一個無出處的重載卡車加速度教學頁（第二手）。
+
+**新增的衝突與定義提醒**（不調和，只記錄）：
+
+| 項目 | 一邊 | 另一邊 | 處理 |
+| --- | --- | --- | --- |
+| 小客車最大煞車 | N-001 現值 4.0 m/s² | NHTSA 十輛車乾路 v²/2s 平均 6.84 至 8.33（類別中心 7.79） | 現值低於任何一組乾路平均；引擎的 `braking` 是否就是 D12 的「物理能力」要由 T13 與 T15 前確認；v2 只給先驗，不改現值 |
+| 小客車加速度 | 全油門 0 至 100 km/h 平均 2.31 至 2.78（auto-data 轉載廠商值） | 印度號誌進口道加速階段平均 0.485（24 個進口道平均 0.35 至 0.64） | 定義不同（全油門與一般駕駛），差 5 倍不是衝突；分列為兩個 basis |
+| 自行車加速度 | 引擎現值 1.0 m/s² | Parkin 摘要：加速階段平均 0.231（平均 26 s） | 前者是峰值語意，後者是階段平均，不能直接比；v2 列為 reference_only |
+| 二輪車加速度 | 引擎現值 3.0 | Gogoro S1 0 至 50 km/h 3.7 s（平均 3.75，Super Boost，廠商自測） | 高性能車的最佳模式，不是典型值；reference_only |
+| 靜止間距 | 引擎現值 car 1.7、motorcycle 0.7、heavy 2.5 | 清奈：car 中位 1.32、mean 1.46；二輪 mean 0.73；HCV n = 11 mean 0.83 | car、二輪給先驗（印度單一地點，位置誤差 0.24 m 與值同量級）；HCV 只當參考 |
+| 公車與聯結車的煞車基準 | 公車 v²/2s（含建立時間） | 聯結車穩態（不含建立時間） | basis 分開記；同一 N-001 的 b 欄內三種定義並存，擬合前要決定用哪一種，不能直接比較 |
+| 輕商用與重商用車 | 清奈 LCV n = 19、HCV n = 11 | 作者自己說太少不估計分布 | 只當參考 |
+
+0.92 不再當全車種共用值的做法：`library-v2` 把 0.92 記成「引擎現值、沒有出處」（`grip-engine-current-0.92`），並依類別給有出處的範圍：小客車級 0.73 至 0.96（推導，含 0.92，但不是它的出處）、機車下限約 0.70、聯結車實測只到 0.52 至 0.57（煞車力矩受限，不受摩擦限制）、公車與單體大貨車沒有可比的 PFC。
+
+`unavailable` 的項目與搜尋過的路徑列在 `docs/superpowers/research/2026-12-09-v09-g7-sources.md`。

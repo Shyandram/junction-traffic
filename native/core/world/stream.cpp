@@ -1510,6 +1510,32 @@ yyjson_mut_val* build_events(yyjson_mut_doc* doc, const std::vector<WorldEvent>&
             yyjson_mut_obj_add_strcpy(doc, obj, "all_way_stop_id", ev.all_way_stop_id.c_str());
         }
         if (ev.stopped_ticks > 0) yyjson_mut_obj_add_sint(doc, obj, "stopped_ticks", ev.stopped_ticks);
+        if (ev.has_yellow) {  // v0.9 T12
+            if (ev.type == "yellow_decision") {
+                yyjson_mut_obj_add_real(doc, obj, "speed_mps", clean_zero(ev.yd_speed_mps));
+                yyjson_mut_obj_add_real(doc, obj, "distance_m", clean_zero(ev.yd_distance_m));
+                yyjson_mut_obj_add_real(doc, obj, "braking_distance_m", clean_zero(ev.yd_stop_distance_m));
+                yyjson_mut_obj_add_real(doc, obj, "time_to_line_s", clean_zero(ev.yd_ttl_s));
+                if (ev.reason == "critical_time") yyjson_mut_obj_add_real(doc, obj, "critical_time_s", clean_zero(ev.yd_critical_s));
+            }
+        }
+        if (ev.has_queue_start) {  // v0.9 T11
+            if (ev.type == "queue_start_position") {
+                yyjson_mut_obj_add_sint(doc, obj, "green_tick", ev.qs_green_tick);
+                yyjson_mut_obj_add_sint(doc, obj, "position", ev.qs_position);
+                yyjson_mut_obj_add_strcpy(doc, obj, "position_group", ev.qs_group.c_str());
+                if (ev.qs_has_leader) yyjson_mut_obj_add_strcpy(doc, obj, "leader_id", ev.qs_leader_id.c_str());
+                else yyjson_mut_obj_add_null(doc, obj, "leader_id");
+                yyjson_mut_obj_add_real(doc, obj, "delay_s", clean_zero(ev.qs_delay_s));
+            }
+            if (ev.type == "queue_start_release") {
+                yyjson_mut_obj_add_strcpy(doc, obj, "base", ev.qs_base.c_str());
+                yyjson_mut_obj_add_sint(doc, obj, "base_tick", ev.qs_base_tick);
+                yyjson_mut_obj_add_sint(doc, obj, "ready_tick", ev.qs_ready_tick);
+            } else {
+                yyjson_mut_obj_add_sint(doc, obj, "delay_ticks", ev.qs_delay_ticks);
+            }
+        }
         if (!ev.roadside_stop_kind.empty()) {
             yyjson_mut_obj_add_strcpy(doc, obj, "roadside_stop_kind", ev.roadside_stop_kind.c_str());
         }
@@ -1581,6 +1607,7 @@ yyjson_mut_val* build_events(yyjson_mut_doc* doc, const std::vector<WorldEvent>&
             yyjson_mut_obj_add_real(doc, obj, "speed_before_mps", clean_zero(ev.speed_before_mps));
             yyjson_mut_obj_add_real(doc, obj, "capability_mps2", clean_zero(ev.braking_limit_mps2));
             yyjson_mut_obj_add_real(doc, obj, "contact_room_m", clean_zero(ev.contact_room_m));
+            if (!ev.light.empty()) yyjson_mut_obj_add_strcpy(doc, obj, "light", ev.light.c_str());
         }
         if (ev.yield_gap_m) yyjson_mut_obj_add_real(doc, obj, "gap_m", clean_zero(*ev.yield_gap_m));
         if (ev.yield_gap_s) yyjson_mut_obj_add_real(doc, obj, "gap_s", clean_zero(*ev.yield_gap_s));

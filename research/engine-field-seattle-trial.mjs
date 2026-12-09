@@ -95,15 +95,20 @@ export function seattleScene(input, name, policy) {
   };
 }
 
-function simulate(input, name, policy) {
+/**
+ * One Junction run of a case. v0.9 T23: `closedLoop` is merged into the scene's closed_loop and `makeWorld(scene)` (default: the JS CorridorWorld) may return another
+ * world with reset() and step() (research/v09/core-world.mjs: the C++ core CLI); `backend` names it. Absent options: unchanged.
+ */
+export async function simulate(input, name, policy, { closedLoop, makeWorld = () => new CorridorWorld(), backend } = {}) {
   const scene = seattleScene(input, name, policy);
+  if (closedLoop) scene.manifest.closed_loop = { ...scene.manifest.closed_loop, ...closedLoop };
   const g = input.geometry;
   const bindings = NAMES.map((id, index) => ({ id, lanes: Array.from({ length: 3 + index }, (_, i) => ({
     id: String(i), lane_id: `${index ? "tail" : "approach"}-${i}`,
     line_m: [[g[id], y(i) - WIDTH / 2, 0], [g[id], y(i) + WIDTH / 2, 0]], direction_xy: [1, 0],
   })) }));
   const vd = createSimVdObserver(scene, bindings);
-  const world = new CorridorWorld();
+  const world = await makeWorld(scene);
   const minutes = Array.from({ length: input.duration_s / 60 }, () => ({ peak_stopped: 0, peak_pending: 0,
     occupied: { upstream: Array(3).fill(0), downstream: Array(4).fill(0) } }));
   const flags = { upstream: [false, false, false], downstream: [false, false, false, false] };
@@ -136,7 +141,8 @@ function simulate(input, name, policy) {
     minute.peak_stopped = Math.max(minute.peak_stopped,
       observation.agents.filter(agent => agent.lane_id?.startsWith("approach-") && Math.abs(agent.velocity_mps[0]) < 0.1).length);
   }
-  return { backend: nativeCore ? "junction-cpp" : "junction-js", variant: name, demand_sha256: input.demand_sha256,
+  world.close?.();
+  return { backend: backend ?? (nativeCore ? "junction-cpp" : "junction-js"), variant: name, demand_sha256: input.demand_sha256,
     accounting: { requested, completed, active: observation.agents.length, pending: requested - completed - observation.agents.length,
       lane_changes: changes },
     gap_policy: policy === undefined ? "default" : "relative-braking-v1",
@@ -155,5 +161,5 @@ if (import.meta.main) {
   requireValid(mode === "demand" || (mode === "simulate" && Object.hasOwn(CASES, variant) && (policy === undefined || ["relative", "compact", "progress"].includes(policy))),
     "Usage: node engine-field-seattle-trial.mjs demand MATCHED.json | simulate DEMAND.json open|one|two [relative|compact|progress]");
   const data = JSON.parse(await readFile(path, "utf8"));
-  console.log(JSON.stringify(mode === "demand" ? compile(data) : simulate(data, variant, policy), null, 2));
+  console.log(JSON.stringify(mode === "demand" ? compile(data) : await simulate(data, variant, policy), null, 2));
 }
