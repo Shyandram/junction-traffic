@@ -6,7 +6,7 @@
  },
  "duration_s": 600,
  "note": "frames_sha256 of a core session with the Studio defaults; changes need a pin, a reason and the controller's approval (plan T13 Step 1)",
- "v10_repin": "2026-12-10: crash/* and junction/* re-pinned for the v10 default (closed_loop.motorcycle_lateral absent = on; the Studio sandbox carries motorcycles). narrow/* and obstacle/* are unchanged. Reason and before/after: docs/superpowers/research/2026-12-10-v10-motorcycle-lateral.md and the v10 T3b commit. package_sha256 keeps its v0.6 value: the exporter output is unchanged (the default is an absent key), and studio/builder/sandbox-package-v07.test.mjs compares it.",
+ "v10_repin": "2026-12-10: crash/* and junction/* re-pinned for the v10 default (closed_loop.motorcycle_lateral absent = on; the Studio sandbox carries motorcycles). narrow/* and obstacle/* are unchanged. Reason and before/after: docs/superpowers/research/2026-12-10-v10-motorcycle-lateral.md and the v10 T3b commit. package_sha256 keeps its v0.6 value: the exporter output is unchanged (the default is an absent key), and studio/builder/sandbox-package-v07.test.mjs compares it. v10 fix (2026-12-10): junction/seed-1..3 re-pinned again for the rider-goes-on-with-its-offset fix (no end gate at the stop line, box room in the vehicle's own band); package_sha256 stays the v0.6 value. crash/*, narrow/*, obstacle/* unchanged. Contacts and completed trips before/after: docs/superpowers/research/2026-12-10-v10-motorcycle-lateral.md.",
  "runs": {
   "crash/seed-1": {
    "scenario": "crash",
@@ -50,11 +50,11 @@
    "frames": 6001,
    "tick": 6000,
    "package_sha256": "b6892ff1e8749805dd21f499be0a7d7c8d455f90b63749b6d4d199c2202b5fea",
-   "frames_sha256": "03cc3de308613d16b3a8f9e7033d86d38b84fb0b6065c5a657ec154c41ab1d44",
-   "completed": 129,
-   "longest_gap_s": 21.1,
-   "contacts": 0,
-   "tolerated_touch": 0
+   "frames_sha256": "94e12bff4252d6f94797cba8eff41e053f44a986be4168f684aa945d3cbd3621",
+   "completed": 64,
+   "longest_gap_s": 177.6,
+   "contacts": 4,
+   "tolerated_touch": 3
   },
   "junction/seed-2": {
    "scenario": "junction",
@@ -62,11 +62,11 @@
    "frames": 6001,
    "tick": 6000,
    "package_sha256": "d71b7b69ef9ff4979cdc64e07805de38decda3e1ba0bfa4c45ff31242e8483f9",
-   "frames_sha256": "9ab9b933b4b10f963456048d754ba183b28ff093742c2d8c558e79ccbb6f37d3",
-   "completed": 108,
-   "longest_gap_s": 30.7,
-   "contacts": 2,
-   "tolerated_touch": 0
+   "frames_sha256": "95d2686b039700cd39cea3d1d5d77b845ad29801eff5dd92f875ae0dca90ea9f",
+   "completed": 65,
+   "longest_gap_s": 209.1,
+   "contacts": 3,
+   "tolerated_touch": 3
   },
   "junction/seed-3": {
    "scenario": "junction",
@@ -74,11 +74,11 @@
    "frames": 6001,
    "tick": 6000,
    "package_sha256": "a759e1d92f95fd42bcda4c90b566eed19e843f1781a61b79c0dace8214aeda70",
-   "frames_sha256": "406faaf969525c0227de062a6cf86b41b98d431130ad3cf00f223317e3bea11a",
-   "completed": 116,
-   "longest_gap_s": 25.4,
-   "contacts": 0,
-   "tolerated_touch": 0
+   "frames_sha256": "29d9f3507a056565e437d5d69ea83842325b730507b813470fe04c6ba096ea39",
+   "completed": 96,
+   "longest_gap_s": 48.2,
+   "contacts": 4,
+   "tolerated_touch": 5
   },
   "narrow/seed-1": {
    "scenario": "narrow",

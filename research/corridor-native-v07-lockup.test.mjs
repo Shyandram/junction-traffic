@@ -27,7 +27,8 @@ test("v07 the lockup package loads in the core and two runs of the same seed giv
 test("v07 positive control: the constructed stall package is flagged by lockupMetrics as a 300 s stall", { skip: !cli }, async () => {
   // PC-B (K-237): one vehicle per exit lane held at speed 0 from 60 s on. The measurement must report the global stall and a stall on
   // every approach; the cause is recorded, not asserted.
-  const control = await positiveControl({ cli, name: "pcB", dir: scratch() });
+  // v10 fix: the control is about the measurement, not the lateral default; with the default a contact in the Studio junction (crash physics on) disables vehicles and the unblocked run stalls by itself
+  const control = await positiveControl({ cli, name: "pcB", dir: scratch(), motoOff: true });
   assert.equal(Object.keys(control.blockers).length, 4);
   const { metrics } = await runLockup({ cli, dir: control.dir, actionsPath: control.actionsPath });
   assert.ok(metrics.longest_no_completion_s >= 300, `longest ${metrics.longest_no_completion_s}`);

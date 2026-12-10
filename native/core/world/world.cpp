@@ -953,8 +953,15 @@ GateResult gate_ahead(
         const double start = permit.concurrent_followers ? tr.exit : tr.entry;
         const double required = permit.concurrent_followers ? length_m : tr.exit + length_m - tr.entry +
             (permit.rail >= 0 ? scenario.rail_crossings[permit.rail].exit_buffer : 0);
+        // v10 fix: the room the box needs is asked for in the vehicle's own lateral band (derived zones only): a rider that keeps its offset into the junction, and
+        // a car beside it, are not each other's queue ahead (an abreast pair starts on its own signal and leader, not on the vehicle beside it)
+        LateralBounds band;
+        if (agent && scenario.moto_lateral != MotoLateralMode::Off) {
+            band = lateral_bounds(scenario, agent->profile.width_m, agent->lateral_offset_m, agent->lateral_offset_m);
+            band.clearance = kMotoBandClearance;
+        }
         const double ahead = query_room_ahead(
-            occupied, meta, owners, route, agent_id, start, required, gap_m).room;
+            occupied, meta, owners, route, agent_id, start, required, gap_m, band).room;
         if (ahead < required - kTolerance) {
             return {gap, "downstream_queue"};
         }
@@ -2191,6 +2198,8 @@ std::optional<SeamDecision> plan_seam_filter(const Agent& agent, const Scenario&
         front < settings.end - margin;
     if (!continuing && old == 0) return std::nullopt;
     double target = continuing ? side : 0;
+    const bool at_open_end = settings.open_end && old != 0 && front >= settings.end - kTolerance;
+    if (at_open_end) target = old;  // v10 D4: at the end of an open zone the offset is held (eased back on the junction movement, D5)
     if (old == 0 && agent.speed > settings.max_speed) target = 0;
     const double increment = settings.max_lateral_speed * dt;
     if (old != 0 && target == 0) {
@@ -2226,12 +2235,8 @@ std::optional<SeamDecision> plan_seam_filter(const Agent& agent, const Scenario&
         };
         if (blocked(part.segment, 0) || (reaches_adjacent(seam, lateral) && blocked(peer, seam.shift))) offset = old;
     }
-    double room = old != 0 || offset != 0 ? std::max(0.0, settings.end - front) : std::numeric_limits<double>::infinity();
-    if (settings.open_end && old != 0 && offset == old && settings.end - front <= 0.05 && (any(part.segment, [&](const auto& row) { return row.leader_code == leader_class_code("motorcycle") && row.speed_mps <= 0.5 &&
-        row.until >= settings.end - 0.5 && seam_lateral_overlap(row, std::min(old, 0.0) - half_width, std::max(old, 0.0) + half_width, clearance); }) ||
-        any(peer, [&](const auto& row) { return row.leader_code == leader_class_code("motorcycle") && row.speed_mps <= 0.5 && row.until >= settings.end - 0.5 &&
-        seam_lateral_overlap(row, std::min(old, 0.0) - half_width + seam.shift, std::max(old, 0.0) + half_width + seam.shift, clearance); }))) room = std::numeric_limits<double>::infinity();  // D4: see the in-lane hook
-    return SeamDecision{offset, room, old != 0 && !continuing, pinched};
+    const double room = (old != 0 || offset != 0) && !settings.open_end ? std::max(0.0, settings.end - front) : std::numeric_limits<double>::infinity();  // v10 D4: an open zone has no end gate
+    return SeamDecision{offset, room, old != 0 && !continuing && !at_open_end, pinched};
 }
 
 // v10 D8: the seam of the lane on the side `offset` points to (a lane has at most one zone per side); null when that side has no seam.
@@ -2520,15 +2525,6 @@ Agent advance_scalar_agent(
                 double result[filtering_result_size]{};
                 occupied.choose_motorcycle_filtering(part.segment->key, owner, tracked, config, result);
                 guard(config, owner, result[0]);
-                // D4: at the gate of an open-ended zone a rider that cannot go back to centre (another rider beside it) goes on with its offset
-                // rather than wait for ever; it eases back on the junction movement (D5).
-                if (config.open_end && old_offset != 0 && result[0] == old_offset && config.end - (config.station + half) <= 0.05) {
-                    const auto rows = meta.find(part.segment->key);
-                    const auto count = rows == meta.end() ? 0 : static_cast<std::size_t>(std::min(static_cast<double>(rows->second.size()), occupied.visible_limit(part.segment->key, owner)));
-                    const double local = config.station;
-                    if (count && swept_conflict(rows->second.data(), count, agent.id, local - half, local + half, std::min(old_offset, 0.0) - agent.profile.width_m / 2,
-                        std::max(old_offset, 0.0) + agent.profile.width_m / 2, config.lateral_clearance, config.longitudinal_clearance, leader_class_code("motorcycle"), config.end - 0.5, 0.5)) result[3] = inf;
-                }
                 filter_offset = result[0];
                 if (result[1] >= 0) filter_leader = owners.id_for(result[1]);
                 filter_passed = result[2] != 0;

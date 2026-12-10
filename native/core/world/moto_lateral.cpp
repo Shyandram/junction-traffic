@@ -421,18 +421,6 @@ bool return_blocked(const OccupancyIntervalInfo* rows, std::size_t count, const 
     });
 }
 
-bool swept_conflict(const OccupancyIntervalInfo* rows, std::size_t count, const std::string& self, double rear, double front, double lower, double upper,
-    double clearance, double longitudinal_clearance, unsigned only_code, double min_until, double max_speed) {
-    constexpr double tolerance = 1e-8;
-    return std::any_of(rows, rows + count, [&](const OccupancyIntervalInfo& row) {
-        if (row.id == self || (only_code != 0 && row.leader_code != only_code) || row.until < min_until || row.speed_mps > max_speed) return false;
-        const bool along = rear < row.until + longitudinal_clearance - tolerance && front > row.from - longitudinal_clearance + tolerance;
-        const bool across = !std::isfinite(row.min_lateral) || !std::isfinite(row.max_lateral) ||
-            (lower < row.max_lateral + clearance - tolerance && upper > row.min_lateral - clearance + tolerance);
-        return along && across;
-    });
-}
-
 FilteringInput ease_zone() noexcept {
     FilteringInput zone{};
     zone.start = -kInfinity;

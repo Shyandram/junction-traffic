@@ -242,3 +242,165 @@ S1（紅燈排隊混流）、S2（兩線道直線流）、D8（兩側接縫）�
 - 22 項新增全部是舊版（v0.4–v0.7）的中性 pin、T0 基準與既有紀錄重現測試沒有設關閉開關（20 項，T3b `c652f404` 設 `motorcycle_lateral: "off"`；Studio 沙盒 goldens crash／junction 6 列依 §6.3 重釘 `b9486d05`、`741b4573`），以及 merge oracle 2 項（全汽車場景、只用凍結的 JS 引擎，為牆鐘預算 120 s 造成的不穩定，v02d／v03c／v07b 也出現過；重跑 15/15）。
 - T3b 之後在 241.30 重跑受影響的檔案：139/139；`research/v10`、`research/v09`、`port/native-backend` 252 項 251 過（numpy 缺，環境）；oracle 15/15。全套沒有重跑。
 - 依使用者 2026-12-08 規則：**驗證不完整但通過**。
+
+## 附二：v10 修正，停止線前的機車「帶著偏移直接走」（2026-12-10，分支 `v10-fix`）
+
+### 1. 缺陷
+
+控制者在 Pages 重播 `signal-junction-mixed`（`scripts/build-pages-replays.mjs` 用 v0.10 核心產生）量到：機車 `south-0004` 在第 36.7 秒到了隊首（站號 105.9 m，領先隊首汽車的 104.5 m，側向偏移 −1.4 m），`wait_reason` 是 `filter_return`，一直到重播結束（120 秒）都是速度 0，綠燈也不走；它後面同一條進口道的機車（`south-0006`、`-0007`、`-0010`、`-0012`、`-0013`，偏移 −1.4 或 −1.8 m）全部等 `queue`，只能在前面有空隙時一輛一輛慢慢走。
+
+原因：T2 的 D4 末端閘門（開放末端區在區段末端強制「回到車道中心才能進路口」）。被汽車擋住無法回正的機車「等汽車離開」，而 D3 的回正檢查因為後方不斷有車來而一直拒絕，所以它永遠走不了。同樣的問題在 v0.10 的整批執行裡很普遍（見 3.1 的前後對照：`junction-s1` 一次 600 秒的執行有 14,520 個 tick 的機車 `filter_return`）。
+
+### 2. 修法（使用者 2026-12-10：「綠燈時帶著偏移直接走」，另加「並排時起步時機」）
+
+規則：開放末端區（直線進口道）沒有末端閘門。停在停止線上的機車由停止線、號誌或讓行閘門（每輛車都有的那一組）控制；閘門放行時，機車帶著偏移走上路口移動段，在移動段上以 0.8 m/s 回到中心（D5），不為了回正而等，也不等汽車。區段末端（車頭到達末端）時，偏移維持（不再嘗試回正）。每輛機車何時起步只看自己的前車（自己側向位置上的前車）和號誌，後面的機車是跟車，不是等一整排走完。沒有新的延遲模型、沒有新的亂數。
+
+實作（`native/core`，`world.cpp` 淨增 73 行，v0.10 是 77，對 `487d5cf7`；`scenario.cpp` 淨增 2）：
+
+| 位置 | 改動 |
+| --- | --- |
+| `filtering.cpp` | 開放區不回傳末端閘門距離；車頭到達末端且有偏移時目標偏移＝現有偏移（維持） |
+| `world.cpp` `plan_seam_filter` | 開放區的接縫閘門 `room` 為無限大；到末端維持偏移，不標記退回 |
+| `world.cpp` hook | 刪除 T2 的「另一輛停在閘門的機車才放行」特例（`swept_conflict`，不再需要，函式一併刪除） |
+| `world.cpp` `gate_ahead` | 路口淨空檢查（`downstream_queue`：移動段長度加車長要有空地）在車輛自己的側向範圍內詢問（只在預設模式，且場景有導出區時）：旁邊側向分開的車不是它前面的隊伍。沒有這條時，帶偏移的機車要等旁邊的車開出路口才能起步（重播 `east-0004`、`east-0005` 比隊首的機車晚 4.5 秒、9 秒），這正是「被旁邊的車擋住」 |
+| `moto_lateral.h` | `kMotoBandClearance = 0.15`（既有的 N-080 側向淨距），新常數沒有擬合 |
+
+`motorcycle_lateral: "off"` 不受影響：T2、T0 基準表在 `--moto-off` 下仍各 18／18 identical（執行機 241.30 的結果見 4 節）。**沒有加「不要放行進被占用的掃掠位置」之類的護欄**：量到的接觸（3.2 節）不是放行當下的重疊，而是路口內兩條兄弟動線的車身掃過（見 5 節），護欄不是便宜又明確正確的，依指示改成報告。
+
+### 3. 前後對照（執行機 241.30，Release；前＝v0.10 的 native，後＝本分支）
+
+#### 3.1 起步時機（`research/v10/moto-start.mjs`）
+
+每個綠燈起點，取進口道停止線前 40 公尺內靜止的車，分成「排」（和該排最前面那輛縱向重疊的車），看前兩排每輛車從綠燈起算的起步 tick（沿車頭方向速度 > 0.05 m/s，0.1 秒一 tick）。「被旁邊車擋住」＝前排機車比側向分開（≥ 0.15 m）、同排的車晚起步超過 1 tick，且等待原因含 `filter_return`、`motorcycle_seam_clearance`、`downstream_queue`。
+
+| 場景 | 模式 | 前排機車 | 有放行的綠燈中沒起步（15 秒內） | `filter_return` tick（總／綠燈中） | 被旁邊車擋住的前排機車 | 機車比同排汽車晚起步（tick） | 同排機車起步散布（tick） |
+| --- | --- | ---: | ---: | --- | ---: | --- | --- |
+| signal-junction-mixed | v0.10 | 10 | 5 | 1,645／929 | 4 | 無配對 | 90（1 排） |
+| signal-junction-mixed | 修正後 | 12 | 2 | 0／0 | 0 | 0 到 3，平均 1.67（3 對） | 0 到 2，平均 0.67（3 排） |
+| signal-junction-mixed | off | 8 | 0 | 0／0 | 0 | 無配對 | 無 |
+| S1 紅燈排隊 | v0.10 | 1 | 1 | 18（另有 836 tick 的 `motorcycle_seam_clearance`）／18 | 1 | 無（永遠沒走） | 無 |
+| S1 紅燈排隊 | 修正後 | 1 | 0 | 0／0 | 0 | 0（1 對） | 無 |
+| junction-s1 | v0.10 | 69 | 46 | 14,520／5,764 | 28 | 38 到 53，平均 49.3（4 對） | 2 到 141，平均 75.6（5 排） |
+| junction-s1 | 修正後 | 15 | 4 | 0／0 | 1 | 0（5 對） | 2（1 排） |
+| junction-s1 | off | 22 | 0 | 0／0 | 0 | 無配對 | 無 |
+| junction-s2 | v0.10 | 52 | 32 | 9,690／3,827 | 18 | −17 到 109，平均 18.9（8 對） | 45 到 112（2 排） |
+| junction-s2 | 修正後 | 18 | 5 | 0／0 | 0 | −92 到 0，平均 −24.3（4 對） | 2（2 排） |
+| junction-s2 | off | 9 | 0 | 0／0 | 0 | 無配對 | 無 |
+| junction-s3 | v0.10 | 66 | 33 | 11,579／5,109 | 23 | −16 到 109，平均 19.3（7 對） | 0 到 99，平均 57.1（7 排） |
+| junction-s3 | 修正後 | 18 | 0 | 0／0 | 0 | 0 到 98，平均 12.3（8 對） | 0（2 排） |
+| junction-s3 | off | 24 | 0 | 0／0 | 0 | 無配對 | 無 |
+
+說明：(a) 「有放行的綠燈」是前兩排至少有一輛車起步的綠燈；其他綠燈整排都被轉彎、行人相位或前方擋住，與側向邏輯無關。修正後「有放行的綠燈」變少（junction-s1：16 對 off 的 27），原因見 5 節的碰撞後堵塞。(b) 修正後剩下的「晚起步」大值（junction-s2 的 −92、junction-s3 的 98）等待原因是 `pedestrian_crossing`、`conflict`（轉彎的那一輛等行人或對向），是每輛車自己的閘門，與旁邊的車無關：例如 `east-0010`（汽車，要轉彎）等行人 92 tick，旁邊的機車（直行）照走。(c) junction-s1 修正後剩下的 1 例：綠燈起點 500、`south-0004`，起步 53 tick，旁邊的機車 51 tick，晚 2 tick，等待原因含 `downstream_queue`（這個側向範圍的詢問包含該機車正在回正移動的掃掠範圍）。
+
+#### 3.2 重播 `signal-junction-mixed` 每個綠燈的起步順序
+
+格式：進口道，綠燈起點 tick，起步順序（數字是車號，c 汽車、m 機車；偏移 −1.4／−1.8 的機車是並排在隊首的那幾輛）。
+
+| 進口道 | 綠燈起點 | v0.10 | 修正後 |
+| --- | ---: | --- | --- |
+| east | 270 | 1m | 1m |
+| west | 270 | 1m | 1m |
+| north | 500 | 2c 3c | 2c 3c |
+| south | 500 | 3c 5c（`south-0004`、`-0006` 偏移 −1.4／−1.8，15 秒內不走，等 `filter_return`） | 3c 5c（`south-0004`、`-0006` 15 秒內不走，等行人過街 `pedestrian_crossing` 與 `queue`；轉彎車自己的閘門） |
+| east | 770 | 3m 4m（第 46 tick）5m（第 91 tick） | 3m 4m 5m，三輛都在第 1 tick |
+| west | 770 | 沒有一輛走 | 5m 6m（第 1 tick）7c（第 3 tick） |
+| north | 1000 | 沒有一輛走（`north-0004` 等 `filter_return`） | 3c（第 137 tick）6c（第 139 tick）；轉彎相位，與機車無關 |
+| south | 1000 | 5c 8c（`south-0004`、`-0006`、`-0007` 沒走，`filter_return`） | 5c 4m 6m 8c 7m（第 109、109、111、111、114 tick） |
+
+隊首的並排機車與汽車不再「一輛一輛等」：east 770 三輛並排機車同一 tick 起步；south 1000 第二排的機車（`south-0007`，偏移 −1.8）比它前面的機車（`south-0004`，同側）晚 5 tick，是跟車（前面的機車動了它才動），不是等整排走完。
+
+#### 3.3 曝光表（預設，與 `off`）
+
+| 封包 | 機車需求 | 區 | 預設事件 | `off` 事件 |
+| --- | ---: | --- | --- | --- |
+| signal | 28 | 3/3、右緣 3 | filter_start／pass／end 28／28／28，`downstream_queue_overrun` 6 | 無 |
+| junction-s1 | 106 | 8/8 | filter_start 73、pass 63、end 23，`contact` 4，`tolerated_touch` 3，`stalled_vehicle_overrun` 2，`conflict_overrun` 1，`red_overrun` 4 | `conflict_overrun` 1，`red_overrun` 3 |
+| junction-s2 | 94 | 8/8 | filter_start 66、pass 60、end 26，`contact` 3，`tolerated_touch` 3，`stalled_vehicle_overrun` 1，`red_overrun` 3 | `red_overrun` 3 |
+| junction-s3 | 98 | 8/8 | filter_start 69、pass 51、end 36，`contact` 4，`tolerated_touch` 5，`downstream_queue_overrun` 2，`queue_overrun` 1，`stalled_vehicle_overrun` 1，`red_overrun` 1 | `conflict_overrun` 1，`red_overrun` 3 |
+| multilane-heavy30-s1 | 106 | 16/16、右緣 8、接縫 8 | seam_start 13、filter_start 13，`contact` 2，`tolerated_touch` 4，`red_overrun` 2 | `contact` 1，`tolerated_touch` 2，`red_overrun` 1 |
+| multilane-heavy30-s2 | 94 | 16/16、右緣 8、接縫 8 | seam_start 18、filter_start 14，`contact` 0，`conflict_overrun` 1，`red_overrun` 3 | `conflict_overrun` 1，`red_overrun` 3 |
+
+#### 3.4 接觸事件群組（`moto-incidents.mjs`，30 tick 內同一對併成一組）
+
+| 封包 | v0.10（預設） | 修正後（預設） | `off` |
+| --- | --- | --- | --- |
+| junction-s1 | 0 | **4 組**（4 組全是汽車+機車，側向接觸，tick 1706、1952、2385、4226，接近速度 1.07、0.95、0.51、0.51 m/s） | 0 |
+| junction-s2 | 1 組（機車+機車） | **3 組**（汽車+機車，tick 2292、3722、3886，接近速度 0.51 m/s） | 0 |
+| junction-s3 | 0 | **2 組**（汽車+機車，tick 890、2953，接近速度 0.51、1.68 m/s；2953 有 3 個原始事件） | 0 |
+| multilane-heavy30-s1 | 3 組（貨車+貨車、貨車+機車、汽車+機車） | 2 組（貨車+貨車 tick 2671，`off` 也有；汽車+機車 tick 524，接近速度 0.72 m/s） | 1 組（貨車+貨車） |
+| multilane-heavy30-s2 | 2 組（貨車+機車、汽車+機車） | 0 | 0 |
+| signal-junction-mixed（Pages 重播，120 秒） | 未量 | 1 組（`west-0007` 汽車與 `west-0009` 機車，後端接觸，tick 878，接近速度 1.18 m/s），另有 5 個 `vehicle_disabled` | 0 |
+
+機車涉及的接觸組數：v0.10 共 5 組，修正後 10 組（signal-junction-mixed 另有 1 組），`off` 0 組。**沒有加「放行當下不要進入被占用的掃掠位置」的護欄**（見 2 節與 5 節）。
+
+#### 3.5 S1、S2、D8、D6 與 40 分鐘長跑
+
+| 場景 | 預設事件 | `off` | 旅次未完成 |
+| --- | --- | --- | ---: |
+| S1 紅燈排隊 | seam_filter_start 8、filter_start 1、seam_filter_retreat 9、filter_end 7、seam_filter_clear 1 | 無 | 0／0 |
+| S2 直線流 600 秒 | seam_filter_start 67、seam_filter_retreat 72、seam_filter_clear 61、filter_end 60 | 無 | 0／0 |
+| D8 兩側接縫 | seam_filter_start 2、retreat 2、clear 2、filter_end 2 | 無 | 0／0 |
+| D6 排他 | 無 | 無 | （外部車流，不適用） |
+
+車與車接觸、`queue_overrun`（S1、S2、D8）皆為 0；`research/v10/moto-behaviour.test.mjs` 通過。
+
+| 40 分鐘長跑 | v0.10 | 修正後 | `off` |
+| --- | ---: | ---: | ---: |
+| 旅次／未完成 | 872／0 | 872／0 | 872／0 |
+| 有偏移的機車 | 358 | 357 | 0 |
+| 最長持續偏移 | 101.7 s | 128.7 s | 0 |
+| 最長靜止 | 37.0 s | **0.1 s** | 0.1 s |
+| 同時最多車輛 | 58 | 56 | 62 |
+| `queue_overrun` | 4 | 14 | 0 |
+| `gap_intrusion` | 132 | 111 | 0 |
+| `seam_clearance_overrun` | 5 | 0 | 0 |
+| `contact` | 0 | 0 | 0 |
+
+最長持續偏移 128.7 秒超過 `moto-long-run.mjs` 的 120 秒門檻（工具會回傳 1）：長跑的慢車是 2.5 m/s，300 公尺車道＋10 公尺路口走完要約 124 秒，機車在慢車旁側移走完整段就是這個時間，最長靜止只有 0.1 秒，所以這不是卡住的偏移，是門檻的假設（偏移不超過 120 秒）在這個場景不成立。門檻沒有改。最長靜止從 37.0 秒降到 0.1 秒（v0.10 的靜止就是末端閘門造成的）。`queue_overrun` 4 增為 14，與 v0.10 的紀錄一樣沒有追查原因。
+
+#### 3.6 G21 煞車能力閘門（`moto-g21.mjs`，沿車頭方向為硬閘門）
+
+| 封包 | 模式 | 平面違反（最大比值） | 沿車頭違反（最大比值） | 預設才有的沿車頭違反：接觸前後 30 tick 內／其他 |
+| --- | --- | --- | --- | --- |
+| S1 red | 預設／off | 1（2.286）／0（0.979） | **0**（1.000）／0 | 0／0 |
+| S2 flow | 預設／off | 0（1.0）／0 | **0**／0 | 0／0 |
+| 長跑 40 分 | 預設／off | 13（1.273）／0 | **0**（1.000）／0 | 0／0 |
+| signal | 預設／off | 5（2.286）／0 | **0**（1.000）／0 | 0／0 |
+| junction-s1 | 預設／off | 85（2.616）／0 | **73**（2.406）／0 | 68／5（`east-0015` 機車，tick 2389 到 2393，接觸 tick 2385 的撞擊餘波） |
+| junction-s2 | 預設／off | 64（2.616）／0 | **62**（2.406）／0 | 57／5 |
+| junction-s3 | 預設／off | 63（6.666）／0 | **39**（6.532）／0 | 38／1 |
+| multilane-heavy30-s1 | 預設／off | 42（1.714）／15（1.610） | **36**（1.606）／15 | 36／0 |
+| multilane-heavy30-s2 | 預設／off | 40（2.286）／36（1.231） | **34**（1.231）／36 | 0／0（34 筆是 `off` 也有的 `north-0003` 貨車 4.1 到 4.9 m/s²） |
+| multilane-heavy30-s1-bare | 預設／off | 40／19 | **35**／19 | 35／0 |
+| multilane-heavy30-s2-bare | 預設／off | 31／29 | **27**／29 | 0／0 |
+
+沿車頭違反在 S1、S2、長跑、signal 為 0。junction-s1、s2、s3 的違反（v0.10：0、19、0）全部發生在接觸事件附近，是撞擊反應（crash physics 的碰撞衝量），不是煞車命令超過能力；與 v0.10 一樣沒有額外追查。**硬閘門沒有全部通過**（junction-s1..s3 與 multilane 各封包）。
+
+### 4. 釘值與回歸
+
+| 項目 | 結果 |
+| --- | --- |
+| `--moto-off` 對 `research/v09/baseline-hashes-t2.json`（T2 表） | 18／18 identical |
+| `--moto-off --legacy-keys` 對 `research/v09/baseline-hashes.json`（T0 表） | 18／18 identical |
+| `research/v10/baseline-hashes-moto.json` | 重新產生。和 T2 表不同的仍是同樣 8 列（signal、junction-s1..s3、multilane-heavy30-s1、s2、s1-bare、s2-bare），這 8 列的雜湊都換了（原因：開放末端不再有末端閘門，路口淨空在自己的側向範圍內詢問）；其餘 10 列不變。理由字串在 `baseline-hashes-moto.test.mjs` 的 `CHANGED`（加了修正說明） |
+| `research/v06/sandbox-goldens.json`（`--write --scenarios junction --seeds 1,2,3`，保留各列 v0.6 的 `package_sha256`） | junction/seed-1：frames_sha256 `03cc3de3…` → `94e12bff…`，完成旅次 129 → **64**，最長無完成間隔 21.1 → **177.6 s**，`contact` 0 → 4，`tolerated_touch` 0 → 3；seed-2：`9ab9b933…` → `95d2686b…`，108 → **65**，30.7 → **209.1 s**，`contact` 2 → 3，`tolerated_touch` 0 → 3；seed-3：`406faaf9…` → `29d9f350…`，116 → **96**，25.4 → 48.2 s，`contact` 0 → 4，`tolerated_touch` 0 → 5。crash/*、narrow/*、obstacle/* 不變。三列的 300 秒無完成門檻仍通過（< 300 s） |
+
+釘值重釘三列的「完成旅次減半」是這次修正的主要代價，見 5 節。
+
+### 5. 剩餘問題（依原因）
+
+1. **路口內兄弟動線的車身掃過造成接觸，因為接觸讓 crash physics 把車停住而堵住路口（Studio 預設、起因是控制者與使用者接受的規則）。** 機車帶著偏移進路口後，和同一條進口道上轉彎的汽車（左轉車尾外擺掃到右側的機車，tick 1706 的 `north-0013`／`north-0015`；或機車從右緣左轉穿過直行車的路，signal-junction-mixed tick 878 的 `west-0009`／`west-0007`）發生側向或後端接觸。路口內衝突區依中心線路徑編譯，車身掃過的範圍沒有建模；單列時同一條進口道的車一前一後進路口，並排之後兩輛兄弟動線的車同時在路口（以上轉向方向是依座標判讀，沒有另外診斷）。這和 T2 看到的 4 到 5 次接觸一致（使用者 2026-12-10 已接受；接受接觸增加，如實報告）。後果比 v0.10 更大的地方：v0.10 把機車停在線上不走，所以這些接觸沒有發生；修正後機車走了，接觸出現，Studio 預設開著 crash physics，被撞的車變成 `vehicle_disabled` 擋在路口，junction 場景在 Studio 預設下完成旅次從 129／108／116 降到 64／65／96，最長無完成間隔 177.6／209.1／48.2 秒，`research/corridor-native-v07-lockup.test.mjs` 的正對照（不加阻擋物的 900 秒 junction 種子 1）也因此出現 477.6 秒的無完成間隔。這個測試主題是停滯量測，不是側向行為，依設計 6.3 加了 `motorcycle_lateral: "off"`（`positiveControl` 新增 `motoOff` 參數）。**這個代價要使用者知道：預設開啟後的 Studio 號誌路口會因接觸而堵車**。
+2. **沒有加「放行當下的掃掠位置」護欄**：量到的接觸不是放行當下的重疊（機車放行與汽車起步相隔 0.8 秒、進路口後 1 到 2 秒才接觸），護欄擋不住，更大的做法（路口內掃掠路徑建模、或轉彎車先走再放行機車）依指示不做、報告。
+3. **G21 硬閘門在 junction-s1..s3 與 multilane 各封包仍有沿車頭違反**，全在接觸附近（3.6 節）；S1、S2、長跑、signal 為 0。
+4. **長跑最長持續偏移 128.7 秒超過 120 秒門檻**（3.5 節），不是卡住（最長靜止 0.1 秒）。
+5. **junction-s1 一例晚 2 tick**（3.1 節 (c)）。
+6. **每輛車自己的閘門：** 行人過街、轉彎讓行等讓一輛車先走、另一輛後走，是正常行為，不屬於側向邏輯（3.1 節 (b)）。
+
+### 附二補：241.30 原生全套（v10b，`eaedcf40`）
+
+- 5,408 項：通過 5,257、失敗 18、略過 40；跑 22,387 秒，最高 43 °C。
+- 與 v0.9 收尾（v09a）比：17 項是同樣的舊失敗。
+- 新失敗 1 項：`studio/region-calendar.test.mjs`「Hsinchu side-road queues clear without a junction contact」。新竹站前場景出現 3 次機車與機車接觸（site-trip-3/9、14/20、17/23）。v0.10 核心跑同一場景是 0 次，所以是這次修正造成的，屬於使用者已接受、列為待解決的路口內接觸問題。測試不改、照實保留失敗。
+- 消失 1 項：v09a 的抓資料測試失敗已由 52673e9c 修好。
+- 依使用者「照現在的版本公開」標 v0.11，註記：驗證不完整但通過（1 項新失敗是已接受的接觸增加）。
+

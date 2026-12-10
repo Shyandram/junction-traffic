@@ -139,11 +139,11 @@ export function writeCapActions(dir, durationTicks, blockers) {
  * Builds a positive-control package: `name` is "pcA" (one exit lane: north-out), "pcB" (all four exit lanes) or "pcC" (a vehicle stopped on cross-west). Returns
  * `{ dir, actionsPath, blockers }`; run it with `runLockup({ cli, dir, actionsPath })`.
  */
-export async function positiveControl({ cli, name, dir }) {
+export async function positiveControl({ cli, name, dir, motoOff = false }) {
   const lanes = name === "pcA" ? ["north-out"] : name === "pcB" ? EXIT_LANES : name === "pcC" ? ["cross-west"] : null;
   if (!lanes) throw new Error(`unknown positive control ${name}`);
   const { seed, setting, durationS } = POSITIVE_CONTROL;
-  lockupPackage({ seed, setting, durationS, dir });
+  lockupPackage({ seed, setting, durationS, dir, motoOff });
   const blockers = name === "pcC" ? await pickOnCrosswalk({ cli, dir }) : await pickBlockers({ cli, dir, lanes });
   const missing = lanes.filter(lane => !blockers[lane]);
   if (missing.length) throw new Error(`no blocker candidate on ${missing.join(", ")}`);

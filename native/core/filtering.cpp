@@ -41,8 +41,9 @@ void choose_motorcycle_filtering(const FilteringInput& input, const double* occu
     const double half_width = input.width / 2;
     const double rear = input.station - input.length / 2;
     const double front = input.station + input.length / 2;
-    // v10 D4: an open-ended zone keeps the offset to the stop line (no return margin once riding); a ride still starts a return margin short of it, which is the
-    // room to stop at the end gate, and the gate stays: the rider never enters the junction with a lateral offset.
+    // v10 D4: an open-ended zone keeps the offset to the stop line (no return margin once riding); a ride still starts a return margin short of it (room to stop
+    // at the line). There is no end gate: what stops the rider at the line is the stop line, signal or priority gate every vehicle has, and when that gate lets
+    // the movement go the rider goes on with its offset and eases back on the junction movement (D5), never waits to re-centre (v10 fix).
     const bool near_start_end = front >= input.end - input.return_margin - tolerance;
     const bool near_end = input.open_end ? front >= input.end - tolerance : near_start_end;
     const double edge_distance = input.lane_width / 2 - input.edge_clearance - half_width;
@@ -89,6 +90,8 @@ void choose_motorcycle_filtering(const FilteringInput& input, const double* occu
         }
     }
 
+    if (input.open_end && input.offset != 0 && front >= input.end - tolerance) target = input.offset;  // v10 fix: at the end of an open zone the offset is held, not returned
+
     const double travel = input.max_lateral_speed * input.dt;
     const double delta = target - input.offset;
     offset = std::abs(delta) <= travel + tolerance ? target : input.offset + std::copysign(travel, delta);
@@ -112,7 +115,7 @@ void choose_motorcycle_filtering(const FilteringInput& input, const double* occu
     }
     if (offset == 0) leader = -1;
     if (input.offset != 0 || offset != 0) {
-        gate_gap = std::max(0.0, input.end - front);
+        if (!input.open_end) gate_gap = std::max(0.0, input.end - front);
         speed_limit = input.max_speed;
     }
 }

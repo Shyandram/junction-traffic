@@ -311,17 +311,22 @@ void behaviour_checks() {
         open.open_end = true;
         const auto stay = decide(open, rows, 1);
         expect(near(stay.offset, -1.8), "open end: holds the offset until the leader is passed");
-        expect(near(stay.gate, 60 - 57.1) && stay.limit == 4, "the end gate stays");
+        expect(std::isinf(stay.gate) && stay.limit == 4, "no end gate: the stop line or signal gate holds the rider, not the zone end");
+        auto closed_gate = decide(closed, rows, 1);
+        expect(near(closed_gate.gate, 60 - 57.1), "a closed zone keeps its end gate");
         // Starting a ride inside the return margin is not allowed in either form (the margin is the room to stop at the gate).
         auto late_closed = rider(57.2), late_open = rider(57.2);
         late_open.open_end = true;
         const std::vector<Row> ahead = {{1, 59.0, 63.0, -0.89, 0.89, 1.0, 0.0}};
         expect(decide(late_closed, ahead).offset == 0 && decide(late_open, ahead).offset == 0, "no start inside the return margin");
-        // At the gate itself the open zone goes home.
+        // At the line itself the open zone holds the offset (it goes on onto the movement with it and eases back there); a closed zone would return.
         auto at_gate = rider(59.1, -1.8);
         at_gate.open_end = true;
-        const auto home = decide(at_gate, {}, -1);
-        expect(near(home.offset, -1.72), "no leader to pass: eases back at 0.8 m/s");
+        const auto held = decide(at_gate, {}, -1);
+        expect(near(held.offset, -1.8) && std::isinf(held.gate), "at the line: the offset is held and nothing gates the rider");
+        auto short_of = rider(58.0, -1.8);
+        short_of.open_end = true;
+        expect(near(decide(short_of, {}, -1).offset, -1.72), "short of the line with nothing to pass: eases back at 0.8 m/s");
     });
     check("d3_return_blocked", [] {
         const auto stopping = [](double gap, double speed, double decel) { return gap + speed * 0.1 + speed * speed / (2 * decel); };

@@ -88,6 +88,9 @@ struct MotoLateralReport {
 /** A follower slower than this stands still: a rider returning in front of it is no danger (D3). [assumption] */
 constexpr double kStandingSpeed = 0.05;
 
+/** Lateral clearance of a rider's own band when it asks for room ahead (the N-080 lateral clearance, 0.15 m [existing value]). */
+constexpr double kMotoBandClearance = 0.15;
+
 /** D1: leader-class code written in the occupancy rows: 0 none, 1 car, 2 motorcycle, 3 bus/heavy/articulated, 4 bicycle. */
 inline unsigned leader_class_code(const std::string& type) noexcept {
     if (type == "car") return 1;
@@ -109,15 +112,6 @@ struct ReturnProbe {
 };
 bool return_blocked(const OccupancyIntervalInfo* rows, std::size_t count, const std::string& self, const ReturnProbe& probe,
     const std::function<double(double, double, double)>& stopping);
-
-/**
- * D4: true when a row of `rows` lies in the rider's swept band: overlapping its length (plus `longitudinal_clearance`) and the lateral range [lower, upper]
- * (plus `clearance`). `only_code` (non-zero) keeps the rows of that leader class, `min_until` the rows reaching at least that station, `max_speed` the rows no faster than that. Used to tell a rider that
- * is held at the gate by another rider (a deadlock) from one held by a car that will pull away.
- */
-bool swept_conflict(const OccupancyIntervalInfo* rows, std::size_t count, const std::string& self, double rear, double front, double lower, double upper,
-    double clearance, double longitudinal_clearance, unsigned only_code = 0, double min_until = -std::numeric_limits<double>::infinity(),
-    double max_speed = std::numeric_limits<double>::infinity());
 
 /** D5: the zone used to ease a non-zero offset back to centre where no zone covers the rider (junction movement, a lane without a zone): open-ended, no start. */
 FilteringInput ease_zone() noexcept;

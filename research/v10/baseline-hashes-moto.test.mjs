@@ -15,6 +15,8 @@ const T2 = read("../v09/baseline-hashes-t2.json");
 const cli = process.env.JUNCTION_CORE_CLI;
 
 /** Why each changed row changed (the package has motorcycle demand and a lane that allows it, so the derivation reaches it); every other row must equal the T2 row. */
+// v10 fix (2026-12-10): the same eight rows changed again (a rider at the end of an open zone goes on with its offset, no end gate; the box keep-clear room is asked for in the vehicle's own lateral band): the
+// table was regenerated; the reason of each row is the one below plus that fix.
 export const CHANGED = Object.freeze({
   signal: "28 motorcycle requests on 3 straight lanes: right-edge zones derived, 28 filter_start/filter_pass/filter_end",
   "junction-s1": "106 motorcycle requests, 8 straight approach lanes with edge zones",
