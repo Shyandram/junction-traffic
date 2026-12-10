@@ -9,10 +9,10 @@
       "group": "道路與號誌",
       "glyph": "crossroad",
       "file": "signal-junction-mixed.jsonl",
-      "bytes": 3018157,
-      "frames": 304,
+      "bytes": 3798607,
+      "frames": 452,
       "duration_s": 120,
-      "record_stride": 8,
+      "record_stride": 4,
       "collision": true,
       "engine": "cpp",
       "source": "sandbox:junction"
