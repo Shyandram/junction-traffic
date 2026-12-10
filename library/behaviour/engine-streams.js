@@ -44,6 +44,19 @@ const ROWS = [
   ["corridor", "stop_compliance", "STOP rolling willingness Bernoulli", ["existing.corridor.stop_compliance"]],
   ["corridor", "no_crossing_line", "prohibited marking crossing willingness per zone", ["existing.corridor.no_crossing_line"]],
   ["corridor", "signal_stop_setback", "signal stop setback quantile", ["existing.corridor.stop_setback"]],
+  // v0.9 T2 (batch 3): the C++ core's reaction-trait and interaction draws move from their own key formats to this registry
+  // (native/core/world/engine_streams.cpp). Subject: the vehicle id. They serve no v0 record (the core draws them; no JS engine does).
+  ["corridor", "reaction_time", "reaction time of a driver: two uniforms (event keys [0], [1]) for the lognormal Box-Muller draw", []],
+  ["corridor", "reaction_brake_jerk", "brake jerk trait of a driver", []],
+  ["corridor", "reaction_intrusion_horizon", "intrusion prediction horizon trait of a driver", []],
+  ["corridor", "reaction_intrusion_speed", "intrusion speed threshold trait of a driver", []],
+  ["corridor", "reaction_sidestep_probability", "in-lane sidestep probability trait of a driver", []],
+  ["corridor", "interaction_distraction", "distraction of an observer towards one actor (event key [actor id])", []],
+  ["corridor", "interaction_edge_noise", "intrusion-edge perception noise of a distracted observer (event key [actor id])", []],
+  ["corridor", "interaction_speed_noise", "intrusion-speed perception noise of a distracted observer (event key [actor id])", []],
+  ["corridor", "interaction_sidestep", "in-lane sidestep draw of a follower against one leader (event key [leader id])", []],
+  // v0.9 T12 (D24): the per-driver critical time to the stop line at a yellow onset (native/core/world/behaviour/yellow_decision.cpp). Subject: the vehicle id.
+  ["corridor", "yellow_critical_time", "critical time to the stop line of a driver at a yellow onset (probit of one uniform, event key [])", []],
 ];
 
 export const ENGINE_PURPOSES = buildPurposeRegistry(ROWS.map(([engine, name, use]) => ({ purpose: `engine.${engine}.${name}`, use, decision: "D11" })));

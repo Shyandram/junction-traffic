@@ -7,6 +7,11 @@ import { DIMENSIONS, DYNAMIC_FEATURES, QUANTITIES, SITUATIONS, boundsOf, dimensi
 
 const TAGS = ["[選擇]", "[cited]", "[假設]"];
 const PROVENANCE_TAGS = ["[cited]", "[假設]"];
+// v0.9 T10: a fitted value carries "fit:<procedure id>" (spec D7: the provenance of a parameter is [cited], [假設] or fit:<id>). No set holds one before the
+// calibration tasks; the check only keeps this compiler and the C++ loader (native/core/world/behaviour/parameter_set.cpp) accepting the same tags.
+const isFitTag = tag => typeof tag === "string" && /^fit:\S+$/u.test(tag);
+const entryTagOk = tag => TAGS.includes(tag) || isFitTag(tag);
+const provenanceTagOk = tag => PROVENANCE_TAGS.includes(tag) || isFitTag(tag);
 const isFiniteNumber = value => typeof value === "number" && value === value && value !== Infinity && value !== -Infinity;
 const isText = value => typeof value === "string" && value !== "";
 
@@ -85,12 +90,12 @@ function compileEntry(raw, { legacy, quantities, classes }) {
   }
   for (const [group, names] of [["loadings", loadings], ["gamma", gamma]]) {
     for (const key of Object.keys(names)) {
-      if (names[key] !== 0 && !PROVENANCE_TAGS.includes(provenance[`${group}.${key}`])) {
+      if (names[key] !== 0 && !provenanceTagOk(provenance[`${group}.${key}`])) {
         fail(`non-zero coefficient ${group}.${key} needs provenance "[cited]" or "[假設]" (spec 3.2)`);
       }
     }
   }
-  if (!TAGS.includes(raw.tag)) fail(`tag must be one of ${TAGS.join(", ")}`);
+  if (!entryTagOk(raw.tag)) fail(`tag must be one of ${TAGS.join(", ")} or fit:<procedure id>`);
   if (!Array.isArray(raw.inventory) || raw.inventory.length === 0 || !raw.inventory.every(isText)) fail("inventory must be a non-empty array of IDs");
   if (raw.tag === "[cited]" && raw.level !== "prior") fail("[cited] is only for a prior-level entry");
   if (raw.level === "prior" && !(raw.tag === "[cited]" && isText(raw.citation))) fail('a prior entry must be tagged "[cited]" with a citation (D17a)');
