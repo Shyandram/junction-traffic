@@ -13,6 +13,7 @@ import { createEngineStream, engineUniform, ENGINE_PURPOSES } from "../../librar
 import { createDisabledVehicleDemoScene, demoArrival } from "../corridor-disabled-vehicle-demo.mjs";
 import { writeCorridorPackage } from "../corridor-package.mjs";
 import { baselinePackages, runBaseline, streamSha256 } from "../v07/baseline-packages.mjs";
+import { withMotoOff } from "../v10/moto-off.mjs";
 import { CORE_PURPOSES, engineStreamVectors, reactionTraits } from "./engine-stream-vectors.mjs";
 
 const addon = process.env.JUNCTION_NATIVE_CORE;
@@ -134,10 +135,10 @@ test("v09 K-504: the new keys keep every draw's distribution and are uncorrelate
   assert.ok(reactionTraits(SEED, "veh-0").reactionTimeS > 0);
 });
 
-const withLegacyKeys = dir => {
+const withLegacyKeys = (dir, { motoOff = false } = {}) => { // v10: `motoOff` also switches the motorcycle lateral default off (the T0 table is pre-v10 behaviour)
   const file = join(dir, "manifest.json");
   const manifest = JSON.parse(readFileSync(file, "utf8"));
-  manifest.closed_loop = { ...manifest.closed_loop, stream_keys: "pre-g27" };
+  manifest.closed_loop = { ...manifest.closed_loop, stream_keys: "pre-g27", ...(motoOff && { motorcycle_lateral: "off" }) };
   writeFileSync(file, `${JSON.stringify(manifest)}\n`);
 };
 const SAMPLE = ["lanechange", "junction-s1", "multilane-heavy30-s1-bare", "collision", "signal"];
@@ -147,7 +148,7 @@ test("v09 legacy key format reproduces the T0 hashes under pre-g27", { skip: ski
   const root = mkdtempSync(join(tmpdir(), "v09-t2-legacy-"));
   try {
     for (const entry of await baselinePackages({ root, only: SAMPLE })) {
-      withLegacyKeys(entry.dir);
+      withLegacyKeys(entry.dir, { motoOff: true });
       const row = runBaseline(cli, entry);
       const want = BASELINE.packages.find(item => item.name === entry.name);
       for (const key of ["stream_sha256", "frame_rows_sha256", "lines"]) assert.equal(row[key], want[key], `${entry.name} ${key}`);
@@ -160,12 +161,14 @@ test("v09 stream without the new field is unchanged elsewhere", { skip: skipCli 
   const root = mkdtempSync(join(tmpdir(), "v09-t2-default-"));
   try {
     for (const entry of await baselinePackages({ root, only: ["collision", "signal", "rail", "xwalk-signalised"] })) {
+      withMotoOff(entry.dir); // v10: `signal` carries motorcycles (raw_sha256 echoes the key, so it is not compared)
       const row = runBaseline(cli, entry);
       const want = BASELINE.packages.find(item => item.name === entry.name);
-      for (const key of ["stream_sha256", "raw_sha256", "frame_rows_sha256", "lines"]) assert.equal(row[key], want[key], `${entry.name} ${key}`);
+      for (const key of ["stream_sha256", "frame_rows_sha256", "lines"]) assert.equal(row[key], want[key], `${entry.name} ${key}`);
     }
     // a package with red_overrun: the default stream equals the old one once the `light` fields are removed (no other change)
     const [entry] = await baselinePackages({ root, only: ["junction-s1"] });
+    withMotoOff(entry.dir);
     const run = spawnSync(cli, [entry.dir], { encoding: "utf8", maxBuffer: 1 << 30 });
     assert.equal(run.status, 0);
     const lights = run.stdout.match(/,"light":"[a-z_]+"/g) ?? [];
@@ -212,6 +215,7 @@ test("v09 red_overrun carries light=red on a red and light=yellow on a yellow", 
     assert.equal(run.stdout.replace(/,"light":"red"/g, "").replace(/,"stream_keys":"pre-g27"/g, ""), legacy.stdout.replace(/,"stream_keys":"pre-g27"/g, ""));
     // yellow: the Studio junction package (seed 1) has three model-onset yellow overruns
     const [junction] = await baselinePackages({ root, only: ["junction-s1"] });
+    withMotoOff(junction.dir); // v10: with the default on the same package has other overruns
     const yellow = overruns(spawnSync(cli, [junction.dir], { encoding: "utf8", maxBuffer: 1 << 30 }).stdout);
     assert.equal(yellow.length, 3);
     assert.ok(yellow.every(row => row.light === "yellow"), JSON.stringify(yellow.map(row => row.light)));

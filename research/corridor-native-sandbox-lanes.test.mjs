@@ -14,6 +14,7 @@ import { fileURLToPath } from "node:url";
 
 import { sandboxPackage } from "../studio/builder/sandbox-package.mjs";
 import { canonicalJson } from "../studio/lab/provenance.mjs";
+import { withMotoOff } from "./v10/moto-off.mjs";
 
 const CLI = process.env.JUNCTION_CORE_CLI;
 const skip = CLI ? false : "JUNCTION_CORE_CLI is not set";
@@ -132,7 +133,7 @@ function streamSha256(directory) {
   const text = child.stdout.toString("utf8");
   const newline = text.indexOf("\n");
   const head = JSON.parse(text.slice(0, newline));
-  if (head?.manifest?.closed_loop) delete head.manifest.closed_loop.behaviour_legacy; // streamHasher in research/g32/v1-neutrality-pin.mjs
+  if (head?.manifest?.closed_loop) { delete head.manifest.closed_loop.behaviour_legacy; delete head.manifest.closed_loop.motorcycle_lateral; } // streamHasher in research/g32/v1-neutrality-pin.mjs; v10: "off" is a switch, not a behaviour
   return createHash("sha256").update(canonicalJson(head)).update("\n").update(text.slice(newline + 1)).digest("hex");
 }
 
@@ -141,6 +142,7 @@ test("v06 the lane-change and signal smoke package frames_sha256 still equal the
     const directory = join(work, `smoke-${name}`);
     const exported = spawnSync(process.execPath, [join(ROOT, script), directory], { encoding: "utf8" });
     assert.equal(exported.status, 0, exported.stderr);
+    withMotoOff(directory); // v10: the T0 baseline is pre-v10 (the signal package carries motorcycles)
     assert.equal(streamSha256(directory), sha256, name);
   }
 });

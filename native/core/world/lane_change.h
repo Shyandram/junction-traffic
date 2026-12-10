@@ -237,6 +237,8 @@ struct OccupancyIntervalInfo {
     double inward_speed_mps = 0.0;
     bool is_car = false;
     bool is_crosswalk_walker = false;
+    // v10 D1: leader class (moto_lateral.h leader_class_code). Appended last on purpose: is_car above is what the old positional initialisers filled (see world.cpp).
+    unsigned char leader_code = 0;
 };
 
 using SegmentIntervalsMap = std::unordered_map<std::size_t, std::vector<OccupancyIntervalInfo>>;

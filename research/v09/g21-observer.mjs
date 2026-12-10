@@ -66,10 +66,21 @@ export function speedOf(agent) {
 }
 
 /**
+ * v10 T3 (design 11.3): speed of a frame agent along its heading (yaw_rad), or null. A sideways move of a filtering rider (0.8 m/s) is not braking,
+ * so the along-heading gate is the hard gate of the v10 report; the planar speed above stays the default measure.
+ */
+export function alongHeadingSpeedOf(agent) {
+  const v = agent?.velocity_mps;
+  const yaw = agent?.yaw_rad;
+  if (!Array.isArray(v) || !v.every(finite) || !finite(yaw)) return null;
+  return v[0] * Math.cos(yaw) + v[1] * Math.sin(yaw);
+}
+
+/**
  * The observer. `monitoring` = closed_loop.study.monitoring (stop and upstream lines, signal_group_id), `stepNs`, `capability` = `capabilityFor(...)`,
  * `watch` = vehicle ids to summarise. `observe(frame, events)` is the `onFrame` callback of junctionCppRun; `result()` the aggregates.
  */
-export function createG21Observer({ monitoring, stepNs, capability, watch = [] }) {
+export function createG21Observer({ monitoring, stepNs, capability, watch = [], alongHeading = false }) {
   const dt = stepNs / 1e9;
   const groupId = monitoring.signal_group_id;
   if (!groupId) throw new Error("g21: the monitoring block has no signal_group_id");
@@ -77,6 +88,9 @@ export function createG21Observer({ monitoring, stepNs, capability, watch = [] }
   const line = compileDirectedLine(monitoring.stop);
   const watching = new Set(watch);
   const previous = new Map(); // id -> { tick, speed }
+  // v10 T3: with `alongHeading` the gate is evaluated a second time on the speed along the heading and reported as `gate_along_heading`;
+  // `gate` and everything else stay the planar measure, byte-identical to a run without the option.
+  const along = alongHeading ? { previous: new Map(), observations: 0, violations: 0, rows: [], maxRatio: { ratio: -Infinity, agent_id: null, tick: null, decel_mps2: null, capability_mps2: null } } : null;
   let previousState;
   let framesSeen = 0;
   let decelObservations = 0;
@@ -124,6 +138,20 @@ export function createG21Observer({ monitoring, stepNs, capability, watch = [] }
           }
         }
         previous.set(agent.id, { tick, speed });
+        if (along) {
+          const alongSpeed = alongHeadingSpeedOf(agent);
+          if (alongSpeed !== null) {
+            const was = along.previous.get(agent.id);
+            if (was && was.tick === tick - 1) {
+              const decel = (was.speed - alongSpeed) / dt;
+              const cap = capability(agent.type);
+              along.observations++;
+              if (decel / cap > along.maxRatio.ratio) along.maxRatio = { ratio: decel / cap, agent_id: agent.id, tick, decel_mps2: decel, capability_mps2: cap };
+              if (decel > cap + GATE_TOLERANCE) { along.violations++; if (along.rows.length < 20) along.rows.push({ agent_id: agent.id, tick, decel_mps2: decel, capability_mps2: cap }); }
+            }
+            along.previous.set(agent.id, { tick, speed: alongSpeed });
+          }
+        }
         const row = watched.get(agent.id);
         if (row) {
           row.present = true;
@@ -137,6 +165,7 @@ export function createG21Observer({ monitoring, stepNs, capability, watch = [] }
         }
       }
       for (const [id, row] of previous) if (row.tick < tick) previous.delete(id);
+      if (along) for (const [id, row] of along.previous) if (row.tick < tick) along.previous.delete(id);
       stationaryNow.clear();
       // 2. event capability cross-check
       for (const event of events) {
@@ -188,6 +217,9 @@ export function createG21Observer({ monitoring, stepNs, capability, watch = [] }
           passes: violations === 0,
           tolerance: GATE_TOLERANCE,
         },
+        ...(along ? { gate_along_heading: { measure: "speed along yaw_rad", decel_observations: along.observations,
+          max_ratio: along.maxRatio.ratio === -Infinity ? null : along.maxRatio, violations: along.violations, violation_rows: along.rows,
+          passes: along.violations === 0, tolerance: GATE_TOLERANCE } } : {}),
         capability_event_check: capabilityChecks,
         yellow: {
           onsets: onsets.length,

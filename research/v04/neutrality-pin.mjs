@@ -10,10 +10,10 @@
 // CLI: node research/v04/neutrality-pin.mjs --pin | --check [--source-dir DIR --pin-file FILE]     (JUNCTION_CORE_CLI must be set)
 //   --source-dir DIR: fixture mode, every sub-directory of DIR is a package (used by the test with a fake CLI).
 import { createHash } from "node:crypto";
-import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { spawn } from "node:child_process";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import { basename, join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { fileURLToPath } from "node:url";
 
@@ -79,16 +79,44 @@ export async function buildPackageDirs(root) {
   return dirs;
 }
 
+// v10: the pins are the pre-v10 behaviour. A package with closed_loop is run from a copy whose manifest has motorcycle_lateral "off" (the lateral default would change
+// the packages with motorcycles), and the key is cut out of the echoed first line before hashing, so the hash is over the bytes the pre-v10 core wrote.
+const MOTO_OFF_ECHO = /,"motorcycle_lateral":"off"|"motorcycle_lateral":"off",/u;
+function withMotoOffCopy(dir, tmp) {
+  const manifestPath = join(dir, "manifest.json");
+  const manifest = existsSync(manifestPath) ? JSON.parse(readFileSync(manifestPath, "utf8")) : null;
+  if (!manifest?.closed_loop || typeof manifest.closed_loop !== "object") return dir;
+  const target = join(tmp, basename(dir));
+  cpSync(dir, target, { recursive: true });
+  manifest.closed_loop = { ...manifest.closed_loop, motorcycle_lateral: "off" };
+  writeFileSync(join(target, "manifest.json"), `${JSON.stringify(manifest)}\n`);
+  return target;
+}
+
 export async function runStream(dir, cli) {
-  const args = [dir, ...(existsSync(join(dir, "actions.jsonl")) ? ["--actions", join(dir, "actions.jsonl")] : [])];
-  const child = spawn(cli, args, { stdio: ["ignore", "pipe", "pipe"] });
-  const hash = createHash("sha256");
-  let bytes = 0, stderr = "";
-  child.stdout.on("data", chunk => { hash.update(chunk); bytes += chunk.length; });
-  child.stderr.on("data", chunk => { if (stderr.length < 400) stderr += chunk; });
-  const code = await new Promise(done => child.on("close", done));
-  if (code !== 0) throw new Error(`CLI exit ${code}: ${stderr.slice(0, 200)}`);
-  return { sha256: hash.digest("hex"), bytes };
+  const copy = mkdtempSync(join(tmpdir(), "v04-neutral-run-"));
+  try {
+    const target = withMotoOffCopy(dir, copy);
+    const args = [target, ...(existsSync(join(target, "actions.jsonl")) ? ["--actions", join(target, "actions.jsonl")] : [])];
+    const child = spawn(cli, args, { stdio: ["ignore", "pipe", "pipe"] });
+    const hash = createHash("sha256");
+    let bytes = 0, stderr = "", pending = Buffer.alloc(0), seenFirst = false;
+    const feed = chunk => { hash.update(chunk); bytes += chunk.length; };
+    child.stdout.on("data", chunk => {
+      if (seenFirst) { feed(chunk); return; }
+      pending = Buffer.concat([pending, chunk]);
+      const end = pending.indexOf(10);
+      if (end < 0) return;
+      feed(Buffer.from(pending.subarray(0, end).toString("latin1").replace(MOTO_OFF_ECHO, ""), "latin1")); // latin1 keeps every byte of the line
+      feed(pending.subarray(end));
+      seenFirst = true;
+    });
+    child.stderr.on("data", chunk => { if (stderr.length < 400) stderr += chunk; });
+    const code = await new Promise(done => child.on("close", done));
+    if (code !== 0) throw new Error(`CLI exit ${code}: ${stderr.slice(0, 200)}`);
+    if (!seenFirst) feed(pending); // a stream without a newline: hash it as it is
+    return { sha256: hash.digest("hex"), bytes };
+  } finally { rmSync(copy, { recursive: true, force: true }); }
 }
 
 function fixtureSources(sourceDir) {

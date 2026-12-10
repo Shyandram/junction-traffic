@@ -16,6 +16,7 @@ import { sandboxPackage } from "../studio/builder/sandbox-package.mjs";
 import { BEHAVIOUR_SOURCE } from "../studio/builder/sandbox-behaviour.mjs";
 import { writeCorridorPackage } from "./corridor-package.mjs";
 import { twoLaneScenario } from "./g32/scripted-actor.mjs";
+import { withMotoOff } from "./v10/moto-off.mjs";
 
 const cli = process.env.JUNCTION_CORE_CLI;
 const skip = cli ? false : "JUNCTION_CORE_CLI is not set";
@@ -32,6 +33,7 @@ function streamSha256(stdout) {
   const newline = stdout.indexOf("\n");
   const head = JSON.parse(stdout.slice(0, newline));
   delete head.manifest?.closed_loop?.behaviour_legacy;
+  delete head.manifest?.closed_loop?.motorcycle_lateral; // v10: "off" is a switch, not a behaviour
   return createHash("sha256").update(canonicalJson(head)).update("\n").update(stdout.slice(newline + 1)).digest("hex");
 }
 
@@ -82,6 +84,7 @@ test("v06 behaviour_source absent: the signal smoke package stream_sha256 equals
   const dir = join(await temp(t, "junction-profile-signal-"), "signal");
   const exported = spawnSync(process.execPath, [join(ROOT, "native/core/world/smoke/export-signal-scene.mjs"), dir], { encoding: "utf8" });
   assert.equal(exported.status, 0, exported.stderr);
+  withMotoOff(dir); // v10: the T0 baseline is pre-v10 (the signal package carries motorcycles)
   const result = run(dir);
   assert.equal(result.status, 0, result.stderr);
   assert.equal(streamSha256(result.stdout), SIGNAL_STREAM_SHA256);

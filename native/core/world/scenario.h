@@ -11,6 +11,7 @@
 #include "world/interaction.h"
 #include "world/lane_change.h"
 #include "world/merge_arbiter.h"
+#include "world/moto_lateral.h"
 #include "world/profile.h"
 #include "world/required_search.h"
 #include "world/perception.h"
@@ -496,6 +497,13 @@ struct Scenario {
 
     std::unordered_map<std::string, FilteringInput> lane_filtering;
     std::unordered_map<std::string, SeamFilteringZone> seam_filtering;
+    // v10 T1 (design D8, "one zone per side"): a lane carries at most one zone per side. lane_filtering / seam_filtering hold the first zone in
+    // priority order (right seam, left seam, right edge) and are what world.cpp reads today; the *_second maps hold the lane's other side, filled only
+    // by the derivation (a hand-written lane has one zone). T2 wires the second maps into the world; until then they are inert.
+    std::unordered_map<std::string, FilteringInput> lane_filtering_second;
+    std::unordered_map<std::string, SeamFilteringZone> seam_filtering_second;
+    MotoLateralMode moto_lateral = MotoLateralMode::Default;  // closed_loop.motorcycle_lateral (design 3.1)
+    MotoLateralReport moto_report;                            // coverage of the derivation; diagnostics only, never streamed
     std::unordered_map<std::string, double> posted_limits;
     // closed_loop.freeway (default absent, every switch off). lane id -> type -> cap; type -> posted limits with the caps applied.
     FreewaySwitches freeway;

@@ -21,6 +21,10 @@ bool earlier_identity(double first, double second, const std::vector<std::u16str
     return labels[static_cast<std::size_t>(first)] < labels[static_cast<std::size_t>(second)];
 }
 
+bool accepts_leader_class(std::uint32_t mask, double code) noexcept {
+    return code >= 0 && code < 32 && ((mask >> static_cast<unsigned>(code)) & 1u) != 0;
+}
+
 }  // namespace
 
 void choose_motorcycle_filtering(const FilteringInput& input, const double* occupants, std::size_t count,
@@ -37,13 +41,16 @@ void choose_motorcycle_filtering(const FilteringInput& input, const double* occu
     const double half_width = input.width / 2;
     const double rear = input.station - input.length / 2;
     const double front = input.station + input.length / 2;
-    const bool near_end = front >= input.end - input.return_margin - tolerance;
+    // v10 D4: an open-ended zone keeps the offset to the stop line (no return margin once riding); a ride still starts a return margin short of it, which is the
+    // room to stop at the end gate, and the gate stays: the rider never enters the junction with a lateral offset.
+    const bool near_start_end = front >= input.end - input.return_margin - tolerance;
+    const bool near_end = input.open_end ? front >= input.end - tolerance : near_start_end;
     const double edge_distance = input.lane_width / 2 - input.edge_clearance - half_width;
     const double edge = edge_distance * input.side;
     double target = 0;
 
     if (input.offset == 0) {
-        if (rear < input.start - tolerance || near_end || edge_distance <= tolerance) return;
+        if (rear < input.start - tolerance || near_start_end || edge_distance <= tolerance) return;
         const double* candidate = nullptr;
         for (std::size_t index = 0; index < count; ++index) {
             const double* item = occupants + index * interval_stride;
@@ -55,7 +62,8 @@ void choose_motorcycle_filtering(const FilteringInput& input, const double* occu
             }
         }
         const double possible_speed = std::min(input.cruise, input.max_speed);
-        if (!candidate || !candidate[car_column] || !std::isfinite(candidate[speed_column]) || candidate[speed_column] < 0 ||
+        // v10 D1: car_column holds a leader-class code (0 none, 1 car, 2 motorcycle, 3 heavy, 4 bicycle); a zone accepts the classes in its mask.
+        if (!candidate || !accepts_leader_class(input.leader_mask, candidate[car_column]) || !std::isfinite(candidate[speed_column]) || candidate[speed_column] < 0 ||
             candidate[speed_column] + input.speed_advantage >= possible_speed ||
             overlaps(edge - half_width, edge + half_width, candidate[lateral_min_column], candidate[lateral_max_column],
                 input.lateral_clearance)) return;
@@ -87,10 +95,16 @@ void choose_motorcycle_filtering(const FilteringInput& input, const double* occu
     if (offset != input.offset) {
         const double lower = std::min(input.offset, offset) - half_width;
         const double upper = std::max(input.offset, offset) + half_width;
+        // v10: on a derived zone a row that already overlaps the old position and lies on its far side (away from the centre) is no new conflict for a return (two riders
+        // that meet side by side hold each other otherwise); a row on the centre side still blocks.
+        const bool returning = input.derived && std::abs(offset) < std::abs(input.offset);
         for (std::size_t index = 0; index < count; ++index) {
             const double* item = occupants + index * interval_stride;
             if (item[owner_column] != owner && overlaps(rear, front, item[from_column], item[until_column], input.longitudinal_clearance) &&
-                overlaps(lower, upper, item[lateral_min_column], item[lateral_max_column], input.lateral_clearance)) {
+                overlaps(lower, upper, item[lateral_min_column], item[lateral_max_column], input.lateral_clearance) &&
+                !(returning && std::isfinite(item[lateral_min_column]) && std::isfinite(item[lateral_max_column]) &&
+                    (input.offset < 0 ? -1 : 1) * ((item[lateral_min_column] + item[lateral_max_column]) / 2 - input.offset) > 0 &&
+                    overlaps(input.offset - half_width, input.offset + half_width, item[lateral_min_column], item[lateral_max_column], input.lateral_clearance))) {
                 offset = input.offset;
                 break;
             }

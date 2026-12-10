@@ -41,7 +41,7 @@ test("v07 positive control: the constructed stall package is flagged by lockupMe
 });
 
 test("v07 positive control: the pending-age measurement reports the 570 s wait of the T0 supplementary package", { skip: !cli }, async () => {
-  const [pkg] = await baselinePackages({ root: scratch(), only: ["multilane-heavy30-s1-bare"], supplementary: true });
+  const [pkg] = await baselinePackages({ root: scratch(), only: ["multilane-heavy30-s1-bare"], supplementary: true, motoOff: true }); // v10: the T0 stream is pre-v10
   const { metrics, stream_sha256: hash } = await runLockup({ cli, dir: pkg.dir });
   assert.equal(hash, "c7a7584719f8ed25fc0ec8add7656d3103cf0f0996617f34aada2982c8f3c86d", "same stream as the T0 baseline table");
   assert.ok(metrics.max_pending_age_s >= 300, `age ${metrics.max_pending_age_s}`);
@@ -73,7 +73,7 @@ test("v07 the recorded conclusion is one of the three, and the stored runs give 
 
 test("v07 the recorded default seed 12 run is reproduced by the core: same stream hash and the same stalls", { skip: !cli }, async () => {
   const stored = record().runs.find(run => run.name === "default-s12");
-  const { dir } = lockupPackage({ seed: 12, setting: "default", dir: scratch() });
+  const { dir } = lockupPackage({ seed: 12, setting: "default", dir: scratch(), motoOff: true }); // v10: the recorded run is pre-v10
   const { metrics, stream_sha256: hash } = await runLockup({ cli, dir });
   assert.equal(hash, stored.stream_sha256);
   assert.equal(metrics.vehicles_completed, stored.vehicles_completed);

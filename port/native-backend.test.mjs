@@ -243,6 +243,9 @@ const BASELINE = [
   ["two-stage-left/cross-traffic", 105, "dd611e716c5eed7921d1cbe0d842141e07827139f47d3999061f963e50f7bb8f",
     "35fcc58918425b52ee88acb2b141fd0a847abe9de36da76df84fa6462ac1e6a7"],
 ];
+// v10: the pins are the pre-v10 behaviour; arterial-filtering/mixed-queued has motorcycles and hand-written filtering zones, which the default (derived zones, hand-written
+// seams that now start for cars) changes. These tests are about the options, not the lateral behaviour: they run with the switch off.
+const motoOff = build => { build.scenario.manifest.closed_loop = { ...build.scenario.manifest.closed_loop, motorcycle_lateral: "off" }; return build; };
 function runToEnd(options) {
   const episode = new NativeEpisode({ backend: "cpp", ...options });
   episode.reset();
@@ -255,7 +258,7 @@ function runToEnd(options) {
 
 test("v05 NativeEpisode default options give the same frames_sha256, actions_sha256 and record as before", { skip }, () => {
   for (const [id, steps, framesSha, actionsSha] of BASELINE) {
-    const build = () => buildV1(id, 1);
+    const build = () => motoOff(buildV1(id, 1));
     const plain = runToEnd({ build: build() });
     assert.equal(plain.steps, steps, id);
     assert.equal(plain.endReason, "goal_reached");
@@ -271,7 +274,7 @@ test("v05 NativeEpisode default options give the same frames_sha256, actions_sha
 
 test("v05 NativeEpisode retain false returns no frames, keeps the same hashes and still observes", { skip }, () => {
   for (const [id, steps, framesSha, actionsSha] of BASELINE) {
-    const episode = new NativeEpisode({ build: buildV1(id, 1), backend: "cpp", retain: false });
+    const episode = new NativeEpisode({ build: motoOff(buildV1(id, 1)), backend: "cpp", retain: false });
     let result = episode.reset();
     assert.ok(result.obs.ego, "the first observation has the ego");
     let count = 0, seenEgo = 0;

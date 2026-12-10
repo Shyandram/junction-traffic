@@ -11,6 +11,7 @@ import { STUDIO_DEFAULTS } from "../../studio/builder/sandbox-open.mjs";
 import { sandboxPackage } from "../../studio/builder/sandbox-package.mjs";
 import { writePackage } from "../../studio/builder/compile.mjs";
 import { canonicalJson } from "../../studio/lab/provenance.mjs";
+import { withMotoOff } from "../v10/moto-off.mjs";
 import { createLockupAccumulator } from "./lockup-metrics.mjs";
 
 /** K-155, K-159, K-230. */
@@ -18,14 +19,15 @@ export const LOCKUP_SETTINGS = Object.freeze({ default: {}, heavy30: { heavyShar
 export const LOCKUP_SEEDS = Object.freeze([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
 export const LOCKUP_DURATION_S = 1800;
 
-/** Writes the junction package for one (setting, seed) into `dir` (made when missing; a fresh temp directory when omitted). */
-export function lockupPackage({ seed, durationS = LOCKUP_DURATION_S, setting = "default", dir } = {}) {
+/** Writes the junction package for one (setting, seed) into `dir` (made when missing; a fresh temp directory when omitted). `motoOff` (v10) sets closed_loop.motorcycle_lateral "off": the recorded runs are pre-v10. */
+export function lockupPackage({ seed, durationS = LOCKUP_DURATION_S, setting = "default", dir, motoOff = false } = {}) {
   if (!(setting in LOCKUP_SETTINGS)) throw new Error(`unknown lockup setting ${setting}`);
   const built = sandboxPackage({ scenarioId: "junction", settings: { seed, ...LOCKUP_SETTINGS[setting] }, durationS,
     ...(STUDIO_DEFAULTS.crashPhysics ? { crashPhysics: STUDIO_DEFAULTS.crashPhysics } : {}) });
   const target = dir ?? mkdtempSync(join(tmpdir(), "v07-lockup-"));
   mkdirSync(target, { recursive: true });
   writePackage(target, built.files);
+  if (motoOff) withMotoOff(target);
   return { files: built.files, dir: target };
 }
 
@@ -63,7 +65,7 @@ export async function runLockup({ cli, dir, actionsPath, options = {}, onFrame }
     if (!line) continue;
     const row = JSON.parse(line);
     if (lines === 0) {
-      if (row?.manifest?.closed_loop) delete row.manifest.closed_loop.behaviour_legacy;
+      if (row?.manifest?.closed_loop) { delete row.manifest.closed_loop.behaviour_legacy; delete row.manifest.closed_loop.motorcycle_lateral; } // v10: "off" is a switch, not a behaviour
       hash.update(`${canonicalJson(row)}\n`);
     } else {
       hash.update(`${line}\n`);

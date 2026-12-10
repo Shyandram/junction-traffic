@@ -15,9 +15,9 @@ export const MODES = Object.freeze({ off: {}, yield: { pedestrian_yield: YIELD_B
   "crowd+yield": { pedestrian_crowd: CROWD_BLOCK, pedestrian_yield: YIELD_BLOCK } });
 
 /** The T2 package for (seed, setting) with the manifest's closed_loop extended by `modes[mode]`; `off` leaves the files as T2 wrote them. */
-export function yieldPackage({ seed, setting = "default", durationS = 1800, mode = "off", dir }) {
+export function yieldPackage({ seed, setting = "default", durationS = 1800, mode = "off", dir, motoOff = false }) {
   if (!(mode in MODES)) throw new Error(`unknown mode ${mode}`);
-  const built = lockupPackage({ seed, setting, durationS, dir });
+  const built = lockupPackage({ seed, setting, durationS, dir, motoOff });
   if (mode !== "off") {
     const path = join(built.dir, "manifest.json");
     const manifest = JSON.parse(readFileSync(path, "utf8"));
@@ -30,8 +30,8 @@ export function yieldPackage({ seed, setting = "default", durationS = 1800, mode
 export const sha256Text = text => createHash("sha256").update(text).digest("hex");
 
 /** Runs one (seed, setting, mode) and returns the T2 metrics plus the stream hash and the V7-02 event counts. */
-export async function runMode({ cli, seed, setting, mode, dir, durationS = 1800 }) {
-  yieldPackage({ seed, setting, durationS, mode, dir });
+export async function runMode({ cli, seed, setting, mode, dir, durationS = 1800, motoOff = false }) {
+  yieldPackage({ seed, setting, durationS, mode, dir, motoOff });
   const counts = { pedestrian_wait_gap: 0, pedestrian_step_off: 0, driver_yield_to_pedestrian: 0, pedestrian_overrun: 0, contact_vehicle_vehicle: 0, contact_pedestrian: 0 };
   const run = await runLockup({ cli, dir, onFrame: frame => {
     for (const event of frame.events ?? []) {

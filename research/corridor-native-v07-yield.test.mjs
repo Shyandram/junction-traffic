@@ -136,7 +136,7 @@ const noBodyOverlap = rows => {
 
 test("v07 yield absent: the 7 and 14 pins, the T0 table and the named xwalk and junction packages are unchanged", { skip: !cli, timeout: 600_000 }, async t => {
   const root = await scratch(t, "v07-yield-neutral-");
-  const entries = await baselinePackages({ root: join(root, "pkgs"), only: Object.keys(BASELINE) });
+  const entries = await baselinePackages({ root: join(root, "pkgs"), only: Object.keys(BASELINE), motoOff: true }); // v10: the T0 table is pre-v10
   for (const entry of entries) {
     const row = runBaseline(cli, entry);
     assert.equal(row.error, undefined, `${entry.name}: ${row.error}`);
@@ -402,7 +402,7 @@ test("v07 the recorded default-s12 rows of the sweep are reproduced by the core 
   const data = sweep();
   for (const mode of ["off", "yield"]) {
     const stored = rowOf(data, mode, "default", 12);
-    const { stream_sha256: hash, metrics } = await runMode({ cli, seed: 12, setting: "default", mode, dir: await scratch(t) });
+    const { stream_sha256: hash, metrics } = await runMode({ cli, seed: 12, setting: "default", mode, dir: await scratch(t), motoOff: true }); // v10: the recorded rows are pre-v10 runs
     assert.equal(hash, stored.stream_sha256, `${mode}`);
     assert.equal(metrics.vehicles_completed, stored.vehicles_completed);
   }

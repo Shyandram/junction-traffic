@@ -46,6 +46,7 @@ add_library(junction_core_lib STATIC
   world/live_controls.cpp
   world/merge_arbiter.cpp
   world/merge_guard.cpp
+  world/moto_lateral.cpp
   world/pedestrian_crowd.cpp
   world/pedestrian_yield.cpp
   world/route.cpp
@@ -105,6 +106,17 @@ if(MSVC)
   target_compile_options(junction_behaviour_sampler_test PRIVATE /W4 /fp:strict)
 else()
   target_compile_options(junction_behaviour_sampler_test PRIVATE -Wall -Wextra -Wpedantic -fno-fast-math -ffp-contract=off)
+endif()
+
+# v10 T1: native checks of the motorcycle-lateral zone derivation (research/v10/moto-lateral-derive.test.mjs).
+add_executable(junction_moto_lateral_test world/smoke/moto_lateral_test.cpp)
+target_compile_features(junction_moto_lateral_test PRIVATE cxx_std_17)
+target_link_libraries(junction_moto_lateral_test PRIVATE junction_core_lib)
+set_target_properties(junction_moto_lateral_test PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/$<0:>")
+if(MSVC)
+  target_compile_options(junction_moto_lateral_test PRIVATE /W4 /fp:strict)
+else()
+  target_compile_options(junction_moto_lateral_test PRIVATE -Wall -Wextra -Wpedantic -fno-fast-math -ffp-contract=off)
 endif()
 
 # v0.7 T3: forks a World carrying pedestrian_crowd walkers and compares it with the original (research/corridor-native-v07-crowd.test.mjs).

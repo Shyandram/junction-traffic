@@ -23,6 +23,7 @@ import { EXPORTER_VERSION } from "../../studio/builder/sandbox-package.mjs";
 import { STUDIO_DEFAULTS, createSandboxPackages, openSandboxSession } from "../../studio/builder/sandbox-open.mjs";
 import { createSessionManager } from "../../studio/core-session.mjs";
 import { canonicalJson } from "../../studio/lab/provenance.mjs";
+import { withMotoOff } from "../v10/moto-off.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, "..", "..");
@@ -103,7 +104,7 @@ function readGoldens() {
 function streamSha256(stdout) {
   const newline = stdout.indexOf("\n");
   const row = JSON.parse(stdout.slice(0, newline));
-  if (row?.manifest?.closed_loop) delete row.manifest.closed_loop.behaviour_legacy;
+  if (row?.manifest?.closed_loop) { delete row.manifest.closed_loop.behaviour_legacy; delete row.manifest.closed_loop.motorcycle_lateral; } // v10: "off" is a switch, not a behaviour
   return sha256Text(`${canonicalJson(row)}\n${stdout.slice(newline + 1)}`);
 }
 
@@ -123,6 +124,7 @@ export function smokeHashes(cli) {
       // The exporters refuse an existing destination.
       const made = spawnSync(node, [join(ROOT, script), ...argsOf(dir)], { cwd: ROOT, encoding: "utf8", maxBuffer: 1 << 28 });
       if (made.status !== 0) { result[name] = { error: `export exit ${made.status}: ${made.stderr.slice(0, 200)}` }; continue; }
+      withMotoOff(dir); // v10: the T0 baseline is pre-v10 (the signal package carries motorcycles)
       const actions = join(dir, "actions.jsonl");
       const run = spawnSync(cli, [dir, ...(existsSync(actions) ? ["--actions", actions] : [])], { encoding: "utf8", maxBuffer: 1 << 29 });
       if (run.status !== 0) { result[name] = { error: `core exit ${run.status}: ${run.stderr.slice(0, 200)}` }; continue; }

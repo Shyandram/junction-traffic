@@ -250,6 +250,7 @@ void validate_closed_loop_keys(yyjson_val* closed_loop) {
         "stream_keys",
         "behaviour_set",
         "behaviour",
+        "motorcycle_lateral",  // v10 T1
     };
     std::size_t idx = 0;
     std::size_t max = 0;
@@ -3295,6 +3296,7 @@ Scenario load_scenario(const std::string& path_or_dir) {
             }
         }
     }
+    apply_moto_lateral(scenario);  // v10 T1: closed_loop.motorcycle_lateral; derives zones only with static motorcycle demand or mode "on"
     return scenario;
 }
 

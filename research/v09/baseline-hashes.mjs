@@ -14,6 +14,8 @@
 // Two committed tables: research/v09/baseline-hashes.json is the T0 table (the pre-v0.9 keys: `--legacy-keys --check` must stay identical, 18 of 18);
 // research/v09/baseline-hashes-t2.json is the table of the default keys after T2 (8 rows differ from T0: lanechange by batch 3, the 7 packages with red_overrun by
 // batch 4; see docs/superpowers/research/2026-12-09-v09-repin.md). Tasks after T2 check "absent => identical" against the T2 table, without --legacy-keys.
+// --moto-off  (v10 T1; raw_sha256 is then not compared, as with --legacy-keys) sets closed_loop.motorcycle_lateral "off" in every package and long run: the table must be `identical` to the committed
+//             one (the proof that the v10 motorcycle-lateral derivation is the only change). Combines with --legacy-keys for the T0 table.
 // --exposure  also records, per package, which T2 batches the run can reach (see `exposureOf`); recorded only, never compared by --check.
 // --check F   compares the computed rows with the rows of F (a file written by --out) and exits 1 on any difference.
 // Neither flag given: both. Needs JUNCTION_CORE_CLI (the core of THIS worktree, D20). Heavy: run it under the heavy lock and thermal-run.
@@ -37,13 +39,14 @@ export const LONG_RUNS = Object.freeze([
 ]);
 
 /** Runs one named long case in this process with the B-RULE planner and returns its hashes. */
-export function runLongHashes({ name, scenario, demand, seed }, { legacyKeys = false } = {}) {
+export function runLongHashes({ name, scenario, demand, seed }, { legacyKeys = false, motoOff = false } = {}) {
   if (seed >= 1000001) throw new Error("baseline-hashes: refusing a test-split seed");
   const policy = rule.createPlanner();
   let build;
-  if (legacyKeys) { // the same build LongEpisode makes, with the draw-key switch set in its manifest (scenarioSha256 was computed before: unchanged)
+  if (legacyKeys || motoOff) { // the same build LongEpisode makes, with the draw-key switch set in its manifest (scenarioSha256 was computed before: unchanged)
     build = buildScenario(scenario, seed, { demand });
-    build.scenario.manifest.closed_loop.stream_keys = "pre-g27";
+    if (legacyKeys) build.scenario.manifest.closed_loop.stream_keys = "pre-g27";
+    if (motoOff) build.scenario.manifest.closed_loop.motorcycle_lateral = "off"; // v10 T1: the switch that must reproduce v0.9
   }
   const episode = new LongEpisode({ scenarioId: scenario, seed, demand, ...(build && { build }) });
   try {
@@ -85,12 +88,13 @@ export function exposureOf(dir, row) {
 
 async function main(argv = process.argv.slice(2)) {
   const { values } = parseArgs({ args: argv, options: { packages: { type: "boolean" }, long: { type: "boolean" }, only: { type: "string" }, root: { type: "string" },
-    out: { type: "string" }, check: { type: "string" }, exposure: { type: "boolean" }, "legacy-keys": { type: "boolean" }, "long-one": { type: "string" } } });
+    out: { type: "string" }, check: { type: "string" }, exposure: { type: "boolean" }, "legacy-keys": { type: "boolean" }, "moto-off": { type: "boolean" }, "long-one": { type: "string" } } });
   const legacyKeys = values["legacy-keys"] === true;
+  const motoOff = values["moto-off"] === true; // v10 T1: closed_loop.motorcycle_lateral "off" (the stream hash drops the key from the echo, research/v07/baseline-packages.mjs)
   if (values["long-one"]) { // child mode
     const spec = LONG_RUNS.find(run => run.name === values["long-one"]);
     if (!spec) { console.error(`unknown long run ${values["long-one"]}`); return 2; }
-    console.log(JSON.stringify(runLongHashes(spec, { legacyKeys })));
+    console.log(JSON.stringify(runLongHashes(spec, { legacyKeys, motoOff })));
     return 0;
   }
   const cli = process.env.JUNCTION_CORE_CLI;
@@ -102,10 +106,10 @@ async function main(argv = process.argv.slice(2)) {
     const names = [...BASELINE_NAMES, ...SUPPLEMENTARY_NAMES].filter(name => !only || only.has(name));
     const packages = await baselinePackages({ root: values.root ?? mkdtempSync(join(tmpdir(), "v09-baseline-")), only: names });
     for (const entry of packages) {
-      if (legacyKeys) { // set closed_loop.stream_keys in the exported manifest (the core reads it; the stream hash drops it from the echo)
+      if (legacyKeys || motoOff) { // set closed_loop.stream_keys / motorcycle_lateral in the exported manifest (the core reads them; the stream hash drops them from the echo)
         const file = join(entry.dir, "manifest.json");
         const manifest = JSON.parse(readFileSync(file, "utf8"));
-        manifest.closed_loop = { ...manifest.closed_loop, stream_keys: "pre-g27" };
+        manifest.closed_loop = { ...manifest.closed_loop, ...(legacyKeys && { stream_keys: "pre-g27" }), ...(motoOff && { motorcycle_lateral: "off" }) };
         writeFileSync(file, `${JSON.stringify(manifest)}\n`);
       }
       const row = runBaseline(cli, entry);
@@ -115,7 +119,7 @@ async function main(argv = process.argv.slice(2)) {
   }
   if (values.long || both) {
     for (const spec of LONG_RUNS.filter(run => !only || only.has(run.name))) {
-      const child = spawnSync(process.execPath, ["--expose-gc", fileURLToPath(import.meta.url), "--long-one", spec.name, ...(legacyKeys ? ["--legacy-keys"] : [])], { encoding: "utf8", maxBuffer: 1 << 26, env: process.env });
+      const child = spawnSync(process.execPath, ["--expose-gc", fileURLToPath(import.meta.url), "--long-one", spec.name, ...(legacyKeys ? ["--legacy-keys"] : []), ...(motoOff ? ["--moto-off"] : [])], { encoding: "utf8", maxBuffer: 1 << 26, env: process.env });
       if (child.status !== 0) throw new Error(`${spec.name}: exit ${child.status}: ${child.stderr.slice(0, 400)}`);
       table.long.push(JSON.parse(child.stdout.trim().split("\n").at(-1)));
     }
@@ -131,7 +135,7 @@ async function main(argv = process.argv.slice(2)) {
         if (!want) { console.error(`${kind} ${row.name}: not in ${values.check}`); failed = true; continue; }
         // --legacy-keys: the raw stdout differs from the committed one in line 0 only (the echoed manifest carries stream_keys), so raw_sha256 is not compared;
         // stream_sha256 hashes line 0 without that key plus every other byte, and the frame rows and the line count are compared too.
-        const keys = kind === "packages" ? PICK.filter(key => !(legacyKeys && key === "raw_sha256")) : ["frames_sha256", "stream_sha256", "actions_sha256", "scenario_sha256", "end_reason", "episode_ticks"];
+        const keys = kind === "packages" ? PICK.filter(key => !((legacyKeys || motoOff) && key === "raw_sha256")) : ["frames_sha256", "stream_sha256", "actions_sha256", "scenario_sha256", "end_reason", "episode_ticks"];
         const wrong = keys.filter(k => row[k] !== want[k]);
         console.log(`${kind} ${row.name}: ${wrong.length ? `DIFFERENT (${wrong.join(", ")})` : "identical"}`);
         if (wrong.length) failed = true;

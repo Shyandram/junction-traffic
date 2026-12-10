@@ -72,7 +72,7 @@ test("v07 crowd absent: the 7 and 14 pins, the T0 table and the named xwalk-sign
   { skip: !cli, timeout: 600_000 }, async t => {
     const root = await scratch(t, "v07-crowd-neutral-");
     const names = Object.keys(BASELINE);
-    const entries = await baselinePackages({ root: join(root, "pkgs"), only: names });
+    const entries = await baselinePackages({ root: join(root, "pkgs"), only: names, motoOff: true }); // v10: the T0 table is pre-v10 (junction packages carry motorcycles)
     for (const entry of entries) {
       const row = runBaseline(cli, entry);
       assert.equal(row.error, undefined, `${entry.name}: ${row.error}`);

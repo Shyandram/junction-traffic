@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 
-import { CLASS_BRAKING_MPS2, DRY_BRAKING_LIMIT_MPS2, assertNoWeather, capabilityFor, createG21Observer } from "./g21-observer.mjs";
+import { CLASS_BRAKING_MPS2, DRY_BRAKING_LIMIT_MPS2, assertNoWeather, capabilityFor, alongHeadingSpeedOf, createG21Observer } from "./g21-observer.mjs";
 
 // A straight approach: vehicles drive along +x, the stop line is x = 0, the upstream line x = -12 (the 12 m of the G15 packages).
 const monitoring = {
@@ -68,6 +68,35 @@ test("gate: a braking at exactly capability passes, 38 m/s2 is a violation, the 
   const ok = clean.result();
   assert.equal(ok.gate.violations, 0);
   assert.ok(Math.abs(ok.gate.max_ratio.ratio - 1) < 1e-9);
+});
+
+test("v10 T3: the along-heading option adds a second gate; the planar gate stays as it was", () => {
+  // a rider that drives at 6 m/s along its heading and, on one tick, moves 0.8 m/s sideways while braking at less than capability:
+  // planar speed grows with the sideways part, so the planar gate may see a deceleration the heading speed does not.
+  const turned = (speed, lateral) => ({ ...agent("m", -20, 0, "motorcycle"), velocity_mps: [speed, lateral, 0] });
+  assert.equal(alongHeadingSpeedOf(turned(6, 0.8)), 6);
+  assert.ok(Math.abs(alongHeadingSpeedOf({ ...turned(6, 0.8), yaw_rad: Math.PI / 2 }) - 0.8) < 1e-12);
+  assert.equal(alongHeadingSpeedOf({ id: "x" }), null);
+  const frames = [[5.9, 0.8], [5.6, 0.0], [5.3, 0.0]].map(([speed, lateral], tick) => frame(tick, "green", [turned(speed, lateral)]));
+  const plain = createG21Observer({ monitoring, stepNs: STEP_NS, capability: capabilityFor() });
+  const both = createG21Observer({ monitoring, stepNs: STEP_NS, capability: capabilityFor(), alongHeading: true });
+  for (const f of frames) { plain.observe(f); both.observe(f); }
+  const a = plain.result(), b = both.result();
+  assert.equal(a.gate_along_heading, undefined, "no option, no extra key");
+  const { gate_along_heading: extra, ...rest } = b;
+  assert.deepEqual(rest, a, "the default output is unchanged by the option");
+  assert.equal(extra.decel_observations, 2);
+  assert.equal(extra.violations, 0);
+  // tick 0 -> 1: planar speed hypot(5.9, 0.8) = 5.954 -> 5.6 reads 3.54 m/s2 against the 3.5 of a motorcycle (a violation of the planar measure only);
+  // along the heading the same step is 5.9 -> 5.6 = 3.0 m/s2
+  assert.equal(a.gate.violations, 1);
+  assert.ok(Math.abs(extra.max_ratio.decel_mps2 - 3.0) < 1e-9);
+  // a real hard braking is a violation on both measures
+  const hard = createG21Observer({ monitoring, stepNs: STEP_NS, capability: capabilityFor(), alongHeading: true });
+  hard.observe(frame(0, "green", [agent("v", -30, 8)]));
+  hard.observe(frame(1, "green", [agent("v", -29, 3)]));
+  assert.equal(hard.result().gate.violations, 1);
+  assert.equal(hard.result().gate_along_heading.violations, 1);
 });
 
 test("a gap in the tracking (previous tick missing) is not a deceleration", () => {

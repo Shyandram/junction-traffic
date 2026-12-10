@@ -33,6 +33,7 @@ import { writeCorridorPackage } from "../corridor-package.mjs";
 import { createRedPedestrianScenario } from "../corridor-red-pedestrian-demo.mjs";
 import { crashPhysicsBlock } from "../crash-physics-specs.mjs";
 import { twoLaneScenario } from "../g32/scripted-actor.mjs";
+import { withMotoOff } from "../v10/moto-off.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, "..", "..");
@@ -123,8 +124,8 @@ const BUILDERS = {
 
 export const SUPPLEMENTARY_NAMES = Object.freeze(["multilane-heavy30-s1", "multilane-heavy30-s1-bare", "multilane-heavy30-s2-bare"]);
 
-/** Writes the packages into `<root>/<name>` and returns `[{ name, dir }]`. `root` is made when it does not exist. */
-export async function baselinePackages({ root, only, supplementary = false } = {}) {
+/** Writes the packages into `<root>/<name>` and returns `[{ name, dir }]`. `root` is made when it does not exist. `motoOff` sets closed_loop.motorcycle_lateral "off" in each manifest (v10). */
+export async function baselinePackages({ root, only, supplementary = false, motoOff = false } = {}) {
   const base = root ?? mkdtempSync(join(tmpdir(), "v07-baseline-"));
   mkdirSync(base, { recursive: true });
   const names = only ?? (supplementary ? [...BASELINE_NAMES, ...SUPPLEMENTARY_NAMES] : BASELINE_NAMES);
@@ -133,6 +134,7 @@ export async function baselinePackages({ root, only, supplementary = false } = {
     if (!BUILDERS[name]) throw new Error(`unknown baseline package ${name}`);
     const dir = join(base, name);
     await BUILDERS[name](dir);
+    if (motoOff) withMotoOff(dir); // v10: the T0 tables are pre-v10 behaviour (closed_loop.motorcycle_lateral "off")
     rows.push({ name, dir });
   }
   return rows;
@@ -144,8 +146,8 @@ export async function baselinePackages({ root, only, supplementary = false } = {
 export function streamSha256(stdout) {
   const newline = stdout.indexOf("\n");
   const row = JSON.parse(stdout.slice(0, newline));
-  // v0.9 T2: `stream_keys` ("pre-g27", research/v09/baseline-hashes.mjs --legacy-keys) is a draw-key switch, not a behaviour: it is dropped from the echo like behaviour_legacy.
-  if (row?.manifest?.closed_loop) { delete row.manifest.closed_loop.behaviour_legacy; delete row.manifest.closed_loop.stream_keys; }
+  // v0.9 T2: `stream_keys` ("pre-g27", research/v09/baseline-hashes.mjs --legacy-keys) is a draw-key switch, not a behaviour: it is dropped from the echo like behaviour_legacy; so is v10 `motorcycle_lateral` ("off" must reproduce v0.9).
+  if (row?.manifest?.closed_loop) { delete row.manifest.closed_loop.behaviour_legacy; delete row.manifest.closed_loop.stream_keys; delete row.manifest.closed_loop.motorcycle_lateral; }
   return sha256(`${canonicalJson(row)}\n${stdout.slice(newline + 1)}`);
 }
 

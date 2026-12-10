@@ -226,7 +226,7 @@ void reserve_footprint(
     double comfort_braking = 0.0,
     LateralBounds lateral = {}) {
     const double owner = owners.key_for(id);
-    const double is_car = type == "car" ? 1.0 : 0.0;
+    const unsigned leader_code = leader_class_code(type);
     const double speed_val = std::isfinite(speed) ? speed : std::numeric_limits<double>::quiet_NaN();
     visit_route_sections(route, start, end, [&](const RoutePart& part) {
         const double from = std::max(start, part.offset) - part.offset;
@@ -240,14 +240,17 @@ void reserve_footprint(
             lateral.min,
             lateral.max,
             0.0,
-            is_car,
+            static_cast<double>(leader_code),
             speed_val,
         };
         occupied.reserve(row, 1);
-        meta[part.segment->key].push_back(OccupancyIntervalInfo{
+        // The last positional value is `inward_speed_mps` (not is_car): kept as it was so the output with motorcycle_lateral off is unchanged.
+        OccupancyIntervalInfo info{
             id, from, until, track_leader, speed, braking, gap, cruise, accel, comfort_braking,
             false, false, false, false, lateral.min, lateral.max, type == "car"
-        });
+        };
+        info.leader_code = static_cast<unsigned char>(leader_code);
+        meta[part.segment->key].push_back(std::move(info));
     });
 }
 
@@ -266,7 +269,7 @@ void reserve_projected_obstacle(
     const Agent* moving = nullptr) {
     if (until <= from) return;
     const double owner = owners.key_for(id);
-    const double is_car = type == "car" ? 1.0 : 0.0;
+    const unsigned leader_code = type == "car" || !is_roadside_stop ? leader_class_code(type) : 0;  // a parked vehicle is no passable leader unless a car, as before
     const double row[road_interval_stride]{
         static_cast<double>(seg_key),
         owner,
@@ -275,19 +278,21 @@ void reserve_projected_obstacle(
         lateral.min,
         lateral.max,
         0.0,
-        is_car,
+        static_cast<double>(leader_code),
         moving ? moving->speed : 0.0,
     };
     occupied.reserve(row, 1);
     const double braking = moving ? moving->profile.braking_mps2 : 0.0;
-    meta[seg_key].push_back(OccupancyIntervalInfo{
+    OccupancyIntervalInfo info{
         id, from, until, moving != nullptr, moving ? moving->speed : 0.0, braking,
         moving ? moving->profile.gap_m : 0.0, moving ? moving->cruise_mps : 0.0,
         moving ? moving->profile.acceleration_mps2 : 0.0, std::min(2.0, braking),
         is_disabled_vehicle, is_road_object,
         is_roadside_stop, is_road_incident, lateral.min, lateral.max, type == "car",
         type == "pedestrian" && !is_disabled_vehicle
-    });
+    };
+    info.leader_code = static_cast<unsigned char>(leader_code);
+    meta[seg_key].push_back(std::move(info));
 }
 
 void occupy_lane_change(
@@ -2150,6 +2155,7 @@ std::optional<SeamDecision> plan_seam_filter(const Agent& agent, const Scenario&
     const double rear = local - half_length, front = local + half_length;
     const double old = agent.lateral_offset_m;
     const double side = settings.side * settings.lane_width / 2;
+    const double margin = settings.open_end ? 0.0 : settings.return_margin;  // v10 D4: an open-ended zone keeps the offset to the stop line; a ride still starts a return margin short of it (room to stop at the gate)
     if (old == 0 && (half_width + settings.edge_clearance > seam.adjacent_width ||
         rear < settings.start || front >= settings.end - settings.return_margin)) return std::nullopt;
     const auto* peer = seam.adjacent_route.parts.front().segment;
@@ -2164,7 +2170,8 @@ std::optional<SeamDecision> plan_seam_filter(const Agent& agent, const Scenario&
     const auto stopping = [&](double gap, double speed, double decel) {
         return gap + speed * std::max(dt, leader_headway(scenario, speed, &agent.profile)) + speed * speed / (2 * decel);
     };
-    const double clearance = settings.lateral_clearance;
+    // v10: a gap of exactly the clearance does not pass (a 2.5 m heavy vehicle in a 3.5 m lane leaves the 1.0 m the rider needs and its tail swings in a turn)
+    const double clearance = settings.lateral_clearance + (scenario.moto_lateral == MotoLateralMode::Off ? 0.0 : 2 * kTolerance);
     const double lookahead = std::max(settings.lookahead, agent.speed * dt + agent.speed * agent.speed / (2 * braking));
     const auto pinched_at = [&](const Segment* segment, double offset) {
         return any(segment, [&](const auto& row) {
@@ -2175,12 +2182,13 @@ std::optional<SeamDecision> plan_seam_filter(const Agent& agent, const Scenario&
     };
     const bool pinched = pinched_at(part.segment, side) || pinched_at(peer, side + seam.shift);
     const bool leader = any(part.segment, [&](const auto& row) {
-        return row.is_car && row.until >= rear && row.from <= front + settings.lookahead &&
+        return (scenario.moto_lateral == MotoLateralMode::Off ? row.is_car : accepts_leader(settings.leader_mask, row.leader_code)) && row.until >= rear && row.from <= front + settings.lookahead &&
             row.speed_mps + settings.speed_advantage < std::min(settings.max_speed, agent.cruise_mps);
     });
     const bool continuing = !agent.seam_retreat && !agent.required_transfer && !pinched && leader &&
+        !(scenario.moto_lateral != MotoLateralMode::Off && agent.has_lane_change_intent) &&
         !plan.closed_lanes.count(part.segment->location.lane_id) && !plan.closed_lanes.count(seam.adjacent_lane) &&
-        front < settings.end - settings.return_margin;
+        front < settings.end - margin;
     if (!continuing && old == 0) return std::nullopt;
     double target = continuing ? side : 0;
     if (old == 0 && agent.speed > settings.max_speed) target = 0;
@@ -2191,24 +2199,48 @@ std::optional<SeamDecision> plan_seam_filter(const Agent& agent, const Scenario&
             if (seam_lateral_overlap(row, old - half_width, old + half_width, clearance) ||
                 !seam_lateral_overlap(row, next - half_width, next + half_width, clearance)) return false;
             if (row.from >= front) return row.from - front < stopping(agent.profile.gap_m, agent.speed, braking) - kTolerance;
-            return row.braking_mps2 > 0 && row.until <= rear &&
+            // v10: a follower that stands still is not endangered by the rider returning in front of it (it waits behind, with a short standing gap), and a moving one
+            // needs its standing gap and its braking distance (no time headway on top: a platoon at 2.5 m/s never left a rider at a lane end a gap to return into)
+            if (scenario.moto_lateral == MotoLateralMode::Off) return row.braking_mps2 > 0 && row.until <= rear &&
                 rear - row.until < stopping(row.gap_m, row.speed_mps, row.braking_mps2) - kTolerance;
+            return row.braking_mps2 > 0 && row.until <= rear && row.speed_mps > kStandingSpeed &&
+                rear - row.until < row.gap_m + row.speed_mps * row.speed_mps / (2 * row.braking_mps2) - kTolerance;
         })) target = old;
     }
     double offset = std::abs(target - old) <= increment ? target : old + std::copysign(increment, target - old);
     if (offset != old) {
         const LateralBounds lateral{std::min(old, offset) - half_width, std::max(old, offset) + half_width, clearance};
         const double predicted = front + (agent.speed + agent.profile.acceleration_mps2 * dt) * dt;
+        // v10: a row that already overlaps the old position and lies on its far side (away from the centre) is no new conflict for a return (two riders that met at a
+        // seam otherwise held each other for ever); a row on the centre side still blocks.
+        const bool returning = scenario.moto_lateral != MotoLateralMode::Off && std::abs(offset) < std::abs(old);
+        const auto beyond = [&](const auto& row, double shift) {
+            return std::isfinite(row.min_lateral) && std::isfinite(row.max_lateral) && (old < 0 ? -1 : 1) * ((row.min_lateral + row.max_lateral) / 2 + shift - old) > 0;
+        };
         const auto blocked = [&](const Segment* segment, double shift) {
             return any(segment, [&](const auto& row) {
                 return row.until > rear + kTolerance && row.from < predicted - kTolerance &&
-                    seam_lateral_overlap(row, lateral.min + shift, lateral.max + shift, clearance);
+                    seam_lateral_overlap(row, lateral.min + shift, lateral.max + shift, clearance) &&
+                    !(returning && beyond(row, shift) && seam_lateral_overlap(row, old - half_width + shift, old + half_width + shift, clearance));
             });
         };
         if (blocked(part.segment, 0) || (reaches_adjacent(seam, lateral) && blocked(peer, seam.shift))) offset = old;
     }
-    const double room = old != 0 || offset != 0 ? std::max(0.0, settings.end - front) : std::numeric_limits<double>::infinity();
+    double room = old != 0 || offset != 0 ? std::max(0.0, settings.end - front) : std::numeric_limits<double>::infinity();
+    if (settings.open_end && old != 0 && offset == old && settings.end - front <= 0.05 && (any(part.segment, [&](const auto& row) { return row.leader_code == leader_class_code("motorcycle") && row.speed_mps <= 0.5 &&
+        row.until >= settings.end - 0.5 && seam_lateral_overlap(row, std::min(old, 0.0) - half_width, std::max(old, 0.0) + half_width, clearance); }) ||
+        any(peer, [&](const auto& row) { return row.leader_code == leader_class_code("motorcycle") && row.speed_mps <= 0.5 && row.until >= settings.end - 0.5 &&
+        seam_lateral_overlap(row, std::min(old, 0.0) - half_width + seam.shift, std::max(old, 0.0) + half_width + seam.shift, clearance); }))) room = std::numeric_limits<double>::infinity();  // D4: see the in-lane hook
     return SeamDecision{offset, room, old != 0 && !continuing, pinched};
+}
+
+// v10 D8: the seam of the lane on the side `offset` points to (a lane has at most one zone per side); null when that side has no seam.
+const SeamFilteringZone* seam_for_offset(const Scenario& scenario, const std::string& lane, double offset) {
+    const auto first = scenario.seam_filtering.find(lane);
+    if (first == scenario.seam_filtering.end()) return nullptr;
+    if (scenario.seam_filtering_second.empty() || (offset < 0) == (scenario.lane_filtering.at(lane).side < 0)) return &first->second;
+    const auto second = scenario.seam_filtering_second.find(lane);
+    return second == scenario.seam_filtering_second.end() ? nullptr : &second->second;
 }
 
 void reserve_seam_filter(RoadOccupancyIndex& occupied, SegmentIntervalsMap& meta, OwnerRegistry& owners,
@@ -2216,9 +2248,9 @@ void reserve_seam_filter(RoadOccupancyIndex& occupied, SegmentIntervalsMap& meta
     if (scenario.seam_filtering.empty() || agent.has_lane_change ||
         (agent.lateral_offset_m == 0 && next_offset == 0)) return;
     const auto& part = route_part_at(agent.route, agent.position);
-    const auto found = scenario.seam_filtering.find(part.segment->location.lane_id);
-    if (found == scenario.seam_filtering.end()) return;
-    const auto& seam = found->second;
+    const auto* found = seam_for_offset(scenario, part.segment->location.lane_id, agent.lateral_offset_m != 0 ? agent.lateral_offset_m : next_offset);
+    if (!found) return;
+    const auto& seam = *found;
     auto lateral = lateral_bounds(scenario, agent.profile.width_m, agent.lateral_offset_m, next_offset);
     if (!reaches_adjacent(seam, lateral)) return;
     lateral.min += seam.shift;
@@ -2320,6 +2352,7 @@ std::optional<SidestepState> select_sidestep(const Agent& agent, const Scenario&
     if (!agent.interaction_response || !agent.profile.rear_axle_donor || agent.has_lane_change ||
         agent.waiting_area.area >= 0 || agent.failure || !agent.emergency_passage.empty()) return std::nullopt;
     if (agent.lateral && !agent.sidestep) return std::nullopt;
+    if (scenario.moto_lateral != MotoLateralMode::Off && !agent.lateral && agent.lateral_offset_m != 0) return std::nullopt;  // D6: a filtering offset is not a sidestep
     const auto& part = route_part_at(agent.route, agent.position);
     if (part.segment->location.kind != SegmentLocation::Kind::Lane) return std::nullopt;
     const auto lane_width = scenario.network.lane_width(part.segment->location.lane_id);
@@ -2446,38 +2479,80 @@ Agent advance_scalar_agent(
     std::optional<SeamDecision> seam_decision;
     const SeamFilteringZone* seam_zone = nullptr;
     const RoutePart* seam_part = nullptr;
-    if (agent.type == "motorcycle" && !agent.has_lane_change && !scenario.lane_filtering.empty()) {
+    // v10: a lane has one zone per side (D8); `moto_on` is every behaviour of the motorcycle lateral default (D3 return guard, D5 ease, D6, D7).
+    const bool moto_on = scenario.moto_lateral != MotoLateralMode::Off;
+    if (agent.type == "motorcycle" && !agent.has_lane_change && !scenario.lane_filtering.empty() && !(moto_on && agent.lateral)) {
         const auto& part = route_part_at(agent.route, agent.position);
-        const auto filter = scenario.lane_filtering.find(part.segment->location.lane_id);
-        if (filter != scenario.lane_filtering.end()) {
-            auto config = filter->second;
+        const auto& lane = part.segment->location.lane_id;
+        const double old_offset = agent.lateral_offset_m;
+        const bool leaving = moto_on && (agent.has_lane_change_intent || agent.required_transfer);  // D7: no new filtering, ease back
+        // D3: before the offset changes, the rows that become overlapped must leave room to stop (the in-lane twin of plan_seam_filter's check; also applied to a move out)
+        const auto guard = [&](const FilteringInput& zone, double owner, double& offset) {
+            if (!moto_on || offset == old_offset || meta.find(part.segment->key) == meta.end()) return;
+            const auto& rows = meta.at(part.segment->key);
+            const auto count = static_cast<std::size_t>(std::min(static_cast<double>(rows.size()), occupied.visible_limit(part.segment->key, owner)));
+            const double local = agent.position - part.offset;
+            const auto stopping = [&](double gap, double speed, double decel) {
+                return gap + speed * std::max(dt, leader_headway(scenario, speed, &agent.profile)) + speed * speed / (2 * decel);
+            };
+            if (return_blocked(rows.data(), count, agent.id, {old_offset, offset, agent.profile.width_m / 2, local - half, local + half,
+                zone.lateral_clearance, agent.profile.gap_m, agent.speed, braking}, stopping)) offset = old_offset;
+        };
+        const auto run = [&](const FilteringInput& zone, const SeamFilteringZone* seam, bool ease) {
+            const double owner = owners.key_for(agent.id);
+            const double tracked = agent.filter_leader.empty() || leaving || ease ? -1 : owners.key_for(agent.filter_leader);
+            auto config = zone;
             config.station = agent.position - part.offset;
             config.length = agent.profile.length_m;
             config.width = agent.profile.width_m;
             config.speed = agent.speed;
             config.cruise = agent.cruise_mps;
-            config.offset = agent.lateral_offset_m;
+            config.offset = old_offset;
             config.dt = dt;
-            const double owner = owners.key_for(agent.id);
-            const double tracked = agent.filter_leader.empty() ? -1 : owners.key_for(agent.filter_leader);
-            const auto seam = scenario.seam_filtering.find(part.segment->location.lane_id);
-            if (seam != scenario.seam_filtering.end()) {
-                seam_zone = &seam->second;
-                seam_part = &part;
+            filter_offset = 0; filter_gate = filter_cap = inf; filter_passed = false; filter_leader.clear(); seam_decision.reset();
+            seam_zone = seam;
+            seam_part = &part;
+            if (seam) {
                 seam_decision = plan_seam_filter(agent, scenario, part, config, *seam_zone, control_plan, occupied, meta, owner, braking);
                 filter_offset = seam_decision ? seam_decision->offset : 0;
                 filter_cap = seam_decision ? config.max_speed : inf;
-                filter_clearance = config.lateral_clearance;
             } else {
                 double result[filtering_result_size]{};
                 occupied.choose_motorcycle_filtering(part.segment->key, owner, tracked, config, result);
+                guard(config, owner, result[0]);
+                // D4: at the gate of an open-ended zone a rider that cannot go back to centre (another rider beside it) goes on with its offset
+                // rather than wait for ever; it eases back on the junction movement (D5).
+                if (config.open_end && old_offset != 0 && result[0] == old_offset && config.end - (config.station + half) <= 0.05) {
+                    const auto rows = meta.find(part.segment->key);
+                    const auto count = rows == meta.end() ? 0 : static_cast<std::size_t>(std::min(static_cast<double>(rows->second.size()), occupied.visible_limit(part.segment->key, owner)));
+                    const double local = config.station;
+                    if (count && swept_conflict(rows->second.data(), count, agent.id, local - half, local + half, std::min(old_offset, 0.0) - agent.profile.width_m / 2,
+                        std::max(old_offset, 0.0) + agent.profile.width_m / 2, config.lateral_clearance, config.longitudinal_clearance, leader_class_code("motorcycle"), config.end - 0.5, 0.5)) result[3] = inf;
+                }
                 filter_offset = result[0];
                 if (result[1] >= 0) filter_leader = owners.id_for(result[1]);
                 filter_passed = result[2] != 0;
                 filter_gate = result[3];
                 filter_cap = result[4];
-                filter_clearance = config.lateral_clearance;
             }
+            filter_clearance = config.lateral_clearance;
+        };
+        bool covered = false;
+        for (int slot = 0; slot < 2 && !(leaving && old_offset == 0); ++slot) {
+            const auto& zones = slot ? scenario.lane_filtering_second : scenario.lane_filtering;
+            const auto filter = zones.find(lane);
+            if (filter == zones.end() || (old_offset != 0 && (old_offset < 0) != (filter->second.side < 0))) continue;
+            const auto& seams = slot ? scenario.seam_filtering_second : scenario.seam_filtering;
+            const auto seam = seams.find(lane);
+            covered = true;
+            run(filter->second, seam == seams.end() ? nullptr : &seam->second, false);
+            if (filter_offset != 0 || old_offset != 0) break;
+        }
+        // D5: no zone covers the rider on this side (a junction movement, a lane without a zone): ease the offset back at the lateral speed limit
+        if (!covered && moto_on && old_offset != 0 && agent.emergency_passage.empty() && !control_plan.emergency_orders.count(agent.id)) {
+            // The rows of the previous segment are out of this query: hold the offset until the whole body is on this segment.
+            if (agent.position - half < part.offset) filter_cap = ease_zone().max_speed;
+            else run(ease_zone(), nullptr, true);
         }
     }
 
@@ -2579,8 +2654,9 @@ Agent advance_scalar_agent(
     // Leave a space for a rider returning from the edge before the zone ends.
     if (agent.type != "motorcycle" && !scenario.lane_filtering.empty()) {
         const auto& part = route_part_at(agent.route, agent.position);
-        const auto filter = scenario.lane_filtering.find(part.segment->location.lane_id);
-        if (filter != scenario.lane_filtering.end()) {
+        for (const auto* zones : {&scenario.lane_filtering, &scenario.lane_filtering_second}) {
+            const auto filter = zones->find(part.segment->location.lane_id);
+            if (filter == zones->end() || filter->second.derived) continue;  // N-082 is a rule of the hand-written zones: on a derived one it turned a car entering the window into a leader at negative room for a rider already beside it
             const auto& config = filter->second;
             const double front = agent.position + half - part.offset;
             if (front >= config.end - config.return_margin - config.lookahead && front <= config.end) {
@@ -5392,8 +5468,9 @@ StepResult World::step(const StepActions& actions_in) {
             const bool had_lc = agent.has_lane_change;
             auto req_it = actions.lane_change_requests.find(agent.id);
             const bool has_req = req_it != actions.lane_change_requests.end();
-            if (!had_lc && (agent.lateral || actions.lateral_targets.count(agent.id))) {
-                if (has_req) lc_outcomes.emplace(agent.id, RequestOutcome{req_it->second, "deferred", "lateral_target"});
+            const bool offset_hold = scenario_->moto_lateral != MotoLateralMode::Off && !agent.lateral && agent.lateral_offset_m != 0;  // D7
+            if (!had_lc && (agent.lateral || actions.lateral_targets.count(agent.id) || offset_hold)) {
+                if (has_req) lc_outcomes.emplace(agent.id, RequestOutcome{req_it->second, "deferred", offset_hold ? "lateral_offset" : "lateral_target"});
                 continue;
             }
             const ActiveRestrictions& planning_restrictions = has_req ? next_restrictions : active_restrictions_;

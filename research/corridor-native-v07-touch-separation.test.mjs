@@ -105,7 +105,7 @@ test("v07 touch_separation absent: the 7 and 14 pins, the T0 table, the 12 named
   { skip: !cli, timeout: 900_000 }, async t => {
     const temp = await mkdtemp(join(tmpdir(), "v07-touch-neutral-"));
     t.after(() => rm(temp, { recursive: true, force: true }));
-    const entries = await baselinePackages({ root: join(temp, "pkgs"), only: Object.keys(BASELINE) });
+    const entries = await baselinePackages({ root: join(temp, "pkgs"), only: Object.keys(BASELINE), motoOff: true }); // v10: the T0 table is pre-v10
     for (const entry of entries) {
       const row = runBaseline(cli, entry);
       assert.equal(row.error, undefined, `${entry.name}: ${row.error}`);

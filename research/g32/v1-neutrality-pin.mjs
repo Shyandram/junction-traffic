@@ -31,7 +31,7 @@ function streamHasher() {
       const i = head.indexOf("\n");
       if (i < 0) return;
       const row = JSON.parse(head.slice(0, i));
-      if (row?.manifest?.closed_loop) delete row.manifest.closed_loop.behaviour_legacy;
+      if (row?.manifest?.closed_loop) { delete row.manifest.closed_loop.behaviour_legacy; delete row.manifest.closed_loop.motorcycle_lateral; } // v10: both are switches, not behaviours
       hash.update(canonicalJson(row)); hash.update("\n");
       hash.update(head.slice(i + 1)); // later chunks are ASCII-safe JSON lines; re-encoding the tail of the first chunk is lossless for UTF-8
       seenFirst = true;
@@ -54,6 +54,7 @@ async function runPackage(name, cli) {
     const manifestPath = join(target, "manifest.json");
     const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
     manifest.closed_loop.behaviour_legacy = "pre-g27";
+    manifest.closed_loop.motorcycle_lateral = "off"; // v10: the pin is the pre-v10 behaviour; the lateral default would change the packages with motorcycles (pkg2)
     writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`);
     const args = [target, ...(existsSync(join(target, "actions.jsonl")) ? ["--actions", join(target, "actions.jsonl")] : [])];
     const child = spawn(cli, args, { stdio: ["ignore", "pipe", "pipe"] });

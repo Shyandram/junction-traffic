@@ -17,6 +17,7 @@ import { cppClosedLoop } from "../../parity/amit-run-cpp.mjs";
 import { SYNTHETIC_RUN, syntheticPackage, markings } from "../../parity/test-support.mjs";
 import { QUANTITY_NAMES, PROFILE_FIELD, behaviourVectors, neutralSet } from "./behaviour-vectors.mjs";
 import { compileV09, exportBehaviourSet } from "./behaviour-quantities.mjs";
+import { withMotoOff } from "../v10/moto-off.mjs";
 
 const here = fileURLToPath(new URL("./", import.meta.url));
 const cli = process.env.JUNCTION_CORE_CLI;
@@ -109,8 +110,9 @@ test("v09 behaviour_set absent is byte-identical", { skip: skipCli }, async () =
   const root = scratch();
   for (const entry of await baselinePackages({ root, only: ABSENT })) {
     const want = BASELINE.packages.find(item => item.name === entry.name);
+    withMotoOff(entry.dir); // v10: these packages carry motorcycles; the table is the pre-v10 behaviour (raw_sha256 echoes the key, so it is not compared)
     const row = runBaseline(cli, entry);
-    for (const key of ["stream_sha256", "raw_sha256", "frame_rows_sha256", "lines"]) assert.equal(row[key], want[key], `${entry.name} ${key} (absent)`);
+    for (const key of ["stream_sha256", "frame_rows_sha256", "lines"]) assert.equal(row[key], want[key], `${entry.name} ${key} (absent)`);
     // a JSON null is absent too
     writeManifest(entry.dir, closed => { closed.behaviour_set = null; });
     const nulled = run(entry.dir);
@@ -124,7 +126,7 @@ test("v09 a neutral behaviour_set (sigma 0, loadings 0, base = the current table
   const root = scratch();
   for (const entry of await baselinePackages({ root, only: ABSENT })) {
     const want = BASELINE.packages.find(item => item.name === entry.name);
-    writeManifest(entry.dir, closed => { closed.behaviour_set = neutral; });
+    writeManifest(entry.dir, closed => { closed.behaviour_set = neutral; closed.motorcycle_lateral = "off"; }); // v10: the table is pre-v10 behaviour
     const result = run(entry.dir);
     assert.equal(result.status, 0, result.stderr);
     // the echoed manifest carries the set; the frames and the rest of the echo are the absent run's

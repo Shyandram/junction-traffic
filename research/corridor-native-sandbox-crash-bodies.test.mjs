@@ -17,6 +17,7 @@ import { readWorldRagdoll } from "../physics/ragdoll.js";
 import { canonicalJson } from "../studio/lab/provenance.mjs";
 import { writeCorridorPackage } from "./corridor-package.mjs";
 import { twoLaneScenario } from "./g32/scripted-actor.mjs";
+import { withMotoOff } from "./v10/moto-off.mjs";
 import { CRASH_EFFECT_KINDS, crashPhysicsBlock } from "./crash-physics-specs.mjs";
 
 const cli = process.env.JUNCTION_CORE_CLI;
@@ -99,6 +100,7 @@ function streamSha256(stdout) {
   const newline = stdout.indexOf("\n");
   const head = JSON.parse(stdout.slice(0, newline));
   delete head.manifest?.closed_loop?.behaviour_legacy;
+  delete head.manifest?.closed_loop?.motorcycle_lateral; // v10: "off" is a switch, not a behaviour
   return createHash("sha256").update(canonicalJson(head)).update("\n").update(stdout.slice(newline + 1)).digest("hex");
 }
 
@@ -302,6 +304,7 @@ test("v06 pedestrian and rider rows are absent when crash_physics is absent, and
     const dir = join(temp, name);
     const exported = spawnSync("node", [script, ...(flag ? [flag] : []), dir], { cwd: ROOT, encoding: "utf8" });
     assert.equal(exported.status, 0, `${name}: ${exported.stderr}`);
+    withMotoOff(dir); // v10: the T0 baseline is pre-v10 (the signal package carries motorcycles)
     const args = name === "collision" ? [dir, "--actions", join(dir, "actions.jsonl")] : [dir];
     const run = spawnSync(cli, args, { encoding: "utf8", maxBuffer: 512 << 20 });
     assert.equal(run.status, 0, `${name}: ${run.stderr}`);
