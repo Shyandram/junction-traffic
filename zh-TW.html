@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f7f7f0">
+<title>Junction R7 · 互動交通模擬</title>
+<meta name="description" content="直接在瀏覽器執行 R7 C++ 交通模擬，調整號誌、交通需求與機車比例。">
+<link rel="alternate" hreflang="en" href="en.html">
+<link rel="alternate" hreflang="zh-Hant" href="zh-TW.html">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="site.css">
+<script type="module" src="demo.mjs"></script>
+</head>
+<body>
+<a class="skip" href="#demo">跳至模擬</a>
+<header><div class="wrap nav">
+<a class="wordmark" href="zh-TW.html" aria-label="Junction"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="#103e35"/><path d="M6 12h8l8 10h6M12 28v-8l10-8V6" fill="none" stroke="#aff487" stroke-width="3.6"/></svg>Junction</a>
+<nav><a href="#demo">模擬</a><a href="#studio">3D 重播</a><a href="#benchmarks">基準測試</a><a href="#start">安裝</a></nav>
+<a id="language" href="./" lang="en">English</a>
+<a class="git" href="https://github.com/Shyandram/junction-traffic">GitHub ↗</a>
+</div></header>
+<main>
+<section id="demo" class="wrap lab">
+<div class="input">
+<div class="eyebrow"><b>R7</b> 交通模擬器</div>
+<h1>綠燈該給誰？</h1>
+<p class="intro">延長南北向綠燈，看看 90 秒內有多少車輛通過路口。</p>
+</div>
+<div class="view">
+<div class="scene">
+<canvas id="junction" role="img" aria-label="模擬路口俯視圖，含號誌、車輛及行人"></canvas>
+<div class="maphead"><span id="kind">R7 · 基準重播</span><span class="north">↑ N</span></div>
+<div class="mapfoot"><span id="count" aria-live="off"></span><span class="scale">10 m</span></div>
+</div>
+<div class="transport">
+<button id="play" type="button" aria-label="播放" disabled>▶</button>
+<input aria-label="模擬時間" id="scrub" type="range" min="0" max="90" step="0.1" value="0" disabled>
+<output id="clock">0 / 90 s</output>
+<button id="speed" type="button" title="播放速度" disabled>1×</button>
+</div>
+</div>
+<form id="settings">
+<div class="slider"><label for="green">南北向綠燈</label><output for="green" id="seconds">22 s</output></div>
+<input type="range" id="green" min="14" max="26" step="4" value="22">
+<div class="split"><span>14 s</span><span id="east"></span><span>26 s</span></div>
+<div class="options">
+<label>交通需求<select id="flow"><option value="70">70%</option><option value="100" selected>100%</option><option value="140">140%</option></select></label>
+<label>機車比例<select id="mix"><option value="10">10%</option><option value="35" selected>35%</option><option value="60">60%</option></select></label>
+</div>
+<div class="actions"><button class="primary" type="submit" id="run" disabled>執行 C++ 模擬 <span>→</span></button><button type="reset" id="reset">重設</button></div>
+<div id="status" role="status">90 秒 · 種子 7 · 瀏覽器內執行</div>
+</form>
+</section>
+<section class="wrap compare" id="compare">
+<div class="summary">
+<div class="eyebrow">模擬比較</div>
+<h2>結果有何不同？</h2>
+<p id="insight" aria-live="polite">試試 26 秒。固定交通需求與機車比例，就能單獨觀察號誌時間的影響。</p>
+<div class="links"><button type="button" id="download" hidden>下載 Studio 重播檔 ↓</button><a href="studio/?recording=signal-junction-mixed">開啟 3D 範例 ↗</a></div>
+</div>
+<div class="data">
+<table><thead><tr><th>90 秒模擬</th><th>前次</th><th>本次</th></tr></thead>
+<tbody>
+<tr><th>綠燈 · 南北／東西</th><td>—</td><td>—</td></tr>
+<tr><th>需求／機車</th><td>—</td><td>—</td></tr>
+<tr><th>通過號誌次數</th><td>—</td><td>—</td></tr>
+<tr><th>最多同時停等車輛</th><td>—</td><td>—</td></tr>
+</tbody></table>
+<details><summary>如何計算？</summary><p>每個 signal_pass 事件計一次。停等峰值是所有紀錄時點中，全場速度低於 0.5 公尺／秒的車輛數最大值。每 0.4 秒及事件發生時取樣。50 秒週期含兩次各 5 秒的轉換。需求和機車比例為輸入值，實際到達量會變動。可將下載的 JSONL 檔案匯入 Studio 檢視。</p></details>
+</div>
+</section>
+<section id="studio"><div class="wrap showcase">
+<figure><img src="img/r7-TW-day.webp" width="1280" height="720" loading="lazy" alt="Studio 中的 R7 日間車隊"><figcaption>Studio · 台灣車隊預覽</figcaption></figure>
+<div><div class="eyebrow">Junction Studio</div><h2>在 3D 場景跟隨車輛</h2><p>在英文版 Studio 開啟 C++ 重播，選取車輛並拖曳時間軸，觀察行駛動作。</p>
+<a class="case" href="studio/?recording=freeway-merge"><small>01</small>高速公路匯入 <span>↗</span></a>
+<a class="case" href="studio/?recording=roundabout-crossing"><small>02</small>圓環穿越 <span>↗</span></a>
+<a class="case" href="studio/?recording=pedestrian-collision"><small>03</small>行人碰撞 <span>↗</span></a>
+<a class="all" href="studio/">探索 Studio →</a></div>
+</div></section>
+<section id="benchmarks" class="wrap lower">
+<div><div class="eyebrow">基準測試</div><h2>檢驗模型</h2><p>此為合成路口，單次模擬無法預測真實道路的交通狀況。</p></div>
+<div><h3>交通行為</h3><p>查看各測試程式的輸入、參考資料及評分方式。</p>
+<div class="links"><a href="https://github.com/Shyandram/junction-traffic/blob/main/research/traffic-following-benchmark.mjs">跟車 ↗</a><a href="https://github.com/Shyandram/junction-traffic/blob/main/research/traffic-lane-choice-benchmark.mjs">車道選擇 ↗</a><a href="https://github.com/Shyandram/junction-traffic/blob/main/research/traffic-merge-gap-benchmark.mjs">匯入間距 ↗</a></div>
+<h3>Python 評估</h3><p>使用 Python 3.10+ 和 Node.js 24 執行九個合成開發情境。歷史 v0.5 分數需要額外的實測資料。完整公開基準測試尚未發布。</p>
+<pre>python3 port/python/examples/public_exam.py --seed 1</pre>
+<div class="links"><a href="https://github.com/Shyandram/junction-traffic/blob/main/port/README.md">環境設定 ↗</a><a href="https://github.com/Shyandram/junction-traffic/blob/main/port/benchmark/README.md">比較方法 ↗</a></div>
+</div></section>
+<section id="start" class="wrap lower">
+<div><div class="eyebrow">安裝</div><h2>在本機執行 Studio</h2><p>需要 C++17 編譯器、CMake 3.18+ 和 Node.js 24。依賴套件及平台說明請見建置指南。</p><div class="links"><a href="https://github.com/Shyandram/junction-traffic/blob/main/BUILDING.en.md">建置指南 ↗</a><a href="https://github.com/Shyandram/junction-traffic/blob/main/README.zh-TW.md">README ↗</a></div></div>
+<div><p>在 Linux 建置原生引擎，再開啟伺服器顯示的網址。</p>
+<pre id="commands">git clone https://github.com/Shyandram/junction-traffic.git
+cd junction-traffic
+cmake -S native/core -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build -j1
+export JUNCTION_CORE_CLI="$PWD/build/junction_core_cli"
+export JUNCTION_NATIVE_CORE="$PWD/build/junction_core.node"
+node studio/server.mjs</pre>
+<button id="copy" type="button">複製指令</button></div>
+</section>
+</main>
+<footer><div class="wrap"><b>Junction · R7</b><span>Apache-2.0 · © OpenStreetMap contributors, ODbL 1.0</span><a href="core/notices.txt">出處 ↗</a></div></footer>
+</body>
+</html>

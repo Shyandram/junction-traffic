@@ -66,8 +66,12 @@ export function adjustStartPage(start, rows, { onOpenRecording }) {
   for (const node of start.querySelectorAll('[data-home="places"], [data-home="runs"], #homePlaces')) node.hidden = true;
   const head = start.querySelector(".home-head");
   if (head && !head.querySelector(".static-banner")) {
+    const pages = installUrl() === "../#start";
+    const guide = start.querySelector("#homeHowtoBox small");
+    if (pages && guide) guide.textContent = "Controls";
     head.append(el("p", { class: "static-banner", role: "note" },
-      "Live simulations use the legacy JavaScript sandbox. "
+      ...(pages ? [el("a", { href: "../#demo", text: "Run the R7 C++ intersection" }), " in your browser. "] : []),
+      "The separate sandbox uses JavaScript. "
       + "C++ recordings have fixed inputs. To change them, ", installLink("run Studio locally"), "."));
   }
   const featured = rows.find(row => row.id === "signal-junction-mixed");

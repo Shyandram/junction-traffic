@@ -2440,6 +2440,8 @@ async function startStaticSite() {
   adjustStartPage($("#homeStart"), rows, { onOpenRecording: row => openRecording(`${RECORDING_ID_PREFIX}${row.id}`) });
   staticUi.engineNote.show(app.source ? (app.source.kind === "sandbox" ? "sandbox" : "file") : null);
   staticUi.mechanics.update();
+  const entry = new URLSearchParams(location.search).get("recording");
+  if (staticUi.recordings.has(entry)) await openRecording(RECORDING_ID_PREFIX + entry);
 }
 
 // Legend colors exposed for the display tab (state colors double as the maneuver ring colors).
