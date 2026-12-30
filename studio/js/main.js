@@ -2398,7 +2398,7 @@ if (app.source) core.setSource(app.source.kind, $("#sourceName").textContent);
 (staticSite ? Promise.resolve(false) : core.init()).then(available => {
   app.serverAvailable = available;
   const status = $("#serverStatus");
-  status.textContent = staticSite ? "Web Studio · R7" : available ? "Connected" : "Server offline";
+  status.textContent = staticSite ? "Web Studio · v0.12" : available ? "Connected" : "Server offline";
   status.className = `pill ${available ? "ok" : "muted"}`;
   // A static export has no server, so the tab stays hidden; init() also answers false when the server is down.
   (staticSite || !available ? Promise.resolve(false) : experiments.init()).then(shown => {

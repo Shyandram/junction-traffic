@@ -6,7 +6,7 @@ Junction 以台灣路況為出發點，模擬汽車、機車、公車、自行�
 
 ![Studio 街景中，機車在汽車、公車與貨車旁排隊](docs/open-source/site/img/r7-TW-day.webp)
 
-*R7 Studio 台灣車款展示。這條街的排隊位置固定，方便比對車輛外觀。*
+*v0.12 Studio 台灣車款展示。這條街的排隊位置固定，方便比對車輛外觀。*
 
 ## 可以研究什麼？
 
@@ -19,9 +19,9 @@ Junction 以台灣路況為出發點，模擬汽車、機車、公車、自行�
 
 ## 從哪裡開始？
 
-- **[調整 R7 路口](https://shyandram.github.io/junction-traffic/zh-TW.html#demo)** · 在瀏覽器內執行 C++ 模擬，改變綠燈、需求和機車比例，比較兩次結果。
-- **[直接開啟網頁版](https://shyandram.github.io/junction-traffic/studio/)** · 選一段 3D 重播，拖曳時間軸查看事件。英文操作介面提供 15 段 R7 C++ 核心重播，即時沙盒使用早期 JavaScript 引擎。
-- **[本機執行 Studio](#本機執行-studio)** · 編輯道路、調整需求並執行 R7 C++ 核心。
+- **[調整 v0.12 路口](https://shyandram.github.io/junction-traffic/zh-TW.html#demo)** · 在瀏覽器內執行 C++ 模擬，改變綠燈、需求和機車比例，比較兩次結果。
+- **[直接開啟網頁版](https://shyandram.github.io/junction-traffic/studio/)** · 選一段 3D 重播，拖曳時間軸查看事件。英文操作介面提供 15 段 v0.12 C++ 核心重播，即時沙盒使用早期 JavaScript 引擎。
+- **[本機執行 Studio](#本機執行-studio)** · 編輯道路、調整需求並執行 v0.12 C++ 核心。
 - **[試跑 Python](#python-範例)** · 以預設 JavaScript 後端執行九個合成駕駛情境。
 
 ## 本機執行 Studio
@@ -65,7 +65,7 @@ python3 port/python/examples/public_exam.py --seed 1
 
 [網站上的評測說明](https://shyandram.github.io/junction-traffic/zh-TW.html#benchmarks) · [範例程式](port/python/examples/public_exam.py)
 
-## R7 範圍與限制
+## v0.12 範圍與限制
 
 Studio 提供 12 個路網與兩個台中定位點，可直接從搜尋結果框選地圖或還原上次選取範圍。車流需求依可用統計或道路等級推估。
 

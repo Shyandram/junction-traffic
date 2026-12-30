@@ -1,4 +1,4 @@
-# R7 public demo · Visitor plan
+# v0.12 public demo · Visitor plan
 
 The first screen should let a visitor answer one question. How many vehicles pass the signals when one direction gets a longer green?
 
@@ -26,7 +26,7 @@ Before publishing, compare browser and native results for the same inputs, test 
 
 Use the public repository, Node.js 24, the native CLI from the build guide and Emscripten 4.0.15. The worker starts a fresh copy of the CLI for each run. The inputs contain 36 combinations of four signal splits, three demand levels and three motorcycle shares. Only the initial 22 / 18 second recording is precomputed. The controls select model inputs. They do not compile visitor code.
 
-The compiler option for narrowing preserves R7's existing boolean-to-double conversions in the world model. Review those aggregate initializers before updating the engine.
+The compiler option for narrowing preserves v0.12's existing boolean-to-double conversions in the world model. Review those aggregate initializers before updating the engine.
 
 ```sh
 export W="$(mktemp -d)"

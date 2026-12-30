@@ -6,7 +6,7 @@ Junction simulates how cars, scooters, buses, cyclists and pedestrians share a r
 
 ![Scooters alongside a queue of cars, buses and a truck in Junction Studio](docs/open-source/site/img/r7-TW-day.webp)
 
-*R7 Studio · A staged street scene using the Taiwan vehicle set. The queue is fixed for visual comparison.*
+*v0.12 Studio · A staged street scene using the Taiwan vehicle set. The queue is fixed for visual comparison.*
 
 ## What can you study?
 
@@ -19,9 +19,9 @@ Junction simulates how cars, scooters, buses, cyclists and pedestrians share a r
 
 ## Choose a starting point
 
-- **[Try the R7 intersection](https://shyandram.github.io/junction-traffic/#demo)** · Run C++ in your browser. Change signal timing, demand or motorcycle share and compare two runs.
-- **[Explore in your browser](https://shyandram.github.io/junction-traffic/studio/)** · Open a 3D replay and scrub the timeline. The English web interface includes 15 recordings from the R7 C++ core. The live sandbox uses an older JavaScript engine.
-- **[Run Studio locally](#local-studio)** · Edit roads, change demand and run the R7 C++ core.
+- **[Try the v0.12 intersection](https://shyandram.github.io/junction-traffic/#demo)** · Run C++ in your browser. Change signal timing, demand or motorcycle share and compare two runs.
+- **[Explore in your browser](https://shyandram.github.io/junction-traffic/studio/)** · Open a 3D replay and scrub the timeline. The English web interface includes 15 recordings from the v0.12 C++ core. The live sandbox uses an older JavaScript engine.
+- **[Run Studio locally](#local-studio)** · Edit roads, change demand and run the v0.12 C++ core.
 - **[Try Python](#python-examples)** · Run nine synthetic driving scenarios using the default JavaScript backend.
 
 ## Local Studio
@@ -65,7 +65,7 @@ Record the seed, scenario hash, step count and end reason for each run. See the 
 
 [Benchmark guide on the website](https://shyandram.github.io/junction-traffic/#benchmarks) · [Example runner](port/python/examples/public_exam.py)
 
-## R7 coverage and limits
+## v0.12 coverage and limits
 
 Studio includes 12 road networks and two Taichung map pins. Select a region from search or restore your previous selection. Traffic demand uses available statistics or road-class estimates.
 

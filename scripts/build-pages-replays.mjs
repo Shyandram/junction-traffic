@@ -186,7 +186,7 @@ export async function buildReplays({ out, work, only = null, config = null, log 
       source: item.source.kind === "merge" ? "synthetic:merge" : item.source.kind === "catalog" ? item.source.entry : item.source.kind === "sandbox" ? `sandbox:${item.source.scenario}` : item.source.kind === "keycase" ? `keycase:${item.source.case}` : `piece:${item.source.template}` });
     log(`${item.id}: ${(info.bytes / 1048576).toFixed(2)} MB, ${info.frames} frames, ${info.contacts} contacts, stride ${used}, ${((Date.now() - started) / 1000).toFixed(0)} s`);
   }
-  if (!only) await writeFile(join(out, "index.json"), `${JSON.stringify({ schema: "junction-pages-replays-v1", engine: "cpp", release: "R7", replays: list }, null, 2)}\n`);
+  if (!only) await writeFile(join(out, "index.json"), `${JSON.stringify({ schema: "junction-pages-replays-v1", engine: "cpp", release: "v0.12", replays: list }, null, 2)}\n`);
   else await writeFile(join(out, "index.partial.json"), `${JSON.stringify({ replays: list }, null, 2)}\n`);
   return list;
 }

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Build into a fresh directory. See docs/open-source/visitor-plan.md for the R7 WebAssembly build.
+// Build into a fresh directory. See docs/open-source/visitor-plan.md for the v0.12 WebAssembly build.
 import { readFile, cp, mkdir, writeFile, readdir } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -41,7 +41,7 @@ export async function buildPages({ out, webCore = null, siteFrom = join(repo, "d
   await mkdir(demo, { recursive: true });
   await mkdir(join(out, "studio/media"), { recursive: true });
   await writeFile(join(out, "studio/media/clips.json"), '{"clips":[]}\n');
-  await writeFile(join(demo, "index.html"), '<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=../#demo"><title>Junction R7</title><a href="../#demo">Open simulator</a>\n');
+  await writeFile(join(demo, "index.html"), '<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=../#demo"><title>Junction v0.12</title><a href="../#demo">Open simulator</a>\n');
   await writeFile(join(out, ".nojekyll"), "");
   return (await readdir(out, { recursive: true })).sort();
 }

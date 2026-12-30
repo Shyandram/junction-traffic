@@ -117,7 +117,7 @@ test("pages: both languages share the same sections, media and public benchmark 
     assert.ok(html.includes('id="benchmarks"') && html.includes(warning));
     assert.ok(html.includes("public_exam.py --seed 1"));
     assert.ok(html.includes(lang === "en" ? "/main/README.md" : "/main/README.zh-TW.md"));
-    assert.ok(html.includes("img/r7-TW-day.webp") && html.includes("R7"));
+    assert.ok(html.includes("img/r7-TW-day.webp") && html.includes("v0.12"));
     for (const [, path] of html.matchAll(/(?:src|poster)="([^"]+)"/g)) assert.ok(files.includes(path), path);
     for (const [, id] of html.matchAll(/href="#([^"]+)"/g)) assert.ok(html.includes('id="' + id + '"'), id);
     signatures.push([...html.matchAll(/(?:<section id|src|poster)="([^"]+)"/g)].map(m => m[1]));

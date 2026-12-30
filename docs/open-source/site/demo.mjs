@@ -41,7 +41,7 @@ function show(run,settings,blob) {
   recording=blob;
   for(const frame of run.frames) frame.byId=new Map(frame.bodies.map(row=>[row[0],row]));
   $("download").hidden=!blob;
-  $("kind").textContent=blob?t("R7 · Browser C++","R7 · 瀏覽器 C++"):base;
+  $("kind").textContent=blob?t("v0.12 · Browser C++","v0.12 · 瀏覽器 C++"):base;
   for(const id of ["play","scrub","speed"]) $(id).disabled=false;
   const values=r=>r?[r.settings[0]+" / "+(40-r.settings[0])+" s",r.settings.slice(1).join("% / ")+"%",r.through,r.peak]:Array(4).fill("—");
   const before=values(previous),after=values(current);
@@ -107,7 +107,7 @@ $("scrub").oninput=()=>{ playback(false); time=Number($("scrub").value); render(
 $("download").onclick=()=>{
   const link=document.createElement("a");
   link.href=URL.createObjectURL(recording);
-  link.download="junction-r7-"+current.settings.join("-")+".jsonl";
+  link.download="junction-v0.12-"+current.settings.join("-")+".jsonl";
   link.click();
   setTimeout(()=>URL.revokeObjectURL(link.href),30000);
 };

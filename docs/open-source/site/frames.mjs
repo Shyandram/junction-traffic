@@ -1,4 +1,4 @@
-// R7 protocol-1 observations, sampled with --record-stride 4.
+// v0.12 protocol-1 observations, sampled with --record-stride 4.
 // Events accumulate between samples. Count a passage once, at its event tick.
 export function summarise(lines) {
   const frames = [];

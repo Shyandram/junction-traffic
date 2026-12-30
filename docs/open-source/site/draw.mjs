@@ -1,4 +1,4 @@
-// Orthographic view in metres. The R7 junction has one 4.5 m lane per direction.
+// Orthographic view in metres. The v0.12 junction has one 4.5 m lane per direction.
 export function junction(canvas) {
   const ctx = canvas.getContext("2d");
   const map = document.createElement("canvas");

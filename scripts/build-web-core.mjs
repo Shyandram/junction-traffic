@@ -17,7 +17,7 @@ try {
   await mkdir(dest, { recursive: true });
   const sdk = process.env.EMSCRIPTEN_ROOT;
   if (!sdk) throw Error("Set EMSCRIPTEN_ROOT to the Emscripten installation directory");
-  const notices = ["Junction R7", await readFile("LICENSE","utf8"), await readFile("NOTICE","utf8"),
+  const notices = ["Junction v0.12", await readFile("LICENSE","utf8"), await readFile("NOTICE","utf8"),
     "yyjson", await readFile("native/core/third_party/yyjson/LICENSE","utf8")];
   for (const name of ["LICENSE","system/lib/libc/musl/COPYRIGHT","system/lib/libcxx/LICENSE.TXT",
     "system/lib/libcxxabi/LICENSE.TXT","system/lib/compiler-rt/LICENSE.TXT"]) {
