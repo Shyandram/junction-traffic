@@ -1,0 +1,150 @@
+{
+ "materials": [
+  {
+   "name": "tile",
+   "size_m": 1.2,
+   "mean": [
+    0.5918,
+    0.6589,
+    0.6638
+   ]
+  },
+  {
+   "name": "tile_square",
+   "size_m": 1.0,
+   "mean": [
+    0.6379,
+    0.6379,
+    0.6379
+   ]
+  },
+  {
+   "name": "plaster",
+   "size_m": 2.0,
+   "mean": [
+    0.41,
+    0.369,
+    0.3542
+   ]
+  },
+  {
+   "name": "bare_concrete",
+   "size_m": 2.5,
+   "mean": [
+    0.2075,
+    0.197,
+    0.1771
+   ]
+  },
+  {
+   "name": "shutter",
+   "size_m": 2.0,
+   "mean": [
+    0.2181,
+    0.2316,
+    0.2425
+   ]
+  },
+  {
+   "name": "corrugated",
+   "size_m": 1.5,
+   "mean": [
+    0.1006,
+    0.099,
+    0.0838
+   ]
+  },
+  {
+   "name": "brick",
+   "size_m": 1.8,
+   "mean": [
+    0.3443,
+    0.1651,
+    0.1067
+   ]
+  },
+  {
+   "name": "brick_dark",
+   "size_m": 1.05,
+   "mean": [
+    0.1534,
+    0.0977,
+    0.0811
+   ]
+  },
+  {
+   "name": "stone",
+   "size_m": 2.0,
+   "mean": [
+    0.3886,
+    0.3436,
+    0.2067
+   ]
+  },
+  {
+   "name": "roof_tile",
+   "size_m": 3.0,
+   "mean": [
+    0.1162,
+    0.0848,
+    0.0481
+   ]
+  }
+ ],
+ "facades": [
+  {
+   "name": "glass",
+   "cols": 16,
+   "rows": 10,
+   "phase": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "name": "ribbon",
+   "cols": 14,
+   "rows": 8,
+   "phase": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "name": "brick_grid",
+   "cols": 6,
+   "rows": 6,
+   "phase": [
+    0.083,
+    0.083
+   ]
+  },
+  {
+   "name": "grey_piers",
+   "cols": 6,
+   "rows": 6,
+   "phase": [
+    0.083,
+    0.083
+   ]
+  },
+  {
+   "name": "brown_piers",
+   "cols": 6,
+   "rows": 6,
+   "phase": [
+    0.083,
+    0.083
+   ]
+  },
+  {
+   "name": "fins",
+   "cols": 16,
+   "rows": 12,
+   "phase": [
+    0.0,
+    0.0
+   ]
+  }
+ ]
+}

@@ -3,13 +3,16 @@ import { regionRules } from "../region-rules.js";
 import { resolveVehicleMix } from "../vehicle-mix.js";
 import { el } from "./forms.js";
 import { createRegionMap } from "./region-map.js";
-import { diagnosticText } from "./site-preview.js";
-import { NARROW_WORKSPACE } from "./workspace-layout.js";
+import { diagnosticText, drivingSideNote } from "./site-preview.js";
+
+// The width at which the region map turns its side panel into a bottom sheet (the CSS uses the same).
+const NARROW_REGION = "(max-width: 1080px)";
+import { trustBadge } from "./trust.js";
 
 const STORAGE_KEY = "junction-studio.region-bounds";
 const ENGINE = { cpp: "C++", js: "JS" };
 const STEPS = ["下載", "產生場景", "模擬", "開啟"];
-const TRAFFIC_KEYS = ["trafficProfile", "vehiclesPerHour", "motorcyclePercent", "durationSeconds", "drivingSide", "seed", "startTime", "timeZone"];
+const TRAFFIC_KEYS = ["trafficProfile", "demand", "vehiclesPerHour", "motorcyclePercent", "pedestrians", "pedestrianRules", "durationSeconds", "drivingSide", "seed", "startTime", "timeZone"];
 const metres = new Intl.NumberFormat("zh-Hant", { maximumFractionDigits: 0 });
 const button = (text, attributes = {}) => el("button", { type: "button", text, "aria-label": text, ...attributes });
 
@@ -50,15 +53,15 @@ function trafficInput(option) {
   if (option.type === "enum") {
     const select = el("select", {}, option.values.filter(Boolean).map(value =>
       el("option", { value, text: option.labels[value] })));
-    select.value = option.key === "trafficProfile" ? "mixed" : "right";
+    select.value = { trafficProfile: "mixed", drivingSide: "right" }[option.key] ?? option.default;
     return select;
   }
   return el("input", { type: "number", min: option.min, max: option.max, step: 1, value: option.default ?? "",
-    placeholder: option.key === "durationSeconds" ? "自動（最多 30 分鐘）" : option.key === "motorcyclePercent" ? "依地點預設" : "案例預設" });
+    placeholder: option.key === "durationSeconds" ? "自動（車流量模式 600 秒）" : option.key === "motorcyclePercent" ? "依地點預設" : "案例預設" });
 }
 
 export function createRegionPanel(host, { entry, onToggle, onReplay, onComplete }) {
-  const narrow = window.matchMedia(NARROW_WORKSPACE);
+  const narrow = window.matchMedia(NARROW_REGION);
   const search = el("input", { type: "search", placeholder: "城市或地點…", "aria-label": "城市或地點", required: true,
     maxlength: 200, autocomplete: "off" });
   const submit = button("搜尋", { type: "submit" });
@@ -89,6 +92,7 @@ export function createRegionPanel(host, { entry, onToggle, onReplay, onComplete 
   const announce = el("p", { class: "region-visually-hidden", role: "status" });
   // Plain next-step text: the drag instructions used to be visually hidden, so a first-time user did not know 框選 comes first.
   const howto = el("p", { class: "region-howto hint" });
+  const restore = button("回到原框選", { hidden: true });
   const previewButton = button("預覽路網", { disabled: true });
   const start = button("開始模擬", { class: "primary region-start", disabled: true });
   const inputs = TRAFFIC_KEYS.map(key => {
@@ -98,8 +102,11 @@ export function createRegionPanel(host, { entry, onToggle, onReplay, onComplete 
   // The share a run will use and where it comes from, shown before the run (the box below stays empty = use this default).
   const mixHint = el("p", { class: "hint region-mix-hint", dataset: { motorcycleMix: "" } });
   const mixInput = inputs.find(([option]) => option.key === "motorcyclePercent")[1];
+  // One line on where the vehicle volume comes from, known after a preview.
+  const demandHint = el("p", { class: "hint", dataset: { demandSource: "" } });
   const fields = el("fieldset", {}, inputs.flatMap(([option, input]) => [
-    el("label", { class: "field" }, el("span", { text: option.label }), input), ...(input === mixInput ? [mixHint] : [])]));
+    el("label", { class: "field" }, el("span", { text: option.label }), input), ...(input === mixInput ? [mixHint] : []),
+    ...(option.key === "demand" ? [demandHint] : [])]));
   const settingsForm = el("form", { onsubmit: event => event.preventDefault() }, fields);
   // Off by default. On: the 20 km limit, the C++ core only, and the server checks the region has a motorway or trunk.
   const freewayBox = el("input", { type: "checkbox" });
@@ -113,14 +120,14 @@ export function createRegionPanel(host, { entry, onToggle, onReplay, onComplete 
     howto, sizeWarning, freewayRow, settings, previewButton, progress, status, diagnoses);
   const card = el("section", { class: "region-selection card", "aria-labelledby": "region-selection-heading" }, grip,
     el("h2", { text: "選取範圍", id: "region-selection-heading" }),
-    el("div", { class: "region-measurement" }, dimensions, area), details, start, announce);
+    el("div", { class: "region-measurement" }, dimensions, area, restore, trustBadge()), details, start, announce);
   host.append(map.element, searchForm, tools, card, footer,
     el("p", { class: "region-visually-hidden", id: "region-map-keys",
       text: "方向鍵平移，＋和－縮放。框選時可拖曳畫框，或按 Enter 定錨、用方向鍵移動、再按 Enter 完成。按 Escape 取消。四個角可用方向鍵調整。" }));
 
   let bounds = restoreBounds(), open = false, fitted = false, expanded = false;
   let snapshot = null, preview = null, busy = false, mode = "pan";
-  let searchPending = false;
+  let searchVersion = 0, previousBounds = null;
 
   function message(node, text, error = false) {
     if (node.textContent !== text) node.textContent = text;
@@ -159,8 +166,10 @@ export function createRegionPanel(host, { entry, onToggle, onReplay, onComplete 
     const tooLarge = size && size.longest > rules.limit;
     const caution = size && size.longest > REGION_WARNING_M;
     const usable = size && !tooLarge;
+    restore.hidden = !previousBounds;
     dimensions.textContent = size ? `${metres.format(size.width)} m × ${metres.format(size.height)} m` :
       bounds ? "範圍跨越日期變更線" : "尚未框選";
+    if (previousBounds) dimensions.textContent = "請重新框選";
     area.hidden = !size;
     area.textContent = size ? `${size.area.toFixed(size.area < 0.01 ? 4 : 2)} km²${tooLarge ? rules.areaSuffix : caution ? "・單邊超過 1.5 km" : ""}` : "";
     area.classList.toggle("region-error", Boolean(tooLarge));
@@ -173,7 +182,8 @@ export function createRegionPanel(host, { entry, onToggle, onReplay, onComplete 
     start.disabled = previewButton.disabled || preview?.canRun === false;
     howto.textContent = !bounds ? "怎麼開始：① 在上方搜尋地點，或拖曳、縮放地圖找到街區。② 按「框選」，在地圖上拖曳畫出範圍（寬高 3 公里內）。③ 按「開始模擬」。" :
       tooLarge ? "" : usable ? "範圍可以用。可先按「預覽路網」檢查道路，要改車流量請展開「交通設定」，然後按「開始模擬」。" : "";
-    const reason = busy ? "正在處理，請稍候。" : !bounds ? "請先按「框選」，在地圖上畫出範圍。" : tooLarge ? "範圍太大，請縮小框選。" : "";
+    if (previousBounds) howto.textContent = "拖曳畫出新範圍，或回到原框選。";
+    const reason = previousBounds ? howto.textContent : busy ? "正在處理，請稍候。" : !bounds ? "請先按「框選」，在地圖上畫出範圍。" : tooLarge ? "範圍太大，請縮小框選。" : "";
     previewButton.title = reason;
     start.title = reason || (preview?.canRun === false ? "預覽有阻塞診斷，請先處理。" : "");
   }
@@ -192,12 +202,14 @@ export function createRegionPanel(host, { entry, onToggle, onReplay, onComplete 
     preview = null;
     map.showPreview(null);
     showDiagnostics(null);
+    demandHint.textContent = "";
     progress.hidden = true;
     message(status, "");
     updateSize();
   }
 
   function changeSelection(value) {
+    previousBounds = null;
     bounds = value;
     snapshot = null;
     try {
@@ -217,6 +229,7 @@ export function createRegionPanel(host, { entry, onToggle, onReplay, onComplete 
 
   function setOpen(value) {
     if (open === value) return;
+    if (!value) resetSearch();
     open = value;
     onToggle(value);
     host.hidden = !value;
@@ -229,29 +242,66 @@ export function createRegionPanel(host, { entry, onToggle, onReplay, onComplete 
     }
   }
 
+  function resetSearch() {
+    searchVersion++;
+    submit.disabled = false;
+    results.hidden = true;
+    results.replaceChildren();
+    message(searchStatus, "");
+  }
+
+  function focusPlace(place) {
+    resetSearch();
+    search.value = place.label;
+    map.focusPlace(place, padding());
+    announce.textContent = `已移到 ${place.label}`;
+    map.element.focus({ preventScroll: true });
+  }
+
+  // A search result locates the view. Only drawing a new box replaces a saved selection.
+  function openPlace(place) {
+    if (busy) return "框選地圖正在處理上一個工作，完成後請再試。";
+    setOpen(true);
+    if (bounds) {
+      previousBounds = bounds;
+      bounds = null;
+      map.setBounds(null);
+      invalidate();
+    }
+    setMode("select");
+    focusPlace(place);
+    announce.textContent = `已移到 ${place.label}，請拖曳框選範圍。`;
+  }
+  restore.addEventListener("click", () => {
+    bounds = previousBounds;
+    previousBounds = null;
+    resetSearch();
+    search.value = "";
+    map.setBounds(bounds);
+    updateSize();
+    if (hasGeographicBounds(bounds)) map.focusPlace({ bounds }, padding());
+    map.element.focus({ preventScroll: true });
+  });
+
+  search.addEventListener("input", resetSearch);
   searchForm.addEventListener("submit", async event => {
     event.preventDefault();
     const q = search.value.trim();
-    if (!q || searchPending) return;
-    searchPending = submit.disabled = true;
-    results.hidden = true;
+    if (!q || submit.disabled) return;
+    resetSearch();
+    const version = searchVersion;
+    submit.disabled = true;
     message(searchStatus, "搜尋中…");
     try {
       const data = await api("/geocode", { q });
-      results.replaceChildren(...data.results.map(place => el("li", {}, button(place.label, { onclick: () => {
-        results.hidden = true;
-        search.value = place.label;
-        message(searchStatus, "");
-        map.focusPlace(place, padding());
-        announce.textContent = `已移到 ${place.label}`;
-        map.element.focus({ preventScroll: true });
-      } }))));
+      if (version !== searchVersion) return;
+      results.replaceChildren(...data.results.map(place => el("li", {}, button(place.label, { onclick: () => focusPlace(place) }))));
       results.hidden = !data.results.length;
       message(searchStatus, data.results.length ? `找到 ${data.results.length} 個地點。` : "找不到符合的地點。");
     } catch (error) {
-      message(searchStatus, error.message, true);
+      if (version === searchVersion) message(searchStatus, error.message, true);
     } finally {
-      searchPending = submit.disabled = false;
+      if (version === searchVersion) submit.disabled = false;
     }
   });
 
@@ -298,6 +348,7 @@ export function createRegionPanel(host, { entry, onToggle, onReplay, onComplete 
         preview = await api("/site/preview", { ...values, osm: snapshot });
         map.showPreview(preview);
         showDiagnostics(preview);
+        demandHint.textContent = preview.traffic?.demand?.text ?? "";
       }
       if (!preview.canRun) {
         progress.hidden = true;
@@ -305,7 +356,7 @@ export function createRegionPanel(host, { entry, onToggle, onReplay, onComplete 
         return;
       }
       if (!run) {
-        message(status, `預覽完成，找到 ${preview.routes.length} 條可通行路線，模擬 ${preview.traffic.durationSeconds} 秒。${preview.traffic.motorcycleMix?.text ?? ""}`);
+        message(status, `預覽完成，找到 ${preview.routes.length} 條可通行路線，模擬 ${preview.traffic.durationSeconds} 秒。${preview.traffic.demand?.text ?? ""}${preview.traffic.motorcycleMix?.text ?? ""}${drivingSideNote(preview.diagnostics)}`);
         return;
       }
       showStep(1);
@@ -322,7 +373,8 @@ export function createRegionPanel(host, { entry, onToggle, onReplay, onComplete 
       const approximated = preview.diagnostics.filter(issue => issue.code === "turn_condition_always_active").length;
       const warning = approximated ? `${approximated} 項轉向限制因時段無法解析，已全時段套用。` : "";
       const used = preview.traffic?.motorcycleMix?.text;
-      const complete = `匯入完成，使用 ${ENGINE[job.engine]} 核心。${used ? `${used}。` : ""}${warning}`;
+      const demand = preview.traffic?.demand;
+      const complete = `匯入完成，使用 ${ENGINE[job.engine]} 核心。${used ? `${used}。` : ""}${demand ? `${demand.text}重播從第 ${demand.warmup_s} 秒（暖身後）開始。` : ""}${warning}${drivingSideNote(preview.diagnostics)}`;
       stepLabels.at(-1).classList.add("done");
       stepLabels.at(-1).removeAttribute("aria-current");
       message(status, complete);
@@ -372,5 +424,5 @@ export function createRegionPanel(host, { entry, onToggle, onReplay, onComplete 
   setExpanded(false);
   updateSize();
 
-  return { isOpen: () => open, setOpen };
+  return { isOpen: () => open, setOpen, openPlace };
 }

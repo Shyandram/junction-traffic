@@ -14,6 +14,24 @@ export const v3 = {
   lerp: (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t],
 };
 
+export function splitPolygon(polygon, distance) {
+  const inside = [], outside = [];
+  let a = polygon.at(-1), previous = distance(a);
+  for (const b of polygon) {
+    const next = distance(b);
+    if ((previous >= 0) !== (next >= 0)) {
+      const weight = previous / (previous - next);
+      const point = a.map((value, i) => value + (b[i] - value) * weight);
+      inside.push(point);
+      outside.push(point);
+    }
+    (next >= 0 ? inside : outside).push(b);
+    a = b;
+    previous = next;
+  }
+  return { inside, outside };
+}
+
 export function perspective(fovY, aspect, near, far) {
   const f = 1 / Math.tan(fovY / 2);
   const range = 1 / (near - far);

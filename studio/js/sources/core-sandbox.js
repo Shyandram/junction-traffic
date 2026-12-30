@@ -9,9 +9,11 @@
 // Constants (docs/superpowers/research/2026-12-09-v06-rules-register.md): K-03 batch of at most 10 ticks, K-06 request timeout 10 s,
 // K-11 session length up to 3600 s.
 import { COMMON_SETTINGS, SCENARIOS } from "../../sandbox/scenarios.js";
-import { describeEvent, interpolateObservation, resolveEventPosition, signalLaneChanges } from "./common.js";
+import { describeEvent, interpolateObservation, resolveEventPosition } from "./common.js";
+import { permanentDeformationEnabled, permanentShorteningTimes } from "../crush.js";
 import { adaptCoreFrame } from "./core-frame-adapter.js";
 import { replaySignals } from "./replay-signals.js";
+import { signalVehicles } from "./vehicle-lights.js";
 
 export const CORE_API = "/studio-api/core-sandbox";
 export const BATCH_TICKS = 10; // K-03
@@ -35,7 +37,7 @@ const CAUSES = {
   unknown_session: "找不到這個核心工作階段（可能因閒置被關閉）。",
 };
 
-const KIND_LABELS = { demand: "車流", weather: "天氣", signals: "號誌時相", speed_limits: "速限", lane_types: "車種限制", clear_traffic: "清除車流" };
+const KIND_LABELS = { demand: "車流", weather: "天氣", signals: "號誌時相", speed_limits: "速限", lane_types: "車種限制", clear_traffic: "清除車流", lane_closures: "車道封閉" };
 const tickTime = (tick, step) => Math.round(tick * step * 1e6) / 1e6;
 export const kindsLabel = kinds => (kinds ?? []).map(kind => KIND_LABELS[kind] ?? kind).join("、");
 
@@ -219,9 +221,10 @@ export class CoreSandboxSource {
     void delta;
     const adapted = { ...rest, signals: this.latestSignals ?? {}, agents: adaptCoreFrame(observation, { scene: this.scene, events: frame.events,
       riders: frame.riders ?? observation.riders, ragdolls: frame.ragdolls ?? observation.ragdolls }) };
-    this.frames.push({ tick, time, observation: adapted });
+    const shorteningTimes = permanentDeformationEnabled(this.scene) ? permanentShorteningTimes(frame.events ?? []) ?? null : undefined;
+    this.frames.push({ tick, time, observation: adapted, shorteningTimes });
     for (const raw of frame.events ?? []) {
-      const described = describeEvent({ tick, ...raw });
+      const described = describeEvent({ tick, ...raw }, this.scene);
       described.time = time;
       described.position = resolveEventPosition(described, this.scene, adapted);
       this.events.push(described);
@@ -254,8 +257,8 @@ export class CoreSandboxSource {
     const current = this.frames[index];
     const next = this.frames[index + 1] ?? current;
     const alpha = next === current ? 0 : Math.min(1, Math.max(0, (this.simTime - current.time) / (next.time - current.time)));
-    const observation = interpolateObservation(current.observation, next === current ? null : next.observation, alpha, this.stepS);
-    signalLaneChanges(observation.agents, this.scene.map);
+    const observation = interpolateObservation(current.observation, next === current ? null : next.observation, alpha, this.stepS, next.shorteningTimes);
+    signalVehicles(observation, this.scene.map);
     return { scene: this.scene, sceneKey: `sandbox:${this.sceneSerial}`, observation, tick: current.tick };
   }
 

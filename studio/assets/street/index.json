@@ -1,0 +1,497 @@
+{
+ "models": {
+  "tree": {
+   "file": "tree.bin",
+   "near": [
+    {
+     "first": 0,
+     "count": 10479,
+     "texture": "tree_bark.jpg",
+     "cutout": false
+    },
+    {
+     "first": 10479,
+     "count": 10230,
+     "texture": "tree_branch.jpg",
+     "cutout": false
+    },
+    {
+     "first": 20709,
+     "count": 6822,
+     "texture": "tree_leaves.png",
+     "cutout": true
+    }
+   ],
+   "far": [
+    {
+     "first": 27531,
+     "count": 18,
+     "texture": "tree_leaves.png",
+     "cutout": true
+    }
+   ],
+   "height_m": 4.827,
+   "radius_m": 3.902,
+   "leaf_colour": [
+    82,
+    99,
+    52
+   ]
+  },
+  "bench": {
+   "file": "bench.bin",
+   "near": [
+    {
+     "first": 0,
+     "count": 144,
+     "texture": "bench_0.jpg",
+     "cutout": false
+    },
+    {
+     "first": 144,
+     "count": 1473,
+     "texture": "bench_1.jpg",
+     "cutout": false
+    },
+    {
+     "first": 1617,
+     "count": 1485,
+     "texture": "bench_1.jpg",
+     "cutout": false
+    },
+    {
+     "first": 3102,
+     "count": 1128,
+     "texture": "bench_0.jpg",
+     "cutout": false
+    },
+    {
+     "first": 4230,
+     "count": 1074,
+     "texture": "bench_0.jpg",
+     "cutout": false
+    },
+    {
+     "first": 5304,
+     "count": 1224,
+     "texture": "bench_3.jpg",
+     "cutout": false
+    },
+    {
+     "first": 6528,
+     "count": 1500,
+     "texture": "bench_2.jpg",
+     "cutout": false
+    },
+    {
+     "first": 8028,
+     "count": 1500,
+     "texture": "bench_0.jpg",
+     "cutout": false
+    },
+    {
+     "first": 9528,
+     "count": 528,
+     "texture": "bench_3.jpg",
+     "cutout": false
+    }
+   ],
+   "height_m": 0.867,
+   "radius_m": 1.051
+  },
+  "bench_backless": {
+   "file": "bench_backless.bin",
+   "near": [
+    {
+     "first": 0,
+     "count": 144,
+     "texture": "bench_0.jpg",
+     "cutout": false
+    },
+    {
+     "first": 144,
+     "count": 1473,
+     "texture": "bench_1.jpg",
+     "cutout": false
+    },
+    {
+     "first": 1617,
+     "count": 1485,
+     "texture": "bench_1.jpg",
+     "cutout": false
+    },
+    {
+     "first": 3102,
+     "count": 1128,
+     "texture": "bench_0.jpg",
+     "cutout": false
+    },
+    {
+     "first": 4230,
+     "count": 1074,
+     "texture": "bench_0.jpg",
+     "cutout": false
+    },
+    {
+     "first": 5304,
+     "count": 1224,
+     "texture": "bench_3.jpg",
+     "cutout": false
+    }
+   ],
+   "height_m": 0.68,
+   "radius_m": 1.051
+  },
+  "hydrant": {
+   "file": "hydrant.bin",
+   "near": [
+    {
+     "first": 0,
+     "count": 6771,
+     "texture": "hydrant.jpg",
+     "cutout": false
+    }
+   ],
+   "height_m": 0.799,
+   "radius_m": 0.202
+  },
+  "tree_plane": {
+   "file": "tree_plane.bin",
+   "near": [
+    {
+     "first": 0,
+     "count": 1080,
+     "texture": "tree_plane_bark.jpg",
+     "cutout": false
+    },
+    {
+     "first": 1080,
+     "count": 13644,
+     "texture": "tree_leaves.png",
+     "cutout": true
+    }
+   ],
+   "far": [
+    {
+     "first": 14724,
+     "count": 18,
+     "texture": "tree_plane_leaves.png",
+     "cutout": true
+    }
+   ],
+   "height_m": 14.0,
+   "radius_m": 6.41,
+   "leaf_colour": [
+    82,
+    99,
+    52
+   ]
+  },
+  "tree_plane_b": {
+   "file": "tree_plane_b.bin",
+   "near": [
+    {
+     "first": 0,
+     "count": 1080,
+     "texture": "tree_plane_b_bark.jpg",
+     "cutout": false
+    },
+    {
+     "first": 1080,
+     "count": 13644,
+     "texture": "tree_leaves.png",
+     "cutout": true
+    }
+   ],
+   "far": [
+    {
+     "first": 14724,
+     "count": 18,
+     "texture": "tree_plane_b_leaves.png",
+     "cutout": true
+    }
+   ],
+   "height_m": 14.0,
+   "radius_m": 6.593,
+   "leaf_colour": [
+    82,
+    99,
+    52
+   ]
+  },
+  "tree_camphor": {
+   "file": "tree_camphor.bin",
+   "near": [
+    {
+     "first": 0,
+     "count": 936,
+     "texture": "tree_camphor_bark.jpg",
+     "cutout": false
+    },
+    {
+     "first": 936,
+     "count": 13644,
+     "texture": "tree_leaves.png",
+     "cutout": true
+    }
+   ],
+   "far": [
+    {
+     "first": 14580,
+     "count": 18,
+     "texture": "tree_camphor_leaves.png",
+     "cutout": true
+    }
+   ],
+   "height_m": 9.5,
+   "radius_m": 4.945,
+   "leaf_colour": [
+    82,
+    99,
+    52
+   ]
+  },
+  "tree_palm": {
+   "file": "tree_palm.bin",
+   "near": [
+    {
+     "first": 0,
+     "count": 300,
+     "texture": "tree_palm_bark.jpg",
+     "cutout": false
+    },
+    {
+     "first": 300,
+     "count": 120,
+     "texture": "tree_palm_shaft.jpg",
+     "cutout": false
+    },
+    {
+     "first": 420,
+     "count": 960,
+     "texture": "tree_palm_leaves.png",
+     "cutout": true
+    }
+   ],
+   "far": [
+    {
+     "first": 1380,
+     "count": 18,
+     "texture": "tree_palm_leaves.png",
+     "cutout": true
+    }
+   ],
+   "height_m": 12.0,
+   "radius_m": 4.766,
+   "leaf_colour": [
+    72,
+    112,
+    44
+   ]
+  },
+  "tree_banyan": {
+   "file": "tree_banyan.bin",
+   "near": [
+    {
+     "first": 0,
+     "count": 4806,
+     "texture": "tree_banyan_bark.jpg",
+     "cutout": false
+    },
+    {
+     "first": 4806,
+     "count": 18894,
+     "texture": "tree_banyan_leaves.png",
+     "cutout": true,
+     "normal": "tree_banyan_normal.png",
+     "lit": true
+    }
+   ],
+   "far": [
+    {
+     "first": 23700,
+     "count": 1134,
+     "texture": "tree_banyan_bark.jpg",
+     "cutout": false,
+     "lit": true
+    },
+    {
+     "first": 24834,
+     "count": 2364,
+     "texture": "tree_banyan_leaves.png",
+     "cutout": true,
+     "normal": "tree_banyan_normal.png",
+     "lit": true
+    }
+   ],
+   "height_m": 9.0,
+   "radius_m": 5.301,
+   "leaf_colour": [
+    52,
+    73,
+    33
+   ],
+   "leaves": {
+    "shape": "elliptic",
+    "length_m": [
+     0.04,
+     0.078
+    ]
+   }
+  },
+  "tree_mantaly": {
+   "file": "tree_mantaly.bin",
+   "near": [
+    {
+     "first": 0,
+     "count": 11676,
+     "texture": "tree_mantaly_bark.jpg",
+     "cutout": false
+    },
+    {
+     "first": 11676,
+     "count": 15426,
+     "texture": "tree_mantaly_leaves.png",
+     "cutout": true,
+     "normal": "tree_mantaly_normal.png",
+     "lit": true
+    }
+   ],
+   "far": [
+    {
+     "first": 27102,
+     "count": 72,
+     "texture": "tree_mantaly_bark.jpg",
+     "cutout": false,
+     "lit": true
+    },
+    {
+     "first": 27174,
+     "count": 2208,
+     "texture": "tree_mantaly_leaves.png",
+     "cutout": true,
+     "normal": "tree_mantaly_normal.png",
+     "lit": true
+    }
+   ],
+   "height_m": 11.0,
+   "radius_m": 5.068,
+   "leaf_colour": [
+    73,
+    87,
+    49
+   ],
+   "leaves": {
+    "shape": "obovate-rosette",
+    "length_m": [
+     0.032,
+     0.065
+    ]
+   }
+  },
+  "tree_cypress": {
+   "file": "tree_cypress.bin",
+   "near": [
+    {
+     "first": 0,
+     "count": 1224,
+     "texture": "tree_cypress_bark.jpg",
+     "cutout": false
+    },
+    {
+     "first": 1224,
+     "count": 19944,
+     "texture": "tree_cypress_leaves.png",
+     "cutout": true,
+     "normal": "tree_cypress_normal.png",
+     "lit": true,
+     "boost": 0.3
+    }
+   ],
+   "far": [
+    {
+     "first": 21168,
+     "count": 54,
+     "texture": "tree_cypress_bark.jpg",
+     "cutout": false,
+     "lit": true
+    },
+    {
+     "first": 21222,
+     "count": 2220,
+     "texture": "tree_cypress_leaves.png",
+     "cutout": true,
+     "normal": "tree_cypress_normal.png",
+     "lit": true,
+     "boost": 0.3
+    }
+   ],
+   "height_m": 10.0,
+   "radius_m": 2.899,
+   "leaf_colour": [
+    65,
+    83,
+    47
+   ],
+   "leaves": {
+    "shape": "flat-scale-spray",
+    "length_m": [
+     0.03,
+     0.09
+    ]
+   }
+  },
+  "tree_kaizuka": {
+   "file": "tree_kaizuka.bin",
+   "near": [
+    {
+     "first": 0,
+     "count": 468,
+     "texture": "tree_kaizuka_bark.jpg",
+     "cutout": false
+    },
+    {
+     "first": 468,
+     "count": 12660,
+     "texture": "tree_kaizuka_leaves.png",
+     "cutout": true,
+     "normal": "tree_kaizuka_normal.png",
+     "lit": true,
+     "boost": 0.3
+    }
+   ],
+   "far": [
+    {
+     "first": 13128,
+     "count": 36,
+     "texture": "tree_kaizuka_bark.jpg",
+     "cutout": false,
+     "lit": true
+    },
+    {
+     "first": 13164,
+     "count": 2532,
+     "texture": "tree_kaizuka_leaves.png",
+     "cutout": true,
+     "normal": "tree_kaizuka_normal.png",
+     "lit": true,
+     "boost": 0.3
+    }
+   ],
+   "height_m": 4.5,
+   "radius_m": 1.34,
+   "leaf_colour": [
+    58,
+    71,
+    40
+   ],
+   "leaves": {
+    "shape": "twisted-scale-spray",
+    "length_m": [
+     0.05,
+     0.13
+    ]
+   }
+  }
+ }
+}

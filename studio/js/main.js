@@ -1,16 +1,20 @@
 // Junction Studio: one screen to run sandbox scenes, replay core runs, drive the live core and tune the view.
+import { speedFactor, speedNumber, speedText, speedUnit, lengthText, localMeasures, sizeText } from "./units.js";
 import { bindCameraControls } from "./render/camera.js";
 import { drivingFocus, drivingPath, isDrivingView } from "./render/driving-view.js";
+import { loadStudioMeshes } from "./render/mesh-assets.js";
 import { Renderer, STATE_COLORS, TYPE_COLORS, agentState } from "./render/renderer.js";
 import { walkLinkPath } from "./render/scene-builder.js";
 import { COMPONENT_STATES, EFFECT_LABELS, EVENT_COLORS, INCIDENT_KINDS, OBJECT_KINDS, PATCH_KINDS, RAIL_PHASES, RIDER_ROLES, SENSOR_STATUS, SEVERITY,
-  FAILURE_STATES, VISIBILITY_STATUS, WAIT_LABELS, measurementPoints, observedRefugeState, resolveEventFocus } from "./sources/common.js";
+  FAILURE_STATES, VISIBILITY_STATUS, WAIT_LABELS, measurementPoints, observedRefugeState, resolveEventFocus, bodiesOf, towLinks } from "./sources/common.js";
 import { LiveSource } from "./sources/live.js";
 import { RIDER_OUTCOMES } from "./sources/common.js";
-// Behaviors of a separated rider (sandbox) shown in the inspector.
+// Behaviors of a separated rider (sandbox) shown in the selection card.
 const RIDER_BEHAVIORS = { airborne: "空中", sliding: "倒地滑行", lying: "倒地" };
 import { openReplayFile, openReplayUrl } from "./sources/replay.js";
 import { openSandbox } from "./sources/sandbox.js";
+import { openPlaceLive } from "./sources/place-live.js";
+import { createDriveUi } from "./ui/drive-ui.js";
 import { mountCoreNotice, renderCoreSettingsNotice } from "./ui/core-notice.js";
 import { variantLabel, variantTitle } from "./render/models.js";
 import { COMMON_SETTINGS, SCENARIOS, settingsFor } from "../sandbox/scenarios.js";
@@ -26,15 +30,30 @@ import { ScenarioLibrary } from "./ui/scenario-library.js";
 import { createRegionPanel } from "./ui/region-panel.js";
 import { TimelineMarkers } from "./ui/timeline-markers.js";
 import { TrafficTools } from "./ui/traffic-tools.js";
-import { runDisplayTitle, runOptionLabel, runTime, runTitle } from "./ui/run-label.js";
+import { runDisplayTitle, runOptionLabel, runTime, runTitle, snapshotName } from "./ui/run-label.js";
 import { readableCrossing, readableSignalGroup } from "./ui/readable-ids.js";
-import { initWorkspaceLayout } from "./ui/workspace-layout.js";
+import { makeNames } from "./ui/names.js";
+import { houseWords } from "./scenery/house-types.js";
+import { landmarkWords } from "./scenery/landmarks.js";
+import { countryOf } from "./render/signal-styles.js";
+import { countryData } from "./countries/index.js";
+import { shareText } from "./ui/progress.js";
+import { PHONE_WORKSPACE, initShell } from "./ui/shell.js";
+import { createSelectionCard } from "./ui/selection-card.js";
+import { incidentTracker } from "./accident-accounting.js";
+import { junctionCard, junctionOfAgent, junctionTitle, laneName, placeJunctions, signalPlan } from "./place-junctions.js";
+import { pickScene, sceneTargets } from "./ui/scene-pick.js";
+import { iconSvg } from "./ui/icons.js";
 import { buildForm, el } from "./ui/forms.js";
 import { loadScenery, originOf } from "./scenery/osm-scenery.js";
+import { readAhead, readStep } from "./scenery/ahead.js";
+import { warmRealLook } from "./ui/warm-look.js";
 import { createMapHome } from "./ui/map-home.js";
 import { mountHowto } from "./ui/howto.js";
 import { CONDITIONS } from "../../physics/weather.js";
 import { blockServerRequests, isStaticSite } from "./static-mode.js";
+import { freeTop, clearTarget } from "./ui/card-place.js";
+import { BASE_LOOK, LOOK_KEYS, LOOK_REASONS, REAL_LOOK, chosenLook, lookFor, paintMode, pictureNote } from "./ui/view-look.js";
 import { RECORDING_ID_PREFIX, RECORDING_TAG, STATIC_HOWTO_STEPS, adjustStartPage, hideServerScreens, isRecordingId, loadRecordings, mountEngineNote, mountMechanicsButton,
   recordingEntry, recordingUrl } from "./ui/static-site.js";
 
@@ -42,6 +61,7 @@ const $ = selector => document.querySelector(selector);
 // The static site (GitHub Pages): no server behind the page. Requests for server paths fail at once instead of leaving the page.
 const staticSite = isStaticSite();
 if (staticSite) blockServerRequests();
+let driveUi = null; // made below; stays null in the static export
 const staticUi = { engineNote: null, mechanics: null, recordings: new Map() };
 const STORAGE = "junction-studio-display";
 const STATE_LABELS = { moving: "行駛", stopped: "停等", swerve: "閃避", yield: "讓行", pass: "會車", collided: "事故", parked: "臨停", lane_change: "換道",
@@ -55,8 +75,8 @@ const DRIVING_LABELS = { assist: "駕駛輔助", surround: "環景俯視" };
 const PATH_LABELS = { route: "規劃路徑", lane: "車道引導", movement: "路口引導" };
 const ROLE_LABELS = { tow_truck: "拖吊車", police: "警車", fire: "消防車", ambulance: "救護車" };
 const ZONES = [["front", "前"], ["rear", "後"], ["left", "左"], ["right", "右"]];
-const PROFILE_BASIS = { survey: "實測", design: "設計", synthetic: "合成" };
-const SIGNAL_LABELS = { green: "綠", yellow: "黃", red: "紅", permissive_green: "需讓行綠", flashing_red: "閃紅", flashing_yellow: "閃黃", off: "熄燈" };
+const PROFILE_BASIS = { survey: "實測", design: "設計", "terrain-model": "由地形模型推定", synthetic: "合成" };
+const SIGNAL_LABELS = { green: "綠", yellow: "黃", red: "紅", red_yellow: "紅黃", permissive_green: "需讓行綠", flashing_red: "閃紅", flashing_yellow: "閃黃", off: "熄燈" };
 const CROSSING_ROLES = { motor: "車", pedestrian: "行人" };
 
 // Refuge islands and the crosswalks that end on them, from map.pedestrian_network (a crosswalk end within 1.5 m of
@@ -117,23 +137,38 @@ const IMPACT_TYPES = new Set(["contact", "rail_crossing_train_conflict"]);
 
 // Agents plus loose physics bodies (detached wheels, debris), the latter under an "object:" key so they never
 // share ids, trails or counts with agents.
-function bodiesOf(observation) {
-  const objects = observation?.objects ?? [];
-  if (!objects.length) return observation?.agents ?? [];
-  return [...(observation.agents ?? []), ...objects.map(object => ({
-    ...object, id: `object:${object.id}`, objectId: object.id, objectKind: object.physics_object_kind ?? object.kind ?? "debris",
-    type: object.physics_object_kind === "obstruction" ? "obstacle"
-      : /wheel/i.test(object.source_component_id ?? "") ? "wheel_object" : "debris",
-  }))];
+// The naming of the scene that is open: rebuilt with its map, and fed what has been seen of its road users.
+function names() {
+  const scene = app.lastSample?.scene;
+  if (!app.names || app.namesOf !== scene?.map || app.namesSource !== app.source) {
+    app.namesSource = app.source;
+    app.namesOf = scene?.map;
+    app.names = makeNames({ map: scene?.map, colorOf: agent => (paintMode(display) === "natural" && agent.type ? renderer.agentColor(agent, "natural") : null) });
+    app.namesEvents = 0;
+    // Of a replay, a hundred of its frames: enough to have met nearly every road user, so that the event list can say what it was.
+    const source = app.source, frames = source?.kind === "replay" ? source.frames?.length ?? 0 : 0;
+    for (let i = 0; i < frames; i += Math.ceil(frames / 100)) app.names.see(source.frame(i).agents);
+  }
+  const events = app.source?.events ?? [];
+  // A replay's events name road users who are not in the frame looked at.
+  if (app.namesEvents < events.length) {
+    app.names.see(events.slice(app.namesEvents).map(event => event.raw).filter(raw => raw?.agent_type).map(raw => ({ id: raw.agent_id, type: raw.agent_type })));
+    app.namesEvents = events.length;
+  }
+  app.names.see(bodiesOf(app.lastSample?.observation));
+  return app.names;
 }
 
+// The four look settings (view-look.js) are effective values here; storage keeps only what was chosen by hand.
+const savedDisplay = JSON.parse(localStorage.getItem(STORAGE) ?? "{}");
 const display = Object.assign({
-  tier: "minimal", colorMode: "type", showShadows: true, showGuides: false, showGrid: false, showTrails: false,
-  showMarkers: true, showEffects: true, tunnelCutaway: false, quality: "auto", displayHz: "30", recordEvery: "2",
-  realism: false, showScenery: true, viewWeather: "auto", timeOfDay: 13, timeFromSim: true,
-  overlapFade: true, selectionFade: false, showDebug: false,
-}, JSON.parse(localStorage.getItem(STORAGE) ?? "{}"));
-const saveDisplay = () => localStorage.setItem(STORAGE, JSON.stringify(display));
+  showShadows: true, showGuides: false, showGrid: false, showTrails: false,
+  showMarkers: true, showEffects: true, tunnelCutaway: false, buildingDetails: true, quality: "auto", displayHz: "30", recordEvery: "2",
+  viewWeather: "auto", timeOfDay: 13, timeFromSim: true,
+  overlapFade: true, selectionFade: false, showDebug: false, shopSigns: true,
+}, savedDisplay, { chosen: chosenLook(savedDisplay) });
+Object.assign(display, BASE_LOOK, display.chosen);
+const saveDisplay = () => localStorage.setItem(STORAGE, JSON.stringify({ ...display, ...BASE_LOOK, ...display.chosen }));
 
 const canvas = $("#view");
 let renderer;
@@ -147,7 +182,16 @@ try {
 }
 renderer.setTier(display.tier);
 renderer.setQuality(display.quality);
-renderer.setRealism?.(display.realism);
+const gpuName = (() => {
+  const gl = renderer.gl, info = gl?.getExtension("WEBGL_debug_renderer_info");
+  return gl ? String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER) ?? "") : "";
+})();
+let realismFailed = false;
+let pictureSaid = "";
+// Until the mesh index is in, the realistic view would draw the built-in stand-ins for a moment: vehicles wait instead.
+let meshesSettled = false;
+loadStudioMeshes().then(assets => renderer.setMeshAssets(assets)).finally(() => { meshesSettled = true; });
+setTimeout(() => { meshesSettled = true; }, 10_000);
 
 const app = {
   cutawayM: null, // cut-away height above ground (m); null = off. Not saved: it belongs to the scene on screen.
@@ -155,12 +199,14 @@ const app = {
   source: null,
   sceneKey: null,
   sandboxScenario: null,
-  selectedId: null,
+  selectedId: null, // an agent or a loose object; follow, trails and the source use it
+  picked: null, // a signal, lane or junction: { kind, id, point }
   drivingId: null,
   trails: new Map(),
   markers: [],
   eventCursor: 0,
   eventPosition: null,
+  reveal: null, // a place just jumped to, to be brought clear of the open tray
   eventMovement: null,
   lastSample: null,
   framedFor: null,
@@ -169,9 +215,8 @@ const app = {
   frameTimes: [],
 };
 
-const timeline = new EventTimeline($("#eventPanel"), focusEvent);
+const timeline = new EventTimeline($("#eventPanel"), focusEvent, text => names().plain(text), text => localMeasures(text, renderer.country));
 const markers = new TimelineMarkers($("#timelineMarkers"), focusEvent);
-const layout = initWorkspaceLayout();
 const library = new ScenarioLibrary($("#scenarioList"), SCENARIOS, {
   onSandbox: startSandbox, onCustomizeSandbox: configureSandbox, onSite: openSiteForm,
   staticSite,
@@ -188,52 +233,81 @@ const comparison = new ComparisonPanel($("#comparisonHost"), {
   onView: (source, { osm, sameSite }) => {
     if (osm && osm !== app.scenery.path && (!sameSite || !app.scenery.data)) app.scenery.pending = osm;
     $("#rateSelect").value = String(source.rate);
+    source.osm = osm ?? (sameSite ? app.source?.osm : null);
     setSource(source, source.name, { preserveCamera: sameSite });
     library.highlight(null);
     layout.closeDrawer();
   },
 });
 
-// City-builder style traffic toolbar (sandbox only): signs, junction rules, lane connections, limits, timing.
-const tools = new TrafficTools($("#viewport"), { renderer, toast: (text, error) => toast(text, error), onOpenSettings: () => layout.selectTab("settings", { focus: true }) });
+// City-builder traffic tools (sandbox only): signs, junction rules, lane connections, limits, timing. Their buttons live in the trays.
+const tools = new TrafficTools($("#viewport"), { renderer, toast: (text, error) => toast(text, error), say: (id, word) => names().call(id, word), onOpenSettings: () => layout.selectTab("settings", { focus: true }),
+  mounts: { roads: $("#roadTools"), traffic: $("#trafficTools"), events: $("#eventTools"), layers: $("#layerTools") } });
+// A tray that opens puts the first-run help away (「?」 brings it back): the two would lie on each other.
+const layout = initShell({ source: () => app.source, onTray: (tray, tab) => { if (tray) setHelp(false); tools.showTray(tab); } });
+const selectionCard = createSelectionCard($("#selectionCard"), { onClose: () => select(null), names: () => names(),
+  laneName: id => (app.lastSample?.scene?.map?.import_metadata ? laneName(app.lastSample.scene.map, id) : null) });
+// A window that narrows to phone width with a card open: the card becomes a sheet, and the help gives way as on opening one.
+window.matchMedia(PHONE_WORKSPACE).addEventListener("change", event => { if (event.matches && !$("#selectionCard").hidden) setHelp(false); });
 
 // --- toast ---------------------------------------------------------------------------------------
 let toastTimer = null;
 function toast(text, error = false) {
   const node = $("#toast");
-  node.textContent = text;
+  node.textContent = names().plain(text);
   node.className = `toast${error ? " error" : ""}`;
   node.hidden = false;
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => { node.hidden = true; }, error ? 6000 : 2800);
+  placeToast();
+}
+// A message never lies on an open tray or card: it would hide their buttons.
+function placeToast() {
+  const node = $("#toast");
+  if (node.hidden) return;
+  node.style.top = node.style.bottom = "";
+  const rect = element => { const box = element.getBoundingClientRect(); return { x: box.x, y: box.y, w: box.width, h: box.height }; };
+  const sheets = [...document.querySelectorAll("#workspacePanel:not([hidden]), #selectionCard:not([hidden]), .map-sheet:not([hidden]), .region-selection:not([hidden])")].map(rect);
+  const box = rect(node);
+  const y = freeTop(box, sheets, { top: $("#workspaceHeader").offsetHeight, bottom: window.innerHeight });
+  if (y !== box.y) Object.assign(node.style, { top: `${y - node.offsetParent.getBoundingClientRect().y}px`, bottom: "auto" });
 }
 
 // --- sources -------------------------------------------------------------------------------------
 function setSource(source, label, { preserveCamera = false } = {}) {
   if (app.source !== source) app.source?.dispose?.();
+  ahead.drop();
   $("#sitePreviewDock").dispatchEvent(new Event("site-preview-dismiss"));
   app.source = source;
-  app.sceneKey = null;
+  app.sceneKey = app.building = null;
   app.framedFor = null;
   app.preserveCamera = preserveCamera;
   app.selectedId = null;
+  app.picked = null;
   app.drivingId = null;
   app.lastSample = null;
+  selectionCard.hide();
+  layout.closePage({ sceneReplaced: true });
+  $("#statusStrip").hidden = false;
   app.trails.clear();
   app.markers = [];
   app.eventCursor = 0;
   app.eventPosition = null;
   app.eventMovement = null;
-  $("#sourceKind").textContent = { sandbox: staticSite ? "JS 沙盒" : "沙盒", replay: source.recording ? "C++ 預錄" : "重播", live: "核心即時" }[source.kind];
+  $("#sourceKind").textContent = { sandbox: staticSite ? "JS 沙盒" : "沙盒", replay: source.recording ? "C++ 預錄" : "重播", live: "核心即時", "place-live": "接續模擬", "place-drive": "手動駕駛" }[source.kind];
   $("#sourceKind").className = `badge ${source.kind}`;
   $("#sourceKind").title = SOURCE_KIND_HELP[source.kind] ?? "";
   $("#sourceName").textContent = label ?? source.name;
-  $("#sourceName").title = source.kind === "sandbox" ? TIER_HELP : "";
+  $("#sourceName").title = source.kind !== "sandbox" ? "" : source.engine === "core" ? CORE_TIER_HELP : TIER_HELP;
   delete $("#sourceName").dataset.run;
   app.corePanel?.setSource(source.kind, label ?? source.name);
+  $(".layout").classList.remove("no-source");
   $("#emptyState").hidden = true;
   $("#homeResume").hidden = true;
-  if (!helpDismissed()) setHelp(true);
+  // On a narrow window the card would cover the scene, so it starts closed there; 「?」 opens it.
+  // Not over a drive: the driver is at the controls, and 「?」 is there.
+  if (!helpDismissed() && !window.matchMedia(PHONE_WORKSPACE).matches && !["place-drive", "place-live"].includes(source.kind)) setHelp(true);
+  else if (source.kind === "place-drive") setHelp(false);
   $("#mergeFrameButton").hidden = true;
   $("#runBox").hidden = !source.capabilities.run;
   $("#exportButton").hidden = !source.capabilities.export;
@@ -246,16 +320,23 @@ function setSource(source, label, { preserveCamera = false } = {}) {
   renderSettings();
   timeline.setSource(source);
   tools.setSource(source);
+  applyLook();
   staticUi.engineNote?.show(source.kind === "sandbox" ? "sandbox" : source.recording ? "recording" : "file");
   staticUi.mechanics?.update();
 }
 
 const SOURCE_KIND_HELP = {
+  "place-drive": "手動駕駛：C++ 核心邊算邊畫，其中一台車由你開。",
+  "place-live": "接續模擬：從重播的某一刻起，C++ 核心邊算邊畫。可以封閉和重新開放車道。",
   sandbox: "沙盒：Studio 正在即時模擬這個場景，可以隨時改號誌、標誌、速限與車流。",
   replay: "重播：播放已經錄好的結果，只能看、不能改規則。",
   live: "核心即時：連線到正在執行的模擬核心。",
 };
-const TIER_HELP = "擬真程度：「最小可信」只模擬必要的行為，跑得快；「細緻」加入更多車輛與路面細節，較慢。可在「調整」分頁切換。";
+const TIER_HELP = "擬真程度：「基本」只做基本反應，跑得快；「細緻」加入反應延遲、分心與違規，車距差異較大。可在「車流 ▸ 調整」切換。";
+const CORE_TIER_HELP = "C++ 核心沒有分擬真程度，「車流 ▸ 調整」的這個選項不影響結果。";
+// The C++ core has one behaviour model, so only the JavaScript sandbox's scene name says which of its two tiers is running.
+const sandboxLabel = (scenario, settings, source) => source.engine === "core" ? scenario.label
+  : `${scenario.label}・${settings.fidelity === "detailed" ? "細緻" : "基本"}`;
 
 // First-run help: camera controls, picking a vehicle, space = play. Dismissed for good once 「知道了」 is pressed (the "?" button
 // in the camera bar brings it back). Storage may be blocked, so every access is guarded.
@@ -293,7 +374,7 @@ async function startSandbox(scenario, overrides = {}) {
   const settings = settingsFor(scenario, overrides);
   try {
     const source = await openSandbox(scenario.id, settings, { label: scenario.label });
-    setSource(source, `${scenario.label}・${settings.fidelity === "detailed" ? "細緻" : "最小可信"}`);
+    setSource(source, sandboxLabel(scenario, settings, source));
     highlightScenario(scenario.id);
     source.play();
     layout.closeDrawer();
@@ -303,17 +384,27 @@ async function startSandbox(scenario, overrides = {}) {
 }
 
 // Returns the opened source, or null when loading failed or a later open request superseded this one.
-async function openReplay(promise, label) {
+// quiet: a step line on screen is already saying that the picture is being made ready, so the stage says nothing over it.
+async function openReplay(promise, label, { quiet = false } = {}) {
   const progress = $("#loadProgress");
   const request = app.replayRequest = (app.replayRequest ?? 0) + 1;
   try {
-    const source = await promise((bytes, frames) => {
-      if (request === app.replayRequest) progress.textContent = `讀取中 ${(bytes / 1048576).toFixed(1)} MB・${frames} 幀`;
+    if (!quiet) {
+      $("#stageNote").textContent = "正在打開重播…";
+      $("#stageNote").hidden = false;
+    }
+    const source = await promise((bytes, frames, total) => {
+      if (request !== app.replayRequest) return;
+      progress.textContent = `讀取中 ${(bytes / 1048576).toFixed(1)} MB・${frames} 幀`;
+      if (quiet) return;
+      // The length of the file is known from the server (not for a file opened by hand): only then a share.
+      $("#stageNote").textContent = ["正在讀取重播", total ? shareText(bytes / total) : `${(bytes / 1048576).toFixed(0)} MB`].join(" ");
     });
     if (request !== app.replayRequest) {
       source.dispose?.();
       return null;
     }
+    $("#stageNote").hidden = true;
     progress.textContent = `${source.frames.length} 幀・${source.events.length} 事件`;
     setSource(source, label);
     highlightScenario(null);
@@ -321,6 +412,7 @@ async function openReplay(promise, label) {
     return source;
   } catch (error) {
     if (request !== app.replayRequest) return null;
+    $("#stageNote").hidden = true;
     progress.textContent = `無法載入重播：${error.message}`;
     toast(`無法載入：${error.message}`, true);
     return null;
@@ -396,6 +488,9 @@ function openSiteForm(profile) {
   form.scrollIntoView({ block: "nearest" });
 }
 
+// A saved run by its title, not its file name.
+const runName = name => { const run = app.runs?.find(item => item.name === name); return run ? runDisplayTitle(run) : runDisplayTitle({ name }); };
+
 function renderRuns(runs) {
   app.runs = runs ?? [];
   app.mapHome?.setRuns(app.runs);
@@ -403,36 +498,54 @@ function renderRuns(runs) {
   const host = $("#runList");
   host.replaceChildren();
   if (!runs?.length) {
-    host.append(el("p", { class: "hint", text: app.serverAvailable ? "尚無執行結果。可在「進階」分頁產生。" : "需要啟動 studio 服務才能列出。" }));
+    host.append(el("p", { class: "hint", text: app.serverAvailable ? "尚無執行結果。可在「地點 ▸ 進階」產生。" : "需要啟動 studio 服務才能列出。" }));
     return;
   }
   for (const run of runs) {
     const meta = [runTime(run), `${(run.bytes / 1048576).toFixed(1)} MB`].filter(Boolean).join("・");
-    const open = el("button", { title: run.osm ? `${run.name}\n實景：${run.osm}` : run.name, dataset: { runName: run.name } },
+    const open = el("button", { title: [run.name, run.osm && `實景：${run.osm}`, run.engine === "cpp" && "C++ 交通核心計算"].filter(Boolean).join("\n"), dataset: { runName: run.name } },
       el("span", { text: runTitle(run) }), el("small", { text: meta }));
     open.addEventListener("click", () => openRun(run.name, run.osm ?? null));
-    const remove = el("button", { class: "danger", title: "刪除", text: "✕" });
+    const remove = el("button", { class: "danger", title: "刪除", "aria-label": `刪除重播 ${runDisplayTitle(run)}`, text: "✕" });
+    const failure = el("p", { class: "run-error", role: "alert", hidden: true });
     remove.addEventListener("click", async () => {
-      if (!confirm(`刪除 ${run.name}？`)) return;
-      const response = await fetch("/studio-api/runs/delete", { method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name: run.name }) });
-      if (response.ok) renderRuns((await response.json()).runs);
+      if (!confirm(`刪除「${runDisplayTitle(run)}」？`)) return;
+      failure.hidden = true;
+      remove.disabled = true;
+      try {
+        const response = await fetch("/studio-api/runs/delete", { method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name: run.name }) });
+        const body = await response.json().catch(() => ({}));
+        if (!response.ok || !Array.isArray(body.runs)) throw new Error(body.error || `服務回應異常（${response.status}）`);
+        renderRuns(body.runs);
+      } catch (error) {
+        const reason = error instanceof TypeError ? "服務無法連線，請稍後再試。" : error.message;
+        failure.textContent = `無法刪除重播：${reason}`;
+        failure.hidden = false;
+        failure.scrollIntoView({ block: "nearest" });
+      } finally {
+        remove.disabled = false;
+      }
     });
-    host.append(el("div", { class: "run-item" }, open, remove));
+    host.append(el("div", { class: "run-item" }, open, remove, failure));
   }
 }
 
-async function openRun(name, osmPath = null, { autoplay = false, engine = null } = {}) {
+async function openRun(name, osmPath = null, { autoplay = false, engine = null, label: given = null, follow = null } = {}) {
   const run = app.runs?.find(item => item.name === name);
-  const label = run?.title ? runOptionLabel(run) : engine ? `地圖框選・${engine === "cpp" ? "C++" : "JS"}` : name;
-  const source = await openReplay(progress => openReplayUrl(`/studio-api/runs/${encodeURIComponent(name)}`, name, progress), label);
+  const label = given ?? (run?.title ? runOptionLabel(run) : engine ? `地圖框選・${engine === "cpp" ? "C++" : "JS"}` : name);
+  // Its map came from OpenStreetMap: a real place, and known as one before it is shown, so it never appears simple first.
+  const source = await openReplay(progress => openReplayUrl(`/studio-api/runs/${encodeURIComponent(name)}`, name, progress).then(opened => { opened.osm = osmPath; opened.runName = name; return opened; }), label,
+    { quiet: autoplay && Boolean(document.querySelector(".job-opening")?.getClientRects().length) });
   // The header shows the readable title; keep the file name reachable for tooltips and automation.
   if (source && app.source === source) {
     if (osmPath) app.scenery.pending = osmPath;
-    $("#sourceName").title = name;
+    // Which program computed it is on hover only, beside the file name.
+    $("#sourceName").title = (engine ?? run?.engine) === "cpp" ? `${name}\nC++ 交通核心計算` : name;
     $("#sourceName").dataset.run = name;
     // A replay opened because the job the user just started has finished: show it running.
     if (autoplay) app.source.play();
+    source.follow = source.own = follow; // followed after the first frame has framed the scene
   }
   return source;
 }
@@ -452,7 +565,58 @@ function sceneryStatus(text) {
   $("#sceneryStatus").textContent = text;
 }
 
-async function applyScenery(path) {
+const sceneryUrl = path => `/studio-api/osm-file/${encodeURIComponent(path)}`;
+const ahead = readAhead((path, scene) => loadScenery(sceneryUrl(path), scene));
+
+// The trees that come from the height map and not from the map itself, and what was done to them.
+function canopyWords({ credit, date, cover, filled }, { found, mapped, moved, movedFor, dropped }) {
+  const lost = Object.values(dropped).reduce((a, b) => a + b, 0), signal = dropped["hides a signal head"] ?? 0;
+  return `地圖沒有的樹另畫 ${found - mapped - lost} 棵：由衛星影像推估的樹冠高度圖推得，不是實測的樹（位置可能差一兩公尺，高度與樹冠是估計值，樹種依國家假設）${date.length ? `，影像日期 ${date.join("、")}` : ""}。${cover ? "只有道路附近逐棵畫，較遠的樹林畫在地表上，範圍取自同一張圖，圖外依坡度推定。" : ""}圖上找到 ${found - (filled ?? 0)} 棵${filled ? `，圖上有植被但分不出單棵樹的地方依圖上高度另補 ${filled} 株灌木與小樹（株位與寬度推定）；兩者之中` : "，"}離地圖已有的樹太近的 ${mapped} 棵、落在車道、路面、建物（或樹冠會穿牆）、水面、岩壁、鐵道或會擋住號誌的 ${lost} 棵（其中擋號誌 ${signal} 棵）不畫，另有 ${moved} 棵移到路邊空地（其中為了不擋號誌 ${movedFor["hides a signal head"] ?? 0} 棵）。資料：${credit}，CC BY 4.0。`;
+}
+
+// Where the lie of the land comes from, and what of it is assumed (scenery/terrain.js, render/land-surface.js).
+function landWords({ credit }, rivers) {
+  return `地形取自${credit}；道路維持模擬的高度，山坡配合道路來畫，因此路旁的削坡與填土、隧道上方的覆蓋、洞口的混凝土面牆、緊鄰低路處的擋土牆與模型高程對齊路面的基準都是推定的。${rivers ? "河床深度與水位是推定的。" : ""}海岸線不是圖資，是由高程資料在海上沒有點推得的，海面取高程零公尺。岩壁取自地圖標註的裸岩與坡度（約 53 度以上，樹冠高度圖有樹的陡坡除外，推定），地表紋理是示意，不是實景。`;
+}
+
+function parkingWords({ lot, kerb, motorcycle }) {
+  const cars = lot[0] + kerb[0], scooters = motorcycle[0];
+  if (!cars && !scooters) return "";
+  return `停放的車只放在地圖標有停車的地方（停車場 ${lot[0]} 輛、路邊 ${kerb[0]} 輛、機車停車格 ${scooters} 輛），車位排法、哪幾格有車與車款是推定的；只是畫面上的景物，交通模擬與自駕資訊（含自駕介面）都不知道它們的存在。`;
+}
+
+// The surroundings are on the screen (`draw` puts them there and answers what it drew): held, and told about.
+function sceneryShown(path, data, origin, draw) {
+  Object.assign(app.scenery, { path, data, origin: `${origin.lat},${origin.lon}` });
+  $("#sceneryFile").value = path;
+  const drawn = draw();
+  // Said again once the pieces that follow the first picture are made: only then is it known what was inferred.
+  const tell = drawn => sceneryStatus(`${path}：建物 ${data.buildings.length}・區域 ${data.areas.length}・水域 ${data.water.length}・樹 ${data.trees.length}（地圖）・鐵道 ${data.railways.length}。${data.attribution}`
+    + (data.buildings.length ? "建物輪廓取自地圖，地圖未標註的樓高與樓層是推定值；外牆、窗戶與屋頂是依建物類型挑選的常見樣式，不是實際外觀。" : "")
+    + (data.city_model?.words ?? "")
+    + (data.footprints?.added ? `地圖沒畫的 ${data.footprints.added} 棟建物，輪廓取自 Overture 建物資料（多由衛星影像推得，位置與形狀可能有誤）；沒有樓層資料的依大小與鄰近建物推定。東亞部分出自 Shi 等人（2023，CC BY 4.0，https://zenodo.org/records/8174931），已依本圖裁切調整。壓到車道或路緣的 ${data.footprints.cut} 棟內縮，另有 ${Object.values(data.footprints.left_out).reduce((a, b) => a + b, 0)} 棟因壓到車道、斑馬線、鐵道、水面或過小而不畫。` : "")
+    + (data.buildings.length && countryData(data.street?.country).inferredDetails ? "沒有路緣石或人行道圖資的路側加蓋邊溝與臨路鋪面、騎樓、店面、住家大門、陽台、鐵窗、雨遮、冷氣機、落水管、各戶牆色、店內陳設、屋頂樓梯間、水塔與鐵皮加蓋是依建物類型、樓層與臨路等級推定的（不是實物），未標註高度的建物按一樓 4 公尺、以上每層 3 公尺；可在「圖層」關閉。" : "")
+    + (data.buildings.length && countryData(data.street?.country).abroad ? "斜屋頂、煙囪、前門與台階、凸窗、店面、簷口、屋頂設備與接縫、長立面的分段壁柱與色調、成排建物的牆材是依類型、樓層與臨街面推定的（不是實物；地圖有標的屋頂形狀、材質與顏色照地圖），招牌只寫地圖上的店名；店內陳設（地圖有店家種類的照種類，其餘任選）、打烊的鐵捲門、店招樣式、遮陽篷與牆面的分段方式也是推定的；可在「圖層」關閉。" : "")
+    + houseWords(data)
+    + (countryData(data.street?.country).note ?? "")
+    + landmarkWords(data.buildings)
+    + (drawn?.medianStrips ? "路緣石之間的窄地（寬 3 公尺以內）畫成鋪面凸起的分隔帶，是依兩側路緣石推定的。" : "")
+    + (data.sidewalks?.length ? "分開繪製的人行道旁的路緣石是依人行道與車道位置推定的。" : "")
+    + (data.islands?.length ? "車道圍出的交通島，外形與鋪面是依周圍車道推定的。" : "")
+    + (data.trees.length || data.street?.things.length ? "樹木與街道設施的位置取自地圖；樹種、未標註的樹高與樹列間距、設施造型與未標註的朝向是當地常見的典型值，不是實物。" : "")
+    + (drawn?.canopy ? canopyWords(data.canopy, drawn.canopy) : "")
+    + (data.elevation && renderer.built?.terrain ? landWords(data.elevation, renderer.built.terrain.rivers.length) : "")
+    + (drawn?.parking ? parkingWords(drawn.parking) : "")
+    + (data.areas.some(area => area.kind === "construction") ? "工地的圍籬地圖沒有畫，是依當地常見形式推定的（高約 2.4 公尺）。" : "")
+    + (data.buildings.length ? "住家周圍地塊的鋪面（混凝土、磁磚色或瀝青）與地塊接縫、英美地塊的草地、荒地上的雜草是依國家常見情形推定的（台灣只在地圖標示處畫草地）；學校、宗教、公共設施、市場、車站、商業、工業與停車場用地的範圍依地圖，地面顏色與邊界上的圍籬、圍牆或緣石是推定的。" : "")
+    + (drawn?.assumedLamps ? `地圖沒有路燈資料的亮燈街道補上 ${drawn.assumedLamps} 盞推定路燈（位置、高度與色溫是依當地做法的假設，不是實物）。` : "")
+    + (drawn?.shopSigns?.mapped + drawn?.shopSigns?.inferred ? `招牌：${drawn.shopSigns.mapped} 面依地圖店名，${drawn.shopSigns.inferred} 面是推定（地圖沒有店家資料的主要街道與商業區立面，只寫行業名，不是實際店家）。` : "")
+    + (renderer.setScenery ? "" : "（渲染器尚未支援實景圖層）"));
+  tell(drawn);
+  renderer.onGround = () => { if (app.scenery.data === data) tell(renderer.sceneryCounts); };
+}
+
+async function applyScenery(path, read = null) {
   const scene = app.lastSample?.scene;
   if (!path) {
     Object.assign(app.scenery, { path: null, pending: null, data: null, origin: null });
@@ -466,28 +630,38 @@ async function applyScenery(path) {
     return;
   }
   app.scenery.pending = null;
+  // A read the frame was still waiting for is for what was asked before this.
+  if (!read) ahead.drop();
+  const source = app.source;
   const origin = originOf(scene);
   if (!origin) {
     sceneryStatus("此場景沒有地理原點（不是由真實座標生成），無法對位實景。");
     return;
   }
   sceneryStatus("建立實景中…");
+  app.scenery.loading = true;
   try {
-    const data = await loadScenery(`/studio-api/osm-file/${encodeURIComponent(path)}`, scene);
-    Object.assign(app.scenery, { path, data, origin: `${origin.lat},${origin.lon}` });
-    $("#sceneryFile").value = path;
-    if (renderer.setScenery) renderer.setScenery(data);
-    sceneryStatus(`${path}：建物 ${data.buildings.length}・區域 ${data.areas.length}・水域 ${data.water.length}・樹 ${data.trees.length}・鐵道 ${data.railways.length}。${data.attribution}`
-      + (renderer.setScenery ? "" : "（渲染器尚未支援實景圖層）"));
+    const data = await (read ?? loadScenery(sceneryUrl(path), scene));
+    // It may end long after: another replay or other surroundings asked for meanwhile are left alone.
+    if (read && (app.source !== source || app.scenery.pending)) return;
+    sceneryShown(path, data, origin, () => renderer.setScenery?.(data));
   } catch (error) {
+    if (read && app.source !== source) return;
+    // Surroundings of another origin must not stay: their crossings would be painted on this map.
+    if (app.scenery.origin !== `${origin.lat},${origin.lon}`) {
+      Object.assign(app.scenery, { data: null, origin: null });
+      renderer.setScenery?.(null);
+    }
     sceneryStatus(error.message);
+  } finally {
+    app.scenery.loading = false;
   }
 }
 
 function fillSceneryFiles(files) {
   const select = $("#sceneryFile");
   const current = select.value;
-  select.replaceChildren(el("option", { value: "", text: "（無）" }), ...files.map(path => el("option", { value: path, text: path })));
+  select.replaceChildren(el("option", { value: "", text: "（無）" }), ...files.map(path => el("option", { value: path, text: snapshotName(path), title: path })));
   select.value = files.includes(current) ? current : "";
 }
 $("#sceneryLoad").addEventListener("click", () => applyScenery($("#sceneryFile").value || null));
@@ -521,8 +695,17 @@ function syncCutaway() {
   cutawaySlider.disabled = max === 0;
   $("#cutawayLabel").textContent = max === 0 ? "（目前場景沒有上下疊層）" : app.cutawayM === null ? "關" : `${app.cutawayM} m`;
 }
-// Read-only hook for studio/browser-smoke.mjs: where a world point lands on screen (CSS pixels of the canvas).
-globalThis.junctionStudioProbe = { project: point => renderer?.project(point) ?? null };
+// Hook for studio/browser-smoke.mjs and scripts/g8-render-replay.mjs: where a world point lands on screen (CSS pixels of the canvas),
+// and the live camera so a capture script can place it. Nothing in the page reads either.
+globalThis.junctionStudioProbe = { project: point => renderer?.project(point) ?? null, camera: () => renderer?.camera ?? null, agents: () => bodiesOf(app.lastSample?.observation), lanes: () => (app.lastSample?.scene?.map.lanes ?? []).map(lane => lane.centerline_m),
+  junctions: () => sceneJunctions(), drive: () => app.source?.information ?? null,
+  // A capture script's way to pick the car it is to sit in, as a click on it would.
+  select: id => select(id),
+  // What the picture is made of, so that a test can hold a drive against the replay it was started from.
+  look: () => ({ realism: Boolean(renderer.realism), tier: display.tier, colorMode: display.colorMode, quality: renderer.quality, scale: renderer.resolutionScale,
+    scenery: app.scenery.data && !app.scenery.loading && !app.scenery.pending && !renderer.finishing ? { buildings: app.scenery.data.buildings.length, trees: app.scenery.data.trees.length,
+      things: app.scenery.data.street?.things.length ?? 0 } : null,
+    surfaces: renderer.surfaces?.state ?? null, awaited: renderer.stats?.awaited ?? 0, time: app.source?.time ?? null }) };
 cutawaySlider.addEventListener("input", () => {
   const value = Number(cutawaySlider.value);
   app.cutawayM = value >= Number(cutawaySlider.max) ? null : value;
@@ -623,7 +806,7 @@ function renderSettings() {
       app.eventPosition = null;
       app.eventMovement = null;
       timeline.update();
-      $("#sourceName").textContent = `${scenario.label}・${merged.fidelity === "detailed" ? "細緻" : "最小可信"}`;
+      $("#sourceName").textContent = sandboxLabel(scenario, merged, source);
       source.play();
       toast("已套用設定。");
     } });
@@ -657,23 +840,51 @@ function renderSettings() {
     } else {
       host.append(el("p", { class: "hint", text: "此核心模式沒有可調整的設定。" }));
     }
-    host.append(el("p", { class: "hint", text: "核心的啟動參數（場景、manifest、檢查點）在「進階」分頁設定。" }));
+    host.append(el("p", { class: "hint", text: "核心的啟動參數（場景、manifest、檢查點）在「地點 ▸ 進階」設定。" }));
+    return;
+  }
+  if (source.kind === "place-live") {
+    host.append(el("h3", { text: "接續模擬" }), el("p", { class: "hint", text: `從重播「${runName(source.origin.run)}」的 ${source.startTime.toFixed(1)} s 接續。這裡只能封閉或重新開放車道（點車道）；車流、號誌和天氣照原本的場景。要改車流量，到「地點」重新開啟這個地點。` }));
     return;
   }
   const manifest = app.lastSample?.scene?.manifest ?? source.scene?.manifest ?? {};
-  host.append(el("h3", { text: "重播資訊" }), el("dl", { class: "kv" },
-    ...[["檔案", source.name], ["情境", manifest.scenario_id], ["場域", manifest.site_id], ["幀數", source.frames?.length],
+  // The file and the program's own names of the scene are for looking up: on hover.
+  const lookup = [["檔案", source.name], ["情境", manifest.scenario_id], ["場域", manifest.site_id]].filter(([, value]) => value !== undefined);
+  host.append(el("h3", { text: "重播資訊" }), el("dl", { class: "kv", title: lookup.map(([key, value]) => `${key} ${value}`).join("\n") },
+    ...[["名稱", $("#sourceName").textContent], ["幀數", source.frames?.length],
       ["時間", `${source.duration.start.toFixed(1)}～${source.duration.end.toFixed(1)} s`], ["場景版本", source.scenes?.length]]
       .filter(([, value]) => value !== undefined).flatMap(([key, value]) => [el("dt", { text: key }), el("dd", { text: String(value) })])),
-    el("p", { class: "hint", text: "重播是錄好的結果，不能改設定。想換車流量：到「找場景」重新開啟這個地點，按「調整車流與設定」改好再「執行場景」；或選標示「沙盒」的範例場景，可以即時改號誌與車流。" }));
+    el("p", { class: "hint", text: "重播是錄好的結果，不能改設定。想換車流量：到「地點」按「找場景」重新開啟這個地點，按「調整車流與設定」改好再「執行場景」；或選標示「沙盒」的範例場景，可以即時改號誌與車流。" }));
 }
 
 // --- display tab ---------------------------------------------------------------------------------
+// Puts the look of the open source on screen. Called for every source and after every choice.
+function applyLook() {
+  const { look, reason } = lookFor({ chosen: display.chosen, place: !staticSite && Boolean(app.source?.osm), renderer: gpuName, failed: realismFailed });
+  renderer.setTier(look.tier);
+  if (look.realism !== Boolean(renderer.realism) && renderer.setRealism(look.realism) !== look.realism) {
+    realismFailed = true;
+    return applyLook();
+  }
+  Object.assign(display, look);
+  pictureSaid = pictureNote({ look, reason });
+  Object.assign($("#lookReason"), { hidden: !reason, textContent: LOOK_REASONS[reason] ?? "" });
+  syncDisplayControls();
+}
+function chooseLook(values) {
+  Object.assign(display.chosen, values);
+  applyLook();
+  saveDisplay();
+}
+for (const button of document.querySelectorAll("[data-look] button")) {
+  button.addEventListener("click", () => chooseLook(button.dataset.value === "real" ? REAL_LOOK : BASE_LOOK));
+}
 function syncDisplayControls() {
   for (const group of document.querySelectorAll(".segmented[data-setting]")) {
     for (const button of group.querySelectorAll("button")) button.classList.toggle("active", button.dataset.value === String(display[group.dataset.setting]));
   }
   for (const input of document.querySelectorAll("[data-toggle]")) input.checked = Boolean(display[input.dataset.toggle]);
+  for (const button of document.querySelectorAll("[data-look] button")) button.classList.toggle("active", (button.dataset.value === "real") === display.realism);
   document.body.classList.toggle("show-debug", Boolean(display.showDebug));
 }
 for (const group of document.querySelectorAll(".segmented[data-setting]")) {
@@ -681,8 +892,8 @@ for (const group of document.querySelectorAll(".segmented[data-setting]")) {
     const button = event.target.closest("button");
     if (!button) return;
     const key = group.dataset.setting;
+    if (LOOK_KEYS.includes(key)) return chooseLook({ [key]: button.dataset.value });
     display[key] = button.dataset.value;
-    if (key === "tier") renderer.setTier(display.tier);
     if (key === "quality") renderer.setQuality(display.quality);
     if (key === "displayHz" || key === "recordEvery") applyWorkerDisplay();
     saveDisplay();
@@ -691,10 +902,10 @@ for (const group of document.querySelectorAll(".segmented[data-setting]")) {
 }
 for (const input of document.querySelectorAll("[data-toggle]")) {
   input.addEventListener("change", () => {
+    if (LOOK_KEYS.includes(input.dataset.toggle)) return chooseLook({ [input.dataset.toggle]: input.checked });
     display[input.dataset.toggle] = input.checked;
     if (input.dataset.toggle === "tunnelCutaway" || input.dataset.toggle === "showGuides") app.sceneKey = null; // rebuild static scene
     if (input.dataset.toggle === "showTrails" && !input.checked) app.trails.clear();
-    if (input.dataset.toggle === "realism") renderer.setRealism?.(input.checked);
     if (input.dataset.toggle === "showDebug") document.body.classList.toggle("show-debug", input.checked);
     saveDisplay();
   });
@@ -728,13 +939,21 @@ function setCamera(mode, { manual = false } = {}) {
     const active = button.dataset.camera === mode;
     button.classList.toggle("active", active);
     button.setAttribute("aria-pressed", String(active));
+    if (active) $("#cameraMenu").textContent = `視角：${button.textContent}`;
   }
   $("#viewport").classList.toggle("is-driving", isDrivingView(mode));
   if (!isDrivingView(mode) || !app.source) updateDrivingHud(null, null);
 }
 for (const button of document.querySelectorAll("[data-camera]")) {
-  button.addEventListener("click", () => setCamera(button.dataset.camera, { manual: true }));
+  button.addEventListener("click", () => { openCameraMenu(false); setCamera(button.dataset.camera, { manual: true }); });
 }
+// On a narrow window the views are behind one button.
+function openCameraMenu(open) {
+  $(".camera-bar").classList.toggle("is-open", open);
+  $("#cameraMenu").setAttribute("aria-expanded", String(open));
+}
+$("#cameraMenu").addEventListener("click", () => openCameraMenu(!$(".camera-bar").classList.contains("is-open")));
+$(".camera-bar").addEventListener("keydown", event => { if (event.key === "Escape") openCameraMenu(false); });
 $("#frameButton").addEventListener("click", () => {
   if (renderer.built) {
     renderer.camera.frame(renderer.built.bounds);
@@ -749,14 +968,21 @@ function frameMerge() {
   return true;
 }
 $("#mergeFrameButton").addEventListener("click", frameMerge);
+// A vehicle first; otherwise the signal, junction or lane under the pointer.
 bindCameraControls(canvas, renderer.camera, {
   onPick: (x, y) => {
-    select(renderer.pick(x, y, bodiesOf(app.lastSample?.observation)));
+    if (driveUi?.pick(x, y)) return;
+    const id = renderer.pick(x, y, bodiesOf(app.lastSample?.observation));
+    const scene = app.lastSample?.scene;
+    select(id, id || !scene ? null : pickScene(x, y, sceneTargets(scene.map, sceneJunctions()), point => renderer.project(point)));
   },
 });
 
-function select(id) {
+function select(id, picked = null) {
+  // On a phone the selection sheet would lie over the first-run help: the help gives way.
+  if ((id || picked) && window.matchMedia(PHONE_WORKSPACE).matches) setHelp(false);
   app.selectedId = id;
+  app.picked = picked;
   app.eventMovement = null;
   app.eventPosition = null;
   app.source?.select?.(id);
@@ -827,6 +1053,7 @@ async function resetSource() {
   app.eventCursor = 0;
   app.eventPosition = null;
   app.eventMovement = null;
+  if (source.kind === "place-live" || source.kind === "place-drive") return backToReplay(source);
   if (source.kind === "sandbox") {
     await source.reset(source.settings);
     timeline.update();
@@ -848,36 +1075,373 @@ document.addEventListener("keydown", event => {
   else if (/^[1-6]$/.test(key)) setCamera(CAMERA_KEYS[Number(key) - 1], { manual: true });
 });
 
-// --- inspector -----------------------------------------------------------------------------------
+// --- selection card ------------------------------------------------------------------------------
+const cardButton = (text, title, onclick) => el("button", { type: "button", text, title, onclick });
+
 function renderSelected() {
-  const host = $("#selectedBody");
+  if (app.picked) return renderPicked();
+  // Driving, the own car is the panel's (ui/drive-ui.js): no second card about it; nor over the picture while watching it again.
+  const own = app.source?.kind === "place-drive" ? "ego" : app.source?.own;
+  if (!app.selectedId || app.selectedId === own) return selectionCard.hide();
   const agent = bodiesOf(app.lastSample?.observation).find(item => item.id === app.selectedId);
-  if (!agent) {
-    host.className = "hint";
-    host.textContent = app.selectedId ? `${app.selectedId} 已離開畫面（駛出或被移除）。點另一台車繼續。` : "尚未選取。點 3D 畫面中的一台車。";
-    return;
+  if (!agent) return selectionCard.show({ key: `${app.selectedId}|gone`, title: names().call(app.selectedId, String(app.selectedId)), rows: [], note: "已離開畫面（駛出或被移除）。點另一台車繼續。" });
+  const actions = () => [cardButton("跟隨", "鏡頭跟著這台車移動", () => setCamera("follow", { manual: true })),
+    cardButton("第一人稱", "從這台車的駕駛視角看", () => setCamera("ego", { manual: true })),
+    Object.assign(cardButton("取消選取", "不再選取任何物件", () => select(null)), { className: "deselect" })];
+  const place = tools.info || agent.objectId ? null : placeInfo();
+  const inside = place ? junctionOfAgent(place.junctions, agent) : null;
+  const vehicleActions = () => [...actions(), ...(inside ? [cardButton("看這個路口", "打開這台車所在路口的卡片",
+    () => select(null, { kind: "junction", id: inside.id, point: inside.center }))] : [])];
+  selectionCard.show({ key: `${agent.id}|${inside?.id ?? ""}`, title: agent.objectId ? OBJECT_KINDS[agent.objectKind] ?? "物件" : names().call(agent.id, typeLabel(agent, "車輛")),
+    rows: [...(agent.objectId ? objectRows(agent) : agentRows(agent)), ["編號", agent.objectId ?? agent.id]], actions: vehicleActions });
+}
+
+// A replay of an imported place has no rule tools, so its junctions are read from its own map, and its signal programme (when the
+// server still has the package) from the package. Read-only: nothing in this can change the run.
+function placeInfo() {
+  const scene = app.lastSample?.scene, source = app.source;
+  if ((source?.kind !== "replay" && source?.kind !== "place-live") || !scene?.map?.import_metadata) return null;
+  if (app.place?.scene !== scene) {
+    const stops = new Map((scene.map.stop_lines ?? []).map(line => [line.id, line.line_m]));
+    const junctions = placeJunctions(scene.map).map(junction => ({ ...junction,
+      lines: junction.approaches.flatMap(approach => approach.stopLineIds.map(id => stops.get(id))) }));
+    const place = app.place = { scene, junctions, plan: null, carryOn: null };
+    if (source.runName) {
+      if (source.kind === "replay") {
+        fetch(`/studio-api/runs/${encodeURIComponent(source.runName)}/place`).then(response => (response.ok ? response.json() : null))
+          .then(body => { place.carryOn = body; if (app.picked) renderSelected(); }).catch(() => {});
+      }
+      fetch(`/studio-api/runs/${encodeURIComponent(source.runName)}/signals`).then(response => (response.ok ? response.json() : null))
+        .then(body => { if (body?.document) place.plan = signalPlan(body.document, body.step_s); if (app.picked) renderSelected(); })
+        .catch(() => {});
+    }
   }
-  const rows = agent.objectId ? objectRows(agent) : agentRows(agent);
-  host.className = "";
-  host.replaceChildren(el("dl", { class: "kv" }, rows.flatMap(([key, value, alert]) => [el("dt", { text: key }),
-    el("dd", { text: String(value), class: alert ? "alert" : "" })])),
-    el("div", { style: "display:flex;gap:4px;margin-top:6px" },
-      el("button", { text: "跟隨", title: "鏡頭跟著這台車移動", onclick: () => setCamera("follow", { manual: true }) }),
-      el("button", { text: "第一人稱", title: "從這台車的駕駛視角看", onclick: () => setCamera("ego", { manual: true }) }),
-      el("button", { text: "取消選取", title: "不再選取任何物件", onclick: () => select(null) })));
+  return app.place;
+}
+const sceneJunctions = () => tools.info?.junctions ?? placeInfo()?.junctions ?? [];
+
+// The junction card of a place: what is shown when its junction, a stop line or a signal is clicked.
+function renderPlaceJunction(place, junction, focus) {
+  const closed = app.lastSample?.observation?.closed_lane_ids ?? [];
+  const card = junctionCard(junction, { plan: place.plan, signals: app.lastSample?.observation?.signals ?? {}, focus, closed, heads: renderer.built?.signalHeads });
+  selectionCard.show({ key: `junction ${junction.id}|${focus}|${place.plan ? "plan" : "bare"}|${closed.join()}`, title: junctionTitle(junction), rows: card.rows,
+    stacked: true, footnotes: [...card.notes, app.source.kind === "place-live" ? "接續模擬：可以點車道來封閉或重新開放；號誌時相和控制方式不能改。"
+      : "這是算好的重播：號誌時相和控制方式不能在這裡改。"] });
+}
+
+// Which traffic tools this source can use right now.
+const toolUsable = id => Boolean(tools.info) && tools.buttons.get(id)?.disabled === false;
+function openTool(id, junctionId = null) {
+  layout.selectTab("roads", { focus: true });
+  if (junctionId) tools.junctionId = junctionId;
+  tools.setTool(id);
+}
+
+function renderPicked() {
+  const { kind, id } = app.picked;
+  const map = app.lastSample?.scene?.map;
+  const version = `${tools.info?.version ?? ""}`;
+  if (kind === "lane") {
+    const lane = map?.lanes?.find(item => item.id === id);
+    if (!lane) return select(null);
+    const rule = tools.rules.lanes?.[id] ?? {};
+    const limit = rule.speed_mps ?? lane.speed_limit_mps;
+    const types = rule.types ?? lane.allowed_types;
+    const length = (lane.centerline_m ?? []).reduce((sum, point, i, all) => (i ? sum + Math.hypot(point[0] - all[i - 1][0], point[1] - all[i - 1][1]) : 0), 0);
+    const place = tools.info ? null : placeInfo();
+    const state = `${app.source.kind}|${app.lastSample?.observation?.closed_lane_ids?.includes(id) ? "closed" : "open"}|${place?.carryOn?.ok ? "can" : place?.carryOn?.reason ?? ""}|${app.carrying?.text ?? ""}`;
+    const named = map.import_metadata ? laneName(map, id) : null;
+    selectionCard.show({ key: `lane ${id}|${toolUsable("speed")}|${toolUsable("vehicles")}|${state}`, title: named ?? names().call(id, "車道"), rows: present([
+      ["長度", lengthText(length, renderer.country, 0)], ["速限", limit ? speedText(limit, renderer.country) : null],
+      ["可通行", types ? types.map(type => TYPE_LABELS[type] ?? type).join("、") || "全部禁止（封閉）" : null],
+      ["封閉", app.lastSample?.observation?.closed_lane_ids?.includes(id) ? "目前封閉" : null, true],
+      ["車道上車輛", tools.info ? null : `${bodiesOf(app.lastSample?.observation).filter(agent => agent.lane_id === id).length} 輛`, true],
+    ]), actions: () => laneActions(id), footnotes: [...placeLaneNotes(id),
+      ...(named ? [`第 1 車道最靠路緣（${map.import_metadata.driving_side === "left" ? "靠左行駛，從左邊數起" : "靠右行駛，從右邊數起"}）。車道編號 ${id}`] : [])] });
+    return syncLane(id, version);
+  }
+  const place = tools.info ? null : placeInfo();
+  if (place && (kind === "junction" || kind === "signal")) {
+    const junction = place.junctions.find(item => (kind === "junction" ? item.id === id : item.approaches.some(row => row.groupIds.includes(id))));
+    if (junction) return renderPlaceJunction(place, junction, kind === "signal" ? id : null);
+  }
+  if (kind === "junction") {
+    const junction = tools.info?.junctions.find(item => item.id === id);
+    if (!junction) return select(null);
+    return selectionCard.show({ key: `junction ${id}|${toolUsable("timing")}`, title: names().call(id, "路口"), rows: [["號誌", junction.signalized ? "有" : "無"], ["進口", `${junction.approaches.length} 個`]],
+      actions: () => [["timing", "號誌時相", junction.signalized], ["signals", "號誌開關", junction.signalized], ["restrict", "路口規則", true], ["signs", "優先標誌", true]]
+        .filter(([tool, , fits]) => fits && toolUsable(tool)).map(([tool, label]) => cardButton(label, `在工具盤編輯${label}`, () => openTool(tool, id))) });
+  }
+  const group = map?.signal_groups?.find(item => item.id === id);
+  if (!group) return select(null);
+  const state = app.lastSample?.observation?.signals?.[id]?.state;
+  const signalized = tools.info?.junctions.filter(item => item.signalized) ?? [];
+  return selectionCard.show({ key: `signal ${id}|${toolUsable("timing")}`, title: readableSignalGroup(id) === id ? names().call(id, "號誌") : `號誌 ${readableSignalGroup(id)}`, rows: present([
+    ["燈色", SIGNAL_LABELS[state] ?? state ?? "—"], ["停止線", `${group.stop_line_ids?.length ?? 0} 條`], ["群組", id]]),
+    actions: () => signalized.length && toolUsable("timing") ? [cardButton("編輯時相", "在工具盤改各階段秒數", () => openTool("timing", signalized.length === 1 ? signalized[0].id : null))] : [] });
+}
+
+// New rules change the card's values where they are: replacing the controls would drop the keyboard focus.
+function syncLane(id, version) {
+  const host = $("#selectionActions"), tag = `${id}|${version}`;
+  if (host.dataset.rules === tag) return;
+  host.dataset.rules = tag;
+  const rule = tools.rules.lanes?.[id] ?? {};
+  const speed = host.querySelector("select");
+  if (speed) speed.value = rule.speed_mps ? String(Math.round(rule.speed_mps * 3.6)) : "";
+  for (const input of host.querySelectorAll("input")) input.checked = !rule.types || rule.types.includes(input.value);
+}
+
+// Speed limit and vehicle types of the picked lane, applied to the running sandbox at once.
+function laneActions(id) {
+  const rule = () => tools.rules.lanes?.[id] ?? {};
+  const out = [];
+  if (toolUsable("speed")) {
+    const speed = el("select", { "aria-label": "這條車道的速限", onchange: () => tools.apply({ lanes: { [id]: { speed_mps: speed.value ? Number(speed.value) / 3.6 : null } } },
+      `${id} 速限${speed.value ? ` ${speed.value} km/h` : "恢復預設"}`) }, el("option", { value: "", text: "速限：場景預設" }),
+      [20, 30, 40, 50, 60, 70, 80, 90, 100, 110].map(value => el("option", { value: String(value), text: `速限：${value} km/h` })));
+    speed.value = rule().speed_mps ? String(Math.round(rule().speed_mps * 3.6)) : "";
+    out.push(speed);
+  }
+  if (toolUsable("vehicles")) {
+    const all = ["car", "motorcycle", "heavy_vehicle"];
+    const inputs = all.map(type => {
+      const input = el("input", { type: "checkbox", value: type, onchange: () => {
+        const list = all.filter((_, i) => inputs[i].checked);
+        // The C++ core refuses a lane that nothing may use.
+        if (!list.length && app.source?.engine === "core") {
+          input.checked = true;
+          toast("這個場景不能在執行中封閉車道（核心至少要留一種車）。自己畫的場景可以在「畫路」加入「封閉車道」事件。", true);
+          return;
+        }
+        tools.apply({ lanes: { [id]: { types: list.length === all.length ? null : list } } }, list.length ? `${id} 可通行車種已更新` : `${id} 已禁止所有車種`);
+      } });
+      input.checked = (rule().types ?? all).includes(type);
+      return input;
+    });
+    out.push(el("div", { class: "card-types", role: "group", "aria-label": "可通行車種" },
+      inputs.map((input, i) => el("label", { class: "check" }, input, TYPE_LABELS[all[i]]))));
+  }
+  if (!out.length) out.push(...placeLaneActions(id));
+  if (!out.length) out.push(el("p", { class: "hint", text: app.source?.kind === "sandbox" ? "這個場景不能在執行中改車道。" : "重播不能改車道。" }));
+  return out;
+}
+
+// --- closing a lane at a real place ---------------------------------------------------------------
+// A replay is carried on by the core from the moment on screen (studio/place-live.mjs), then lanes can be closed and reopened.
+function placeLaneActions(id) {
+  const source = app.source, closed = app.lastSample?.observation?.closed_lane_ids?.includes(id);
+  if (source?.kind === "place-live") {
+    return [cardButton(closed ? "重新開放車道" : "封閉車道", closed ? "讓車可以再開進這條車道" : "從這一刻起車不能開進這條車道", () => changeLane(id, !closed)),
+      cardButton("回到原本的重播", "放下接續模擬；原本的重播沒有被改動", () => backToReplay(source))];
+  }
+  const place = tools.info ? null : placeInfo();
+  if (!place?.carryOn) return [];
+  if (!place.carryOn.ok) return [el("p", { class: "hint", text: `重播不能改車道。${place.carryOn.reason ?? ""}` })];
+  if (app.carrying) return [el("p", { class: "hint", role: "status", text: app.carrying.text }), cardButton("取消", "不接續，留在重播", () => app.carrying.abort.abort())];
+  return [cardButton("從這一刻封閉", "用同一個場景接續模擬，並封閉這條車道", () => carryOn(id))];
+}
+
+function placeLaneNotes(id) {
+  if (tools.info || (app.source?.kind !== "place-live" && !placeInfo()?.carryOn?.ok)) return [];
+  const notes = app.lastSample?.observation?.closed_lane_ids?.includes(id)
+    ? ["已在車道上的車會照常開出去。要經過這條車道的車路線固定，停在入口前等到重新開放。"]
+    : ["封閉後，已在車道上的車會照常開出去；要經過這條車道的車停在入口前等，不會改道。"];
+  if (app.source.kind === "replay") notes.push("封閉時，程式會先從頭模擬到這一刻（可能要幾十秒），之後邊算邊畫；不能再拖時間軸。");
+  if (app.source.message) notes.push(app.source.message);
+  return notes;
+}
+
+async function carryOn(lane) {
+  const replay = app.source, tick = app.lastSample?.tick;
+  const point = app.picked?.point; // where the lane was clicked: the card of the session is placed there too
+  if (replay?.kind !== "replay" || !replay.runName || !Number.isInteger(tick) || app.carrying) return;
+  replay.pause();
+  const abort = new AbortController(), step = replay.stepSeconds ?? 0.1;
+  const carrying = app.carrying = { abort, text: "正在接續模擬…" };
+  renderSelected();
+  try {
+    const source = await openPlaceLive({ run: replay.runName, tick, osm: replay.osm }, { signal: abort.signal, label: $("#sourceName").textContent,
+      onProgress: (done, target) => { carrying.text = `正在接續模擬：${(done * step).toFixed(0)} / ${(target * step).toFixed(0)} 秒`; if (app.picked) renderSelected(); } });
+    if (!source) return;
+    if (app.source !== replay) { source.dispose(); return; }
+    app.carrying = null;
+    source.seed(replay.events);
+    setSource(source, $("#sourceName").textContent, { preserveCamera: true });
+    app.eventCursor = source.events.length; // marks of the past are not drawn again
+    if (source.osm) app.scenery.pending = source.osm;
+    await source.setLane(lane, true);
+    app.lastSample = source.sample(); // the lane card reads the scene before the next drawn frame
+    select(null, { kind: "lane", id: lane, point });
+    toast("已封閉車道。按播放看車流的反應；車道卡片可以重新開放，或回到原本的重播。");
+  } catch (error) {
+    toast(`不能接續模擬：${error.message}`, true);
+  } finally {
+    if (app.carrying === carrying) app.carrying = null;
+    if (app.picked) renderSelected();
+  }
+}
+
+async function changeLane(id, closed) {
+  const source = app.source;
+  if (!await source.setLane(id, closed)) toast(source.message, true);
+  if (app.source === source && app.picked) renderSelected();
+}
+
+const backToReplay = source => openRun(source.origin.run, source.origin.osm);
+
+// Driving a car at a real place needs the Studio server, so the static export has none of it.
+driveUi = staticSite ? null : createDriveUi({ app, renderer, host: $("#viewport"), toast: (text, error) => toast(text, error), setSource, setCamera, setHelp,
+  backToReplay, openRun, label: () => $("#sourceName").textContent,
+  picture: () => ({ real: display.realism, note: pictureSaid, failed: realismFailed }), setPicture: real => chooseLook(real ? REAL_LOOK : BASE_LOOK) });
+
+// The picked thing in the scene: a band along the lane or stop line, a ring at the junction.
+function pickedBands(map) {
+  const picked = app.picked;
+  if (!picked) return [];
+  const rgba = [0.6, 0.95, 0.86, 0.85];
+  if (picked.kind === "junction") {
+    const [x, y, z = 0] = picked.point;
+    return [{ points: Array.from({ length: 33 }, (_, i) => [x + 3 * Math.cos(i * Math.PI / 16), y + 3 * Math.sin(i * Math.PI / 16), z + 0.2]), width: 0.5, rgba, lift: 0.1 }];
+  }
+  const ids = picked.kind === "lane" ? null : new Set(map.signal_groups?.find(item => item.id === picked.id)?.stop_line_ids);
+  const lines = picked.kind === "lane" ? map.lanes?.filter(lane => lane.id === picked.id).map(lane => lane.centerline_m)
+    : map.stop_lines?.filter(stop => ids.has(stop.id)).map(stop => stop.line_m);
+  return (lines ?? []).filter(line => line?.length >= 2).map(points => ({ points, width: 0.7, rgba, lift: 0.1 }));
+}
+
+// The circle on screen that holds a body: its box's corners projected, so it is right in every camera (the follow view too).
+function screenCircle(agent) {
+  const [x, y, z] = agent.position_m, height = agent.height_m ?? 1.5, cos = Math.cos(agent.yaw_rad ?? 0), sin = Math.sin(agent.yaw_rad ?? 0);
+  const point = renderer.project([x, y, z + height / 2]);
+  let radius = 28;
+  for (const a of [-0.5, 0.5]) for (const b of [-0.5, 0.5]) for (const c of [0, 1]) {
+    const along = a * (agent.length_m ?? 4), across = b * (agent.width_m ?? 2);
+    const corner = point && renderer.project([x + along * cos - across * sin, y + along * sin + across * cos, z + c * height]);
+    if (corner) radius = Math.max(radius, Math.hypot(corner[0] - point[0], corner[1] - point[1]));
+  }
+  return { point, radius };
+}
+
+// The card's place each frame: beside the object, clear of the header, the toolbar, the open tray and the camera buttons.
+function placeSelection() {
+  if ($("#selectionCard").hidden) return;
+  const view = canvas.getBoundingClientRect();
+  let point = null, radius = 28;
+  if (app.picked) point = renderer.project(app.picked.point);
+  else if (!isDrivingView(renderer.camera.mode) && renderer.camera.mode !== "ego") {
+    const agent = bodiesOf(app.lastSample?.observation).find(item => item.id === app.selectedId);
+    if (agent) ({ point, radius } = screenCircle(agent));
+  }
+  const boxes = [...document.querySelectorAll("#workspacePanel:not([hidden]), .camera-bar, #statusStrip, #agentLabel:not([hidden])")].map(node => node.getBoundingClientRect())
+    .map(box => ({ x: box.x, y: box.y, w: box.width, h: box.height }));
+  // On a phone a sheet at the top goes under the view buttons, not over them.
+  const views = document.querySelector(".camera-bar").getBoundingClientRect();
+  const phone = window.matchMedia(PHONE_WORKSPACE).matches;
+  const top = phone && views.height ? views.bottom + 4 : $("#workspaceHeader").offsetHeight;
+  const bottom = window.innerHeight - $("#workspaceTransport").offsetHeight;
+  $("#selectionCard").style.setProperty("--card-top", `${top}px`);
+  selectionCard.place(point && { x: point[0] + view.x, y: point[1] + view.y, r: radius }, { left: 0, top, right: window.innerWidth, bottom }, boxes);
+}
+
+// What an event points at must not lie under the open tray: the map is slid so that it stands in the clear part of the view.
+function revealClear() {
+  const at = renderer.project(app.reveal);
+  app.reveal = null;
+  const tray = $("#workspacePanel");
+  if (!at || tray.hidden || isDrivingView(renderer.camera.mode)) return;
+  const view = canvas.getBoundingClientRect(), box = tray.getBoundingClientRect();
+  const views = document.querySelector(".camera-bar").getBoundingClientRect();
+  const top = window.matchMedia(PHONE_WORKSPACE).matches && views.height ? views.bottom + 4 : $("#workspaceHeader").offsetHeight;
+  const from = [at[0] + view.x, at[1] + view.y];
+  const to = clearTarget(from, { left: 0, top, right: window.innerWidth, bottom: window.innerHeight - $("#workspaceTransport").offsetHeight }, box);
+  if (to) renderer.camera.moveMap([at[0], at[1]], [to[0] - view.x, to[1] - view.y], { width: view.width, height: view.height });
 }
 
 const present = rows => rows.filter(([, value]) => value !== null && value !== undefined && value !== "");
 
 function objectRows(object) {
+  const post = object.guardrail_post;
+  const pole = object.pole_fall;
+  const poleContact = object.pole_released_contact;
+  const clamps = object.pole_slipbase_clamps;
+  const bolts = clamps?.bolts ?? [];
+  const groundContacts = [["底端", pole?.base_ground_contact_s], ["桿身", pole?.shaft_ground_contact_s],
+    ["頂端", pole?.tip_ground_contact_s], ["附件", pole?.attachment_ground_contact_s]].filter(([, seconds]) => Number.isFinite(seconds))
+    .map(([part, seconds]) => `${part} ${(seconds * 1000).toFixed(1)} ms`).join("、");
+  const spatialJoint = object.guardrail_profile?.next_joint_spatial;
+  const joint = spatialJoint ?? object.guardrail_profile?.next_joint;
+  const permanent = spatialJoint?.material_permanent_rotation_xyz_rad;
+  const permanentRad = permanent ? Math.hypot(...permanent) : joint?.permanent_rotation_rad;
+  const folds = object.guardrail_profile?.panel_folds ?? [];
+  let postStatus = null;
+  if (post?.stump_failed) postStatus = "殘樁已破壞";
+  else if (post?.retains_support) postStatus = "已斷裂，仍與鋼梁連接";
+  else if (post?.failed) postStatus = "已失效";
+  else if (post) postStatus = post.connector_failed ? "與鋼梁脫接" : "仍承載";
+  const crackAxes = [post?.weak_axis_cracked && "弱軸", post?.strong_axis_cracked && "強軸"].filter(Boolean);
+  const soilDepth = post?.collision_geometry?.soil_pivot_depth_m;
+  const soilTilt = soilDepth > 0 && post.collision_geometry.lean_xy_per_m
+    ? Math.atan(Math.hypot(...post.collision_geometry.lean_xy_per_m)) * 180 / Math.PI : null;
   return present([
     ["編號", object.objectId], ["種類", OBJECT_KINDS[object.objectKind] ?? object.objectKind],
     ["狀態", object.physics_state === "settled" ? "已停穩" : object.physics_state === "moving" ? "移動中" : object.physics_state],
-    ["速度", `${(object.speed * 3.6).toFixed(1)} km/h`], ["位置", object.position_m.map(value => value.toFixed(1)).join(", ")],
+    ["速度", speedText(object.speed, renderer.country)], ["位置", object.position_m.map(value => value.toFixed(1)).join(", ")],
     ["質量", Number.isFinite(object.mass_kg) ? `${object.mass_kg} kg` : null],
+    ["側向變位", Number.isFinite(object.guardrail_deflection_m) ? `${object.guardrail_deflection_m.toFixed(3)} m` : null],
+    [Number.isFinite(post?.reference_height_m) ? "鋼梁接頭最大變位" : "立柱歷次最大變位",
+      Number.isFinite(post?.peak_deflection_m) ? `${post.peak_deflection_m.toFixed(3)} m` : null],
+    ["柱身弱軸位移", Number.isFinite(post?.weak_axis_deflection_m) ? `${post.weak_axis_deflection_m.toFixed(3)} m` : null],
+    ["柱身強軸位移", Number.isFinite(post?.strong_axis_deflection_m) ? `${post.strong_axis_deflection_m.toFixed(3)} m` : null],
+    ["立柱開裂", crackAxes.length ? crackAxes.join("、") : null, crackAxes.length > 0],
+    ["柱身傾角", Number.isFinite(soilTilt) ? `${soilTilt.toFixed(1)}°` : null],
+    ["土中轉點深度", soilDepth > 0 ? `${soilDepth.toFixed(3)} m` : null],
+    ["立柱位移基準高度", Number.isFinite(post?.reference_height_m) ? `${post.reference_height_m.toFixed(3)} m` : null],
+    ["塑性偏移", Number.isFinite(object.guardrail_plastic_offset_m) ? `${object.guardrail_plastic_offset_m.toFixed(3)} m` : null],
+    ["接往下一段的永久偏移", Number.isFinite(object.guardrail_next_joint_plastic?.permanent_offset_m)
+      ? `${(object.guardrail_next_joint_plastic.permanent_offset_m * 100).toFixed(1)} cm` : null],
+    ["相連接縫塑性耗能", Number.isFinite(object.guardrail_next_joint_plastic?.plastic_work_j)
+      ? `${(object.guardrail_next_joint_plastic.plastic_work_j / 1000).toFixed(2)} kJ` : null],
+    ["接往下一段的拉力", Number.isFinite(object.guardrail_next_joint_tension?.tension_n)
+      ? `${(object.guardrail_next_joint_tension.tension_n / 1000).toFixed(2)} kN` : null],
+    ["接縫彎折角", spatialJoint ? `${(Math.hypot(...spatialJoint.rotation_xyz_rad) * 180 / Math.PI).toFixed(2)}°` : null],
+    ["接縫永久轉角", Number.isFinite(permanentRad) ? `${(permanentRad * 180 / Math.PI).toFixed(2)}°` : null],
+    ["接縫塑性耗能", Number.isFinite(joint?.plastic_work_j) ? `${joint.plastic_work_j.toFixed(1)} J` : null],
+    ["鋼板最大摺曲", folds.length ? `${(100 * Math.max(...folds.map(fold =>
+      Math.max(Math.abs(fold.lower_offset_m), Math.abs(fold.upper_offset_m))))).toFixed(1)} cm` : null],
+    ["立柱", postStatus, post?.failed || post?.connector_failed],
+    ["欄段", object.guardrail_released ? "已脫離支承" : null],
+    ["護欄滾轉", object.guardrail_roll ? `${(object.roll_rad * 180 / Math.PI).toFixed(1)}°` : null],
+    ["護欄脫離至觸地", Number.isFinite(object.guardrail_roll?.first_ground_contact_s)
+      ? `${(object.guardrail_roll.first_ground_contact_s * 1000).toFixed(1)} ms` : null],
+    ["傾倒角度", pole ? `${(-object.pitch_rad * 180 / Math.PI).toFixed(1)}°` : null],
+    ["桿身彎角", pole?.bend ? `${(pole.bend.angle_rad * 180 / Math.PI).toFixed(2)}°` : null],
+    ["桿身永久彎角", pole?.bend ? `${(pole.bend.permanent_angle_rad * 180 / Math.PI).toFixed(2)}°` : null],
+    ["重心座標", pole?.center_of_mass_m?.map(value => value.toFixed(2)).join(", ")],
+    ["首次觸地（釋放後）", groundContacts],
+    ["觸地壓縮", pole?.ground_compression ? `${(pole.ground_compression.compression_m * 1000).toFixed(1)} mm` : null],
+    ["峰值觸地壓縮", pole?.ground_compression ? `${(pole.ground_compression.peak_compression_m * 1000).toFixed(1)} mm` : null],
+    ["觸地阻尼耗能", pole?.ground_compression ? `${pole.ground_compression.damping_work_j.toFixed(1)} J` : null],
+    ["底板最後承力（釋放後）", Number.isFinite(pole?.last_slipbase_contact_s)
+      ? `${(pole.last_slipbase_contact_s * 1000).toFixed(1)} ms` : null],
+    ["底板法向衝量", Number.isFinite(pole?.slipbase_normal_impulse_ns) ? `${pole.slipbase_normal_impulse_ns.toFixed(1)} N·s` : null],
+    [poleContact?.subsequent_impact ? "倒伏路桿接觸力" : "滑移後接觸力",
+      poleContact ? `${(Math.hypot(...poleContact.normal_force_on_pole_n) / 1000).toFixed(2)} kN` : null],
+    ["接觸點數", poleContact?.active_patches > 1 ? poleContact.active_patches : null],
+    ["接觸壓縮", poleContact && !poleContact.crush ? `${(100 * poleContact.compression_m).toFixed(1)} cm` : null],
+    ["彈性壓縮", poleContact?.crush ? `${(100 * poleContact.crush.elastic_compression_m).toFixed(1)} cm` : null],
+    ["累計永久縮短", poleContact?.crush ? `${(100 * poleContact.crush.permanent_shortening_m).toFixed(1)} cm` : null],
+    ["潰縮耗能", poleContact?.crush ? `${(poleContact.crush.plastic_work_j / 1000).toFixed(2)} kJ` : null],
+    ["滑移上板質量", Number.isFinite(object.pole_slipbase_upper_plate?.mass_kg)
+      ? `${object.pole_slipbase_upper_plate.mass_kg.toFixed(1)} kg` : null],
+    ["仍夾持的螺栓", bolts.length ? `${bolts.filter(bolt => !Number.isFinite(bolt.exit_s)).length} / ${bolts.length}` : null],
+    ["螺栓退出時間", bolts.flatMap((bolt, i) => Number.isFinite(bolt.exit_s)
+      ? [`${i + 1} 號 ${(1000 * bolt.exit_s).toFixed(1)} ms`] : []).join("、")],
+    ["螺栓滑移耗能", Number.isFinite(clamps?.friction_work_j) ? `${clamps.friction_work_j.toFixed(1)} J` : null],
+    ["剩餘斷裂功", object.pole_support ? `${(object.pole_support.remaining_work_j / 1000).toFixed(2)} kJ` : null],
     ["來源", object.source_agent_id ? `${object.source_agent_id}${object.source_component_id ? ` / ${object.source_component_id}` : ""}` : null],
     ["阻塞車道", (object.blocked_lane_ids ?? []).join("、")],
-    ["尺寸", `${object.length_m.toFixed(2)} × ${object.width_m.toFixed(2)} × ${object.height_m.toFixed(2)} m`],
+    ["尺寸", sizeText([object.length_m, object.width_m, object.height_m], renderer.country)],
   ]);
 }
 
@@ -889,6 +1453,25 @@ function agentRows(agent) {
   const limit = lane?.speed_limit_mps;
   const section = detail.movement_id ? map?.single_lane_sections?.find(item => item.movement_ids?.includes(detail.movement_id)) : null;
   const damage = agent.damage;
+  const wheelSupport = agent.suspension_geometry?.wheels?.map(wheel => wheel?.road_support);
+  const wheelLabels = ["左前", "右前", "左後", "右後"];
+  const airborneWheels = wheelSupport?.flatMap((wheel, i) => wheel?.airborne ? [wheelLabels[i]] : []);
+  const tractor = agent.articulation?.tractor;
+  const driveAxles = tractor?.drive_axles;
+  const hitchRollMoment = agent.articulation?.hitch?.roll_moment_nm;
+  const hitchRollCoupling = agent.articulation?.hitch?.roll_coupling;
+  const trailer = agent.articulation?.trailer;
+  const tandemAxleLoads = trailer?.tandem_axles?.every(axle => axle.wheel_loads_n?.length === 2)
+    ? trailer.tandem_axles.map(axle => axle.wheel_loads_n[0] + axle.wheel_loads_n[1]) : null;
+  const tyreEdgeLoads = trailer?.tandem_axles?.map(axle => (axle.tyre_edge_contacts ?? [])
+    .reduce((sum, contact) => sum + (contact?.normal_force_n ?? 0), 0));
+  const sprungTandem = typeof trailer?.tandem_unloaded === "boolean";
+  const tandemUnloaded = sprungTandem && (tandemAxleLoads?.every(load => load === 0) ?? trailer.tandem_unloaded);
+  const trailerSupport = trailer?.road_contact || trailer?.roll_phase === "grounded" ? "車身觸地" :
+    tandemUnloaded ? "雙軸失去支承" : trailer?.roll_phase === "rocking" ? "單側輪胎支承" : null;
+  const hitchStop = agent.articulation?.hitch_stop;
+  const hitchCushion = hitchStop?.cushion;
+  const hitch = agent.articulation?.hitch;
   const crush = damage?.crush_m ? ZONES.filter(([zone]) => damage.crush_m[zone] > 0.005)
     .map(([zone, label]) => `${label} ${(damage.crush_m[zone] * 100).toFixed(0)} cm`).join("、") : null;
   const parts = (damage?.components ?? []).filter(item => item.state && item.state !== "intact")
@@ -910,10 +1493,10 @@ function agentRows(agent) {
   }).join("、") : null;
   return present([
     ["編號", agent.id], ["種類", variantTitle(agent) ?? typeLabel(agent, agent.type)], ["狀態", agent.type === "pedestrian" && state === "moving" ? "步行" : STATE_LABELS[state] ?? state],
-    ["速度", `${(agent.speed * 3.6).toFixed(1)} km/h`, Number.isFinite(limit) && agent.speed > limit * 1.05],
-    ["速限", Number.isFinite(limit) ? `${Math.round(limit * 3.6)} km/h` : null],
+    ["速度", speedText(agent.speed, renderer.country), Number.isFinite(limit) && agent.speed > limit * 1.05],
+    ["速限", Number.isFinite(limit) ? speedText(limit, renderer.country) : null],
     ["位置", agent.position_m.map(value => value.toFixed(1)).join(", ")],
-    ["橫向偏移", Number.isFinite(detail.lateral_offset_m) ? `${detail.lateral_offset_m.toFixed(2)} m` : null],
+    ["橫向偏移", Number.isFinite(detail.lateral_offset_m) ? lengthText(detail.lateral_offset_m, renderer.country, 2) : null],
     ["車道", detail.lane_id], ["縱斷面", profiles], ["動線", detail.movement_id], ["單線路段", section?.id],
     ["步行路段", detail.walk_link_id],
     ["行穿線", crosswalkId ? `${crosswalkId}${crossing?.source_osm_way_id ? `（OSM ${crossing.source_osm_way_id}）` : ""}`
@@ -921,7 +1504,7 @@ function agentRows(agent) {
     ["庇護島", refuge ? `${refugeId}　${refuge.count}${Number.isFinite(refuge.capacity) ? ` / ${refuge.capacity}` : ""} 人（含穿越中前往者）` : refugeId ?? null,
       !!refuge && Number.isFinite(refuge.capacity) && refuge.count >= refuge.capacity],
     ["行駛故障", detail.vehicle_failure ? [FAILURE_STATES[detail.vehicle_failure.state] ?? detail.vehicle_failure.state,
-      Number.isFinite(detail.vehicle_failure.max_speed_mps) && detail.vehicle_failure.max_speed_mps > 0 ? `上限 ${(detail.vehicle_failure.max_speed_mps * 3.6).toFixed(0)} km/h` : null,
+      Number.isFinite(detail.vehicle_failure.max_speed_mps) && detail.vehicle_failure.max_speed_mps > 0 ? `上限 ${speedText(detail.vehicle_failure.max_speed_mps, renderer.country)}` : null,
       detail.vehicle_failure.pullover_id ? `避車處 ${detail.vehicle_failure.pullover_id}` : null].filter(Boolean).join("・") : null, !!detail.vehicle_failure],
     ["騎士", detail.rider_outcome ? `${RIDER_OUTCOMES[detail.rider_outcome] ?? detail.rider_outcome}` +
       `${detail.source_vehicle_id ? "" : detail.rider_separated ? "（已分離）" : ""}` : null, !!detail.rider_outcome && detail.rider_outcome !== "stayed"],
@@ -933,13 +1516,37 @@ function agentRows(agent) {
     ["公車站", detail.transit_stop ? `${detail.transit_stop.stop_id}・${detail.transit_stop.phase === "dwelling" ? "停站服務" : "可離站"}` : null],
     ["操作", detail.maneuver ? `${detail.maneuver.type}${detail.maneuver.reason_agent_id ? ` ← ${detail.maneuver.reason_agent_id}` : ""}` : null],
     ["物理狀態", agent.physics_state === "moving" ? "物理接管中" : agent.physics_state === "settled" ? "已停穩待清除" : null],
+    ["輪胎離地", wheelSupport?.some(Boolean) ? airborneWheels.join("、") || "輪胎接地" : null],
     ["損傷", damage && (damage.severity || damage.disabled) ? [SEVERITY[damage.severity] ?? damage.severity, damage.disabled ? "失能" : null].filter(Boolean).join("・") : null, !!damage?.disabled],
-    ["壓潰", crush], ["最大 Δv", Number.isFinite(damage?.max_delta_v_mps) ? `${damage.max_delta_v_mps.toFixed(1)} m/s` : null],
+    ["壓潰", localMeasures(crush, renderer.country)], ["撞擊瞬間速度改變", Number.isFinite(damage?.max_delta_v_mps) ? speedText(damage.max_delta_v_mps, renderer.country) : null],
     ["零件", parts.join("、")], ["阻塞車道", (detail.blocked_lane_ids ?? []).join("、")],
     ["救援", detail.response_role ? `${ROLE_LABELS[detail.response_role] ?? detail.response_role}${detail.response_to ? ` → ${detail.response_to}` : ""}` : null],
     ["拖吊中", detail.tow_vehicle_id ? `由 ${detail.tow_vehicle_id}` : null],
     ["橫擺率", Number.isFinite(detail.yaw_rate_rad_s) && Math.abs(detail.yaw_rate_rad_s) > 0.005 ? `${(detail.yaw_rate_rad_s * 180 / Math.PI).toFixed(1)} °/s` : null],
-    ["尺寸", `${agent.length_m.toFixed(1)} × ${agent.width_m.toFixed(1)}${agent.height_m ? ` × ${agent.height_m.toFixed(1)}` : ""} m`],
+    ["曳引車驅動軸荷", driveAxles?.map((axle, i) => `${i ? "後軸" : "前軸"} ${(axle.load_n / 1000).toFixed(1)} kN`).join("／"),
+      driveAxles?.some(axle => axle.load_n === 0)],
+    ["曳引車側傾", Number.isFinite(tractor?.roll_rad) ? `${(tractor.roll_rad * 180 / Math.PI).toFixed(1)}°` : null],
+    ["第五輪側傾力矩", Number.isFinite(hitchRollMoment) ? `${(hitchRollMoment / 1000).toFixed(2)} kN·m` : null],
+    ["第五輪側傾壓縮", hitchRollCoupling
+      ? hitchRollCoupling.compression_rad > 0 ? `${(hitchRollCoupling.compression_rad * 180 / Math.PI).toFixed(2)}°` : "自由行程"
+      : null],
+    ["拖車側傾", Number.isFinite(trailer?.roll_rad) ? `${(trailer.roll_rad * 180 / Math.PI).toFixed(1)}°` : null],
+    ["拖車俯仰", sprungTandem && Number.isFinite(trailer.pitch_rad) ? `${(trailer.pitch_rad * 180 / Math.PI).toFixed(1)}°` : null],
+    ["拖車垂向速度", sprungTandem && Number.isFinite(trailer.velocity_mps?.[2]) ? `${trailer.velocity_mps[2].toFixed(2)} m/s` : null],
+    ["拖車輪荷重", trailer?.axle_wheel_loads_n?.map((load, side) => `${side ? "右" : "左"} ${(load / 1000).toFixed(1)} kN`).join("／"),
+      trailer?.axle_wheel_loads_n?.some(load => load === 0)],
+    ["拖車前後軸荷", tandemAxleLoads?.map((load, i) => `${i ? "後軸" : "前軸"} ${(load / 1000).toFixed(1)} kN`).join("／"),
+      tandemAxleLoads?.some(load => load === 0)],
+    ["拖車輪軸側傾", trailer?.tandem_axles?.every(axle => Number.isFinite(axle.axle_roll_rad))
+      ? trailer.tandem_axles.map((axle, i) => `${i ? "後軸" : "前軸"} ${(axle.axle_roll_rad * 180 / Math.PI).toFixed(1)}°`).join("／") : null],
+    ["輪胎碰階差", tyreEdgeLoads?.some(load => load > 0)
+      ? tyreEdgeLoads.map((load, i) => `${i ? "後軸" : "前軸"} ${(load / 1000).toFixed(1)} kN`).join("／") : null],
+    ["拖車支承", trailerSupport, tandemUnloaded || trailer?.roll_over_center],
+    ["鉸接角", hitchStop ? `${(hitchStop.angle_rad * 180 / Math.PI).toFixed(1)}°（限位 ±${(hitchStop.limit_rad * 180 / Math.PI).toFixed(1)}°）` : null,
+      hitchStop?.engaged],
+    ["折角緩衝力矩", hitchCushion ? `${(hitchCushion.resisting_moment_nm / 1000).toFixed(2)} kN·m` : null],
+    ["鉸接垂向位移", hitch ? `${(hitch.trailer_point_m[2] - hitch.tractor_point_m[2]).toFixed(3)} m` : null],
+    ["尺寸", sizeText([agent.length_m, agent.width_m, ...(agent.height_m ? [agent.height_m] : [])], renderer.country)],
     ["駕駛", [detail.aggressive ? "激進" : null, detail.distracted ? "分心中" : null].filter(Boolean).join("、") || null],
   ]);
 }
@@ -948,12 +1555,12 @@ function agentRows(agent) {
 // pedestrian network and each crosswalk's binding (source way, signal group, controller nodes).
 const MODEL_STATUS = { "approximate-synthetic-controls": "近似（號誌時制為合成）", approximate: "近似", verified: "已核對" };
 const DIAGNOSTIC_LABELS = {
-  inferred_lane_counts: "車道數推定", estimated_vertical_profile: "高程推定", shared_single_lane_omitted: "共用單線省略",
+  inferred_lane_counts: "車道數推定", bus_lane_unplaced: "公車專用車道未定位", turn_across_bus_lane: "跨公車道轉向推定", turn_only_from_bus_lane: "公車道限定箭頭推定", estimated_vertical_profile: "高程推定", shared_single_lane_omitted: "共用單線省略",
   shared_single_lane_controls_unverified: "共用單線停讓未經實測",
   traffic_signals_without_timing: "號誌無時制", osm_pedestrian_crossing_bound: "行穿線已綁定", osm_pedestrian_signal_timing_unverified: "行人號誌時制未核對",
   osm_pedestrian_refuge_in_motor_envelope: "庇護島步道與車流重疊（已移除）", unprofiled_road_tied_to_vertical_profile: "未補錄道路沿用剖面高度",
   osm_pedestrian_crossing_unbound: "行穿線未綁定", osm_pedestrian_road_connection_unbound: "步道與道路未接上", osm_pedestrian_way_unsupported: "不支援的步行路段",
-  junction_priority_unverified: "路口優先權未核對", unverified_widths_lane_connections_and_road_elevation: "車道寬、連接與高程未核對",
+  junction_priority_unverified: "無號誌路口（依道路等級與各國讓行規則推定）", unverified_widths_lane_connections_and_road_elevation: "車道寬、連接與高程未核對",
   conditional_access_unresolved: "條件通行未解析", cross_section_transition_unverified: "斷面漸變未核對", degenerate_controlled_movement: "受控動線退化",
   busway_mode_override_unresolved: "公車專用道的其他車種例外未解析",
   lane_change_with_route_restriction_omitted: "受路線限制的換道已省略", no_routable_roads_in_selection: "選取範圍內無可行駛道路",
@@ -961,6 +1568,8 @@ const DIAGNOSTIC_LABELS = {
   osm_priority_sign_unresolved: "優先標誌未解析", osm_roundabout_entry_unresolved: "圓環入口未解析", osm_turn_lanes_branch_unresolved: "轉向車道分岔未解析",
   osm_turn_lanes_exit_not_found: "轉向車道出口未找到", osm_turn_lanes_unresolved: "轉向車道未解析", snapshot_coverage_unverified: "快照涵蓋範圍未核對",
   snapshot_does_not_cover_selection: "快照未涵蓋選取範圍", turn_restriction_unresolved: "轉向限制未解析", variable_oneway: "可變單行道",
+  junction_path_radius_below_vehicle_minimum: "部分轉向半徑小於車種最小迴轉半徑", junction_path_not_tangent: "部分轉向路徑未與車道相切",
+  signal_cluster_not_merged: "號誌路口的多個節點未合併",
   cross_sections_outside_network: "斷面補錄不在路網內", vertical_profiles_outside_network: "縱斷面紀錄不在路網內", no_driveable_preview_route: "無可行駛的預覽路線",
 };
 function renderSceneInfo(scene) {
@@ -1013,19 +1622,23 @@ function renderMetrics() {
   const average = moving.length ? moving.reduce((sum, agent) => sum + agent.speed, 0) / moving.length : 0;
   const stopped = moving.filter(agent => agent.speed < 0.3).length;
   const m = app.source?.metrics;
-  const counts = { collision: 0, swerve: 0, meeting: 0 };
-  // Collisions are impacts only (contacts and train conflicts), not their follow-ups (disabled, cleared).
-  for (const event of app.source?.events ?? []) {
-    if (!event.important || !(event.category in counts)) continue;
-    if (event.category === "collision" && !IMPACT_TYPES.has(event.raw?.type)) continue;
-    counts[event.category]++;
+  const counts = { swerve: 0, meeting: 0 };
+  // Everything here is "so far": a replay holds the events of its whole run, so only those up to the time shown are counted.
+  // Accidents are chains of contact (accident-accounting.js), not the raw contact rows.
+  const events = app.source?.events ?? [], now = app.source?.time ?? Infinity, shown = event => !(event.time > now + 1e-6);
+  const tracker = incidentTracker(events);
+  for (const event of events) {
+    if (event.important && event.category !== "collision" && event.category in counts && shown(event)) counts[event.category]++;
   }
-  const nearMiss = (app.source?.events ?? []).filter(event => event.raw?.type === "near_miss").length;
+  const nearMiss = events.filter(event => event.raw?.type === "near_miss" && shown(event)).length;
   const wrecks = agents.filter(agent => agent.damage?.disabled).length;
   const closed = sample?.observation?.closed_lane_ids?.length ?? 0;
+  const accidents = tracker.count(now), touches = tracker.touches(now);
+  $("#statusText").textContent = `車 ${moving.length}・均速 ${speedText(average, renderer.country)}・停等 ${stopped}・事故 ${accidents}`;
+  $("#metricsUnit").textContent = `速度單位 ${speedUnit(renderer.country)}`;
   host.replaceChildren(
-    metric("車輛", String(moving.length)), metric("平均速度", `${(average * 3.6).toFixed(1)}`), metric("停等", String(stopped)),
-    metric("碰撞", String(m ? m.contacts.touch + m.contacts.minor + m.contacts.severe : counts.collision), (m ? m.contacts.severe : 0) > 0),
+    metric("車輛", String(moving.length)), metric("平均速度", `${(average * speedFactor("m/s", renderer.country)).toFixed(1)}`), metric("停等", String(stopped)),
+    metric("事故（起）", String(accidents), (m ? m.contacts.severe : 0) > 0), metric("接觸紀錄（筆）", String(touches)),
     metric("險撞", String(m?.nearMisses ?? nearMiss)), metric("閃車", String(counts.swerve)),
     metric("會車", String(m?.meetings ?? counts.meeting)), metric("完成", String(m?.completed ?? "—")),
     metric("違規", String(m?.violations ?? "—")),
@@ -1115,15 +1728,18 @@ const STATUS_PROVIDERS = [
       title: count ? `雨衰 ${attenuation.toFixed(2)} dB` : (observation.weather?.ambient?.condition ?? "") };
   })],
   ["視線", observation => (observation.driver_visibility ?? []).flatMap(view => {
-    if (view.status !== "ok") return [{ cls: "off", text: `${view.agent_id ?? view.observer_id} ${VISIBILITY_STATUS[view.status] ?? view.status}` }];
+    if (view.status !== "ok") return [{ cls: "off", text: `${who(view.agent_id ?? view.observer_id)} ${VISIBILITY_STATUS[view.status] ?? view.status}` }];
     return (view.targets ?? []).map(target => ({
       cls: { visible: "green", attenuated: "amber", occluded: "red" }[target.status] ?? "off",
-      text: `${view.agent_id ?? view.observer_id} → ${target.target_id} ${VISIBILITY_STATUS[target.status] ?? target.status}`,
+      text: `${who(view.agent_id ?? view.observer_id)} → ${who(target.target_id)} ${VISIBILITY_STATUS[target.status] ?? target.status}`,
       title: [Number.isFinite(target.clear_rays) ? `無遮蔽射線 ${target.clear_rays}／3，可見 ${target.visible_rays ?? 0}／3` : null,
         target.blocker_ids?.length ? `遮蔽物 ${target.blocker_ids.join("、")}` : null].filter(Boolean).join("\n"),
     }));
   })],
 ];
+
+// What a person is told for an id, wherever it is shown (ui/names.js).
+function who(id) { return names().call(id, id); }
 
 function renderSignals() {
   const host = $("#signalsBody");
@@ -1134,7 +1750,11 @@ function renderSignals() {
     const chips = provider(observation, map);
     if (!chips.length) continue;
     if (nodes.length || group !== "號誌") nodes.push(el("span", { class: "group", text: group }));
-    for (const chip of chips.slice(0, 120)) nodes.push(el("span", { class: `signal ${chip.cls}`, title: chip.title || "" }, el("i"), chip.text));
+    const said = names();
+    for (const chip of chips.slice(0, 120)) {
+      const text = said.plain(chip.text);
+      nodes.push(el("span", { class: `signal ${chip.cls}`, title: [text === chip.text ? "" : chip.text, chip.title].filter(Boolean).join("\n") }, el("i"), text));
+    }
     if (chips.length > 120) nodes.push(el("span", { class: "hint", text: `另有 ${chips.length - 120} 組` }));
   }
   host.replaceChildren(...(nodes.length ? nodes : [el("span", { class: "hint", text: "這個場景沒有號誌或管制設施。" })]));
@@ -1161,7 +1781,7 @@ function focusEvent(event, target = {}) {
   const scene = recorded?.scene ?? app.lastSample?.scene ?? source.scene;
   const focus = resolveEventFocus(event, scene, observation, target);
   select(focus.actorId);
-  app.eventPosition = focus.position;
+  app.eventPosition = app.reveal = focus.position;
   app.eventMovement = focus.movementPath?.length > 1 ? { scene, path: focus.movementPath } : null;
   timeline.showDetails(event, { ...focus, scene, sampleTime: recorded?.time, movementId: target.movementId,
     actorPresent: waitingForSandbox ? undefined : focus.actorPresent, isLive: source.kind === "live",
@@ -1237,25 +1857,6 @@ function laneStates(observation) {
   return states;
 }
 
-// Tow bar ends: rear of the tow truck to the front of the wreck it pulls.
-function towLinks(observation) {
-  const agents = observation.agents ?? [];
-  const links = [];
-  for (const wreck of agents) {
-    if (!wreck.tow_vehicle_id) continue;
-    const tow = agents.find(agent => agent.id === wreck.tow_vehicle_id);
-    if (!tow) continue;
-    const end = (agent, sign) => [agent.position_m[0] + Math.cos(agent.yaw_rad) * agent.length_m / 2 * sign,
-      agent.position_m[1] + Math.sin(agent.yaw_rad) * agent.length_m / 2 * sign, agent.position_m[2]];
-    const towRear = end(tow, -1);
-    // Pick the wreck end nearer the truck (it may be pulled backwards).
-    const front = end(wreck, 1), rear = end(wreck, -1);
-    const near = Math.hypot(front[0] - towRear[0], front[1] - towRear[1]) <= Math.hypot(rear[0] - towRear[0], rear[1] - towRear[1]) ? front : rear;
-    links.push([towRear, near]);
-  }
-  return links;
-}
-
 // Driver lines of sight: from the reported eye position to the middle sample height (55 %) of each target body.
 const SIGHT_COLORS = { visible: [0.35, 0.82, 0.48, 0.9], attenuated: [0.9, 0.72, 0.3, 0.9], occluded: [1, 0.3, 0.23, 0.9], outside_view: [0.6, 0.62, 0.6, 0.5] };
 function sightLines(observation) {
@@ -1291,38 +1892,17 @@ function externalBands(external) {
   return bands;
 }
 
-// Particle emitters for the renderer (effects.js): crash bursts from the contact events, vehicle fires from a
-// package's physics sidecar. Agent-driven effects (tyre smoke, damaged parts, sparks) come from the agents.
-let burstCache = { source: null, events: null, count: 0, bursts: [] };
-function effectEmitters(source, observation) {
-  const events = source.events ?? [];
-  // Keyed on the event array too: a live reset replaces it, and the catch-up can refill it past the old count.
-  if (burstCache.source !== source || burstCache.events !== events || burstCache.count > events.length) {
-    burstCache = { source, events, count: 0, bursts: [] };
-  }
-  for (let i = burstCache.count; i < events.length; i++) {
-    const item = events[i], raw = item.raw;
-    if (raw?.type !== "contact" || !item.position) continue;
-    const time = Number.isFinite(raw.contact_time_ns) ? raw.contact_time_ns / 1e9 : item.time;
-    if (!Number.isFinite(time)) continue;
-    burstCache.bursts.push({ id: `${time.toFixed(3)}:${(raw.agent_ids ?? []).join("-")}`, position: item.position, time,
-      speed: raw.relative_speed_mps ?? raw.closing_speed_mps, kind: raw.kind, ids: raw.agent_ids ?? [] });
-  }
-  burstCache.count = events.length;
-  const t = observation.time_ns / 1e9;
-  const bursts = burstCache.bursts.filter(burst => burst.time <= t + 1e-6 && t - burst.time < 40);
-  for (const burst of bursts) {
-    if (burst.ground !== undefined) continue;
-    const agent = observation.agents?.find(row => burst.ids.includes(row.id) && row.type !== "pedestrian" && Array.isArray(row.position_m));
-    burst.ground = agent ? agent.position_m[2] ?? 0 : burst.position[2] - 0.5;
-  }
-  return { time: t, bursts, fires: (source.effects ?? []).filter(effect => effect.kind === "vehicle_fire" && Array.isArray(effect.position_m)) };
-}
+// Particle emitters for the renderer (effects.js): vehicle fires from a package's physics sidecar. Agent-driven effects (tyre smoke,
+// damaged parts) come from the agents.
+const effectEmitters = (source, observation) => ({ time: observation.time_ns / 1e9,
+  fires: (source.effects ?? []).filter(effect => effect.kind === "vehicle_fire" && Array.isArray(effect.position_m)) });
 let lastFrame = performance.now();
 let lastUi = 0;
 function frame(now) {
   if (app.modalSurface?.() || app.regionPanel?.isOpen() || app.builderPanel?.isOpen()) {
     lastFrame = now;
+    // A full page covers the scene: nothing to draw, but the comparison and the status text still follow their sources.
+    if (layout.covered && now - lastUi > 500) { lastUi = now; updateUi(); }
     requestAnimationFrame(frame);
     return;
   }
@@ -1342,8 +1922,35 @@ function frame(now) {
       const tunnelCutaway = display.tunnelCutaway || (driving && sample.scene.map.lanes?.some(lane => lane.road_class === "tunnel"));
       const key = `${sample.sceneKey}|${!!tunnelCutaway}|${display.showGuides}`;
       if (key !== app.sceneKey) {
+        if (app.building?.key !== key) {
+          const origin = originOf(sample.scene);
+          const originKey = origin ? `${origin.lat},${origin.lon}` : null;
+          // A real place's surroundings are read first: its roads are then built once, not bare and again with them.
+          const coming = app.scenery.pending && origin ? ahead(app.scenery.pending, sample.scene, originKey) : null;
+          // Its vehicles' meshes are fetched meanwhile, so that the first picture has them.
+          const step = coming && readStep(coming, renderer.wantMeshes?.(sample.scene, bodiesOf(sample.observation)) !== false, performance.now());
+          if (step === "wait") {
+            sceneryStatus("建立實景中…");
+            $("#lookLoading").textContent = "準備畫面：讀取周圍街景…";
+            $("#lookLoading").hidden = !display.realism;
+            requestAnimationFrame(frame);
+            return;
+          }
+          // Another place's surroundings never come into this one's build.
+          // The houses of the first picture are those near where the camera will look.
+          const watched = source.kind === "place-drive" ? "ego" : source.follow;
+          const followed = watched && bodiesOf(sample.observation).find(agent => agent.id === watched)?.position_m;
+          const fresh = app.framedFor !== sample.sceneKey.split(":").slice(0, 2).join(":") && !app.preserveCamera;
+          const around = { look: followed ? followed.slice(0, 2) : fresh ? null : renderer.camera.target, ...(followed && { seat: true }),
+            ...(coming && { scenery: coming.data ?? (app.scenery.origin === originKey ? app.scenery.data : null) }) };
+          app.sceneKey = null; // what is on the screen goes with none from here on
+          app.building = { key, coming, step, origin, originKey, steps: renderer.sceneSteps(sample.scene, { showGuides: display.showGuides, tunnelCutaway }, around) };
+        }
+        // Made in pieces with a frame between them: the page stays alive, and the last picture stands until this one is whole.
+        if (!app.building.steps.next().done) { requestAnimationFrame(frame); return; }
+        const { coming, step, origin, originKey } = app.building, { bounds } = renderer.built;
+        app.building = null;
         app.sceneKey = key;
-        const bounds = renderer.setScene(sample.scene, { showGuides: display.showGuides, tunnelCutaway });
         renderSceneInfo(sample.scene);
         syncCutaway();
         $("#mergeFrameButton").hidden = !renderer.built?.mergeBounds;
@@ -1357,23 +1964,40 @@ function frame(now) {
           app.preserveCamera = false;
         }
         // Keep (or attach) real scenery for geo-registered scenes; drop it when the origin changes.
-        const origin = originOf(sample.scene);
-        const originKey = origin ? `${origin.lat},${origin.lon}` : null;
-        if (app.scenery.pending) applyScenery(app.scenery.pending);
+        if (coming) {
+          const path = app.scenery.pending;
+          app.scenery.pending = null;
+          ahead.drop();
+          // Given up on for now: the bare roads are on the screen, and the surroundings go in when the same read ends.
+          if (step === "bare") applyScenery(path, coming.read);
+          else if (coming.data) sceneryShown(path, coming.data, origin, () => renderer.sceneryCounts);
+          else {
+            if (app.scenery.origin !== originKey) Object.assign(app.scenery, { data: null, origin: null });
+            sceneryStatus(coming.error.message);
+          }
+        } else if (app.scenery.pending) applyScenery(app.scenery.pending);
         else if (app.scenery.data && originKey !== app.scenery.origin) {
           if (originKey && app.scenery.path) applyScenery(app.scenery.path);
           else { renderer.setScenery?.(null); app.scenery.data = null; app.scenery.origin = null; sceneryStatus("場景已變更，實景已移除。"); }
         }
       }
+      if (source.follow) {
+        app.selectedId = source.follow;
+        source.follow = null;
+        setCamera("follow", { manual: true });
+      }
       if (app.eventPosition) {
         setCamera("orbit");
         renderer.camera.target = app.eventPosition;
         renderer.camera.distance = Math.min(renderer.camera.distance, 60);
+        renderer.camera.pitch = Math.max(renderer.camera.pitch, 1.15); // steeply, so that what happened is not behind a house
         app.eventPosition = null;
       }
       const observation = sample.observation;
       const agents = bodiesOf(observation);
-      const focus = driving ? drivingFocus(agents, app.selectedId, app.drivingId) : null;
+      // Driving a car yourself, the driving views stay with it whatever else is clicked.
+      const own = source.kind === "place-drive";
+      const focus = driving ? drivingFocus(own ? agents.filter(agent => agent.id === "ego") : agents, own ? "ego" : app.selectedId, app.drivingId) : null;
       if (driving) app.drivingId = focus?.id ?? null;
       const path = focus ? drivingPath(renderer.getDrivingMap(), focus, observation.closed_lane_ids) : null;
       const look = viewWeather(observation.weather);
@@ -1382,11 +2006,13 @@ function frame(now) {
       for (const marker of app.markers) marker.age += dt;
       app.markers = app.markers.filter(marker => marker.age < marker.life);
       renderer.render({
-        agents,
+        agents: display.realism && !meshesSettled && !driving ? [] : agents,
         drivingFocus: focus,
         drivingPath: path,
         signals: observation.signals,
         timeNs: observation.time_ns,
+        paused: app.source?.status !== "playing",
+        stepNs: sample.scene?.manifest?.step_ns,
         closedLaneIds: observation.closed_lane_ids,
         laneStates: laneStates(observation),
         railCrossings: observation.rail_crossings ?? null,
@@ -1400,19 +2026,20 @@ function frame(now) {
         weather: look.weather,
         timeOfDay: look.timeOfDay,
         skids: observation.skids ?? null,
-        layers: { scenery: display.showScenery, overlapFade: display.overlapFade, selectionFade: display.selectionFade, cutawayM: app.cutawayM },
+        layers: { scenery: display.showScenery, buildingDetails: display.buildingDetails, shopSigns: display.shopSigns, overlapFade: display.overlapFade, selectionFade: display.selectionFade, cutawayM: app.cutawayM },
         measurementPoints: measurementPoints(sample.scene, observation),
-        toolBands: [...externalBands(sample.external), ...(tools.update(sample) ?? []),
+        toolBands: [...externalBands(sample.external), ...(tools.update(sample) ?? []), ...pickedBands(sample.scene.map), ...(driveUi?.bands() ?? []),
           ...(app.eventMovement?.scene === sample.scene ? [{ points: app.eventMovement.path, width: 1.15, rgba: [0.56, 0.83, 0.87, 0.9] }] : [])],
         selectedId: app.selectedId,
         markers: display.showMarkers ? app.markers : [],
         trails: display.showTrails ? app.trails : null,
-        colorMode: display.colorMode,
+        colorMode: paintMode(display),
         showShadows: display.showShadows,
         showGuides: display.showGuides,
         showGrid: display.showGrid,
       }, dt);
       updateOverlay(agents);
+      placeSelection();
       updateDrivingHud(focus, path);
     } else {
       renderer.render({ agents: [] }, dt);
@@ -1421,6 +2048,7 @@ function frame(now) {
   } else {
     renderer.render({ agents: [] }, dt);
   }
+  if (app.reveal && !app.eventPosition) revealClear();
   if (now - lastUi > 200) {
     lastUi = now;
     updateUi();
@@ -1436,14 +2064,16 @@ function updateDrivingHud(focus, path) {
   const label = path ? PATH_LABELS[path.kind] : focus ? "目前沒有引導線" : "";
   const fields = [
     ["#drivingMode", mode],
-    ["#drivingSpeed", Number.isFinite(speed) ? String(Math.round(speed * 3.6)) : "—"],
-    ["#drivingTarget", focus ? `${typeLabel(focus, "車輛")} · ${focus.id}` : "等待車輛進入場景"],
+    ["#drivingSpeed", String(speedNumber(speed, renderer.country) ?? "—")],
+    ["#drivingUnit", speedUnit(renderer.country)],
+    ["#drivingTarget", !focus ? "等待車輛進入場景" : names().call(focus.id, typeLabel(focus, "車輛"))],
     ["#drivingPath", label],
   ];
   for (const [selector, value] of fields) {
     const node = $(selector);
     if (node.textContent !== value) node.textContent = value;
   }
+  $("#drivingTarget").title = focus?.id ?? "";
   const badge = $("#drivingPath");
   const kind = path?.kind ?? "";
   if (badge.dataset.kind !== kind) badge.dataset.kind = kind;
@@ -1459,7 +2089,7 @@ function updateOverlay(agents) {
     label.hidden = false;
     label.style.left = `${point[0]}px`;
     label.style.top = `${point[1]}px`;
-    label.textContent = `${agent.objectId ?? agent.id}・${(agent.speed * 3.6).toFixed(0)} km/h`;
+    label.textContent = `${agent.objectId ? OBJECT_KINDS[agent.objectKind] ?? "物件" : names().call(agent.id, typeLabel(agent, "車輛"))}・${speedText(agent.speed, renderer.country)}`;
   } else label.hidden = true;
   const metersPerPixel = renderer.metersPerPixel();
   const bar = $("#scaleBar");
@@ -1475,13 +2105,14 @@ function updateOverlay(agents) {
 function updateUi() {
   comparison.update();
   const source = app.source;
+  driveUi?.update();
   const fps = app.frameTimes.length;
   const stats = renderer.stats;
   const playing = source?.status === "playing";
   const play = $("#playButton");
   if (play.dataset.state !== String(playing)) {
     play.dataset.state = String(playing);
-    play.textContent = playing ? "⏸" : "▶";
+    play.innerHTML = iconSvg(playing ? "pause" : "play");
     play.title = playing ? "暫停（空白鍵）" : "播放（空白鍵）";
     play.setAttribute("aria-label", playing ? "暫停" : "播放");
   }
@@ -1505,7 +2136,9 @@ function updateUi() {
   $("#liveButton").hidden = !review;
   $("#reviewLabel").textContent = review ? "回看錄製內容（按「回到即時」繼續）"
     : source.kind === "sandbox" ? (source.perf?.runUntil ? `快轉至 ${source.perf.runUntil.toFixed(0)} s` : playing ? "即時模擬中" : "已暫停")
-      : source.kind === "replay" ? "重播檔（可拖曳時間軸）" : "核心即時";
+      : source.kind === "replay" ? "重播檔（可拖曳時間軸）"
+      : source.kind === "place-live" ? (playing ? "接續模擬中" : "接續模擬・已暫停")
+      : source.kind === "place-drive" ? (source.status === "done" ? "駕駛結束" : playing ? "手動駕駛中" : "手動駕駛・已暫停") : "核心即時";
   const perf = source.perf;
   const lines = [`${fps} fps・解析度 ${(stats.scale * 100).toFixed(0)}%`,
     `物件 ${stats.agents}（細 ${stats.drawn - stats.proxies}・簡 ${stats.proxies}・略 ${stats.culled}）`];
@@ -1532,6 +2165,10 @@ function updateUi() {
   // The numbers (fps, step time, object counts) stay in the page but are only shown with the 「顯示效能與除錯資訊」 option; a
   // slow-machine warning is always visible. Tests and the 顯示 tab read the same text.
   $("#hud").replaceChildren(...lines.map(line => el("div", { class: "hud-debug", text: line })), ...(behindNote ? [el("div", { class: "warn", text: behindNote })] : []));
+  // Meshes, textures and surroundings arrive after the scene: say so while the realistic view is still filling in.
+  const coming = { houses: "準備畫面：遠處的房子陸續補上…", ground: "準備畫面：整理路邊的地面…", signs: "準備畫面：放上路牌與招牌…" }[renderer.finishingWhat];
+  $("#lookLoading").textContent = app.scenery.loading || app.scenery.pending ? "準備畫面：建立周圍街景…" : coming ?? "準備畫面：載入模型與貼圖…";
+  $("#lookLoading").hidden = !display.realism || (meshesSettled && !app.scenery.loading && !app.scenery.pending && !renderer.finishing && renderer.surfaces?.state !== "loading" && !stats.awaited);
   if (display.showDebug) summary = summary ? `${summary}・${fps} fps` : `${fps} fps`;
   const pill = $("#perfSummary");
   pill.textContent = summary;
@@ -1542,12 +2179,18 @@ function updateUi() {
   renderMetrics();
   renderSignals();
   timeline.update();
+  if (app.lastSample?.scene?.map !== app.relabelled) { app.relabelled = app.lastSample?.scene?.map; timeline.relabel(); }
   renderSelected();
+  placeToast();
+  $("#mechanicsEntry").hidden = !(source.kind === "replay" && source.frames?.length);
 }
 
 // --- startup -------------------------------------------------------------------------------------
-syncDisplayControls();
+applyLook();
 requestAnimationFrame(frame);
+// A server's places are real ones: what their view takes to set up is done before one is clicked.
+if (!staticSite) (globalThis.requestIdleCallback ?? (make => setTimeout(make, 200)))(() => warmRealLook(renderer,
+  { look: lookFor({ chosen: display.chosen, place: true, renderer: gpuName, failed: realismFailed }).look, busy: Boolean(app.source) }));
 
 const core = new CorePanel($("#coreHost"), {
   onConnectLive: connectLive,
@@ -1558,7 +2201,7 @@ const core = new CorePanel($("#coreHost"), {
     if (!app.serverAvailable) return;
     const status = $("#serverStatus");
     status.textContent = ok ? "服務：已連線" : "服務：連線中斷（重試中）";
-    status.className = `pill ${ok ? "ok" : "warn"}`;
+    status.className = `pill ${ok ? "ok" : "warn"}`; // on a phone only the warning is shown
   },
   onShowTemplates: () => layout.selectTab("scenes", { focus: true }),
   toast,
@@ -1574,12 +2217,20 @@ app.mapHome = createMapHome({
     layout.closeDrawer({ restoreFocus: false });
   },
   onOpenRun: (name, osm) => openRun(name, osm),
+  onFramePlace(place) {
+    if (!app.regionPanel) return "框選地圖需要本機 Studio 服務，請在服務連線後再試。";
+    return app.regionPanel.openPlace(place);
+  },
   onOpenSite(options) {
-    layout.selectTab("core", { focus: true });
+    // The form is filled in but stays shut: the preview comes first, and 調整車流與設定 on it opens the form.
+    layout.closeDrawer({ restoreFocus: false });
+    $("#sitePreviewDock").dataset.formAway = "1";
+    layout.selectTab("core", { focus: false });
     // Bring the filled-in form (with 預覽場景 and 執行場景) into view; it sits below the core status and recent jobs.
     const details = core.editSite(options);
+    requestAnimationFrame(() => $("#sitePreviewDock").focus());
     details?.scrollIntoView?.({ block: "start" });
-    // The map page is still closing at this point; scroll again once the drawer has its final layout.
+    // The map page is still closing at this point; scroll again once the tray has its final layout.
     requestAnimationFrame(() => details?.scrollIntoView?.({ block: "start" }));
     return details;
   },
@@ -1587,7 +2238,7 @@ app.mapHome = createMapHome({
   onOpenExample: (id, options) => { layout.selectTab("scenes"); if (!library.launch(id, options)) toast("找不到這個範例。", true); },
   runLabel: runDisplayTitle, toast, staticSite,
 });
-app.modalSurface = () => app.mapHome.isOpen();
+app.modalSurface = () => app.mapHome.isOpen() || layout.covered;
 
 // 怎麼用 on the start page: text steps plus the optional clips in media/. The open state is remembered; the help card links here.
 const HOWTO_KEY = "junction-studio.howto-closed";
@@ -1601,15 +2252,15 @@ $("#helpHowto").addEventListener("click", () => {
   howtoBox.scrollIntoView({ block: "start" });
 });
 
-// 首頁: closes the map, the builder, the region map and any drawer, pauses the scene and shows the start page. A loaded scene
+// 首頁: closes the map, the builder, the region map and any tray, pauses the scene and shows the start page. A loaded scene
 // stays loaded: 回到目前場景 on the start page brings it back (playing again if it was playing).
 let resumePlaying = false;
 $("#homeButton").addEventListener("click", () => {
   app.regionPanel?.setOpen(false);
   app.builderPanel?.setOpen(false);
   layout.closeDrawer({ restoreFocus: false });
-  resumePlaying = app.source?.status === "playing";
-  if (resumePlaying) app.source.pause();
+  if ($("#homeResume").hidden) resumePlaying = app.source?.status === "playing";
+  if (app.source?.status === "playing") app.source.pause();
   $("#homeResume").hidden = !app.source;
   $("#resumeName").textContent = app.source ? $("#sourceName").textContent : "";
   app.mapHome.goHome();
@@ -1623,8 +2274,11 @@ $("#resumeScene").addEventListener("click", () => {
 });
 app.mapHome.setRuns(app.runs);
 
+// Back from a full screen: to the button that opened it, or to its tool when the tray is shut.
+const focusEntry = (button, tool) => (button.getClientRects().length ? button : document.querySelector(`[data-tool="${tool}"]`)).focus();
+
 function enableRegionMap(entry) {
-  const toggle = $("#regionMode"), card = $("#regionFromScenes");
+  const toggle = $("#regionMode");
   const panel = createRegionPanel($("#regionPanel"), {
     entry,
     onToggle(open) {
@@ -1635,7 +2289,10 @@ function enableRegionMap(entry) {
       toggle.setAttribute("aria-pressed", String(open));
       toggle.textContent = open ? "框選地圖" : "回到框選地圖";
       toggle.setAttribute("aria-label", toggle.textContent);
-      if (!open) toggle.focus();
+      if (!open) {
+        if (document.body.classList.contains("is-start")) $("#openWorld").focus();
+        else focusEntry(toggle, "place");
+      }
     },
     onReplay: (name, osm, engine) => openRun(name, osm, { autoplay: true, engine }),
     onComplete(message) {
@@ -1645,8 +2302,7 @@ function enableRegionMap(entry) {
   });
   app.regionPanel = panel;
   toggle.addEventListener("click", () => { app.builderPanel?.setOpen(false); panel.setOpen(!panel.isOpen()); });
-  card.addEventListener("click", () => { app.builderPanel?.setOpen(false); panel.setOpen(true); });
-  toggle.hidden = card.hidden = false;
+  toggle.hidden = false;
 }
 
 // The 蓋路 screen (design section 4): loaded the first time it is opened, so a page without the service never fetches it.
@@ -1665,7 +2321,7 @@ function enableBuilder() {
           $("#viewport").hidden = $("#workspaceTransport").hidden = open;
           toggle.setAttribute("aria-pressed", String(open));
           label(open || !panel?.hasContent() ? "自己畫路" : "回到編輯");
-          if (!open) { toggle.focus(); refreshCustomScenarios(); }
+          if (!open) { focusEntry(toggle, "roads"); refreshCustomScenarios(); }
         },
         // The run just finished: refresh the run list first so the replay opens with its readable title (the C++ tag).
         async onReplay(name) {
@@ -1692,9 +2348,8 @@ function enableBuilder() {
   $("#homeBuilder").hidden = false;
 }
 
-// The header's two drawer buttons also work from the full-screen screens (builder, region map), whose layout hides the sidebars:
-// the screen closes first, so the drawer that opens is the one on screen. (The map page does the same in map-home.js.)
-for (const button of document.querySelectorAll("[data-open-drawer]")) {
+// The toolbar and 「返回」 leave the full-screen screens (builder, region map). (The map page does the same in map-home.js.)
+for (const button of document.querySelectorAll("[data-open-drawer], #backToScene")) {
   button.addEventListener("click", () => {
     if (app.regionPanel?.isOpen()) app.regionPanel.setOpen(false);
     if (app.builderPanel?.isOpen()) app.builderPanel.setOpen(false);
@@ -1707,8 +2362,13 @@ new LibraryPanel($("#libraryHost"), { library: LIBRARY, data: LIBRARY_DATA });
 
 // The experiment tab needs the Studio server; its button stays hidden (see index.html) until the server answers.
 // The mechanics and sensor charts (UI-8) read the replay that is open now.
-const mechanicsPanel = new MechanicsPanel($("#mechanicsCharts"), { getSource: () => app.source, toast });
+const mechanicsPanel = new MechanicsPanel($("#mechanicsCharts"), { getSource: () => app.source,
+  // Of the replay itself: the panel can be shown before the renderer has drawn its first frame and knows its country.
+  getCountry: () => countryOf(app.source?.scenes?.[0]?.map) ?? renderer.country, plain: text => names().plain(text),
+  title: () => $("#sourceName").textContent, toast });
 app.mechanicsPanel = mechanicsPanel;
+// Results and charts are full pages; an open tray closes under them.
+const overStage = show => { layout.closeDrawer({ restoreFocus: false }); show(); };
 const experimentResults = new ExperimentResults($("#experimentResults"), {
   // A replay from the results replaces the 3D view, so the overlay gets out of the way first.
   onOpenReplay: async (url, label, { mechanics = false } = {}) => {
@@ -1716,15 +2376,20 @@ const experimentResults = new ExperimentResults($("#experimentResults"), {
     const opened = await openReplay(progress => openReplayUrl(url, label, progress), label);
     if (mechanics && opened) mechanicsPanel.show();
   },
+  getCountry: () => renderer.country,
   toast,
 });
 const experiments = new ExperimentPanel($("#experimentHost"), {
-  onOpenResults: id => experimentResults.show(id),
-  onOpenMechanics: () => mechanicsPanel.show(),
+  onOpenResults: id => overStage(() => experimentResults.show(id)),
+  onOpenMechanics: () => overStage(() => mechanicsPanel.show()),
   toast,
 });
 app.experimentPanel = experiments;
-$("#tab-experiment").addEventListener("click", () => experiments.refresh());
+$("#tab-experiment").addEventListener("click", () => {
+  experiments.openOn(app.source?.scene?.map?.import_metadata?.area?.origin ?? null, app.source?.osm ?? null);
+  experiments.refresh();
+});
+$("#mechanicsEntry").addEventListener("click", () => mechanicsPanel.show());
 if (app.source) core.setSource(app.source.kind, $("#sourceName").textContent);
 (staticSite ? Promise.resolve(false) : core.init()).then(available => {
   app.serverAvailable = available;
@@ -1760,8 +2425,8 @@ if (app.source) core.setSource(app.source.kind, $("#sourceName").textContent);
 // The static site's own start-up: hide what needs the server, list the recordings, show the engine strip and the charts button.
 async function startStaticSite() {
   hideServerScreens();
-  // The toolbar's own note points at 「找場景」 and 「調整車流與設定」, which the static site does not have.
-  tools.note.textContent = "重播不能改規則。可以改規則的是標示「JavaScript 沙盒」的場景（早期引擎，結果和 C++ 核心不同）。";
+  // The trays' own note points at 「找場景」, which the static site does not have.
+  tools.replayNote = "重播不能改規則。可以改規則的是標示「JavaScript 沙盒」的場景（早期引擎，結果和 C++ 核心不同）。";
   staticUi.engineNote = mountEngineNote($("#viewport"));
   staticUi.mechanics = mountMechanicsButton($(".transport-tools"), { getSource: () => app.source, onOpen: () => mechanicsPanel.show() });
   const rows = await loadRecordings();

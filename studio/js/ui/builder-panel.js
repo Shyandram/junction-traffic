@@ -80,7 +80,7 @@ export function createBuilderPanel(host, { onToggle, onReplay, onComplete, stora
   // always takes its row (text or a blank), so the canvas below never moves when a tool greys out mid-drawing
   const toolReasons = el("p", { class: "hint bld-tool-reasons", role: "status", text: "\u00a0" });
   const fadeButton = actionButton("上層半透明", () => { translucent = !translucent; afterChange(); canvas.focus(); }, { class: "bld-fade", "aria-pressed": "true", hidden: true,
-    title: "疊層處（例如橫向道路在主線上方）把上層畫成半透明，看得到下面的車道。3D 重播裡用「顯示」分頁的剖開高度。" });
+    title: "疊層處（例如橫向道路在主線上方）把上層畫成半透明，看得到下面的車道。3D 重播裡用「圖層」的剖開高度。" });
   const message = el("p", { class: "bld-message", role: "status" });
   const confirmText = el("span");
   const confirmBar = el("div", { class: "bld-confirm", role: "alertdialog", "aria-label": "確認刪除", hidden: true }, confirmText,
@@ -106,8 +106,10 @@ export function createBuilderPanel(host, { onToggle, onReplay, onComplete, stora
   const speedButton = actionButton("速度著色", () => { showSpeeds = !showSpeeds; afterChange(); }, { class: "bld-speed-toggle", "aria-pressed": "true", hidden: true,
     title: "依上次執行的每車道平均速度對速限比著色（延用沙盒壅塞圖的配色）" });
   const speedNote = el("p", { class: "hint bld-speed-note", hidden: true });
-  const validation = section("驗證與模擬", summary, issueList, assumptionBox, simulate, reason, steps, runStatus, exportButton, speedButton, speedNote);
-  const side = el("aside", { class: "bld-side", "aria-label": "檢查器與驗證" }, el("h2", { class: "bld-heading", text: "檢查器" }), inspectorHost, standardsPanel, validation);
+  const validation = section("檢查與模擬", summary, issueList, assumptionBox, exportButton, speedButton, speedNote);
+  // 模擬 stays at the foot of the panel however long the inspector above it is.
+  const runBar = el("div", { class: "bld-run" }, simulate, reason, steps, runStatus);
+  const side = el("aside", { class: "bld-side", "aria-label": "檢查器與驗證" }, el("h2", { class: "bld-heading", text: "檢查器" }), inspectorHost, standardsPanel, validation, runBar);
   host.append(toolbar, toolReasons, el("div", { class: "bld-body" }, el("div", { class: "bld-main" }, stageWrap, timelineHost), side));
 
   // ---- canvas ----------------------------------------------------------------------------------------------------

@@ -197,7 +197,7 @@ export function collisionCurves(frames, contact, { beforeS = 1, afterS = 3 } = {
 
 // --- people hit by a vehicle ----------------------------------------------------------------------------------------------
 
-export const OUTCOME_LABELS = Object.freeze({ stayed: "留在車上", fell_with_bike: "連車倒地滑行", thrown_over: "拋飛越過", thrown_aside: "彈出落在路側" });
+export const OUTCOME_LABELS = Object.freeze({ stayed: "留在車上", fell_with_bike: "連車倒地滑行", thrown_over: "拋飛越過", thrown_aside: "彈出落在路側", left_behind: "騎士落後" });
 
 // One entry per struck pedestrian (a `contact` of kind `pedestrian`, or any contact whose party is a pedestrian) and per motorcycle with a
 // `rider_outcome`. Only what the core wrote: closing speed (contact), body peak speed (ragdoll), the speed curve, and the distance between two

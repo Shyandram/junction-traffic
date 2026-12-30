@@ -1,9 +1,6 @@
 /* 蓋路 (road builder). Uses the variables of studio.css; the canvas reads the --bld-* ones. */
 :root { --bld-ground: #182329; --bld-asphalt: #36424d; --bld-kerb: #8796a2; --bld-lane: #d3dce2; }
 
-.is-builder > .stage { grid-column: 1 / -1; }
-@media (min-width: 1081px) { .is-builder > .workspace-drawer { display: none; } }
-
 .builder-panel { flex: 1; min-height: 0; min-width: 0; display: flex; flex-direction: column; background: var(--base); }
 .bld-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 7px 10px; background: var(--panel); border-bottom: 1px solid var(--line); min-width: 0; }
 .bld-toolbar .segmented { flex-wrap: nowrap; }
@@ -124,3 +121,10 @@ button.danger { color: var(--red); }
 .bld-changed .bld-label { color: var(--orange); }
 .bld-ends { display: grid; gap: 6px; }
 .bld-phase { padding: 4px 0 6px; border-bottom: 1px dashed var(--line); }
+
+.bld-side { padding-bottom: 0; }
+.bld-run { position: sticky; bottom: 0; z-index: 1; margin: 8px -14px 0; padding: 8px 14px 10px; background: var(--panel); border-top: 1px solid var(--line); }
+.bld-run .bld-simulate { width: 100%; }
+.bld-run .hint { margin: 4px 0 0; }
+.bld-run .hint:empty, .bld-run .bld-run-status:empty { display: none; }
+@media (max-width: 600px) { .bld-run { margin-inline: -10px; padding-inline: 10px; } }

@@ -15,8 +15,8 @@ export class WeatherParticles {
     this.count = 0;
   }
 
-  // env from updateEnvironment; camera: { eye, forward, mode }; returns the number of particles drawn.
-  draw(env, viewProj, eye, forward, viewport, focal, groundZ, quality, scale) {
+  // env from updateEnvironment; camera: { eye, forward, mode }; time (s) moves them; returns the number of particles drawn.
+  draw(env, viewProj, eye, forward, viewport, focal, groundZ, quality, scale, time = performance.now() / 1000) {
     const rain = Math.max(env.rain, 0);
     const snow = Math.max(env.snow, 0);
     const volumeRain = env.volumeRain;
@@ -56,7 +56,7 @@ export class WeatherParticles {
     gl.uniformMatrix4fv(u.uViewProj, false, viewProj);
     gl.uniform3fv(u.uEye, eye);
     gl.uniform3fv(u.uCenter, this.center);
-    gl.uniform1f(u.uTime, (performance.now() / 1000) % 600);
+    gl.uniform1f(u.uTime, time % 600);
     gl.uniform3fv(u.uVel, this.velocity);
     gl.uniform1f(u.uBox, box);
     gl.uniform1f(u.uHeight, height);

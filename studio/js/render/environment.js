@@ -38,7 +38,7 @@ export function createEnvironment() {
     day: 1, night: 0, headOn: 0,
     zenith: [0, 0, 0], horizon: [0, 0, 0], groundHaze: [0, 0, 0], sunGlow: [0, 0, 0], sunDisc: [0, 0, 0],
     moonColor: [0, 0, 0], ambSky: [0, 0, 0], ambGround: [0, 0, 0], cloudLight: [0, 0, 0],
-    exposure: 1, emissive: 1, stars: 0, cloud: 0, cloudBrightness: 1,
+    exposure: 1, emissive: 1, signal: 1, stars: 0, cloud: 0, cloudBrightness: 1,
     fogColor: [0, 0, 0], extinction: 0, skyFog: 0, legacyFog: 0, clear: [0, 0, 0],
     surface: new Float32Array(4), wet: 0,
     rain: 0, snow: 0, wind: [1, 0, 0], windSpeed: 0, temperature: 15, visibility: Infinity,
@@ -189,10 +189,14 @@ export function updateEnvironment(env, view, realism, legacySky, legacyFog) {
   set3(env.moonColor, 0.85 * moonBright, 0.88 * moonBright, 0.95 * moonBright);
   env.stars = env.night * (1 - overcast);
 
-  // Ambient from the sky dome and light bounced off the ground.
+  // Ambient from the sky dome and light bounced off the ground. Skylight as it falls on a surface is bluish, not as blue as the
+  // zenith looks (pulled towards grey); sunlit ground returns about a seventh of the sun's light to the faces that see it.
+  // Without these, walls in shade read as dark blue slabs.
   set3(env.ambSky, (env.zenith[0] + env.horizon[0]) * 0.42 + 0.004, (env.zenith[1] + env.horizon[1]) * 0.42 + 0.005,
     (env.zenith[2] + env.horizon[2]) * 0.42 + 0.008);
-  const bounce = sunStrength * 0.06 + 0.004 + greyLevel * 0.06 * overcast;
+  const skyGrey = 0.2126 * env.ambSky[0] + 0.7152 * env.ambSky[1] + 0.0722 * env.ambSky[2];
+  mix3(env.ambSky, env.ambSky, [skyGrey, skyGrey, skyGrey], 0.45);
+  const bounce = sunStrength * 0.14 + 0.004 + greyLevel * 0.06 * overcast;
   set3(env.ambGround, bounce * 0.9, bounce * 0.85, bounce * 0.75);
   set3(env.groundHaze, env.horizon[0] * 0.55, env.horizon[1] * 0.55, env.horizon[2] * 0.5);
   env.cloudBrightness = 1;
@@ -201,6 +205,8 @@ export function updateEnvironment(env, view, realism, legacySky, legacyFog) {
 
   env.exposure = 1.0 + (1 - day) * 1.2 + overcast * 0.25 * day;
   env.emissive = 1.6 + env.night * 1.4;
+  // A signal lamp looks by night as by day (lamp-light.js) [assumption: not dimmed]: the night's exposure is taken out again.
+  env.signal = 1.6 / (1 + (1 - day) * 1.2);
 
   // Aerial haze plus weather extinction; fog takes the horizon colour (lit by the sky).
   const haze = 1 / 9000;

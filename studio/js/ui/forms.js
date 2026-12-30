@@ -17,6 +17,12 @@ export function el(tag, attributes = {}, ...children) {
   return node;
 }
 
+// One choice of an enum option: its label when the catalog has one (the code goes in the tooltip), otherwise the code itself.
+export function enumOptionAttrs(option, value) {
+  const label = option.labels?.[value];
+  return { value, text: label || value, title: label && value ? value : "" };
+}
+
 export function formatValue(field, value) {
   if (field.type === "select") return "";
   const number = Number(value);

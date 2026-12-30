@@ -123,6 +123,10 @@ export function rowParameters(target) {
   return target.parameters.filter(param => param.key !== target.seedKey && !(hasDurationField(target) && param.key === "durationS"));
 }
 
+// Snapshot and record paths, kept under 進階. The server sends every path option as "fixed", so they are told by name.
+const FILE_KEYS = new Set(["osm", "sourceRecord", "crossSections", "verticalProfiles", "walkSource", "manifest"]);
+export const isFileParam = param => FILE_KEYS.has(param.key);
+
 // Form state is plain data: params[key] = { sweep, fixed, list, checked }; fixed is null/"" for "use the default" except for
 // enums, where null is the default and "" is a real value.
 export function defaultForm(target, defaults) {

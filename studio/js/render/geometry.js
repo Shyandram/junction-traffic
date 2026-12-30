@@ -9,7 +9,14 @@ export const STRIDE = 10;
 export const MATERIAL = {
   generic: 0, asphalt: 1, paint: 2, concrete: 3, ground: 4, paver: 5, metal: 6, wall: 7, water: 8, area: 9,
   roof: 10, gravel: 11,
+  // Concrete that the realistic view tells apart (surface-textures.js): kerb stones and the ground of open lots. Codes of their
+  // own, because the fraction of a code varies across smoothly shaded faces (scenery.js shadedQuad).
+  kerb: 12, yard: 13,
 };
+
+// A 90 mm steel rail head with a shallow crown, expressed as lateral offset and height below its top.
+export const RAIL_HEAD = [[-0.045, -0.017], [-0.037, -0.004], [-0.024, 0],
+  [0.024, 0], [0.037, -0.004], [0.045, -0.017]];
 
 export class MeshBuilder {
   constructor() {
@@ -37,6 +44,31 @@ export class MeshBuilder {
     const n = normal ?? v3.normalize(v3.cross(v3.sub(b, a), v3.sub(c, a)));
     this.triangle(a, b, c, color, n);
     this.triangle(a, c, d, color, n);
+  }
+
+  // A quad of a round thing, shaded smoothly: a normal for each corner. Between two normals the length that carries the material
+  // shrinks, so half a unit is added to it (metal and generic paint have no parameter there).
+  smoothQuad(corners, normals, color) {
+    const material = this.material;
+    this.material = Math.floor(material) + 0.5;
+    for (const i of [0, 1, 2, 0, 2, 3]) this.vertex(corners[i], normals[i], color);
+    this.material = material;
+  }
+
+  // A round pipe along a path that lies in one plane; `across` is square to that plane.
+  pipe(path, radius, color, endRadius = radius, across = [0, 0, 1], sides = 14) {
+    const rings = path.map((point, i) => {
+      const along = v3.normalize(v3.sub(path[Math.min(i + 1, path.length - 1)], path[Math.max(i - 1, 0)])), u = v3.normalize(v3.cross(along, across));
+      const r = radius + (endRadius - radius) * i / (path.length - 1);
+      return Array.from({ length: sides }, (_, k) => {
+        const angle = 2 * Math.PI * k / sides, n = v3.add(v3.scale(u, Math.cos(angle)), v3.scale(across, Math.sin(angle)));
+        return { n, at: v3.add(point, v3.scale(n, r)) };
+      });
+    });
+    for (let i = 1; i < rings.length; i++) for (let k = 0; k < sides; k++) {
+      const next = (k + 1) % sides, four = [rings[i - 1][k], rings[i][k], rings[i][next], rings[i - 1][next]];
+      this.smoothQuad(four.map(v => v.at), four.map(v => v.n), color);
+    }
   }
 
   // Strip between two equally sized point lists (left, right), facing up.
@@ -157,8 +189,11 @@ export function offsetPolyline(points, leftOffset, rightOffset) {
   const right = [];
   const count = points.length;
   for (let i = 0; i < count; i++) {
-    const prev = points[Math.max(0, i - 1)];
-    const next = points[Math.min(count - 1, i + 1)];
+    let before = Math.max(0, i - 1), after = Math.min(count - 1, i + 1);
+    const sameStation = point => point[0] === points[i][0] && point[1] === points[i][1];
+    while (before > 0 && sameStation(points[before])) before--;
+    while (after < count - 1 && sameStation(points[after])) after++;
+    const prev = points[before], next = points[after];
     let dx = next[0] - prev[0];
     let dy = next[1] - prev[1];
     let length = Math.hypot(dx, dy) || 1;
@@ -167,7 +202,7 @@ export function offsetPolyline(points, leftOffset, rightOffset) {
     let nx = -dy;
     let ny = dx;
     let miter = 1;
-    if (i > 0 && i < count - 1) {
+    if (!sameStation(prev) && !sameStation(next)) {
       const ax = points[i][0] - prev[0];
       const ay = points[i][1] - prev[1];
       const al = Math.hypot(ax, ay) || 1;
@@ -276,8 +311,12 @@ export function nearestStation(points, point) {
     const a = points[i - 1], b = points[i];
     const dx = b[0] - a[0], dy = b[1] - a[1], length = Math.hypot(dx, dy);
     const t = length ? Math.max(0, Math.min(1, ((point[0] - a[0]) * dx + (point[1] - a[1]) * dy) / (length * length))) : 0;
-    const distance = Math.hypot(a[0] + dx * t - point[0], a[1] + dy * t - point[1]);
-    if (distance < best.distance) best = { s: travelled + t * length, distance };
+    const ex = a[0] + dx * t - point[0], ey = a[1] + dy * t - point[1];
+    // No nearer than either of its parts: most segments are passed over without the root.
+    if (ex < best.distance && -ex < best.distance && ey < best.distance && -ey < best.distance) {
+      const distance = Math.hypot(ex, ey);
+      if (distance < best.distance) best = { s: travelled + t * length, distance };
+    }
     travelled += length;
   }
   return best;

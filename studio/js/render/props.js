@@ -1,87 +1,46 @@
-// Roadside "real objects" for the realistic mode, generated deterministically from the scene map:
-// street lights, trees, shrubs, buildings set back from town roads, utility poles with wires, curbs and
-// sidewalks, guardrails and tunnel lamps. Everything is placed outside lane boundaries and checked against
-// an occupancy index of lanes, junction movements, crosswalks and other areas. Point-like props are
-// instanced and chunked for frustum culling and distance LOD; continuous pieces go into one static mesh.
+// Roadside objects for the realistic mode, generated deterministically from the scene map: street lights, curbs and sidewalks,
+// guardrails and tunnel lamps. No hand-coded trees, shrubs, houses or poles (user rule 2026-12-23: no unrealistic models).
+// Everything is placed outside lane boundaries and checked against an occupancy index of lanes, junction movements, crosswalks and
+// other areas. Point-like props are instanced and chunked for frustum culling; continuous pieces go into one static mesh.
 import { InstancedModel } from "./gl.js";
-import { MATERIAL, MeshBuilder, color, emissive } from "./geometry.js";
-import { hashString, hexToRgb, mulberry32 } from "./math.js";
-import { TemplateBuilder, glowSprites } from "./models.js";
+import { MATERIAL, MeshBuilder, color, emissive, nearestStation } from "./geometry.js";
+import { runsOnAt } from "./junction-paint.js";
+import { hashString, mulberry32 } from "./math.js";
+import { TemplateBuilder, addCurvedGuardrail, glowSprites } from "./models.js";
+import { KERB_M } from "./scenery.js";
 
 // --- templates (metres; x forward, y left, z up; iDims is a per-instance scale) ---------------------
 
 function streetlightTemplate() {
   const b = new TemplateBuilder();
-  b.box([-0.16, -0.16, 0], [0.16, 0.16, 0.45], "#5f6466", 0);
-  b.box([-0.08, -0.08, 0.45], [0.08, 0.08, 7.9], "#7c8284", 0, { taperX: [0.025, 0.025], taperY: 0.025 });
-  b.box([-0.05, -0.04, 7.7], [1.75, 0.04, 7.8], "#7c8284", 0);
-  b.box([1.42, -0.2, 7.52], [2.16, 0.2, 7.74], "#3b3f41", 0, { taperX: [0.08, 0.1], taperY: 0.04 });
-  b.box([1.5, -0.15, 7.47], [2.08, 0.15, 7.52], "#ffffff", 5, { bottom: true });
+  const metal = "#7c8284";
+  b.tube([0, 0, 0], [0, 0, 0.065], 0.18, "#5f6466", 0, { endRadius: 0.16, sections: 12 });
+  b.tube([0, 0, 0.06], [0, 0, 0.45], 0.125, metal, 0, { endRadius: 0.086, sections: 10 });
+  b.tube([0, 0, 0.42], [0, 0, 6.46], 0.082, metal, 0, { endRadius: 0.057, sections: 10 });
+  const arm = Array.from({ length: 9 }, (_, index) => {
+    const angle = index * Math.PI / 16;
+    const radius = 0.057 - 0.019 * index / 8;
+    const x = 1.32 * (1 - Math.cos(angle)), z = 6.45 + 1.25 * Math.sin(angle);
+    return Array.from({ length: 10 }, (_, station) => {
+      const section = station * Math.PI / 5;
+      const radial = radius * Math.cos(section);
+      return [x + radial * Math.cos(angle), radius * Math.sin(section), z - radial * Math.sin(angle)];
+    });
+  });
+  b.loft(arm, metal);
+  b.ellipsoid([1.74, 0, 7.625], [0.43, 0.199, 0.122], "#3b3f41", 0, { sections: 12, rings: 6 });
+  b.ellipsoid([1.80, 0, 7.541], [0.32, 0.146, 0.070], "#ffffff", 5, { sections: 10, rings: 4 });
   return b.result();
 }
+const STREETLIGHT_TOP_M = 7.747; // the model's highest point, for lamps the map gives a height
 const STREETLIGHT_GLOW = glowSprites([{ p: [1.8, 0, 7.42], kind: 2, rgb: [1.0, 0.8, 0.55] }]);
-
-function treeTemplate(detailed) {
-  const b = new TemplateBuilder();
-  b.box([-0.14, -0.14, 0], [0.14, 0.14, 2.7], "#5b4635", 0, { taperX: [0.03, 0.03], taperY: 0.03 });
-  if (detailed) {
-    b.box([-1.7, -1.6, 2.1], [1.6, 1.7, 4.4], "#56763d", 6, { taperX: [0.5, 0.5], taperY: 0.5, bottom: true });
-    b.box([-1.25, -1.3, 4.0], [1.3, 1.2, 6.3], "#4f6f38", 6, { taperX: [0.55, 0.55], taperY: 0.55 });
-    b.box([-1.0, 0.2, 2.8], [0.9, 2.0, 4.9], "#5a7a40", 6, { taperX: [0.3, 0.3], taperY: 0.3, bottom: true });
-    b.box([-0.3, -1.9, 3.0], [1.4, -0.3, 4.8], "#4b6a36", 6, { taperX: [0.3, 0.3], taperY: 0.3, bottom: true });
-  } else {
-    b.box([-1.6, -1.6, 2.1], [1.6, 1.6, 6.1], "#54733b", 6, { taperX: [0.8, 0.8], taperY: 0.8, bottom: true });
-  }
-  return b.result();
-}
-
-function coniferTemplate(detailed) {
-  const b = new TemplateBuilder();
-  b.box([-0.12, -0.12, 0], [0.12, 0.12, 1.6], "#4f3d2f", 0);
-  if (detailed) {
-    b.box([-1.7, -1.7, 1.0], [1.7, 1.7, 3.7], "#2f4b33", 6, { taperX: [1.25, 1.25], taperY: 1.25, bottom: true });
-    b.box([-1.3, -1.3, 2.9], [1.3, 1.3, 5.7], "#2c4630", 6, { taperX: [0.98, 0.98], taperY: 0.98, bottom: true });
-    b.box([-0.9, -0.9, 4.9], [0.9, 0.9, 8.0], "#2a432e", 6, { taperX: [0.82, 0.82], taperY: 0.82, bottom: true });
-  } else {
-    b.box([-1.6, -1.6, 1.0], [1.6, 1.6, 8.0], "#2d4730", 6, { taperX: [1.45, 1.45], taperY: 1.45, bottom: true });
-  }
-  return b.result();
-}
-
-function shrubTemplate() {
-  const b = new TemplateBuilder();
-  b.box([-0.8, -0.7, 0], [0.8, 0.7, 0.9], "#58703f", 6, { taperX: [0.25, 0.25], taperY: 0.25 });
-  b.box([-0.5, -0.3, 0.3], [0.6, 0.9, 1.15], "#4e6838", 6, { taperX: [0.2, 0.2], taperY: 0.2 });
-  return b.result();
-}
-
-function buildingTemplate() {
-  const b = new TemplateBuilder();
-  b.box([-0.5, -0.5, 0], [0.5, 0.5, 1], "#ffffff", 7);
-  b.box([-0.485, -0.485, 1.0], [0.485, 0.485, 1.004], "#a3a39f", 8);
-  b.box([0.05, 0.1, 1.0], [0.2, 0.3, 1.025], "#b8b8b4", 0);
-  return b.result();
-}
-
-function poleTemplate() {
-  const b = new TemplateBuilder();
-  b.box([-0.13, -0.13, 0], [0.13, 0.13, 9.4], "#6e5b49", 0, { taperX: [0.03, 0.03], taperY: 0.03 });
-  b.box([-0.07, -1.05, 8.55], [0.07, 1.05, 8.7], "#5d4c3d", 0);
-  for (const y of [-0.95, 0, 0.95]) b.box([-0.04, y - 0.04, 8.7], [0.04, y + 0.04, 8.86], "#c9cfcf", 0);
-  return b.result();
-}
 
 // kind -> { templates per LOD, lod switch distance, max draw distance (m, scaled by quality) }
 const KINDS = {
-  building: { make: () => [buildingTemplate()], lod: 0, dist: 2600 },
   streetlight: { make: () => [streetlightTemplate()], lod: 0, dist: 800, glow: STREETLIGHT_GLOW },
-  tree: { make: () => [treeTemplate(true), treeTemplate(false)], lod: 170, dist: 1100 },
-  conifer: { make: () => [coniferTemplate(true), coniferTemplate(false)], lod: 170, dist: 1100 },
-  shrub: { make: () => [shrubTemplate()], lod: 0, dist: 260 },
-  pole: { make: () => [poleTemplate()], lod: 0, dist: 650 },
 };
 const KIND_NAMES = Object.keys(KINDS);
-const CAPS = { building: 25000, streetlight: 15000, tree: 90000, conifer: 90000, shrub: 40000, pole: 10000 };
+const CAPS = { streetlight: 15000 };
 
 // --- occupancy index ----------------------------------------------------------------------------------
 
@@ -198,18 +157,28 @@ function inside(points, x, y) {
 }
 
 // Lanes, junction movements, crosswalks, passing places, waiting areas and signal posts.
-export function buildOccupancy(map, geometries) {
+// holes: the open trenches. A road under the ground is not in the way of anything on it; a level way through a building is.
+// groundZ: null where the land has its own heights: there a road is under the ground in a tunnel, at whatever height.
+export function buildOccupancy(map, geometries, holes = [], groundZ = -Infinity) {
+  const under = (point, road) => groundZ === null ? road.road_class === "tunnel" : (point[2] ?? 0) < groundZ - 0.05;
   const occ = new Occupancy(16);
+  for (const hole of holes) occ.addPolygon(hole);
   for (const lane of map.lanes ?? []) {
     const g = geometries.get(lane.id);
     if (!g) continue;
     for (let i = 1; i < g.center.length; i++) {
+      if (under(g.center[i - 1], lane) && under(g.center[i], lane)) continue;
       const half = Math.max(Math.hypot(g.left[i][0] - g.right[i][0], g.left[i][1] - g.right[i][1]),
         Math.hypot(g.left[i - 1][0] - g.right[i - 1][0], g.left[i - 1][1] - g.right[i - 1][1])) / 2;
       occ.addSegment(g.center[i - 1], g.center[i], half);
     }
   }
-  for (const movement of map.movements ?? []) if (movement.path_m?.length >= 2) occ.addPolyline(movement.path_m, 2.4);
+  // Turning traffic sweeps wider than its lane; where a road only runs on, nothing turns.
+  const runsOn = runsOnAt(map), lanes = new Map((map.lanes ?? []).map(lane => [lane.id, lane]));
+  for (const movement of map.movements ?? []) if (movement.path_m?.length >= 2 && !movement.path_m.every(point => under(point, movement))) {
+    const from = lanes.get(movement.incoming_lane_id), to = lanes.get(movement.outgoing_lane_id);
+    occ.addPolyline(movement.path_m, runsOn(from?.source_end_node) ? Math.max(from.width_m ?? 3.5, to?.width_m ?? 3.5) / 2 : 2.4);
+  }
   for (const area of [...(map.crosswalks ?? []), ...(map.passing_places ?? []), ...(map.waiting_areas ?? [])]) {
     if (area.polygon_m?.length >= 3) occ.addPolygon(area.polygon_m);
     else if (area.path_m?.length >= 2) occ.addPolyline(area.path_m, 2);
@@ -218,12 +187,11 @@ export function buildOccupancy(map, geometries) {
   return occ;
 }
 
-// Small grid of placed point props (radius test) plus a cell set of building footprints.
+// Small grid of placed point props (radius test).
 class PlacedGrid {
   constructor() {
     this.cell = 6;
     this.points = new Map();
-    this.footprints = new Set();
   }
   key(i, j) { return (i + 32768) * 65536 + (j + 32768); }
   free(x, y, r) {
@@ -238,7 +206,7 @@ class PlacedGrid {
         }
       }
     }
-    return !this.footprints.has(this.key(Math.floor(x / 2), Math.floor(y / 2)));
+    return true;
   }
   add(x, y, r) {
     const k = this.key(Math.floor(x / this.cell), Math.floor(y / this.cell));
@@ -246,34 +214,19 @@ class PlacedGrid {
     if (!list) this.points.set(k, list = []);
     list.push(x, y, r);
   }
-  hasFootprint(x, y) { return this.footprints.has(this.key(Math.floor(x / 2), Math.floor(y / 2))); }
-  addFootprint(cx, cy, yaw, w, d) {
-    const c = Math.cos(yaw), s = Math.sin(yaw);
-    for (let u = -w / 2; u <= w / 2 + 1e-6; u += 1) {
-      for (let v = -d / 2; v <= d / 2 + 1e-6; v += 1) {
-        this.footprints.add(this.key(Math.floor((cx + u * c - v * s) / 2), Math.floor((cy + u * s + v * c) / 2)));
-      }
-    }
-  }
 }
 
 // --- placement -------------------------------------------------------------------------------------
 
 const PROFILE = {
-  town: { sidewalk: 2.6, lights: 32, streetTrees: 12, buildings: { floors: [2, 7], depth: [9, 20], width: [9, 24] } },
-  urban: { sidewalk: 3.2, lights: 28, streetTrees: 15, buildings: { floors: [4, 18], depth: [14, 30], width: [14, 34] } },
+  town: { sidewalk: 2.6, lights: 32 },
+  urban: { sidewalk: 3.2, lights: 28 },
   parking: { lights: 30 },
-  rural: { poles: 44, trees: { spacing: 6, p: 0.4, offset: [3.2, 18] }, shrubs: { spacing: 5, p: 0.25, offset: [1.8, 4] },
-    houses: { spacing: 110, p: 0.35 } },
-  road: { poles: 48, trees: { spacing: 8, p: 0.3, offset: [3.5, 15] }, shrubs: { spacing: 6, p: 0.2, offset: [1.8, 4] },
-    houses: { spacing: 140, p: 0.25 } },
-  mountain: { guardrail: 0.45, conifers: { spacing: 4, p: 0.62, offset: [2.6, 22] }, shrubs: { spacing: 5, p: 0.3, offset: [1.4, 3.5] } },
+  mountain: { guardrail: 0.45 },
   bridge: { guardrail: 0.35, lights: 42 },
   ramp: { guardrail: 0.45, lights: 46 },
   freeway: { guardrail: 0.6, lights: 52 },
 };
-const WALLS = ["#b8b2a6", "#9c8f80", "#c9c2b4", "#8a8f93", "#a46f55", "#d4cfc4", "#6f7a80", "#bfae94", "#e0dcd2", "#7f6f62"];
-const LEAF = [[0.95, 1.0, 0.9], [1.05, 1.0, 0.85], [0.85, 0.95, 0.9], [1.1, 1.05, 0.8], [0.9, 0.9, 1.0]];
 
 function pushInstance(list, x, y, z, yaw, sx, sy, sz, rgb) {
   list.push(x, y, z, yaw, sx, sy, sz, 0, rgb[0], rgb[1], rgb[2], 0, 0, 0, 0, 0);
@@ -315,13 +268,13 @@ function runAt(run, s) {
   return { p: run[0].p, n: run[0].n, t: [1, 0] };
 }
 
-// options: { buildings, streetlights, poles, shrubs, trees, sidewalks, guardrails } (all default true)
+// options: { streetlights, sidewalks, guardrails } (all default true)
 export function generateProps(scene, built, options = {}) {
   const map = scene.map ?? {};
-  const opt = { buildings: true, streetlights: true, poles: true, shrubs: true, trees: true, sidewalks: true, guardrails: true, ...options };
+  const opt = { streetlights: true, sidewalks: true, guardrails: true, ...options };
   const geometries = built.geometries;
   const groundZ = built.groundZ;
-  const occ = buildOccupancy(map, geometries);
+  const occ = buildOccupancy(map, geometries, built.holes, built.terrain ? null : groundZ);
   const placed = new PlacedGrid();
   const instances = Object.fromEntries(KIND_NAMES.map(name => [name, []]));
   const lamps = [];
@@ -333,19 +286,20 @@ export function generateProps(scene, built, options = {}) {
     pushInstance(instances[kind], x, y, z, yaw, sx, sy, sz, rgb);
   };
   for (const head of built.signalHeads ?? []) placed.add(head.base[0], head.base[1], 1.2);
-  const center = built.bounds.center;
-  const span = Math.max(built.bounds.size, 60);
+  for (const [x, y] of built.signalPosts ?? []) placed.add(x, y, 1.2);
 
+  // In a tunnel through a hill they hang in two rows from the lining, whatever lanes run through it.
+  if (built.terrain) for (const { points, width } of built.lined) tunnelLamps(mesh, { center: points, width }, null, -Infinity);
   const sides = [];
   for (const lane of map.lanes ?? []) {
     const g = geometries.get(lane.id);
     if (!g || g.center.length < 2) continue;
     const roadClass = lane.road_class ?? "road";
     if (roadClass === "tunnel") {
-      tunnelLamps(mesh, g);
+      if (!built.terrain) tunnelLamps(mesh, g, built.covered, groundZ);
       continue;
     }
-    const profile = PROFILE[roadClass] ?? PROFILE.road;
+    const profile = PROFILE[roadClass] ?? {};
     for (const side of [1, -1]) {
       const edge = side > 0 ? g.left : g.right;
       const points = edge.map((p, i) => {
@@ -372,14 +326,10 @@ export function generateProps(scene, built, options = {}) {
       }
       if (current.length >= 2) runs.push(current);
       const rng = mulberry32(hashString(`${lane.id}|${side}`));
-      // One side per carriageway for utility poles: lanes heading roughly east/north take them.
-      const dir = [g.center.at(-1)[0] - g.center[0][0], g.center.at(-1)[1] - g.center[0][1]];
-      const poleSide = side < 0 && dir[0] + dir[1] * 0.7 >= 0;
-      for (const run of runs) sides.push({ lane, roadClass, profile, run, rng, sidewalk, poleSide });
+      for (const run of runs) sides.push({ lane, roadClass, profile, run, rng, sidewalk });
     }
   }
 
-  // Pass 1: sidewalks, guardrails, street lights (they constrain later props).
   for (const { roadClass, profile, run, rng, sidewalk } of sides) {
     const elevated = run.some(item => item.elevated);
     if (sidewalk && !elevated) sidewalkMesh(mesh, run, sidewalk);
@@ -401,120 +351,12 @@ export function generateProps(scene, built, options = {}) {
     }
   }
 
-  // Pass 2: buildings (town/urban frontages, rural houses), then street trees, poles, vegetation.
-  for (const { roadClass, profile, run, rng, sidewalk, poleSide } of sides) {
-    const elevated = run.some(item => item.elevated);
-    const length = runLength(run);
-    if (opt.buildings && profile.buildings && !elevated) {
-      const spec = profile.buildings;
-      let s = rng() * 4;
-      while (s < length - 6 && can("building")) {
-        let w = spec.width[0] + rng() * (spec.width[1] - spec.width[0]);
-        let d = spec.depth[0] + rng() * (spec.depth[1] - spec.depth[0]);
-        const setback = sidewalk + 0.4 + rng() * 2.6;
-        // Taller towards the scene centre for urban districts.
-        const centrality = 1 - Math.min(1, Math.hypot(run[0].p[0] - center[0], run[0].p[1] - center[1]) / span);
-        const floors = Math.round(spec.floors[0] + (spec.floors[1] - spec.floors[0]) * Math.pow(rng(), 1.6) * (roadClass === "urban" ? 0.5 + centrality : 1));
-        const h = 3.6 + Math.max(1, floors - 1) * 3.2;
-        let placedOne = false;
-        for (let attempt = 0; attempt < 2 && !placedOne; attempt++) {
-          if (s + w > length) w = Math.max(6, length - s);
-          const mid = runAt(run, s + w / 2);
-          const yaw = Math.atan2(mid.t[1], mid.t[0]);
-          const cx = mid.p[0] + mid.n[0] * (setback + d / 2), cy = mid.p[1] + mid.n[1] * (setback + d / 2);
-          if (buildingFits(occ, placed, cx, cy, yaw, w, d)) {
-            placed.addFootprint(cx, cy, yaw, w, d);
-            add("building", cx, cy, groundZ, yaw, w, d, h, hexToRgb(WALLS[Math.floor(rng() * WALLS.length)]));
-            placedOne = true;
-          } else {
-            w *= 0.65;
-            d *= 0.6;
-          }
-        }
-        s += placedOne ? w + 0.3 + rng() * 2.5 : 5;
-      }
-    }
-    if (opt.buildings && profile.houses && !elevated) {
-      for (let s = rng() * profile.houses.spacing; s < length && can("building"); s += profile.houses.spacing * (0.7 + rng() * 0.6)) {
-        if (rng() > profile.houses.p) continue;
-        const { p, n, t } = runAt(run, s);
-        const w = 8 + rng() * 6, d = 7 + rng() * 5, off = 12 + rng() * 12;
-        const cx = p[0] + n[0] * (off + d / 2), cy = p[1] + n[1] * (off + d / 2);
-        const yaw = Math.atan2(t[1], t[0]);
-        if (!buildingFits(occ, placed, cx, cy, yaw, w, d)) continue;
-        placed.addFootprint(cx, cy, yaw, w, d);
-        add("building", cx, cy, groundZ, yaw, w, d, 3.6 + rng() * 3.2, hexToRgb(WALLS[Math.floor(rng() * WALLS.length)]));
-      }
-    }
-    if (opt.trees && profile.streetTrees && sidewalk && !elevated) {
-      for (let s = profile.streetTrees * rng(); s < length && can("tree"); s += profile.streetTrees * (0.85 + rng() * 0.3)) {
-        if (rng() > 0.62) continue;
-        const { p, n } = runAt(run, s);
-        const off = sidewalk - 0.8;
-        const x = p[0] + n[0] * off, y = p[1] + n[1] * off;
-        if (occ.blocked(x, y, 0.4) || !placed.free(x, y, 1.6)) continue;
-        placed.add(x, y, 1.6);
-        const k = 0.6 + rng() * 0.25;
-        add("tree", x, y, p[2] + 0.15, rng() * 6.28, k, k, k * (0.9 + rng() * 0.25), LEAF[Math.floor(rng() * LEAF.length)]);
-      }
-    }
-    if (opt.poles && profile.poles && poleSide && !elevated) {
-      let previous = null;
-      for (let s = rng() * profile.poles; s < length && can("pole"); s += profile.poles * (0.92 + rng() * 0.16)) {
-        const { p, n, t } = runAt(run, s);
-        const off = 2.2;
-        const x = p[0] + n[0] * off, y = p[1] + n[1] * off;
-        if (occ.blocked(x, y, 0.5) || !placed.free(x, y, 0.8)) { previous = null; continue; }
-        placed.add(x, y, 0.8);
-        const yaw = Math.atan2(t[1], t[0]);
-        add("pole", x, y, p[2], yaw, 1, 1, 1, [1, 1, 1]);
-        const current = { x, y, z: p[2], n: [-Math.sin(yaw), Math.cos(yaw)] };
-        if (previous && Math.hypot(x - previous.x, y - previous.y) < profile.poles * 1.6) wires(mesh, previous, current);
-        previous = current;
-      }
-    }
-    const vegetation = [["tree", profile.trees], ["conifer", profile.conifers], ["shrub", profile.shrubs]];
-    for (const [kind, spec] of vegetation) {
-      // Vegetation grows at the foot of embankments (no terrain mesh), but not under bridges.
-      if (!spec || (elevated && roadClass === "bridge")) continue;
-      if (kind === "shrub" ? !opt.shrubs : !opt.trees) continue;
-      const radius = kind === "shrub" ? 0.9 : 2.0;
-      // Low-frequency density so vegetation forms groves and clearings rather than an even line.
-      const seedX = rng() * 1000;
-      for (let s = rng() * spec.spacing; s < length && can(kind); s += spec.spacing * (0.6 + rng() * 0.8)) {
-        const grove = 0.5 + 0.5 * Math.sin(s * 0.021 + seedX) * Math.sin(s * 0.0073 + seedX * 0.3);
-        if (rng() > spec.p * (0.35 + 1.1 * grove)) continue;
-        const { p, n, t } = runAt(run, s);
-        if (p[2] - groundZ > 12) continue;
-        const off = spec.offset[0] + Math.pow(rng(), 1.3) * (spec.offset[1] - spec.offset[0]) + Math.max(0, p[2] - groundZ) * 0.6;
-        const along = (rng() - 0.5) * spec.spacing;
-        const x = p[0] + n[0] * off + t[0] * along, y = p[1] + n[1] * off + t[1] * along;
-        if (occ.blocked(x, y, radius + 0.6) || !placed.free(x, y, radius)) continue;
-        placed.add(x, y, radius);
-        const k = kind === "shrub" ? 0.7 + rng() * 0.6 : 0.75 + rng() * 0.6;
-        add(kind, x, y, groundZ, rng() * 6.28, k, k, k * (0.85 + rng() * 0.35), LEAF[Math.floor(rng() * LEAF.length)]);
-      }
-    }
-  }
-
   return {
     instances: Object.fromEntries(Object.entries(instances).map(([kind, list]) => [kind, new Float32Array(list)])),
     lamps: new Float32Array(lamps),
     staticMesh: mesh.toArray(),
     occupancy: occ,
   };
-}
-
-function buildingFits(occ, placed, cx, cy, yaw, w, d) {
-  const c = Math.cos(yaw), s = Math.sin(yaw);
-  for (const u of [-0.5, -0.25, 0, 0.25, 0.5]) {
-    for (const v of [-0.5, 0, 0.5]) {
-      const x = cx + u * w * c - v * d * s;
-      const y = cy + u * w * s + v * d * c;
-      if (occ.blocked(x, y, 1.0) || placed.hasFootprint(x, y) || !placed.free(x, y, 0.2)) return false;
-    }
-  }
-  return true;
 }
 
 function sidewalkMesh(mesh, run, width) {
@@ -533,8 +375,14 @@ function sidewalkMesh(mesh, run, width) {
 
 function guardrailMesh(mesh, run, offset) {
   const line = run.map(item => [item.p[0] + item.n[0] * offset, item.p[1] + item.n[1] * offset, item.p[2]]);
+  if (line.length < 2) return;
   mesh.material = MATERIAL.metal;
-  ribbon(mesh, line, p => p[2] + 0.48, p => p[2] + 0.8, color("#aeb4b6"));
+  const stations = line.map((p, i) => [-1, 1].map(side =>
+    [p[0] + side * run[i].n[0] * 0.13, p[1] + side * run[i].n[1] * 0.13, p[2]]));
+  const [a, b] = line;
+  const [nx, ny] = run[0].n;
+  if ((b[1] - a[1]) * nx - (b[0] - a[0]) * ny < 0) stations.reverse();
+  addCurvedGuardrail(mesh, { stations_m: stations, joined: [false, false] }, 0.8);
   let travelled = 0;
   let next = 0;
   for (let i = 1; i < line.length; i++) {
@@ -543,29 +391,16 @@ function guardrailMesh(mesh, run, offset) {
     while (next <= travelled + length) {
       const t = length ? (next - travelled) / length : 0;
       const p = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
-      const yaw = Math.atan2(b[1] - a[1], b[0] - a[0]);
-      mesh.box([p[0], p[1], p[2] + 0.4], [0.1, 0.12, 0.8], yaw, color("#80878a"));
+      const end = [p[0], p[1], p[2] + 0.79];
+      mesh.limb(p, end, 0.059, color("#80878a"), 0.054, 10);
       next += 2;
     }
     travelled += length;
   }
 }
 
-function wires(mesh, a, b) {
-  mesh.material = MATERIAL.generic;
-  for (const off of [-0.95, 0, 0.95]) {
-    const points = [];
-    for (let k = 0; k <= 6; k++) {
-      const t = k / 6;
-      const sag = 0.45 * 4 * t * (1 - t);
-      points.push([a.x + a.n[0] * off + (b.x + b.n[0] * off - a.x - a.n[0] * off) * t,
-        a.y + a.n[1] * off + (b.y + b.n[1] * off - a.y - a.n[1] * off) * t, a.z + (b.z - a.z) * t + 8.86 - sag]);
-    }
-    ribbon(mesh, points, p => p[2] - 0.03, p => p[2], color("#2a2d2e"));
-  }
-}
-
-function tunnelLamps(mesh, g) {
+// Lamps only under a roof, not along the open ramps.
+function tunnelLamps(mesh, g, covered, groundZ) {
   const radius = g.width / 2 + 1.3;
   const height = radius * 0.85 + 0.2 - 0.12;
   let travelled = 0;
@@ -577,9 +412,12 @@ function tunnelLamps(mesh, g) {
     while (next <= travelled + length) {
       const t = length ? (next - travelled) / length : 0;
       const p = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, (a[2] ?? 0) + ((b[2] ?? 0) - (a[2] ?? 0)) * t];
-      for (const side of [-1, 1]) {
+      const under = !covered || covered.some(run => nearestStation(run.points, p).distance < 2);
+      for (const side of under ? [-1, 1] : []) {
         const lx = -Math.sin(yaw) * side * radius * 0.55, ly = Math.cos(yaw) * side * radius * 0.55;
-        mesh.box([p[0] + lx, p[1] + ly, p[2] + height * 0.86], [1.4, 0.18, 0.1], yaw, emissive("#fff1d6"), { bottom: true });
+        const z = p[2] < groundZ - 0.05 ? Math.min(p[2] + height * 0.86, groundZ - 0.3) : p[2] + height * 0.86; // below the ground's underside
+        const at = x => [p[0] + lx + Math.cos(yaw) * x, p[1] + ly + Math.sin(yaw) * x, z];
+        mesh.limb(at(-0.70), at(0.70), 0.073, emissive("#fff1d6"), 0.073, 10);
       }
       next += 9;
     }
@@ -587,31 +425,35 @@ function tunnelLamps(mesh, g) {
   }
 }
 
-// Convert scenery point features (trees, lamps) to prop instances.
+// Height of the ground at a point beside the roads: the mapped footways are drawn a kerb above it (scenery.js).
+export function footwayLift(scenery) {
+  const footways = new Occupancy(16);
+  for (const walk of scenery?.sidewalks ?? []) footways.addPolyline(walk.line, walk.width / 2);
+  return (x, y) => footways.blocked(x, y, 0) ? KERB_M : 0;
+}
+
+// Mapped street lamps as prop instances. Mapped trees wait for a realistic model (user rule 2026-12-23) and are only counted.
+// groundZ: the ground's height, or a function (x, y) of it where the land is not flat.
 export function sceneryProps(scenery, occupancy, groundZ) {
+  const ground = typeof groundZ === "function" ? groundZ : () => groundZ;
   const instances = Object.fromEntries(KIND_NAMES.map(name => [name, []]));
-  const lamps = [];
-  for (const tree of scenery?.trees ?? []) {
-    const [x, y] = tree.position ?? [];
-    if (!Number.isFinite(x) || !Number.isFinite(y)) continue;
-    const h = Number.isFinite(tree.height) ? Math.min(40, Math.max(2, tree.height)) : 7 + (hashString(`${x},${y}`) % 50) / 10;
-    const seed = hashString(`${x.toFixed(1)},${y.toFixed(1)}`);
-    const conifer = seed % 5 === 0;
-    const k = h / (conifer ? 8 : 6.3);
-    const w = Math.min(k, 1.6) * (0.85 + (seed >>> 8 & 255) / 255 * 0.3);
-    pushInstance(instances[conifer ? "conifer" : "tree"], x, y, groundZ, (seed >>> 4 & 1023) / 1023 * 6.28, w, w, k, LEAF[seed % LEAF.length]);
-  }
+  const lamps = [], lift = footwayLift(scenery), roads = new Occupancy(16), omitted = {};
+  for (const road of scenery?.roads ?? []) roads.addPolyline(road.line, road.half);
   for (const lamp of scenery?.lamps ?? []) {
     const [x, y] = lamp.position ?? [];
     if (!Number.isFinite(x) || !Number.isFinite(y)) continue;
-    const near = occupancy?.nearest(x, y, 25);
-    const yaw = near && near.distance > 0.3 ? Math.atan2(near.y - y, near.x - x) : 0;
-    pushInstance(instances.streetlight, x, y, groundZ, yaw, 1, 1, 1, [1, 1, 1]);
-    lamps.push(x + Math.cos(yaw) * 1.8, y + Math.sin(yaw) * 1.8, groundZ + 7.42);
+    const why = occupancy?.blocked(x, y, 0) ? "lamp in a lane" : roads.blocked(x, y, 0) ? "lamp on a mapped road" : null; // as other furniture
+    if (why) { omitted[why] = (omitted[why] ?? 0) + 1; continue; }
+    // Mapped direction first; else toward the nearest lane, else the nearest mapped road (assumed).
+    const near = occupancy?.nearest(x, y, 25) ?? roads.nearest(x, y, 25);
+    const yaw = lamp.yaw ?? (near && near.distance > 0.3 ? Math.atan2(near.y - y, near.x - x) : 0);
+    const z = ground(x, y) + lift(x, y), s = lamp.height ? lamp.height / STREETLIGHT_TOP_M : 1;
+    pushInstance(instances.streetlight, x, y, z, yaw, s, s, s, [1, 1, 1]);
+    lamps.push(x + Math.cos(yaw) * 1.8 * s, y + Math.sin(yaw) * 1.8 * s, z + 7.42 * s);
   }
   return {
     instances: Object.fromEntries(Object.entries(instances).map(([kind, list]) => [kind, new Float32Array(list)])),
-    lamps: new Float32Array(lamps),
+    lamps: new Float32Array(lamps), omitted,
   };
 }
 
@@ -661,20 +503,21 @@ export class PropSystem {
     for (const kind of KIND_NAMES) {
       const array = data.instances?.[kind];
       if (!array?.length) continue;
+      const spec = KINDS[kind];
       for (let o = 0; o < array.length; o += 16) {
         const x = array[o], y = array[o + 1], z = array[o + 2];
         const chunk = chunkFor(x, y);
         (chunk.lists[kind] ??= []).push(o);
-        const extent = Math.max(array[o + 4], array[o + 5]) * (kind === "building" ? 0.75 : 2.2);
+        const extent = Math.max(array[o + 4], array[o + 5]) * 2.2;
         chunk.minX = Math.min(chunk.minX, x - extent); chunk.maxX = Math.max(chunk.maxX, x + extent);
         chunk.minY = Math.min(chunk.minY, y - extent); chunk.maxY = Math.max(chunk.maxY, y + extent);
         chunk.minZ = Math.min(chunk.minZ, z);
-        chunk.maxZ = Math.max(chunk.maxZ, z + (kind === "building" ? array[o + 6] : 10 * array[o + 6]));
+        chunk.maxZ = Math.max(chunk.maxZ, z + 10 * array[o + 6]);
       }
       total += array.length / 16;
-      const lods = KINDS[kind].make().map(template => new InstancedModel(this.gl, this.programs, template));
+      const lods = spec.make().map(template => new InstancedModel(this.gl, this.programs, template));
       this.models.set(kind, lods);
-      if (KINDS[kind].glow) this.glows.set(kind, lods[0].shareInstances(KINDS[kind].glow));
+      if (spec.glow) this.glows.set(kind, lods[0].shareInstances(spec.glow));
       this.staging.set(kind, lods.map(() => new Float32Array(array.length)));
       this.fill.set(kind, lods.map(() => 0));
     }
@@ -707,7 +550,8 @@ export class PropSystem {
   }
 
   // Frustum culling per chunk and distance LOD; GPU buffers are refilled only when the visible set changes.
-  update(viewProj, eye, lodScale) {
+  // spread: more than 1 for a longer lens than the views have (sensor-camera.js).
+  update(viewProj, eye, lodScale, spread = 1) {
     const m = viewProj;
     let signature = 7;
     for (let c = 0; c < this.chunks.length; c++) {
@@ -718,7 +562,7 @@ export class PropSystem {
       if (cw < -radius) continue;
       const px = m[0] * cx + m[4] * cy + m[8] * cz + m[12];
       const py = m[1] * cx + m[5] * cy + m[9] * cz + m[13];
-      const margin = Math.max(cw, 0) * 1.15 + radius * 2.2;
+      const margin = Math.max(cw, 0) * 1.15 + radius * 2.2 * spread;
       if (Math.abs(px) > margin || Math.abs(py) > margin) continue;
       const distance = Math.max(0, Math.hypot(cx - eye[0], cy - eye[1], cz - eye[2]) - radius);
       chunk.distance = distance;
@@ -785,7 +629,7 @@ export class PropSystem {
           i--;
         }
         distances[i] = d;
-        out[i * 4] = lamps[o]; out[i * 4 + 1] = lamps[o + 1]; out[i * 4 + 2] = lamps[o + 2]; out[i * 4 + 3] = 22;
+        out[i * 4] = lamps[o]; out[i * 4 + 1] = lamps[o + 1]; out[i * 4 + 2] = lamps[o + 2]; out[i * 4 + 3] = 32;
       }
     }
     return count;

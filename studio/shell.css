@@ -1,0 +1,284 @@
+/* The city-builder shell (js/ui/shell.js): the scene fills the window, a toolbar band sits under it, one tray opens above the toolbar,
+   the selected thing gets a floating card, and charts and tables are full pages. Uses the variables of studio.css. */
+:root { --tray-w: 420px; --float: #171d23f5; --shadow: 0 12px 34px #04080ccc; }
+.icon { display: block; flex: none; }
+
+.layout { --top: 0px; position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.stage { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; position: relative; }
+
+/* header: a solid bar on the start page and the full screens; over a running scene it floats and the scene takes the whole window */
+.topbar { gap: 12px; padding: 8px 12px; min-height: 52px; }
+.topbar button { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; white-space: nowrap; }
+body:not(.is-start):has(.layout:not(.no-source, .is-builder, .is-region-map, .is-map-home)) .topbar {
+  position: absolute; inset: 0 0 auto 0; z-index: 4; background: none; border: none; pointer-events: none;
+}
+body:not(.is-start):has(.layout:not(.no-source, .is-builder, .is-region-map, .is-map-home)) .topbar > * { pointer-events: auto; }
+body:not(.is-start):has(.layout:not(.no-source, .is-builder, .is-region-map, .is-map-home)) .layout { --top: var(--head-h, 52px); }
+body:not(.is-start):has(.layout:not(.no-source, .is-builder, .is-region-map, .is-map-home)) :is(.brand, .source-info, .top-status .pill) {
+  background: var(--float); border: 1px solid var(--line); border-radius: 8px; padding: 3px 10px; min-height: 36px;
+}
+body:not(.is-start):has(.layout:not(.no-source, .is-builder, .is-region-map, .is-map-home)) .source-info { flex: 0 1 auto; margin-right: auto; }
+.top-status { margin-left: auto; align-items: center; }
+#backToScene { display: none !important; }
+body:has(.layout.is-builder, .layout.is-region-map) #backToScene:not([hidden]) { display: inline-flex !important; }
+
+/* toolbar band */
+.transport { position: relative; z-index: 7; flex: none; min-width: 0; display: grid; gap: 4px; padding: 6px 12px 8px; background: var(--panel); border-top: 1px solid var(--line); }
+.dock-row { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 16px; }
+.tool-nav { display: flex; gap: 2px; }
+.tool-nav button { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; width: 62px; min-height: 52px;
+  padding: 4px 2px; background: transparent; border-color: transparent; border-radius: 9px; font-size: 12px; color: var(--muted); }
+.tool-nav button .icon { width: 22px; height: 22px; color: #b3d8de; }
+/* the open tool: filled, and a bar that points up at its tray */
+.tool-nav button[aria-expanded="true"] { background: #213e3b; border-color: #6fb5a8; color: var(--green); }
+.tool-nav button[aria-expanded="true"] .icon { color: var(--green); }
+.tool-nav button[aria-expanded="true"]::before { content: ""; position: absolute; top: -8px; left: 14px; right: 14px; height: 3px; border-radius: 0 0 3px 3px; background: var(--green); }
+.dock-row .transport-actions { flex: 1; min-width: 0; justify-content: space-between; }
+.playback-controls button { display: inline-flex; align-items: center; justify-content: center; }
+.layout.no-source .timeline, .layout.no-source .transport-actions { display: none; }
+body.is-start :is(.transport, .status-strip, .camera-bar, .selection-card) { display: none !important; }
+.layout:is(.is-map-home, .is-region-map, .is-builder) :is(.tray, .status-strip, .selection-card) { display: none; }
+
+/* tray: one compact box above its button */
+.tray { position: absolute; z-index: 8; left: var(--tray-x, 8px); bottom: calc(var(--dock-h, 90px) + 8px); width: min(var(--tray-w), calc(100% - 16px));
+  max-height: min(600px, var(--tray-max, 100%), calc(100% - var(--dock-h, 90px) - var(--top) - 16px)); display: flex; flex-direction: column; min-height: 0;
+  background: var(--float); border: 1px solid var(--control-line); border-radius: 12px; box-shadow: var(--shadow); }
+/* without a scene the band is short and the tray may be tall */
+.layout.no-source .tray { max-height: calc(100% - var(--dock-h, 70px) - 16px); }
+.drawer-heading { display: flex; flex-shrink: 0; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 8px 6px 14px; }
+.drawer-heading h2 { margin: 0; font-size: 15px; font-weight: 700; }
+.icon-button { display: inline-grid; place-items: center; width: 34px; height: 34px; padding: 0; background: transparent; }
+.tray .tabs { position: static; display: flex; flex-wrap: wrap; flex-shrink: 0; margin: 0 12px; gap: 3px; }
+.tray .tabs[hidden] { display: none; }
+.tray .tabs button { flex: 1; min-width: 0; }
+.tabs button[data-other="true"] { display: none; }
+.tray .tab-help { flex-shrink: 0; margin: 6px 14px; }
+.tray-body { flex: 1; min-height: 0; overflow: hidden auto; padding: 0 14px 14px; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #485963 transparent; }
+.tray .form-actions { background: #171d23; }
+.place-entries { display: flex; gap: 6px; margin: 4px 0 8px; }
+.place-entries button, .wide-entry { flex: 1; min-height: 40px; }
+.wide-entry { width: 100%; margin: 4px 0 10px; }
+.place-entries button[aria-pressed="true"], .wide-entry[aria-pressed="true"] { border-color: var(--green); color: var(--green); }
+#eventPanel .events { max-height: 260px; }
+.page-entry { display: block; width: 100%; margin: 0 0 6px; }
+.page-entry strong { font-size: 14px; }
+
+/* status strip and its card */
+.status-strip { position: absolute; z-index: 3; left: 12px; top: calc(var(--top) + 6px); display: grid; gap: 6px; justify-items: start; max-width: calc(100% - 24px); }
+.status-strip[hidden] { display: none; }
+#statusButton { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; background: var(--float); font-variant-numeric: tabular-nums; }
+#statusButton .icon { width: 16px; height: 16px; transition: transform 120ms; }
+#statusButton[aria-expanded="true"] .icon { transform: rotate(90deg); }
+.status-card { width: min(320px, 100%); max-height: calc(100dvh - var(--head-h, 52px) - var(--dock-h, 90px) - 70px); overflow: auto; padding: 2px 12px 8px;
+  background: var(--float); border: 1px solid var(--control-line); border-radius: 12px; box-shadow: var(--shadow); }
+.status-card[hidden] { display: none; }
+.status-card h3 { margin-top: 10px; }
+.trust-note, .card-note { margin: 8px 0 0; font-size: 12px; line-height: 1.5; color: var(--orange); }
+
+/* selection card */
+.selection-card { position: fixed; z-index: 6; width: 290px; max-height: min(420px, 52dvh); display: flex; flex-direction: column; padding: 0 12px 8px;
+  background: var(--float); border: 1px solid var(--control-line); border-radius: 12px; box-shadow: var(--shadow); }
+.selection-card[hidden] { display: none; }
+.card-head { display: flex; align-items: center; gap: 8px; justify-content: space-between; padding: 6px 0 4px; cursor: move; touch-action: none; }
+.card-head h2 { margin: 0; font-size: 14px; overflow-wrap: anywhere; }
+.selection-card #selectedBody { flex: 1; min-height: 0; overflow: auto; }
+/* A vehicle's card: three lines that never give way to what is opened under them. */
+.selection-card.is-glance { overflow-y: auto; }
+.selection-card.is-glance > * { flex-shrink: 0; }
+.selection-card.is-glance #selectedBody { flex: 0 0 auto; }
+.card-actions { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
+.card-actions:empty { display: none; }
+.card-actions > select { flex: 1 1 100%; }
+.card-types { display: flex; gap: 12px; flex-wrap: wrap; }
+.card-types .check { margin: 2px 0; }
+.card-note { margin-top: 6px; }
+
+/* full pages */
+.page, .experiment-results { position: fixed; z-index: 20; inset: 0; display: flex; flex-direction: column; min-height: 0; background: var(--base); }
+.page[hidden], .experiment-results[hidden] { display: none; }
+.experiment-results { z-index: 21; }
+.page-head { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 14px; padding: 8px 14px; background: var(--panel); border-bottom: 1px solid var(--line); }
+.page-head h2 { margin: 0; font-size: 17px; }
+.page-head .trust-note, .exr-head .trust-note { margin: 0; flex-basis: 100%; }
+.page-back, .experiment-results .exr-close { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; font-size: 13px; }
+.page-body { flex: 1; min-height: 0; overflow: auto; padding: 8px 16px 24px; }
+.page-panel { max-width: 960px; margin: 0 auto; }
+#panel-library .lib-tree { max-height: 40vh; }
+
+/* things on the scene that must clear the floating header */
+.camera-bar { left: auto; right: 12px; top: calc(var(--top) + 6px); justify-content: flex-end; }
+.hud { top: calc(var(--top) + 52px); }
+.driving-hud { top: calc(var(--top) + 52px); }
+.toast { z-index: 30; top: calc(var(--top) + 56px); }
+#sitePreviewDock { top: calc(var(--top) + 10px); }
+/* A preview over a running scene: the scene's own controls stand aside, or they lie on its 執行場景. */
+.layout:has(#sitePreviewDock:not([hidden])) :is(.status-strip, .camera-bar, .selection-card) { display: none; }
+.static-note { top: calc(var(--top) + 52px); }
+.look-loading { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(var(--dock-h, 90px) + 8px); z-index: 2; padding: 4px 12px; border-radius: 12px;
+  background: #14212be8; border: 1px solid #47606c; font-size: 12px; white-space: nowrap; pointer-events: none; }
+.viewport:has(.empty:not([hidden])) .look-loading { display: none; }
+/* a replay being opened is said even over the empty start */
+.viewport .stage-note.look-loading:not([hidden]) { display: block; z-index: 31; bottom: calc(var(--dock-h, 90px) + 40px); }
+/* the preview's map and its 執行場景 stand beside the form's tray, not under it */
+@media (min-width: 701px) { .layout[data-tray="place"] #sitePreviewDock { left: calc(var(--tray-w) + 24px); } }
+
+/* narrow desktops: the header and the camera buttons take two rows */
+@media (max-width: 1180px) {
+  .status-strip { top: calc(var(--top) + 6px); }
+  .camera-bar { max-width: calc(100% - 340px); }
+  .hud, .driving-hud { top: calc(var(--top) + 96px); }
+}
+@media (max-width: 860px) { .brand h1 { display: none; } }
+
+/* phone: the same toolbar; trays and cards are sheets that stop at the toolbar */
+@media (max-width: 700px) {
+  .topbar { flex-wrap: nowrap; gap: 4px; padding: 6px 8px; min-height: 0; }
+  .source-info .source-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .brand, .top-status #perfSummary { display: none; }
+  .top-status { gap: 0; }
+  #serverStatus { font-size: 10px; max-width: 120px; overflow: hidden; text-overflow: ellipsis; }
+  .topbar #homeButton span:last-child, .topbar #backToScene span:last-child { font-size: 12px; }
+  .source-info { flex: 1; min-width: 0; gap: 4px; }
+  .source-info .badge { font-size: 11px; padding-inline: 4px; }
+  .source-name { font-size: 12px; }
+
+  .transport { padding: 4px 6px 6px; }
+  .dock-row { flex-direction: column-reverse; align-items: stretch; gap: 4px; }
+  .tool-nav { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0; }
+  .tool-nav button { width: auto; min-height: 50px; font-size: 11px; }
+  .tool-nav button[aria-expanded="true"]::before { top: -5px; }
+  .dock-row .transport-actions { flex-wrap: wrap; gap: 4px; }
+  .playback-controls button { min-width: 36px; padding-inline: 4px; }
+  .transport-actions, .playback-controls, .transport-tools, .run-box { column-gap: 3px; }
+  .transport-tools button { padding-inline: 6px; }
+  .run-box input { width: 52px; padding-inline: 5px; }
+  .transport :is(button, select, input[type="number"]) { min-height: 36px; }
+  .transport select { padding-inline: 4px; }
+  .transport .timeline-marker { width: 22px; }
+
+  .tray { left: 0; right: 0; width: auto; bottom: var(--dock-h, 150px); max-height: min(54dvh, var(--tray-max, 100%), calc(100% - var(--dock-h, 150px) - var(--top))); border-radius: 14px 14px 0 0; }
+  .layout.no-source .tray { max-height: calc(100% - var(--dock-h, 70px) - 8px); }
+  /* with an event chosen, the tray leaves the scene above it room to show it */
+  .tray:has(.event-detail:not([hidden])) { max-height: min(40dvh, var(--tray-max, 100%)); }
+  .tray:has(.event-detail:not([hidden])) #eventPanel { min-height: 0; }
+  .status-card { max-height: 40dvh; }
+  .camera-bar { left: 8px; right: 8px; width: auto; max-width: none; top: calc(var(--top) + 46px); justify-content: flex-start; row-gap: 4px; }
+  .camera-bar button { padding: 4px 6px; font-size: 12px; white-space: nowrap; }
+  /* One row over the picture: the views are behind 視角, which names the one in use; 取景 and 「?」 stay at hand. */
+  #cameraMenu { display: block; }
+  .camera-bar button { min-height: 44px; min-width: 44px; }
+  .camera-bar:not(.is-open) :is([data-camera], .driving-cameras) { display: none; }
+  .camera-bar .camera-group { display: contents; }
+  .camera-bar:not(.is-open) .driving-cameras { display: none; }
+  .camera-bar.is-open::before { content: ""; order: 1; flex-basis: 100%; }
+  .camera-bar.is-open [data-camera] { order: 2; flex: 1 0 calc(33% - 4px); }
+  .hud, .driving-hud { top: calc(var(--top) + 110px); }
+  .static-note { top: calc(var(--top) + 110px); font-size: 11px; }
+  /* A connection that is well needs no words in a narrow header; one that is not keeps them. */
+  #serverStatus.ok { display: none; }
+  /* The sheet of a vehicle: three lines, its buttons, and the fold; × closes it, so there is no second button for that. */
+  .selection-card.is-sheet #selectionActions button.deselect { display: none; }
+  .selection-card.is-sheet :is(button, select, summary) { min-height: 44px; min-width: 44px; }
+  .selection-card.is-sheet { left: 0; right: 0; width: auto; max-height: 34dvh; }
+  .selection-card.is-sheet[data-side="bottom"] { bottom: var(--dock-h, 150px); border-radius: 14px 14px 0 0; }
+  .selection-card.is-sheet[data-side="top"] { top: var(--card-top, var(--head-h, 52px)); border-radius: 14px; }
+  /* Speed, state and reason are never squeezed away by the buttons under them; an opened list of details scrolls instead. */
+  .selection-card.is-sheet #selectedBody { flex: 0 0 auto; }
+  /* The sheet is capped so that the car stays in view; an opened list of details is reached by scrolling the sheet. */
+  .selection-card.is-sheet { overflow-y: auto; }
+  .selection-card.is-sheet > * { flex-shrink: 0; }
+  .selection-card.is-sheet:has(.card-details[open]) { max-height: 52dvh; }
+  /* Closed, 詳細資料 and the buttons share a row, so that the sheet leaves the car in view. */
+  .selection-card.is-sheet.is-glance .card-details:not([open]) summary { width: max-content; line-height: 44px; }
+  .selection-card.is-sheet.is-glance { padding-bottom: 4px; }
+  .selection-card.is-sheet.is-glance .card-head { padding: 0; }
+  .selection-card.is-sheet.is-glance #selectedBody { margin-top: -8px; }
+  .selection-card.is-sheet.is-glance #selectedBody dl.kv { margin: 0 52px 0 0; grid-template-columns: repeat(2, max-content 1fr); row-gap: 2px; }
+  .selection-card.is-sheet.is-glance .card-details { margin-top: 0; }
+  .selection-card.is-sheet.is-glance .card-note { margin: 0; }
+  .selection-card.is-sheet.is-glance .card-details:not([open], [hidden]) + #selectionActions { align-self: flex-end; width: max-content; margin-top: -44px; }
+  .selection-card .card-head { cursor: default; }
+  /* one sheet at a time on a small screen */
+  .layout[data-tray]:not([data-tray=""]) .selection-card { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .icon { transition: none !important; } }
+/* the traffic tray has one tool and it is on as long as the tray is open, so its button would only repeat the tab */
+[data-tools="traffic"] > .tool-group:not(.tool-reset) { display: none; }
+
+/* the service pill's text sits in the middle of its box; a long file name wraps */
+.top-status .pill { display: inline-flex; align-items: center; justify-content: center; }
+.exr-head > * { min-width: 0; max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+
+/* Driving one car at a real place (js/ui/drive-ui.js) */
+.drive-entry { position: absolute; z-index: 5; left: 12px; bottom: 44px; min-height: 38px; }
+.drive-panel { position: absolute; z-index: 5; right: 12px; top: calc(var(--top) + 52px); width: 290px; max-height: calc(100% - var(--top) - 64px); overflow: auto;
+  padding: 10px 12px; background: var(--float); border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--shadow); font-size: 13px; }
+.drive-panel h3 { margin: 0; font-size: 14px; }
+.drive-panel label { display: grid; gap: 2px; margin: 6px 0; }
+.drive-panel select { width: 100%; min-width: 0; background: var(--panel-2); border: 1px solid var(--line); border-radius: 6px; padding: 4px; }
+.drive-panel label.drive-check { display: flex; gap: 6px; align-items: flex-start; font-size: 12px; }
+.drive-panel .kv { margin: 8px 0; }
+.drive-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.drive-who { margin: 6px 0; color: var(--muted); }
+.drive-who.manual, .drive-slow { color: var(--orange); }
+.drive-end { margin: 6px 0; font-weight: 700; }
+.drive-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.drive-actions button { flex: 1; white-space: nowrap; }
+/* Start, save and leave stay in sight however long the rest of the panel is. */
+.drive-panel > .drive-actions:last-child { position: sticky; bottom: -10px; margin-bottom: -10px; padding: 6px 0 10px; background: var(--panel); }
+/* As small as what it holds, in the lower left corner: the road ahead stays free. */
+.drive-controls { position: absolute; z-index: 5; left: 12px; bottom: 12px; display: flex; flex-wrap: wrap; justify-content: center;
+  align-items: center; gap: 4px; width: max-content; max-width: min(460px, calc(100% - 24px)); padding: 6px; background: var(--float); border: 1px solid var(--line);
+  border-radius: 12px; box-shadow: var(--shadow); touch-action: none; user-select: none; }
+.drive-controls button { min-height: 34px; min-width: 40px; }
+.drive-controls .drive-pedal { min-width: 64px; touch-action: none; }
+.drive-group { display: contents; }
+.drive-group[hidden] { display: none; }
+.drive-wheel .drive-pedal { flex: 0 0 86px; min-height: 56px; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.drive-violations { margin: 6px 0; padding-left: 18px; color: #ffa568; font-weight: 700; }
+.drive-target { display: flex; align-items: center; gap: 4px; }
+.drive-target output { min-width: 66px; text-align: center; font-weight: 700; }
+.drive-lanes { order: 2; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px; flex-basis: 100%; }
+#driveHandBack { order: 1; }
+/* The line under the lane buttons takes the box's width and never makes the box wider. */
+.drive-says { width: 0; min-width: 100%; text-align: center; font-size: 12px; }
+.drive-says:empty { display: none; }
+.drive-entry[hidden], .drive-panel[hidden], .drive-controls[hidden] { display: none; }
+body.is-start :is(.drive-entry, .drive-panel, .drive-controls), .layout:is(.is-map-home, .is-region-map, .is-builder) :is(.drive-entry, .drive-panel, .drive-controls) { display: none; }
+/* The panel takes the right side: the camera bar stays above it, and the speed read-out keeps the left. */
+.viewport.is-manual-drive .scale-bar { display: none; }
+@media (max-width: 700px) {
+  .drive-panel { left: 8px; right: 8px; width: auto; top: calc(var(--top) + 134px); max-height: 30%; }
+  .viewport.is-manual-drive .driving-hud { display: none; }
+}
+/* A drive with the help card open: the card stands above the button that starts one. */
+.viewport:has(> .drive-entry:not([hidden])) .help-card { bottom: 92px; }
+.drive-strip[hidden] { display: none; }
+/* A phone while driving (js/ui/drive-ui.js sets these classes): the road, a line above, the thumbs below. */
+body.is-phone-driving:not(.show-menu) :is(.topbar, .transport, .status-strip, .camera-bar, .driving-hud, .hud, .scale-bar, .help-card, .static-note) { display: none !important; }
+body.is-phone-driving:not(.show-menu) .layout { --top: 0px !important; }
+.drive-strip { position: absolute; z-index: 6; left: 6px; right: 6px; top: calc(var(--top) + 6px); display: flex; align-items: center; gap: 6px; padding: 4px 6px;
+  background: var(--float); border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--shadow); font-size: 13px; }
+.drive-strip button { min-width: 44px; min-height: 44px; flex: none; }
+.drive-strip-says { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 8px; line-height: 1.25; }
+.drive-strip-says strong { font-size: 24px; margin-right: -6px; }
+.drive-light.red, .drive-light.flashing_red { color: #ff7b6b; font-weight: 700; }
+.drive-light.green { color: #7fe0a0; }
+.drive-light.yellow, .drive-light.red_yellow, .drive-light.flashing_yellow { color: #ffd166; }
+.drive-warn { color: var(--orange); font-weight: 700; }
+body.show-menu .drive-strip { top: calc(var(--top) + 126px); } /* under the camera buttons, which take two rows upright */
+body.is-phone-driving .drive-panel { left: 6px; right: 6px; width: auto; top: calc(var(--top) + 64px); max-height: calc(100% - var(--top) - 190px); z-index: 7; } /* above the thumbs */
+body.is-phone-driving .drive-controls { left: 0; right: 0; bottom: 8px; width: auto; max-width: none; padding: 0 8px; background: none; border: 0; box-shadow: none; pointer-events: none; }
+body.is-phone-driving .drive-controls :is(button, .drive-target, .drive-says) { pointer-events: auto; background-color: var(--float); }
+body.is-phone-driving .drive-controls button { min-height: 44px; min-width: 44px; }
+body.is-phone-driving .drive-wheel .drive-pedal { flex: 0 0 calc(25% - 8px); max-width: 104px; min-height: 76px; font-size: 16px; }
+body.is-phone-driving #drive-brake-hold { margin-left: auto; }
+body.is-phone-driving .drive-says { flex-basis: 100%; min-width: 0; border-radius: 6px; }
+@media (max-height: 500px) and (min-width: 701px) {
+  body.is-phone-driving .drive-panel { left: auto; width: 320px; }
+  body.show-menu .drive-strip { top: calc(var(--top) + 46px); }
+  body.is-phone-driving .drive-controls { justify-content: flex-start; }
+}
+.card-details { margin-top: 6px; font-size: 12px; overflow-wrap: anywhere; }
+.card-details summary { cursor: pointer; color: var(--muted); }
+.drive-picture { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 6px 0; }

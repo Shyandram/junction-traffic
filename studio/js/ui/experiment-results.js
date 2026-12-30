@@ -1,10 +1,14 @@
 // Results view of one experiment, laid over the 3D view: warnings, a plot of one metric against one varied parameter,
 // a table with one row per design point and, per row, the individual runs with their provenance.
 // Everything that came from the server is inserted as text (el() uses textContent); only plotSvg builds markup, and it escapes.
+import { failureLine } from "./site-snapshot.js";
 import { el } from "./forms.js";
+import { TRUST_NOTE } from "./icons.js";
+import { metricLabel, paramLabel } from "./metric-labels.js";
 import { SOURCE_LABELS, formatNumber, plotSvg } from "./experiment-plot.js";
 import { diffBarsSvg, distributionSvg, heatmapSvg, svgDownloadHref } from "./experiment-charts.js";
 import { SERIES_KEYS, timeSeriesSvg } from "./experiment-timeseries.js";
+import { localResults, speedUnit } from "../units.js";
 
 const POLL_MS = 2000;
 const PAGE = 2000;
@@ -40,7 +44,7 @@ async function fetchExperiment(id, { withRuns, baseline = null, metric = null })
 const halfWidth = ci95 => (Array.isArray(ci95) && ci95.length === 2 ? (ci95[1] - ci95[0]) / 2 : null);
 
 // "k = v, k2 = v2" for the swept parameters of a design point; the point number when nothing is swept.
-const pointLabel = (point, varied) => (varied.length ? varied.map(key => `${key} = ${valueText(point?.values?.[key])}`).join("，") : `設計點 ${point?.design_point ?? "—"}`);
+const pointLabel = (point, varied, labelOf) => (varied.length ? varied.map(key => `${labelOf(key)} = ${valueText(point?.values?.[key])}`).join("，") : `設計點 ${point?.design_point ?? "—"}`);
 
 const valueText = value => (typeof value === "string" ? value : JSON.stringify(value));
 
@@ -62,6 +66,26 @@ const short = (hash, length) => (hash ? String(hash).slice(0, length) : "—");
 const versionText = version => `src ${short(version?.source_sha256, 8)} · native ${version?.native_core_sha256 ? short(version.native_core_sha256, 8) : "未使用"}`
   + (version?.core_cli_sha256 ? ` · cli ${short(version.core_cli_sha256, 8)}` : "");
 
+// What a run is about, in the order shown: the first name the results have is the measure.
+export const HEADLINES = [
+  { label: "走完的車", unit: "輛", means: "開到路線終點、離開場景", names: ["flow.finished", "run.despawns_by_reason.route_completed.count", "traffic.completed_count", "completed"] },
+  { label: "沒能進場", unit: "輛", means: "入口一直是滿的，到結束都沒開進來", names: ["flow.not_entered", "pending"] },
+  { label: "停超過 3 分鐘", unit: "輛", means: "結束時還停著，而且已經停超過 3 分鐘", names: ["flow.stuck_at_end"] },
+  { label: "事故", unit: "起", means: "互相接觸的一串車算 1 起", names: ["flow.incidents", "traffic.incident_count"] },
+  { label: "嚴重碰撞", unit: "次", means: "依模型的嚴重度分級", names: ["contacts.severe"] },
+  { label: "輕度碰撞", unit: "次", means: "依模型的嚴重度分級", names: ["contacts.minor"] },
+  { label: "平均旅行時間", unit: "秒", means: "走完的車從進場到離場", names: ["run.despawns_by_reason.route_completed.travel_time_mean_s", "traffic.travel_time_mean_s", "meanTravel"] },
+  { label: "平均延滯", unit: "秒", means: "比照自己想開的速度多花的時間", names: ["traffic.delay_mean_s"] },
+];
+// What a column's numbers are over; the runs that gave none are said with it.
+const countedText = point => [point.n > 1 ? `${point.n} 次的平均` : point.n === 1 ? "1 次的結果" : "沒有完成的執行",
+  point.failed ? `失敗 ${point.failed} 次` : "", point.timeout ? `逾時 ${point.timeout} 次` : ""].filter(Boolean).join("，");
+
+export const headlines = names => HEADLINES.flatMap(item => {
+  const name = item.names.find(one => names.includes(one));
+  return name ? [{ ...item, name }] : [];
+});
+
 // The first metric whose mean differs between design points (only points with finished runs count): a metric that is
 // the same everywhere draws a flat line. Falls back to the first name.
 export function defaultMetric(points, names) {
@@ -71,8 +95,9 @@ export function defaultMetric(points, names) {
 }
 
 export class ExperimentResults {
-  constructor(host, { onOpenReplay, toast }) {
+  constructor(host, { onOpenReplay, getCountry = () => null, toast }) {
     this.host = host;
+    this.getCountry = getCountry;
     this.onOpenReplay = onOpenReplay;
     this.toast = toast;
     this.id = null;
@@ -98,6 +123,10 @@ export class ExperimentResults {
     this.build();
   }
 
+  // The plain name of a swept setting, from the scene this experiment ran.
+  // A field's label may explain what leaving it empty does; a table heading does not need that half.
+  paramName = key => (this.data?.experiment.names?.[key] ?? paramLabel(key, this.data?.experiment.target)).split("；")[0];
+
   build() {
     this.title = el("h2", { class: "exr-title" });
     this.status = el("span", { class: "exp-status" });
@@ -107,7 +136,7 @@ export class ExperimentResults {
     this.jsonl = el("a", { class: "button-link", text: "下載 JSON", download: "" });
     this.repro = el("a", { class: "button-link exr-repro", text: "重現紀錄", download: "", title: "repro.json：程式版本、參數、種子、環境與各次重播雜湊" });
     this.exportAll = el("a", { class: "button-link exr-export", text: "匯出全部", download: "", title: "experiment-export.json：設計、重現紀錄、摘要統計與各次執行" });
-    this.close = el("button", { type: "button", class: "exr-close", "aria-label": "關閉結果", text: "×", onclick: () => this.hide() });
+    this.close = el("button", { type: "button", class: "exr-close", "aria-label": "關閉結果", text: "← 返回", onclick: () => this.hide() });
     this.warnings = el("div", { class: "exr-warnings" });
     this.note = el("p", { class: "hint exr-note", role: "status" });
     this.search = el("input", { type: "search", class: "exr-search", "aria-label": "搜尋量測值", placeholder: "搜尋量測值",
@@ -153,10 +182,12 @@ export class ExperimentResults {
       this.seriesSeedField = el("label", { class: "field", hidden: true }, el("span", {}, "種子"), this.seriesSeedSelect));
     this.plotHost = el("div", { class: "exr-plot" });
     this.tableHost = el("div", { class: "exr-table-wrap" });
-    this.body = el("div", { class: "exr-body" }, this.warnings, this.note, this.controls, this.plotHost, this.tableHost);
+    this.headline = el("div", { class: "exr-headline" });
+    this.more = el("details", { class: "exr-more" }, el("summary", { text: "其他量測值", onclick: () => { this.moreFor = this.id; } }), this.controls, this.plotHost, this.tableHost);
+    this.body = el("div", { class: "exr-body" }, this.warnings, this.note, this.headline, this.more);
     this.host.append(
       el("header", { class: "exr-head" }, this.title, this.status, this.progress, this.badge,
-        el("span", { class: "exr-spacer" }), this.csv, this.jsonl, this.repro, this.exportAll, this.close),
+        el("span", { class: "exr-spacer" }), this.csv, this.jsonl, this.repro, this.exportAll, this.close, el("p", { class: "trust-note", text: TRUST_NOTE }), this.exportUnits = el("p", { class: "hint exr-units" })),
       this.body);
     this.host.addEventListener("keydown", event => {
       if (event.key === "Escape") this.hide();
@@ -178,6 +209,9 @@ export class ExperimentResults {
       this.filter = "";
       this.search.value = "";
       this.expanded.clear();
+      this.moreFor = null;
+      this.more.open = false;
+      this.headline.replaceChildren();
       this.metricSignature = this.xSignature = this.chartSignature = this.baselineSignature = this.seedSignature = "";
       this.title.textContent = "載入中…";
       this.status.textContent = "";
@@ -261,12 +295,24 @@ export class ExperimentResults {
     const names = summary.metricNames ?? [];
     // Until the user picks a metric the default follows the data (it may only start to vary as runs finish);
     // after that polling keeps the choice.
-    if (!this.metricChosen || !names.includes(this.metricName)) this.metricName = defaultMetric(summary.points, names);
+    if (!this.metricChosen || !names.includes(this.metricName)) {
+      // Among what a run is about: the one that differs between design points, else the first. Else any measure.
+      const main = headlines(names).map(item => item.name);
+      const first = defaultMetric(summary.points, main);
+      const varies = name => new Set(summary.points.map(point => point.metrics?.[name]?.mean)).size > 1;
+      this.metricName = first && (varies(first) || summary.points.length < 2) ? first : first ?? defaultMetric(summary.points, names);
+    }
     const varied = variedKeys(summary.points);
     if (!varied.includes(this.xKey)) this.xKey = varied[0] ?? null;
     // The control point the design named, until the user picks one.
     if (!this.baselineChosen) this.baseline = Number.isInteger(experiment.design?.baseline) ? experiment.design.baseline : null;
     this.renderMetricSelect();
+    // A sweep's charts are what it was run for; otherwise the measures above say it.
+    // Decided once there is something to say (measures, or an experiment that ended without any), unless the reader has.
+    if (this.moreFor !== this.id && (names.length || experiment.status !== "running")) {
+      this.moreFor = this.id;
+      this.more.open = varied.length > 0 || !headlines(names).length;
+    }
     this.renderXSelect(varied);
     this.renderChartControls(summary.points, varied);
     this.renderBody();
@@ -290,6 +336,11 @@ export class ExperimentResults {
       if (this.seriesSeed !== null) this.seriesSeedSelect.value = String(this.seriesSeed);
     }
     this.seriesKeyField.hidden = this.seriesSeedField.hidden = this.chart !== "series";
+    const unit = speedUnit(this.countryShown());
+    for (const option of this.seriesKeySelect.children) {
+      const spec = SERIES_KEYS[option.value];
+      if (spec?.unit === "km/h") option.textContent = `${spec.label}（${unit}）`;
+    }
     const chartSignature = JSON.stringify([charts, this.chart]);
     if (chartSignature !== this.chartSignature) {
       this.chartSignature = chartSignature;
@@ -300,7 +351,7 @@ export class ExperimentResults {
     if (baselineSignature !== this.baselineSignature) {
       this.baselineSignature = baselineSignature;
       this.baselineSelect.replaceChildren(el("option", { value: "", text: "（不指定）" }),
-        ...points.map(point => el("option", { value: String(point.design_point), text: `設計點 ${point.design_point}：${pointLabel(point, varied)}` })));
+        ...points.map(point => el("option", { value: String(point.design_point), text: `設計點 ${point.design_point}：${pointLabel(point, varied, this.paramName)}` })));
       this.baselineSelect.value = this.baseline === null ? "" : String(this.baseline);
     }
     // One design point has nothing to compare against.
@@ -348,13 +399,13 @@ export class ExperimentResults {
     const names = this.data?.summary.metricNames ?? [];
     const needle = this.filter.trim().toLowerCase();
     const shown = names.filter(name => name === this.metricName
-      || !needle || `${name} ${this.sourceOf(name) ?? ""}`.toLowerCase().includes(needle));
+      || !needle || `${metricLabel(name)} ${name} ${this.sourceOf(name) ?? ""}`.toLowerCase().includes(needle));
     const signature = JSON.stringify([shown, this.metricName]);
     if (signature === this.metricSignature) return;
     this.metricSignature = signature;
     this.metricSelect.replaceChildren(...shown.map(name => {
       const source = this.sourceOf(name);
-      return el("option", { value: name, text: source ? `${name}・${source}` : name });
+      return el("option", { value: name, title: name, text: source ? `${metricLabel(name)}・${source}` : metricLabel(name) });
     }));
     if (this.metricName !== null) this.metricSelect.value = this.metricName;
     this.controls.hidden = !names.length;
@@ -364,7 +415,7 @@ export class ExperimentResults {
     const signature = JSON.stringify([varied, this.xKey]);
     if (signature !== this.xSignature) {
       this.xSignature = signature;
-      this.xSelect.replaceChildren(...varied.map(key => el("option", { value: key, text: key })));
+      this.xSelect.replaceChildren(...varied.map(key => el("option", { value: key, title: key, text: this.paramName(key) })));
       if (this.xKey !== null) this.xSelect.value = this.xKey;
     }
     this.xField.hidden = !varied.length;
@@ -374,23 +425,68 @@ export class ExperimentResults {
     const name = this.metricName;
     for (const point of this.data.summary.points) {
       const stat = point.metrics?.[name];
-      if (stat) return { name, unit: stat.unit ?? null };
+      if (stat) return { name, label: metricLabel(name), unit: stat.unit ?? null };
     }
-    return { name, unit: null };
+    return { name, label: metricLabel(name), unit: null };
   }
 
+  // The experiment's own country, from its runs; a record without one (made before, or with no place) takes the open scene's.
+  countryShown() {
+    return this.data?.experiment.country ?? this.getCountry();
+  }
+
+  // this.data is kept as the lab wrote it, and so are the downloaded charts. Where the open scene's country reads miles, the
+  // plot is drawn twice: first as written, for the download links, then in mph for the screen, with the table.
   renderBody() {
     if (!this.data) return;
-    const { points } = this.data.summary;
-    const varied = variedKeys(points);
+    const raw = this.data, country = this.countryShown(), miles = speedUnit(country) === "mph";
+    const varied = variedKeys(raw.summary.points);
     const scroll = this.body.scrollTop;
-    this.renderPlot(points, varied);
-    this.renderTable(points, varied);
+    this.renderHeadline(miles ? localResults(raw, country).summary.points : raw.summary.points, variedKeys(raw.summary.points));
+    this.exportUnits.textContent = `單位${raw.experiment.country ? "依實驗地點" : "依目前開啟的場景（這份紀錄沒有地點）"}。${miles ? "畫面上的速度以 mph 顯示；下載的檔案（含 SVG）維持原單位" : "下載的檔案"}：名稱含 kmh 的速度為 km/h，其餘速度為 m/s。`;
+    this.country = null;
+    this.renderPlot(raw.summary.points, varied);
+    if (miles) {
+      const files = this.links.map(([, href]) => href);
+      this.data = localResults(raw, country);
+      this.country = country;
+      try {
+        this.renderPlot(this.data.summary.points, varied);
+        this.links.forEach(([link], i) => link.setAttribute("href", files[i]));
+        this.renderTable(this.data.summary.points, varied);
+      } finally {
+        this.data = raw;
+      }
+    } else this.renderTable(raw.summary.points, varied);
     this.body.scrollTop = scroll;
+  }
+
+  // The measures the run is about, several at once with their unit and what they mean; one column for each design point.
+  renderHeadline(points, varied) {
+    const main = headlines(this.data.summary.metricNames ?? []);
+    if (!main.length || !points.length) return this.headline.replaceChildren();
+    const rows = main.map(item => el("tr", {},
+      el("th", { scope: "row" }, el("span", { text: `${item.label}（${item.unit}）` }), el("small", { class: "hint", text: item.means })),
+      points.map(point => this.meanCell(point, point.metrics?.[item.name]))));
+    const replays = points.flatMap(point => {
+      const run = (this.data.runs ?? []).find(one => one.design_point === point.design_point && one.status === "done" && one.rerun !== 1);
+      const output = run?.outputs?.find(one => one.kind === "replay" && one.path);
+      if (!output) return [];
+      const url = `${experimentUrl(this.id)}/replays/${encodeURIComponent(String(output.path).split(/[\\/]/).pop())}`;
+      const which = points.length > 1 ? `（${pointLabel(point, varied, this.paramName)}）` : "";
+      return [el("button", { type: "button", class: "exr-open", text: `看重播${which}`,
+        onclick: () => this.onOpenReplay(url, `${this.title.textContent}・設計點 ${point.design_point}・種子 ${run.seed ?? "—"}`) })];
+    });
+    this.headline.replaceChildren(el("div", { class: "exr-table-wrap" }, el("table", { class: "exr-table exr-main" },
+      el("thead", {}, el("tr", {}, el("th", { scope: "col", text: "這次跑出來的" }),
+        points.map(point => el("th", { scope: "col", class: "num", text: `${points.length > 1 ? `${pointLabel(point, varied, this.paramName)}・` : ""}${countedText(point)}` })))),
+      el("tbody", {}, rows))), ...[failureLine(this.data.runs)].filter(Boolean).map(text => el("p", { class: "exr-warning", text })),
+      el("div", { class: "exr-main-replays" }, replays));
   }
 
   renderPlot(points, varied) {
     this.plotHost.replaceChildren();
+    this.links = [];
     const metric = this.metricInfo();
     const chart = this.chart;
     if (chart === "series") return this.renderSeries(points, varied);
@@ -399,10 +495,12 @@ export class ExperimentResults {
       // The chart builders escape every text they embed, so their strings can be parsed as markup.
       holder.innerHTML = svg;
       const file = `${this.id}-${chart}-${this.metricName}`.replace(/[^\w.-]+/g, "_");
-      this.plotHost.append(holder, el("a", { class: "button-link exr-svg-download", download: `${file}.svg`, href: svgDownloadHref(svg), text: "下載 SVG" }));
+      const link = el("a", { class: "button-link exr-svg-download", download: `${file}.svg`, href: svgDownloadHref(svg), text: "下載 SVG" });
+      this.links.push([link, svgDownloadHref(svg)]);
+      this.plotHost.append(holder, link);
     };
     if (this.metricName === null) {
-      this.plotHost.append(el("p", { class: "hint", text: this.data.experiment.status === "running" ? "還沒有完成的執行，沒有量測值可畫。" : "沒有量測值可畫。" }));
+      this.plotHost.append(el("p", { class: "hint", text: this.data.experiment.status === "running" ? "還沒有完成的執行，沒有量測值可畫。" : `沒有量測值可畫。${failureLine(this.data.runs)}` }));
       return;
     }
     if (!varied.length) {
@@ -413,7 +511,7 @@ export class ExperimentResults {
     if (chart === "diff") return this.renderDifferences(points, varied, metric, show);
     if (chart === "heat") return this.renderHeat(points, varied, metric, show);
     const groupKeys = varied.filter(key => key !== this.xKey);
-    show(plotSvg({ points, xKey: this.xKey, metric, groupKeys }));
+    show(plotSvg({ points, xKey: this.xKey, metric, groupKeys, labelOf: this.paramName }));
   }
 
   // One line per design point for the chosen seed, from the series the lab computed from each run's replay.
@@ -426,7 +524,7 @@ export class ExperimentResults {
     }
     const lines = points.map(point => {
       const run = runs.find(item => item.design_point === point.design_point);
-      return { label: pointLabel(point, varied), run };
+      return { label: pointLabel(point, varied, this.paramName), run };
     }).filter(line => line.run);
     let waiting = false;
     for (const { run } of lines) {
@@ -450,11 +548,13 @@ export class ExperimentResults {
       this.plotHost.append(el("p", { class: "hint", text: "找不到這些執行的時間序列。" }));
       return;
     }
-    const svg = timeSeriesSvg({ series: drawn, key: this.seriesKey });
+    const svg = timeSeriesSvg({ series: drawn, key: this.seriesKey, country: this.country });
     const holder = el("div", { class: "exr-svg" });
     holder.innerHTML = svg;
     const file = `${this.id}-series-${this.seriesKey}-seed${this.seriesSeed}`.replace(/[^\w.-]+/g, "_");
-    this.plotHost.append(holder, el("a", { class: "button-link exr-svg-download", download: `${file}.svg`, href: svgDownloadHref(svg), text: "下載 SVG" }),
+    const link = el("a", { class: "button-link exr-svg-download", download: `${file}.svg`, href: svgDownloadHref(svg), text: "下載 SVG" });
+    this.links.push([link, svgDownloadHref(svg)]);
+    this.plotHost.append(holder, link,
       el("p", { class: "hint", text: `每個設計點取種子 ${this.seriesSeed} 的那一次執行；時間格 ${ready.find(item => typeof item.series === "object")?.series.bin_s ?? "—"} 秒（格內取平均速度、完成的流量與最大排隊長度）。` }));
   }
 
@@ -464,9 +564,9 @@ export class ExperimentResults {
     const rows = paired.points.map(entry => {
       const point = points.find(item => item.design_point === entry.design_point);
       const stat = entry.metrics?.[metric.name];
-      return { label: pointLabel(point, varied), mean: stat?.mean ?? null, ci95: stat?.ci95 ?? null, n: stat?.n ?? 0 };
+      return { label: pointLabel(point, varied, this.paramName), mean: stat?.mean ?? null, ci95: stat?.ci95 ?? null, n: stat?.n ?? 0 };
     });
-    show(diffBarsSvg({ rows, metric, baselineLabel: control ? pointLabel(control, varied) : `設計點 ${paired.baseline}` }));
+    show(diffBarsSvg({ rows, metric, baselineLabel: control ? pointLabel(control, varied, this.paramName) : `設計點 ${paired.baseline}` }));
   }
 
   renderDistribution(points, varied, metric, show) {
@@ -477,7 +577,7 @@ export class ExperimentResults {
       return;
     }
     const groups = this.data.series.map(entry => ({
-      label: pointLabel(points.find(point => point.design_point === entry.design_point), varied), values: entry.values }));
+      label: pointLabel(points.find(point => point.design_point === entry.design_point), varied, this.paramName), values: entry.values }));
     show(distributionSvg({ groups, metric }));
   }
 
@@ -485,7 +585,7 @@ export class ExperimentResults {
     const [xKey, yKey] = this.xKey === varied[1] ? [varied[1], varied[0]] : [varied[0], varied[1]];
     const cells = points.map(point => ({ x: point.values?.[xKey], y: point.values?.[yKey], mean: point.metrics?.[metric.name]?.mean ?? null,
       n: point.metrics?.[metric.name]?.n ?? 0 }));
-    show(heatmapSvg({ cells, xKey, yKey, metric }));
+    show(heatmapSvg({ cells, xKey: this.paramName(xKey), yKey: this.paramName(yKey), metric }));
   }
 
   renderTable(points, varied) {
@@ -539,7 +639,7 @@ export class ExperimentResults {
   }
 
   paramCell(point, varied) {
-    const text = varied.length ? varied.map(key => `${key} = ${valueText(point.values?.[key])}`).join("，") : "（所有參數固定）";
+    const text = varied.length ? pointLabel(point, varied, this.paramName) : "（所有參數固定）";
     const cell = el("td", { class: "params" }, el("span", { text }));
     if (this.data.summary.sourceChanged && point.versions?.length) {
       cell.append(el("small", { class: "hint", text: `程式 ${point.versions.map(versionText).join("、")}` }));

@@ -1,9 +1,14 @@
 // World, driver and vehicle-centered camera modes.
+import { followPlace } from "./camera-clear.js";
 import { isDrivingView } from "./driving-view.js";
 import { angleLerp, lookAt, multiply, perspective, v3 } from "./math.js";
 
 const EYE_HEIGHT = { car: 1.2, motorcycle: 1.5, bicycle: 1.5, pedestrian: 1.62, heavy_vehicle: 2.4, bus: 2.4, articulated_vehicle: 2.5 };
+const LARGE = new Set(["heavy_vehicle", "bus", "articulated_vehicle"]);
 const MAP_FOV = 0.72;
+// First person: the angle across a wide picture, and the most there is up and down (a tall window). [假設] chosen by eye
+// from the seat: wider, the cabin fills the picture and the road is a slit; narrower, the side mirrors leave it.
+const EGO_FOV_ACROSS = 1.45, EGO_FOV_UP = 1.15;
 
 export class Camera {
   constructor() {
@@ -19,7 +24,9 @@ export class Camera {
     this.drivingPitch = 0.78;
     this.followId = null;
     this.followDistance = 13;
-    this.followPitch = 0.38;
+    // [假設] 0.2 rad down the line to the car puts the eye about 4 m up, under signal arms (5 m and more), which from
+    // higher up stand across the car.
+    this.followPitch = 0.2;
     this.eye = [0, 0, 100];
     this.viewProj = new Float32Array(16);
   }
@@ -30,6 +37,7 @@ export class Camera {
     this.sceneSize = bounds.size;
     this.distance = Math.min(1600, Math.max(40, bounds.size * 0.85));
     if (this.mode === "follow" || this.mode === "ego") this.mode = "orbit";
+    this.held = null;
   }
 
   setMode(mode) {
@@ -38,6 +46,8 @@ export class Camera {
     else if (mode === "orbit" && this.pitch > 1.35) this.pitch = 0.72;
     this.followYaw = null;
     this.followId = null;
+    this.clearBack = this.clearRaise = undefined;
+    this.held = null;
     this.drivingZoom = 1;
     this.drivingPitch = 0.78;
     this.followOffset = 0;
@@ -121,14 +131,20 @@ export class Camera {
     this.distance = Math.max(3, Math.min(Math.max(400, this.sceneSize * 4), this.distance * factor));
   }
 
-  update(width, height, agent, dt) {
+  // `seat`: { eye: [forward, left, up] from the body's position, body } for the first-person view (renderer.driverSeat);
+  // without it the eye is placed by type.
+  update(width, height, agent, dt, seat) {
     const aspect = width / Math.max(1, height);
     let eye;
     let target;
     let up;
     let fov = MAP_FOV;
     const driving = isDrivingView(this.mode);
-    if ((this.mode === "follow" || this.mode === "ego" || driving) && agent) {
+    const viewing = this.mode === "follow" || this.mode === "ego" || driving;
+    // A car that has left (arrived, or driven out of the area) is still looked at where it was last.
+    if (viewing && agent) this.held = { agent, seat };
+    else if (viewing && this.held) ({ agent, seat } = this.held);
+    if (viewing && agent) {
       const position = agent.position_m;
       const desiredYaw = agent.yaw_rad;
       if (this.followYaw === null || this.followId !== agent.id) this.followYaw = desiredYaw;
@@ -153,19 +169,44 @@ export class Camera {
         }
       } else if (this.mode === "follow") {
         const yaw = this.followYaw;
-        const back = this.followDistance + agent.length_m * 0.5;
-        const raise = back * Math.tan(this.followPitch) + 1.2;
         const orbitYaw = yaw + this.followOffset;
+        // A pole on the way to the car would stand across it: come in front of the nearest to the car, quickly but not
+        // in one jump. [假設] within 1.2 m of the line of sight; never closer than 6 m.
+        const full = this.followDistance + agent.length_m * 0.5;
+        let clear = full;
+        for (const [px, py] of this.posts ?? []) {
+          const dx = px - position[0], dy = py - position[1];
+          const along = -(dx * Math.cos(orbitYaw) + dy * Math.sin(orbitYaw)), aside = dy * Math.cos(orbitYaw) - dx * Math.sin(orbitYaw);
+          // The sight line rises from the car to the eye; a pole (7 m, as the renderer takes it) below it is not in the way.
+          const under = 0.8 + (full * Math.tan(this.followPitch) + 0.4) * along / full < 7;
+          if (under && along > 3 && along < full + 1 && Math.abs(aside) < 1.2) clear = Math.min(clear, Math.max(6, along - 1.5));
+        }
+        // Walls and roofs (camera-clear.js), by the same easing.
+        const place = this.obstacles ? followPlace(this.obstacles, position, orbitYaw, clear, this.followPitch)
+          : { back: clear, raise: clear * Math.tan(this.followPitch) + 1.2 };
+        const ease = (from, to) => from === undefined || Math.abs(to - from) < 0.01 ? to : from + (to - from) * Math.min(1, dt * 8);
+        const back = this.clearBack = ease(this.clearBack, place.back);
+        const raise = this.clearRaise = ease(this.clearRaise, place.raise);
         eye = [position[0] - Math.cos(orbitYaw) * back, position[1] - Math.sin(orbitYaw) * back, position[2] + raise];
         target = [position[0] + Math.cos(yaw) * 6, position[1] + Math.sin(yaw) * 6, position[2] + 0.8];
       } else {
         const yaw = this.followYaw + (this.yawOffset ?? 0);
-        const height = EYE_HEIGHT[agent.type] ?? 1.4;
-        const front = agent.type === "pedestrian" ? 0.1 : agent.length_m * 0.12;
-        eye = [position[0] + Math.cos(agent.yaw_rad) * front, position[1] + Math.sin(agent.yaw_rad) * front, position[2] + height];
-        const pitch = -0.06 + (this.pitchOffset ?? 0);
+        const body = seat?.body ?? agent;
+        // A bus or lorry is driven from its very front.
+        const front = agent.type === "pedestrian" ? 0.1 : LARGE.has(agent.type) ? agent.length_m / 2 - 1.3 : agent.length_m * 0.12;
+        const [ahead, left, up] = seat?.eye ?? [front, 0, EYE_HEIGHT[agent.type] ?? 1.4];
+        // The eye turns with the body as the mesh does (gl.js rotation): roll, then pitch (nose up), then heading.
+        const roll = body.roll_rad ?? 0, tilt = body.pitch_rad ?? 0, heading = body.yaw_rad ?? 0;
+        const side = Math.cos(roll) * left - Math.sin(roll) * up;
+        const rolled = Math.sin(roll) * left + Math.cos(roll) * up;
+        const along = Math.cos(tilt) * ahead - Math.sin(tilt) * rolled;
+        eye = [body.position_m[0] + Math.cos(heading) * along - Math.sin(heading) * side,
+          body.position_m[1] + Math.sin(heading) * along + Math.cos(heading) * side,
+          body.position_m[2] + Math.sin(tilt) * ahead + Math.cos(tilt) * rolled];
+        // The gaze climbs with the road; the horizon stays level.
+        const pitch = (seat?.gaze ?? -0.06) + (this.pitchOffset ?? 0) + (agent.pitch_rad ?? 0) * Math.cos(this.yawOffset ?? 0);
         target = [eye[0] + Math.cos(yaw) * Math.cos(pitch) * 20, eye[1] + Math.sin(yaw) * Math.cos(pitch) * 20, eye[2] + Math.sin(pitch) * 20];
-        fov = 1.15;
+        fov = (aspect < 0.8 && seat?.narrow?.tall) || seat?.tall || Math.min(EGO_FOV_UP, 2 * Math.atan(Math.tan(EGO_FOV_ACROSS / 2) / aspect));
       }
     } else {
       this.followId = null;
@@ -176,12 +217,18 @@ export class Camera {
         this.target[2] + Math.sin(pitch) * this.distance];
       target = this.target;
     }
+    // Not inside a hill: lifted over the land, unless it is in a tunnel (only where the place's land is drawn).
+    if (this.land && this.mode !== "ego" && !(this.land.inTunnel(eye[0], eye[1]) && eye[2] < this.land.ground(eye[0], eye[1]) - 3)) {
+      eye[2] = Math.max(eye[2], this.land.ground(eye[0], eye[1]) + 1.5);
+    }
     this.eye = eye;
     this.fov = fov;
+    const drop = viewing && this.mode === "ego" && aspect < 0.8 ? seat?.narrow?.drop ?? 0 : 0;   // saddle.js
     const range = v3.length(v3.sub(eye, target));
     const near = Math.max(0.08, Math.min(2, range * 0.004));
-    const far = Math.max(600, range * 8 + this.sceneSize * 3);
+    const far = Math.max(600, range * 8 + this.sceneSize * 3, this.farthest ?? 0);
     this.projection = perspective(fov, aspect, near, far);
+    this.projection[9] = drop;
     this.view = lookAt(eye, target, up);
     this.viewProj = multiply(this.projection, this.view);
     return this.viewProj;

@@ -45,10 +45,15 @@ function translate(box, dx, dy) {
   return { left: box.left + dx, right: box.right + dx, top: box.top + y, bottom: box.bottom + y };
 }
 
-function tileLayer(host) {
+// `onStatus(true)` when tiles in view failed and none of them arrived, so the map is blank; false as soon as one is there.
+export function tileLayer(host, onStatus = () => {}) {
   const tiles = new Map();
   let inFlight = 0;
   let visible = new Map();
+  function report() {
+    const shown = [...visible.keys()].map(key => tiles.get(key)).filter(Boolean);
+    onStatus(shown.some(tile => tile.failed) && !shown.some(tile => tile.loaded));
+  }
   function loadNext() {
     for (const [key, tile] of visible) {
       if (inFlight >= 2) return;
@@ -56,14 +61,15 @@ function tileLayer(host) {
       const image = el("img", { alt: "", draggable: "false" });
       tiles.set(key, { image, loading: true });
       inFlight++;
-      function finish() {
-        tiles.get(key).loading = false;
+      function finish(outcome) {
+        Object.assign(tiles.get(key), { loading: false, [outcome]: true });
         inFlight--;
         if (!visible.has(key)) tiles.delete(key);
+        report();
         loadNext();
       }
-      image.addEventListener("load", finish, { once: true });
-      image.addEventListener("error", () => { image.remove(); finish(); }, { once: true });
+      image.addEventListener("load", () => finish("loaded"), { once: true });
+      image.addEventListener("error", () => { image.remove(); finish("failed"); }, { once: true });
       image.style.transform = `translate(${tile.x}px, ${tile.y}px)`;
       host.append(image);
       image.src = `https://tile.openstreetmap.org/${tile.zoom}/${tile.column}/${tile.row}.png`;
@@ -94,6 +100,7 @@ function tileLayer(host) {
         if (!image.parentNode && (loading || image.naturalWidth)) host.append(image);
       }
     }
+    report();
     loadNext();
   };
 }
@@ -102,9 +109,11 @@ export function createRegionMap({ onSelection, onZoom }) {
   const tileHost = el("div", { class: "region-tiles", "aria-hidden": "true" });
   const routes = el("canvas", { class: "region-routes", "aria-hidden": "true", hidden: true });
   const boxNode = el("div", { class: "region-box", hidden: true });
+  const tileError = el("p", { class: "region-tile-error", role: "status", hidden: true,
+    text: "地圖底圖載入失敗，請檢查網路連線。沒有底圖時仍可搜尋地點或框選範圍。" });
   const element = el("div", { class: "region-map-surface", tabindex: 0, role: "region", "aria-label": "OpenStreetMap 世界地圖",
-    "aria-describedby": "region-map-keys" }, tileHost, routes, boxNode);
-  const showTiles = tileLayer(tileHost);
+    "aria-describedby": "region-map-keys" }, tileHost, routes, boxNode, tileError);
+  const showTiles = tileLayer(tileHost, failed => { if (tileError.hidden === failed) tileError.hidden = !failed; });
   let [centerX, centerY] = mercator(0, 24);
   let zoom = 2, width = 0, height = 0, frame = 0;
   let mode = "pan", box = null, gesture = null, keyboardAnchor = null, preview = null, active = false;

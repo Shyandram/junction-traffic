@@ -1,6 +1,7 @@
 // The single-run time-series chart (UI-5, spec 3.4): speed, flow or queue length against simulated time, one line per design point,
 // drawn from the series the lab computes from each run's replay (traffic-measures.mjs). Hand-written SVG like experiment-plot.js;
 // every text that came from data goes through esc().
+import { speedFactor, speedUnit } from "../units.js";
 import { esc, formatNumber, niceTicks, round } from "./experiment-plot.js";
 
 export const SERIES_KEYS = Object.freeze({
@@ -35,9 +36,13 @@ function legendRows(names, maxWidth) {
 }
 
 // series: [{ label, points: [{ t_end_s, <key>: number | null }] }]; key: one of SERIES_KEYS.
-export function timeSeriesSvg({ series, key, width = 640, height = 320 }) {
-  const spec = SERIES_KEYS[key] ?? { label: key, unit: null, fromZero: false };
-  const lines = (series ?? []).map(item => ({ label: item.label, points: (item.points ?? []).filter(p => Number.isFinite(p.t_end_s)) }));
+export function timeSeriesSvg({ series, key, width = 640, height = 320, country }) {
+  let spec = SERIES_KEYS[key] ?? { label: key, unit: null, fromZero: false };
+  // The series is written in km/h; where miles are read the chart shows mph.
+  const k = spec.unit === "km/h" ? speedFactor("km/h", country) : 1;
+  if (spec.unit === "km/h") spec = { ...spec, unit: speedUnit(country) };
+  const lines = (series ?? []).map(item => ({ label: item.label, points: (item.points ?? []).filter(p => Number.isFinite(p.t_end_s))
+    .map(p => (k !== 1 && Number.isFinite(p[key]) ? { ...p, [key]: p[key] * k } : p)) }));
   const all = lines.flatMap(line => line.points);
   const values = all.map(p => p[key]).filter(Number.isFinite);
   const rows = legendRows(lines.map(line => line.label), width - MARGIN.left - MARGIN.right);

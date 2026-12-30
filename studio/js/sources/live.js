@@ -1,5 +1,8 @@
 // Live core session through the studio proxy (/core/api/...), HTTP protocol v1.
-import { describeEvent, interpolateObservation, resolveEventPosition, signalLaneChanges } from "./common.js";
+import { attachBodies } from "./core-frame-adapter.js";
+import { describeEvent, interpolateObservation, resolveEventPosition } from "./common.js";
+import { permanentDeformationEnabled, permanentShorteningTimes } from "../crush.js";
+import { signalVehicles } from "./vehicle-lights.js";
 
 export class LiveSource {
   constructor(base = "/core") {
@@ -35,7 +38,7 @@ export class LiveSource {
       const stepSeconds = this.stepSeconds;
       for (const event of reply.events ?? []) {
         const tick = event.tick ?? reply.last_tick;
-        const described = describeEvent({ ...event, tick });
+        const described = describeEvent({ ...event, tick }, this.scene);
         described.time = tick * stepSeconds;
         // Without coordinates, the newest frame's positions are only valid for that same step.
         described.position = resolveEventPosition(described, this.scene, latest && tick === latest.tick ? latest : null);
@@ -86,12 +89,15 @@ export class LiveSource {
     const last = this.frames.at(-1);
     if (!last || observation.tick !== last.observation.tick || sceneChanged) {
       if (sceneChanged || (last && observation.tick < last.observation.tick)) this.frames = [];
-      this.frames.push({ observation, received: performance.now() });
+      const events = [...(state.frame.events ?? []), ...(observation.events ?? [])];
+      // Riders and struck bodies reach a live session by the same path as a replay (core-frame-adapter.js).
+      const attached = observation.riders || observation.ragdolls ? { ...observation, agents: attachBodies(observation.agents ?? [], observation) } : observation;
+      this.frames.push({ observation: attached, received: performance.now(), shorteningTimes: permanentShorteningTimes(events) });
       if (this.frames.length > 2) this.frames.shift();
       // With the catch-up endpoint the panel takes events from there only (merging both duplicates the newest step).
       if (this.eventsEndpoint !== false) return sceneChanged;
-      for (const event of [...(state.frame.events ?? []), ...(observation.events ?? [])]) {
-        const described = describeEvent({ tick: observation.tick, ...event });
+      for (const event of events) {
+        const described = describeEvent({ tick: observation.tick, ...event }, this.scene);
         described.time = observation.time_ns / 1e9;
         described.position = resolveEventPosition(described, this.scene, observation);
         this.events.push(described);
@@ -175,9 +181,10 @@ export class LiveSource {
     else {
       const interval = Math.max(50, second.received - first.received);
       const alpha = Math.min(1, (performance.now() - second.received) / interval);
-      observation = interpolateObservation(first.observation, second.observation, alpha, this.stepSeconds);
+      const shorteningTimes = permanentDeformationEnabled(this.scene) ? second.shorteningTimes ?? null : undefined;
+      observation = interpolateObservation(first.observation, second.observation, alpha, this.stepSeconds, shorteningTimes);
     }
-    signalLaneChanges(observation.agents, this.scene.map);
+    signalVehicles(observation, this.scene.map);
     return { scene: this.scene, sceneKey: `live:${this.state?.session_id}:${this.sceneIndex}`, observation,
       tick: this.frames.at(-1).observation.tick };
   }
