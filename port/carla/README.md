@@ -188,7 +188,7 @@ CARLA 提供的兩輪車藍圖共 7 個（`yamaha.yzf`、`harley-davidson.low_ri
 
 ### 影片（2026-12-09）
 
-`port/carla/tools/render_clip.py` 載入匯出的 `map.xodr`，沿用 `replay.py` 的 `Replayer`（生成、關物理、`set_transform`、銷毀，一份程式碼）重播，加一台 RGB 攝影機，同步模式、固定時間步（1/fps）、固定天氣與行人種子，畫面逐格送進 ffmpeg 存成近無損母檔，再編碼成 mp4、webm、jpg（各 ≤ 4 MB）。兩格軌跡（0.1 秒）之間線性內插位置與姿態（yaw 走短弧；一格內位移超過 5 m 視為跳躍，不內插），所以 25 fps 看起來是順的。攝影機路徑、窗口與天氣在 `port/carla/tools/clips/*.json`。成品與授權見 `studio/media/README.md`，首頁 CARLA 區在 `docs/open-source/site/index.html`。
+`port/carla/tools/render_clip.py` 載入匯出的 `map.xodr`，沿用 `replay.py` 的 `Replayer`（生成、關物理、`set_transform`、銷毀，一份程式碼）重播，加一台 RGB 攝影機，同步模式、固定時間步（1/fps）、固定天氣與行人種子，畫面逐格送進 ffmpeg 存成近無損母檔，再編碼成 mp4、webm、jpg（各 ≤ 4 MB）。兩格軌跡（0.1 秒）之間線性內插位置與姿態（yaw 走短弧；一格內位移超過 5 m 視為跳躍，不內插），所以 25 fps 看起來是順的。攝影機路徑、窗口與天氣在 `port/carla/tools/clips/*.json`。公開套件保留算圖工具與場景設定，影片可在本機產生。
 
 兩支都是 24 秒、1280×720、25 fps：菱形交流道（0.28 MB webm／0.98 MB mp4）、號誌路口汽車加機車（0.53 MB／1.26 MB）。交流道片中主線上的暗色方塊是跨越道（7 m 高）的影子，不是路面的錯。
 

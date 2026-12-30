@@ -12,7 +12,7 @@ export const INSTALL_URL = "../#start";
 
 export async function buildPages({ out, webCore = null, siteFrom = join(repo, "docs/open-source/site"), replaysFrom = null, generateReplays = false }) {
   await mkdir(out, { recursive: true });
-  await cp(siteFrom, out, { recursive: true, filter: path => !/\/(builder|mechanics|replay)\.webp$/.test(path) });
+  await cp(siteFrom, out, { recursive: true });
   if (webCore) {
     await mkdir(join(out, "core"), { recursive: true });
     for (const name of ["baseline.json", "engine.mjs", "inputs.json", "junction_core_cli.wasm","notices.txt"]) {

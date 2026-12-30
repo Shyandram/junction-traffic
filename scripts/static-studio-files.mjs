@@ -20,27 +20,17 @@ export const studioRedirect = `<!doctype html>
 </html>
 `;
 
-// The how-to clips the public site shows (studio/media/README.md lists which ones are fit for it: no local file names on screen).
+// Local Studio and the standalone export share this tutorial selection.
 export const PUBLIC_CLIPS = Object.freeze(["explain-pipeline", "explain-scales", "real-place", "draw-road", "region-select"]);
-// Clips of group "carla" (Junction replays rendered in CARLA, port/carla/tools/render_clip.py) are public when clips.json says `"public": true`.
-// They go to the landing page's CARLA section; the Studio's own 怎麼用 list does not show them (see studioClips).
-export const CARLA_GROUP = "carla";
 const CLIP_EXTENSIONS = ["webm", "mp4", "jpg"];
 
-// The public clips as listed in studio/media/clips.json: the how-to clips in PUBLIC_CLIPS order, then the public CARLA clips in file order.
-export async function publicClips() {
+export async function studioClips() {
   const list = JSON.parse((await sourceFile("studio/media/clips.json")).toString("utf8")).clips;
-  const howto = PUBLIC_CLIPS.map(id => {
+  return PUBLIC_CLIPS.map(id => {
     const clip = list.find(row => row.id === id);
-    if (!clip) throw new Error(`studio/media/clips.json has no clip ${id}`);
+    if (!clip) throw new Error("Missing Studio tutorial " + id);
     return clip;
   });
-  return [...howto, ...list.filter(clip => clip.group === CARLA_GROUP && clip.public === true && !PUBLIC_CLIPS.includes(clip.id))];
-}
-
-// The public clips that belong in the Studio's own 怎麼用 list (everything but the CARLA clips).
-export async function studioClips() {
-  return (await publicClips()).filter(clip => clip.group !== CARLA_GROUP);
 }
 
 export async function requireSourceDirectory(directory) {
@@ -76,8 +66,7 @@ export async function sourceFile(source) {
 // prefix: a folder for the whole set (the introduction keeps it under demo/).
 // meta: more <meta name content> tags for studio/index.html (the Pages build sets junction-install-url and junction-replays).
 // media: "inside" puts the public clips and a clips.json that lists them under studio/media/ (the start page's 怎麼用 section reads it);
-// "outside" writes only that clips.json, with paths that climb to a media/ folder beside studio/ (the Pages site keeps one copy for
-// the landing page and the Studio); false leaves the clips out (the section then shows its text steps only, after one failed request).
+// "outside" references sibling media. Pages uses false and supplies an empty list.
 // redirect: false leaves out the root index.html that sends a visitor to studio/ (the Pages site has its own landing page there).
 export async function staticStudioFiles({ prefix = "", meta = {}, redirect = true, media = "inside" } = {}) {
   await requireSourceDirectory("studio");

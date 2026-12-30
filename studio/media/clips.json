@@ -40,45 +40,6 @@
       "mp4_bytes": 460083
     },
     {
-      "id": "custom-traffic",
-      "title": "自訂車流",
-      "caption": "真實地點在執行前改車流量和機車比例。",
-      "group": "howto",
-      "file": "media/custom-traffic.webm",
-      "poster": "media/custom-traffic.jpg",
-      "type": "video/webm",
-      "mp4": "media/custom-traffic.mp4",
-      "seconds": 18,
-      "bytes": 920660,
-      "mp4_bytes": 451839
-    },
-    {
-      "id": "replay-inspector",
-      "title": "重播、檢查器與視角",
-      "caption": "拖時間軸、點車看細節、切換三種視角。",
-      "group": "howto",
-      "file": "media/replay-inspector.webm",
-      "poster": "media/replay-inspector.jpg",
-      "type": "video/webm",
-      "mp4": "media/replay-inspector.mp4",
-      "seconds": 30,
-      "bytes": 1458948,
-      "mp4_bytes": 714916
-    },
-    {
-      "id": "lab-sweep",
-      "title": "實驗：參數掃描",
-      "caption": "在「實驗」分頁掃描一個參數，看每組的平均與區間。",
-      "group": "howto",
-      "file": "media/lab-sweep.webm",
-      "poster": "media/lab-sweep.jpg",
-      "type": "video/webm",
-      "mp4": "media/lab-sweep.mp4",
-      "seconds": 13,
-      "bytes": 870954,
-      "mp4_bytes": 361814
-    },
-    {
       "id": "explain-pipeline",
       "title": "原理：從地圖到重播",
       "caption": "道路、車道、車輛行為，最後錄成可回看的重播。",
@@ -103,38 +64,6 @@
       "seconds": 28,
       "bytes": 543420,
       "mp4_bytes": 242588
-    },
-    {
-      "id": "carla-interchange",
-      "title": "CARLA 重播：菱形交流道",
-      "caption": "蓋路範本的菱形交流道，軌跡由 Junction 匯出，在 CARLA 0.9.15 重播。",
-      "group": "carla",
-      "public": true,
-      "file": "media/carla-interchange.webm",
-      "poster": "media/carla-interchange.jpg",
-      "type": "video/webm",
-      "mp4": "media/carla-interchange.mp4",
-      "seconds": 24,
-      "bytes": 289487,
-      "mp4_bytes": 1028009,
-      "source": "interchange-diamond",
-      "credit": "CARLA 0.9.15 算圖；CARLA 程式碼 MIT，美術資產 CC-BY（© CARLA team）"
-    },
-    {
-      "id": "carla-signal-junction",
-      "title": "CARLA 重播：號誌路口的汽車與機車",
-      "caption": "十字路口兩相位號誌，35% 機車，軌跡由 Junction 匯出，在 CARLA 0.9.15 重播。",
-      "group": "carla",
-      "public": true,
-      "file": "media/carla-signal-junction.webm",
-      "poster": "media/carla-signal-junction.jpg",
-      "type": "video/webm",
-      "mp4": "media/carla-signal-junction.mp4",
-      "seconds": 24,
-      "bytes": 559477,
-      "mp4_bytes": 1316244,
-      "source": "signal-junction-mixed",
-      "credit": "CARLA 0.9.15 算圖；CARLA 程式碼 MIT，美術資產 CC-BY（© CARLA team）"
     }
   ]
 }
