@@ -160,6 +160,9 @@ test("pages: both languages share the same sections, media and public benchmark 
     assert.ok(html.includes('href="site.css"') && files.includes("site.css"));
     assert.ok(html.includes('id="benchmarks"') && html.includes(warning));
     assert.ok(html.includes("public_exam.py --seed 1"));
+    assert.ok(html.includes(lang === "en" ? "/main/README.md" : "/main/README.zh-TW.md"));
+    assert.ok(html.includes("img/r7-TW-day.webp") && html.includes("v0.11"));
+    assert.match(html, /<details><summary>[^<]+CARLA[\s\S]+?carla-signal-junction[\s\S]+?<\/details>/);
     assert.ok(html.includes("CARLA") && html.includes("© CARLA team"));
     for (const [, path] of html.matchAll(/(?:src|poster)="([^"]+)"/g)) assert.ok(files.includes(path), path);
     for (const [, id] of html.matchAll(/href="#([^"]+)"/g)) assert.ok(html.includes('id="' + id + '"'), id);

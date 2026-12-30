@@ -1,6 +1,6 @@
 # 自駕程式介面 · Driving with Python
 
-[中文首頁](../README.md) · [English overview](../README.en.md) · [Build instructions](../BUILDING.en.md)
+[English overview](../README.md) · [繁體中文](../README.zh-TW.md) · [Build instructions](../BUILDING.en.md)
 
 ## 試跑九個合成情境 · Run the nine synthetic scenarios
 
