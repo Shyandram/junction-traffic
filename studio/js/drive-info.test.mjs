@@ -297,7 +297,7 @@ test("a car farther ahead than the port calls around is no car ahead, with that 
 test("a wait is said with whom it is for", () => {
   const said = waiting => driveRows({ ego: { wait_reason: waiting.reason }, route: { waiting_for: waiting }, objects: [] })
     .find(([name]) => name === "停等原因")[1];
-  assert.equal(said({ reason: "queue", vehicle_id: "site-trip-3" }), "跟車（在等 site-trip-3）");
-  assert.equal(said({ reason: "yield", unseen_vehicle: true }), "讓行（在等一輛看不到的車）");
-  assert.equal(said({ reason: "signal", light: "red", movement_id: "m" }), "號誌（紅燈）");
+  assert.equal(said({ reason: "queue", vehicle_id: "site-trip-3" }), "Following (waiting for site-trip-3)");
+  assert.equal(said({ reason: "yield", unseen_vehicle: true }), "Yield (waiting for an unseen vehicle)");
+  assert.equal(said({ reason: "signal", light: "red", movement_id: "m" }), "Signal (red)");
 });

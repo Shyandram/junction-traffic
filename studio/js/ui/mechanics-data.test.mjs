@@ -158,7 +158,7 @@ test("bodyMeasures: riders, with and without leaving the bike", () => {
     damage: [{ zone: "front", crush_m: 0, energy_j: 1, delta_v_mps: 2, disabled: false }, { zone: "left", crush_m: 0.3, energy_j: 2, delta_v_mps: 11, disabled: true }] })]);
   const people = bodyMeasures(frames, contacts, outcomes);
   const thrown = people.find(item => item.bike_id === "m1");
-  assert.equal(thrown.outcome_label, "拋飛越過");
+  assert.equal(thrown.outcome_label, "Thrown over");
   near(thrown.airtime_s, 0.5);
   near(thrown.moved_m, 2);
   near(thrown.rest_s, 0.2);
@@ -254,9 +254,9 @@ test("the unavailable list names the missing core output and has no entry that c
   const all = unavailableCharts();
   assert.ok(all.length >= 4);
   for (const item of all) {
-    assert.match(item.reason, /核心/u);
-    assert.match(item.needs, /核心/u);
+    assert.match(item.reason, /unavailable|not recorded|No injury/u);
+    assert.match(item.needs, /required/u);
   }
-  assert.equal(unavailableCharts("tyre_slip").title.includes("輪胎滑移"), true);
+  assert.equal(unavailableCharts("tyre_slip").title.includes("Wheel slip"), true);
   assert.equal(unavailableCharts("nothing"), null);
 });

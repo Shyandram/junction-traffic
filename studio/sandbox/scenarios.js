@@ -3,35 +3,35 @@
 // signal programs, demand, pedestrian demand, static obstacles and scripted events.
 
 export const COMMON_SETTINGS = [
-  { key: "seed", label: "亂數種子", type: "number", min: 0, max: 4294967295, step: 1, default: 7 },
-  { key: "fidelity", label: "擬真程度", type: "select", default: "minimal",
-    options: [["minimal", "基本：反應即時、車距有個體差異"], ["detailed", "細緻：更廣的車距分布、反應延遲與違規"]] },
-  { key: "demandScale", label: "需求倍率", type: "range", min: 0.2, max: 3, step: 0.1, default: 1, unit: "×" },
-  { key: "motorcycleShare", label: "機車比例", type: "range", min: 0, max: 0.8, step: 0.05, default: 0.35, unit: "", percent: true },
-  { key: "heavyShare", label: "大型車比例", type: "range", min: 0, max: 0.3, step: 0.01, default: 0.04, percent: true },
+  { key: "seed", label: "Random seed", type: "number", min: 0, max: 4294967295, step: 1, default: 7 },
+  { key: "fidelity", label: "Behaviour", type: "select", default: "minimal",
+    options: [["minimal", "Basic · instant response"], ["detailed", "Detailed · varied following gaps and reactions"]] },
+  { key: "demandScale", label: "Demand multiplier", type: "range", min: 0.2, max: 3, step: 0.1, default: 1, unit: "×" },
+  { key: "motorcycleShare", label: "Motorcycle share", type: "range", min: 0, max: 0.8, step: 0.05, default: 0.35, unit: "", percent: true },
+  { key: "heavyShare", label: "Heavy vehicle share", type: "range", min: 0, max: 0.3, step: 0.01, default: 0.04, percent: true },
   // Studio default is "variant"; the engine itself treats an absent value as "class" (sandbox-run.mjs does the same for
   // old experiment records), so the default here only applies to what Studio and new designs record explicitly.
-  { key: "vehicleDetail", label: "車種細分", type: "select", default: "variant",
-    options: [["variant", "開：依參數庫的型號抽樣（轎車、休旅車、機車款式等各有尺寸與質量）"], ["class", "關：每個車種一種固定車體"]] },
-  { key: "pedestrianScale", label: "行人倍率", type: "range", min: 0, max: 3, step: 0.1, default: 1, unit: "×" },
+  { key: "vehicleDetail", label: "Vehicle variants", type: "select", default: "variant",
+    options: [["variant", "Sample size and mass by model"], ["class", "One size per vehicle type"]] },
+  { key: "pedestrianScale", label: "Pedestrian multiplier", type: "range", min: 0, max: 3, step: 0.1, default: 1, unit: "×" },
   // Automatic flaggers (G19, spec §4.6): applied when the world is built; "flagger" in older scenes means the same.
-  { key: "trafficControl", label: "自動派駐旗手", type: "select", default: "none",
-    options: [["none", "無：只有手動派駐的指揮者"], ["flagger", "每個需借道的障礙處自動派旗手，單向整批輪放（開場生效）"]] },
-  { key: "clearTime", label: "事故排除時間", type: "range", min: 5, max: 120, step: 5, default: 40, unit: " s" },
-  { key: "aggressiveShare", label: "激進駕駛比例", type: "range", min: 0, max: 1, step: 0.05, default: 0.15, percent: true, detailed: true },
-  { key: "reaction", label: "反應時間", type: "range", min: 0, max: 1.6, step: 0.1, default: 0.9, unit: " s", detailed: true },
-  { key: "distractionRate", label: "分心頻率", type: "range", min: 0, max: 3, step: 0.1, default: 0.3, unit: " 次/分", detailed: true },
-  { key: "redRunner", label: "闖紅燈比例", type: "range", min: 0, max: 0.3, step: 0.01, default: 0.02, percent: true, detailed: true },
+  { key: "trafficControl", label: "Automatic flaggers", type: "select", default: "none",
+    options: [["none", "Manual traffic control only"], ["flagger", "Assign flaggers at blocked lanes"]] },
+  { key: "clearTime", label: "Clearance time", type: "range", min: 5, max: 120, step: 5, default: 40, unit: " s" },
+  { key: "aggressiveShare", label: "Aggressive drivers", type: "range", min: 0, max: 1, step: 0.05, default: 0.15, percent: true, detailed: true },
+  { key: "reaction", label: "Reaction time", type: "range", min: 0, max: 1.6, step: 0.1, default: 0.9, unit: " s", detailed: true },
+  { key: "distractionRate", label: "Distraction rate", type: "range", min: 0, max: 3, step: 0.1, default: 0.3, unit: " /min", detailed: true },
+  { key: "redRunner", label: "Red light violations", type: "range", min: 0, max: 0.3, step: 0.01, default: 0.02, percent: true, detailed: true },
   // Physics and weather (../../physics): impacts with crush damage, wrecks sliding on tyres, road friction and visibility.
-  { key: "physics", label: "物理", type: "select", default: "full",
-    options: [["full", "完整：衝量碰撞、壓潰變形、輪胎滑移、天氣影響駕駛"], ["basic", "簡化：沿法線衝量、固定減速"]] },
-  { key: "weather", label: "天氣", type: "select", default: "clear",
-    options: [["clear", "晴"], ["cloudy", "陰"], ["rain", "雨（6 mm/h）"], ["heavy_rain", "大雨（40 mm/h）"], ["fog", "濃霧（120 m）"],
-      ["snow", "雪"], ["ice", "結冰路面"]] },
-  { key: "weatherChange", label: "天氣變化", type: "select", default: "steady",
-    options: [["steady", "不變"], ["onset", "60 s 起轉為所選天氣"], ["clearing", "所選天氣在 120 s 後轉晴"]] },
-  { key: "windSpeed", label: "側風", type: "range", min: 0, max: 25, step: 1, default: 0, unit: " m/s" },
-  { key: "timeOfDay", label: "時刻", type: "range", min: 0, max: 24, step: 0.5, default: 13, unit: " 時" },
+  { key: "physics", label: "Physics", type: "select", default: "full",
+    options: [["full", "Full · impact, crush, tyre slip and weather"], ["basic", "Basic · normal impulse"]] },
+  { key: "weather", label: "Weather", type: "select", default: "clear",
+    options: [["clear", "Clear"], ["cloudy", "Overcast"], ["rain", "Rain (6 mm/h)"], ["heavy_rain", "Heavy rain (40 mm/h)"], ["fog", "Dense fog (120 m)"],
+      ["snow", "Snow"], ["ice", "Ice"]] },
+  { key: "weatherChange", label: "Weather changes", type: "select", default: "steady",
+    options: [["steady", "Steady"], ["onset", "Start at 60 s"], ["clearing", "Clear after 120 s"]] },
+  { key: "windSpeed", label: "Crosswind", type: "range", min: 0, max: 25, step: 1, default: 0, unit: " m/s" },
+  { key: "timeOfDay", label: "Time of day", type: "range", min: 0, max: 24, step: 0.5, default: 13, unit: " h" },
 ];
 
 // Weather model options (physics/weather.js) from sandbox settings.
@@ -153,27 +153,27 @@ const MIN_WALK_S = 4;
 const POST_OFFSET_M = 0.9;
 // Length of the solid no-lane-change section (禁止變換車道線, 道路交通標誌標線號誌設置規則 §167:
 // https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode=K0040014&flno=167) before the stop line: assumed (needs
-// source). §167 places the line "接近交岔路口" but gives no length.
+// source). §167 places the line "Approaching junction" but gives no length.
 const SOLID_BEFORE_STOP_M = 30;
 
 const junction = {
-  id: "junction", label: "十字號誌路口", summary: "四向號誌、左轉讓行與行人穿越。汽車可偏左或偏右，機車依實際空隙並行。",
+  id: "junction", label: "Signalised intersection", summary: "Change green times, turning demand and pedestrian crossings at a four-way junction.",
   settings: [
-    { key: "greenNS", label: "南北向綠燈", type: "range", min: 8, max: 45, step: 1, default: 22, unit: " s" },
-    { key: "greenEW", label: "東西向綠燈", type: "range", min: 8, max: 45, step: 1, default: 18, unit: " s" },
-    { key: "approachRate", label: "每向流量", type: "range", min: 60, max: 900, step: 20, default: 380, unit: " 輛/時" },
-    { key: "turnShare", label: "轉彎比例", type: "range", min: 0, max: 0.8, step: 0.05, default: 0.35, percent: true },
-    { key: "lanesPerApproach", label: "每向車道數", type: "range", min: 1, max: 3, step: 1, default: 1, unit: " 線" },
-    { key: "leftTurnLane", label: "左轉專用道", type: "select", default: "off",
-      options: [["off", "無：左轉由最內側車道"], ["on", "有：最內側另設左轉專用道，只能左轉"]] },
+    { key: "greenNS", label: "North–south green", type: "range", min: 8, max: 45, step: 1, default: 22, unit: " s" },
+    { key: "greenEW", label: "East–west green", type: "range", min: 8, max: 45, step: 1, default: 18, unit: " s" },
+    { key: "approachRate", label: "Flow per approach", type: "range", min: 60, max: 900, step: 20, default: 380, unit: " veh/h" },
+    { key: "turnShare", label: "Turning share", type: "range", min: 0, max: 0.8, step: 0.05, default: 0.35, percent: true },
+    { key: "lanesPerApproach", label: "Lanes per direction", type: "range", min: 1, max: 3, step: 1, default: 1, unit: " lanes" },
+    { key: "leftTurnLane", label: "Left-turn lane", type: "select", default: "off",
+      options: [["off", "Use the inside lane"], ["on", "Dedicated inside lane"]] },
     // Markings are drawn only: the sandbox has no lane-change model, so no driver reads them.
-    { key: "laneDivider", label: "車道線", type: "select", default: "lane_dashed",
-      options: [["lane_dashed", "白虛線（§182 車道線）"], ["lane_double_solid", "雙白實線（§167 禁止變換車道線）"], ["none", "不畫"]] },
-    { key: "solidBeforeStop", label: "停止線前禁變換車道長度", type: "range", min: 0, max: 60, step: 5, default: SOLID_BEFORE_STOP_M, unit: " m" },
-    { key: "centreLine", label: "中央分向", type: "select", default: "centre_double",
-      options: [["centre_double", "雙黃實線（§165 分向限制線）"], ["centre_solid", "單黃實線"], ["centre_dashed", "黃虛線（§181 行車分向線）"], ["none", "不畫"]] },
-    { key: "stopLineMarking", label: "停止線標線", type: "select", default: "on", options: [["on", "畫"], ["off", "不畫（號誌仍以停止線位置控制）"]] },
-    { key: "crosswalkMarking", label: "行人穿越道標線", type: "select", default: "on", options: [["on", "畫"], ["off", "不畫（行人仍走同一位置）"]] },
+    { key: "laneDivider", label: "Lane markings", type: "select", default: "lane_dashed",
+      options: [["lane_dashed", "Dashed white"], ["lane_double_solid", "Double solid white"], ["none", "None"]] },
+    { key: "solidBeforeStop", label: "No lane changes before stop line", type: "range", min: 0, max: 60, step: 5, default: SOLID_BEFORE_STOP_M, unit: " m" },
+    { key: "centreLine", label: "Centre line", type: "select", default: "centre_double",
+      options: [["centre_double", "Double solid yellow"], ["centre_solid", "Solid yellow"], ["centre_dashed", "Dashed yellow"], ["none", "None"]] },
+    { key: "stopLineMarking", label: "Stop lines", type: "select", default: "on", options: [["on", "Draw"], ["off", "Hide markings but retain signals"]] },
+    { key: "crosswalkMarking", label: "Crosswalks", type: "select", default: "on", options: [["on", "Draw"], ["off", "Hide markings but retain crossing paths"]] },
   ],
   defaults: { motorcycleShare: 0.4 },
   create(settings) {
@@ -352,13 +352,13 @@ const junction = {
 // --- 2. narrow two-way mountain road ------------------------------------------------------------------
 
 const narrow = {
-  id: "narrow", label: "山區窄路會車", summary: "窄路雙向、單線橋、避車彎。寬度不足時一方讓車，下坡讓上坡。",
+  id: "narrow", label: "Mountain pass", summary: "Watch opposing traffic negotiate a one-lane bridge and passing bays.",
   settings: [
-    { key: "roadWidth", label: "路面總寬", type: "range", min: 3.6, max: 7, step: 0.1, default: 4.6, unit: " m" },
-    { key: "bridgeWidth", label: "橋面總寬", type: "range", min: 3.0, max: 7, step: 0.1, default: 3.4, unit: " m" },
-    { key: "bays", label: "避車彎數", type: "range", min: 0, max: 5, step: 1, default: 3, unit: " 處" },
-    { key: "grade", label: "坡度", type: "range", min: 0, max: 0.08, step: 0.005, default: 0.025, percent: true },
-    { key: "rate", label: "每向流量", type: "range", min: 30, max: 400, step: 10, default: 150, unit: " 輛/時" },
+    { key: "roadWidth", label: "Road width", type: "range", min: 3.6, max: 7, step: 0.1, default: 4.6, unit: " m" },
+    { key: "bridgeWidth", label: "Bridge width", type: "range", min: 3.0, max: 7, step: 0.1, default: 3.4, unit: " m" },
+    { key: "bays", label: "Passing bays", type: "range", min: 0, max: 5, step: 1, default: 3, unit: " bays" },
+    { key: "grade", label: "Grade", type: "range", min: 0, max: 0.08, step: 0.005, default: 0.025, percent: true },
+    { key: "rate", label: "Flow per approach", type: "range", min: 30, max: 400, step: 10, default: 150, unit: " veh/h" },
   ],
   defaults: { motorcycleShare: 0.25, heavyShare: 0.08, pedestrianScale: 0 },
   create(settings) {
@@ -436,13 +436,13 @@ const narrow = {
 // --- 3. double-parked truck and roadworks on a two-way street --------------------------------------
 
 const obstacle = {
-  id: "obstacle", label: "臨停閃車", summary: "雙向街道上的違停貨車與施工錐。後車看對向空檔借道，機車從旁穿越。",
+  id: "obstacle", label: "Blocked lane", summary: "A parked lorry and cones obstruct a two-way street. Watch drivers find a gap.",
   settings: [
-    { key: "laneWidth", label: "車道寬", type: "range", min: 2.8, max: 4.2, step: 0.1, default: 3.4, unit: " m" },
-    { key: "intrusion", label: "違停占用車道", type: "range", min: 0.4, max: 2.6, step: 0.1, default: 1.6, unit: " m" },
-    { key: "eastRate", label: "東向流量", type: "range", min: 60, max: 900, step: 20, default: 420, unit: " 輛/時" },
-    { key: "westRate", label: "西向流量", type: "range", min: 0, max: 900, step: 20, default: 360, unit: " 輛/時" },
-    { key: "truckStay", label: "違停停留", type: "range", min: 0, max: 600, step: 10, default: 0, unit: " s（0 為不離開）" },
+    { key: "laneWidth", label: "Lane width", type: "range", min: 2.8, max: 4.2, step: 0.1, default: 3.4, unit: " m" },
+    { key: "intrusion", label: "Blocked width", type: "range", min: 0.4, max: 2.6, step: 0.1, default: 1.6, unit: " m" },
+    { key: "eastRate", label: "Eastbound demand", type: "range", min: 60, max: 900, step: 20, default: 420, unit: " veh/h" },
+    { key: "westRate", label: "Westbound demand", type: "range", min: 0, max: 900, step: 20, default: 360, unit: " veh/h" },
+    { key: "truckStay", label: "Parking duration", type: "range", min: 0, max: 600, step: 10, default: 0, unit: " s (0 keeps the vehicle parked)" },
   ],
   defaults: { motorcycleShare: 0.35, pedestrianScale: 0 },
   create(settings) {
@@ -482,11 +482,11 @@ const obstacle = {
 // --- 4. rear-end crash on a two-lane arterial ------------------------------------------------------
 
 const crash = {
-  id: "crash", label: "追撞與事故閃避", summary: "雙車道同向幹道。前車急煞、後車分心導致追撞，後方車流換道繞過事故。",
+  id: "crash", label: "Rear-end crash", summary: "A sudden stop and a distracted driver test how approaching traffic responds.",
   settings: [
-    { key: "rate", label: "總流量", type: "range", min: 300, max: 2600, step: 50, default: 1500, unit: " 輛/時" },
-    { key: "brakeTime", label: "急煞時刻", type: "range", min: 8, max: 180, step: 1, default: 30, unit: " s" },
-    { key: "distractFollower", label: "後車分心", type: "range", min: 0, max: 3, step: 0.1, default: 2.2, unit: " s" },
+    { key: "rate", label: "Total demand", type: "range", min: 300, max: 2600, step: 50, default: 1500, unit: " veh/h" },
+    { key: "brakeTime", label: "Braking time", type: "range", min: 8, max: 180, step: 1, default: 30, unit: " s" },
+    { key: "distractFollower", label: "Following driver distraction", type: "range", min: 0, max: 3, step: 0.1, default: 2.2, unit: " s" },
   ],
   defaults: { fidelity: "detailed", reaction: 1.0, distractionRate: 0.4, aggressiveShare: 0.3, motorcycleShare: 0.25, pedestrianScale: 0 },
   create(settings) {
@@ -516,8 +516,8 @@ const crash = {
 
 export function sceneScenario(scene) {
   return {
-    id: "scene", label: `沙盒：${scene.manifest?.scenario_id ?? "載入的地圖"}`, summary: "以目前載入的核心地圖執行沙盒車流（入口車道自動產生需求）。",
-    settings: [{ key: "entryRate", label: "每入口流量", type: "range", min: 30, max: 900, step: 10, default: 240, unit: " 輛/時" }],
+    id: "scene", label: `沙盒：${scene.manifest?.scenario_id ?? "Loaded map"}`, summary: "Use the current core scene in the sandbox.",
+    settings: [{ key: "entryRate", label: "Flow per entry", type: "range", min: 30, max: 900, step: 10, default: 240, unit: " veh/h" }],
     defaults: { pedestrianScale: 1 },
     create(settings, rng) {
       const map = structuredClone(scene.map);

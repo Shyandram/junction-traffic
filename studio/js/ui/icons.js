@@ -27,7 +27,7 @@ const PATHS = {
 };
 
 // The sentence over every page of results (index.html's page head has the same).
-export const TRUST_NOTE = "未經獨立驗證：結果只能用來觀察與比較，不能當作預測；樓高、外觀、各國車色與車身比例、公車塗裝和典型值是推定的。";
+export const TRUST_NOTE = "No independent validation. Use results for comparisons only. Building details, fleet composition and paint schemes are estimates.";
 
 export const iconSvg = name => `<svg class="icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="${PATHS[name] ?? ""}"/></svg>`;
 

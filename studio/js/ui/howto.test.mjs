@@ -4,11 +4,11 @@ import { HOWTO_STEPS, clipList, howtoClipList } from "./howto.js";
 
 test("the how-to steps are plain Traditional Chinese text", () => {
   assert.ok(HOWTO_STEPS.length >= 4);
-  for (const [name, text] of HOWTO_STEPS) assert.ok(name && /[一-鿿]/u.test(text), name);
+  for (const [name, text] of HOWTO_STEPS) assert.ok(name && /[A-Za-z]/u.test(text), name);
 });
 
 test("the start page says one can drive, and where", () => {
-  assert.ok(HOWTO_STEPS.some(([, text]) => text.includes("「駕駛一輛車」")));
+  assert.ok(HOWTO_STEPS.some(([, text]) => text.includes("take control of a vehicle")));
 });
 
 test("clipList keeps only well-formed clips and survives a missing or broken list", () => {

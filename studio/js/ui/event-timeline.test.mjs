@@ -23,15 +23,15 @@ test("events are found by the words a row shows, and still by their ids", () => 
 
 test("the name of a kind on its button also finds its events", () => {
   const event = { label: "追撞", category: "collision", detail: "site-trip-1", ids: [] };
-  assert.ok(EventTimeline.prototype.matching.call({ plain: text => text }, event, "碰撞"));
-  assert.ok(!EventTimeline.prototype.matching.call({ plain: text => text }, event, "閃車"));
+  assert.ok(EventTimeline.prototype.matching.call({ plain: text => text }, event, "Collision"));
+  assert.ok(!EventTimeline.prototype.matching.call({ plain: text => text }, event, "Avoidance"));
 });
 
 test("an event that takes a vehicle away says when, and that the picture stands just before", async () => {
   const { momentText } = await import("./event-timeline.js");
-  assert.equal(momentText({ marker: "cleared", time: 37.1, raw: { type: "vehicle_cleared" } }, 37), "已於 37.10 s 移離；畫面停在移離前一刻（37.00 s）");
-  assert.equal(momentText({ time: 8, raw: { type: "despawn" } }, 7.9), "已於 8.00 s 移離；畫面停在移離前一刻（7.90 s）");
-  assert.equal(momentText({ time: 5, raw: { type: "signal_pass" } }, 4), "影格 4.00 s");
+  assert.equal(momentText({ marker: "cleared", time: 37.1, raw: { type: "vehicle_cleared" } }, 37), "Removed at 37.10 s. Showing last frame at 37.00 s");
+  assert.equal(momentText({ time: 8, raw: { type: "despawn" } }, 7.9), "Removed at 8.00 s. Showing last frame at 7.90 s");
+  assert.equal(momentText({ time: 5, raw: { type: "signal_pass" } }, 4), "Frame 4.00 s");
   assert.equal(momentText({ time: 5, raw: {} }, 5), "");
-  assert.equal(momentText({ time: 66, raw: { type: "arrival_requested" } }, 71.5), "這時還進不來；畫面停在它進場時（71.50 s）");
+  assert.equal(momentText({ time: 66, raw: { type: "arrival_requested" } }, 71.5), "Entry delayed. Showing arrival at 71.50 s");
 });

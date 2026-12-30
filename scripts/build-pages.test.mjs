@@ -38,6 +38,7 @@ test("pages: landing page at the root, static Studio under studio/, frozen demo 
 test("pages: the Studio page is marked static and knows where the install section is", async () => {
   const { out } = await site();
   const studio = readFileSync(join(out, "studio/index.html"), "utf8");
+  assert.match(studio, /<html lang="en">/);
   assert.match(studio, /<meta name="junction-mode" content="static">/);
   assert.match(studio, new RegExp(`<meta name="junction-install-url" content="${INSTALL_URL.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}">`));
   assert.doesNotMatch(studio, /junction-replays/, "no recordings, so no index is announced");
@@ -161,7 +162,7 @@ test("pages: both languages share the same sections, media and public benchmark 
     assert.ok(html.includes('id="benchmarks"') && html.includes(warning));
     assert.ok(html.includes("public_exam.py --seed 1"));
     assert.ok(html.includes(lang === "en" ? "/main/README.md" : "/main/README.zh-TW.md"));
-    assert.ok(html.includes("img/r7-TW-day.webp") && html.includes("v0.11"));
+    assert.ok(html.includes("img/r7-TW-day.webp") && html.includes("R7 C++"));
     assert.match(html, /<details><summary>[^<]+CARLA[\s\S]+?carla-signal-junction[\s\S]+?<\/details>/);
     assert.ok(html.includes("CARLA") && html.includes("© CARLA team"));
     for (const [, path] of html.matchAll(/(?:src|poster)="([^"]+)"/g)) assert.ok(files.includes(path), path);

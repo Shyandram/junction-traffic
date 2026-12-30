@@ -1,5 +1,5 @@
 // How the scene looks: which of the simple and the realistic view a source opens in. A real place (its map comes from
-// OpenStreetMap) opens realistic; sandboxes and the static site keep the simple view. What the user set by hand is kept
+// OpenStreetMap) opens realistic; web recordings use the same defaults and sandboxes start in the simple view. What the user set by hand is kept
 // per setting in a `chosen` record, and nothing else is remembered.
 
 export const BASE_LOOK = Object.freeze({ realism: false, colorMode: "type", tier: "minimal", showScenery: true });
@@ -7,8 +7,8 @@ export const REAL_LOOK = Object.freeze({ realism: true, colorMode: "natural", ti
 export const LOOK_KEYS = Object.keys(BASE_LOOK);
 
 export const LOOK_REASONS = Object.freeze({
-  software: "沒有可用的顯示卡（目前是軟體繪圖），所以用簡化畫面。",
-  failed: "這個瀏覽器的顯示卡無法啟動擬真畫面，所以用簡化畫面。",
+  software: "No hardware acceleration. Using the simple view.",
+  failed: "Limited graphics support. Using the simple view.",
 });
 
 // The mode to hand the renderer. Its realistic view paints "type" in real paint (renderer.js writeInstance); any mode it
@@ -37,4 +37,4 @@ export function lookFor({ chosen, place, renderer, failed = false }) {
 }
 
 // The drive panel's one line about the picture, from what lookFor said.
-export const pictureNote = ({ look, reason }) => (look.realism ? "畫面：擬真（駕駛輔助、環景俯視一律是示意畫面）" : `畫面：簡化${reason ? `。${LOOK_REASONS[reason]}` : "（你選的）。"}`);
+export const pictureNote = ({ look, reason }) => (look.realism ? "Detailed view. Assist and Surround are schematic." : `Simple view${reason ? ` · ${LOOK_REASONS[reason]}` : " (your selection)."}`);

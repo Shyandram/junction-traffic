@@ -4,22 +4,22 @@
 import { STATIC_REASON, installUrl } from "../static-mode.js";
 import { el } from "./forms.js";
 
-export const RECORDING_TAG = "C++ 核心預錄（不能改參數重跑）";
-export const JS_ENGINE_NOTE = "早期 JavaScript 引擎（已凍結）：在瀏覽器內即時執行，結果和 C++ 核心不同。";
+export const RECORDING_TAG = "C++ recording (read-only)";
+export const JS_ENGINE_NOTE = "Live sandbox · Legacy JavaScript engine. Results can differ from C++.";
 // The 怎麼用 steps of the static site: only what works there. The clips below them show the local Studio.
 export const STATIC_HOWTO_STEPS = Object.freeze([
-  ["選場景", "按「開啟範例場景」挑一個 JavaScript 沙盒場景或 C++ 核心預錄重播。"],
-  ["看模擬", "按 ▶ 播放。拖曳移動畫面、滾輪縮放，點一台車，旁邊的小卡片會顯示它的速度與位置。"],
-  ["回頭看", "預錄重播可以拖時間軸回到任何一刻；時間軸上的小菱形是碰撞、閃車等事件，點一下跳過去。有碰撞的預錄可按「力學與感測圖」。"],
-  ["改參數", "只有 JavaScript 沙盒能在網站上改參數（按「先設定」），它是早期引擎，結果和 C++ 核心不同。預錄不能改參數重跑。"],
-  ["自己畫", `自己畫路、框選地圖、用真實地點建立場景和做實驗，${STATIC_REASON}。下面的短片示範本機版的操作。`],
+  ["Choose a scene", "Browse scenarios for a live JavaScript run or open a recorded C++ run below."],
+  ["Inspect traffic", "Drag to pan, scroll to zoom and select a vehicle to inspect its speed and position."],
+  ["Review events", "Scrub the timeline or choose an event to jump to it. Open Mechanics and sensors for impact charts."],
+  ["Change inputs", "Choose Configure in the live sandbox to change settings. C++ recordings have fixed inputs."],
+  ["Build a scene", `Use local Studio to draw roads, import a map or run experiments. The archived videos show earlier versions.`],
 ]);
 export const RECORDING_ID_PREFIX = "recording:";
 
 // One recording of replays/index.json as an entry of the scene library (ScenarioLibrary reads id, label, group, description, kind).
 export function recordingEntry(row) {
   return { id: `${RECORDING_ID_PREFIX}${row.id}`, kind: "recording", group: row.group, label: row.title,
-    description: `${row.summary}（${RECORDING_TAG}）`, glyph: row.glyph ?? null, recording: row };
+    description: `${row.summary} · ${RECORDING_TAG}`, glyph: row.glyph ?? null, recording: row };
 }
 export const isRecordingId = id => typeof id === "string" && id.startsWith(RECORDING_ID_PREFIX);
 
@@ -33,13 +33,13 @@ export function recordingRows(body) {
 }
 
 // A link to the install section when this page knows where it is, plain text otherwise.
-export function installLink(text = "怎麼在本機執行") {
+export function installLink(text = "Installation guide") {
   const href = installUrl();
   return href ? el("a", { href, text }) : el("span", { text });
 }
 
 export function reasonNote(...lead) {
-  return el("p", { class: "static-reason", role: "note" }, ...lead, `${STATIC_REASON}。`, " ", installLink());
+  return el("p", { class: "static-reason", role: "note" }, ...lead, `${STATIC_REASON}.`, " ", installLink());
 }
 
 // Index of recordings from the page's own files. A page without the meta tag (a plain export with no recordings) asks for nothing.
@@ -54,23 +54,44 @@ export const recordingUrl = row => new URL(row.file, new URL(document.querySelec
 // The start page of the static site: what each card can do here and where the rest is. `rows` are the recordings.
 export function adjustStartPage(start, rows, { onOpenRecording }) {
   const examples = start.querySelector('[data-home="examples"] span');
-  if (examples) examples.textContent = `瀏覽器內的 JavaScript 沙盒（早期引擎）和 ${rows.length} 段 C++ 核心預錄重播，點一個就開始。`;
+  if (examples) {
+    examples.textContent = "Start a live intersection, passing, obstruction or crash scenario. Choose Configure to change traffic and weather.";
+    start.querySelector('[data-home="examples"] h3').textContent = "Live sandbox";
+    start.querySelector("#openAtlas").textContent = "Scenario map";
+    start.querySelector("#openSceneLibrary").textContent = "Browse all";
+  }
   const world = start.querySelector('[data-home="world"]');
-  if (world) world.replaceChildren(el("h3", { text: "2　從地圖選地點" }),
-    el("p", { class: "static-reason", role: "note" }, "搜尋地名和用 OpenStreetMap 建立場景要連線，網站版不會對外連線。", STATIC_REASON, "。", " ", installLink()));
+  if (world) world.replaceChildren(el("h3", { text: "Local C++ simulation" }),
+    el("p", { class: "static-reason", role: "note" }, "Import roads, build a junction and compare new runs. ", installLink(STATIC_REASON), "."));
   for (const node of start.querySelectorAll('[data-home="places"], [data-home="runs"], #homePlaces')) node.hidden = true;
   const head = start.querySelector(".home-head");
   if (head && !head.querySelector(".static-banner")) {
     head.append(el("p", { class: "static-banner", role: "note" },
-      "這是網站上的靜態版 Studio：JavaScript 沙盒在你的瀏覽器裡即時執行（早期引擎，已凍結，結果和 C++ 核心不同），"
-      + "C++ 核心的結果以預錄重播提供。完整功能（可調參數重跑、蓋路、地圖框選、實驗）", STATIC_REASON, "。", " ", installLink()));
+      "Live simulations use the legacy JavaScript sandbox. "
+      + "C++ recordings have fixed inputs. To change them, ", installLink("run Studio locally"), "."));
+  }
+  const featured = rows.find(row => row.id === "signal-junction-mixed");
+  if (featured && head && !head.querySelector(".featured-run")) {
+    const play = el("button", { type: "button", class: "featured-run", onclick: () => onOpenRecording(featured) },
+      el("span", { text: "▶  Play " + featured.title.toLowerCase() }));
+    if (installUrl() === "../#start") {
+      play.prepend(el("img", { src: "../img/r7-TW-day.webp", alt: "Studio fleet preview", width: 1280, height: 720 }));
+    }
+    head.classList.add("has-featured");
+    head.append(play);
   }
   const more = start.querySelector(".home-more");
   if (more && rows.length && !start.querySelector("#homeRecordings")) {
-    const list = el("ul", { id: "homeRecordings", class: "home-runs" }, ...rows.map(row => el("li", {},
-      el("button", { type: "button", dataset: { recording: row.id }, title: `${row.summary}\n${RECORDING_TAG}`, onclick: () => onOpenRecording(row), text: row.title }))));
+    const list = el("ul", { id: "homeRecordings", class: "recording-grid" }, ...rows.map(row => {
+      const duration = Number.isFinite(row.duration_s) ? Math.round(row.duration_s * 10) / 10 + " s" : "";
+      return el("li", {}, el("button", { type: "button", dataset: { recording: row.id },
+        onclick: () => onOpenRecording(row), title: row.summary },
+        el("small", { text: [row.group, duration].filter(Boolean).join(" · ") }),
+        el("strong", { text: row.title }), el("span", { text: row.summary })));
+    }));
     more.prepend(el("section", { class: "home-runs-block", dataset: { home: "recordings" } },
-      el("h3", { class: "home-sub", text: "C++ 核心預錄重播" }), el("p", { class: "hint", text: `${RECORDING_TAG}。` }), list));
+      el("h3", { class: "home-sub", text: "R7 C++ recordings · " + rows.length + " scenarios" }),
+      el("p", { class: "hint", text: "Select a recording to explore the timeline, cameras and impact charts." }), list));
   }
 }
 
@@ -81,7 +102,7 @@ export function mountEngineNote(viewport) {
   return {
     show(kind) {
       if (kind === "sandbox") note.replaceChildren(JS_ENGINE_NOTE);
-      else if (kind === "recording") note.replaceChildren(`${RECORDING_TAG}。要改參數重跑，`, STATIC_REASON, "。 ", installLink());
+      else if (kind === "recording") note.replaceChildren(`${RECORDING_TAG}. To change settings, `, installLink("run Studio locally"), ".");
       else { note.replaceChildren(); }
       note.hidden = !kind || kind === "file";
     },
@@ -95,14 +116,14 @@ export function hideServerScreens() {
     if (tab) tab.hidden = true;
   }
   const runs = document.getElementById("runList");
-  if (runs) runs.replaceChildren(reasonNote("靜態版沒有執行紀錄。"));
+  if (runs) runs.replaceChildren(reasonNote("No saved server runs on this site. "));
   const home = document.getElementById("homeRuns");
   if (home) home.replaceChildren();
 }
 
 // The mechanics and sensor charts open from a button here (the lab's own button is not part of the static site).
 export function mountMechanicsButton(tools, { getSource, onOpen }) {
-  const button = el("button", { type: "button", id: "mechanicsButton", hidden: true, title: "碰撞曲線、被撞者量測與感測器圖（讀整份重播）", text: "力學與感測圖", onclick: onOpen });
+  const button = el("button", { type: "button", id: "mechanicsButton", hidden: true, title: "Inspect collisions, body motion and sensors", text: "Mechanics and sensors", onclick: onOpen });
   tools.prepend(button);
   return { update() { const source = getSource(); button.hidden = !(source?.kind === "replay" && source.frames?.length); } };
 }

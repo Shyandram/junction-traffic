@@ -22,7 +22,7 @@ test("static site: a recording becomes a library entry that says what it is", ()
   assert.equal(entry.kind, "recording");
   assert.equal(entry.group, "碰撞與損壞");
   assert.equal(entry.glyph, "crash");
-  assert.match(entry.description, /C\+\+ 核心預錄（不能改參數重跑）/u);
+  assert.match(entry.description, /C\+\+ recording \(read-only\)/u);
   assert.ok(isRecordingId(entry.id));
   assert.ok(!isRecordingId("package-pileup"));
   assert.ok(!isRecordingId(undefined));

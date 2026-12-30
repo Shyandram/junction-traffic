@@ -46,6 +46,6 @@ test("a hotspot's place is held against the country's figures, and nothing unusu
   const lane = (id, width) => ({ id, width_m: width, centerline_m: [[0, 0, 0], [20, 0, 0]] });
   const map = { import_metadata: { area: { origin: { lat: 25, lon: 121.3 } } }, lanes: [lane("narrow", 2.6), lane("wide", 3.2)], movements: [] };
   assert.match(hotspotGeometry(map, ["narrow"]).findings[0], /2\.60 m 小於 3 m/);
-  assert.match(hotspotGeometry(map, ["wide"]).findings[0], /沒有發現超出規範/);
-  assert.match(HOTSPOT_NOTE, /不代表現實中這個地點危險/);
+  assert.match(hotspotGeometry(map, ["wide"]).findings[0], /No design threshold exceeded/);
+  assert.match(HOTSPOT_NOTE, /cannot establish real crash risk/);
 });

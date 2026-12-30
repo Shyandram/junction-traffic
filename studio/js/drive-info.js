@@ -25,9 +25,9 @@ const REFUSED = {
 // Why the car is held, and by whom: what the port tells (route.waiting_for) in the panel's words. A program gets the same sentence.
 export function waitText(waiting) {
   if (!waiting) return null;
-  const who = waiting.vehicle_id ? `在等 ${waiting.vehicle_id}` : waiting.unseen_vehicle ? "在等一輛看不到的車" :
-    waiting.light ? LIGHT[waiting.light] ?? null : null;
-  return `${WAIT_LABELS[waiting.reason] ?? NONE}${who ? `（${who}）` : ""}`;
+  const who = waiting.vehicle_id ? `waiting for ${waiting.vehicle_id}` : waiting.unseen_vehicle ? "waiting for an unseen vehicle" :
+    waiting.light && LIGHT[waiting.light] ? waiting.light.replaceAll("_", " ") : null;
+  return `${WAIT_LABELS[waiting.reason] ?? NONE}${who ? ` (${who})` : ""}`;
 }
 
 export function changeText(request) {

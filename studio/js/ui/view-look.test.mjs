@@ -47,8 +47,8 @@ test("once the record exists it alone says what was chosen, an old default inclu
 
 test("the drive panel's line says which picture is on and, when it is the simple one, why", () => {
   const note = input => pictureNote(lookFor(input));
-  assert.equal(note({ chosen: {}, place: true, renderer: "NVIDIA" }), "畫面：擬真（駕駛輔助、環景俯視一律是示意畫面）");
-  assert.equal(note({ chosen: {}, place: true, renderer: "Google SwiftShader" }), `畫面：簡化。${LOOK_REASONS.software}`);
-  assert.equal(note({ chosen: {}, place: true, renderer: "NVIDIA", failed: true }), `畫面：簡化。${LOOK_REASONS.failed}`);
-  assert.equal(note({ chosen: { realism: false }, place: true, renderer: "NVIDIA" }), "畫面：簡化（你選的）。");
+  assert.equal(note({ chosen: {}, place: true, renderer: "NVIDIA" }), "Detailed view. Assist and Surround are schematic.");
+  assert.equal(note({ chosen: {}, place: true, renderer: "Google SwiftShader" }), `Simple view · ${LOOK_REASONS.software}`);
+  assert.equal(note({ chosen: {}, place: true, renderer: "NVIDIA", failed: true }), `Simple view · ${LOOK_REASONS.failed}`);
+  assert.equal(note({ chosen: { realism: false }, place: true, renderer: "NVIDIA" }), "Simple view (your selection).");
 });

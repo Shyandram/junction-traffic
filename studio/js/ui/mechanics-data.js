@@ -11,18 +11,18 @@ const finite = value => (Number.isFinite(value) ? value : null);
 
 // Charts that need core output the replay does not carry today. `needs` is the core output that would make them possible.
 export const UNAVAILABLE_CHARTS = Object.freeze([
-  { id: "tyre_slip", title: "輪胎滑移（每個輪子的側偏角、打滑與鎖死）",
-    reason: "核心有算輪胎滑移，但沒有寫進重播檔，所以現在畫不出來。",
-    needs: "核心要在每輛車的資料列加上每個輪子的側偏角、飽和度、是否打滑與鎖死" },
-  { id: "head_injury", title: "頭部傷害指標（HIC）",
-    reason: "核心沒有輸出頭部的加速度，算不出頭部傷害指標。",
-    needs: "核心要輸出被撞者頭部的加速度時間序列" },
-  { id: "injury_level", title: "人員傷害等級（AIS）",
-    reason: "核心沒有傷害等級或傷害機率的模型，這個專案也不會用速度去猜。",
-    needs: "核心要有經過驗證的人體傷害模型與輸出" },
-  { id: "body_part_contact", title: "各身體部位的撞擊速度與接觸點",
-    reason: "核心的人體模型內部記了逐部位接觸，但沒有寫進重播檔。",
-    needs: "核心要在每個被撞者的資料列加上逐部位接觸（部位、接近速度、時間）" },
+  { id: "tyre_slip", title: "Wheel slip",
+    reason: "Wheel slip is not recorded.",
+    needs: "Per-wheel slip data is required" },
+  { id: "head_injury", title: "Head injury criterion (HIC)",
+    reason: "Head acceleration is unavailable.",
+    needs: "Time-resolved head acceleration is required" },
+  { id: "injury_level", title: "Injury severity",
+    reason: "No injury rating is available.",
+    needs: "A validated injury model is required" },
+  { id: "body_part_contact", title: "Body segment impacts",
+    reason: "Segment forces are unavailable.",
+    needs: "Individual segment forces are required" },
 ]);
 
 export function unavailableCharts(id) {
@@ -197,7 +197,7 @@ export function collisionCurves(frames, contact, { beforeS = 1, afterS = 3 } = {
 
 // --- people hit by a vehicle ----------------------------------------------------------------------------------------------
 
-export const OUTCOME_LABELS = Object.freeze({ stayed: "留在車上", fell_with_bike: "連車倒地滑行", thrown_over: "拋飛越過", thrown_aside: "彈出落在路側", left_behind: "騎士落後" });
+export const OUTCOME_LABELS = Object.freeze({ stayed: "Stayed on bike", fell_with_bike: "Slid with bike", thrown_over: "Thrown over", thrown_aside: "Ejected", left_behind: "Trailing bike" });
 
 // One entry per struck pedestrian (a `contact` of kind `pedestrian`, or any contact whose party is a pedestrian) and per motorcycle with a
 // `rider_outcome`. Only what the core wrote: closing speed (contact), body peak speed (ragdoll), the speed curve, and the distance between two

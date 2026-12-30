@@ -19,7 +19,7 @@ Junction 以台灣路況為出發點，模擬汽車、機車、公車、自行�
 
 ## 從哪裡開始？
 
-- **[直接開啟網頁版](https://shyandram.github.io/junction-traffic/studio/)** · 選一段 3D 重播，拖曳時間軸查看事件。15 段錄影來自 v0.11 C++ 核心，即時沙盒使用早期 JavaScript 引擎。
+- **[直接開啟網頁版](https://shyandram.github.io/junction-traffic/studio/)** · 選一段 3D 重播，拖曳時間軸查看事件。英文操作介面提供 15 段 R7 C++ 核心重播，即時沙盒使用早期 JavaScript 引擎。
 - **[本機執行 Studio](#本機執行-studio)** · 編輯道路、調整需求並執行 R7 C++ 核心。
 - **[試跑 Python](#python-範例)** · 以預設 JavaScript 後端執行九個合成駕駛情境。
 

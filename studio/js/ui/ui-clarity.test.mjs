@@ -54,7 +54,7 @@ const { PLACES } = await import("../places.js");
 test("trust: the page header always says the results are not independently validated, beside the source badge", async () => {
   const html = await read("index.html");
   const info = html.slice(html.indexOf('class="source-info"'), html.indexOf('class="top-status"'));
-  assert.match(info, /id="sourceKind"[\s\S]*id="trustBadge"[^>]*>未經獨立驗證</);
+  assert.match(info, /id="sourceKind"[\s\S]*id="trustBadge"[^>]*>Research preview</);
 });
 
 test("trust: no label promises credibility or validation", async () => {
@@ -89,17 +89,17 @@ const crash = time => ({ time, category: "collision", label: "碰撞", detail: "
 
 test("events: a default filter that hides everything says how many it hid", () => {
   const list = timeline(Array.from({ length: 8 }, (_, i) => flow(i)));
-  assert.equal(list.count(), "顯示 0 筆・分類篩掉 8 筆");
+  assert.equal(list.count(), "Showing 0・Filtered 8");
   assert.equal(list.empty().hidden, false);
-  assert.match(list.empty().textContent, /8 筆事件被上方的分類篩掉/);
+  assert.match(list.empty().textContent, /8 events hidden by category/);
 });
 
 test("events: nothing hidden gives a plain count; search misses are counted apart from the category filter", () => {
-  assert.equal(timeline([crash(1), crash(2)]).count(), "顯示 2 筆");
+  assert.equal(timeline([crash(1), crash(2)]).count(), "Showing 2");
   const list = timeline([crash(1), flow(2)]);
   list.search.value = "找不到的字";
   list.view.rebuild();
-  assert.equal(list.count(), "顯示 0 筆・分類篩掉 1 筆・搜尋不符 1 筆");
+  assert.equal(list.count(), "Showing 0・Filtered 1・Unmatched 1");
 });
 
 function tiles() {
@@ -130,17 +130,17 @@ test("codes: a labelled choice shows its label and keeps the code in the tooltip
 });
 
 test("codes: experiment metrics and sandbox parameters have plain names; unknown ones stay as they are", () => {
-  assert.equal(metricLabel("activeMeetings"), "結束時仍在會車的組數");
-  assert.equal(metricLabel("traffic.throughput_veh_h"), "通過流量");
-  assert.equal(metricLabel("traffic.lane.north-in.mean_speed_kmh"), "車道 north-in 平均速率");
-  assert.equal(metricLabel("traffic.exit.e.throughput_veh_h"), "出口 e 通過流量");
-  assert.equal(metricLabel("traffic.queue.a.max_m"), "車道 a 最長車隊");
-  assert.equal(metricLabel("events.near_miss"), "事件次數：險象");
-  assert.equal(metricLabel("rider.thrown_over"), "騎士結果：拋飛越過");
+  assert.equal(metricLabel("activeMeetings"), "Passing at end");
+  assert.equal(metricLabel("traffic.throughput_veh_h"), "Throughput");
+  assert.equal(metricLabel("traffic.lane.north-in.mean_speed_kmh"), "Lane north-in mean speed");
+  assert.equal(metricLabel("traffic.exit.e.throughput_veh_h"), "Exit e throughput");
+  assert.equal(metricLabel("traffic.queue.a.max_m"), "Lane a longest queue");
+  assert.equal(metricLabel("events.near_miss"), "Events · Near miss");
+  assert.equal(metricLabel("rider.thrown_over"), "Rider · Thrown over");
   assert.equal(metricLabel("made.up_metric"), "made.up_metric");
   const scene = id => ({ kind: "sandbox", id });
-  assert.equal(paramLabel("motorcycleShare", scene("junction")), "機車比例");
-  assert.equal(paramLabel("approachRate", scene("junction")), "每向流量");
+  assert.equal(paramLabel("motorcycleShare", scene("junction")), "Motorcycle share");
+  assert.equal(paramLabel("approachRate", scene("junction")), "Flow per approach");
   assert.equal(paramLabel("made_up", scene("junction")), "made_up");
   // Another scene's key, or a core case's key of the same name, is never borrowed.
   assert.equal(paramLabel("grade", scene("junction")), "grade");

@@ -2,21 +2,21 @@ import { EVENT_COLORS, eventMovementPath, matchesEventSearch, WAIT_LABELS } from
 import { el } from "./forms.js";
 import { incidentTracker } from "../accident-accounting.js";
 
-const CATEGORIES = { collision: "碰撞", swerve: "閃車", meeting: "會車", control: "管制", flow: "流量", other: "其他" };
+const CATEGORIES = { collision: "Collision", swerve: "Avoidance", meeting: "Passing", control: "Control", flow: "Flow", other: "Other" };
 const PAGE_SIZE = 60;
 const EMPTY = [];
 // The line under an event: an accident of more than one contact says how many vehicles and raw contact rows it holds.
 export const incidentText = event => (event.incident?.touches > 1
-  ? `${event.detail}・同一起事故共 ${event.incident.ids.size} 個對象、${event.incident.touches} 筆接觸紀錄` : event.detail);
+  ? `${event.detail}・Incident · ${event.incident.ids.size} participants, ${event.incident.touches} contact records` : event.detail);
 const eventTime = event => Number.isFinite(event.time) ? `${event.time.toFixed(2)} s` : `#${event.tick ?? "—"}`;
 
 // What moment the picture stands at, when it is not the event's own.
 export function momentText(event, sampleTime) {
   if (!Number.isFinite(sampleTime) || Math.abs(sampleTime - event.time) <= 1e-6) return "";
   const removes = event.marker === "cleared" || event.raw?.type === "despawn" || event.raw?.type === "exit";
-  if (event.raw?.type === "arrival_requested" && sampleTime > event.time) return `這時還進不來；畫面停在它進場時（${sampleTime.toFixed(2)} s）`;
-  return removes && sampleTime < event.time ? `已於 ${event.time.toFixed(2)} s 移離；畫面停在移離前一刻（${sampleTime.toFixed(2)} s）`
-    : `影格 ${sampleTime.toFixed(2)} s`;
+  if (event.raw?.type === "arrival_requested" && sampleTime > event.time) return `Entry delayed. Showing arrival at ${sampleTime.toFixed(2)} s`;
+  return removes && sampleTime < event.time ? `Removed at ${event.time.toFixed(2)} s. Showing last frame at ${sampleTime.toFixed(2)} s`
+    : `Frame ${sampleTime.toFixed(2)} s`;
 }
 
 export class EventTimeline {
@@ -165,14 +165,14 @@ export class EventTimeline {
       if (this.list.children[index] !== node) this.list.insertBefore(node, this.list.children[index] ?? null);
     });
     const { filteredOut, searchedOut } = this;
-    const hidden = [filteredOut && `分類篩掉 ${filteredOut} 筆`, searchedOut && `搜尋不符 ${searchedOut} 筆`].filter(Boolean);
+    const hidden = [filteredOut && `Filtered ${filteredOut}`, searchedOut && `Unmatched ${searchedOut}`].filter(Boolean);
     const accidents = incidentTracker(this.source?.events ?? EMPTY).count(); // of the whole list, whatever is filtered
-    this.count.textContent = [`顯示 ${this.matches.length} 筆`, ...(accidents ? [`事故 ${accidents} 起`] : []), ...hidden].join("・");
-    this.range.textContent = end ? `第 ${this.matches.length - end + 1}–${this.matches.length - start} 筆／共 ${this.matches.length} 筆` : "";
+    this.count.textContent = [`Showing ${this.matches.length}`, ...(accidents ? [`Crashes ${accidents}`] : []), ...hidden].join("・");
+    this.range.textContent = end ? `${this.matches.length - end + 1}–${this.matches.length - start} of ${this.matches.length}` : "";
     this.empty.hidden = Boolean(end);
-    this.empty.textContent = !this.events.length ? "尚無事件。開始模擬後，碰撞、閃車、會車等事件會列在這裡；點一筆可跳到當時的畫面。"
-      : !searchedOut ? `${filteredOut} 筆事件被上方的分類篩掉。點分類按鈕就會顯示。`
-        : `沒有符合的事件（${hidden.join("、")}）。試著清除搜尋字，或點上方的分類。`;
+    this.empty.textContent = !this.events.length ? "No events yet. Select an event during playback to review it."
+      : !searchedOut ? `${filteredOut} events hidden by category.`
+        : `No events match (${hidden.join("、")}). Clear filters to try again.`;
     this.older.disabled = start === 0;
     this.newer.disabled = end === this.matches.length;
   }
@@ -191,11 +191,11 @@ export class EventTimeline {
       this.active = event;
       this.detailScene = scene;
       const actors = (event.ids ?? []).map(id => el("button", {
-        type: "button", text: this.plain(id.replace(/^object:/, "")), title: `定位物件 ${id}`,
+        type: "button", text: this.plain(id.replace(/^object:/, "")), title: `Locate ${id}`,
         dataset: { actor: id }, onclick: () => this.focus(event, { actorId: id }),
       }));
       const movements = (event.movementIds ?? []).map(id => el("button", {
-        type: "button", text: this.plain(id), title: `定位動線 ${id}`, disabled: !eventMovementPath(scene, id),
+        type: "button", text: this.plain(id), title: `Locate path ${id}`, disabled: !eventMovementPath(scene, id),
         dataset: { movement: id }, onclick: () => this.focus(event, { movementId: id }),
       }));
       const targetRow = (label, targets) => targets.length ? el("div", { class: "event-targets" },
@@ -204,7 +204,7 @@ export class EventTimeline {
       this.eventStatus = el("p", { class: "event-status", role: "status" });
       this.detail.replaceChildren(this.detailHeading,
         ...(event.detail ? [el("p", { title: this.units(incidentText(event)), text: this.plain(incidentText(event)) })] : []),
-        ...[targetRow("物件", actors), targetRow("動線", movements)].filter(Boolean), this.eventStatus);
+        ...[targetRow("Object", actors), targetRow("Movement", movements)].filter(Boolean), this.eventStatus);
       this.detail.hidden = false;
       fresh = true;
       this.entries.get(event)?.firstElementChild.setAttribute("aria-current", "true");
@@ -215,10 +215,10 @@ export class EventTimeline {
     }
     const reason = waitReason ?? event.raw?.wait_reason ?? event.raw?.reason;
     this.eventStatus.textContent = [
-      isLive ? "即時畫面" : outsideRecording ? "錄製範圍外"
+      isLive ? "Live" : outsideRecording ? "Outside recording"
         : momentText(event, sampleTime),
-      actorId && actorPresent === false ? event.raw?.type === "arrival_requested" ? "這輛車一直沒能進場" : "此影格無該物件" : "",
-      reason ? `原因 ${WAIT_LABELS[reason] ?? reason}` : "",
+      actorId && actorPresent === false ? event.raw?.type === "arrival_requested" ? "Vehicle did not enter" : "No object in this frame" : "",
+      reason ? `Reason ${WAIT_LABELS[reason] ?? reason}` : "",
     ].filter(Boolean).join("・");
     this.eventStatus.hidden = !this.eventStatus.textContent;
     if (fresh) this.detail.scrollIntoView?.({ block: "nearest" }); // once it says everything

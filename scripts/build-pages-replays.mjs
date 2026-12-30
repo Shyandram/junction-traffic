@@ -40,7 +40,7 @@ export async function loadConfig(path = CONFIG_PATH) {
     if (!/^[a-z0-9][a-z0-9-]{0,62}$/u.test(item.id) || ids.has(item.id)) throw new Error(`bad or duplicate replay id: ${item.id}`);
     ids.add(item.id);
     for (const key of ["title", "summary", "group"]) if (typeof item[key] !== "string" || !item[key]) throw new Error(`${item.id}: missing ${key}`);
-    if (!["catalog", "sandbox", "piece", "keycase"].includes(item.source?.kind)) throw new Error(`${item.id}: unknown source kind`);
+    if (!["catalog", "sandbox", "piece", "merge", "keycase"].includes(item.source?.kind)) throw new Error(`${item.id}: unknown source kind`);
   }
   return config;
 }
@@ -48,6 +48,34 @@ export async function loadConfig(path = CONFIG_PATH) {
 // Writes the package for one replay into `dir` and returns what the core needs: the manifest or package path, optional actions and sidecar.
 async function exportPackage(item, dir) {
   const { source } = item;
+  if (source.kind === "merge") {
+    // The published merge scene uses two 90 m approaches and a 120 m outlet.
+    // Keep its synthetic inputs here so rebuilding needs no field-study tools.
+    const { writeCorridorPackage } = await import("../research/corridor-package.mjs");
+    const seam = [0, 0, 0];
+    const lane = (id, from, to, successors = ["out"]) => ({
+      id, centerline_m: [from, to], successors, allowed_types: ["car"],
+    });
+    const approaches = ["main", "ramp"];
+    const target = await writeCorridorPackage({
+      manifest: { schema_version: "0.1", scenario_id: "merge-stages-rolling_with_leader", site_id: "merge-stages",
+        coordinate_frame: { axes: "ENU" }, step_ns: 100000000, duration_ticks: 1200,
+        closed_loop: { model: "lane-following-v1", following: "leader-braking-v1", leader_headway_s: 1 } },
+      map: { topology_version: "connected-3d-v1", lanes: [
+        lane("main", [-90, 0, 0], seam), lane("ramp", [-90 * Math.cos(Math.PI / 6), -45, 0], seam),
+        lane("out", seam, [120, 0, 0], []),
+      ], movements: [], stop_lines: [], signal_groups: [], merge_zones: [{
+        target_lane_id: "out", approach_lane_ids: approaches, hold_distance_m: 4, outlet_clearance_m: 3,
+        mode: "predictive_zipper", zipper_turn_policy: "prefer_ready_rival",
+        zipper_approach_policy: "receiving_space", zipper_pacing: "steady_approach",
+      }] },
+      arrivals: Array.from({ length: 210 }, (_, i) => ({
+        id: "v" + i, type: "car", tick: 1 + 5 * i, start_lane_id: approaches[i % 2],
+        end_lane_id: "out", entry_speed_mps: 0, desired_mps: 12,
+      })),
+    }, dir);
+    return { target, actions: null, sidecar: null };
+  }
   if (source.kind === "catalog") {
     const entry = findEntry(source.entry);
     if (!entry || entry.kind !== "package") throw new Error(`${item.id}: ${source.entry} is not a package entry`);
@@ -155,10 +183,10 @@ export async function buildReplays({ out, work, only = null, config = null, log 
     if (total > budget.totalBytes) throw new Error(`recordings pass the total budget (${budget.totalBytes} bytes) at ${item.id}`);
     list.push({ id: item.id, title: item.title, summary: item.summary, group: item.group, glyph: item.glyph ?? null, file: `${item.id}.jsonl`, bytes: info.bytes, frames: info.frames,
       duration_s: Math.round(info.durationS * 10) / 10, record_stride: used, collision: info.contacts > 0, engine: "cpp",
-      source: item.source.kind === "catalog" ? item.source.entry : item.source.kind === "sandbox" ? `sandbox:${item.source.scenario}` : item.source.kind === "keycase" ? `keycase:${item.source.case}` : `piece:${item.source.template}` });
+      source: item.source.kind === "merge" ? "synthetic:merge" : item.source.kind === "catalog" ? item.source.entry : item.source.kind === "sandbox" ? `sandbox:${item.source.scenario}` : item.source.kind === "keycase" ? `keycase:${item.source.case}` : `piece:${item.source.template}` });
     log(`${item.id}: ${(info.bytes / 1048576).toFixed(2)} MB, ${info.frames} frames, ${info.contacts} contacts, stride ${used}, ${((Date.now() - started) / 1000).toFixed(0)} s`);
   }
-  if (!only) await writeFile(join(out, "index.json"), `${JSON.stringify({ schema: "junction-pages-replays-v1", engine: "cpp", replays: list }, null, 2)}\n`);
+  if (!only) await writeFile(join(out, "index.json"), `${JSON.stringify({ schema: "junction-pages-replays-v1", engine: "cpp", release: "R7", replays: list }, null, 2)}\n`);
   else await writeFile(join(out, "index.partial.json"), `${JSON.stringify({ replays: list }, null, 2)}\n`);
   return list;
 }

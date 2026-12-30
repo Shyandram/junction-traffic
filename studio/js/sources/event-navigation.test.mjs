@@ -190,8 +190,8 @@ test("a dynamic guardrail collision displays the measured contact duration and p
     guardrail_deflection: { model: "dynamic", duration_s: 0.38968, peak_deflection_m: 0.96524, plastic_work_j: 3250 },
   });
   assert.deepEqual(event.ids, ["striker", "object:rail-4"]);
-  assert.equal(event.label, "撞及護欄");
-  assert.match(event.detail, /接觸 390 ms.*最大偏移 0.97 m.*屈服耗能 3.25 kJ/);
+  assert.equal(event.label, "Guardrail impact");
+  assert.match(event.detail, /Contact 390 ms.*最大偏移 0.97 m.*屈服耗能 3.25 kJ/);
 });
 
 test("a finite vehicle contact shows its duration and peak and distinguishes interruption from unloading", () => {
@@ -200,19 +200,19 @@ test("a finite vehicle contact shows its duration and peak and distinguishes int
   const unloaded = common.describeEvent({ ...contact, contact_pulse: { duration_s: 0.188292, peak_compression_m: 0.57412,
     interrupted: false, residual_compression_m: 0.57071, permanent_shortening_m: [0.52354, 0.04717] } });
   const interrupted = common.describeEvent({ ...contact, contact_pulse: { duration_s: 0.128, peak_compression_m: 0.3, interrupted: true } });
-  assert.match(unloaded.detail, /接觸 188.3 ms.*峰值壓縮 57.4 cm.*卸載後殘留 57.1 cm/);
-  assert.match(unloaded.detail, /各車永久縮短 target 52.4 cm、striker 4.7 cm/);
-  assert.doesNotMatch(unloaded.detail, /車尾凹陷/);
-  assert.match(interrupted.detail, /接觸 128.0 ms.*峰值壓縮 30.0 cm.*接觸中斷/);
-  assert.doesNotMatch(interrupted.detail, /卸載後殘留/);
-  assert.doesNotMatch(common.describeEvent(contact).detail, /峰值壓縮/);
-  assert.match(common.describeEvent(contact).detail, /車尾凹陷 80 cm/);
+  assert.match(unloaded.detail, /Contact 188.3 ms.*Peak compression 57.4 cm.*Residual compression 57.1 cm/);
+  assert.match(unloaded.detail, /Permanent shortening target 52.4 cm、striker 4.7 cm/);
+  assert.doesNotMatch(unloaded.detail, /Rear crush/);
+  assert.match(interrupted.detail, /Contact 128.0 ms.*Peak compression 30.0 cm.*Contact interrupted/);
+  assert.doesNotMatch(interrupted.detail, /Residual compression/);
+  assert.doesNotMatch(common.describeEvent(contact).detail, /Peak compression/);
+  assert.match(common.describeEvent(contact).detail, /Rear crush 80 cm/);
 });
 
 test("guardrail collision details distinguish unloading, edge exit and failed support", () => {
   const contact = { type: "contact", kind: "object", agent_ids: ["pickup", "rail-15"] };
   for (const [end_reason, label, energy] of [
-    ["unloaded", "正常卸載", 0], ["rail_end", "離開欄端", 4643.55], ["support_failure", "支承失效", 4643.55],
+    ["unloaded", "Normal release", 0], ["rail_end", "End of rail", 4643.55], ["support_failure", "Support lost", 4643.55],
   ]) {
     const event = common.describeEvent({ ...contact, guardrail_deflection: { model: "dynamic", end_reason, spring_energy_dissipated_j: energy } });
     assert.ok(event.detail.includes(label));
@@ -223,13 +223,13 @@ test("guardrail collision details distinguish unloading, edge exit and failed su
 
 test("a local guardrail strike identifies the wheel or underside", () => {
   const event = { type: "contact", source: "guardrail_post", kind: "object", agent_ids: ["rail-14", "pickup"] };
-  for (const [part, label] of [["front_right_wheel", "右前輪"], ["underbody", "車底"]]) {
+  for (const [part, label] of [["front_right_wheel", "Front right wheel"], ["underbody", "Underbody"]]) {
     const info = common.describeEvent({ ...event, contact_parts: ["post", part] });
-    assert.equal(info.label, `${label}撞及護欄立柱`);
+    assert.equal(info.label, `${label} hit Guardrail post`);
     assert.deepEqual(info.ids, ["rail-14", "pickup"]);
   }
   const stump = common.describeEvent({ ...event, contact_parts: ["stump", "underbody"], breakaway_work_j: 1600 });
-  assert.equal(stump.label, "車底撞及護欄殘樁");
+  assert.equal(stump.label, "Underbody hit Post stump");
   const moving = common.describeEvent({ ...event, contact_parts: ["post", "front_right_wheel"],
     guardrail_post_contact: { duration_s: 0.0174, peak_deflection_m: 0.2667, contact_height_m: 0.410, wheel_separation_work_j: 450 } });
   assert.deepEqual(moving.ids, ["object:rail-14", "pickup"]);
@@ -240,21 +240,21 @@ test("a local guardrail strike identifies the wheel or underside", () => {
   const loose = common.describeEvent({ ...event, agent_ids: ["rail-14", "pickup:wheel-front-right"],
     contact_parts: ["post", "loose_wheel"], guardrail_post_contact: { duration_s: 0.0278 } });
   assert.deepEqual(loose.ids, ["object:rail-14", "object:pickup:wheel-front-right"]);
-  assert.equal(loose.label, "脫落輪組撞及護欄立柱");
+  assert.equal(loose.label, "Loose wheel hit Guardrail post");
   const beam = common.describeEvent({ ...event, source: "released_guardrail_beam", contact_parts: ["beam", "rear_left_wheel"],
     normal_xyz: [0.6, 0, 0.8], normal_impulse_ns: 100 });
-  assert.equal(beam.label, "左後輪撞及脫離護欄鋼梁");
+  assert.equal(beam.label, "Rear left wheel hit Detached rail");
   assert.match(beam.detail, /0\.08 kN·s/);
   const supported = common.describeEvent({ ...event, source: "supported_guardrail_beam", contact_parts: ["beam", "underbody"] });
-  assert.equal(supported.label, "車底撞及護欄鋼梁");
+  assert.equal(supported.label, "Underbody hit Rail beam");
 });
 
 test("a post crack is selectable while the upright still provides support", () => {
   const event = common.describeEvent({ type: "guardrail_post_cracked", object_id: "rail-14",
     post_crack_axis: "weak", crack_time_ns: 427651773, post_force_n: 63609.57, post_deflection_m: 0.10668 });
-  assert.equal(event.label, "護欄立柱開裂");
+  assert.equal(event.label, "Post fracture");
   assert.deepEqual(event.ids, ["object:rail-14"]);
-  assert.match(event.detail, /弱軸.*427\.652 ms.*106\.7 mm.*63\.61 kN/);
+  assert.match(event.detail, /Weak axis.*427\.652 ms.*106\.7 mm.*63\.61 kN/);
 });
 
 test("a moving post blends its collision geometry and keeps the stump transition discrete", () => {
@@ -303,7 +303,7 @@ test("a guardrail joint failure names both sections without counting as a vehicl
     type: "guardrail_joint_failed", section_ids: ["rail-4", "rail-5"], position_m: [5, 8, 0.35],
   });
   assert.deepEqual(event.ids, ["object:rail-4", "object:rail-5"]);
-  assert.equal(event.label, "護欄接縫斷開");
+  assert.equal(event.label, "Joint opened");
   assert.equal(event.category, "other");
   assert.equal(event.detail, "rail-4／rail-5");
   const released = common.describeEvent({
@@ -312,7 +312,7 @@ test("a guardrail joint failure names both sections without counting as a vehicl
   });
   assert.deepEqual(released.ids, event.ids);
   assert.equal(released.category, event.category);
-  assert.equal(released.label, "脫離護欄接縫斷裂");
+  assert.equal(released.label, "Joint separation");
   assert.match(released.detail, /676\.240 ms/);
   assert.match(released.detail, /塑性耗能 1700.2 J/);
   assert.equal(common.matchesEventSearch(event, "rail-5"), true);
@@ -324,7 +324,7 @@ test("an articulation self-contact can select the truck without adding a traffic
   assert.deepEqual(event.ids, ["truck-7"]);
   assert.equal(event.category, "other");
   assert.equal(event.important, true);
-  assert.equal(event.label, "拖車撞及駕駛艙");
+  assert.equal(event.label, "Trailer cab impact");
   assert.match(event.detail, /2\.45 kN·s/);
   assert.ok(common.matchesEventSearch(event, "truck-7"));
   const spatial = common.describeEvent({ ...event.raw, normal_xyz: [0.6, 0, -0.8] });
@@ -336,13 +336,13 @@ test("a post failure selects its rail section without adding a vehicle collision
   const event = common.describeEvent(raw);
   assert.deepEqual(event.ids, ["object:rail-4"]);
   assert.equal(event.category, "other");
-  assert.equal(event.label, "護欄立柱失效");
+  assert.equal(event.label, "Post failure");
   assert.equal(event.raw.failure_time_ns, 31300000);
   assert.match(event.detail, /31\.300 ms/);
   const connector = common.describeEvent({ ...raw, type: "guardrail_post_connector_failed" });
   assert.deepEqual(connector.ids, event.ids);
   assert.equal(connector.category, "other");
-  assert.equal(connector.label, "護欄鋼梁與立柱脫接");
+  assert.equal(connector.label, "Rail detached from post");
   assert.match(connector.detail, /31\.300 ms/);
   const release = common.describeEvent({ type: "guardrail_section_released", object_id: "rail-4", release_time_ns: 31300492 });
   assert.match(release.detail, /31\.300 ms/);
@@ -353,15 +353,15 @@ test("a body-road impact focuses its truck and reports the impacted end and upwa
     position_m: [11, 3, 0], contact_parts: [null, "trailer"], normal_impulse_ns: 2450 });
   assert.deepEqual(event.ids, ["truck-7"]);
   assert.equal(event.category, "other");
-  assert.equal(event.label, "拖車車身觸地");
+  assert.equal(event.label, "Trailer ground contact");
   assert.match(event.detail, /向上衝量 2\.45 kN·s/);
-  assert.equal(common.describeEvent({ ...event.raw, contact_parts: [null, "tractor"] }).label, "曳引車車身觸地");
+  assert.equal(common.describeEvent({ ...event.raw, contact_parts: [null, "tractor"] }).label, "Tractor ground contact");
   assert.match(common.describeEvent({ ...event.raw, normal_xyz: [0.6, 0, 0.8] }).detail, /向上衝量 1\.96 kN·s/);
   const pickup = common.describeEvent({ ...event.raw, type: "vehicle_ground_contact", agent_id: "pickup",
     contact_parts: [null, "chassis"] });
   assert.deepEqual(pickup.ids, ["pickup"]);
   assert.equal(pickup.category, "other");
-  assert.equal(pickup.label, "車底觸地");
+  assert.equal(pickup.label, "Underbody contact");
   assert.match(pickup.detail, /向上衝量 2\.45 kN·s/);
 });
 
@@ -372,7 +372,7 @@ test("a detached wheel's step impact focuses the wheel and displays the edge imp
   assert.deepEqual(event.ids, ["object:pickup:wheel-front-right"]);
   const observation = { physics_objects: [{ id: "pickup:wheel-front-right", position_m: [9.8, 0, 0.4] }] };
   assert.equal(common.resolveEventFocus(event, {}, observation).actorPresent, true);
-  assert.equal(event.label, "脫落輪組撞擊路面階差");
+  assert.equal(event.label, "Loose wheel impact");
   assert.match(event.detail, /階差衝量 232\.0 N·s/);
 });
 
@@ -390,25 +390,25 @@ test("a breakaway impact targets the configured pole and the striker in either c
     assert.deepEqual(common.describeEvent(raw).ids, ids);
     const fallen = common.describeEvent({ ...raw, source: "fallen_pole", object_id: "pole", normal_xyz: [0, 0, 1], normal_impulse_ns: 430 });
     assert.deepEqual(fallen.ids, event.ids);
-    assert.equal(fallen.label, "碰到倒伏路桿");
+    assert.equal(fallen.label, "Fallen pole contact");
     assert.match(fallen.detail, /垂向法向衝量 0\.43 kN·s/);
     const anchored = common.describeEvent({ ...raw, source: "anchored_pole", object_id: "pole" });
     assert.deepEqual(anchored.ids, event.ids);
-    assert.equal(anchored.label, "撞及固定路桿");
+    assert.equal(anchored.label, "Pole impact");
     assert.deepEqual(common.resolveEventFocus(anchored, scene, observation, { actorId: "object:pole" }).position, [7, 0, 1.1]);
     const pulse = common.describeEvent({ ...raw, source: "anchored_pole", object_id: "pole", normal_xyz: [0.6, 0, -0.8],
       normal_impulse_ns: 500, contact_pulse: { duration_s: 0.093131, peak_compression_m: 0.42 } }, scene);
     assert.equal(pulse.label, anchored.label);
-    assert.match(pulse.detail, /接觸 93\.1 ms/);
+    assert.match(pulse.detail, /Contact 93\.1 ms/);
     assert.match(pulse.detail, /垂向法向衝量 0\.40 kN·s/);
     const releasedPulse = common.describeEvent({ ...raw, source: "fallen_pole", object_id: "pole", contact_time_ns: 355_000_000,
       contact_pulse: { duration_s: 0.330, peak_compression_m: 0.30, last_load_time_ns: 93_000_000 } }, scene);
-    assert.equal(releasedPulse.label, "路桿滑移後接觸");
+    assert.equal(releasedPulse.label, "Sliding pole contact");
     assert.match(releasedPulse.detail, /承力結束後 262\.0 ms 分離/);
     const subsequentPulse = common.describeEvent({ ...raw, source: "fallen_pole", object_id: "pole",
       contact_pulse: { duration_s: 0.088, peak_compression_m: 0.08, subsequent_pole_impact: true } }, scene);
     assert.equal(subsequentPulse.label, fallen.label);
-    assert.match(subsequentPulse.detail, /接觸 88\.0 ms/);
+    assert.match(subsequentPulse.detail, /Contact 88\.0 ms/);
   }
 });
 
@@ -416,7 +416,7 @@ test("a released guardrail event can focus the displaced rail without adding a c
   const event = common.describeEvent({ type: "guardrail_section_released", object_id: "rail-4", position_m: [5, 8, 0] });
   assert.deepEqual(event.ids, ["object:rail-4"]);
   assert.equal(event.category, "other");
-  assert.equal(event.label, "護欄段脫離支承");
+  assert.equal(event.label, "Rail unsupported");
   assert.equal(event.important, true);
 });
 
@@ -425,14 +425,14 @@ test("a connected guardrail release selects all displaced sections", () => {
     section_ids: ["rail-4", "rail-5"], position_m: [5, 8, 0] });
   assert.deepEqual(event.ids, ["object:rail-4", "object:rail-5"]);
   assert.equal(event.category, "other");
-  assert.equal(event.label, "相連護欄整組脫離");
+  assert.equal(event.label, "Rail section detached");
   assert.ok(common.matchesEventSearch(event, "rail-5"));
 });
 
 test("a narrow-road priority event identifies the responder and yielding approach", () => {
   const event = common.describeEvent({ type: "single_lane_response_priority", agent_id: "medic", movement_id: "west-left",
     section_id: "ridge", priority_basis: "driver_yield", yielding_agent_ids: ["uphill"] });
-  assert.equal(event.label, "窄路駕駛讓救援車優先");
+  assert.equal(event.label, "Emergency yielding");
   assert.deepEqual(event.ids, ["medic", "uphill"]);
   assert.deepEqual(event.movementIds, ["west-left"]);
   assert.equal(common.matchesEventSearch(event, "ridge uphill"), true);
@@ -573,13 +573,13 @@ test("replay seeks through signal deltas, keyframes, and scene changes", () => {
 test("AV interaction events are labelled, shown by default and name both the driver and the hazard", () => {
   const intrusion = common.describeEvent({ type: "interaction_intrusion", tick: 6, agent_id: "adj", other_id: "ego", predicted_intrusion_m: 0.146,
     inward_speed_mps: 0.759, decision_tick: 5 });
-  assert.equal(intrusion.label, "預測側向侵入");
+  assert.equal(intrusion.label, "Predicted intrusion");
   assert.equal(intrusion.category, "swerve");
   assert.deepEqual(intrusion.ids, ["adj", "ego"]);
   assert.match(intrusion.detail, /adj ← ego.*0\.15 m.*0\.76 m\/s/u);
   assert.equal(common.matchesEventSearch(intrusion, "ego interaction_intrusion"), true);
   const perceived = common.describeEvent({ type: "interaction_perceived", tick: 13, agent_id: "ego", other_id: "lead" });
-  assert.equal(perceived.label, "駕駛察覺並開始反應");
+  assert.equal(perceived.label, "Driver reacted");
   assert.equal(perceived.category, "control");
   assert.equal(common.describeEvent({ type: "interaction_sidestep", tick: 20, agent_id: "ego", other_id: "side" }).category, "swerve");
 });
@@ -589,7 +589,7 @@ test("a guardrail start selects both participants without counting as another co
     contact_time_ns: 310_000_000, closing_speed_mps: 12, position_m: [1, 2, 0.7] });
   assert.deepEqual(event.ids, ["pickup", "object:rail-14"]);
   assert.equal(event.category, "other");
-  assert.equal(event.label, "護欄開始接觸");
+  assert.equal(event.label, "Guardrail contact");
   assert.match(event.detail, /310\.000 ms/);
   assert.match(event.detail, /12\.0 m\/s/);
   assert.deepEqual(event.position, [1, 2, 0.7]);
@@ -624,5 +624,5 @@ test("what a motorcycle or a queue did is listed in words, not by its code", () 
   const types = ["seam_filter_start", "seam_filter_retreat", "seam_filter_clear", "filter_start", "filter_end", "filter_pass",
     "gap_intrusion", "yellow_decision", "pedestrian_wait_vehicle", "pedestrian_wait_gap", "pedestrian_step_off", "tolerated_touch",
     "junction_alternation", "merge_standoff"];
-  for (const type of types) assert.match(common.describeEvent({ type, agent_id: "a" }).label, /^[^a-z_]+$/, type);
+  for (const type of types) assert.match(common.describeEvent({ type, agent_id: "a" }).label, /^[A-Z][A-Za-z -]+$/, type);
 });

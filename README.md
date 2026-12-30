@@ -19,7 +19,7 @@ Junction simulates how cars, scooters, buses, cyclists and pedestrians share a r
 
 ## Choose a starting point
 
-- **[Explore in your browser](https://shyandram.github.io/junction-traffic/studio/)** · Open a 3D replay and scrub the timeline. Studio uses a Chinese interface. The 15 recordings come from the v0.11 C++ core. The live sandbox uses an older JavaScript engine.
+- **[Explore in your browser](https://shyandram.github.io/junction-traffic/studio/)** · Open a 3D replay and scrub the timeline. The English web interface includes 15 recordings from the R7 C++ core. The live sandbox uses an older JavaScript engine.
 - **[Run Studio locally](#local-studio)** · Edit roads, change demand and run the R7 C++ core.
 - **[Try Python](#python-examples)** · Run nine synthetic driving scenarios using the default JavaScript backend.
 

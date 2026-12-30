@@ -4,9 +4,9 @@ import test from "node:test";
 import { CONTACT_KIND_LABELS, sourceProblem } from "./mechanics-panel.js";
 
 test("sourceProblem explains why a source cannot be charted, and accepts a replay", () => {
-  assert.match(sourceProblem(null), /還沒有開啟/u);
-  assert.match(sourceProblem({ kind: "core-sandbox", frames: [] }), /不是重播檔/u);
-  assert.match(sourceProblem({ kind: "replay", frames: [] }), /不是重播檔/u);
+  assert.match(sourceProblem(null), /Open a recording/u);
+  assert.match(sourceProblem({ kind: "core-sandbox", frames: [] }), /complete replay/u);
+  assert.match(sourceProblem({ kind: "replay", frames: [] }), /complete replay/u);
   assert.equal(sourceProblem({ kind: "replay", frames: [{}] }), null);
 });
 

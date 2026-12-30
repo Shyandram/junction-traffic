@@ -90,14 +90,14 @@ export function lengthText(metres, country, places = null) {
 
 // Length × width (× height), one unit at the end.
 export const sizeText = (metres, country) => `${metres.map((value, i) => (i < metres.length - 1
-  ? lengthText(value, country, 1).split(" ")[0] : lengthText(value, country, 1))).join(" × ")}`;
+  ? lengthText(value, country, 1).split(" ")[0] : lengthText(value, country, 1))).join(" × ").replace("公尺", "m").replace("英尺", "ft").replace("碼", "yd")}`;
 
 // The measures inside an event's text (written by the sources in SI) as the scene's country reads them; downloads keep SI.
 const decimals = number => number.split(".")[1]?.length ?? 0;
 export function localMeasures(text, country) {
   if (!text) return text;
   return String(text)
-    .replace(/Δv /g, "撞擊瞬間速度改變 ").replace(/法向閉合 /g, "接近速度 ")
+    .replace(/Δv /g, "Impact delta-v ").replace(/法向閉合 /g, "Closing speed ")
     .replace(/(-?\d+(?:\.\d+)?) m\/s(?![²^\w])/g, (_, n) => {
       const value = Number(n) * per(country);
       return `${value.toFixed(Math.abs(value) < 10 ? 1 : 0)} ${speedUnit(country)}`;
@@ -106,6 +106,5 @@ export function localMeasures(text, country) {
       const write = v => lengthText(Number(v), country, decimals(v));
       return first === undefined ? write(n) : `${write(first).split(" ")[0]}/${write(n)}`;
     })
-    .replace(/(\d+(?:\.\d+)?) cm(?![\/\w²³])/g, (_, n) => (countryData(country).units?.inches ? `${(Number(n) / 2.54).toFixed(1)} 英寸` : `${n} 公分`))
-    .replace(/(\d+(?:\.\d+)?) mm(?!\w)/g, "$1 公厘");
+    .replace(/(\d+(?:\.\d+)?) cm(?![\/\w²³])/g, (_, n) => (countryData(country).units?.inches ? `${(Number(n) / 2.54).toFixed(1)} in` : `${n} cm`));
 }

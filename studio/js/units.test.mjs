@@ -78,10 +78,10 @@ test("charts and results read the country's unit; kilometre countries see the nu
 
 test("the charts' axes carry the country's unit", () => {
   const curves = { participants: [{ id: "a", speed: [{ t_s: 0, v: 0.44704 * 30 }, { t_s: 1, v: 0.44704 * 30 }], decel: [], disp: [] }] };
-  assert.match(collisionChartSvg({ curves, chart: "speed", country: "US" }), /速度（mph）/u);
-  assert.match(collisionChartSvg({ curves, chart: "speed" }), /速度（km\/h）/u);
+  assert.match(collisionChartSvg({ curves, chart: "speed", country: "US" }), /[Ss]peed \(mph\)/u);
+  assert.match(collisionChartSvg({ curves, chart: "speed" }), /Speed \(km\/h\)/u);
   const people = [{ kind: "pedestrian", id: "p", curve: [{ t_s: 0, v: 1 }, { t_s: 1, v: 2 }] }];
-  assert.match(bodySpeedSvg({ people, country: "GB" }), /速度（mph）/u);
+  assert.match(bodySpeedSvg({ people, country: "GB" }), /[Ss]peed \(mph\)/u);
   const series = [{ label: "p", points: [{ t_end_s: 10, speed_kmh: 16.09344 }, { t_end_s: 20, speed_kmh: 32.18688 }] }];
   const gb = timeSeriesSvg({ series, key: "speed_kmh", country: "GB" });
   assert.match(gb, /平均速度（mph）/u);

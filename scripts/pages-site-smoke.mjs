@@ -88,13 +88,14 @@ async function checkRecordings() {
     await click("#homeButton");
     await until(() => evaluate(() => !document.querySelector("#homeStart").hidden && document.querySelectorAll("#homeRecordings button").length > 0), "start page");
     await evaluate(id => document.querySelector(`#homeRecordings button[data-recording="${id}"]`).click(), id);
-    await until(() => evaluate(() => document.querySelector("#sourceKind").textContent === "C++ 預錄" && !document.querySelector("#loadProgress").textContent.includes("讀取中")), `${id} loaded`);
-    await until(() => evaluate(() => /\d+ 幀/u.test(document.querySelector("#loadProgress").textContent)), `${id} frames`);
+    await until(() => evaluate(() => document.querySelector("#sourceKind").textContent === "C++ replay" && !document.querySelector("#loadProgress").textContent.includes("Reading")), `${id} loaded`);
+    await until(() => evaluate(() => /\d+ frames/u.test(document.querySelector("#loadProgress").textContent)), `${id} frames`);
   }
   await openRecordingFromHome("signal-junction-mixed");
+  await until(() => evaluate(() => /Vehicles [1-9]/.test(document.querySelector("#statusText").textContent)), "mixed traffic visible");
   const recordingNote = await text(".static-note");
-  assert.match(recordingNote, /C\+\+ 核心預錄（不能改參數重跑）/u);
-  assert.match(await text("#sourceName"), /C\+\+ 核心預錄（不能改參數重跑）/u);
+  assert.match(recordingNote, /C\+\+ recording \(read-only\)/u);
+  assert.match(await text("#sourceName"), /C\+\+ recording \(read-only\)/u);
   const r0 = await text("#timeLabel");
   await until(async () => (await text("#timeLabel")) !== r0, "recording plays", 20_000);
   await click('[data-camera="top"]');
@@ -110,13 +111,15 @@ async function checkRecordings() {
   await click("#mechanicsButton");
   await until(() => evaluate(() => !document.querySelector("#mechanicsCharts").hidden && document.querySelectorAll("#mechanicsCharts svg").length > 0), "mechanics charts", 40_000);
   const mechanics = await evaluate(() => ({ svgs: document.querySelectorAll("#mechanicsCharts svg").length, contact: document.querySelector(".mech-contact")?.textContent ?? "",
-    people: document.querySelector("#mechanicsCharts")?.textContent.includes("行人") }));
+    people: document.querySelector("#mechanicsCharts")?.textContent.includes("Pedestrian") }));
   assert.ok(mechanics.svgs >= 3, JSON.stringify(mechanics));
-  assert.match(mechanics.contact, /第 1 次/u);
+  assert.match(mechanics.contact, /Contact 1/u);
+  assert.ok(mechanics.people, "pedestrian measurements are labelled in English");
+  assert.doesNotMatch(await evaluate(() => document.querySelector("#mechanicsCharts").innerText), /[一-鿿]/u);
   await shot("5-mechanics.png");
   await click("#mechanicsCharts .exr-close");
   // Jump to the impact from the event list: the camera frames it.
-  await evaluate(() => [...document.querySelectorAll("#eventList .event-row")].find(item => item.textContent.includes("撞"))?.click());
+  await evaluate(() => [...document.querySelectorAll("#eventList .event-row")].find(item => item.textContent.toLowerCase().includes("impact"))?.click());
   await delay(2500);
   await shot("5b-collision-3d.png");
   step("a collision recording opens its mechanics charts", mechanics);
@@ -221,23 +224,38 @@ try {
     tabs: ["tab-core", "tab-compare", "tab-experiment"].map(id => document.getElementById(id).hidden),
     hidden: ["builderMode", "regionMode"].map(id => document.getElementById(id).hidden),
   }));
-  assert.match(home.status, /靜態版/u);
-  assert.match(home.banner, /需在本機執行 Studio/u);
-  assert.match(home.world, /需在本機執行 Studio/u);
+  assert.equal(await evaluate(() => document.documentElement.lang), "en");
+  assert.match(home.status, /Web Studio/u);
+  assert.match(home.banner, /local/i);
+  assert.match(home.world, /local/i);
   assert.equal(home.worldLink, "../#start");
   assert.equal(home.searchInput, false, "no place search on the static start page");
   assert.ok(home.places, "no place cards (they open a map with tiles)");
   assert.equal(home.recordings, recordings.replays.length);
+  assert.equal(await evaluate(() => document.querySelectorAll("#homeRecordings strong").length), home.recordings);
+  assert.doesNotMatch(await evaluate(() => document.querySelector("#homeStart").innerText), /[一-鿿]/u);
+  for (const width of [320, 390, 1440]) {
+    await send("Emulation.setDeviceMetricsOverride", { width, height: width < 500 ? 820 : 1000, mobile: false, deviceScaleFactor: 1 });
+    await delay(350);
+    const layout = await evaluate(() => {
+      const home = document.querySelector("#homeStart");
+      return { overflow: home.scrollWidth - home.clientWidth, visible: home.getBoundingClientRect().width > 0 };
+    });
+    assert.ok(layout.visible && layout.overflow <= 1, JSON.stringify({ width, layout }));
+    await shot("studio-" + width + ".png");
+  }
+  await send("Emulation.clearDeviceMetricsOverride");
   assert.deepEqual(home.tabs, [true, true, true]);
   assert.deepEqual(home.hidden, [true, true]);
   const howto = await evaluate(async () => {
+    document.querySelector("#homeHowtoBox").open = true;
     const cards = [...document.querySelectorAll("#homeHowto .howto-clip")];
     const loaded = await Promise.all(cards.map(card => { const image = card.querySelector("img"); return image ? (image.complete && image.naturalWidth > 0) || new Promise(resolve => { image.onload = () => resolve(true); image.onerror = () => resolve(false); }) : false; }));
     return { clips: cards.length, postersLoaded: loaded.every(Boolean), steps: document.querySelectorAll("#homeHowto .howto-steps li").length, stepsText: document.querySelector("#homeHowto .howto-steps").textContent };
   });
   assert.equal(howto.clips, 5);
   assert.ok(howto.postersLoaded, JSON.stringify(howto));
-  assert.match(howto.stepsText, /需在本機執行 Studio/u);
+  assert.match(howto.stepsText, /local/i);
   await shot("2-home.png");
   step("start page explains the static site", { status: home.status, recordings: home.recordings });
 
@@ -245,12 +263,12 @@ try {
   await click("#openSceneLibrary");
   await until(() => evaluate(() => document.querySelectorAll("#scenarioList .template-card").length > 0), "scene library");
   const library = await evaluate(() => ({ notice: document.querySelector(".library-notice")?.textContent ?? "", kinds: [...document.querySelectorAll("#scenarioList .case-kind")].map(node => node.textContent) }));
-  assert.match(library.notice, /需在本機執行 Studio/u);
-  assert.ok(library.kinds.some(kind => kind.includes("JavaScript 沙盒")), library.kinds.join("|"));
+  assert.match(library.notice, /local/i);
+  assert.ok(library.kinds.some(kind => kind.includes("JavaScript sandbox")), library.kinds.join("|"));
   await evaluate(() => document.querySelector('#scenarioList .card[data-id="junction"]').closest(".template-card").querySelector("button.primary").click());
-  await until(() => evaluate(() => document.querySelector("#sourceKind").textContent === "JS 沙盒"), "sandbox opened");
+  await until(() => evaluate(() => document.querySelector("#sourceKind").textContent === "JS sandbox"), "sandbox opened");
   const sandboxNote = await text(".static-note");
-  assert.match(sandboxNote, /早期 JavaScript 引擎（已凍結）/u);
+  assert.match(sandboxNote, /Legacy JavaScript engine/u);
   const t0 = await text("#timeLabel");
   await until(async () => (await text("#timeLabel")) !== t0, "sandbox time advances", 20_000);
   await delay(3000);

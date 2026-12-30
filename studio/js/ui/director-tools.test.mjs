@@ -162,14 +162,14 @@ test("parameter rows follow the control kind: a police-role segment runs on the 
 
 test("rejection texts cover every engine reason", () => {
   for (const r of ["junction", "crosswalk", "overlap", "no_obstruction"]) assert.ok(rejectionText(r));
-  assert.equal(rejectionText("junction"), "範圍內有路口動線，不能派旗手");
-  assert.equal(rejectionText("crosswalk"), "範圍內有行人穿越道，不能派旗手");
-  assert.equal(rejectionText("overlap"), "與現有的管制範圍重疊");
-  assert.equal(rejectionText("no_obstruction"), "這裡沒有需借道的障礙物");
+  assert.equal(rejectionText("junction"), "Cannot deploy a flagger across a junction");
+  assert.equal(rejectionText("crosswalk"), "Cannot deploy a flagger across a crosswalk");
+  assert.equal(rejectionText("overlap"), "Control zones overlap");
+  assert.equal(rejectionText("no_obstruction"), "No obstruction requiring alternating traffic");
   for (const r of ["role", "no_junction", "unsupported", "something_new"]) assert.ok(rejectionText(r).length > 0, r);
   // G19 final review: zone validity, one-way roads, police not released. Each has its own text (not the fallback).
   for (const r of ["zone_inverted", "entry_past_obstruction", "exit_before_obstruction", "opposite_obstruction_outside", "no_opposite", "police_disabled"]) {
-    assert.ok(!rejectionText(r).startsWith("無法派駐（"), r);
+    assert.ok(!rejectionText(r).startsWith("Cannot deploy ("), r);
   }
 });
 
@@ -210,17 +210,17 @@ test("bands: an officer's go approaches green, the others red, with a stop bar a
 test("status text: direction from the lane heading, batch order from the events", () => {
   const described = info("obstacle", { trafficControl: "flagger" });
   const names = laneHeadings(described);
-  assert.equal(names.east, "東向");
-  assert.equal(names.west, "西向");
+  assert.equal(names.east, "Eastbound");
+  assert.equal(names.west, "Westbound");
   const go = { kind: "segment", gesture: "go", facing: "east", states: { east: "go", west: "stop" } };
-  assert.equal(statusText(go, { queue_max: 2, violations: 0 }, { names, served: 3 }), "東向放行中，第 3 輛／最長佇列 2");
-  assert.equal(statusText(go, null, { names }), "東向放行中");
-  assert.equal(statusText({ ...go, gesture: "stop", states: { east: "clearing", west: "stop" } }, null, { names }), "東向停止放行，等待淨空");
-  assert.equal(statusText({ ...go, gesture: "all_stop", facing: null }, null, { names }), "雙向停止");
+  assert.equal(statusText(go, { queue_max: 2, violations: 0 }, { names, served: 3 }), "Eastbound released, vehicle 3 / peak queue 2");
+  assert.equal(statusText(go, null, { names }), "Eastbound released");
+  assert.equal(statusText({ ...go, gesture: "stop", states: { east: "clearing", west: "stop" } }, null, { names }), "Eastbound clearing");
+  assert.equal(statusText({ ...go, gesture: "all_stop", facing: null }, null, { names }), "Both ways stopped");
   const police = { kind: "junction", gesture: "go", phase: 1, states: { "north-in": "go", "south-in": "go", "east-in": "stop", "cross-east": "go" } };
   const j = laneHeadings(info("junction"));
-  assert.equal(statusText(police, { violations: 1 }, { names: j }), `${j["north-in"]}、${j["south-in"]}放行中（第 2 時相），違規 1`);
-  assert.equal(statusText({ ...police, gesture: "all_stop" }, null, { names: j }), "換相中，全部停止");
+  assert.equal(statusText(police, { violations: 1 }, { names: j }), `${j["north-in"]}, ${j["south-in"]} released (phase 2), violations 1`);
+  assert.equal(statusText({ ...police, gesture: "all_stop" }, null, { names: j }), "Changing phase, all stopped");
   // Batch order: the last single_lane_enter of that director after its last phase change.
   const events = [
     { raw: { type: "single_lane_phase", director_id: "d" } }, { raw: { type: "single_lane_enter", director_id: "d", order: 1 } },

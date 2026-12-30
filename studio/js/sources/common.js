@@ -558,9 +558,9 @@ export function towLinks(observation) {
 }
 
 export const MANEUVER_LABELS = {
-  swerve: "閃車", filter: "側向通過", pass_oncoming: "會車通過", yield_oncoming: "會車讓行", pull_over: "靠邊避讓", return: "回到車道",
+  swerve: "Swerve", filter: "Filtering", pass_oncoming: "Passing", yield_oncoming: "Yield to oncoming traffic", pull_over: "Pull over", return: "Return to lane",
 };
-const CONTACT_KINDS = { rear_end: "追撞", head_on: "對撞", side: "側撞", pedestrian: "撞及行人", object: "撞及障礙" };
+const CONTACT_KINDS = { rear_end: "Rear-end collision", head_on: "Head-on collision", side: "Side impact", pedestrian: "Pedestrian impact", object: "Obstacle impact" };
 // Body segments of physics-driven pedestrians (`physics_poses` lines of a package's physics sidecar, or the
 // sandbox): samples per agent by time. Between samples the segments are interpolated; after the last one the
 // pose is held, since the body is at rest until it is cleared.
@@ -604,54 +604,54 @@ export class PoseTrack {
     }
   }
 }
-export const SEVERITY = { touch: "擦撞", minor: "輕度", moderate: "中度", severe: "嚴重", critical: "危急" };
-export const RAIL_PHASES = { open: "開放", warning: "警報", occupied: "列車通過", recovery: "清空等待" };
-export const INCIDENT_KINDS = { landslide: "地滑", debris: "落石", collapse: "路基流失", flood: "淹水", subsidence: "下陷",
-  bridge_failure: "橋面損壞", other: "其他" };
-export const PATCH_KINDS = { oil: "油污", water: "積水", other: "其他" };
-export const OBJECT_KINDS = { detached_component: "脫落零件", debris: "散落物", obstruction: "障礙物", guardrail: "護欄", pole: "路桿" };
-export const COMPONENT_STATES = { detached: "脫落", failed: "失效", impaired: "受損", intact: "正常" };
-export const EFFECT_LABELS = { reported: "通報", restricted: "限速", closed: "封閉" };
+export const SEVERITY = { touch: "Scrape", minor: "Minor", moderate: "Moderate", severe: "Severe", critical: "Critical" };
+export const RAIL_PHASES = { open: "Open", warning: "Warning", occupied: "Train crossing", recovery: "Clearing" };
+export const INCIDENT_KINDS = { landslide: "Landslide", debris: "Rockfall", collapse: "Washout", flood: "Flood", subsidence: "Subsidence",
+  bridge_failure: "Bridge damage", other: "Other" };
+export const PATCH_KINDS = { oil: "Oil", water: "Water", other: "Other" };
+export const OBJECT_KINDS = { detached_component: "Detached part", debris: "Debris", obstruction: "Obstacle", guardrail: "Guardrail", pole: "Pole" };
+export const COMPONENT_STATES = { detached: "Detached", failed: "Failed", impaired: "Damaged", intact: "Normal" };
+export const EFFECT_LABELS = { reported: "Reported", restricted: "Speed limit", closed: "Closed" };
 export const WAIT_LABELS = {
-  signal: "號誌", waiting_area_next_green: "等待下一次綠燈", queue: "跟車", yield: "讓行", stop_sign: "STOP", crosswalk: "行人", meeting: "會車", blocked: "受阻",
-  oncoming: "對向", pedestrian: "行人", junction_alternation: "交互放行等待",
-  rail_crossing: "平交道", downstream_queue: "下游回堵", road_incident: "道路事故", closure: "封路", turn_restriction: "時段轉向管制",
-  road_failure: "道路損壞暫留",
-  single_lane_yield: "窄路讓行", single_lane_control: "單線管制等待", police: "員警指揮", vehicle_disabled: "已失能", waiting_for_recovery: "等待拖吊或救援（不顯示救援車輛）", disabled_vehicle: "事故車阻擋",
-  road_object: "路面物體阻擋", pedestrian_crossing: "行人穿越", roadside_stop: "路邊停車", conflict: "衝突區佔用", path_conflict: "分岔路徑讓行",
-  crosswalk_entry: "路緣等候穿越", refuge_full: "庇護島已滿", vehicle_failure: "故障減速停靠",
-  waiting_area_full: "待轉區已滿", waiting_area_stop: "前往待轉位置", waiting_area_blocked: "待轉區受阻", waiting_area_transfer_blocked: "待轉區內跨列受阻",
-  right_turn_on_red_stop: "紅燈右轉前停妥",
-  transit_stop: "公車到站服務",
-  merge_queue: "匯入點被占用", all_way_stop: "全向停車再開", junction_stop: "路口停車再開", queue_start_response: "起步反應",
-  motorcycle_seam_clearance: "等縫隙淨空", required_lane_change: "等換道", lane_change_target: "等目標車道", boundary_queue: "出口排隊",
+  signal: "Signal", waiting_area_next_green: "Next green", queue: "Following", yield: "Yield", stop_sign: "STOP", crosswalk: "Pedestrian", meeting: "Passing", blocked: "Blocked",
+  oncoming: "Oncoming", pedestrian: "Pedestrian", junction_alternation: "Alternating traffic",
+  rail_crossing: "Rail crossing", downstream_queue: "Spillback", road_incident: "Incident", closure: "Closure", turn_restriction: "Timed restriction",
+  road_failure: "Road damage",
+  single_lane_yield: "Narrow road", single_lane_control: "Single lane", police: "Police control", vehicle_disabled: "Disabled", waiting_for_recovery: "Awaiting recovery", disabled_vehicle: "Crash obstruction",
+  road_object: "Obstacle", pedestrian_crossing: "Crossing", roadside_stop: "Parked vehicle", conflict: "Conflict area occupied", path_conflict: "Diverging traffic",
+  crosswalk_entry: "Waiting at kerb", refuge_full: "Refuge full", vehicle_failure: "Stopping after failure",
+  waiting_area_full: "Turn box full", waiting_area_stop: "Approaching turn box", waiting_area_blocked: "Turn box blocked", waiting_area_transfer_blocked: "Changing rows",
+  right_turn_on_red_stop: "Stop before right on red",
+  transit_stop: "Bus stop",
+  merge_queue: "Merge occupied", all_way_stop: "All-way stop", junction_stop: "Stop at junction", queue_start_response: "Starting delay",
+  motorcycle_seam_clearance: "Waiting for gap", required_lane_change: "Lane change", lane_change_target: "Target lane", boundary_queue: "Exit queue",
   // --driven: why the car, due, is not on the road yet.
-  entry_queue: "入口前還有車排隊", entry_occupied: "入口被占住", entry_no_room_to_stop: "入口前方太近，來車速進不去",
-  entry_speed_limit: "入口速限低於進場車速", entry_in_path: "有車的路徑正通過入口", entry_gap: "有車正要用這個空檔",
-  entry_cuts_off: "上游來車煞不住", entry_merge_reserved: "匯入區被占用",
+  entry_queue: "Queue at entry", entry_occupied: "Entry occupied", entry_no_room_to_stop: "Short gap",
+  entry_speed_limit: "Entry speed limit", entry_in_path: "Conflicting path", entry_gap: "Reserved path",
+  entry_cuts_off: "Insufficient braking distance", entry_merge_reserved: "Merge zone occupied",
 };
-export const RIDER_ROLES = { operator: "騎士", passenger: "乘客" };
+export const RIDER_ROLES = { operator: "Rider", passenger: "Passenger" };
 // rider_outcome events and agents[].rider_outcome: what happened to a motorcycle rider in a crash.
-export const RIDER_OUTCOMES = { stayed: "留在車上", fell_with_bike: "連車倒地滑行", thrown_over: "拋飛越過", thrown_aside: "彈出落在路側", separating: "離開座位中", left_behind: "騎士落後" };
-const IMPACT_SIDES = { front: "正面", side: "側面", rear: "後方" };
-export const SENSOR_STATUS = { mount_damaged: "支架受損", mount_unavailable: "無法取樣" };
+export const RIDER_OUTCOMES = { stayed: "Seated", fell_with_bike: "Sliding with bike", thrown_over: "Thrown over", thrown_aside: "Ejected", separating: "Separating", left_behind: "Trailing bike" };
+const IMPACT_SIDES = { front: "Front", side: "Side", rear: "Rear" };
+export const SENSOR_STATUS = { mount_damaged: "Mount damaged", mount_unavailable: "Unavailable" };
 // agents[].vehicle_failure.state (research/corridor-emergency-pullovers.mjs, corridor-world.mjs).
-export const FAILURE_STATES = { seeking_refuge: "前往避車處", braking_in_lane: "就地煞停", awaiting_recovery: "停妥待救援", awaiting_route: "修復待重新上路" };
+export const FAILURE_STATES = { seeking_refuge: "Seeking refuge", braking_in_lane: "Braking in lane", awaiting_recovery: "Awaiting recovery", awaiting_route: "Ready to rejoin" };
 // observation.driver_visibility[].targets[].status (docs/weather-visibility-validation.md).
-export const VISIBILITY_STATUS = { visible: "可見", attenuated: "光學衰減", occluded: "遮蔽", outside_view: "視野外",
-  target_unavailable: "目標不在", observer_unavailable: "觀察者不在" };
+export const VISIBILITY_STATUS = { visible: "Visible", attenuated: "Attenuated", occluded: "Occluded", outside_view: "Outside view",
+  target_unavailable: "Missing target", observer_unavailable: "Missing observer" };
 const lanes = list => (list ?? []).join("、");
-const CLEARANCE_REASONS = { source_clearance: "原車道間距不足", target_clearance: "目標車道間距不足", target_leader: "目標車道前車過近", target_follower: "目標車道後車過近" };
+const CLEARANCE_REASONS = { source_clearance: "Short gap", target_clearance: "Short target gap", target_leader: "Leader in target lane", target_follower: "Follower in target lane" };
 const EMERGENCY_EVENT_LABELS = {
-  emergency_signal_changed: "緊急車輛警示變更", emergency_warning_noticed: "駕駛察覺緊急車輛",
-  emergency_driver_ready: "駕駛準備讓行", emergency_warning_cleared: "駕駛的緊急警示解除",
-  emergency_signal_priority_phase: "緊急號誌優先時相", emergency_junction_request: "緊急車輛請求通過",
-  emergency_junction_released: "緊急車輛通過請求解除", emergency_yield_lane_change: "讓緊急車輛換道",
+  emergency_signal_changed: "Emergency warning", emergency_warning_noticed: "Warning detected",
+  emergency_driver_ready: "Preparing to yield", emergency_warning_cleared: "Warning ended",
+  emergency_signal_priority_phase: "Signal priority", emergency_junction_request: "Priority requested",
+  emergency_junction_released: "Emergency vehicle passed", emergency_yield_lane_change: "Yielding to emergency vehicle",
 };
 const WAITING_AREA_EVENT_LABELS = {
-  box_reserved: "保留待轉車位", box_enter: "抵達待轉車位", box_release: "開始第二段轉向",
-  box_clear: "清空待轉車位", box_interrupted: "待轉車輛由物理端接管",
-  box_transfer_start: "開始待轉區內跨列", box_transfer_end: "完成待轉區內跨列",
+  box_reserved: "Turn space reserved", box_enter: "Arrived in turn box", box_release: "Second turn stage",
+  box_clear: "Turn space released", box_interrupted: "Physics in turn box",
+  box_transfer_start: "Changing turn queue", box_transfer_end: "Queue change complete",
 };
 const uniqueIds = ids => [...new Set(ids.filter(id => typeof id === "string" && id))];
 
@@ -662,11 +662,11 @@ function guardrailEventTime(timeNs) {
 // Map core and sandbox events to a short, typed record for the event panel and 3D markers.
 // Events that only need a name.
 const PLAIN_EVENTS = {
-  seam_filter_start: "機車開始鑽車縫", seam_filter_retreat: "機車退出車縫", seam_filter_clear: "機車鑽過車縫",
-  filter_start: "機車開始從旁超前", filter_end: "機車回到車道中間", filter_pass: "機車超過一輛車",
-  gap_intrusion: "車距短於安全距離", yellow_decision: "黃燈時決定停或走", pedestrian_wait_vehicle: "行人等車通過",
-  pedestrian_wait_gap: "行人等空檔", pedestrian_step_off: "行人走下人行道", tolerated_touch: "輕微擦碰（不算事故）",
-  junction_alternation: "路口輪流通行", merge_standoff: "匯入僵持",
+  seam_filter_start: "Filtering started", seam_filter_retreat: "Filtering ended", seam_filter_clear: "Filtered through gap",
+  filter_start: "Passing beside queue", filter_end: "Returned to lane", filter_pass: "Overtake",
+  gap_intrusion: "Short following gap", yellow_decision: "Stopping on amber", pedestrian_wait_vehicle: "Pedestrian waiting",
+  pedestrian_wait_gap: "Waiting for gap", pedestrian_step_off: "Stepped off kerb", tolerated_touch: "Minor contact",
+  junction_alternation: "Alternating priority", merge_standoff: "Merge deadlock",
 };
 
 export function describeEvent(event, scene) {
@@ -678,7 +678,7 @@ export function describeEvent(event, scene) {
   const movementIds = uniqueIds([event.movement_id, ...(event.movement_ids ?? []), event.priority_movement_id,
     event.permitted_movement_id]);
   const base = { tick: event.tick, ids, movementIds, raw: event, position: event.position_m ?? null };
-  if (event.type === "waiting_area_channel_choice") return { ...base, category: "control", label: "依等候狀況選擇待轉列",
+  if (event.type === "waiting_area_channel_choice") return { ...base, category: "control", label: "Turn queue choice",
     detail: [...ids, event.waiting_area_id, event.previous_channel_id === event.channel_id ? event.channel_id :
       `${event.previous_channel_id} → ${event.channel_id}`].filter(Boolean).join("・"), important: true };
   const emergencyLabel = Object.hasOwn(EMERGENCY_EVENT_LABELS, event.type) ? EMERGENCY_EVENT_LABELS[event.type] : null;
@@ -693,8 +693,8 @@ export function describeEvent(event, scene) {
       detail: [...ids, event.waiting_area_id, event.channel_id, slot, target, ...movementIds].filter(Boolean).join("・"), important: true };
   }
   if (event.type === "live_control") {
-    const names = { demand: "車流", weather: "天氣", signals: "號誌時相", speed_limits: "速限", lane_types: "車種限制", clear_traffic: "清除車流", lane_closures: "車道封閉" };
-    return { ...base, category: "control", label: `你改了${names[event.reason] ?? "設定"}`, detail: "", important: false };
+    const names = { demand: "Demand", weather: "Weather", signals: "Signal phase", speed_limits: "Speed limit", lane_types: "Vehicle restrictions", clear_traffic: "Clear traffic", lane_closures: "Closure" };
+    return { ...base, category: "control", label: `你改了${names[event.reason] ?? "Settings"}`, detail: "", important: false };
   }
   switch (event.type) {
     case "contact": {
@@ -712,7 +712,7 @@ export function describeEvent(event, scene) {
       // Physics contacts carry crush per participant; show the deepest one.
       const damage = (event.damage ?? []).filter(Boolean);
       const crush = damage.reduce((worst, item) => item.crush_m > (worst?.crush_m ?? 0) ? item : worst, null);
-      const zone = { front: "車頭", rear: "車尾", left: "左側", right: "右側" }[crush?.zone];
+      const zone = { front: "Front", rear: "Rear", left: "Left", right: "Right" }[crush?.zone];
       const deltaV = damage.reduce((max, item) => Math.max(max, item.delta_v_mps ?? 0), 0);
       const severity = SEVERITY[event.severity];
       const rail = event.guardrail_deflection;
@@ -722,42 +722,42 @@ export function describeEvent(event, scene) {
         return id && Number.isFinite(depth) && depth > 0 ? [`${id} ${(depth * 100).toFixed(1)} cm`] : [];
       }) : [];
       const dynamicRail = rail?.model === "dynamic";
-      const railEnd = { unloaded: "正常卸載", rail_end: "離開欄端", support_failure: "支承失效", interrupted: "接觸中斷" }[rail?.end_reason];
+      const railEnd = { unloaded: "Normal release", rail_end: "End of rail", support_failure: "Support lost", interrupted: "Contact interrupted" }[rail?.end_reason];
       const vertical = event.normal_xyz?.[2] * event.normal_impulse_ns;
       const railPart = guardrailContact ? {
-        front_left_wheel: "左前輪", front_right_wheel: "右前輪",
-        rear_left_wheel: "左後輪", rear_right_wheel: "右後輪", underbody: "車底", chassis: "車身", loose_wheel: "脫落輪組",
+        front_left_wheel: "Front left wheel", front_right_wheel: "Front right wheel",
+        rear_left_wheel: "Rear left wheel", rear_right_wheel: "Rear right wheel", underbody: "Underbody", chassis: "Body", loose_wheel: "Loose wheel",
       }[event.contact_parts?.[1]] : null;
-      const railComponent = event.source === "supported_guardrail_beam" ? "護欄鋼梁" :
-        { stump: "護欄殘樁", beam: "脫離護欄鋼梁" }[event.contact_parts?.[0]] ?? "護欄立柱";
-      const fallenPoleLabel = pulse && !pulse.subsequent_pole_impact ? "路桿滑移後接觸" : "碰到倒伏路桿";
-      const poleLabel = { fallen_pole: fallenPoleLabel, anchored_pole: "撞及固定路桿" }[event.source];
-      const kind = railPart ? `${railPart}撞及${railComponent}` : dynamicRail ? "撞及護欄" :
-        poleLabel ?? CONTACT_KINDS[event.kind] ?? "碰撞";
+      const railComponent = event.source === "supported_guardrail_beam" ? "Rail beam" :
+        { stump: "Post stump", beam: "Detached rail" }[event.contact_parts?.[0]] ?? "Guardrail post";
+      const fallenPoleLabel = pulse && !pulse.subsequent_pole_impact ? "Sliding pole contact" : "Fallen pole contact";
+      const poleLabel = { fallen_pole: fallenPoleLabel, anchored_pole: "Pole impact" }[event.source];
+      const kind = railPart ? `${railPart} hit ${railComponent}` : dynamicRail ? "Guardrail impact" :
+        poleLabel ?? CONTACT_KINDS[event.kind] ?? "Collision";
       const railDetail = dynamicRail ? [
-        Number.isFinite(rail.duration_s) ? `接觸 ${(rail.duration_s * 1000).toFixed(0)} ms` : null,
+        Number.isFinite(rail.duration_s) ? `Contact ${(rail.duration_s * 1000).toFixed(0)} ms` : null,
         Number.isFinite(rail.peak_deflection_m) ? `最大偏移 ${rail.peak_deflection_m.toFixed(2)} m` : null,
         rail.plastic_work_j > 0 ? `屈服耗能 ${(rail.plastic_work_j / 1000).toFixed(2)} kJ` : null,
         railEnd,
         rail.spring_energy_dissipated_j > 0 ? `接觸彈簧耗能 ${(rail.spring_energy_dissipated_j / 1000).toFixed(2)} kJ` : null,
       ].filter(Boolean).map(value => `　${value}`).join("") : "";
       const pulseDetail = pulse ? [
-        Number.isFinite(pulse.duration_s) ? `接觸 ${(pulse.duration_s * 1000).toFixed(1)} ms` : null,
-        Number.isFinite(pulse.peak_compression_m) ? `峰值壓縮 ${(pulse.peak_compression_m * 100).toFixed(1)} cm` : null,
+        Number.isFinite(pulse.duration_s) ? `Contact ${(pulse.duration_s * 1000).toFixed(1)} ms` : null,
+        Number.isFinite(pulse.peak_compression_m) ? `Peak compression ${(pulse.peak_compression_m * 100).toFixed(1)} cm` : null,
         event.source === "campbell_coupled" && Number.isFinite(event.tangent_impulse_ns) && event.tangent_impulse_ns !== 0
           ? `切向衝量 ${Math.abs(event.tangent_impulse_ns).toFixed(1)} N·s` : null,
         pulse.tangent_friction_work_j > 0 ? `滑動耗能 ${(pulse.tangent_friction_work_j / 1000).toFixed(2)} kJ` : null,
         !pulse.interrupted && Number.isFinite(pulse.last_load_time_ns) && Number.isFinite(event.contact_time_ns)
           ? `承力結束後 ${((event.contact_time_ns - pulse.last_load_time_ns) / 1e6).toFixed(1)} ms 分離` : null,
-        pulse.interrupted ? "接觸中斷" : null,
+        pulse.interrupted ? "Contact interrupted" : null,
         !pulse.interrupted && Number.isFinite(pulse.residual_compression_m) ?
-          `卸載後殘留 ${(pulse.residual_compression_m * 100).toFixed(1)} cm` : null,
-        shortenings.length ? `各車永久縮短 ${shortenings.join("、")}` : null,
+          `Residual compression ${(pulse.residual_compression_m * 100).toFixed(1)} cm` : null,
+        shortenings.length ? `Permanent shortening ${shortenings.join("、")}` : null,
       ].filter(Boolean).map(value => `　${value}`).join("") : "";
       return { ...base, ids: targets, category: "collision", label: `${kind}${severity ? `・${severity}` : ""}`
-        + (damage.some(item => item.newly_disabled) ? "・致失能" : ""),
-        detail: `${names.join(" × ")}　相對速度 ${(event.relative_speed_mps ?? 0).toFixed(1)} m/s`
-          + (crush && !pulse ? `　${zone}凹陷 ${(crush.crush_m * 100).toFixed(0)} cm` : "")
+        + (damage.some(item => item.newly_disabled) ? " · Disabled" : ""),
+        detail: `${names.join(" × ")}　Relative speed ${(event.relative_speed_mps ?? 0).toFixed(1)} m/s`
+          + (crush && !pulse ? `　${zone} crush ${(crush.crush_m * 100).toFixed(0)} cm` : "")
           + (deltaV ? `　Δv ${deltaV.toFixed(1)} m/s` : "")
           + (event.dissipated_energy_j ? `　${(event.dissipated_energy_j / 1000).toFixed(1)} kJ` : "")
           + (event.breakaway_compression_s > 0 ? `　釋放前壓縮 ${(event.breakaway_compression_s * 1000).toFixed(1)} ms` : "")
@@ -773,110 +773,110 @@ export function describeEvent(event, scene) {
     }
     case "guardrail_tread_load": {
       const depth = event.tyre_contact?.compression_m;
-      return { ...base, category: "other", label: "鋼梁上的輪胎載荷",
+      return { ...base, category: "other", label: "Wheel on beam",
         detail: ids.join(" × ") + (Number.isFinite(depth) ? `　胎面壓縮 ${(depth * 1000).toFixed(1)} mm` : ""), important: false };
     }
     case "rail_crossing_train_conflict":
-      return { ...base, category: "collision", label: "平交道列車衝突",
+      return { ...base, category: "collision", label: "Rail conflict",
         detail: `${event.train_id ?? ""} ↔ ${ids.join("、")}　${event.crossing_id ?? ""}`, important: true };
     case "rail_crossing_phase":
       return { ...base, category: "control", label: `平交道${RAIL_PHASES[event.phase] ?? event.phase ?? ""}`, detail: event.crossing_id ?? "",
         important: event.phase === "warning" || event.phase === "occupied" };
     case "rail_crossing_train_enter":
-      return { ...base, category: "control", label: "列車進入平交道", detail: `${event.train_id ?? ""}　${event.crossing_id ?? ""}`, important: true };
+      return { ...base, category: "control", label: "Train entering", detail: `${event.train_id ?? ""}　${event.crossing_id ?? ""}`, important: true };
     case "rail_crossing_enter":
-      return { ...base, category: "control", label: "車輛通過平交道", detail: `${ids[0] ?? ""}　${event.crossing_id ?? ""}`, important: false };
+      return { ...base, category: "control", label: "Rail crossing cleared", detail: `${ids[0] ?? ""}　${event.crossing_id ?? ""}`, important: false };
     case "single_lane_phase":
-      return { ...base, category: "control", label: event.movement_id ? "窄路放行" : "窄路放行結束",
+      return { ...base, category: "control", label: event.movement_id ? "Right of way" : "Release ended",
         detail: `${event.section_id ?? ""}${event.movement_id ? `　${event.movement_id}` : ""}`, important: false };
     case "single_lane_response_priority":
-      return { ...base, category: "control", label: !event.agent_id ? "窄路救援優先解除" :
-        event.priority_basis === "driver_yield" ? "窄路駕駛讓救援車優先" : "窄路管制給予救援優先",
+      return { ...base, category: "control", label: !event.agent_id ? "Emergency priority" :
+        event.priority_basis === "driver_yield" ? "Emergency yielding" : "Priority granted",
         detail: [...ids, event.section_id, ...movementIds].filter(Boolean).join("・"), important: Boolean(event.agent_id) };
     case "single_lane_enter":
       // Only the convoy leader counts as a meeting, so the metric is one per release, not one per vehicle.
-      return { ...base, category: "meeting", label: "進入單線路段",
+      return { ...base, category: "meeting", label: "Single lane entry",
         detail: `${ids[0] ?? ""}　${event.section_id ?? ""}${event.convoy_index ? `・第 ${event.convoy_index} 輛` : ""}`, important: (event.convoy_index ?? 1) === 1 };
     case "safety_brake":
       return { ...base, category: "control", label: `安全煞停${WAIT_LABELS[event.reason] ? `（${WAIT_LABELS[event.reason]}）` : ""}`,
         detail: `${ids[0] ?? ""}${event.reason && !WAIT_LABELS[event.reason] ? `　${event.reason}` : ""}`, important: true };
     case "missed_exit":
-      return { ...base, category: "swerve", label: "錯過出口",
+      return { ...base, category: "swerve", label: "Missed exit",
         detail: `${ids[0] ?? ""}${event.requested_exit_lane_id ? `　原 ${event.requested_exit_lane_id}` : ""}${event.continuation_lane_id ? ` → 續行 ${event.continuation_lane_id}` : ""}`,
         important: true };
     case "yield_wait":
-      return { ...base, category: "control", label: "讓行等待",
+      return { ...base, category: "control", label: "Yielding",
         detail: `${ids[0] ?? ""}　讓 ${event.priority_agent_id ?? event.priority_movement_id ?? ""}`
           + (Number.isFinite(event.predicted_arrival_s) ? `（${event.predicted_arrival_s.toFixed(1)} s 到達）` : ""), important: true };
     case "yield_pass":
-      return { ...base, category: "control", label: "讓行後通過", detail: `${ids[0] ?? ""}${event.rule_id ? `　${event.rule_id}` : ""}`, important: false };
+      return { ...base, category: "control", label: "Passed after yield", detail: `${ids[0] ?? ""}${event.rule_id ? `　${event.rule_id}` : ""}`, important: false };
     case "road_incident_applied":
     case "road_incident_cleared": {
       const cleared = event.type.endsWith("cleared");
-      return { ...base, category: "control", label: cleared ? "道路事故解除" : `道路事故${EFFECT_LABELS[event.effect] ?? ""}`,
-        detail: `${event.incident_id ?? ""}　${INCIDENT_KINDS[event.kind] ?? event.kind ?? ""}　${lanes(event.lane_ids)}${event.updated ? "　更新" : ""}`,
+      return { ...base, category: "control", label: cleared ? "Incident cleared" : `道路事故${EFFECT_LABELS[event.effect] ?? ""}`,
+        detail: `${event.incident_id ?? ""}　${INCIDENT_KINDS[event.kind] ?? event.kind ?? ""}　${lanes(event.lane_ids)}${event.updated ? " · Update" : ""}`,
         important: !cleared && (event.effect === "closed" || event.effect === "restricted"), laneIds: event.lane_ids ?? [] };
     }
     case "lane_closed":
     case "lane_reopened":
-      return { ...base, category: "control", label: event.type === "lane_closed" ? "車道封閉" : "車道恢復", detail: event.lane_id ?? "",
+      return { ...base, category: "control", label: event.type === "lane_closed" ? "Closure" : "Lane restored", detail: event.lane_id ?? "",
         important: event.type === "lane_closed", laneIds: event.lane_id ? [event.lane_id] : [] };
     case "signal_fault_started":
     case "signal_fault_cleared":
-      return { ...base, category: "control", label: event.type === "signal_fault_started" ? "號誌故障" : "號誌恢復",
+      return { ...base, category: "control", label: event.type === "signal_fault_started" ? "Signal fault" : "Signal restored",
         detail: [event.signal_group_id, event.fault_id].filter(Boolean).join("・"), important: true };
     case "surface_patch_applied":
     case "surface_patch_cleared": {
       const cleared = event.type.endsWith("cleared");
-      return { ...base, category: "control", label: cleared ? "路面污染清除" : `路面污染（${PATCH_KINDS[event.kind] ?? event.kind ?? ""}）`,
-        detail: `${event.patch_id ?? ""}${event.updated ? "　更新" : ""}`, important: !cleared, patchId: event.patch_id };
+      return { ...base, category: "control", label: cleared ? "Surface cleaned" : `路面污染（${PATCH_KINDS[event.kind] ?? event.kind ?? ""}）`,
+        detail: `${event.patch_id ?? ""}${event.updated ? " · Update" : ""}`, important: !cleared, patchId: event.patch_id };
     }
     case "vehicle_cleared":
-      return { ...base, category: "collision", label: event.reason === "minor_contact_cleared" ? "輕碰撞車輛已移離車道" :
-        event.reason === "removed_by_recovery" ? "事故處理後移離（救援與拖吊車輛不顯示）" : "事故車清除", marker: "cleared",
+      return { ...base, category: "collision", label: event.reason === "minor_contact_cleared" ? "Minor crash cleared" :
+        event.reason === "removed_by_recovery" ? "Removed after incident" : "Crash cleared", marker: "cleared",
         detail: `${ids[0] ?? ""}${event.blocked_lane_ids?.length ? `　恢復 ${lanes(event.blocked_lane_ids)}` : ""}`, important: true };
     case "articulation_ground_contact":
     case "vehicle_ground_contact": {
       if (event.kind === "body_road_step") {
-        const part = event.contact_parts?.[1] === "trailer" ? "拖車" : "曳引車";
+        const part = event.contact_parts?.[1] === "trailer" ? "Trailer" : "Tractor";
         const impulse = event.normal_impulse_ns;
-        return { ...base, category: "other", label: part + "撞擊路面階差", important: true,
+        return { ...base, category: "other", label: part + "Road step impact", important: true,
           detail: `${ids[0] ?? ""}${Number.isFinite(impulse) ? `　側壁衝量 ${(impulse / 1000).toFixed(2)} kN·s` : ""}` };
       }
       const impulse = event.normal_impulse_ns * (event.normal_xyz?.[2] ?? 1);
-      const label = event.type === "vehicle_ground_contact" ? "車底觸地" :
-        event.contact_parts?.[1] === "trailer" ? "拖車車身觸地" : "曳引車車身觸地";
+      const label = event.type === "vehicle_ground_contact" ? "Underbody contact" :
+        event.contact_parts?.[1] === "trailer" ? "Trailer ground contact" : "Tractor ground contact";
       return { ...base, category: "other", label,
         important: true, detail: `${ids[0] ?? ""}${Number.isFinite(impulse) ? `　向上衝量 ${(impulse / 1000).toFixed(2)} kN·s` : ""}` };
     }
     case "wheel_ground_contact": {
       const impulse = event.normal_impulse_ns;
-      return { ...base, category: "other", label: "脫落輪組撞擊路面階差", important: true,
+      return { ...base, category: "other", label: "Loose wheel impact", important: true,
         detail: `${event.object_id ?? ""}${Number.isFinite(impulse) ? `　階差衝量 ${impulse.toFixed(1)} N·s` : ""}` };
     }
     case "articulation_self_contact": {
       const impulse = event.normal_impulse_ns;
       const normalZ = event.normal_xyz?.[2];
-      return { ...base, category: "other", label: "拖車撞及駕駛艙", important: true,
+      return { ...base, category: "other", label: "Trailer cab impact", important: true,
         detail: `${ids[0] ?? ""}${Number.isFinite(impulse) ? `　衝量 ${(impulse / 1000).toFixed(2)} kN·s` : ""}`
           + (Number.isFinite(impulse) && Number.isFinite(normalZ) ? `　拖車垂向分量 ${(impulse * normalZ / 1000).toFixed(2)} kN·s` : "") };
     }
     case "physics_object_spawned":
       return { ...base, category: "collision",
-        label: { detached_component: "脫落零件飛出", debris: "散落物", obstruction: "障礙物闖入" }[event.kind] ?? "物體出現",
+        label: { detached_component: "Part detached", debris: "Debris", obstruction: "Obstacle intrusion" }[event.kind] ?? "Object appeared",
         detail: `${event.object_id ?? ""}${event.source_agent_id ? ` ← ${event.source_agent_id}${event.source_component_id ? `/${event.source_component_id}` : ""}` : ""}`
           + (event.blocked_lane_ids?.length ? `　阻塞 ${lanes(event.blocked_lane_ids)}` : ""), important: true };
     case "physics_object_motion":
-      return { ...base, category: "other", label: event.physics_state === "settled" ? "物體停穩" : "物體移動",
+      return { ...base, category: "other", label: event.physics_state === "settled" ? "Object stopped" : "Object moved",
         detail: event.object_id ?? "", important: false };
     case "guardrail_contact_start": {
       const time = guardrailEventTime(event.contact_time_ns);
-      const speed = Number.isFinite(event.closing_speed_mps) ? "　法向閉合 " + event.closing_speed_mps.toFixed(1) + " m/s" : "";
-      return { ...base, category: "other", label: "護欄開始接觸", detail: ids.join(" × ") + time + speed, important: true };
+      const speed = Number.isFinite(event.closing_speed_mps) ? " · Closing speed " + event.closing_speed_mps.toFixed(1) + " m/s" : "";
+      return { ...base, category: "other", label: "Guardrail contact", detail: ids.join(" × ") + time + speed, important: true };
     }
     case "guardrail_panel_folded": {
       const depth = Number.isFinite(event.panel_fold_depth_m) ? `　摺曲 ${(event.panel_fold_depth_m * 100).toFixed(1)} cm` : "";
-      return { ...base, ids: [`object:${event.object_id}`], category: "other", label: "護欄鋼板摺曲", detail: (event.object_id ?? "") + depth, important: true };
+      return { ...base, ids: [`object:${event.object_id}`], category: "other", label: "Rail buckle", detail: (event.object_id ?? "") + depth, important: true };
     }
     case "guardrail_joint_failed": {
       const sections = event.section_ids ?? [];
@@ -887,69 +887,69 @@ export function describeEvent(event, scene) {
       const force = tension && Number.isFinite(event.joint_force_n)
         ? `　拉力 ${(event.joint_force_n / 1000).toFixed(2)} kN` : "";
       return { ...base, ids: sections.map(id => `object:${id}`), category: "other",
-        label: bending ? "脫離護欄接縫斷裂" : tension ? "護欄接縫拉斷" : "護欄接縫斷開",
+        label: bending ? "Joint separation" : tension ? "Joint rupture" : "Joint opened",
         detail: sections.join("／") + guardrailEventTime(event.failure_time_ns) + work + force, important: true };
     }
     case "guardrail_post_connector_failed":
-      return { ...base, category: "other", label: "護欄鋼梁與立柱脫接",
+      return { ...base, category: "other", label: "Rail detached from post",
         detail: (event.object_id ?? "") + guardrailEventTime(event.failure_time_ns), important: true };
     case "guardrail_post_cracked": {
-      const axis = { weak: "弱軸", strong: "強軸" }[event.post_crack_axis];
+      const axis = { weak: "Weak axis", strong: "Strong axis" }[event.post_crack_axis];
       const force = Number.isFinite(event.post_force_n) ? `　${(event.post_force_n / 1000).toFixed(2)} kN` : "";
       const deflection = Number.isFinite(event.post_deflection_m) ? `　${(event.post_deflection_m * 1000).toFixed(1)} mm` : "";
       return { ...base, ids: event.object_id ? [`object:${event.object_id}`] : ids, category: "other",
-        label: "護欄立柱開裂", detail: [event.object_id, axis].filter(Boolean).join("　") +
+        label: "Post fracture", detail: [event.object_id, axis].filter(Boolean).join("　") +
           guardrailEventTime(event.crack_time_ns) + deflection + force, important: true };
     }
     case "guardrail_post_failed":
-      return { ...base, category: "other", label: "護欄立柱失效",
+      return { ...base, category: "other", label: "Post failure",
         detail: (event.object_id ?? "") + guardrailEventTime(event.failure_time_ns), important: true };
     case "guardrail_section_released":
-      return { ...base, category: "other", label: "護欄段脫離支承",
+      return { ...base, category: "other", label: "Rail unsupported",
         detail: (event.object_id ?? "") + guardrailEventTime(event.release_time_ns), important: true };
     case "guardrail_span_released": {
       const sections = event.section_ids ?? [];
       return { ...base, ids: sections.map(id => `object:${id}`), category: "other",
-        label: "相連護欄整組脫離", detail: sections.join("／") + guardrailEventTime(event.release_time_ns), important: true };
+        label: "Rail section detached", detail: sections.join("／") + guardrailEventTime(event.release_time_ns), important: true };
     }
     case "physics_object_cleared":
-      return { ...base, category: "collision", label: "物體清除", detail: event.object_id ?? "", important: true };
+      return { ...base, category: "collision", label: "Object removed", detail: event.object_id ?? "", important: true };
     case "vehicle_component_state":
       return { ...base, category: "collision", label: `零件${COMPONENT_STATES[event.state] ?? event.state ?? ""}`,
         detail: `${ids[0] ?? ""}　${event.component_id ?? event.kind ?? ""}`, important: event.state !== "intact" };
     case "vehicle_tow_attached":
     case "vehicle_tow_released":
       return { ...base, category: "control",
-        label: event.type.endsWith("attached") ? "拖吊掛上" : "拖吊放開", detail: `${ids[0] ?? ""}${event.tow_vehicle_id ? ` ← ${event.tow_vehicle_id}` : ""}`,
+        label: event.type.endsWith("attached") ? "Tow connected" : "Tow released", detail: `${ids[0] ?? ""}${event.tow_vehicle_id ? ` ← ${event.tow_vehicle_id}` : ""}`,
         important: true };
     case "vehicle_physics_motion":
     case "pedestrian_physics_motion":
-      return { ...base, category: "other", label: event.takeover ? "物理接管" : "物理運動", detail: ids[0] ?? "", important: !!event.takeover };
+      return { ...base, category: "other", label: event.takeover ? "Physics takeover" : "Physics motion", detail: ids[0] ?? "", important: !!event.takeover };
     case "pedestrian_physics_settled":
-      return { ...base, category: "collision", label: "行人倒地", detail: ids[0] ?? "", important: true };
+      return { ...base, category: "collision", label: "Pedestrian down", detail: ids[0] ?? "", important: true };
     case "pedestrian_physics_cleared":
-      return { ...base, category: "collision", label: "行人移除", detail: ids[0] ?? "", important: false };
+      return { ...base, category: "collision", label: "Pedestrian removed", detail: ids[0] ?? "", important: false };
     case "lane_enter":
-      return { ...base, category: "flow", label: "進入車道", detail: `${ids[0] ?? ""} → ${event.lane_id ?? ""}`, important: false };
+      return { ...base, category: "flow", label: "Lane entry", detail: `${ids[0] ?? ""} → ${event.lane_id ?? ""}`, important: false };
     case "transit_stop_arrive":
     case "transit_stop_depart":
-      return { ...base, category: "control", label: event.type.endsWith("arrive") ? "公車到站" : "公車離站",
+      return { ...base, category: "control", label: event.type.endsWith("arrive") ? "Bus arrival" : "Bus departure",
         detail: `${ids[0] ?? ""}　${event.stop_id}`, important: true };
     case "transit_service_interrupted":
-      return { ...base, category: "control", label: "公車服務中斷",
+      return { ...base, category: "control", label: "Service interrupted",
         detail: `${ids[0] ?? ""}　${event.remaining_stop_ids?.join("、") ?? ""}`, important: true };
     case "movement_enter":
-      return { ...base, category: "flow", label: "進入路口", detail: `${ids[0] ?? ""} → ${event.movement_id ?? ""}`, important: false };
+      return { ...base, category: "flow", label: "Junction entry", detail: `${ids[0] ?? ""} → ${event.movement_id ?? ""}`, important: false };
     case "merge_zone_enter":
-      return { ...base, category: "flow", label: "進入匯流區", detail: `${ids[0] ?? ""}${event.zone_id ? `　${event.zone_id}` : ""}`, important: false };
+      return { ...base, category: "flow", label: "Merge entry", detail: `${ids[0] ?? ""}${event.zone_id ? `　${event.zone_id}` : ""}`, important: false };
     case "pedestrian_requested":
-      return { ...base, category: "flow", label: "行人需求", detail: ids[0] ?? "", important: false };
+      return { ...base, category: "flow", label: "Pedestrian demand", detail: ids[0] ?? "", important: false };
     case "pedestrian_crosswalk_enter":
     case "pedestrian_crosswalk_exit":
-      return { ...base, category: "flow", label: event.type.endsWith("enter") ? "行人進入行穿線" : "行人離開行穿線",
+      return { ...base, category: "flow", label: event.type.endsWith("enter") ? "Entered crosswalk" : "Left crosswalk",
         detail: `${ids[0] ?? ""}${event.crosswalk_id ? `　${event.crosswalk_id}` : ""}`, important: event.type.endsWith("enter") };
     case "rider_separated":
-      return { ...base, category: "collision", label: `${RIDER_ROLES[event.rider_role] ?? "騎士"}分離`,
+      return { ...base, category: "collision", label: `${RIDER_ROLES[event.rider_role] ?? "Rider"}分離`,
         detail: `${ids[0] ?? ""}${event.source_vehicle_id ? ` ← ${event.source_vehicle_id}` : ""}`, important: true };
     case "rider_outcome":
       return { ...base, category: "collision", label: `騎士${RIDER_OUTCOMES[event.outcome] ?? event.outcome ?? ""}`,
@@ -957,50 +957,50 @@ export function describeEvent(event, scene) {
           `${Number.isFinite(event.closing_speed_mps) ? `　${(event.closing_speed_mps * 3.6).toFixed(0)} km/h` : ""}`,
         important: event.outcome !== "stayed" };
     case "rider_landed":
-      return { ...base, category: "collision", label: "騎士落地",
+      return { ...base, category: "collision", label: "Rider landed",
         detail: `${ids[0] ?? ""}${Number.isFinite(event.throw_distance_m) ? `　拋出 ${event.throw_distance_m.toFixed(1)} m` : ""}` +
           `${Number.isFinite(event.airtime_s) ? `・滯空 ${event.airtime_s.toFixed(2)} s` : ""}`, important: false };
     case "rider_at_rest":
-      return { ...base, category: "collision", label: "騎士停止",
+      return { ...base, category: "collision", label: "Rider stopped",
         detail: `${ids[0] ?? ""}${Number.isFinite(event.travel_m) ? `　距撞擊點 ${event.travel_m.toFixed(1)} m` : ""}`, important: false };
     case "contact_sustained":
-      return { ...base, category: "other", label: "持續接觸", detail: ids.join(" × "), important: false };
+      return { ...base, category: "other", label: "Sustained contact", detail: ids.join(" × "), important: false };
     case "vehicle_failure":
-      return { ...base, category: "control", label: event.state === "braking_in_lane" ? "行駛故障・就地煞停" : "行駛故障・前往避車處",
+      return { ...base, category: "control", label: event.state === "braking_in_lane" ? "Failure · braking" : "Failure · seeking refuge",
         detail: `${ids[0] ?? ""}${event.pullover_id ? `　→ ${event.pullover_id}` : ""}${Number.isFinite(event.max_speed_mps) ? `　上限 ${(event.max_speed_mps * 3.6).toFixed(0)} km/h` : ""}`,
         important: true };
     case "vehicle_failure_stop":
-      return { ...base, category: "control", label: "故障車停妥", detail: `${ids[0] ?? ""}${event.pullover_id ? `　${event.pullover_id}` : event.lane_id ? `　${event.lane_id}` : ""}`,
+      return { ...base, category: "control", label: "Vehicle stopped", detail: `${ids[0] ?? ""}${event.pullover_id ? `　${event.pullover_id}` : event.lane_id ? `　${event.lane_id}` : ""}`,
         important: false };
     case "vehicle_repair":
-      return { ...base, category: "control", label: "故障排除", detail: ids[0] ?? "", important: false };
+      return { ...base, category: "control", label: "Repaired", detail: ids[0] ?? "", important: false };
     case "vehicle_physics_return":
-      return { ...base, category: "control", label: "物理接管交回交通", detail: `${ids[0] ?? ""}${event.lane_id ? `　${event.lane_id}` : ""}`, important: false };
+      return { ...base, category: "control", label: "Physics released", detail: `${ids[0] ?? ""}${event.lane_id ? `　${event.lane_id}` : ""}`, important: false };
     case "vehicle_reentry":
-      return { ...base, category: "flow", label: "故障車重新上路", detail: `${ids[0] ?? ""}${event.end_lane_id ? ` → ${event.end_lane_id}` : ""}`, important: false };
+      return { ...base, category: "flow", label: "Rejoined traffic", detail: `${ids[0] ?? ""}${event.end_lane_id ? ` → ${event.end_lane_id}` : ""}`, important: false };
     case "vehicle_fault":
-      return { ...base, category: "control", label: "車輛故障",
+      return { ...base, category: "control", label: "Vehicle failure",
         detail: `${ids[0] ?? ""}${event.fault_id ? `　${event.fault_id}` : ""}${event.kind ? `　${event.kind}` : ""}`, important: true };
     case "maneuver_start": {
       const type = event.maneuver?.type;
       const category = type === "pass_oncoming" || type === "yield_oncoming" || type === "pull_over" ? "meeting" : "swerve";
-      return { ...base, category, label: MANEUVER_LABELS[type] ?? type ?? "側向操作",
+      return { ...base, category, label: MANEUVER_LABELS[type] ?? type ?? "Lateral manoeuvre",
         detail: `${ids[0] ?? ""}${event.maneuver?.reason_agent_id ? `　因 ${event.maneuver.reason_agent_id}` : ""}`, important: true };
     }
     case "maneuver_end":
-      return { ...base, category: "swerve", label: `${MANEUVER_LABELS[event.maneuver?.type] ?? "操作"}結束`, detail: ids[0] ?? "", important: false };
+      return { ...base, category: "swerve", label: `${MANEUVER_LABELS[event.maneuver?.type] ?? "Action"}結束`, detail: ids[0] ?? "", important: false };
     case "meeting_resolved":
-      return { ...base, category: "meeting", label: "會車完成", detail: ids.join(" ↔ "), important: false };
+      return { ...base, category: "meeting", label: "Passing complete", detail: ids.join(" ↔ "), important: false };
     case "lane_change_intent":
     case "lane_change_start":
     case "lane_change_end": {
       const phase = event.type.slice("lane_change_".length);
       const queue = event.trigger === "stopped-queue";
       const prohibited = event.marking_crossing === "prohibited";
-      const label = prohibited ? { intent: "準備跨越實線", start: "跨越實線換道", end: "跨越實線完成" }[phase]
-        : queue ? { intent: "準備繞越車列", start: "繞越停等車列", end: "繞越完成" }[phase]
-        : event.obstruction_id && phase !== "end" ? (phase === "start" ? "換道閃避" : "準備換道")
-        : { intent: "準備換道", start: "開始換道", end: "換道完成" }[phase];
+      const label = prohibited ? { intent: "Preparing to cross line", start: "Crossing solid line", end: "Crossing complete" }[phase]
+        : queue ? { intent: "Preparing to pass queue", start: "Passing queue", end: "Queue passed" }[phase]
+        : event.obstruction_id && phase !== "end" ? (phase === "start" ? "Evasive lane change" : "Preparing lane change")
+        : { intent: "Preparing lane change", start: "Lane change started", end: "Lane change complete" }[phase];
       return { ...base, category: prohibited && phase === "start" ? "control" : "swerve", label,
         detail: `${ids[0] ?? ""}${event.obstruction_id ? `　障礙 ${event.obstruction_id}` : ""}`
           + (event.source_lane_id && event.target_lane_id ? `　${event.source_lane_id}→${event.target_lane_id}` : "")
@@ -1008,7 +1008,7 @@ export function describeEvent(event, scene) {
         important: phase === "start" || (phase === "intent" && (queue || prohibited)) };
     }
     case "lane_change_blocked":
-      return { ...base, category: "swerve", label: event.reason === "temporary_marking" ? "換道受阻（施工標線）" : "換道受阻",
+      return { ...base, category: "swerve", label: event.reason === "temporary_marking" ? "Work zone restriction" : "Lane change blocked",
         detail: `${ids[0] ?? ""}${event.obstruction_id ? `　障礙 ${event.obstruction_id}` : ""}${event.zone_id ? `　區段 ${event.zone_id}` : ""}`
           + (event.restriction_ids?.length ? `　規則 ${event.restriction_ids.join("、")}` : "")
           + (CLEARANCE_REASONS[event.reason] ? `　${CLEARANCE_REASONS[event.reason]}` : "")
@@ -1017,99 +1017,99 @@ export function describeEvent(event, scene) {
         important: true };
     case "lane_change_restriction_activated":
     case "lane_change_restriction_released":
-      return { ...base, category: "control", label: event.type.endsWith("activated") ? "施工標線生效" : "施工標線解除",
+      return { ...base, category: "control", label: event.type.endsWith("activated") ? "Work zone active" : "Work zone cleared",
         detail: `${event.restriction_id ?? ""}${event.zone_id ? `　區段 ${event.zone_id}` : ""}`, important: event.type.endsWith("activated") };
     case "vehicle_disabled":
-      return { ...base, category: "collision", label: "車輛失去行駛能力", marker: "disabled",
+      return { ...base, category: "collision", label: "Vehicle disabled", marker: "disabled",
         detail: `${ids[0] ?? ""}${event.blocked_lane_ids?.length ? `　阻塞 ${lanes(event.blocked_lane_ids)}` : event.lane_id ? `　阻塞 ${event.lane_id}` : ""}`, important: true };
     case "deadlock_resolved":
-      return { ...base, category: "flow", label: "解除互卡", detail: `${event.agent_id ?? ""} 緩慢穿越 ${event.through_agent_id ?? ""}（${(event.agent_ids ?? []).length} 車循環等待）`, important: true };
+      return { ...base, category: "flow", label: "Deadlock resolved", detail: `${event.agent_id ?? ""} 緩慢穿越 ${event.through_agent_id ?? ""}（${(event.agent_ids ?? []).length} 車循環等待）`, important: true };
     case "stop_sign_full_stop":
-      return { ...base, category: "control", label: event.turn_on_red ? "紅燈停妥後右轉" : "STOP 停妥",
+      return { ...base, category: "control", label: event.turn_on_red ? "Right on red after stop" : "STOP",
         detail: [ids[0] ?? "", Number.isFinite(event.stopped_ticks) && `停 ${(event.stopped_ticks * (scene?.manifest?.step_ns ?? 1e8) / 1e9).toFixed(1)} 秒`].filter(Boolean).join("　"), important: false };
     case "stop_sign_compliance_decision":
-      return { ...base, category: "control", label: event.decision === "rolling_stop" ? "停讓線滑行意圖" : "停讓線完全停車意圖",
+      return { ...base, category: "control", label: event.decision === "rolling_stop" ? "Rolling stop intent" : "Full stop",
         detail: [...ids, ...movementIds].join("・"), important: false };
     case "stop_sign_roll_blocked":
-      return { ...base, category: "control", label: "滑行越線受阻",
+      return { ...base, category: "control", label: "Rolling stop blocked",
         detail: [...ids, ...movementIds, WAIT_LABELS[event.reason] ?? event.reason].filter(Boolean).join("・"), important: false };
     case "stop_sign_violation":
-      return { ...base, category: "control", label: event.signal_group_id ? "閃紅未停越線" : "STOP 未停越線",
+      return { ...base, category: "control", label: event.signal_group_id ? "Missed flashing red stop" : "Missed stop sign",
         detail: [...ids, ...movementIds, Number.isFinite(event.speed_mps) ? `${event.speed_mps.toFixed(1)} m/s` : null].filter(Boolean).join("・"), important: true };
     case "lane_marking_decision":
-      return { ...base, category: "control", label: event.decision === "attempt_crossing" ? "嘗試跨越實線" : "遵守禁跨標線",
+      return { ...base, category: "control", label: event.decision === "attempt_crossing" ? "Attempted line crossing" : "Respected solid line",
         detail: [...ids, event.zone_id].filter(Boolean).join("・"), important: false };
     case "lane_marking_crossed":
-      return { ...base, category: "control", label: "車身中心跨越實線",
+      return { ...base, category: "control", label: "Centre crossed line",
         detail: [...ids, event.source_lane_id, event.target_lane_id].filter(Boolean).join("・"), important: true };
     case "right_turn_on_red_full_stop":
-      return { ...base, category: "control", label: "紅燈右轉前已停妥",
+      return { ...base, category: "control", label: "Stopped for red turn",
         detail: [...ids, ...movementIds, event.signal_group_id].filter(Boolean).join("・"), important: true };
     case "reroute":
-      return { ...base, category: "flow", label: "改道", detail: `${ids[0] ?? ""}　${(event.lane_ids ?? []).join(" → ")}`, important: false };
+      return { ...base, category: "flow", label: "Rerouted", detail: `${ids[0] ?? ""}　${(event.lane_ids ?? []).join(" → ")}`, important: false };
     case "traffic_cleared":
-      return { ...base, category: "flow", label: "清除車流", detail: `移除 ${event.count ?? 0} 個用路人`, important: true };
+      return { ...base, category: "flow", label: "Clear traffic", detail: `移除 ${event.count ?? 0} 個用路人`, important: true };
     case "stop_sign_pass":
-      return { ...base, category: "control", label: event.all_way_stop_id ? "四向 STOP 通過" : "STOP 通過",
+      return { ...base, category: "control", label: event.all_way_stop_id ? "All-way stop" : "Stop sign cleared",
         detail: `${ids[0] ?? ""}${event.all_way_stop_id ? `　${event.all_way_stop_id}` : ""}`, important: false };
     case "signal_pass":
-      if (event.entry_source === "right_turn_on_red") return { ...base, category: "control", label: "依規則紅燈右轉",
+      if (event.entry_source === "right_turn_on_red") return { ...base, category: "control", label: "Permitted right on red",
         detail: [...ids, ...movementIds, event.signal_group_id].filter(Boolean).join("・"), important: true };
-      return { ...base, category: "control", label: event.signal_state?.startsWith("flashing") ? `閃光號誌通過（${event.signal_state === "flashing_red" ? "閃紅" : "閃黃"}）`
-        : event.signal_state === "permissive_green" ? "號誌通過（需讓行綠燈）" : "號誌通過",
+      return { ...base, category: "control", label: event.signal_state?.startsWith("flashing") ? `閃光號誌通過（${event.signal_state === "flashing_red" ? "Flashing red" : "Flashing amber"}）`
+        : event.signal_state === "permissive_green" ? "Permissive signal" : "Passed signal",
         detail: `${ids[0] ?? ""}${event.signal_state === "permissive_green" && event.signal_group_id ? `　${event.signal_group_id}` : ""}`, important: false };
     case "junction_stop":
-      return { ...base, category: "control", label: "路口停讓", detail: `${ids[0] ?? ""}${event.junction_id ? `　${event.junction_id}` : ""}`, important: false };
+      return { ...base, category: "control", label: "Yield at junction", detail: `${ids[0] ?? ""}${event.junction_id ? `　${event.junction_id}` : ""}`, important: false };
     case "junction_pass":
-      return { ...base, category: "control", label: event.control_mode === "congestion_alternation" ? "交互放行" : "路口通過",
+      return { ...base, category: "control", label: event.control_mode === "congestion_alternation" ? "Alternating flow" : "Crossed junction",
         detail: `${ids[0] ?? ""}${event.junction_id ? `　${event.junction_id}` : ""}`, important: event.control_mode === "congestion_alternation" };
     case "roadside_stop_cleared": {
       const obstruction = event.roadside_stop_kind === "obstruction";
-      return { ...base, category: "control", label: obstruction ? "障礙排除" : "路邊車駛離",
+      return { ...base, category: "control", label: obstruction ? "Obstacle cleared" : "Parked vehicle left",
         detail: `${ids[0] ?? event.roadside_stop_id ?? ""}${event.lane_id ? `　${event.lane_id}` : ""}`, important: obstruction };
     }
     case "near_miss":
       return { ...base, category: "collision", label: `險撞・TTC ${Number(event.ttc_s ?? 0).toFixed(1)} s`, detail: ids.join(" → "), important: false };
     case "scripted_brake":
-      return { ...base, category: "control", label: "前車急煞（腳本）", detail: ids[0] ?? "", important: true };
+      return { ...base, category: "control", label: "Scripted hard braking", detail: ids[0] ?? "", important: true };
     case "wreck_cleared":
-      return { ...base, category: "collision", label: "事故車清除", marker: "cleared", detail: ids.join("、"), important: true };
+      return { ...base, category: "collision", label: "Crash cleared", marker: "cleared", detail: ids.join("、"), important: true };
     case "red_light_violation":
-      return { ...base, category: "control", label: "闖紅燈", detail: ids[0] ?? "", important: true };
+      return { ...base, category: "control", label: "Red light violation", detail: ids[0] ?? "", important: true };
     // Pedestrian red entries (research/corridor-crossings.mjs): stepping off the kerb on red, then the first step into
     // a conflict band with a vehicle movement.
     case "pedestrian_signal_violation":
-      return { ...base, category: "control", label: "行人闖紅燈",
+      return { ...base, category: "control", label: "Pedestrian red light violation",
         detail: `${ids[0] ?? ""}　${event.crosswalk_id ?? ""}${event.signal_group_id ? `　${event.signal_group_id}` : ""}${event.signal_state ? ` ${event.signal_state}` : ""}`,
         important: true };
     case "pedestrian_conflict_entry":
-      return { ...base, category: "control", label: "行人進入衝突區",
+      return { ...base, category: "control", label: "Pedestrian in conflict area",
         detail: `${ids[0] ?? ""}　${event.crosswalk_id ?? ""}${event.movement_ids?.length ? `　動線 ${event.movement_ids.join("、")}` : ""}`, important: true };
     // G32 AV interaction (closed_loop.interaction, native/core/world/README.md): `agent_id` is the driver, `other_id` the hazard.
     case "interaction_intrusion":
-      return { ...base, category: "swerve", label: "預測側向侵入",
+      return { ...base, category: "swerve", label: "Predicted intrusion",
         detail: `${event.agent_id ?? ""} ← ${event.other_id ?? ""}`
           + (Number.isFinite(event.predicted_intrusion_m) ? `　預測侵入 ${event.predicted_intrusion_m.toFixed(2)} m` : "")
           + (Number.isFinite(event.inward_speed_mps) ? `　向內 ${event.inward_speed_mps.toFixed(2)} m/s` : ""), important: true };
     case "interaction_perceived":
-      return { ...base, category: "control", label: "駕駛察覺並開始反應",
+      return { ...base, category: "control", label: "Driver reacted",
         detail: `${event.agent_id ?? ""} ← ${event.other_id ?? ""}`, important: true };
     case "interaction_sidestep":
-      return { ...base, category: "swerve", label: "側移閃避", detail: `${event.agent_id ?? ""} ← ${event.other_id ?? ""}`, important: true };
+      return { ...base, category: "swerve", label: "Evasive move", detail: `${event.agent_id ?? ""} ← ${event.other_id ?? ""}`, important: true };
     case "spawn":
     case "despawn":
     case "arrival_requested":
     case "exit":
-      return { ...base, category: "flow", label: { spawn: "進場", despawn: "離場", arrival_requested: "需求", exit: "離場" }[event.type],
+      return { ...base, category: "flow", label: { spawn: "Arrival", despawn: "Departure", arrival_requested: "Demand", exit: "Departure" }[event.type],
         detail: `${ids[0] ?? ""}${event.end_lane_id ? `　經 ${event.end_lane_id}` : ""}`
           + (event.reason && event.reason !== "route_completed" && event.type === "despawn" ?
-            `　${event.reason === "minor_contact_cleared" ? "輕碰撞後移離" : event.reason === "removed_by_recovery" ? "事故處理後移離" : event.reason}` : ""), important: false };
+            `　${event.reason === "minor_contact_cleared" ? "Minor crash removal" : event.reason === "removed_by_recovery" ? "Incident removal" : event.reason}` : ""), important: false };
     default:
       // G27 R28: in "off" runs a vehicle that cannot stop records a typed overrun (`<reason>_overrun`, research/corridor-overrun.mjs) in place of
       // safety_brake, which only "pre-g27" streams carry.
       if (/_overrun$/.test(event.type ?? "")) return { ...base, category: "control", label: `停不下（含越線）${WAIT_LABELS[event.reason] ? `（${WAIT_LABELS[event.reason]}）` : ""}`,
         detail: `${ids[0] ?? ""}${event.reason && !WAIT_LABELS[event.reason] ? `　${event.reason}` : ""}`, important: true };
-      return { ...base, category: "other", label: PLAIN_EVENTS[event.type] ?? event.type ?? "事件", detail: ids.join("、"), important: false };
+      return { ...base, category: "other", label: PLAIN_EVENTS[event.type] ?? event.type ?? "Event", detail: ids.join("、"), important: false };
   }
 }
 
@@ -1219,7 +1219,7 @@ export class SensorWatch {
         out.push({ tick, ids: mount_agent_id ? [mount_agent_id] : [],
           raw: { type: status === "mount_damaged" ? "sensor_mount_damaged" : "sensor_mount_restored", ...timing },
           position: null, category: status === "mount_damaged" ? "collision" : "control",
-          label: status === "mount_damaged" ? `${measurement.type === "lidar" ? "光達" : "雷達"}支架受損` : "感測器恢復取樣",
+          label: status === "mount_damaged" ? `${measurement.type === "lidar" ? "LiDAR" : "Radar"}支架受損` : "Sensor restored",
           detail: `${sensor_id}${latency}`, important: status === "mount_damaged" });
       }
       if (status === "mount_damaged" || status === "mount_unavailable") {
@@ -1236,7 +1236,7 @@ export class SensorWatch {
       if (before === undefined || (before > 0) === (count > 0)) continue;
       const ambient = capture === tick ? observation.weather?.ambient?.condition : null;
       out.push({ tick, ids: mount_agent_id ? [mount_agent_id] : [], raw: { type: count ? "sensor_target_regained" : "sensor_target_lost", ...timing },
-        position: null, category: "control", label: count ? "雷達恢復偵測" : "雷達失去目標",
+        position: null, category: "control", label: count ? "Radar acquired" : "Radar lost target",
         detail: `${sensor_id}${latency}${ambient && ambient !== "clear" ? `　${ambient}` : ""}`, important: !count });
     }
     // Driver line of sight: report when a target becomes visible or stops being visible (fog, blockers, view cone).
@@ -1251,7 +1251,7 @@ export class SensorWatch {
         this.sight.set(key, visible);
         if (before === undefined || before === visible) continue;
         out.push({ tick, ids: [view.agent_id, target.target_id].filter(Boolean), raw: { type: visible ? "sight_regained" : "sight_lost", ...target },
-          position: null, category: "control", label: visible ? "駕駛看見目標" : `視線${VISIBILITY_STATUS[target.status] ?? target.status}`,
+          position: null, category: "control", label: visible ? "Target visible" : `視線${VISIBILITY_STATUS[target.status] ?? target.status}`,
           detail: `${view.agent_id ?? view.observer_id} → ${target.target_id}${target.blocker_ids?.length ? `　遮蔽 ${target.blocker_ids.join("、")}` : ""}`,
           important: !visible });
       }

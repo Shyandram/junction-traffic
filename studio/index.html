@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="zh-Hant">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Junction Studio・3D 觀測與操作</title>
+  <title>Junction Studio · Traffic simulation and 3D replay</title>
   <link rel="stylesheet" href="studio.css">
   <link rel="stylesheet" href="builder.css">
   <link rel="stylesheet" href="map.css">
@@ -11,61 +11,61 @@
 </head>
 <body>
   <header class="topbar" id="workspaceHeader">
-    <button type="button" id="homeButton" title="回到起始頁：挑新場景、開地圖或開重播檔。目前的場景會暫停，可以從起始頁回來。"><span data-icon="home" aria-hidden="true"></span><span>首頁</span></button>
+    <button type="button" id="homeButton" title="Pause the scene and choose another run or replay"><span data-icon="home" aria-hidden="true"></span><span>Home</span></button>
     <div class="brand"><span class="mark" aria-hidden="true"></span><h1>Junction Studio</h1></div>
     <div class="source-info" role="status">
-      <span id="sourceKind" class="badge" title="目前沒有載入場景。">未載入</span>
-      <span id="trustBadge" class="badge trust" title="目前沒有任何一項用沒看過的外部資料測試過，畫面上的行為和數字只能拿來觀察與比較，不能當作預測。">未經獨立驗證</span>
-      <span id="sourceName" class="source-name">請選擇場景</span>
+      <span id="sourceKind" class="badge" title="No scene loaded.">Idle</span>
+      <span id="trustBadge" class="badge trust" title="These results have no independent validation. Use them for comparisons only.">Research preview</span>
+      <span id="sourceName" class="source-name">Choose a scene</span>
     </div>
-    <button type="button" id="backToScene" hidden><span data-icon="back" aria-hidden="true"></span><span>返回</span></button>
+    <button type="button" id="backToScene" hidden><span data-icon="back" aria-hidden="true"></span><span>Back</span></button>
     <div class="top-status">
-      <span id="serverStatus" class="pill muted" role="status" title="Studio 本機服務的連線狀態（studio/server.mjs）">服務：檢查中</span>
-      <span id="perfSummary" class="pill mono" hidden title="模擬速度。「圖層」的「顯示效能與除錯資訊」可看更多數字。">—</span>
+      <span id="serverStatus" class="pill muted" role="status" title="Local Studio connection">Checking server…</span>
+      <span id="perfSummary" class="pill mono" hidden title="Simulation speed and frame statistics">—</span>
     </div>
   </header>
 
   <main class="layout no-source">
-    <section class="stage" aria-label="地圖工作區">
+    <section class="stage" aria-label="Map workspace">
       <div class="viewport" id="viewport">
-        <canvas id="view" aria-label="3D 場景" tabindex="0"></canvas>
-        <div class="camera-bar" role="group" aria-label="3D 視角">
-          <button id="cameraMenu" aria-expanded="false">視角：斜視</button>
+        <canvas id="view" aria-label="3D scene" tabindex="0"></canvas>
+        <div class="camera-bar" role="group" aria-label="Camera controls">
+          <button id="cameraMenu" aria-expanded="false">View · Orbit</button>
           <div class="camera-group">
-            <button data-camera="orbit" class="active" aria-pressed="true" title="斜視（1）。拖曳平移，右鍵或 Shift＋拖曳旋轉">斜視</button>
-            <button data-camera="top" aria-pressed="false" title="全場俯視（2）。拖曳平移，右鍵或 Shift＋拖曳轉向">俯視</button>
-            <button data-camera="follow" aria-pressed="false" title="跟隨選取的車（3）">跟隨</button>
-            <button data-camera="ego" aria-pressed="false" title="第一人稱（4）">第一人稱</button>
-            <button id="frameButton" title="重新取景（F）">取景</button>
-            <button id="mergeFrameButton" class="merge-frame" title="俯視白虛線匯入區" hidden>匯入區</button>
-            <button id="helpButton" aria-label="操作說明" aria-controls="helpCard" aria-expanded="false" title="操作說明：拖曳、縮放、選車與快捷鍵">?</button>
+            <button data-camera="orbit" class="active" aria-pressed="true" title="Orbit (1). Drag to pan. Right-drag or Shift-drag to rotate.">Orbit</button>
+            <button data-camera="top" aria-pressed="false" title="Overhead view (2). Drag to pan.">Top</button>
+            <button data-camera="follow" aria-pressed="false" title="Follow the selected vehicle (3)">Follow</button>
+            <button data-camera="ego" aria-pressed="false" title="First person (4)">First person</button>
+            <button id="frameButton" title="Fit scene (F)">Fit</button>
+            <button id="mergeFrameButton" class="merge-frame" title="View the merge zone from above" hidden>Merge</button>
+            <button id="helpButton" aria-label="Help" aria-controls="helpCard" aria-expanded="false" title="Camera, selection and playback controls">?</button>
           </div>
           <div class="camera-group driving-cameras">
-            <button data-camera="assist" aria-pressed="false" title="自車後上方，正前方向上（5）">駕駛輔助</button>
-            <button data-camera="surround" aria-pressed="false" title="自車居中的正上方視角（6）">環景俯視</button>
+            <button data-camera="assist" aria-pressed="false" title="Rear camera with driving guidance (5)">Assist</button>
+            <button data-camera="surround" aria-pressed="false" title="Overhead camera centred on your vehicle (6)">Surround</button>
           </div>
         </div>
         <div class="hud mono" id="hud"></div>
         <div class="look-loading stage-note" id="stageNote" role="status" hidden></div>
-        <div class="look-loading" id="lookLoading" role="status" hidden>載入擬真模型中…</div>
+        <div class="look-loading" id="lookLoading" role="status" hidden>Loading vehicle models…</div>
         <div class="driving-hud" id="drivingHud" hidden>
           <span class="driving-mode" id="drivingMode"></span>
           <div class="driving-speed"><strong id="drivingSpeed">—</strong> <span id="drivingUnit">km/h</span></div>
           <span class="driving-target" id="drivingTarget"></span>
           <span class="driving-path" id="drivingPath"></span>
         </div>
-        <aside class="help-card" id="helpCard" role="region" aria-label="操作說明" hidden>
-          <h3>怎麼操作</h3>
+        <aside class="help-card" id="helpCard" role="region" aria-label="Help" hidden>
+          <h3>Controls</h3>
           <ul>
-            <li><b>拖曳</b>：移動畫面。<b>滾輪</b>：縮放。</li>
-            <li><b>按右鍵拖曳</b>（或 Shift＋拖曳）：旋轉視角。</li>
-            <li><b>點車、停止線或車道</b>：旁邊出現小卡片，顯示速度與位置。</li>
-            <li><b>空白鍵</b>：播放或暫停。<b>← →</b>：單步。<b>F</b>：重新取景。</li>
-            <li>上方按鈕或數字鍵 <b>1–6</b>：切換視角。</li>
-            <li><b>自己開車</b>：真實地點的重播開啟後，按左下角「駕駛一輛車」。</li>
+            <li><b>Drag</b> to pan. <b>Scroll</b> to zoom.</li>
+            <li><b>Right-drag</b> or Shift-drag to rotate.</li>
+            <li><b>Select a vehicle, stop line or lane</b> to inspect it.</li>
+            <li><b>Space</b> to play or pause. <b>← →</b> to step one frame. <b>F</b> to fit the scene.</li>
+            <li>Use buttons or keys <b>1–6</b> to change views.</li>
+            <li><b>Drive</b> a vehicle from a local map replay using the driving controls.</li>
           </ul>
-          <p class="help-more">還不熟？<button type="button" class="link" id="helpHowto">看「怎麼用」和操作短片</button></p>
-          <button type="button" id="helpDismiss" class="primary">知道了</button>
+          <p class="help-more">New here? <button type="button" class="link" id="helpHowto">Open the quick guide</button></p>
+          <button type="button" id="helpDismiss" class="primary">Got it</button>
         </aside>
         <div class="agent-label" id="agentLabel" hidden></div>
         <div class="scale-bar" id="scaleBar"><span></span><em></em></div>
@@ -73,232 +73,232 @@
           <div class="home" id="homeStart">
             <header class="home-head">
               <h2>Junction Studio</h2>
-              <p>選一個場景，看車流在路口裡怎麼跑。第一次使用請從下面兩個大按鈕擇一開始。</p>
-              <div class="home-resume" id="homeResume" hidden><button type="button" class="primary" id="resumeScene">回到目前場景</button><span id="resumeName"></span></div>
+              <p>Explore a traffic scenario or open a recording to inspect individual vehicles, signals and collisions.</p>
+              <div class="home-resume" id="homeResume" hidden><button type="button" class="primary" id="resumeScene">Resume scene</button><span id="resumeName"></span></div>
             </header>
             <div class="home-cards">
-              <div class="home-card home-card-main" data-home="examples"><h3>1　開啟範例場景</h3><span>路口、交流道、行人、碰撞等 100 多個現成範例，點一個就開始模擬。</span>
-                <div class="home-actions"><button type="button" class="primary" id="openAtlas">開啟範例場景</button>
-                  <button type="button" id="openSceneLibrary" title="改用文字清單瀏覽同一批範例場景（「地點」工具盤的「場景」）">用清單瀏覽</button></div></div>
-              <div class="home-card home-card-main" data-home="world"><h3>2　從地圖選地點</h3><span>搜尋城市或路口，用 OpenStreetMap 的真實道路建立場景。</span>
+              <div class="home-card home-card-main" data-home="examples"><h3>Browse scenarios</h3><span>Choose an intersection, interchange, crossing or crash scenario.</span>
+                <div class="home-actions"><button type="button" class="primary" id="openAtlas">Browse scenarios</button>
+                  <button type="button" id="openSceneLibrary" title="Explore the same scenarios as a list">List view</button></div></div>
+              <div class="home-card home-card-main" data-home="world"><h3>Choose a location</h3><span>Search a city or junction to build a scene from OpenStreetMap.</span>
                 <form class="home-search" id="homeSearch" role="search">
-                  <input type="search" id="homeSearchInput" placeholder="搜尋城市或地點，例如：桃園" aria-label="搜尋城市或地點" autocomplete="off" maxlength="200">
-                  <button type="submit" class="primary">搜尋</button>
+                  <input type="search" id="homeSearchInput" placeholder="Search for a city or place" aria-label="Search for a location" autocomplete="off" maxlength="200">
+                  <button type="submit" class="primary">Search</button>
                 </form>
-                <div class="home-actions"><button type="button" id="openWorld">直接開啟世界地圖</button></div></div>
+                <div class="home-actions"><button type="button" id="openWorld">Open world map</button></div></div>
             </div>
-            <details class="home-howto" id="homeHowtoBox" data-home="howto" open>
-              <summary><h3 class="home-sub">怎麼用 <small>六個步驟，加上操作短片（沒有聲音）</small></h3></summary>
+            <details class="home-howto" id="homeHowtoBox" data-home="howto">
+              <summary><h3 class="home-sub">Quick guide <small>Controls and archived videos</small></h3></summary>
               <div id="homeHowto"></div>
             </details>
             <div class="home-more">
-              <section class="home-runs-block" data-home="runs"><h3 class="home-sub">最近的執行</h3><ul id="homeRuns" class="home-runs"><li class="hint">需要啟動 studio 服務才能列出。</li></ul></section>
-              <p class="home-other">其他：<button type="button" class="link" id="homeBuilder" hidden>自己畫路</button><button type="button" class="link" id="homeReplay">開啟重播檔</button></p>
+              <section class="home-runs-block" data-home="runs"><h3 class="home-sub">Recent runs</h3><ul id="homeRuns" class="home-runs"><li class="hint">Start the Studio server to load recent runs.</li></ul></section>
+              <p class="home-other">More <button type="button" class="link" id="homeBuilder" hidden>Draw roads</button><button type="button" class="link" id="homeReplay">Open replay</button></p>
             </div>
-            <h3 class="home-sub" data-home="places">已備有資料的真實地點 <small>點一下在地圖上查看</small></h3>
+            <h3 class="home-sub" data-home="places">Saved locations<small>Select a location to preview the map</small></h3>
             <ul class="home-places" id="homePlaces"></ul>
           </div>
           <div class="empty-card" id="startError" role="alert" hidden></div>
         </div>
-        <div id="sitePreviewDock" role="region" aria-label="選址預覽" tabindex="-1" hidden></div>
+        <div id="sitePreviewDock" role="region" aria-label="Location preview" tabindex="-1" hidden></div>
       </div>
-      <section id="regionPanel" class="region-panel" aria-label="地圖框選" hidden></section>
-      <section id="builderPanel" class="builder-panel" aria-label="蓋路" hidden></section>
-      <section id="mapHome" class="map-home" aria-label="世界地圖" hidden></section>
+      <section id="regionPanel" class="region-panel" aria-label="Map selection" hidden></section>
+      <section id="builderPanel" class="builder-panel" aria-label="Road editor" hidden></section>
+      <section id="mapHome" class="map-home" aria-label="World map" hidden></section>
     </section>
 
     <div class="status-strip" id="statusStrip" hidden>
-      <button type="button" id="statusButton" aria-controls="statusCard" aria-expanded="false" title="即時數字、號誌與道路狀態"><span id="statusText">—</span><span data-icon="chevron" aria-hidden="true"></span></button>
-      <section class="status-card" id="statusCard" aria-label="目前狀況" hidden>
-        <h3>即時指標 <small id="metricsUnit">速度單位 km/h</small></h3>
+      <button type="button" id="statusButton" aria-controls="statusCard" aria-expanded="false" title="Live metrics, signals and roads"><span id="statusText">—</span><span data-icon="chevron" aria-hidden="true"></span></button>
+      <section class="status-card" id="statusCard" aria-label="Overview" hidden>
+        <h3>Live metrics <small id="metricsUnit">Speed in km/h</small></h3>
         <div id="metricsBody" class="metrics"></div>
-        <h3>號誌與道路狀態 <small>綠＝可通行，紅＝停</small></h3>
+        <h3>Signals and roads <small>Green means go, red means stop</small></h3>
         <div id="signalsBody" class="signals"></div>
-        <p class="trust-note">未經獨立驗證：這些數字只能用來觀察與比較，不能當作預測。樓高、外觀與車種典型值是推定的。各國的車色比例、車身比例、公車塗裝與車牌樣式也是推定的。</p>
+        <p class="trust-note">For research comparisons only. Building heights, appearance and vehicle types may be estimates.</p>
       </section>
     </div>
 
     <aside class="tray" id="workspacePanel" role="region" aria-labelledby="workspaceHeading" hidden>
       <div class="drawer-heading">
-        <h2 id="workspaceHeading" tabindex="-1">地點</h2>
-        <button type="button" class="icon-button" data-close-drawer aria-label="關閉工具盤" title="關閉（Esc）"><span data-icon="close" aria-hidden="true"></span></button>
+        <h2 id="workspaceHeading" tabindex="-1">Scenes</h2>
+        <button type="button" class="icon-button" data-close-drawer aria-label="Close tools" title="Close (Esc)"><span data-icon="close" aria-hidden="true"></span></button>
       </div>
-      <div class="tabs" role="tablist" aria-label="工具盤分頁">
-        <button type="button" role="tab" id="tab-scenes" aria-controls="panel-scenes" aria-selected="false" tabindex="-1" data-tab="scenes" data-help="挑一個場景開始模擬，或開啟以前存下的執行結果。">場景</button>
-        <button type="button" role="tab" id="tab-core" aria-controls="panel-core" aria-selected="false" tabindex="-1" data-tab="core" data-help="座標選址、直接啟動核心、情境套件與報告，並查看工作紀錄。">進階</button>
-        <button type="button" role="tab" id="tab-info" aria-controls="panel-info" aria-selected="false" tabindex="-1" data-tab="info" data-help="地圖來源、步行網與行穿線。">場景資料</button>
-        <button type="button" role="tab" id="tab-roads" aria-controls="panel-roads" aria-selected="false" tabindex="-1" data-tab="roads" data-help="自己畫路，或在執行中的場景上改號誌、標誌、速限與車道。">道路與規則</button>
-        <button type="button" role="tab" id="tab-traffic" aria-controls="panel-traffic" aria-selected="false" tabindex="-1" data-tab="traffic" data-help="執行中即時調整需求、車種比例、行人、天氣與時刻。">車流與天氣</button>
-        <button type="button" role="tab" id="tab-settings" aria-controls="panel-settings" aria-selected="false" tabindex="-1" data-tab="settings" data-help="調整目前場景的車流、隨機種子與擬真程度。">調整</button>
-        <button type="button" role="tab" id="tab-events" aria-controls="panel-events" aria-selected="false" tabindex="-1" data-tab="events" data-help="碰撞、閃車、會車與管制事件；點一筆跳到當時的畫面。">事件</button>
-        <button type="button" role="tab" id="tab-display" aria-controls="panel-display" aria-selected="false" tabindex="-1" data-tab="display" data-help="決定畫面怎麼顯示：資訊圖層、車輛顏色、天氣與畫面品質。">顯示</button>
-        <button type="button" role="tab" id="tab-analyze" aria-controls="panel-analyze" aria-selected="false" tabindex="-1" data-tab="analyze" data-help="在整頁上看實驗、參數表、重播比較與力學圖；返回時場景照舊。">圖表與比較</button>
+      <div class="tabs" role="tablist" aria-label="Tool panels">
+        <button type="button" role="tab" id="tab-scenes" aria-controls="panel-scenes" aria-selected="false" tabindex="-1" data-tab="scenes" data-help="Choose a scene">Scene</button>
+        <button type="button" role="tab" id="tab-core" aria-controls="panel-core" aria-selected="false" tabindex="-1" data-tab="core" data-help="Start a native run or select coordinates">Advanced</button>
+        <button type="button" role="tab" id="tab-info" aria-controls="panel-info" aria-selected="false" tabindex="-1" data-tab="info" data-help="Map sources and walking networks">Scene data</button>
+        <button type="button" role="tab" id="tab-roads" aria-controls="panel-roads" aria-selected="false" tabindex="-1" data-tab="roads" data-help="Draw roads and adjust traffic controls">Roads and rules</button>
+        <button type="button" role="tab" id="tab-traffic" aria-controls="panel-traffic" aria-selected="false" tabindex="-1" data-tab="traffic" data-help="Change demand and weather during a run">Traffic and weather</button>
+        <button type="button" role="tab" id="tab-settings" aria-controls="panel-settings" aria-selected="false" tabindex="-1" data-tab="settings" data-help="Change settings for this scenario">Settings</button>
+        <button type="button" role="tab" id="tab-events" aria-controls="panel-events" aria-selected="false" tabindex="-1" data-tab="events" data-help="Explore collisions, near misses and passing events">Events</button>
+        <button type="button" role="tab" id="tab-display" aria-controls="panel-display" aria-selected="false" tabindex="-1" data-tab="display" data-help="Choose models, layers and lighting">Display</button>
+        <button type="button" role="tab" id="tab-analyze" aria-controls="panel-analyze" aria-selected="false" tabindex="-1" data-tab="analyze" data-help="Open experiment and comparison tools">Charts and comparisons</button>
       </div>
       <p class="tab-help" id="tabHelp" role="note"></p>
       <div class="tray-body">
       <section class="tab-panel" role="tabpanel" id="panel-scenes" aria-labelledby="tab-scenes" data-panel="scenes" tabindex="0" hidden>
         <div class="place-entries">
-          <button type="button" id="mapMode" title="開啟地圖：從範例地圖或真實地點挑一個場景。" aria-controls="mapHome" aria-pressed="false">找場景</button>
-          <button type="button" id="regionMode" title="在真實地圖上框出一個範圍，用 OpenStreetMap 資料生成場景。" aria-controls="regionPanel" aria-pressed="false" hidden>框選地圖</button>
+          <button type="button" id="mapMode" title="Choose a scenario from the map" aria-controls="mapHome" aria-pressed="false">Find scene</button>
+          <button type="button" id="regionMode" title="Select a map region for a new scene" aria-controls="regionPanel" aria-pressed="false" hidden>Select region</button>
         </div>
-        <h3>場景清單 <small>「開始」直接模擬，「先設定」先調整參數</small></h3>
+        <h3>Scenario list <small>Start now or configure first</small></h3>
         <div id="scenarioList" class="card-list"></div>
-        <h3>開啟重播檔 <small>.jsonl</small></h3>
+        <h3>Open replay <small>.jsonl</small></h3>
         <label class="file-drop" id="fileDrop">
-          <input type="file" id="fileInput" accept=".jsonl,.ndjson,.json" aria-label="選擇 JSONL 重播檔">
-          <span>選擇或拖放 .jsonl 檔</span>
+          <input type="file" id="fileInput" accept=".jsonl,.ndjson,.json" aria-label="Select a JSONL replay file">
+          <span>Choose or drop a .jsonl file</span>
         </label>
         <div id="loadProgress" class="hint" role="status"></div>
-        <h3>以前的執行結果 <small>點一下重新播放</small></h3>
-        <div id="runList" class="run-list"><p class="hint">需要啟動 studio 服務才能列出。</p></div>
+        <h3>Previous runs <small>Select to replay</small></h3>
+        <div id="runList" class="run-list"><p class="hint">Start the Studio server to load recent runs.</p></div>
       </section>
       <section class="tab-panel" role="tabpanel" id="panel-core" aria-labelledby="tab-core" data-panel="core" tabindex="0" hidden>
-        <div id="coreHost"><p class="hint">這些進階工具需要本機服務與模擬核心：請以 <code>node studio/server.mjs</code> 啟動 Studio。</p></div>
+        <div id="coreHost"><p class="hint">For advanced tools start the local server with <code>node studio/server.mjs</code>.</p></div>
       </section>
       <section class="tab-panel" role="tabpanel" id="panel-info" aria-labelledby="tab-info" data-panel="info" tabindex="0" hidden>
-        <div id="sceneInfoBody" class="hint">尚未載入場景。</div>
+        <div id="sceneInfoBody" class="hint">No scene loaded.</div>
       </section>
       <section class="tab-panel" role="tabpanel" id="panel-roads" aria-labelledby="tab-roads" data-panel="roads" tabindex="0" hidden>
-        <button type="button" id="builderMode" class="wide-entry" aria-label="自己畫路" title="在畫布上自己畫道路與路口，再按「模擬」執行。" aria-controls="builderPanel" aria-pressed="false" hidden>自己畫路</button>
+        <button type="button" id="builderMode" class="wide-entry" aria-label="Draw roads" title="Draw a road network on the canvas" aria-controls="builderPanel" aria-pressed="false" hidden>Draw roads</button>
         <div class="tool-mount" id="roadTools"></div>
       </section>
       <section class="tab-panel" role="tabpanel" id="panel-traffic" aria-labelledby="tab-traffic" data-panel="traffic" tabindex="0" hidden>
         <div class="tool-mount" id="trafficTools"></div>
       </section>
       <section class="tab-panel" role="tabpanel" id="panel-settings" aria-labelledby="tab-settings" data-panel="settings" tabindex="0" hidden>
-        <div id="settingsHost"><p class="hint">先到「地點」選一個場景，這裡才會出現可以調整的項目。</p></div>
+        <div id="settingsHost"><p class="hint">Select a scenario to view its settings.</p></div>
       </section>
       <section class="tab-panel" role="tabpanel" id="panel-events" aria-labelledby="tab-events" data-panel="events" tabindex="0" hidden>
         <div class="tool-mount" id="eventTools"></div>
         <div id="eventPanel">
-          <h3>事件 <small id="eventCount"></small></h3>
+          <h3>Events <small id="eventCount"></small></h3>
           <div class="chips" id="eventFilters"></div>
-          <input type="search" id="eventSearch" autocomplete="off" aria-label="搜尋事件、物件或動線" placeholder="搜尋事件、物件或動線">
+          <input type="search" id="eventSearch" autocomplete="off" aria-label="Filter events, objects or movements" placeholder="Filter events, objects or movements">
           <div id="eventDetail" class="event-detail" hidden></div>
-          <p id="eventEmpty" class="hint">尚無事件。開始模擬後，碰撞、閃車、會車等事件會列在這裡；點一筆可跳到當時的畫面。</p>
+          <p id="eventEmpty" class="hint">Events will appear during playback. Select one to jump to that moment.</p>
           <ol id="eventList" class="events"></ol>
-          <div class="event-pages" role="group" aria-label="事件列表翻頁">
-            <button type="button" id="eventNewer" disabled title="事件列表翻頁：看較新的事件">← 較新事件</button>
-            <span id="eventRange" class="mono" title="目前顯示的是第幾筆到第幾筆事件"></span>
-            <button type="button" id="eventOlder" disabled title="事件列表翻頁：看較早的事件">較早事件 →</button>
+          <div class="event-pages" role="group" aria-label="Event pages">
+            <button type="button" id="eventNewer" disabled title="Show newer events">← Newer</button>
+            <span id="eventRange" class="mono" title="Current event range"></span>
+            <button type="button" id="eventOlder" disabled title="Show older events">Older →</button>
           </div>
         </div>
       </section>
       <section class="tab-panel" role="tabpanel" id="panel-display" aria-labelledby="tab-display" data-panel="display" tabindex="0" hidden>
         <div class="tool-mount" id="layerTools"></div>
-        <h3>畫面</h3>
-        <div class="segmented" data-look><button data-value="real">擬真</button><button data-value="simple">簡化</button></div>
+        <h3>Rendering</h3>
+        <div class="segmented" data-look><button data-value="real">Detailed</button><button data-value="simple">Simple</button></div>
         <p class="hint" id="lookReason" role="status" hidden></p>
-        <label class="check"><input type="checkbox" data-toggle="realism"> 逼真渲染（天空、日照陰影、材質、路側物件、夜間照明）</label>
-        <label class="check"><input type="checkbox" data-toggle="showScenery"> 實景圖層（OSM 建物、土地使用、水域、樹木）</label>
-        <label class="check"><input type="checkbox" data-toggle="shopSigns"> 店面招牌（台灣；地圖有店名的照店名，其餘是推定的行業招牌）</label>
-        <h3>模型與顏色</h3>
-        <p class="hint">只影響畫面：「細緻」的車輛多了輪子、玻璃、後視鏡與騎士肢體，「基本」用簡單外形、跑得快。不改變模擬結果。</p>
-        <div class="field"><span>模型細節</span>
-          <div class="segmented" data-setting="tier"><button data-value="minimal">基本</button><button data-value="detailed">細緻</button></div></div>
-        <div class="field"><span>顏色依據</span>
-          <div class="segmented" data-setting="colorMode"><button data-value="type">車種</button><button data-value="state">狀態</button><button data-value="natural">寫實</button></div></div>
-        <h3>圖層</h3>
-        <label class="check"><input type="checkbox" data-toggle="showShadows"> 陰影</label>
-        <label class="check"><input type="checkbox" data-toggle="buildingDetails"> 推定的建物細節（路側加蓋邊溝與臨路鋪面、騎樓、店面、大門、陽台、鐵窗、雨遮、冷氣機、落水管、各戶牆色、店內陳設、屋頂樓梯間、水塔與鐵皮加蓋；英國與美國為斜屋頂、煙囪、前門與台階、凸窗、店面與簷口、屋頂設備與接縫、長立面分段壁柱與色調；依類型、國別、樓層推定，不是實物）</label>
-        <label class="check"><input type="checkbox" data-toggle="showGuides"> 轉向導引線</label>
-        <label class="check"><input type="checkbox" data-toggle="showGrid"> 地面格線</label>
-        <label class="check"><input type="checkbox" data-toggle="showTrails"> 軌跡</label>
-        <label class="check"><input type="checkbox" data-toggle="showMarkers"> 事件標記</label>
-        <label class="check"><input type="checkbox" data-toggle="showEffects"> 粒子特效（胎煙、受損零件的蒸汽、起火煙霧）</label>
-        <label class="check"><input type="checkbox" data-toggle="tunnelCutaway"> 隧道剖面</label>
-        <label class="check"><input type="checkbox" data-toggle="overlapFade"> 俯視時上層道路半透明（有上下疊層的地方）</label>
-        <label class="check"><input type="checkbox" data-toggle="selectionFade"> 選取下層車輛時淡化上方結構</label>
-        <div class="field"><span>剖開高度 <output id="cutawayLabel"></output></span>
-          <div class="row"><input type="range" id="cutawayHeight" min="0" max="0" step="1" value="0" disabled aria-label="剖開高度（公尺，拉到最高為關）"></div></div>
-        <h3>實景、天氣與時刻</h3>
-        <div class="field"><span>實景來源</span>
-          <div class="row"><select id="sceneryFile"><option value="">（無）</option></select><button id="sceneryLoad">載入</button><button id="sceneryClear">清除</button></div></div>
-        <p class="hint" id="sceneryStatus">開啟「座標選址生成實地場景」的結果時會自動套用同一份 OSM 快照。</p>
-        <div class="field"><span>畫面天氣</span>
-          <div class="segmented" data-setting="viewWeather"><button data-value="auto">依模擬</button><button data-value="clear">晴</button><button data-value="rain">雨</button><button data-value="heavy_rain">豪雨</button><button data-value="fog">霧</button><button data-value="snow">雪</button></div></div>
-        <div class="field"><span>時刻 <output id="timeOfDayLabel"></output></span>
-          <div class="row"><input type="range" id="timeOfDay" min="0" max="24" step="0.25"><label class="check"><input type="checkbox" data-toggle="timeFromSim"> 依模擬</label></div></div>
-        <h3>效能 <small>大型場域</small></h3>
-        <div class="field"><span>畫面品質</span>
-          <div class="segmented" data-setting="quality"><button data-value="auto">自動</button><button data-value="high">高</button><button data-value="balanced">均衡</button><button data-value="fast">流暢</button></div></div>
-        <div class="field"><span>畫面更新</span>
+        <label class="check"><input type="checkbox" data-toggle="realism"> Lighting, shadows, textures and street furniture</label>
+        <label class="check"><input type="checkbox" data-toggle="showScenery"> OpenStreetMap scenery</label>
+        <label class="check"><input type="checkbox" data-toggle="shopSigns"> Shop signs and estimated storefronts</label>
+        <h3>Vehicle appearance</h3>
+        <p class="hint">Detailed models include wheels, windows, mirrors and riders. This setting only changes the display.</p>
+        <div class="field"><span>Model detail</span>
+          <div class="segmented" data-setting="tier"><button data-value="minimal">Basic</button><button data-value="detailed">Detailed</button></div></div>
+        <div class="field"><span>Colour by</span>
+          <div class="segmented" data-setting="colorMode"><button data-value="type">Type</button><button data-value="state">State</button><button data-value="natural">Realistic</button></div></div>
+        <h3>Layers</h3>
+        <label class="check"><input type="checkbox" data-toggle="showShadows"> Shadows</label>
+        <label class="check"><input type="checkbox" data-toggle="buildingDetails"> Estimated building and pavement details</label>
+        <label class="check"><input type="checkbox" data-toggle="showGuides"> Turning guides</label>
+        <label class="check"><input type="checkbox" data-toggle="showGrid"> Grid</label>
+        <label class="check"><input type="checkbox" data-toggle="showTrails"> Trails</label>
+        <label class="check"><input type="checkbox" data-toggle="showMarkers"> Event markers</label>
+        <label class="check"><input type="checkbox" data-toggle="showEffects"> Smoke and tyre effects</label>
+        <label class="check"><input type="checkbox" data-toggle="tunnelCutaway"> Tunnel cutaway</label>
+        <label class="check"><input type="checkbox" data-toggle="overlapFade"> Fade upper roads in top view</label>
+        <label class="check"><input type="checkbox" data-toggle="selectionFade"> Fade structures above selection</label>
+        <div class="field"><span>Cutaway height <output id="cutawayLabel"></output></span>
+          <div class="row"><input type="range" id="cutawayHeight" min="0" max="0" step="1" value="0" disabled aria-label="Cutaway height in metres"></div></div>
+        <h3>Scenery and weather</h3>
+        <div class="field"><span>Scenery source</span>
+          <div class="row"><select id="sceneryFile"><option value="">None</option></select><button id="sceneryLoad">Load</button><button id="sceneryClear">Clear</button></div></div>
+        <p class="hint" id="sceneryStatus">Location-based runs use the matching OpenStreetMap snapshot.</p>
+        <div class="field"><span>Weather preview</span>
+          <div class="segmented" data-setting="viewWeather"><button data-value="auto">From run</button><button data-value="clear">Clear</button><button data-value="rain">Rain</button><button data-value="heavy_rain">Heavy rain</button><button data-value="fog">Fog</button><button data-value="snow">Snow</button></div></div>
+        <div class="field"><span>Time of day <output id="timeOfDayLabel"></output></span>
+          <div class="row"><input type="range" id="timeOfDay" min="0" max="24" step="0.25"><label class="check"><input type="checkbox" data-toggle="timeFromSim"> From run</label></div></div>
+        <h3>Performance <small>Large networks</small></h3>
+        <div class="field"><span>Quality</span>
+          <div class="segmented" data-setting="quality"><button data-value="auto">Auto</button><button data-value="high">High</button><button data-value="balanced">Balanced</button><button data-value="fast">Fast</button></div></div>
+        <div class="field"><span>Refresh rate</span>
           <div class="segmented" data-setting="displayHz"><button data-value="60">60</button><button data-value="30">30</button><button data-value="10">10</button><button data-value="2">2 Hz</button></div></div>
-        <div class="field"><span>錄製間隔</span>
+        <div class="field"><span>Record every</span>
           <div class="segmented" data-setting="recordEvery"><button data-value="2">0.1 s</button><button data-value="10">0.5 s</button><button data-value="20">1 s</button></div></div>
-        <p class="hint">「快轉」會在背景以全速運算。完成後可在時間軸回看錄製內容。</p>
-        <label class="check"><input type="checkbox" data-toggle="showDebug"> 顯示效能與除錯資訊（每秒畫面數、每步運算時間、物件數）</label>
+        <p class="hint">Fast-forward runs in the background. Scrub the timeline to review the results.</p>
+        <label class="check"><input type="checkbox" data-toggle="showDebug"> Frame rate and diagnostics</label>
         <div id="perfDetail" class="perf-table mono"></div>
       </section>
       <section class="tab-panel" role="tabpanel" id="panel-analyze" aria-labelledby="tab-analyze" data-panel="analyze" tabindex="0" hidden>
-        <button type="button" class="card page-entry" id="tab-experiment" data-tab="experiment" data-page="experiment" hidden><strong>實驗</strong><span>改參數、批次執行，統計各組差異</span></button>
-        <button type="button" class="card page-entry" id="tab-compare" data-tab="compare" data-page="compare"><strong>比較重播</strong><span>同一場景的兩份重播並排看</span></button>
-        <button type="button" class="card page-entry" id="mechanicsEntry" hidden><strong>力學與感測圖</strong><span>目前重播的事故影響與熱點、碰撞曲線、受撞量測與感測器</span></button>
-        <button type="button" class="card page-entry" id="tab-library" data-tab="library" data-page="library"><strong>參數庫</strong><span>模型用到的每個參數、出處與可信度</span></button>
+        <button type="button" class="card page-entry" id="tab-experiment" data-tab="experiment" data-page="experiment" hidden><strong>Experiments</strong><span>Compare batches across parameter settings</span></button>
+        <button type="button" class="card page-entry" id="tab-compare" data-tab="compare" data-page="compare"><strong>Compare runs</strong><span>Two replays of the same scene side by side</span></button>
+        <button type="button" class="card page-entry" id="mechanicsEntry" hidden><strong>Mechanics and sensors</strong><span>Crash effects, impact curves and sensor readings</span></button>
+        <button type="button" class="card page-entry" id="tab-library" data-tab="library" data-page="library"><strong>Parameter library</strong><span>Model parameters, references and confidence</span></button>
       </section>
       </div>
     </aside>
 
     <section class="selection-card" id="selectionCard" aria-labelledby="selectionTitle" hidden>
-      <div class="card-head" id="selectionHead" tabindex="0" title="拖曳可移動卡片；鍵盤用方向鍵">
-        <h2 id="selectionTitle">選取的物件</h2>
-        <button type="button" class="icon-button" id="selectionClose" aria-label="關閉並取消選取" title="關閉（Esc）"><span data-icon="close" aria-hidden="true"></span></button>
+      <div class="card-head" id="selectionHead" tabindex="0" title="Drag to move this card or use the arrow keys">
+        <h2 id="selectionTitle">Selection</h2>
+        <button type="button" class="icon-button" id="selectionClose" aria-label="Close and clear selection" title="Close (Esc)"><span data-icon="close" aria-hidden="true"></span></button>
       </div>
       <div id="selectedBody" class="hint"></div>
       <div class="card-actions" id="selectionActions"></div>
-      <p class="card-note">未經獨立驗證</p>
+      <p class="card-note">Research preview</p>
     </section>
 
     <section class="page" id="pageHost" aria-labelledby="pageTitle" hidden>
       <header class="page-head">
-        <button type="button" class="page-back" id="pageBack"><span data-icon="back" aria-hidden="true"></span><span>返回</span></button>
+        <button type="button" class="page-back" id="pageBack"><span data-icon="back" aria-hidden="true"></span><span>Back</span></button>
         <h2 id="pageTitle" tabindex="-1"></h2>
-        <p class="trust-note">未經獨立驗證：結果只能用來觀察與比較，不能當作預測；樓高、外觀與典型值是推定的。</p>
+        <p class="trust-note">Use results for comparisons only. Vehicle and building details may be estimated.</p>
       </header>
       <div class="page-body">
-        <section class="page-panel" id="panel-experiment" data-panel="experiment" aria-label="實驗" hidden><div id="experimentHost"></div></section>
-        <section class="page-panel" id="panel-compare" data-panel="compare" aria-label="比較重播" hidden><div id="comparisonHost"></div></section>
-        <section class="page-panel" id="panel-library" data-panel="library" aria-label="參數庫" hidden><div id="libraryHost"></div></section>
+        <section class="page-panel" id="panel-experiment" data-panel="experiment" aria-label="Experiments" hidden><div id="experimentHost"></div></section>
+        <section class="page-panel" id="panel-compare" data-panel="compare" aria-label="Compare runs" hidden><div id="comparisonHost"></div></section>
+        <section class="page-panel" id="panel-library" data-panel="library" aria-label="Parameter library" hidden><div id="libraryHost"></div></section>
       </div>
     </section>
-    <section id="experimentResults" class="experiment-results" role="region" aria-label="實驗結果" hidden></section>
-    <section id="mechanicsCharts" class="experiment-results" role="region" aria-label="力學與感測圖" hidden></section>
+    <section id="experimentResults" class="experiment-results" role="region" aria-label="Results" hidden></section>
+    <section id="mechanicsCharts" class="experiment-results" role="region" aria-label="Mechanics and sensors" hidden></section>
 
-    <section class="transport" id="workspaceTransport" aria-label="工具列與時間軸">
+    <section class="transport" id="workspaceTransport" aria-label="Tools and timeline">
       <div class="timeline">
-        <div class="timeline-meta"><label for="scrubber">時間軸</label><span id="reviewLabel" class="review-label"></span><span class="mono" id="timeLabel" title="目前時間 / 已錄製的長度">0.0 s</span></div>
+        <div class="timeline-meta"><label for="scrubber">Timeline</label><span id="reviewLabel" class="review-label"></span><span class="mono" id="timeLabel" title="Current time and recorded duration">0.0 s</span></div>
         <input type="range" id="scrubber" min="0" max="1" step="0.01" value="0">
-        <div id="timelineMarkers" class="timeline-markers" role="group" aria-label="時間軸事件"></div>
+        <div id="timelineMarkers" class="timeline-markers" role="group" aria-label="Timeline events"></div>
       </div>
       <div class="dock-row">
-        <nav class="tool-nav" id="toolNav" aria-label="工具">
-          <button type="button" data-tool="place" data-open-drawer="workspacePanel" aria-controls="workspacePanel" aria-expanded="false" title="場景清單、世界地圖、框選地圖與場景資料"><span data-icon="place" aria-hidden="true"></span><span>地點</span></button>
-          <button type="button" data-tool="roads" data-open-drawer="workspacePanel" aria-controls="workspacePanel" aria-expanded="false" title="自己畫路，以及號誌、標誌、速限與車道規則"><span data-icon="roads" aria-hidden="true"></span><span>畫路</span></button>
-          <button type="button" data-tool="traffic" data-open-drawer="workspacePanel" aria-controls="workspacePanel" aria-expanded="false" title="車流量、車種比例、行人、天氣與模擬設定"><span data-icon="traffic" aria-hidden="true"></span><span>車流</span></button>
-          <button type="button" data-tool="events" data-open-drawer="workspacePanel" aria-controls="workspacePanel" aria-expanded="false" title="事件清單與交通指揮"><span data-icon="events" aria-hidden="true"></span><span>事件</span></button>
-          <button type="button" data-tool="layers" data-open-drawer="workspacePanel" aria-controls="workspacePanel" aria-expanded="false" title="資訊圖層與畫面顯示"><span data-icon="layers" aria-hidden="true"></span><span>圖層</span></button>
-          <button type="button" data-tool="analyze" data-open-drawer="workspacePanel" aria-controls="workspacePanel" aria-expanded="false" title="實驗、比較重播、力學圖與參數庫"><span data-icon="analyze" aria-hidden="true"></span><span>分析</span></button>
+        <nav class="tool-nav" id="toolNav" aria-label="Tools">
+          <button type="button" data-tool="place" data-open-drawer="workspacePanel" aria-controls="workspacePanel" aria-expanded="false" title="Scenes, map and replays"><span data-icon="place" aria-hidden="true"></span><span>Scenes</span></button>
+          <button type="button" data-tool="roads" data-open-drawer="workspacePanel" aria-controls="workspacePanel" aria-expanded="false" title="Roads and signal controls"><span data-icon="roads" aria-hidden="true"></span><span>Roads</span></button>
+          <button type="button" data-tool="traffic" data-open-drawer="workspacePanel" aria-controls="workspacePanel" aria-expanded="false" title="Volume, vehicle mix and weather"><span data-icon="traffic" aria-hidden="true"></span><span>Traffic</span></button>
+          <button type="button" data-tool="events" data-open-drawer="workspacePanel" aria-controls="workspacePanel" aria-expanded="false" title="Events and traffic control"><span data-icon="events" aria-hidden="true"></span><span>Events</span></button>
+          <button type="button" data-tool="layers" data-open-drawer="workspacePanel" aria-controls="workspacePanel" aria-expanded="false" title="Display and overlays"><span data-icon="layers" aria-hidden="true"></span><span>Layers</span></button>
+          <button type="button" data-tool="analyze" data-open-drawer="workspacePanel" aria-controls="workspacePanel" aria-expanded="false" title="Experiments, replay comparison and charts"><span data-icon="analyze" aria-hidden="true"></span><span>Analysis</span></button>
         </nav>
         <div class="transport-actions">
-          <div class="playback-controls" role="group" aria-label="播放控制">
-            <button id="stepBack" aria-label="後退一步" title="後退一步（←）"><span data-icon="stepBack" aria-hidden="true"></span></button>
-            <button id="playButton" class="primary" aria-label="播放" title="播放（空白鍵）"><span data-icon="play" aria-hidden="true"></span></button>
-            <button id="stepForward" aria-label="前進一步" title="前進一步（→）"><span data-icon="stepForward" aria-hidden="true"></span></button>
-            <button id="resetButton" aria-label="重設" title="重設（R）"><span data-icon="reset" aria-hidden="true"></span></button>
-            <select id="rateSelect" aria-label="播放速度" title="播放速度（1 倍速＝和真實時間一樣快）">
-              <option value="0.25">0.25 倍速</option><option value="0.5">0.5 倍速</option><option value="1" selected>1 倍速</option>
-              <option value="2">2 倍速</option><option value="4">4 倍速</option><option value="8">8 倍速</option><option value="16">16 倍速</option>
-              <option value="32">32 倍速</option><option value="max">全速</option>
+          <div class="playback-controls" role="group" aria-label="Playback controls">
+            <button id="stepBack" aria-label="Step back" title="Step back (←)"><span data-icon="stepBack" aria-hidden="true"></span></button>
+            <button id="playButton" class="primary" aria-label="Play" title="Play (Space)"><span data-icon="play" aria-hidden="true"></span></button>
+            <button id="stepForward" aria-label="Step forward" title="Step forward (→)"><span data-icon="stepForward" aria-hidden="true"></span></button>
+            <button id="resetButton" aria-label="Reset" title="Reset (R)"><span data-icon="reset" aria-hidden="true"></span></button>
+            <select id="rateSelect" aria-label="Speed" title="Playback speed (1× is real time)">
+              <option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option>
+              <option value="2">2×</option><option value="4">4×</option><option value="8">8×</option><option value="16">16×</option>
+              <option value="32">32×</option><option value="max">Max</option>
             </select>
           </div>
           <div class="transport-tools">
-            <button id="liveButton" hidden title="回到最新時刻">回到即時</button>
-            <div class="run-box" id="runBox" role="group" aria-label="快轉" title="不用等：以全速在背景先算出指定秒數的模擬，之後可在時間軸回看。">
-              <input type="number" id="runSeconds" value="300" min="1" max="36000" step="10" aria-label="快轉秒數" title="要快轉的模擬秒數">
-              <span class="unit" aria-hidden="true">秒</span>
-              <button id="runButton" title="以全速在背景算出指定秒數的模擬">快轉</button>
+            <button id="liveButton" hidden title="Jump to the latest frame">Go live</button>
+            <div class="run-box" id="runBox" role="group" aria-label="Skip ahead" title="Simulate ahead at full speed">
+              <input type="number" id="runSeconds" value="300" min="1" max="36000" step="10" aria-label="Seconds ahead" title="Simulation seconds to advance">
+              <span class="unit" aria-hidden="true">s</span>
+              <button id="runButton" title="Run ahead at full speed">Skip ahead</button>
             </div>
-            <button id="exportButton" title="把目前錄下的內容下載成 .jsonl 檔">匯出錄製</button>
+            <button id="exportButton" title="Download this recording">Export recording</button>
           </div>
         </div>
       </div>

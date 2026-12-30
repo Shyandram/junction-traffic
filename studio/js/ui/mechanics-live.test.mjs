@@ -63,7 +63,7 @@ test("car strikes motorcycle (ISO 13232 configuration 2): the rider is thrown", 
   assert.ok(data.contacts.length >= 1);
   const rider = data.people.find(item => item.kind === "rider");
   assert.equal(rider.outcome, "thrown_over");
-  assert.equal(rider.outcome_label, "拋飛越過");
+  assert.equal(rider.outcome_label, "Thrown over");
   assert.ok(rider.airtime_s > 0);
   assert.equal(rider.separated, true);
   assert.equal(rider.struck_by, "ov");
