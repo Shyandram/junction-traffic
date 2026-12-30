@@ -1,6 +1,6 @@
 # Junction · Mixed traffic simulator
 
-**English** · [繁體中文](README.zh-TW.md)　|　[Open Studio](https://shyandram.github.io/junction-traffic/studio/) · [Project website](https://shyandram.github.io/junction-traffic/en.html) · [Build guide](BUILDING.en.md)
+**English** · [繁體中文](README.zh-TW.md)　|　[Open Studio](https://shyandram.github.io/junction-traffic/studio/) · [Project website](https://shyandram.github.io/junction-traffic/) · [Build guide](BUILDING.en.md)
 
 Junction simulates how cars, scooters, buses, cyclists and pedestrians share a road. Designed around Taiwanese traffic, it combines a C++ simulation engine with a browser-based editor and 3D replay viewer.
 
@@ -19,6 +19,7 @@ Junction simulates how cars, scooters, buses, cyclists and pedestrians share a r
 
 ## Choose a starting point
 
+- **[Try the R7 intersection](https://shyandram.github.io/junction-traffic/#demo)** · Run C++ in your browser. Change signal timing, demand or motorcycle share and compare two runs.
 - **[Explore in your browser](https://shyandram.github.io/junction-traffic/studio/)** · Open a 3D replay and scrub the timeline. The English web interface includes 15 recordings from the R7 C++ core. The live sandbox uses an older JavaScript engine.
 - **[Run Studio locally](#local-studio)** · Edit roads, change demand and run the R7 C++ core.
 - **[Try Python](#python-examples)** · Run nine synthetic driving scenarios using the default JavaScript backend.
@@ -62,7 +63,7 @@ Record the seed, scenario hash, step count and end reason for each run. See the 
 
 **Suite compatibility** — The historical v0.5 test manifest includes `freeway/exit-queued`, which needs Ankeng field data omitted from this package. Keep the nine examples separate from historical scores and rankings. A complete public benchmark is still pending.
 
-[Benchmark guide on the website](https://shyandram.github.io/junction-traffic/en.html#benchmarks) · [Example runner](port/python/examples/public_exam.py)
+[Benchmark guide on the website](https://shyandram.github.io/junction-traffic/#benchmarks) · [Example runner](port/python/examples/public_exam.py)
 
 ## R7 coverage and limits
 

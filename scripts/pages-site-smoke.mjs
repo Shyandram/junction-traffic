@@ -40,7 +40,8 @@ async function findChrome() {
 const children = [];
 const consoleErrors = [], exceptions = [], requests = [], badResponses = [];
 let socket, commandId = 0;
-const serverCall = url => /\/studio-api\/|\/core(?:\/|$)/u.test(new URL(url).pathname);
+const assets = new Set(["/core/baseline.json","/core/engine.mjs","/core/inputs.json","/core/junction_core_cli.wasm"]);
+const serverCall = url => !assets.has(new URL(url).pathname) && /\/studio-api\/|\/core(?:\/|$)/u.test(new URL(url).pathname);
 const pending = new Map();
 const send = (method, params = {}) => new Promise((resolveCommand, reject) => {
   const id = ++commandId;
@@ -163,51 +164,60 @@ try {
   // Workers report their own errors and requests as attached targets.
   await send("Target.setAutoAttach", { autoAttach: true, waitForDebuggerOnStart: false, flatten: true }).catch(() => {});
 
-  // 1. Landing page, then the hero button into the Studio.
-  await navigate(`${origin}/`, () => document.readyState === "complete" && Boolean(document.querySelector("h1")));
-  const hero = await evaluate(() => [...document.querySelectorAll("a.btn")].map(link => ({ text: link.textContent.trim(), href: link.getAttribute("href") })));
-  assert.ok(hero.some(link => link.href === "studio/" && link.text.includes("在瀏覽器開 Studio")), JSON.stringify(hero));
-  assert.ok(await evaluate(() => [...document.querySelectorAll("a")].some(link => link.getAttribute("href") === "demo/" && link.textContent.includes("簡易示範"))), "the old demo stays as a smaller link");
-  // The how-to section: five clips, posters loaded, nothing plays by itself, and a clip plays when asked.
-  const clips = await evaluate(async () => {
-    const videos = [...document.querySelectorAll("#howto video")];
-    const posters = await Promise.all(videos.map(video => new Promise(resolve => { const image = new Image(); image.onload = () => resolve(image.naturalWidth); image.onerror = () => resolve(0); image.src = video.poster; })));
-    return { count: videos.length, posters, playing: videos.filter(video => !video.paused).length, preload: videos.map(video => video.preload) };
-  });
-  assert.equal(clips.count, 5);
-  assert.ok(clips.posters.every(width => width > 0), JSON.stringify(clips));
-  assert.equal(clips.playing, 0);
-  assert.deepEqual(clips.preload, ["none", "none", "none", "none", "none"]);
-  await evaluate(() => document.querySelector("#howto").scrollIntoView());
-  await delay(600);
-  await shot("1b-landing-howto.png");
-  const played = await evaluate(async () => {
-    const video = document.querySelector("#howto video");
-    await video.play().catch(() => {});
-    await new Promise(resolve => setTimeout(resolve, 2500));
-    return { time: video.currentTime, error: video.error?.message ?? null, source: video.currentSrc.split("/").pop() };
-  });
-  assert.ok(played.time > 0.5, JSON.stringify(played));
-  step("landing page how-to clips: posters load, none autoplays, one plays", { ...played, posters: clips.posters.length });
-  // The CARLA section: two clips rendered in CARLA, posters load, nothing plays by itself, and the one-way sentence is on the page.
-  const carla = await evaluate(async () => {
-    const videos = [...document.querySelectorAll("#carla video")];
-    const posters = await Promise.all(videos.map(video => new Promise(resolve => { const image = new Image(); image.onload = () => resolve(image.naturalWidth); image.onerror = () => resolve(0); image.src = video.poster; })));
-    return { count: videos.length, posters, playing: videos.filter(video => !video.paused).length, preload: videos.map(video => video.preload), autoplay: videos.some(video => video.autoplay),
-      sentence: document.querySelector("#carla")?.textContent.includes("單向、離線，CARLA 不會回頭影響 Junction") ?? false };
-  });
-  assert.ok(carla.count >= 2 && carla.count <= 3, JSON.stringify(carla));
-  assert.ok(carla.posters.every(width => width > 0), JSON.stringify(carla));
-  assert.equal(carla.playing, 0);
-  assert.equal(carla.autoplay, false);
-  assert.ok(carla.preload.every(value => value === "none") && carla.sentence, JSON.stringify(carla));
-  await evaluate(() => document.querySelector("#carla").scrollIntoView());
-  await delay(600);
-  await shot("1c-landing-carla.png");
-  step("landing page CARLA section: posters load, none autoplays", carla);
-  await evaluate(() => scrollTo(0, 0));
-  await shot("1-landing.png");
-  await evaluate(() => [...document.querySelectorAll("a.btn")].find(link => link.getAttribute("href") === "studio/").click());
+  const hasCore = existsSync(join(site, "core/baseline.json"));
+  await navigate(origin+"/", () => document.querySelector("#run") && document.readyState==="complete");
+  if (hasCore) {
+    await until(()=>evaluate(()=>!document.querySelector("#run").disabled),"baseline");
+    await shot("1-landing.png");
+    if (hasCore && process.env.NATIVE_RESULTS) {
+      const expected = new Map((await readFile(process.env.NATIVE_RESULTS,"utf8")).split("\n")
+        .filter(line=>/^\d+-\d+-\d+ /.test(line)).map(line=>[line.split(" ")[0],line.split(" ").slice(2)]));
+      const keys=Object.keys(JSON.parse(await readFile(join(site,"core/inputs.json"),"utf8")).cases);
+      assert.equal(keys.length,36);
+      for(const key of keys){
+        await evaluate(key=>{
+          key.split("-").forEach((value,i)=>document.getElementById(["green","flow","mix"][i]).value=value);
+          document.querySelector("#run").click();
+        },key);
+        await until(()=>evaluate(()=>!document.querySelector("#run").disabled),"simulation");
+        assert.ok(!(await text("#status")).includes("unavailable"));
+        const row = await evaluate(()=>Array.from(document.querySelectorAll("tbody td:last-child"),c=>c.textContent));
+        console.log("result",key,row[3],row[2]);
+        assert.deepEqual([row[3],row[2]],expected.get(key),key);
+      }
+      await click("#reset");
+    }
+    const metrics = () => evaluate(()=>Array.from(document.querySelectorAll("tbody td:last-child"),c=>c.textContent));
+    const baseline = await metrics();
+    await click("#run");
+    const ready = () => until(()=>evaluate(()=>!document.querySelector("#run").disabled),"browser run",50000);
+    await ready();
+    assert.match(await text("#kind"),/Browser C\+\+/);
+    assert.deepEqual(await metrics(),baseline);
+    await evaluate(()=>{ const slider=document.querySelector("#green"); slider.focus(); });
+    await send("Input.dispatchKeyEvent",{type:"keyDown",key:"ArrowRight",windowsVirtualKeyCode:39});
+    await send("Input.dispatchKeyEvent",{type:"keyUp",key:"ArrowRight",windowsVirtualKeyCode:39});
+    await click("#run");
+    await ready();
+    const changed = await metrics();
+    assert.equal(changed[0],"26 / 14 s");
+    assert.notDeepEqual(changed.slice(2),baseline.slice(2));
+    step("native baseline, browser repeat and timing change",{baseline,changed});
+    await click("#reset");
+    assert.deepEqual(await metrics(),baseline);
+    await send("Emulation.setDeviceMetricsOverride",{width:390,height:844,mobile:true,deviceScaleFactor:1});
+    await delay(300);
+    assert.ok(await evaluate(()=>document.documentElement.scrollWidth<=390));
+    assert.ok(await evaluate(()=>document.querySelector("#run").getBoundingClientRect().bottom<=innerHeight));
+    await shot("mobile.png");
+    await send("Emulation.clearDeviceMetricsOverride");
+    await click("#language");
+    await until(()=>evaluate(()=>document.documentElement?.lang==="zh-Hant" && document.querySelector("#run")?.disabled===false),"Chinese edition");
+    await evaluate(()=>{ window.Worker=class {constructor(){throw Error("unavailable");}}; });
+    await click("#run");
+    assert.ok(await evaluate(()=>!document.querySelector("#play").disabled && !document.querySelector("#run").disabled));
+  }
+  await click('a[href="studio/"]');
   await until(() => evaluate(() => location.pathname === "/studio/" && document.querySelector("#hud")?.textContent.includes("fps")), "static Studio");
   step("landing page links into the static Studio", { recordings: recordings.replays.length });
 
@@ -253,7 +263,7 @@ try {
     const loaded = await Promise.all(cards.map(card => { const image = card.querySelector("img"); return image ? (image.complete && image.naturalWidth > 0) || new Promise(resolve => { image.onload = () => resolve(true); image.onerror = () => resolve(false); }) : false; }));
     return { clips: cards.length, postersLoaded: loaded.every(Boolean), steps: document.querySelectorAll("#homeHowto .howto-steps li").length, stepsText: document.querySelector("#homeHowto .howto-steps").textContent };
   });
-  assert.equal(howto.clips, 5);
+  assert.equal(howto.clips, 0);
   assert.ok(howto.postersLoaded, JSON.stringify(howto));
   assert.match(howto.stepsText, /local/i);
   await shot("2-home.png");
@@ -294,6 +304,10 @@ try {
   await shot("6-example-map.png");
   step("example map lists the available scenes without tiles", atlas);
 
+  if (!sandboxOnly) {
+    await navigate(origin+"/studio/?recording=freeway-merge", () => document.querySelector("#sourceKind")?.textContent==="C++ replay" && location.search.includes("freeway-merge"));
+    step("direct link opens a C++ replay");
+  }
   // 7. Nothing left the site, nothing failed.
   const blocked = await evaluate(() => globalThis.__junctionStaticBlocked ?? null);
   const serverCalls = requests.filter(serverCall);

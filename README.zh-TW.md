@@ -1,6 +1,6 @@
 # Junction 混合車流模擬器
 
-[English](README.md) · **繁體中文**　|　[開啟 Studio](https://shyandram.github.io/junction-traffic/studio/) · [專案網站](https://shyandram.github.io/junction-traffic/) · [建置指南](BUILDING.en.md)
+[English](README.md) · **繁體中文**　|　[開啟 Studio](https://shyandram.github.io/junction-traffic/studio/) · [專案網站](https://shyandram.github.io/junction-traffic/zh-TW.html) · [建置指南](BUILDING.en.md)
 
 Junction 以台灣路況為出發點，模擬汽車、機車、公車、自行車和行人如何共用道路。C++ 核心負責模擬，瀏覽器裡的 Studio 可編輯路網並查看 3D 重播。
 
@@ -19,6 +19,7 @@ Junction 以台灣路況為出發點，模擬汽車、機車、公車、自行�
 
 ## 從哪裡開始？
 
+- **[調整 R7 路口](https://shyandram.github.io/junction-traffic/zh-TW.html#demo)** · 在瀏覽器內執行 C++ 模擬，改變綠燈、需求和機車比例，比較兩次結果。
 - **[直接開啟網頁版](https://shyandram.github.io/junction-traffic/studio/)** · 選一段 3D 重播，拖曳時間軸查看事件。英文操作介面提供 15 段 R7 C++ 核心重播，即時沙盒使用早期 JavaScript 引擎。
 - **[本機執行 Studio](#本機執行-studio)** · 編輯道路、調整需求並執行 R7 C++ 核心。
 - **[試跑 Python](#python-範例)** · 以預設 JavaScript 後端執行九個合成駕駛情境。
@@ -62,7 +63,7 @@ python3 port/python/examples/public_exam.py --seed 1
 
 **題單相容性**　v0.5 歷史凍結題單包含 `freeway/exit-queued`，需要公開包未附的安坑實測資料。請勿將九題範例與舊題單的成績合併或排名。公開版完整基準尚未發布。
 
-[網站上的評測說明](https://shyandram.github.io/junction-traffic/#benchmarks) · [範例程式](port/python/examples/public_exam.py)
+[網站上的評測說明](https://shyandram.github.io/junction-traffic/zh-TW.html#benchmarks) · [範例程式](port/python/examples/public_exam.py)
 
 ## R7 範圍與限制
 

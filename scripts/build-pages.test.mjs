@@ -4,7 +4,7 @@ import { mkdirSync, mkdtempSync, readFileSync, existsSync, rmSync, statSync, wri
 import { homedir, hostname, tmpdir, userInfo } from "node:os";
 import { fileURLToPath } from "node:url";
 import { dirname, join, resolve } from "node:path";
-import { addDemoBar, buildPages, DEMO_FILES, INSTALL_URL } from "./build-pages.mjs";
+import { buildPages, INSTALL_URL } from "./build-pages.mjs";
 
 // The folders these tests make go with them.
 const made = [];
@@ -16,23 +16,17 @@ const site = async options => {
   return { out, files };
 };
 
-test("pages: the demo bar goes right after <body> and needs exactly one", () => {
-  assert.equal(addDemoBar("<html><body>x</body>").indexOf("回到 Junction 首頁") > 0, true);
-  assert.throws(() => addDemoBar("<html>no body</html>"), /exactly one/);
-});
-
-test("pages: landing page at the root, static Studio under studio/, frozen demo under demo/, no Jekyll", async () => {
+test("pages: landing page at the root, static Studio under studio/, redirect under demo/, no Jekyll", async () => {
   const { out, files } = await site();
-  for (const name of ["index.html", "img/replay.webp", ".nojekyll", "studio/index.html", "studio/js/main.js", "studio/sandbox/engine.js", "physics/weather.js", "library/index.js",
-    ...DEMO_FILES.map(f => `demo/${f}`)]) assert.ok(files.includes(name), name);
+  for (const name of ["index.html", "img/r7-TW-day.webp", ".nojekyll", "studio/index.html", "studio/js/main.js", "studio/sandbox/engine.js", "physics/weather.js", "library/index.js",
+    "demo/index.html", "demo.mjs", "draw.mjs", "worker.mjs", "frames.mjs"]) assert.ok(files.includes(name), name);
   const landing = readFileSync(join(out, "index.html"), "utf8");
   assert.match(landing, /href="studio\/"/);
-  assert.match(landing, /href="demo\/"/, "the old demo stays as a smaller link");
-  assert.match(landing, /在瀏覽器開 Studio/);
   assert.doesNotMatch(landing, /http-equiv="refresh"/, "the landing page is not the Studio redirect");
   for (const src of landing.matchAll(/src="([^"]+)"/g)) assert.ok(existsSync(join(out, src[1])), src[1]);
   assert.doesNotMatch(landing, /https?:\/\/(?!github\.com\/[A-Za-z0-9-]+\/junction-traffic|127\.0\.0\.1:4400\/)/, "no third-party requests or links");
-  assert.match(readFileSync(join(out, "demo/index.html"), "utf8"), /<body>\n<div[^>]*>這是早期 JavaScript 引擎/);
+  assert.ok(readFileSync(join(out,"demo/index.html"),"utf8").includes("../#demo"));
+  assert.ok(!files.includes("demo/app.js"));
 });
 
 test("pages: the Studio page is marked static and knows where the install section is", async () => {
@@ -74,7 +68,7 @@ test("pages: the site carries no local path, account name or address", async () 
   const own = [userInfo().username, hostname(), homedir(), resolve(dirname(fileURLToPath(import.meta.url)), "..")].filter(name => name.length > 3).map(quote);
   const bad = new RegExp(`${own.join("|")}|[\\w.+-]+@[\\w-]+\\.[a-z]{2,}`, "i");
   for (const name of files) {
-    if (!/\.(?:html|js|css|json|md)$/.test(name) || !statSync(join(out, name)).isFile()) continue;
+    if (!/\.(?:html|m?js|css|json|md)$/.test(name) || !statSync(join(out, name)).isFile()) continue;
     assert.doesNotMatch(readFileSync(join(out, name), "utf8"), bad, name);
   }
 });
@@ -89,54 +83,15 @@ test("pages: a replays folder is copied into studio/replays and announced", asyn
   assert.match(readFileSync(join(out, "studio/index.html"), "utf8"), /<meta name="junction-replays" content="replays\/index\.json">/);
 });
 
-test("pages: the five public clips are on the landing page and in the Studio's how-to list, with every file in the site once", async () => {
-  const { out, files } = await site();
-  const landing = readFileSync(join(out, "index.html"), "utf8");
-  const picks = ["explain-pipeline", "explain-scales", "real-place", "draw-road", "region-select"];
-  for (const id of picks) {
-    for (const extension of ["webm", "mp4", "jpg"]) assert.ok(files.includes(`media/${id}.${extension}`), `${id}.${extension}`);
-    assert.match(landing, new RegExp(`<source src="media/${id}\\.webm" type="video/webm"><source src="media/${id}\\.mp4" type="video/mp4">`));
-    assert.match(landing, new RegExp(`poster="media/${id}\\.jpg"`));
-  }
-  assert.equal([...landing.matchAll(/<video\b/g)].length, 5 + 2, "five how-to clips and the two CARLA clips");
-  for (const video of landing.matchAll(/<video\b[^>]*>/g)) {
-    assert.match(video[0], /\bcontrols\b/);
-    assert.match(video[0], /\bmuted\b/);
-    assert.match(video[0], /\bplaysinline\b/);
-    assert.match(video[0], /preload="none"/);
-    assert.doesNotMatch(video[0], /autoplay|loop/);
-  }
-  // The scales clip's caption keeps the two honest statements.
-  assert.match(landing, /中觀和微觀視窗的連接這一版沒有做成/);
-  assert.match(landing, /沒有任何一項經過現場校準/);
-  assert.ok(!files.some(name => /^media\/(?:custom-traffic|replay-inspector|lab-sweep)\./.test(name)), "only the public picks");
-  // The Studio list points at the one copy, one level up, and every path in it exists.
-  const list = JSON.parse(readFileSync(join(out, "studio/media/clips.json"), "utf8")).clips;
-  assert.deepEqual(list.map(clip => clip.id), picks, "the Studio's list does not carry the CARLA clips");
-  for (const clip of list) for (const key of ["file", "mp4", "poster"]) {
-    assert.match(clip[key], /^\.\.\/media\//);
-    assert.ok(existsSync(join(out, "studio", clip[key])), clip[key]);
-  }
-  assert.ok(!files.some(name => name.startsWith("studio/media/") && name !== "studio/media/clips.json"), "no second copy of the clips");
-});
 
-test("pages: the CARLA clips are in the site once, on the landing page with the one-way sentence and the licence credit, and nowhere else", async () => {
-  const { out, files } = await site();
-  const landing = readFileSync(join(out, "index.html"), "utf8");
-  const carla = JSON.parse(readFileSync(new URL("../studio/media/clips.json", import.meta.url), "utf8")).clips.filter(clip => clip.group === "carla" && clip.public === true);
-  assert.ok(carla.length >= 2 && carla.length <= 3, `${carla.length} public CARLA clips`);
-  for (const clip of carla) {
-    for (const extension of ["webm", "mp4", "jpg"]) assert.ok(files.includes(`media/${clip.id}.${extension}`), `${clip.id}.${extension}`);
-    assert.match(landing, new RegExp(`<source src="media/${clip.id}\\.webm" type="video/webm"><source src="media/${clip.id}\\.mp4" type="video/mp4">`));
-    assert.match(landing, new RegExp(`poster="media/${clip.id}\\.jpg"`));
-    assert.ok(!files.some(name => name.startsWith("studio/media/") && name.includes(clip.id)), `${clip.id} is not copied into studio/media`);
-    assert.ok(clip.seconds <= 30, `${clip.id}: ${clip.seconds} s`);
-    for (const extension of ["webm", "mp4"]) assert.ok(statSync(join(out, "media", `${clip.id}.${extension}`)).size <= 4 * 1024 * 1024, `${clip.id}.${extension} is over 4 MB`);
-  }
-  assert.match(landing, /Junction 的軌跡在 CARLA 0\.9\.15 裡重播：單向、離線，CARLA 不會回頭影響 Junction/);
-  assert.match(landing, /MIT 授權/);
-  assert.match(landing, /CC-BY 授權/);
-  assert.match(landing, /沒有在畫面上疊任何浮水印/);
+test("pages: only the browser engine assets are copied, with no archived videos", async () => {
+  const webCore = folder("core-");
+  const names = ["engine.mjs","baseline.json","inputs.json","junction_core_cli.wasm","notices.txt"];
+  for (const name of [...names,"extra"]) writeFileSync(join(webCore,name),"fixture");
+  const {files,out} = await site({webCore});
+  assert.deepEqual(files.filter(f=>f.startsWith("core/")),names.map(f=>"core/"+f).sort());
+  assert.ok(!files.some(f=>f.startsWith("media/")));
+  assert.deepEqual(JSON.parse(readFileSync(join(out,"studio/media/clips.json"))).clips,[]);
 });
 
 test("pages: a plain static Studio export carries the clips beside its own clips.json", async () => {
@@ -152,19 +107,17 @@ test("pages: both languages share the same sections, media and public benchmark 
   const { out, files } = await site();
   const signatures = [];
   for (const [name, lang, other, warning] of [
-    ["index.html", "zh-Hant", "en.html", "九題供開發使用"],
-    ["en.html", "en", "index.html", "nine development examples"],
+    ["zh-TW.html", "zh-Hant", "./", "合成路口"],
+    ["index.html", "en", "zh-TW.html", "synthetic"],
   ]) {
     const html = readFileSync(join(out, name), "utf8");
     assert.ok(html.includes('<html lang="' + lang + '">'));
-    assert.ok(html.includes('class="language" href="' + other + '"'));
+    assert.ok(html.includes('id="language" href="' + other + '"'));
     assert.ok(html.includes('href="site.css"') && files.includes("site.css"));
     assert.ok(html.includes('id="benchmarks"') && html.includes(warning));
     assert.ok(html.includes("public_exam.py --seed 1"));
     assert.ok(html.includes(lang === "en" ? "/main/README.md" : "/main/README.zh-TW.md"));
-    assert.ok(html.includes("img/r7-TW-day.webp") && html.includes("R7 C++"));
-    assert.match(html, /<details><summary>[^<]+CARLA[\s\S]+?carla-signal-junction[\s\S]+?<\/details>/);
-    assert.ok(html.includes("CARLA") && html.includes("© CARLA team"));
+    assert.ok(html.includes("img/r7-TW-day.webp") && html.includes("R7"));
     for (const [, path] of html.matchAll(/(?:src|poster)="([^"]+)"/g)) assert.ok(files.includes(path), path);
     for (const [, id] of html.matchAll(/href="#([^"]+)"/g)) assert.ok(html.includes('id="' + id + '"'), id);
     signatures.push([...html.matchAll(/(?:<section id|src|poster)="([^"]+)"/g)].map(m => m[1]));
