@@ -58,7 +58,7 @@ h1 .hl{color:var(--accent)}
 .window-bar{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--bg-2)}
 .window-bar i{width:10px;height:10px;border-radius:50%;background:var(--line-2)}
 .window-bar span{margin-left:8px;font:13px var(--mono);color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.window img{aspect-ratio:1440/1000;width:100%}
+.window img{aspect-ratio:16/9;width:100%}
 .caption{color:var(--faint);font-size:14px;text-align:center;margin:14px auto 0}
 
 /* sections */
@@ -76,7 +76,7 @@ h2{font-size:clamp(28px,3.6vw,40px);line-height:1.15;letter-spacing:-.02em;margi
 .ticks li{display:flex;gap:10px;color:var(--fg)}
 .ticks .icon{width:18px;height:18px;color:var(--accent);margin-top:4px}
 .frame{border:1px solid var(--line-2);border-radius:var(--radius);overflow:hidden;background:var(--card);box-shadow:0 24px 60px -30px rgba(0,0,0,.9)}
-.frame img{aspect-ratio:1440/1000;width:100%}
+.frame img{aspect-ratio:16/9;width:100%}
 .frame video{display:block;width:100%;aspect-ratio:16/9;background:#000}
 .clips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin:40px 0 0;padding:0;list-style:none}
 .clips figure{margin:0}
@@ -160,3 +160,6 @@ section[id]{scroll-margin-top:64px}
 @media(max-width:1050px){.nav-links a:not(.gh,.language,.bench-link){display:none}.bench-grid{grid-template-columns:1fr}}
 @media(max-width:767px){.nav-links a.language{display:inline-flex}.nav-links .bench-link{display:none}}
 @media(max-width:420px){.nav .wrap{gap:4px}.nav-links a{padding-inline:6px}.nav-links a.gh{margin-left:0}.nav-links a.gh svg{display:none}.brand{font-size:15px;gap:5px}.logo{width:24px;height:24px}}
+
+main summary{cursor:pointer;color:var(--accent);font-weight:600;padding:16px 0}
+main summary:hover{text-decoration:underline}
