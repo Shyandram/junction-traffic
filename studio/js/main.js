@@ -10,7 +10,7 @@ import { COMPONENT_STATES, EFFECT_LABELS, EVENT_COLORS, INCIDENT_KINDS, OBJECT_K
 import { LiveSource } from "./sources/live.js";
 import { RIDER_OUTCOMES } from "./sources/common.js";
 // Behaviors of a separated rider (sandbox) shown in the selection card.
-const RIDER_BEHAVIORS = { airborne: "空中", sliding: "倒地滑行", lying: "倒地" };
+const RIDER_BEHAVIORS = { airborne: "Airborne", sliding: "Sliding", lying: "Down" };
 import { openReplayFile, openReplayUrl } from "./sources/replay.js";
 import { openSandbox } from "./sources/sandbox.js";
 import { openPlaceLive } from "./sources/place-live.js";
@@ -64,20 +64,20 @@ if (staticSite) blockServerRequests();
 let driveUi = null; // made below; stays null in the static export
 const staticUi = { engineNote: null, mechanics: null, recordings: new Map() };
 const STORAGE = "junction-studio-display";
-const STATE_LABELS = { moving: "行駛", stopped: "停等", swerve: "閃避", yield: "讓行", pass: "會車", collided: "事故", parked: "臨停", lane_change: "換道",
-  physics: "物理接管", held: "事故管制等待" };
-const TYPE_LABELS = { car: "汽車", motorcycle: "機車", bicycle: "自行車", pedestrian: "行人", heavy_vehicle: "大型車", bus: "公車",
-  articulated_vehicle: "聯結車", obstacle: "障礙物", generic: "其他" };
+const STATE_LABELS = { moving: "Moving", stopped: "Stopped", swerve: "Avoiding", yield: "Yielding", pass: "Passing", collided: "Crash", parked: "Parked", lane_change: "Lane change",
+  physics: "Physics", held: "Waiting at incident" };
+const TYPE_LABELS = { car: "Car", motorcycle: "Motorcycle", bicycle: "Bicycle", pedestrian: "Pedestrian", heavy_vehicle: "Heavy vehicle", bus: "Bus",
+  articulated_vehicle: "Articulated truck", obstacle: "Obstacle", generic: "Other" };
 // A library variant shows its own label (計程車, 市區公車, ...); class mode and non-sandbox sources keep the type label.
 const typeLabel = (agent, fallback) => variantLabel(agent.variant) ?? TYPE_LABELS[agent.type] ?? fallback;
 const CAMERA_KEYS = ["orbit", "top", "follow", "ego", "assist", "surround"];
-const DRIVING_LABELS = { assist: "駕駛輔助", surround: "環景俯視" };
-const PATH_LABELS = { route: "規劃路徑", lane: "車道引導", movement: "路口引導" };
-const ROLE_LABELS = { tow_truck: "拖吊車", police: "警車", fire: "消防車", ambulance: "救護車" };
-const ZONES = [["front", "前"], ["rear", "後"], ["left", "左"], ["right", "右"]];
-const PROFILE_BASIS = { survey: "實測", design: "設計", "terrain-model": "由地形模型推定", synthetic: "合成" };
-const SIGNAL_LABELS = { green: "綠", yellow: "黃", red: "紅", red_yellow: "紅黃", permissive_green: "需讓行綠", flashing_red: "閃紅", flashing_yellow: "閃黃", off: "熄燈" };
-const CROSSING_ROLES = { motor: "車", pedestrian: "行人" };
+const DRIVING_LABELS = { assist: "Assist", surround: "Surround" };
+const PATH_LABELS = { route: "Planned route", lane: "Lane guidance", movement: "Junction guidance" };
+const ROLE_LABELS = { tow_truck: "Tow truck", police: "Police", fire: "Fire engine", ambulance: "Ambulance" };
+const ZONES = [["front", "Front"], ["rear", "Rear"], ["left", "Left"], ["right", "Right"]];
+const PROFILE_BASIS = { survey: "Measured", design: "Designed", "terrain-model": "Terrain estimate", synthetic: "Synthetic" };
+const SIGNAL_LABELS = { green: "Green", yellow: "Amber", red: "Red", red_yellow: "Red and amber", permissive_green: "Permissive green", flashing_red: "Flashing red", flashing_yellow: "Flashing amber", off: "Off" };
+const CROSSING_ROLES = { motor: "Vehicle", pedestrian: "Pedestrian" };
 
 // Refuge islands and the crosswalks that end on them, from map.pedestrian_network (a crosswalk end within 1.5 m of
 // an island link end). Cached per map object.
@@ -294,7 +294,7 @@ function setSource(source, label, { preserveCamera = false } = {}) {
   app.eventCursor = 0;
   app.eventPosition = null;
   app.eventMovement = null;
-  $("#sourceKind").textContent = { sandbox: staticSite ? "JS 沙盒" : "沙盒", replay: source.recording ? "C++ 預錄" : "重播", live: "核心即時", "place-live": "接續模擬", "place-drive": "手動駕駛" }[source.kind];
+  $("#sourceKind").textContent = { sandbox: staticSite ? "JS sandbox" : "Sandbox", replay: source.recording ? "C++ replay" : "Replay", live: "Live core", "place-live": "Continue run", "place-drive": "Driving" }[source.kind];
   $("#sourceKind").className = `badge ${source.kind}`;
   $("#sourceKind").title = SOURCE_KIND_HELP[source.kind] ?? "";
   $("#sourceName").textContent = label ?? source.name;
@@ -326,17 +326,17 @@ function setSource(source, label, { preserveCamera = false } = {}) {
 }
 
 const SOURCE_KIND_HELP = {
-  "place-drive": "手動駕駛：C++ 核心邊算邊畫，其中一台車由你開。",
-  "place-live": "接續模擬：從重播的某一刻起，C++ 核心邊算邊畫。可以封閉和重新開放車道。",
-  sandbox: "沙盒：Studio 正在即時模擬這個場景，可以隨時改號誌、標誌、速限與車流。",
-  replay: "重播：播放已經錄好的結果，只能看、不能改規則。",
-  live: "核心即時：連線到正在執行的模擬核心。",
+  "place-drive": "Driving with C++",
+  "place-live": "Continue from a recording",
+  sandbox: "Interactive sandbox",
+  replay: "Recorded run",
+  live: "Connected to the C++ core",
 };
-const TIER_HELP = "擬真程度：「基本」只做基本反應，跑得快；「細緻」加入反應延遲、分心與違規，車距差異較大。可在「車流 ▸ 調整」切換。";
-const CORE_TIER_HELP = "C++ 核心沒有分擬真程度，「車流 ▸ 調整」的這個選項不影響結果。";
+const TIER_HELP = "Select Basic or Detailed in Display.";
+const CORE_TIER_HELP = "C++ core unavailable.";
 // The C++ core has one behaviour model, so only the JavaScript sandbox's scene name says which of its two tiers is running.
 const sandboxLabel = (scenario, settings, source) => source.engine === "core" ? scenario.label
-  : `${scenario.label}・${settings.fidelity === "detailed" ? "細緻" : "基本"}`;
+  : `${scenario.label}・${settings.fidelity === "detailed" ? "Detailed" : "Basic"}`;
 
 // First-run help: camera controls, picking a vehicle, space = play. Dismissed for good once 「知道了」 is pressed (the "?" button
 // in the camera bar brings it back). Storage may be blocked, so every access is guarded.
@@ -390,22 +390,22 @@ async function openReplay(promise, label, { quiet = false } = {}) {
   const request = app.replayRequest = (app.replayRequest ?? 0) + 1;
   try {
     if (!quiet) {
-      $("#stageNote").textContent = "正在打開重播…";
+      $("#stageNote").textContent = "Opening replay…";
       $("#stageNote").hidden = false;
     }
     const source = await promise((bytes, frames, total) => {
       if (request !== app.replayRequest) return;
-      progress.textContent = `讀取中 ${(bytes / 1048576).toFixed(1)} MB・${frames} 幀`;
+      progress.textContent = `Reading ${(bytes / 1048576).toFixed(1)} MB・${frames} frames`;
       if (quiet) return;
       // The length of the file is known from the server (not for a file opened by hand): only then a share.
-      $("#stageNote").textContent = ["正在讀取重播", total ? shareText(bytes / total) : `${(bytes / 1048576).toFixed(0)} MB`].join(" ");
+      $("#stageNote").textContent = ["Loading recording", total ? shareText(bytes / total) : `${(bytes / 1048576).toFixed(0)} MB`].join(" ");
     });
     if (request !== app.replayRequest) {
       source.dispose?.();
       return null;
     }
     $("#stageNote").hidden = true;
-    progress.textContent = `${source.frames.length} 幀・${source.events.length} 事件`;
+    progress.textContent = `${source.frames.length} frames・${source.events.length} events`;
     setSource(source, label);
     highlightScenario(null);
     layout.closeDrawer();
@@ -413,8 +413,8 @@ async function openReplay(promise, label, { quiet = false } = {}) {
   } catch (error) {
     if (request !== app.replayRequest) return null;
     $("#stageNote").hidden = true;
-    progress.textContent = `無法載入重播：${error.message}`;
-    toast(`無法載入：${error.message}`, true);
+    progress.textContent = `Replay failed · ${error.message}`;
+    toast(`Load failed · ${error.message}`, true);
     return null;
   }
 }
@@ -422,7 +422,7 @@ async function openReplay(promise, label, { quiet = false } = {}) {
 async function connectLive(label = null) {
   const source = new LiveSource("/core");
   await source.connect();
-  setSource(source, label ?? "核心即時服務");
+  setSource(source, label ?? "Live core");
   highlightScenario(null);
   layout.closeDrawer();
   // Starting the core from the panel means "show me it running": do not leave it parked at t = 0.
@@ -434,8 +434,8 @@ function highlightScenario(id) {
   library.highlight(id);
 }
 
-// Scenarios drawn in 蓋路 are listed in the 情境 tab beside the core cases (UI-4): "直接開始" compiles and runs one on the C++ core,
-// "先設定" opens it in the builder. The library only knows catalog entries, so each one gets the id `user-scenario:<scenario id>`.
+// Scenarios drawn in 蓋路 are listed in the 情境 tab beside the core cases (UI-4): "Start now" compiles and runs one on the C++ core,
+// "Configure" opens it in the builder. The library only knows catalog entries, so each one gets the id `user-scenario:<scenario id>`.
 const CUSTOM_PREFIX = "user-scenario:";
 const isCustomScenario = id => typeof id === "string" && id.startsWith(CUSTOM_PREFIX);
 const customId = id => id.slice(CUSTOM_PREFIX.length);
@@ -443,16 +443,16 @@ const customId = id => id.slice(CUSTOM_PREFIX.length);
 async function refreshCustomScenarios() {
   if (!app.serverAvailable) return;
   const rows = await fetch("/studio-api/scenarios").then(response => response.json()).then(body => body.scenarios ?? []).catch(() => []);
-  library.setCore([...core.catalog, ...rows.map(row => ({ id: CUSTOM_PREFIX + row.id, label: row.name, group: "自訂場景", description: `自訂場景（蓋路）・${row.id}・只用 C++ 核心` }))]);
+  library.setCore([...core.catalog, ...rows.map(row => ({ id: CUSTOM_PREFIX + row.id, label: row.name, group: "Custom scene", description: `自訂場景（蓋路）・${row.id}・只用 C++ 核心` }))]);
 }
 
 async function runCustomScenario(id) {
-  toast("編譯並用 C++ 核心執行…");
+  toast("Build and run in C++");
   const answer = await fetch("/studio-api/scenarios/run", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id }) })
     .then(response => response.json()).catch(error => ({ ok: false, error: error.message }));
   if (!answer.run?.ok) {
     const { runFailureText } = await import("./ui/builder-validate.js");
-    toast(answer.error ?? runFailureText(answer) ?? "執行失敗", true);
+    toast(answer.error ?? runFailureText(answer) ?? "Run failed", true);
     return;
   }
   const status = await fetch("/studio-api/status").then(response => response.json()).catch(() => null);
@@ -498,15 +498,15 @@ function renderRuns(runs) {
   const host = $("#runList");
   host.replaceChildren();
   if (!runs?.length) {
-    host.append(el("p", { class: "hint", text: app.serverAvailable ? "尚無執行結果。可在「地點 ▸ 進階」產生。" : "需要啟動 studio 服務才能列出。" }));
+    host.append(el("p", { class: "hint", text: app.serverAvailable ? "No runs yet." : "Start the Studio server." }));
     return;
   }
   for (const run of runs) {
     const meta = [runTime(run), `${(run.bytes / 1048576).toFixed(1)} MB`].filter(Boolean).join("・");
-    const open = el("button", { title: [run.name, run.osm && `實景：${run.osm}`, run.engine === "cpp" && "C++ 交通核心計算"].filter(Boolean).join("\n"), dataset: { runName: run.name } },
+    const open = el("button", { title: [run.name, run.osm && `實景：${run.osm}`, run.engine === "cpp" && "C++ traffic engine"].filter(Boolean).join("\n"), dataset: { runName: run.name } },
       el("span", { text: runTitle(run) }), el("small", { text: meta }));
     open.addEventListener("click", () => openRun(run.name, run.osm ?? null));
-    const remove = el("button", { class: "danger", title: "刪除", "aria-label": `刪除重播 ${runDisplayTitle(run)}`, text: "✕" });
+    const remove = el("button", { class: "danger", title: "Delete", "aria-label": `刪除重播 ${runDisplayTitle(run)}`, text: "✕" });
     const failure = el("p", { class: "run-error", role: "alert", hidden: true });
     remove.addEventListener("click", async () => {
       if (!confirm(`刪除「${runDisplayTitle(run)}」？`)) return;
@@ -519,7 +519,7 @@ function renderRuns(runs) {
         if (!response.ok || !Array.isArray(body.runs)) throw new Error(body.error || `服務回應異常（${response.status}）`);
         renderRuns(body.runs);
       } catch (error) {
-        const reason = error instanceof TypeError ? "服務無法連線，請稍後再試。" : error.message;
+        const reason = error instanceof TypeError ? "Server unavailable." : error.message;
         failure.textContent = `無法刪除重播：${reason}`;
         failure.hidden = false;
         failure.scrollIntoView({ block: "nearest" });
@@ -553,10 +553,14 @@ async function openRun(name, osmPath = null, { autoplay = false, engine = null, 
 // Static site: one pre-recorded C++ core replay of replays/index.json. The file is fetched from the page's own host.
 async function openRecording(id) {
   const row = staticUi.recordings.get(id.slice(RECORDING_ID_PREFIX.length));
-  if (!row) { toast("找不到這段預錄重播。", true); return null; }
+  if (!row) { toast("Recording unavailable.", true); return null; }
   const label = `${row.title}・${RECORDING_TAG}`;
   const source = await openReplay(progress => openReplayUrl(recordingUrl(row), label, progress).then(opened => { opened.recording = row; return opened; }), label);
-  if (source && app.source === source) source.play();
+  if (source && app.source === source) {
+    // Open on an active cycle. The first 45 seconds remain available on the timeline.
+    if (row.id === "signal-junction-mixed" && source.duration.end > 45) source.seek(45);
+    source.play();
+  }
   return source;
 }
 
@@ -611,7 +615,7 @@ function sceneryShown(path, data, origin, draw) {
     + (data.buildings.length ? "住家周圍地塊的鋪面（混凝土、磁磚色或瀝青）與地塊接縫、英美地塊的草地、荒地上的雜草是依國家常見情形推定的（台灣只在地圖標示處畫草地）；學校、宗教、公共設施、市場、車站、商業、工業與停車場用地的範圍依地圖，地面顏色與邊界上的圍籬、圍牆或緣石是推定的。" : "")
     + (drawn?.assumedLamps ? `地圖沒有路燈資料的亮燈街道補上 ${drawn.assumedLamps} 盞推定路燈（位置、高度與色溫是依當地做法的假設，不是實物）。` : "")
     + (drawn?.shopSigns?.mapped + drawn?.shopSigns?.inferred ? `招牌：${drawn.shopSigns.mapped} 面依地圖店名，${drawn.shopSigns.inferred} 面是推定（地圖沒有店家資料的主要街道與商業區立面，只寫行業名，不是實際店家）。` : "")
-    + (renderer.setScenery ? "" : "（渲染器尚未支援實景圖層）"));
+    + (renderer.setScenery ? "" : " (scenery unavailable)"));
   tell(drawn);
   renderer.onGround = () => { if (app.scenery.data === data) tell(renderer.sceneryCounts); };
 }
@@ -621,12 +625,12 @@ async function applyScenery(path, read = null) {
   if (!path) {
     Object.assign(app.scenery, { path: null, pending: null, data: null, origin: null });
     renderer.setScenery?.(null);
-    sceneryStatus("未載入實景。");
+    sceneryStatus("No scenery loaded.");
     return;
   }
   if (!scene) {
     app.scenery.pending = path;
-    sceneryStatus("場景載入後會自動套用實景。");
+    sceneryStatus("Matching scenery loads with the scene.");
     return;
   }
   app.scenery.pending = null;
@@ -635,10 +639,10 @@ async function applyScenery(path, read = null) {
   const source = app.source;
   const origin = originOf(scene);
   if (!origin) {
-    sceneryStatus("此場景沒有地理原點（不是由真實座標生成），無法對位實景。");
+    sceneryStatus("No geographic reference for this scene.");
     return;
   }
-  sceneryStatus("建立實景中…");
+  sceneryStatus("Building scenery…");
   app.scenery.loading = true;
   try {
     const data = await (read ?? loadScenery(sceneryUrl(path), scene));
@@ -661,7 +665,7 @@ async function applyScenery(path, read = null) {
 function fillSceneryFiles(files) {
   const select = $("#sceneryFile");
   const current = select.value;
-  select.replaceChildren(el("option", { value: "", text: "（無）" }), ...files.map(path => el("option", { value: path, text: snapshotName(path), title: path })));
+  select.replaceChildren(el("option", { value: "", text: "None" }), ...files.map(path => el("option", { value: path, text: snapshotName(path), title: path })));
   select.value = files.includes(current) ? current : "";
 }
 $("#sceneryLoad").addEventListener("click", () => applyScenery($("#sceneryFile").value || null));
@@ -693,7 +697,7 @@ function syncCutaway() {
     app.cutawayM = null;
   }
   cutawaySlider.disabled = max === 0;
-  $("#cutawayLabel").textContent = max === 0 ? "（目前場景沒有上下疊層）" : app.cutawayM === null ? "關" : `${app.cutawayM} m`;
+  $("#cutawayLabel").textContent = max === 0 ? "No geographic reference" : app.cutawayM === null ? "Off" : `${app.cutawayM} m`;
 }
 // Hook for studio/browser-smoke.mjs and scripts/g8-render-replay.mjs: where a world point lands on screen (CSS pixels of the canvas),
 // and the live camera so a capture script can place it. Nothing in the page reads either.
@@ -744,10 +748,10 @@ function sandboxSettings(host, scenario, initial, { label, onApply, onBack, live
   const values = { ...initial };
   const common = el("div"), specific = el("div");
   const update = (key, value) => { values[key] = value; };
-  host.append(el("h3", { text: "車流與模擬設定" }), common);
+  host.append(el("h3", { text: "Traffic and simulation" }), common);
   buildForm(common, COMMON_SETTINGS, values, { showDetailed: current => current.fidelity === "detailed", onChange: update });
   if (scenario.settings.length) {
-    host.append(el("h3", { text: "模板參數" }), specific);
+    host.append(el("h3", { text: "Scenario settings" }), specific);
     buildForm(specific, scenario.settings, values, { onChange: update });
   }
   const status = el("p", { class: "hint", role: "status" });
@@ -758,9 +762,9 @@ function sandboxSettings(host, scenario, initial, { label, onApply, onBack, live
       const row = host.querySelector(`#field-${key}`)?.closest("label");
       if (row) row.append(el("small", { class: "restart-note", text: `需重新開始：${reason}` }));
     }
-    liveButton = el("button", { type: "button", class: "primary", text: "即時套用到執行中的模擬", onclick: async () => {
+    liveButton = el("button", { type: "button", class: "primary", text: "Apply to live run", onclick: async () => {
       const changed = Object.fromEntries(live.liveKeys.filter(key => values[key] !== undefined && values[key] !== live.settings?.[key]).map(key => [key, values[key]]));
-      if (!Object.keys(changed).length) { status.textContent = "沒有可即時套用的變更。"; return; }
+      if (!Object.keys(changed).length) { status.textContent = "No live controls for this scene."; return; }
       liveButton.disabled = true;
       try { await live.setLive(changed); status.textContent = ""; }
       catch (error) { status.textContent = error.message; }
@@ -773,16 +777,16 @@ function sandboxSettings(host, scenario, initial, { label, onApply, onBack, live
     catch (error) { status.textContent = error.message; }
     finally { apply.disabled = false; }
   } });
-  const defaults = el("button", { type: "button", text: "恢復預設",
+  const defaults = el("button", { type: "button", text: "Restore defaults",
     onclick: () => sandboxSettings(host, scenario, settingsFor(scenario), { label, onApply, onBack }) });
   host.append(el("div", { class: "form-actions" }, liveButton, apply, defaults,
-    onBack && el("button", { type: "button", text: "返回模板", onclick: onBack })), status);
+    onBack && el("button", { type: "button", text: "Back to scenario", onclick: onBack })), status);
 }
 
 function configureSandbox(scenario) {
   layout.selectTab("settings", { focus: true });
   sandboxSettings($("#settingsHost"), scenario, settingsFor(scenario), {
-    label: "開始模擬",
+    label: "Start simulation",
     onApply: values => startSandbox(scenario, values),
     onBack: () => { renderSettings(); layout.selectTab("scenes", { focus: true }); },
   });
@@ -793,12 +797,12 @@ function renderSettings() {
   host.replaceChildren();
   const source = app.source;
   if (!source) {
-    host.append(el("p", { class: "hint", text: "先選擇一個情境。" }));
+    host.append(el("p", { class: "hint", text: "Choose a scenario first." }));
     return;
   }
   if (source.kind === "sandbox") {
     const scenario = app.sandboxScenario;
-    sandboxSettings(host, scenario, source.settings, { live: source.engine === "core" ? source : null, label: "套用並重新開始", onApply: async merged => {
+    sandboxSettings(host, scenario, source.settings, { live: source.engine === "core" ? source : null, label: "Apply and restart", onApply: async merged => {
       await source.reset(merged);
       app.trails.clear();
       app.markers = [];
@@ -808,59 +812,59 @@ function renderSettings() {
       timeline.update();
       $("#sourceName").textContent = sandboxLabel(scenario, merged, source);
       source.play();
-      toast("已套用設定。");
+      toast("Settings applied.");
     } });
     renderCoreSettingsNotice(host, source);
     return;
   }
   if (source.kind === "live") {
     const settings = source.settings;
-    host.append(el("h3", { text: "核心即時設定" }));
+    host.append(el("h3", { text: "Live core settings" }));
     if ("capacity" in settings) {
       const values = { capacity: settings.capacity, seed: settings.seed };
       const form = buildForm(host, [
-        { key: "capacity", label: "容量（輛）", type: "number", min: 1, max: 1000, step: 1 },
-        { key: "seed", label: "亂數種子", type: "number", min: 0, max: 4294967295, step: 1 },
+        { key: "capacity", label: "Vehicle limit", type: "number", min: 1, max: 1000, step: 1 },
+        { key: "seed", label: "Seed", type: "number", min: 0, max: 4294967295, step: 1 },
       ], values);
-      const apply = el("button", { class: "primary", text: "以此設定重設" });
+      const apply = el("button", { class: "primary", text: "Reset with settings" });
       apply.addEventListener("click", () => source.reset(form.values()));
       host.append(el("div", { class: "form-actions" }, apply));
     } else if (settings.mode === "exploration") {
       const values = { window_index: settings.window_min, extend_chunks: false };
       const fields = [{ key: "window_index", label: `觀察視窗（${settings.window_min}～${settings.window_max}）`, type: "number",
         min: settings.window_min, max: settings.window_max, step: 1 }];
-      if (settings.extend_available) fields.push({ key: "extend_chunks", label: "延伸路段", type: "checkbox" });
+      if (settings.extend_available) fields.push({ key: "extend_chunks", label: "Extend road", type: "checkbox" });
       const form = buildForm(host, fields, values);
-      const step = el("button", { class: "primary", text: "前進一步並切換視窗" });
+      const step = el("button", { class: "primary", text: "Step and switch mode" });
       step.addEventListener("click", () => {
         const value = form.values();
         source.command("step", { window_index: Number(value.window_index), ...(value.extend_chunks ? { extend_chunks: 1 } : {}) });
       });
       host.append(el("div", { class: "form-actions" }, step));
     } else {
-      host.append(el("p", { class: "hint", text: "此核心模式沒有可調整的設定。" }));
+      host.append(el("p", { class: "hint", text: "No controls for this mode." }));
     }
-    host.append(el("p", { class: "hint", text: "核心的啟動參數（場景、manifest、檢查點）在「地點 ▸ 進階」設定。" }));
+    host.append(el("p", { class: "hint", text: "Core startup options" }));
     return;
   }
   if (source.kind === "place-live") {
-    host.append(el("h3", { text: "接續模擬" }), el("p", { class: "hint", text: `從重播「${runName(source.origin.run)}」的 ${source.startTime.toFixed(1)} s 接續。這裡只能封閉或重新開放車道（點車道）；車流、號誌和天氣照原本的場景。要改車流量，到「地點」重新開啟這個地點。` }));
+    host.append(el("h3", { text: "Continue run" }), el("p", { class: "hint", text: `從重播「${runName(source.origin.run)}」的 ${source.startTime.toFixed(1)} s 接續。這裡只能封閉或重新開放車道（點車道）；車流、號誌和天氣照原本的場景。要改車流量，到「地點」重新開啟這個地點。` }));
     return;
   }
   const manifest = app.lastSample?.scene?.manifest ?? source.scene?.manifest ?? {};
   // The file and the program's own names of the scene are for looking up: on hover.
-  const lookup = [["檔案", source.name], ["情境", manifest.scenario_id], ["場域", manifest.site_id]].filter(([, value]) => value !== undefined);
-  host.append(el("h3", { text: "重播資訊" }), el("dl", { class: "kv", title: lookup.map(([key, value]) => `${key} ${value}`).join("\n") },
-    ...[["名稱", $("#sourceName").textContent], ["幀數", source.frames?.length],
-      ["時間", `${source.duration.start.toFixed(1)}～${source.duration.end.toFixed(1)} s`], ["場景版本", source.scenes?.length]]
+  const lookup = [["File", source.name], ["Scenario", manifest.scenario_id], ["Site", manifest.site_id]].filter(([, value]) => value !== undefined);
+  host.append(el("h3", { text: "Replay details" }), el("dl", { class: "kv", title: lookup.map(([key, value]) => `${key} ${value}`).join("\n") },
+    ...[["Name", $("#sourceName").textContent], ["Frames", source.frames?.length],
+      ["Time", `${source.duration.start.toFixed(1)}～${source.duration.end.toFixed(1)} s`], ["Scene version", source.scenes?.length]]
       .filter(([, value]) => value !== undefined).flatMap(([key, value]) => [el("dt", { text: key }), el("dd", { text: String(value) })])),
-    el("p", { class: "hint", text: "重播是錄好的結果，不能改設定。想換車流量：到「地點」按「找場景」重新開啟這個地點，按「調整車流與設定」改好再「執行場景」；或選標示「沙盒」的範例場景，可以即時改號誌與車流。" }));
+    el("p", { class: "hint", text: "Recordings have fixed inputs." }));
 }
 
 // --- display tab ---------------------------------------------------------------------------------
 // Puts the look of the open source on screen. Called for every source and after every choice.
 function applyLook() {
-  const { look, reason } = lookFor({ chosen: display.chosen, place: !staticSite && Boolean(app.source?.osm), renderer: gpuName, failed: realismFailed });
+  const { look, reason } = lookFor({ chosen: display.chosen, place: staticSite ? Boolean(app.source?.recording) : Boolean(app.source?.osm), renderer: gpuName, failed: realismFailed });
   renderer.setTier(look.tier);
   if (look.realism !== Boolean(renderer.realism) && renderer.setRealism(look.realism) !== look.realism) {
     realismFailed = true;
@@ -929,7 +933,7 @@ function setCamera(mode, { manual = false } = {}) {
   if ((mode === "follow" || mode === "ego") && !app.selectedId) {
     if (isDrivingView(renderer.camera.mode) && app.drivingId) select(app.drivingId);
     else {
-      toast("請先點選一台車。");
+      toast("Select a vehicle first.");
       return;
     }
   }
@@ -939,7 +943,7 @@ function setCamera(mode, { manual = false } = {}) {
     const active = button.dataset.camera === mode;
     button.classList.toggle("active", active);
     button.setAttribute("aria-pressed", String(active));
-    if (active) $("#cameraMenu").textContent = `視角：${button.textContent}`;
+    if (active) $("#cameraMenu").textContent = `View · ${button.textContent}`;
   }
   $("#viewport").classList.toggle("is-driving", isDrivingView(mode));
   if (!isDrivingView(mode) || !app.source) updateDrivingHud(null, null);
@@ -1005,7 +1009,7 @@ $("#runButton").addEventListener("click", () => {
 });
 $("#exportButton").addEventListener("click", async () => {
   if (!app.source?.exportJsonl) return;
-  toast("正在產生 JSONL…");
+  toast("Generating JSONL…");
   const text = await app.source.exportJsonl();
   const blob = new Blob([text], { type: "application/x-ndjson" });
   const link = el("a", { href: URL.createObjectURL(blob), download: `sandbox-${app.sandboxScenario?.id ?? "run"}-${Date.now()}.jsonl` });
@@ -1084,16 +1088,16 @@ function renderSelected() {
   const own = app.source?.kind === "place-drive" ? "ego" : app.source?.own;
   if (!app.selectedId || app.selectedId === own) return selectionCard.hide();
   const agent = bodiesOf(app.lastSample?.observation).find(item => item.id === app.selectedId);
-  if (!agent) return selectionCard.show({ key: `${app.selectedId}|gone`, title: names().call(app.selectedId, String(app.selectedId)), rows: [], note: "已離開畫面（駛出或被移除）。點另一台車繼續。" });
-  const actions = () => [cardButton("跟隨", "鏡頭跟著這台車移動", () => setCamera("follow", { manual: true })),
-    cardButton("第一人稱", "從這台車的駕駛視角看", () => setCamera("ego", { manual: true })),
-    Object.assign(cardButton("取消選取", "不再選取任何物件", () => select(null)), { className: "deselect" })];
+  if (!agent) return selectionCard.show({ key: `${app.selectedId}|gone`, title: names().call(app.selectedId, String(app.selectedId)), rows: [], note: "No longer in view" });
+  const actions = () => [cardButton("Follow", "Follow this vehicle", () => setCamera("follow", { manual: true })),
+    cardButton("First person", "View from the driver seat", () => setCamera("ego", { manual: true })),
+    Object.assign(cardButton("Deselect", "Clear selection", () => select(null)), { className: "deselect" })];
   const place = tools.info || agent.objectId ? null : placeInfo();
   const inside = place ? junctionOfAgent(place.junctions, agent) : null;
-  const vehicleActions = () => [...actions(), ...(inside ? [cardButton("看這個路口", "打開這台車所在路口的卡片",
+  const vehicleActions = () => [...actions(), ...(inside ? [cardButton("View junction", "Open the nearest junction",
     () => select(null, { kind: "junction", id: inside.id, point: inside.center }))] : [])];
-  selectionCard.show({ key: `${agent.id}|${inside?.id ?? ""}`, title: agent.objectId ? OBJECT_KINDS[agent.objectKind] ?? "物件" : names().call(agent.id, typeLabel(agent, "車輛")),
-    rows: [...(agent.objectId ? objectRows(agent) : agentRows(agent)), ["編號", agent.objectId ?? agent.id]], actions: vehicleActions });
+  selectionCard.show({ key: `${agent.id}|${inside?.id ?? ""}`, title: agent.objectId ? OBJECT_KINDS[agent.objectKind] ?? "Object" : names().call(agent.id, typeLabel(agent, "Vehicles")),
+    rows: [...(agent.objectId ? objectRows(agent) : agentRows(agent)), ["ID", agent.objectId ?? agent.id]], actions: vehicleActions });
 }
 
 // A replay of an imported place has no rule tools, so its junctions are read from its own map, and its signal programme (when the
@@ -1125,8 +1129,8 @@ function renderPlaceJunction(place, junction, focus) {
   const closed = app.lastSample?.observation?.closed_lane_ids ?? [];
   const card = junctionCard(junction, { plan: place.plan, signals: app.lastSample?.observation?.signals ?? {}, focus, closed, heads: renderer.built?.signalHeads });
   selectionCard.show({ key: `junction ${junction.id}|${focus}|${place.plan ? "plan" : "bare"}|${closed.join()}`, title: junctionTitle(junction), rows: card.rows,
-    stacked: true, footnotes: [...card.notes, app.source.kind === "place-live" ? "接續模擬：可以點車道來封閉或重新開放；號誌時相和控制方式不能改。"
-      : "這是算好的重播：號誌時相和控制方式不能在這裡改。"] });
+    stacked: true, footnotes: [...card.notes, app.source.kind === "place-live" ? "Continue this simulation"
+      : "Read-only replay"] });
 }
 
 // Which traffic tools this source can use right now.
@@ -1151,13 +1155,13 @@ function renderPicked() {
     const place = tools.info ? null : placeInfo();
     const state = `${app.source.kind}|${app.lastSample?.observation?.closed_lane_ids?.includes(id) ? "closed" : "open"}|${place?.carryOn?.ok ? "can" : place?.carryOn?.reason ?? ""}|${app.carrying?.text ?? ""}`;
     const named = map.import_metadata ? laneName(map, id) : null;
-    selectionCard.show({ key: `lane ${id}|${toolUsable("speed")}|${toolUsable("vehicles")}|${state}`, title: named ?? names().call(id, "車道"), rows: present([
-      ["長度", lengthText(length, renderer.country, 0)], ["速限", limit ? speedText(limit, renderer.country) : null],
-      ["可通行", types ? types.map(type => TYPE_LABELS[type] ?? type).join("、") || "全部禁止（封閉）" : null],
-      ["封閉", app.lastSample?.observation?.closed_lane_ids?.includes(id) ? "目前封閉" : null, true],
-      ["車道上車輛", tools.info ? null : `${bodiesOf(app.lastSample?.observation).filter(agent => agent.lane_id === id).length} 輛`, true],
+    selectionCard.show({ key: `lane ${id}|${toolUsable("speed")}|${toolUsable("vehicles")}|${state}`, title: named ?? names().call(id, "Lane"), rows: present([
+      ["Length", lengthText(length, renderer.country, 0)], ["Speed limit", limit ? speedText(limit, renderer.country) : null],
+      ["Allowed", types ? types.map(type => TYPE_LABELS[type] ?? type).join("、") || "Closed to all" : null],
+      ["Closed", app.lastSample?.observation?.closed_lane_ids?.includes(id) ? "Currently closed" : null, true],
+      ["Vehicles in lane", tools.info ? null : `${bodiesOf(app.lastSample?.observation).filter(agent => agent.lane_id === id).length} 輛`, true],
     ]), actions: () => laneActions(id), footnotes: [...placeLaneNotes(id),
-      ...(named ? [`第 1 車道最靠路緣（${map.import_metadata.driving_side === "left" ? "靠左行駛，從左邊數起" : "靠右行駛，從右邊數起"}）。車道編號 ${id}`] : [])] });
+      ...(named ? [`第 1 車道最靠路緣（${map.import_metadata.driving_side === "left" ? "Keep left" : "Keep right"}）。車道編號 ${id}`] : [])] });
     return syncLane(id, version);
   }
   const place = tools.info ? null : placeInfo();
@@ -1168,17 +1172,17 @@ function renderPicked() {
   if (kind === "junction") {
     const junction = tools.info?.junctions.find(item => item.id === id);
     if (!junction) return select(null);
-    return selectionCard.show({ key: `junction ${id}|${toolUsable("timing")}`, title: names().call(id, "路口"), rows: [["號誌", junction.signalized ? "有" : "無"], ["進口", `${junction.approaches.length} 個`]],
-      actions: () => [["timing", "號誌時相", junction.signalized], ["signals", "號誌開關", junction.signalized], ["restrict", "路口規則", true], ["signs", "優先標誌", true]]
+    return selectionCard.show({ key: `junction ${id}|${toolUsable("timing")}`, title: names().call(id, "Junction"), rows: [["Signals", junction.signalized ? "Yes" : "No"], ["Approach", `${junction.approaches.length} 個`]],
+      actions: () => [["timing", "Signal phase", junction.signalized], ["signals", "Signal control", junction.signalized], ["restrict", "Junction rules", true], ["signs", "Priority signs", true]]
         .filter(([tool, , fits]) => fits && toolUsable(tool)).map(([tool, label]) => cardButton(label, `在工具盤編輯${label}`, () => openTool(tool, id))) });
   }
   const group = map?.signal_groups?.find(item => item.id === id);
   if (!group) return select(null);
   const state = app.lastSample?.observation?.signals?.[id]?.state;
   const signalized = tools.info?.junctions.filter(item => item.signalized) ?? [];
-  return selectionCard.show({ key: `signal ${id}|${toolUsable("timing")}`, title: readableSignalGroup(id) === id ? names().call(id, "號誌") : `號誌 ${readableSignalGroup(id)}`, rows: present([
-    ["燈色", SIGNAL_LABELS[state] ?? state ?? "—"], ["停止線", `${group.stop_line_ids?.length ?? 0} 條`], ["群組", id]]),
-    actions: () => signalized.length && toolUsable("timing") ? [cardButton("編輯時相", "在工具盤改各階段秒數", () => openTool("timing", signalized.length === 1 ? signalized[0].id : null))] : [] });
+  return selectionCard.show({ key: `signal ${id}|${toolUsable("timing")}`, title: readableSignalGroup(id) === id ? names().call(id, "Signals") : `號誌 ${readableSignalGroup(id)}`, rows: present([
+    ["Signal colour", SIGNAL_LABELS[state] ?? state ?? "—"], ["Stop line", `${group.stop_line_ids?.length ?? 0} 條`], ["Group", id]]),
+    actions: () => signalized.length && toolUsable("timing") ? [cardButton("Edit phases", "Change phases in the tool panel", () => openTool("timing", signalized.length === 1 ? signalized[0].id : null))] : [] });
 }
 
 // New rules change the card's values where they are: replacing the controls would drop the keyboard focus.
@@ -1197,8 +1201,8 @@ function laneActions(id) {
   const rule = () => tools.rules.lanes?.[id] ?? {};
   const out = [];
   if (toolUsable("speed")) {
-    const speed = el("select", { "aria-label": "這條車道的速限", onchange: () => tools.apply({ lanes: { [id]: { speed_mps: speed.value ? Number(speed.value) / 3.6 : null } } },
-      `${id} 速限${speed.value ? ` ${speed.value} km/h` : "恢復預設"}`) }, el("option", { value: "", text: "速限：場景預設" }),
+    const speed = el("select", { "aria-label": "Lane speed limit", onchange: () => tools.apply({ lanes: { [id]: { speed_mps: speed.value ? Number(speed.value) / 3.6 : null } } },
+      `${id} 速限${speed.value ? ` ${speed.value} km/h` : "Restore defaults"}`) }, el("option", { value: "", text: "Default limit" }),
       [20, 30, 40, 50, 60, 70, 80, 90, 100, 110].map(value => el("option", { value: String(value), text: `速限：${value} km/h` })));
     speed.value = rule().speed_mps ? String(Math.round(rule().speed_mps * 3.6)) : "";
     out.push(speed);
@@ -1211,7 +1215,7 @@ function laneActions(id) {
         // The C++ core refuses a lane that nothing may use.
         if (!list.length && app.source?.engine === "core") {
           input.checked = true;
-          toast("這個場景不能在執行中封閉車道（核心至少要留一種車）。自己畫的場景可以在「畫路」加入「封閉車道」事件。", true);
+          toast("Speed cannot be edited here.", true);
           return;
         }
         tools.apply({ lanes: { [id]: { types: list.length === all.length ? null : list } } }, list.length ? `${id} 可通行車種已更新` : `${id} 已禁止所有車種`);
@@ -1219,11 +1223,11 @@ function laneActions(id) {
       input.checked = (rule().types ?? all).includes(type);
       return input;
     });
-    out.push(el("div", { class: "card-types", role: "group", "aria-label": "可通行車種" },
+    out.push(el("div", { class: "card-types", role: "group", "aria-label": "Allowed types" },
       inputs.map((input, i) => el("label", { class: "check" }, input, TYPE_LABELS[all[i]]))));
   }
   if (!out.length) out.push(...placeLaneActions(id));
-  if (!out.length) out.push(el("p", { class: "hint", text: app.source?.kind === "sandbox" ? "這個場景不能在執行中改車道。" : "重播不能改車道。" }));
+  if (!out.length) out.push(el("p", { class: "hint", text: app.source?.kind === "sandbox" ? "Access cannot be edited here." : "Recordings are read-only." }));
   return out;
 }
 
@@ -1232,22 +1236,22 @@ function laneActions(id) {
 function placeLaneActions(id) {
   const source = app.source, closed = app.lastSample?.observation?.closed_lane_ids?.includes(id);
   if (source?.kind === "place-live") {
-    return [cardButton(closed ? "重新開放車道" : "封閉車道", closed ? "讓車可以再開進這條車道" : "從這一刻起車不能開進這條車道", () => changeLane(id, !closed)),
-      cardButton("回到原本的重播", "放下接續模擬；原本的重播沒有被改動", () => backToReplay(source))];
+    return [cardButton(closed ? "Reopen lane" : "Close lane", closed ? "Allow vehicles to enter" : "Prevent new entries", () => changeLane(id, !closed)),
+      cardButton("Return to recording", "Discard the continued run", () => backToReplay(source))];
   }
   const place = tools.info ? null : placeInfo();
   if (!place?.carryOn) return [];
   if (!place.carryOn.ok) return [el("p", { class: "hint", text: `重播不能改車道。${place.carryOn.reason ?? ""}` })];
-  if (app.carrying) return [el("p", { class: "hint", role: "status", text: app.carrying.text }), cardButton("取消", "不接續，留在重播", () => app.carrying.abort.abort())];
-  return [cardButton("從這一刻封閉", "用同一個場景接續模擬，並封閉這條車道", () => carryOn(id))];
+  if (app.carrying) return [el("p", { class: "hint", role: "status", text: app.carrying.text }), cardButton("Cancel", "Stay in replay", () => app.carrying.abort.abort())];
+  return [cardButton("Close from here", "Continue the same scene", () => carryOn(id))];
 }
 
 function placeLaneNotes(id) {
   if (tools.info || (app.source?.kind !== "place-live" && !placeInfo()?.carryOn?.ok)) return [];
   const notes = app.lastSample?.observation?.closed_lane_ids?.includes(id)
-    ? ["已在車道上的車會照常開出去。要經過這條車道的車路線固定，停在入口前等到重新開放。"]
-    : ["封閉後，已在車道上的車會照常開出去；要經過這條車道的車停在入口前等，不會改道。"];
-  if (app.source.kind === "replay") notes.push("封閉時，程式會先從頭模擬到這一刻（可能要幾十秒），之後邊算邊畫；不能再拖時間軸。");
+    ? ["Vehicles already on the lane may leave."]
+    : ["Vehicles already on the lane can exit."];
+  if (app.source.kind === "replay") notes.push("New traffic will reroute.");
   if (app.source.message) notes.push(app.source.message);
   return notes;
 }
@@ -1258,7 +1262,7 @@ async function carryOn(lane) {
   if (replay?.kind !== "replay" || !replay.runName || !Number.isInteger(tick) || app.carrying) return;
   replay.pause();
   const abort = new AbortController(), step = replay.stepSeconds ?? 0.1;
-  const carrying = app.carrying = { abort, text: "正在接續模擬…" };
+  const carrying = app.carrying = { abort, text: "Continuing…" };
   renderSelected();
   try {
     const source = await openPlaceLive({ run: replay.runName, tick, osm: replay.osm }, { signal: abort.signal, label: $("#sourceName").textContent,
@@ -1273,7 +1277,7 @@ async function carryOn(lane) {
     await source.setLane(lane, true);
     app.lastSample = source.sample(); // the lane card reads the scene before the next drawn frame
     select(null, { kind: "lane", id: lane, point });
-    toast("已封閉車道。按播放看車流的反應；車道卡片可以重新開放，或回到原本的重播。");
+    toast("Lane closed.");
   } catch (error) {
     toast(`不能接續模擬：${error.message}`, true);
   } finally {
@@ -1366,8 +1370,8 @@ function objectRows(object) {
   const poleContact = object.pole_released_contact;
   const clamps = object.pole_slipbase_clamps;
   const bolts = clamps?.bolts ?? [];
-  const groundContacts = [["底端", pole?.base_ground_contact_s], ["桿身", pole?.shaft_ground_contact_s],
-    ["頂端", pole?.tip_ground_contact_s], ["附件", pole?.attachment_ground_contact_s]].filter(([, seconds]) => Number.isFinite(seconds))
+  const groundContacts = [["Base", pole?.base_ground_contact_s], ["Shaft", pole?.shaft_ground_contact_s],
+    ["Tip", pole?.tip_ground_contact_s], ["Attachment", pole?.attachment_ground_contact_s]].filter(([, seconds]) => Number.isFinite(seconds))
     .map(([part, seconds]) => `${part} ${(seconds * 1000).toFixed(1)} ms`).join("、");
   const spatialJoint = object.guardrail_profile?.next_joint_spatial;
   const joint = spatialJoint ?? object.guardrail_profile?.next_joint;
@@ -1375,73 +1379,73 @@ function objectRows(object) {
   const permanentRad = permanent ? Math.hypot(...permanent) : joint?.permanent_rotation_rad;
   const folds = object.guardrail_profile?.panel_folds ?? [];
   let postStatus = null;
-  if (post?.stump_failed) postStatus = "殘樁已破壞";
-  else if (post?.retains_support) postStatus = "已斷裂，仍與鋼梁連接";
-  else if (post?.failed) postStatus = "已失效";
-  else if (post) postStatus = post.connector_failed ? "與鋼梁脫接" : "仍承載";
-  const crackAxes = [post?.weak_axis_cracked && "弱軸", post?.strong_axis_cracked && "強軸"].filter(Boolean);
+  if (post?.stump_failed) postStatus = "Failed stump";
+  else if (post?.retains_support) postStatus = "Fractured but attached";
+  else if (post?.failed) postStatus = "Failed";
+  else if (post) postStatus = post.connector_failed ? "Disconnected" : "Supporting";
+  const crackAxes = [post?.weak_axis_cracked && "Weak axis", post?.strong_axis_cracked && "Strong axis"].filter(Boolean);
   const soilDepth = post?.collision_geometry?.soil_pivot_depth_m;
   const soilTilt = soilDepth > 0 && post.collision_geometry.lean_xy_per_m
     ? Math.atan(Math.hypot(...post.collision_geometry.lean_xy_per_m)) * 180 / Math.PI : null;
   return present([
-    ["編號", object.objectId], ["種類", OBJECT_KINDS[object.objectKind] ?? object.objectKind],
-    ["狀態", object.physics_state === "settled" ? "已停穩" : object.physics_state === "moving" ? "移動中" : object.physics_state],
-    ["速度", speedText(object.speed, renderer.country)], ["位置", object.position_m.map(value => value.toFixed(1)).join(", ")],
-    ["質量", Number.isFinite(object.mass_kg) ? `${object.mass_kg} kg` : null],
-    ["側向變位", Number.isFinite(object.guardrail_deflection_m) ? `${object.guardrail_deflection_m.toFixed(3)} m` : null],
-    [Number.isFinite(post?.reference_height_m) ? "鋼梁接頭最大變位" : "立柱歷次最大變位",
+    ["ID", object.objectId], ["Type", OBJECT_KINDS[object.objectKind] ?? object.objectKind],
+    ["State", object.physics_state === "settled" ? "At rest" : object.physics_state === "moving" ? "Moving" : object.physics_state],
+    ["Speed", speedText(object.speed, renderer.country)], ["Position", object.position_m.map(value => value.toFixed(1)).join(", ")],
+    ["Mass", Number.isFinite(object.mass_kg) ? `${object.mass_kg} kg` : null],
+    ["Lateral deflection", Number.isFinite(object.guardrail_deflection_m) ? `${object.guardrail_deflection_m.toFixed(3)} m` : null],
+    [Number.isFinite(post?.reference_height_m) ? "Peak joint displacement" : "Peak post displacement",
       Number.isFinite(post?.peak_deflection_m) ? `${post.peak_deflection_m.toFixed(3)} m` : null],
-    ["柱身弱軸位移", Number.isFinite(post?.weak_axis_deflection_m) ? `${post.weak_axis_deflection_m.toFixed(3)} m` : null],
-    ["柱身強軸位移", Number.isFinite(post?.strong_axis_deflection_m) ? `${post.strong_axis_deflection_m.toFixed(3)} m` : null],
-    ["立柱開裂", crackAxes.length ? crackAxes.join("、") : null, crackAxes.length > 0],
-    ["柱身傾角", Number.isFinite(soilTilt) ? `${soilTilt.toFixed(1)}°` : null],
-    ["土中轉點深度", soilDepth > 0 ? `${soilDepth.toFixed(3)} m` : null],
-    ["立柱位移基準高度", Number.isFinite(post?.reference_height_m) ? `${post.reference_height_m.toFixed(3)} m` : null],
-    ["塑性偏移", Number.isFinite(object.guardrail_plastic_offset_m) ? `${object.guardrail_plastic_offset_m.toFixed(3)} m` : null],
-    ["接往下一段的永久偏移", Number.isFinite(object.guardrail_next_joint_plastic?.permanent_offset_m)
+    ["Weak axis displacement", Number.isFinite(post?.weak_axis_deflection_m) ? `${post.weak_axis_deflection_m.toFixed(3)} m` : null],
+    ["Strong axis displacement", Number.isFinite(post?.strong_axis_deflection_m) ? `${post.strong_axis_deflection_m.toFixed(3)} m` : null],
+    ["Post fracture", crackAxes.length ? crackAxes.join("、") : null, crackAxes.length > 0],
+    ["Post tilt", Number.isFinite(soilTilt) ? `${soilTilt.toFixed(1)}°` : null],
+    ["Pivot depth", soilDepth > 0 ? `${soilDepth.toFixed(3)} m` : null],
+    ["Reference height", Number.isFinite(post?.reference_height_m) ? `${post.reference_height_m.toFixed(3)} m` : null],
+    ["Plastic offset", Number.isFinite(object.guardrail_plastic_offset_m) ? `${object.guardrail_plastic_offset_m.toFixed(3)} m` : null],
+    ["Permanent offset", Number.isFinite(object.guardrail_next_joint_plastic?.permanent_offset_m)
       ? `${(object.guardrail_next_joint_plastic.permanent_offset_m * 100).toFixed(1)} cm` : null],
-    ["相連接縫塑性耗能", Number.isFinite(object.guardrail_next_joint_plastic?.plastic_work_j)
+    ["Joint plastic energy", Number.isFinite(object.guardrail_next_joint_plastic?.plastic_work_j)
       ? `${(object.guardrail_next_joint_plastic.plastic_work_j / 1000).toFixed(2)} kJ` : null],
-    ["接往下一段的拉力", Number.isFinite(object.guardrail_next_joint_tension?.tension_n)
+    ["Joint tension", Number.isFinite(object.guardrail_next_joint_tension?.tension_n)
       ? `${(object.guardrail_next_joint_tension.tension_n / 1000).toFixed(2)} kN` : null],
-    ["接縫彎折角", spatialJoint ? `${(Math.hypot(...spatialJoint.rotation_xyz_rad) * 180 / Math.PI).toFixed(2)}°` : null],
-    ["接縫永久轉角", Number.isFinite(permanentRad) ? `${(permanentRad * 180 / Math.PI).toFixed(2)}°` : null],
-    ["接縫塑性耗能", Number.isFinite(joint?.plastic_work_j) ? `${joint.plastic_work_j.toFixed(1)} J` : null],
-    ["鋼板最大摺曲", folds.length ? `${(100 * Math.max(...folds.map(fold =>
+    ["Joint bend angle", spatialJoint ? `${(Math.hypot(...spatialJoint.rotation_xyz_rad) * 180 / Math.PI).toFixed(2)}°` : null],
+    ["Permanent rotation", Number.isFinite(permanentRad) ? `${(permanentRad * 180 / Math.PI).toFixed(2)}°` : null],
+    ["Plastic energy", Number.isFinite(joint?.plastic_work_j) ? `${joint.plastic_work_j.toFixed(1)} J` : null],
+    ["Peak buckle", folds.length ? `${(100 * Math.max(...folds.map(fold =>
       Math.max(Math.abs(fold.lower_offset_m), Math.abs(fold.upper_offset_m))))).toFixed(1)} cm` : null],
-    ["立柱", postStatus, post?.failed || post?.connector_failed],
-    ["欄段", object.guardrail_released ? "已脫離支承" : null],
-    ["護欄滾轉", object.guardrail_roll ? `${(object.roll_rad * 180 / Math.PI).toFixed(1)}°` : null],
-    ["護欄脫離至觸地", Number.isFinite(object.guardrail_roll?.first_ground_contact_s)
+    ["Post", postStatus, post?.failed || post?.connector_failed],
+    ["Rail", object.guardrail_released ? "Unsupported" : null],
+    ["Roll", object.guardrail_roll ? `${(object.roll_rad * 180 / Math.PI).toFixed(1)}°` : null],
+    ["Time to ground", Number.isFinite(object.guardrail_roll?.first_ground_contact_s)
       ? `${(object.guardrail_roll.first_ground_contact_s * 1000).toFixed(1)} ms` : null],
-    ["傾倒角度", pole ? `${(-object.pitch_rad * 180 / Math.PI).toFixed(1)}°` : null],
-    ["桿身彎角", pole?.bend ? `${(pole.bend.angle_rad * 180 / Math.PI).toFixed(2)}°` : null],
-    ["桿身永久彎角", pole?.bend ? `${(pole.bend.permanent_angle_rad * 180 / Math.PI).toFixed(2)}°` : null],
-    ["重心座標", pole?.center_of_mass_m?.map(value => value.toFixed(2)).join(", ")],
-    ["首次觸地（釋放後）", groundContacts],
-    ["觸地壓縮", pole?.ground_compression ? `${(pole.ground_compression.compression_m * 1000).toFixed(1)} mm` : null],
-    ["峰值觸地壓縮", pole?.ground_compression ? `${(pole.ground_compression.peak_compression_m * 1000).toFixed(1)} mm` : null],
-    ["觸地阻尼耗能", pole?.ground_compression ? `${pole.ground_compression.damping_work_j.toFixed(1)} J` : null],
-    ["底板最後承力（釋放後）", Number.isFinite(pole?.last_slipbase_contact_s)
+    ["Tilt", pole ? `${(-object.pitch_rad * 180 / Math.PI).toFixed(1)}°` : null],
+    ["Bend", pole?.bend ? `${(pole.bend.angle_rad * 180 / Math.PI).toFixed(2)}°` : null],
+    ["Permanent bend", pole?.bend ? `${(pole.bend.permanent_angle_rad * 180 / Math.PI).toFixed(2)}°` : null],
+    ["Centre of mass", pole?.center_of_mass_m?.map(value => value.toFixed(2)).join(", ")],
+    ["First ground contact", groundContacts],
+    ["Compression", pole?.ground_compression ? `${(pole.ground_compression.compression_m * 1000).toFixed(1)} mm` : null],
+    ["Peak compression", pole?.ground_compression ? `${(pole.ground_compression.peak_compression_m * 1000).toFixed(1)} mm` : null],
+    ["Damping loss", pole?.ground_compression ? `${pole.ground_compression.damping_work_j.toFixed(1)} J` : null],
+    ["Last base load", Number.isFinite(pole?.last_slipbase_contact_s)
       ? `${(pole.last_slipbase_contact_s * 1000).toFixed(1)} ms` : null],
-    ["底板法向衝量", Number.isFinite(pole?.slipbase_normal_impulse_ns) ? `${pole.slipbase_normal_impulse_ns.toFixed(1)} N·s` : null],
-    [poleContact?.subsequent_impact ? "倒伏路桿接觸力" : "滑移後接觸力",
+    ["Normal impulse", Number.isFinite(pole?.slipbase_normal_impulse_ns) ? `${pole.slipbase_normal_impulse_ns.toFixed(1)} N·s` : null],
+    [poleContact?.subsequent_impact ? "Pole contact force" : "Sliding contact force",
       poleContact ? `${(Math.hypot(...poleContact.normal_force_on_pole_n) / 1000).toFixed(2)} kN` : null],
-    ["接觸點數", poleContact?.active_patches > 1 ? poleContact.active_patches : null],
-    ["接觸壓縮", poleContact && !poleContact.crush ? `${(100 * poleContact.compression_m).toFixed(1)} cm` : null],
-    ["彈性壓縮", poleContact?.crush ? `${(100 * poleContact.crush.elastic_compression_m).toFixed(1)} cm` : null],
-    ["累計永久縮短", poleContact?.crush ? `${(100 * poleContact.crush.permanent_shortening_m).toFixed(1)} cm` : null],
-    ["潰縮耗能", poleContact?.crush ? `${(poleContact.crush.plastic_work_j / 1000).toFixed(2)} kJ` : null],
-    ["滑移上板質量", Number.isFinite(object.pole_slipbase_upper_plate?.mass_kg)
+    ["Contacts", poleContact?.active_patches > 1 ? poleContact.active_patches : null],
+    ["Compression", poleContact && !poleContact.crush ? `${(100 * poleContact.compression_m).toFixed(1)} cm` : null],
+    ["Elastic compression", poleContact?.crush ? `${(100 * poleContact.crush.elastic_compression_m).toFixed(1)} cm` : null],
+    ["Permanent shortening", poleContact?.crush ? `${(100 * poleContact.crush.permanent_shortening_m).toFixed(1)} cm` : null],
+    ["Crush energy", poleContact?.crush ? `${(poleContact.crush.plastic_work_j / 1000).toFixed(2)} kJ` : null],
+    ["Plate mass", Number.isFinite(object.pole_slipbase_upper_plate?.mass_kg)
       ? `${object.pole_slipbase_upper_plate.mass_kg.toFixed(1)} kg` : null],
-    ["仍夾持的螺栓", bolts.length ? `${bolts.filter(bolt => !Number.isFinite(bolt.exit_s)).length} / ${bolts.length}` : null],
-    ["螺栓退出時間", bolts.flatMap((bolt, i) => Number.isFinite(bolt.exit_s)
+    ["Clamped bolts", bolts.length ? `${bolts.filter(bolt => !Number.isFinite(bolt.exit_s)).length} / ${bolts.length}` : null],
+    ["Bolt release time", bolts.flatMap((bolt, i) => Number.isFinite(bolt.exit_s)
       ? [`${i + 1} 號 ${(1000 * bolt.exit_s).toFixed(1)} ms`] : []).join("、")],
-    ["螺栓滑移耗能", Number.isFinite(clamps?.friction_work_j) ? `${clamps.friction_work_j.toFixed(1)} J` : null],
-    ["剩餘斷裂功", object.pole_support ? `${(object.pole_support.remaining_work_j / 1000).toFixed(2)} kJ` : null],
-    ["來源", object.source_agent_id ? `${object.source_agent_id}${object.source_component_id ? ` / ${object.source_component_id}` : ""}` : null],
-    ["阻塞車道", (object.blocked_lane_ids ?? []).join("、")],
-    ["尺寸", sizeText([object.length_m, object.width_m, object.height_m], renderer.country)],
+    ["Slip energy", Number.isFinite(clamps?.friction_work_j) ? `${clamps.friction_work_j.toFixed(1)} J` : null],
+    ["Remaining fracture energy", object.pole_support ? `${(object.pole_support.remaining_work_j / 1000).toFixed(2)} kJ` : null],
+    ["Source", object.source_agent_id ? `${object.source_agent_id}${object.source_component_id ? ` / ${object.source_component_id}` : ""}` : null],
+    ["Blocked lane", (object.blocked_lane_ids ?? []).join("、")],
+    ["Dimensions", sizeText([object.length_m, object.width_m, object.height_m], renderer.country)],
   ]);
 }
 
@@ -1454,7 +1458,7 @@ function agentRows(agent) {
   const section = detail.movement_id ? map?.single_lane_sections?.find(item => item.movement_ids?.includes(detail.movement_id)) : null;
   const damage = agent.damage;
   const wheelSupport = agent.suspension_geometry?.wheels?.map(wheel => wheel?.road_support);
-  const wheelLabels = ["左前", "右前", "左後", "右後"];
+  const wheelLabels = ["Front left", "Front right", "Rear left", "Rear right"];
   const airborneWheels = wheelSupport?.flatMap((wheel, i) => wheel?.airborne ? [wheelLabels[i]] : []);
   const tractor = agent.articulation?.tractor;
   const driveAxles = tractor?.drive_axles;
@@ -1467,8 +1471,8 @@ function agentRows(agent) {
     .reduce((sum, contact) => sum + (contact?.normal_force_n ?? 0), 0));
   const sprungTandem = typeof trailer?.tandem_unloaded === "boolean";
   const tandemUnloaded = sprungTandem && (tandemAxleLoads?.every(load => load === 0) ?? trailer.tandem_unloaded);
-  const trailerSupport = trailer?.road_contact || trailer?.roll_phase === "grounded" ? "車身觸地" :
-    tandemUnloaded ? "雙軸失去支承" : trailer?.roll_phase === "rocking" ? "單側輪胎支承" : null;
+  const trailerSupport = trailer?.road_contact || trailer?.roll_phase === "grounded" ? "Body contact" :
+    tandemUnloaded ? "Both axles unsupported" : trailer?.roll_phase === "rocking" ? "One-sided support" : null;
   const hitchStop = agent.articulation?.hitch_stop;
   const hitchCushion = hitchStop?.cushion;
   const hitch = agent.articulation?.hitch;
@@ -1492,62 +1496,62 @@ function agentRows(agent) {
     return source?.basis ? `${id}（${PROFILE_BASIS[source.basis] ?? source.basis}）` : id;
   }).join("、") : null;
   return present([
-    ["編號", agent.id], ["種類", variantTitle(agent) ?? typeLabel(agent, agent.type)], ["狀態", agent.type === "pedestrian" && state === "moving" ? "步行" : STATE_LABELS[state] ?? state],
-    ["速度", speedText(agent.speed, renderer.country), Number.isFinite(limit) && agent.speed > limit * 1.05],
-    ["速限", Number.isFinite(limit) ? speedText(limit, renderer.country) : null],
-    ["位置", agent.position_m.map(value => value.toFixed(1)).join(", ")],
-    ["橫向偏移", Number.isFinite(detail.lateral_offset_m) ? lengthText(detail.lateral_offset_m, renderer.country, 2) : null],
-    ["車道", detail.lane_id], ["縱斷面", profiles], ["動線", detail.movement_id], ["單線路段", section?.id],
-    ["步行路段", detail.walk_link_id],
-    ["行穿線", crosswalkId ? `${crosswalkId}${crossing?.source_osm_way_id ? `（OSM ${crossing.source_osm_way_id}）` : ""}`
-      + (crossing?.signal_group_id ? `・${crossing.signal_group_id}${crossingSignal ? ` ${SIGNAL_LABELS[crossingSignal] ?? crossingSignal}` : ""}` : crossing ? "・無號誌" : "") : null],
-    ["庇護島", refuge ? `${refugeId}　${refuge.count}${Number.isFinite(refuge.capacity) ? ` / ${refuge.capacity}` : ""} 人（含穿越中前往者）` : refugeId ?? null,
+    ["ID", agent.id], ["Type", variantTitle(agent) ?? typeLabel(agent, agent.type)], ["State", agent.type === "pedestrian" && state === "moving" ? "Walking" : STATE_LABELS[state] ?? state],
+    ["Speed", speedText(agent.speed, renderer.country), Number.isFinite(limit) && agent.speed > limit * 1.05],
+    ["Speed limit", Number.isFinite(limit) ? speedText(limit, renderer.country) : null],
+    ["Position", agent.position_m.map(value => value.toFixed(1)).join(", ")],
+    ["Lateral offset", Number.isFinite(detail.lateral_offset_m) ? lengthText(detail.lateral_offset_m, renderer.country, 2) : null],
+    ["Lane", detail.lane_id], ["Profile", profiles], ["Movement", detail.movement_id], ["Single lane", section?.id],
+    ["Footpath", detail.walk_link_id],
+    ["Crosswalk", crosswalkId ? `${crosswalkId}${crossing?.source_osm_way_id ? `（OSM ${crossing.source_osm_way_id}）` : ""}`
+      + (crossing?.signal_group_id ? `・${crossing.signal_group_id}${crossingSignal ? ` ${SIGNAL_LABELS[crossingSignal] ?? crossingSignal}` : ""}` : crossing ? " · Unsignalised" : "") : null],
+    ["Refuge", refuge ? `${refugeId}　${refuge.count}${Number.isFinite(refuge.capacity) ? ` / ${refuge.capacity}` : ""} 人（含穿越中前往者）` : refugeId ?? null,
       !!refuge && Number.isFinite(refuge.capacity) && refuge.count >= refuge.capacity],
-    ["行駛故障", detail.vehicle_failure ? [FAILURE_STATES[detail.vehicle_failure.state] ?? detail.vehicle_failure.state,
+    ["Failure", detail.vehicle_failure ? [FAILURE_STATES[detail.vehicle_failure.state] ?? detail.vehicle_failure.state,
       Number.isFinite(detail.vehicle_failure.max_speed_mps) && detail.vehicle_failure.max_speed_mps > 0 ? `上限 ${speedText(detail.vehicle_failure.max_speed_mps, renderer.country)}` : null,
       detail.vehicle_failure.pullover_id ? `避車處 ${detail.vehicle_failure.pullover_id}` : null].filter(Boolean).join("・") : null, !!detail.vehicle_failure],
-    ["騎士", detail.rider_outcome ? `${RIDER_OUTCOMES[detail.rider_outcome] ?? detail.rider_outcome}` +
-      `${detail.source_vehicle_id ? "" : detail.rider_separated ? "（已分離）" : ""}` : null, !!detail.rider_outcome && detail.rider_outcome !== "stayed"],
-    ["來源車輛", detail.source_vehicle_id ? `${detail.source_vehicle_id}${detail.rider_role ? `（${RIDER_ROLES[detail.rider_role] ?? detail.rider_role}）` : ""}` : null],
-    ["換道", change ? `→ ${change.target_lane_id ?? ""}${Number.isFinite(change.progress) ? ` ${Math.round(change.progress * 100)}%` : ""}` : null],
-    ["目的", detail.destination_group_id ? `${detail.destination_group_id}: ${detail.assigned_end_lane_id ?? ""}`
+    ["Rider", detail.rider_outcome ? `${RIDER_OUTCOMES[detail.rider_outcome] ?? detail.rider_outcome}` +
+      `${detail.source_vehicle_id ? "" : detail.rider_separated ? " (separated)" : ""}` : null, !!detail.rider_outcome && detail.rider_outcome !== "stayed"],
+    ["Source vehicle", detail.source_vehicle_id ? `${detail.source_vehicle_id}${detail.rider_role ? `（${RIDER_ROLES[detail.rider_role] ?? detail.rider_role}）` : ""}` : null],
+    ["Lane change", change ? `→ ${change.target_lane_id ?? ""}${Number.isFinite(change.progress) ? ` ${Math.round(change.progress * 100)}%` : ""}` : null],
+    ["Destination", detail.destination_group_id ? `${detail.destination_group_id}: ${detail.assigned_end_lane_id ?? ""}`
       + (detail.preferred_end_lane_id && detail.preferred_end_lane_id !== detail.assigned_end_lane_id ? `（原 ${detail.preferred_end_lane_id}）` : "") : null],
-    ["行為", RIDER_BEHAVIORS[detail.behavior] ?? detail.behavior], ["等待原因", detail.wait_reason ? (WAIT_LABELS[detail.wait_reason] ?? detail.wait_reason) : null],
-    ["公車站", detail.transit_stop ? `${detail.transit_stop.stop_id}・${detail.transit_stop.phase === "dwelling" ? "停站服務" : "可離站"}` : null],
-    ["操作", detail.maneuver ? `${detail.maneuver.type}${detail.maneuver.reason_agent_id ? ` ← ${detail.maneuver.reason_agent_id}` : ""}` : null],
-    ["物理狀態", agent.physics_state === "moving" ? "物理接管中" : agent.physics_state === "settled" ? "已停穩待清除" : null],
-    ["輪胎離地", wheelSupport?.some(Boolean) ? airborneWheels.join("、") || "輪胎接地" : null],
-    ["損傷", damage && (damage.severity || damage.disabled) ? [SEVERITY[damage.severity] ?? damage.severity, damage.disabled ? "失能" : null].filter(Boolean).join("・") : null, !!damage?.disabled],
-    ["壓潰", localMeasures(crush, renderer.country)], ["撞擊瞬間速度改變", Number.isFinite(damage?.max_delta_v_mps) ? speedText(damage.max_delta_v_mps, renderer.country) : null],
-    ["零件", parts.join("、")], ["阻塞車道", (detail.blocked_lane_ids ?? []).join("、")],
-    ["救援", detail.response_role ? `${ROLE_LABELS[detail.response_role] ?? detail.response_role}${detail.response_to ? ` → ${detail.response_to}` : ""}` : null],
-    ["拖吊中", detail.tow_vehicle_id ? `由 ${detail.tow_vehicle_id}` : null],
-    ["橫擺率", Number.isFinite(detail.yaw_rate_rad_s) && Math.abs(detail.yaw_rate_rad_s) > 0.005 ? `${(detail.yaw_rate_rad_s * 180 / Math.PI).toFixed(1)} °/s` : null],
-    ["曳引車驅動軸荷", driveAxles?.map((axle, i) => `${i ? "後軸" : "前軸"} ${(axle.load_n / 1000).toFixed(1)} kN`).join("／"),
+    ["Behaviour", RIDER_BEHAVIORS[detail.behavior] ?? detail.behavior], ["Waiting for", detail.wait_reason ? (WAIT_LABELS[detail.wait_reason] ?? detail.wait_reason) : null],
+    ["Bus stop", detail.transit_stop ? `${detail.transit_stop.stop_id}・${detail.transit_stop.phase === "dwelling" ? "Boarding" : "Ready"}` : null],
+    ["Action", detail.maneuver ? `${detail.maneuver.type}${detail.maneuver.reason_agent_id ? ` ← ${detail.maneuver.reason_agent_id}` : ""}` : null],
+    ["Physics", agent.physics_state === "moving" ? "Active" : agent.physics_state === "settled" ? "At rest" : null],
+    ["Airborne wheels", wheelSupport?.some(Boolean) ? airborneWheels.join("、") || "Grounded wheels" : null],
+    ["Damage", damage && (damage.severity || damage.disabled) ? [SEVERITY[damage.severity] ?? damage.severity, damage.disabled ? "Disabled" : null].filter(Boolean).join("・") : null, !!damage?.disabled],
+    ["Crush", localMeasures(crush, renderer.country)], ["Impact delta-v", Number.isFinite(damage?.max_delta_v_mps) ? speedText(damage.max_delta_v_mps, renderer.country) : null],
+    ["Parts", parts.join("、")], ["Blocked lane", (detail.blocked_lane_ids ?? []).join("、")],
+    ["Rescue", detail.response_role ? `${ROLE_LABELS[detail.response_role] ?? detail.response_role}${detail.response_to ? ` → ${detail.response_to}` : ""}` : null],
+    ["Under tow", detail.tow_vehicle_id ? `由 ${detail.tow_vehicle_id}` : null],
+    ["Yaw rate", Number.isFinite(detail.yaw_rate_rad_s) && Math.abs(detail.yaw_rate_rad_s) > 0.005 ? `${(detail.yaw_rate_rad_s * 180 / Math.PI).toFixed(1)} °/s` : null],
+    ["Drive axle load", driveAxles?.map((axle, i) => `${i ? "Rear axle" : "Front axle"} ${(axle.load_n / 1000).toFixed(1)} kN`).join("／"),
       driveAxles?.some(axle => axle.load_n === 0)],
-    ["曳引車側傾", Number.isFinite(tractor?.roll_rad) ? `${(tractor.roll_rad * 180 / Math.PI).toFixed(1)}°` : null],
-    ["第五輪側傾力矩", Number.isFinite(hitchRollMoment) ? `${(hitchRollMoment / 1000).toFixed(2)} kN·m` : null],
-    ["第五輪側傾壓縮", hitchRollCoupling
-      ? hitchRollCoupling.compression_rad > 0 ? `${(hitchRollCoupling.compression_rad * 180 / Math.PI).toFixed(2)}°` : "自由行程"
+    ["Tractor roll", Number.isFinite(tractor?.roll_rad) ? `${(tractor.roll_rad * 180 / Math.PI).toFixed(1)}°` : null],
+    ["Fifth wheel torque", Number.isFinite(hitchRollMoment) ? `${(hitchRollMoment / 1000).toFixed(2)} kN·m` : null],
+    ["Coupling compression", hitchRollCoupling
+      ? hitchRollCoupling.compression_rad > 0 ? `${(hitchRollCoupling.compression_rad * 180 / Math.PI).toFixed(2)}°` : "Free travel"
       : null],
-    ["拖車側傾", Number.isFinite(trailer?.roll_rad) ? `${(trailer.roll_rad * 180 / Math.PI).toFixed(1)}°` : null],
-    ["拖車俯仰", sprungTandem && Number.isFinite(trailer.pitch_rad) ? `${(trailer.pitch_rad * 180 / Math.PI).toFixed(1)}°` : null],
-    ["拖車垂向速度", sprungTandem && Number.isFinite(trailer.velocity_mps?.[2]) ? `${trailer.velocity_mps[2].toFixed(2)} m/s` : null],
-    ["拖車輪荷重", trailer?.axle_wheel_loads_n?.map((load, side) => `${side ? "右" : "左"} ${(load / 1000).toFixed(1)} kN`).join("／"),
+    ["Trailer roll", Number.isFinite(trailer?.roll_rad) ? `${(trailer.roll_rad * 180 / Math.PI).toFixed(1)}°` : null],
+    ["Trailer pitch", sprungTandem && Number.isFinite(trailer.pitch_rad) ? `${(trailer.pitch_rad * 180 / Math.PI).toFixed(1)}°` : null],
+    ["Vertical speed", sprungTandem && Number.isFinite(trailer.velocity_mps?.[2]) ? `${trailer.velocity_mps[2].toFixed(2)} m/s` : null],
+    ["Wheel load", trailer?.axle_wheel_loads_n?.map((load, side) => `${side ? "Right" : "Left"} ${(load / 1000).toFixed(1)} kN`).join("／"),
       trailer?.axle_wheel_loads_n?.some(load => load === 0)],
-    ["拖車前後軸荷", tandemAxleLoads?.map((load, i) => `${i ? "後軸" : "前軸"} ${(load / 1000).toFixed(1)} kN`).join("／"),
+    ["Axle load", tandemAxleLoads?.map((load, i) => `${i ? "Rear axle" : "Front axle"} ${(load / 1000).toFixed(1)} kN`).join("／"),
       tandemAxleLoads?.some(load => load === 0)],
-    ["拖車輪軸側傾", trailer?.tandem_axles?.every(axle => Number.isFinite(axle.axle_roll_rad))
-      ? trailer.tandem_axles.map((axle, i) => `${i ? "後軸" : "前軸"} ${(axle.axle_roll_rad * 180 / Math.PI).toFixed(1)}°`).join("／") : null],
-    ["輪胎碰階差", tyreEdgeLoads?.some(load => load > 0)
-      ? tyreEdgeLoads.map((load, i) => `${i ? "後軸" : "前軸"} ${(load / 1000).toFixed(1)} kN`).join("／") : null],
-    ["拖車支承", trailerSupport, tandemUnloaded || trailer?.roll_over_center],
-    ["鉸接角", hitchStop ? `${(hitchStop.angle_rad * 180 / Math.PI).toFixed(1)}°（限位 ±${(hitchStop.limit_rad * 180 / Math.PI).toFixed(1)}°）` : null,
+    ["Axle roll", trailer?.tandem_axles?.every(axle => Number.isFinite(axle.axle_roll_rad))
+      ? trailer.tandem_axles.map((axle, i) => `${i ? "Rear axle" : "Front axle"} ${(axle.axle_roll_rad * 180 / Math.PI).toFixed(1)}°`).join("／") : null],
+    ["Step contact", tyreEdgeLoads?.some(load => load > 0)
+      ? tyreEdgeLoads.map((load, i) => `${i ? "Rear axle" : "Front axle"} ${(load / 1000).toFixed(1)} kN`).join("／") : null],
+    ["Trailer support", trailerSupport, tandemUnloaded || trailer?.roll_over_center],
+    ["Joint angle", hitchStop ? `${(hitchStop.angle_rad * 180 / Math.PI).toFixed(1)}°（限位 ±${(hitchStop.limit_rad * 180 / Math.PI).toFixed(1)}°）` : null,
       hitchStop?.engaged],
-    ["折角緩衝力矩", hitchCushion ? `${(hitchCushion.resisting_moment_nm / 1000).toFixed(2)} kN·m` : null],
-    ["鉸接垂向位移", hitch ? `${(hitch.trailer_point_m[2] - hitch.tractor_point_m[2]).toFixed(3)} m` : null],
-    ["尺寸", sizeText([agent.length_m, agent.width_m, ...(agent.height_m ? [agent.height_m] : [])], renderer.country)],
-    ["駕駛", [detail.aggressive ? "激進" : null, detail.distracted ? "分心中" : null].filter(Boolean).join("、") || null],
+    ["Buffer torque", hitchCushion ? `${(hitchCushion.resisting_moment_nm / 1000).toFixed(2)} kN·m` : null],
+    ["Vertical travel", hitch ? `${(hitch.trailer_point_m[2] - hitch.tractor_point_m[2]).toFixed(3)} m` : null],
+    ["Dimensions", sizeText([agent.length_m, agent.width_m, ...(agent.height_m ? [agent.height_m] : [])], renderer.country)],
+    ["Driver", [detail.aggressive ? "Aggressive" : null, detail.distracted ? "Distracted" : null].filter(Boolean).join("、") || null],
   ]);
 }
 
@@ -1580,7 +1584,7 @@ function renderSceneInfo(scene) {
   const crossings = map.crosswalks ?? [];
   if (!meta && !network && !crossings.length) {
     host.className = "hint";
-    host.textContent = "這個場景沒有地圖來源或行人網路資料（自己畫的或內建範例通常如此），不影響模擬。";
+    host.textContent = "No geodata for this scenario.";
     return;
   }
   const diagnostics = meta?.diagnostics ?? [];
@@ -1588,21 +1592,21 @@ function renderSceneInfo(scene) {
   for (const item of diagnostics) counts.set(item.code, (counts.get(item.code) ?? 0) + 1);
   const profiles = meta?.vertical_profiles;
   const rows = present([
-    ["來源", meta?.source ? `${meta.source.provider ?? ""}${meta.source.snapshot_time ? `　${meta.source.snapshot_time.slice(0, 10)}` : ""}${meta.source.license ? `　${meta.source.license}` : ""}` : null],
-    ["模型狀態", meta?.model_status ? MODEL_STATUS[meta.model_status] ?? meta.model_status : null],
-    ["現地號誌", meta ? (meta.field_controls_verified ? "已核對" : "未核對") : null, meta && !meta.field_controls_verified],
-    ["縱斷面", profiles ? `${(profiles.sources ?? []).map(source => `${source.id}（${PROFILE_BASIS[source.basis] ?? source.basis}）`).join("、")}　套用 ${(profiles.applied_way_ids ?? []).length} 條道路` : null],
-    ["步行網", network ? `${network.nodes?.length ?? 0} 節點・${network.links?.length ?? 0} 連接`
+    ["Source", meta?.source ? `${meta.source.provider ?? ""}${meta.source.snapshot_time ? `　${meta.source.snapshot_time.slice(0, 10)}` : ""}${meta.source.license ? `　${meta.source.license}` : ""}` : null],
+    ["Model status", meta?.model_status ? MODEL_STATUS[meta.model_status] ?? meta.model_status : null],
+    ["Local signals", meta ? (meta.field_controls_verified ? "已核對" : "Unchecked") : null, meta && !meta.field_controls_verified],
+    ["Profile", profiles ? `${(profiles.sources ?? []).map(source => `${source.id}（${PROFILE_BASIS[source.basis] ?? source.basis}）`).join("、")}　套用 ${(profiles.applied_way_ids ?? []).length} 條道路` : null],
+    ["Walking network", network ? `${network.nodes?.length ?? 0} 節點・${network.links?.length ?? 0} 連接`
       + `・行穿線 ${new Set((network.links ?? []).map(link => link.crosswalk_id).filter(Boolean)).size}・庇護島 ${refugeLinks(map)?.ids.size ?? 0}` : null],
-    ["庇護島容量", (network?.refuges ?? []).filter(item => Number.isFinite(item.capacity)).map(item => `${item.id} ${item.capacity} 人`).join("、")],
-    ["診斷", diagnostics.length ? [...counts].map(([code, count]) => `${DIAGNOSTIC_LABELS[code] ?? code} ${count}`).join("、") : null],
+    ["Refuge capacity", (network?.refuges ?? []).filter(item => Number.isFinite(item.capacity)).map(item => `${item.id} ${item.capacity} 人`).join("、")],
+    ["Diagnostics", diagnostics.length ? [...counts].map(([code, count]) => `${DIAGNOSTIC_LABELS[code] ?? code} ${count}`).join("、") : null],
   ]);
   const crossingRows = crossings.map(crossing => {
     const group = crossing.signal_group_id;
     const controllers = crossing.source_signal_controller_node_ids ?? (crossing.source_signal_controller_node_id ? [crossing.source_signal_controller_node_id] : []);
     const nodes = crossing.source_osm_node_ids ?? (crossing.source_osm_node_id ? [crossing.source_osm_node_id] : []);
     return el("li", { title: `編號 ${crossing.id}${group ? `\n號誌群組 ${group}` : ""}`, text: `${readableCrossing(crossing.id)}${crossing.source_osm_way_id ? `　OSM ${crossing.source_osm_way_id}` : ""}`
-      + `　${group ? `號誌 ${readableSignalGroup(group)}` : "無號誌"}${controllers.length ? `　控制 ${controllers.join("、")}` : ""}`
+      + `　${group ? `號誌 ${readableSignalGroup(group)}` : "Unsignalised"}${controllers.length ? `　控制 ${controllers.join("、")}` : ""}`
       + `${nodes.length ? `　穿越節點 ${nodes.join("、")}` : ""}　衝突動線 ${(crossing.conflict_movement_ids ?? []).length}` });
   });
   host.className = "";
@@ -1634,16 +1638,16 @@ function renderMetrics() {
   const wrecks = agents.filter(agent => agent.damage?.disabled).length;
   const closed = sample?.observation?.closed_lane_ids?.length ?? 0;
   const accidents = tracker.count(now), touches = tracker.touches(now);
-  $("#statusText").textContent = `車 ${moving.length}・均速 ${speedText(average, renderer.country)}・停等 ${stopped}・事故 ${accidents}`;
-  $("#metricsUnit").textContent = `速度單位 ${speedUnit(renderer.country)}`;
+  $("#statusText").textContent = `Vehicles ${moving.length} · Mean ${speedText(average, renderer.country)} · Stopped ${stopped} · Crashes ${accidents}`;
+  $("#metricsUnit").textContent = `Speed in ${speedUnit(renderer.country)}`;
   host.replaceChildren(
-    metric("車輛", String(moving.length)), metric("平均速度", `${(average * speedFactor("m/s", renderer.country)).toFixed(1)}`), metric("停等", String(stopped)),
-    metric("事故（起）", String(accidents), (m ? m.contacts.severe : 0) > 0), metric("接觸紀錄（筆）", String(touches)),
-    metric("險撞", String(m?.nearMisses ?? nearMiss)), metric("閃車", String(counts.swerve)),
-    metric("會車", String(m?.meetings ?? counts.meeting)), metric("完成", String(m?.completed ?? "—")),
-    metric("違規", String(m?.violations ?? "—")),
-    ...(wrecks ? [metric("事故車", String(wrecks), true)] : []),
-    ...(closed ? [metric("封閉車道", String(closed), true)] : []),
+    metric("Vehicles", String(moving.length)), metric("Mean speed", `${(average * speedFactor("m/s", renderer.country)).toFixed(1)}`), metric("Stopped", String(stopped)),
+    metric("Crashes", String(accidents), (m ? m.contacts.severe : 0) > 0), metric("Contacts", String(touches)),
+    metric("Near misses", String(m?.nearMisses ?? nearMiss)), metric("Avoidance", String(counts.swerve)),
+    metric("Passing", String(m?.meetings ?? counts.meeting)), metric("Completed", String(m?.completed ?? "—")),
+    metric("Violations", String(m?.violations ?? "—")),
+    ...(wrecks ? [metric("Crashed vehicles", String(wrecks), true)] : []),
+    ...(closed ? [metric("Close lane", String(closed), true)] : []),
   );
 }
 
@@ -1653,26 +1657,26 @@ const EFFECT_CLASS = { reported: "off", restricted: "yellow", closed: "red" };
 const kmh = mps => `${Math.round(mps * 3.6)} km/h`;
 const tickSeconds = tick => `${(tick * (app.source?.stepSeconds ?? 0.1)).toFixed(1)}s`;
 const STATUS_PROVIDERS = [
-  ["號誌", (observation, map) => Object.entries(observation.signals ?? {}).map(([id, signal]) => {
+  ["Signals", (observation, map) => Object.entries(observation.signals ?? {}).map(([id, signal]) => {
     // Crossing groups name their role (vehicle or pedestrian head) and the source controller / crossing nodes.
     const spec = map?.signal_groups?.find(item => item.id === id);
     const role = CROSSING_ROLES[spec?.crossing_role];
     const crossings = (map?.crosswalks ?? []).filter(item => item.signal_group_id === id).map(item => item.id);
-    const redDisplay = signal?.red_display === "arrow" ? "紅箭頭" : signal?.red_display === "circular" ? "圓形紅燈" : null;
+    const redDisplay = signal?.red_display === "arrow" ? "Red arrow" : signal?.red_display === "circular" ? "Red light" : null;
     const name = readableSignalGroup(id);
     const label = [role, name, redDisplay].filter(Boolean).join("・");
     return { cls: signal?.state ?? "", text: label,
-      title: [name === id ? null : `號誌群組 ${id}`, signal?.state === "permissive_green" ? "需讓行綠燈：可通行，但須讓幹道車" : SIGNAL_LABELS[signal?.state] ?? signal?.state,
+      title: [name === id ? null : `號誌群組 ${id}`, signal?.state === "permissive_green" ? "Yield before turning" : SIGNAL_LABELS[signal?.state] ?? signal?.state,
         spec?.source_node_id ? `控制節點 ${spec.source_node_id}` : null, spec?.source_crossing_node_id ? `穿越節點 ${spec.source_crossing_node_id}` : null,
         crossings.length ? `行穿線 ${crossings.join("、")}` : null].filter(Boolean).join("\n") };
   })],
-  ["待轉區", observation => Object.entries(observation.waiting_areas ?? {}).map(([id, area]) => {
+  ["Turn box", observation => Object.entries(observation.waiting_areas ?? {}).map(([id, area]) => {
     const occupied = area.slots.filter(slot => slot.agent_id !== null).length;
     return { cls: occupied === area.capacity ? "red" : occupied ? "amber" : "off", text: `${id} ${occupied}/${area.capacity}`,
       title: area.slots.filter(slot => slot.agent_id !== null).map(slot =>
         [slot.channel_id, `第 ${slot.slot + 1} 格`, slot.agent_id].filter(Boolean).join("・")).join("\n") };
   })],
-  ["庇護島", (observation, map) => (map?.pedestrian_network?.refuges ?? []).map(spec => {
+  ["Refuge", (observation, map) => (map?.pedestrian_network?.refuges ?? []).map(spec => {
     const state = refugeState(spec.id, observation, map);
     const full = Number.isFinite(state.capacity) && state.count >= state.capacity;
     return { cls: full ? "red" : state.count ? "amber" : "off",
@@ -1680,7 +1684,7 @@ const STATUS_PROVIDERS = [
       title: [state.on.length ? `島上：${state.on.join("、")}` : null, state.heading.length ? `穿越中前往：${state.heading.join("、")}` : null,
         state.waiting.length ? `等名額：${state.waiting.join("、")}` : null].filter(Boolean).join("\n") };
   })],
-  ["平交道", (observation, map) => (observation.rail_crossings ?? []).map(crossing => {
+  ["Rail crossing", (observation, map) => (observation.rail_crossings ?? []).map(crossing => {
     const spec = map?.rail_crossings?.find(item => item.id === crossing.id);
     return { cls: RAIL_CLASS[crossing.phase] ?? "", text: `${crossing.id}・${RAIL_PHASES[crossing.phase] ?? crossing.phase}`
       + (crossing.train_ids?.length ? `・${crossing.train_ids.join("、")}` : ""),
@@ -1688,17 +1692,17 @@ const STATUS_PROVIDERS = [
         + `・離開 ${tickSeconds(train.exit_tick)}・開放 ${tickSeconds(train.reopen_tick)}`).join("\n")
         + (spec?.approach_speed_mps ? `\n接近速度 ${kmh(spec.approach_speed_mps)}` : "") };
   })],
-  ["單線路段", (observation, map) => (observation.single_lane_sections ?? []).map(state => {
+  ["Single lane", (observation, map) => (observation.single_lane_sections ?? []).map(state => {
     const spec = map?.single_lane_sections?.find(item => item.id === state.id);
     const inside = (observation.agents ?? []).filter(agent => agent.movement_id && spec?.movement_ids?.includes(agent.movement_id)).map(agent => agent.id);
     return { cls: state.permitted_movement_id ? "green" : inside.length ? "yellow" : "off",
-      text: `${state.id} ${state.permitted_movement_id ? `▶ ${state.permitted_movement_id}` : inside.length ? `占用 ${inside.join("、")}` : "空"}`
+      text: `${state.id} ${state.permitted_movement_id ? `▶ ${state.permitted_movement_id}` : inside.length ? `占用 ${inside.join("、")}` : "Empty"}`
         + (state.priority_movement_id ? `・上坡優先 ${state.priority_movement_id}` : ""),
       title: spec ? [`退讓 ${spec.yield_setback_m} m`, `接近 ${spec.approach_distance_m} m`, `出口淨空 ${spec.exit_clearance_m} m`,
         `清空 ${spec.clearance_ticks} 步`, spec.max_convoy_vehicles ? `車隊上限 ${spec.max_convoy_vehicles}` : null, `管制 ${spec.control_source}`]
         .filter(Boolean).join("\n") : "" };
   })],
-  ["道路事故", observation => (observation.road_incidents ?? []).map(incident => {
+  ["Road incident", observation => (observation.road_incidents ?? []).map(incident => {
     const m = incident.measurements ?? {};
     const notes = [m.remaining_width_m !== undefined ? `淨寬 ${m.remaining_width_m} m` : null,
       m.debris_depth_m !== undefined ? `堆積 ${Math.round(m.debris_depth_m * 100)} cm` : null,
@@ -1709,25 +1713,25 @@ const STATUS_PROVIDERS = [
       + (Number.isFinite(incident.speed_limit_mps) ? ` ${kmh(incident.speed_limit_mps)}` : "") + `・${(incident.lane_ids ?? []).join("、")}`,
       title: notes.join("・") };
   })],
-  ["路面", observation => (observation.surface_patches ?? []).map(patch => ({ cls: patch.kind === "water" ? "blue" : "amber",
+  ["Surface", observation => (observation.surface_patches ?? []).map(patch => ({ cls: patch.kind === "water" ? "blue" : "amber",
     text: `${PATCH_KINDS[patch.kind] ?? patch.kind} ${patch.id}・抓地 ${Math.round((patch.grip_scale ?? 1) * 100)}%`,
     title: patch.source_agent_id ? `來源 ${patch.source_agent_id}` : "" }))],
-  ["施工標線", observation => {
+  ["Work zone", observation => {
     const active = observation.active_lane_change_restriction_ids ?? [];
     return active.length ? [{ cls: "amber", text: `施工標線 ${active.length} 段`, title: active.join("\n") }] : [];
   }],
   // Mount status for any sensor type; detection counts for radar only (lidar returns change with every vehicle).
-  ["感測器", observation => (observation.range_measurements ?? []).filter(item => item.type === "radar" || SENSOR_STATUS[item.status]).map(item => {
+  ["Sensor", observation => (observation.range_measurements ?? []).filter(item => item.type === "radar" || SENSOR_STATUS[item.status]).map(item => {
     if (SENSOR_STATUS[item.status]) {
       return { cls: item.status === "mount_damaged" ? "red" : "off", text: `${item.sensor_id} ${SENSOR_STATUS[item.status]}`,
-        title: item.status === "mount_damaged" ? "安裝零件受損，量測不可用" : "載具不在場或不能取樣" };
+        title: item.status === "mount_damaged" ? "Damaged mount" : "Vehicle unavailable" };
     }
     const count = item.detections?.length ?? 0;
     const attenuation = Math.max(0, ...(item.detections ?? []).map(d => d.rain_attenuation_db ?? 0));
-    return { cls: count ? "violet" : "red", text: `${item.sensor_id} ${count ? `${count} 目標` : "0 回波"}`,
+    return { cls: count ? "violet" : "red", text: `${item.sensor_id} ${count ? `${count} 目標` : "No echoes"}`,
       title: count ? `雨衰 ${attenuation.toFixed(2)} dB` : (observation.weather?.ambient?.condition ?? "") };
   })],
-  ["視線", observation => (observation.driver_visibility ?? []).flatMap(view => {
+  ["Line of sight", observation => (observation.driver_visibility ?? []).flatMap(view => {
     if (view.status !== "ok") return [{ cls: "off", text: `${who(view.agent_id ?? view.observer_id)} ${VISIBILITY_STATUS[view.status] ?? view.status}` }];
     return (view.targets ?? []).map(target => ({
       cls: { visible: "green", attenuated: "amber", occluded: "red" }[target.status] ?? "off",
@@ -1749,7 +1753,7 @@ function renderSignals() {
   for (const [group, provider] of STATUS_PROVIDERS) {
     const chips = provider(observation, map);
     if (!chips.length) continue;
-    if (nodes.length || group !== "號誌") nodes.push(el("span", { class: "group", text: group }));
+    if (nodes.length || group !== "Signals") nodes.push(el("span", { class: "group", text: group }));
     const said = names();
     for (const chip of chips.slice(0, 120)) {
       const text = said.plain(chip.text);
@@ -1757,7 +1761,7 @@ function renderSignals() {
     }
     if (chips.length > 120) nodes.push(el("span", { class: "hint", text: `另有 ${chips.length - 120} 組` }));
   }
-  host.replaceChildren(...(nodes.length ? nodes : [el("span", { class: "hint", text: "這個場景沒有號誌或管制設施。" })]));
+  host.replaceChildren(...(nodes.length ? nodes : [el("span", { class: "hint", text: "No signals in this scene." })]));
 }
 
 function focusEvent(event, target = {}) {
@@ -1930,8 +1934,8 @@ function frame(now) {
           // Its vehicles' meshes are fetched meanwhile, so that the first picture has them.
           const step = coming && readStep(coming, renderer.wantMeshes?.(sample.scene, bodiesOf(sample.observation)) !== false, performance.now());
           if (step === "wait") {
-            sceneryStatus("建立實景中…");
-            $("#lookLoading").textContent = "準備畫面：讀取周圍街景…";
+            sceneryStatus("Building scenery…");
+            $("#lookLoading").textContent = "Reading scene…";
             $("#lookLoading").hidden = !display.realism;
             requestAnimationFrame(frame);
             return;
@@ -1978,7 +1982,7 @@ function frame(now) {
         } else if (app.scenery.pending) applyScenery(app.scenery.pending);
         else if (app.scenery.data && originKey !== app.scenery.origin) {
           if (originKey && app.scenery.path) applyScenery(app.scenery.path);
-          else { renderer.setScenery?.(null); app.scenery.data = null; app.scenery.origin = null; sceneryStatus("場景已變更，實景已移除。"); }
+          else { renderer.setScenery?.(null); app.scenery.data = null; app.scenery.origin = null; sceneryStatus("Scene changed. Scenery removed."); }
         }
       }
       if (source.follow) {
@@ -2061,12 +2065,12 @@ function updateDrivingHud(focus, path) {
   $("#drivingHud").hidden = !mode;
   if (!mode) return;
   const speed = focus?.speed ?? focus?.speed_mps;
-  const label = path ? PATH_LABELS[path.kind] : focus ? "目前沒有引導線" : "";
+  const label = path ? PATH_LABELS[path.kind] : focus ? "No guidance" : "";
   const fields = [
     ["#drivingMode", mode],
     ["#drivingSpeed", String(speedNumber(speed, renderer.country) ?? "—")],
     ["#drivingUnit", speedUnit(renderer.country)],
-    ["#drivingTarget", !focus ? "等待車輛進入場景" : names().call(focus.id, typeLabel(focus, "車輛"))],
+    ["#drivingTarget", !focus ? "Waiting for vehicles" : names().call(focus.id, typeLabel(focus, "Vehicles"))],
     ["#drivingPath", label],
   ];
   for (const [selector, value] of fields) {
@@ -2089,7 +2093,7 @@ function updateOverlay(agents) {
     label.hidden = false;
     label.style.left = `${point[0]}px`;
     label.style.top = `${point[1]}px`;
-    label.textContent = `${agent.objectId ? OBJECT_KINDS[agent.objectKind] ?? "物件" : names().call(agent.id, typeLabel(agent, "車輛"))}・${speedText(agent.speed, renderer.country)}`;
+    label.textContent = `${agent.objectId ? OBJECT_KINDS[agent.objectKind] ?? "Object" : names().call(agent.id, typeLabel(agent, "Vehicles"))}・${speedText(agent.speed, renderer.country)}`;
   } else label.hidden = true;
   const metersPerPixel = renderer.metersPerPixel();
   const bar = $("#scaleBar");
@@ -2113,8 +2117,8 @@ function updateUi() {
   if (play.dataset.state !== String(playing)) {
     play.dataset.state = String(playing);
     play.innerHTML = iconSvg(playing ? "pause" : "play");
-    play.title = playing ? "暫停（空白鍵）" : "播放（空白鍵）";
-    play.setAttribute("aria-label", playing ? "暫停" : "播放");
+    play.title = playing ? "Pause (Space)" : "Play (Space)";
+    play.setAttribute("aria-label", playing ? "Pause" : "Play");
   }
   if (!source) {
     $("#hud").replaceChildren(el("div", { class: "hud-debug", text: `${fps} fps` }));
@@ -2134,11 +2138,11 @@ function updateUi() {
   $("#timeLabel").textContent = `${(time - offset).toFixed(1)} s${source.capabilities.seek ? ` / ${(end - offset).toFixed(1)} s` : ""}`;
   const review = source.kind === "sandbox" && source.review;
   $("#liveButton").hidden = !review;
-  $("#reviewLabel").textContent = review ? "回看錄製內容（按「回到即時」繼續）"
-    : source.kind === "sandbox" ? (source.perf?.runUntil ? `快轉至 ${source.perf.runUntil.toFixed(0)} s` : playing ? "即時模擬中" : "已暫停")
-      : source.kind === "replay" ? "重播檔（可拖曳時間軸）"
-      : source.kind === "place-live" ? (playing ? "接續模擬中" : "接續模擬・已暫停")
-      : source.kind === "place-drive" ? (source.status === "done" ? "駕駛結束" : playing ? "手動駕駛中" : "手動駕駛・已暫停") : "核心即時";
+  $("#reviewLabel").textContent = review ? "Reviewing recorded frames"
+    : source.kind === "sandbox" ? (source.perf?.runUntil ? `快轉至 ${source.perf.runUntil.toFixed(0)} s` : playing ? "Live simulation" : "Paused")
+      : source.kind === "replay" ? "Replay · Drag to seek"
+      : source.kind === "place-live" ? (playing ? "Continuing" : "Continuation paused")
+      : source.kind === "place-drive" ? (source.status === "done" ? "Drive ended" : playing ? "Driving" : "Driving paused") : "Live core";
   const perf = source.perf;
   const lines = [`${fps} fps・解析度 ${(stats.scale * 100).toFixed(0)}%`,
     `物件 ${stats.agents}（細 ${stats.drawn - stats.proxies}・簡 ${stats.proxies}・略 ${stats.culled}）`];
@@ -2146,28 +2150,28 @@ function updateUi() {
   let behindNote = null;
   if (!perf) {
     $("#perfDetail").replaceChildren(...[
-      ["畫面", `${fps} fps・解析度 ${(stats.scale * 100).toFixed(0)}%`], ["繪製", `細 ${stats.drawn - stats.proxies}・簡 ${stats.proxies}・略 ${stats.culled}`],
+      ["Display", `${fps} fps・解析度 ${(stats.scale * 100).toFixed(0)}%`], ["Render", `細 ${stats.drawn - stats.proxies}・簡 ${stats.proxies}・略 ${stats.culled}`],
     ].flatMap(([key, value]) => [el("span", { text: key }), el("b", { text: value })]));
   }
   if (perf) {
-    const target = perf.rate === "max" || perf.runUntil ? "全速" : `×${perf.rate}`;
+    const target = perf.rate === "max" || perf.runUntil ? "Max" : `×${perf.rate}`;
     const achieved = `×${perf.achieved.toFixed(perf.achieved < 10 ? 1 : 0)}`;
-    lines.unshift(`模擬 ${target}・實際 ${achieved}・每步 ${perf.stepMs.toFixed(2)} ms`);
-    if (perf.behind) behindNote = "⚠ 電腦算不過來，模擬比設定的速度慢";
-    summary = perf.rate === "max" || perf.runUntil ? "速度 全速" : `速度 ${perf.rate}×`;
+    lines.unshift(`Target ${target} · Actual ${achieved} · Step ${perf.stepMs.toFixed(2)} ms`);
+    if (perf.behind) behindNote = "Below target";
+    summary = perf.rate === "max" || perf.runUntil ? "Maximum speed" : `Speed ${perf.rate}×`;
     if (perf.behind) summary += `（實際 ${perf.achieved.toFixed(perf.achieved < 10 ? 1 : 0)}×）`;
     $("#perfDetail").replaceChildren(...[
-      ["模擬時間", `${perf.simTime.toFixed(1)} s`], ["目標速率", target], ["實際速率", achieved], ["每步運算", `${perf.stepMs.toFixed(2)} ms`],
-      ["錄製", `${perf.recordFrames} 幀・${perf.recordMB.toFixed(1)} MB`], ["錄製範圍", `${perf.recordedFrom.toFixed(1)}～${perf.recordedTo.toFixed(1)} s`],
-      ["畫面", `${fps} fps・解析度 ${(stats.scale * 100).toFixed(0)}%`], ["繪製", `細 ${stats.drawn - stats.proxies}・簡 ${stats.proxies}・略 ${stats.culled}`],
+      ["Simulation time", `${perf.simTime.toFixed(1)} s`], ["Target rate", target], ["Actual rate", achieved], ["Step time", `${perf.stepMs.toFixed(2)} ms`],
+      ["Recording", `${perf.recordFrames} frames・${perf.recordMB.toFixed(1)} MB`], ["Recorded range", `${perf.recordedFrom.toFixed(1)}～${perf.recordedTo.toFixed(1)} s`],
+      ["Display", `${fps} fps・解析度 ${(stats.scale * 100).toFixed(0)}%`], ["Render", `細 ${stats.drawn - stats.proxies}・簡 ${stats.proxies}・略 ${stats.culled}`],
     ].flatMap(([key, value]) => [el("span", { text: key }), el("b", { text: value })]));
   }
   // The numbers (fps, step time, object counts) stay in the page but are only shown with the 「顯示效能與除錯資訊」 option; a
   // slow-machine warning is always visible. Tests and the 顯示 tab read the same text.
   $("#hud").replaceChildren(...lines.map(line => el("div", { class: "hud-debug", text: line })), ...(behindNote ? [el("div", { class: "warn", text: behindNote })] : []));
   // Meshes, textures and surroundings arrive after the scene: say so while the realistic view is still filling in.
-  const coming = { houses: "準備畫面：遠處的房子陸續補上…", ground: "準備畫面：整理路邊的地面…", signs: "準備畫面：放上路牌與招牌…" }[renderer.finishingWhat];
-  $("#lookLoading").textContent = app.scenery.loading || app.scenery.pending ? "準備畫面：建立周圍街景…" : coming ?? "準備畫面：載入模型與貼圖…";
+  const coming = { houses: "Building skyline…", ground: "Preparing ground…", signs: "Adding signs…" }[renderer.finishingWhat];
+  $("#lookLoading").textContent = app.scenery.loading || app.scenery.pending ? "Building scene…" : coming ?? "Loading assets…";
   $("#lookLoading").hidden = !display.realism || (meshesSettled && !app.scenery.loading && !app.scenery.pending && !renderer.finishing && renderer.surfaces?.state !== "loading" && !stats.awaited);
   if (display.showDebug) summary = summary ? `${summary}・${fps} fps` : `${fps} fps`;
   const pill = $("#perfSummary");
@@ -2200,7 +2204,7 @@ const core = new CorePanel($("#coreHost"), {
   onConnection: ok => {
     if (!app.serverAvailable) return;
     const status = $("#serverStatus");
-    status.textContent = ok ? "服務：已連線" : "服務：連線中斷（重試中）";
+    status.textContent = ok ? "Connected" : "Disconnected";
     status.className = `pill ${ok ? "ok" : "warn"}`; // on a phone only the warning is shown
   },
   onShowTemplates: () => layout.selectTab("scenes", { focus: true }),
@@ -2218,7 +2222,7 @@ app.mapHome = createMapHome({
   },
   onOpenRun: (name, osm) => openRun(name, osm),
   onFramePlace(place) {
-    if (!app.regionPanel) return "框選地圖需要本機 Studio 服務，請在服務連線後再試。";
+    if (!app.regionPanel) return "Map selection requires the local server.";
     return app.regionPanel.openPlace(place);
   },
   onOpenSite(options) {
@@ -2235,7 +2239,7 @@ app.mapHome = createMapHome({
     return details;
   },
   examples: () => library.items(),
-  onOpenExample: (id, options) => { layout.selectTab("scenes"); if (!library.launch(id, options)) toast("找不到這個範例。", true); },
+  onOpenExample: (id, options) => { layout.selectTab("scenes"); if (!library.launch(id, options)) toast("Example unavailable.", true); },
   runLabel: runDisplayTitle, toast, staticSite,
 });
 app.modalSurface = () => app.mapHome.isOpen() || layout.covered;
@@ -2243,7 +2247,7 @@ app.modalSurface = () => app.mapHome.isOpen() || layout.covered;
 // 怎麼用 on the start page: text steps plus the optional clips in media/. The open state is remembered; the help card links here.
 const HOWTO_KEY = "junction-studio.howto-closed";
 const howtoBox = $("#homeHowtoBox");
-try { howtoBox.open = localStorage.getItem(HOWTO_KEY) !== "1"; } catch { /* storage blocked: stays open */ }
+try { howtoBox.open = localStorage.getItem(HOWTO_KEY) === "0"; } catch { /* storage blocked: stays open */ }
 howtoBox.addEventListener("toggle", () => { try { localStorage.setItem(HOWTO_KEY, howtoBox.open ? "0" : "1"); } catch { /* not remembered */ } });
 mountHowto($("#homeHowto"), staticSite ? { steps: STATIC_HOWTO_STEPS } : {}).catch(error => console.warn("how-to clips unavailable", error));
 $("#helpHowto").addEventListener("click", () => {
@@ -2287,7 +2291,7 @@ function enableRegionMap(entry) {
       $(".layout").classList.toggle("is-region-map", open);
       $("#viewport").hidden = $("#workspaceTransport").hidden = open;
       toggle.setAttribute("aria-pressed", String(open));
-      toggle.textContent = open ? "框選地圖" : "回到框選地圖";
+      toggle.textContent = open ? "Select region" : "Back to region";
       toggle.setAttribute("aria-label", toggle.textContent);
       if (!open) {
         if (document.body.classList.contains("is-start")) $("#openWorld").focus();
@@ -2320,7 +2324,7 @@ function enableBuilder() {
           $(".layout").classList.toggle("is-builder", open);
           $("#viewport").hidden = $("#workspaceTransport").hidden = open;
           toggle.setAttribute("aria-pressed", String(open));
-          label(open || !panel?.hasContent() ? "自己畫路" : "回到編輯");
+          label(open || !panel?.hasContent() ? "Draw roads" : "Back to editor");
           if (!open) { focusEntry(toggle, "roads"); refreshCustomScenarios(); }
         },
         // The run just finished: refresh the run list first so the replay opens with its readable title (the C++ tag).
@@ -2394,7 +2398,7 @@ if (app.source) core.setSource(app.source.kind, $("#sourceName").textContent);
 (staticSite ? Promise.resolve(false) : core.init()).then(available => {
   app.serverAvailable = available;
   const status = $("#serverStatus");
-  status.textContent = staticSite ? "靜態版（沙盒與本機重播）" : available ? "服務：已連線" : "服務：未啟動（沙盒需要服務；只能開啟本機檔案）";
+  status.textContent = staticSite ? "Web Studio · R7" : available ? "Connected" : "Server offline";
   status.className = `pill ${available ? "ok" : "muted"}`;
   // A static export has no server, so the tab stays hidden; init() also answers false when the server is down.
   (staticSite || !available ? Promise.resolve(false) : experiments.init()).then(shown => {
@@ -2426,7 +2430,7 @@ if (app.source) core.setSource(app.source.kind, $("#sourceName").textContent);
 async function startStaticSite() {
   hideServerScreens();
   // The trays' own note points at 「找場景」, which the static site does not have.
-  tools.replayNote = "重播不能改規則。可以改規則的是標示「JavaScript 沙盒」的場景（早期引擎，結果和 C++ 核心不同）。";
+  tools.replayNote = "Replay · Rules locked";
   staticUi.engineNote = mountEngineNote($("#viewport"));
   staticUi.mechanics = mountMechanicsButton($(".transport-tools"), { getSource: () => app.source, onOpen: () => mechanicsPanel.show() });
   const rows = await loadRecordings();

@@ -85,8 +85,8 @@ export function incidentTracker(events) {
 
 // Design figures a hotspot's place is held against are in the country files (countries/, `guide`). All read in the documents
 // named; where a country has none, "assumed".
-export const HOTSPOT_NOTE = "熱點只是「路口設計、圖資匯入或駕駛模型可能有問題」的線索。它不代表現實中這個地點危險，也不能和實地資料比對相符或不符：實地取樣很可能剛好沒有拍到事故。";
-const TYPE_TEXT = { rear_end: "追撞", side: "側撞（同向）", turning_across: "轉彎或橫向交會", motorcycle_beside_car: "機車與汽車並行擦撞", person: "撞到行人或倒地騎士" };
+export const HOTSPOT_NOTE = "Simulated hotspots can reveal issues with geometry, map import or driver behaviour. They cannot establish real crash risk. Field samples may miss incidents.";
+const TYPE_TEXT = { rear_end: "Rear-end", side: "Side impact", turning_across: "Turning or crossing", motorcycle_beside_car: "Motorcycle sideswipe", person: "Pedestrian or fallen rider impact" };
 export const contactTypeText = type => TYPE_TEXT[type] ?? type;
 
 // Two-sided 95 % limits of a Poisson count (exact, by bisection on the distribution function).
@@ -236,12 +236,12 @@ export function hotspotGeometry(map, spots) {
     if (!lane) return { spot };
     const width = Math.min(lane.width_m ?? Infinity, next?.width_m ?? Infinity);
     const minimum = lane.source_highway === "service" ? guide.service_width_m : guide.lane_width_m;
-    if (width < minimum) findings.push(`車道寬 ${width.toFixed(2)} m 小於 ${minimum} m（${guide.width_cite}）`);
-    const row = { spot, kind: movement ? "路口動線" : "車道", road: lane.source_name ?? lane.source_highway ?? null,
-      lane_width_m: Number.isFinite(width) ? width : null, width_source: lane.design_offset_m === undefined ? "匯入器假設" : "圖資",
+    if (width < minimum) findings.push(`Lane width ${width.toFixed(2)} m 小於 ${minimum} m（${guide.width_cite}）`);
+    const row = { spot, kind: movement ? "Junction movement" : "Lane", road: lane.source_name ?? lane.source_highway ?? null,
+      lane_width_m: Number.isFinite(width) ? width : null, width_source: lane.design_offset_m === undefined ? "import estimate" : "Map data",
       turn_radius_m: movement?.curve_min_radius_m ?? null,
       lanes_here: lane.source_lane_count ?? null, lanes_after: next?.source_lane_count ?? null,
-      length_to_next_junction_m: Math.round(lengthOf((next ?? lane).centerline_m)), sight: "未計算（交通圖資沒有遮蔽物）" };
+      length_to_next_junction_m: Math.round(lengthOf((next ?? lane).centerline_m)), sight: "未計算（交通Map data沒有遮蔽物）" };
     if (row.lanes_after !== null && row.lanes_after < row.lanes_here) row.lane_drop = true;
     if (row.turn_radius_m !== null && row.turn_radius_m < CAR_RADIUS_M) findings.push(`動線最小半徑 ${row.turn_radius_m.toFixed(1)} m，小於小客車走得出的 ${CAR_RADIUS_M} m：匯入的幾何可能有問題`);
     if (row.length_to_next_junction_m < SHORT_PIECE_M) findings.push(`下游路段只有 ${row.length_to_next_junction_m} m 就到下一個節點：可能是匯入把路口切得太碎`);
@@ -251,8 +251,8 @@ export function hotspotGeometry(map, spots) {
       const need = (lengthOf(movement.path_m) + 6) / (lane.source_speed_mps ?? 50 / 3.6);
       row.all_red_s = timing.all_red_s;
       row.clearance_needed_s = Math.round(need * 10) / 10;
-      if (crossing && need > timing.all_red_s + 0.5) findings.push(`全紅 ${timing.all_red_s} 秒短於清道所需約 ${row.clearance_needed_s} 秒（ITE 公式 (W+L)/V）。時制是匯入器假設的，屬匯入問題，不是現場設計`);
-    } else if (movement) row.control = "無號誌";
+      if (crossing && need > timing.all_red_s + 0.5) findings.push(`全紅 ${timing.all_red_s} 秒短於清道所需約 ${row.clearance_needed_s} 秒（ITE 公式 (W+L)/V）。時制是import estimate的，屬匯入問題，不是現場設計`);
+    } else if (movement) row.control = "Unsignalised";
     return row;
   });
   const paths = spots.map(spot => movements.get(spot)?.path_m);
@@ -263,7 +263,7 @@ export function hotspotGeometry(map, spots) {
     if (meet && angle !== null && angle > 10 && angle < guide.angle_deg) findings.push(`兩動線交角約 ${angle} 度，小於 ${guide.angle_deg} 度（${guide.angle_cite}）`);
   }
   return { country: timing.country ?? null, spots: rows, conflict_angle_deg: angle,
-    findings: findings.length ? [...new Set(findings)] : ["沒有發現超出規範的項目：優先懷疑駕駛模型或匯入器"] };
+    findings: findings.length ? [...new Set(findings)] : ["No design threshold exceeded. Check driver behaviour and map import."] };
 }
 
 /** Contacts grouped by the pair of places the two came from, over several runs; rate per 1,000 vehicles through those places. */

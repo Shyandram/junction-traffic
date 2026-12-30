@@ -126,31 +126,31 @@ export function createMapHome({ root, start, layout, hide = [], beforeOpen = () 
   const status = el("div", { class: "map-sr", role: "status", "aria-live": "polite" });
   const say = text => { status.textContent = ""; status.textContent = text; };
   const announcer = () => { let last = null; return state => { if (state.zoom !== last) { last = state.zoom; say(`縮放 ${state.zoom}`); } }; };
-  const search = el("input", { type: "search", id: "mapSearch", placeholder: "搜尋城市或地點", "aria-label": "搜尋城市或地點（按 Enter 查詢地名）", autocomplete: "off", maxlength: "200" });
-  const searchButton = el("button", { type: "submit", text: "查詢", title: "查詢地名（也可以按 Enter）" });
-  const basemap = el("button", { type: "button", id: "mapBasemap", "aria-pressed": "true", title: "開關地圖底圖（道路與地名）", text: "底圖" });
-  const night = el("button", { type: "button", id: "mapTheme", "aria-pressed": String(themeName === "night"), title: "夜間配色", text: "夜間" });
-  const modeSwitch = el("button", { type: "button", id: "mapSwitch", text: "範例地圖" });
-  const badge = el("span", { class: "map-badge", id: "mapBadge", role: "note", hidden: true, title: "範例地圖上方塊的位置只是示意排列，不是真實地點。", text: "示意位置" });
-  const back = el("button", { type: "button", id: "mapBack", class: "map-back", text: "← 起始頁" });
-  const zoomIn = el("button", { type: "button", "aria-label": "放大", text: "+" });
-  const zoomOut = el("button", { type: "button", "aria-label": "縮小", text: "−" });
+  const search = el("input", { type: "search", id: "mapSearch", placeholder: "City or place", "aria-label": "Search for a city or place", autocomplete: "off", maxlength: "200" });
+  const searchButton = el("button", { type: "submit", text: "Search", title: "Search place names (Enter)" });
+  const basemap = el("button", { type: "button", id: "mapBasemap", "aria-pressed": "true", title: "Toggle map tiles", text: "Base map" });
+  const night = el("button", { type: "button", id: "mapTheme", "aria-pressed": String(themeName === "night"), title: "Dark theme", text: "Night" });
+  const modeSwitch = el("button", { type: "button", id: "mapSwitch", text: "Scenario map" });
+  const badge = el("span", { class: "map-badge", id: "mapBadge", role: "note", hidden: true, title: "Locations on this diagram are illustrative", text: "Illustrative layout" });
+  const back = el("button", { type: "button", id: "mapBack", class: "map-back", text: "← Home" });
+  const zoomIn = el("button", { type: "button", "aria-label": "Zoom in", text: "+" });
+  const zoomOut = el("button", { type: "button", "aria-label": "Zoom out", text: "−" });
   const bar = el("header", { class: "map-bar" }, back, modeSwitch,
     el("form", { class: "map-search", role: "search" }, search, searchButton), badge, basemap, night, el("div", { class: "map-zoom" }, zoomIn, zoomOut));
   const listHost = el("ul", { class: "map-list-items" });
-  const listHint = el("p", { class: "map-list-hint", hidden: true, text: "點清單可直接開啟範例，標示「查看型式」的項目只提供說明。點地圖方塊可先看說明。" });
-  const listTitle = el("h2", { text: "地點清單" });
-  const list = el("nav", { class: "map-list", "aria-label": "地點清單" }, listTitle, listHint, listHost);
+  const listHint = el("p", { class: "map-list-hint", hidden: true, text: "Select a scenario to start" });
+  const listTitle = el("h2", { text: "Locations" });
+  const list = el("nav", { class: "map-list", "aria-label": "Locations" }, listTitle, listHint, listHost);
   const stage = el("div", { class: "map-stage" });
   const notice = el("p", { class: "map-notice", role: "note", hidden: true });
   const attribution = el("p", { class: "map-attribution" },
     el("a", { href: COPYRIGHT, target: "_blank", rel: "noopener noreferrer", text: "© OpenStreetMap contributors" }), " · ",
-    el("a", { href: FIX_THE_MAP, target: "_blank", rel: "noopener noreferrer", text: "回報地圖問題" }));
+    el("a", { href: FIX_THE_MAP, target: "_blank", rel: "noopener noreferrer", text: "Report a map issue" }));
   const sheetTitle = el("h2", { id: "mapSheetTitle", tabindex: "-1" });
   const sheetBody = el("div", { class: "map-sheet-body" });
   const sheet = el("aside", { class: "map-sheet", role: "complementary", "aria-labelledby": "mapSheetTitle", hidden: true },
-    el("button", { type: "button", class: "map-sheet-close", "aria-label": "關閉側欄", text: "×" }), sheetTitle, sheetBody);
-  const keys = el("p", { id: "mapKeys", class: "map-sr", text: "方向鍵平移，加號與減號縮放，Tab 移到地圖上的按鈕，Enter 開啟側欄，Escape 關閉側欄。也可以用左側的清單瀏覽。" });
+    el("button", { type: "button", class: "map-sheet-close", "aria-label": "Close sidebar", text: "×" }), sheetTitle, sheetBody);
+  const keys = el("p", { id: "mapKeys", class: "map-sr", text: "Arrow keys to pan, plus and minus to zoom" });
   root.append(bar, list, stage, notice, attribution, sheet, keys, status);
 
   function renderList() {
@@ -158,10 +158,10 @@ export function createMapHome({ root, start, layout, hide = [], beforeOpen = () 
     listHint.hidden = mode !== "atlas";
     if (mode === "atlas") return renderExamples(query);
     const shown = query ? searchPlaces(places, query) : pinOrder(places);
-    listHost.replaceChildren(...shown.map(place => item(place, place.snapshots.length ? "" : "僅圖釘")),
-      ...(results.length ? [el("li", { class: "map-list-heading", text: "搜尋結果" }), ...pinOrder(results).map(result => item(result, ""))] : []));
+    listHost.replaceChildren(...shown.map(place => item(place, place.snapshots.length ? "" : "Pins only")),
+      ...(results.length ? [el("li", { class: "map-list-heading", text: "Results" }), ...pinOrder(results).map(result => item(result, ""))] : []));
     if (searchMessage || (query && !shown.length && !results.length)) {
-      listHost.prepend(el("li", { class: "map-list-empty", text: searchMessage || "本機清單沒有符合的地點。按 Enter 查詢地名。" }));
+      listHost.prepend(el("li", { class: "map-list-empty", text: searchMessage || "No matches in the local catalogue." }));
     }
   }
   function item(place, tag) {
@@ -174,9 +174,9 @@ export function createMapHome({ root, start, layout, hide = [], beforeOpen = () 
   function exampleItem(example) {
     const infoOnly = example.kind === "interchange" && !example.runnable;
     const button = el("button", { type: "button", dataset: { id: example.id } }, el("span", { text: example.label }),
-      example.kind === "interchange" && el("small", { text: infoOnly ? "查看型式" : statusText(example.status) }));
+      example.kind === "interchange" && el("small", { text: infoOnly ? "Preview" : statusText(example.status) }));
     // One click starts an example that can run; an interchange type nothing can run opens the sheet, which says why.
-    const action = infoOnly ? "查看型式（僅提供說明）" : example.kind === "recording" ? "播放預錄重播" : "點一下開始模擬";
+    const action = infoOnly ? "Preview only" : example.kind === "recording" ? "Play recording" : "Start simulation";
     button.title = example.description ? `${example.description}\n${action}` : action;
     button.addEventListener("click", () => {
       if (infoOnly) selectExample(example, button);
@@ -190,7 +190,7 @@ export function createMapHome({ root, start, layout, hide = [], beforeOpen = () 
     const all = staticSite ? [...new Set(items.map(item => item.group))].flatMap(group => items.filter(item => item.group === group)) : items;
     if (query) {
       const found = atlasSearch(all, query);
-      listHost.replaceChildren(...(found.length ? found.map(exampleItem) : [el("li", { class: "map-list-empty", text: "沒有符合的範例。" })]));
+      listHost.replaceChildren(...(found.length ? found.map(exampleItem) : [el("li", { class: "map-list-empty", text: "No matching scenarios." })]));
       return;
     }
     const rows = [];
@@ -218,10 +218,10 @@ export function createMapHome({ root, start, layout, hide = [], beforeOpen = () 
     say(message);
   }
   function showSheet(place, from) {
-    const lines = [...row("座標", coordinates(place))];
+    const lines = [...row("Coordinates", coordinates(place))];
     if (place.kind === "result") {
-      const frame = el("button", { type: "button", class: "primary", text: "在此框選地圖" });
-      const hint = el("p", { class: "map-hint", role: "status", text: "選好範圍後，可先預覽路網，再開始模擬。" });
+      const frame = el("button", { type: "button", class: "primary", text: "Select region here" });
+      const hint = el("p", { class: "map-hint", role: "status", text: "Choose an area to preview the road network." });
       frame.addEventListener("click", () => {
         const error = onFramePlace({ label: place.name, lat: place.lat, lon: place.lon, bounds: place.bounds });
         if (error) hint.textContent = error;
@@ -229,20 +229,20 @@ export function createMapHome({ root, start, layout, hide = [], beforeOpen = () 
       return revealSheet(place.id, place.name, [el("dl", {}, ...lines), frame, hint], from,
         `${place.name}，座標 ${coordinates(place)}`);
     }
-    if (place.coordinate.approx) lines.push(...row("座標說明", "快照範圍（bbox）的中心，不是路口的量測位置"));
-    if (place.halfSizeM) lines.push(...row("半寬", distanceText(place.halfSizeM, place.country)));
-    if (footprintBox(place)) lines.push(...row("可模擬範圍", `${place.bounds ? "固定的矩形範圍" : `以座標為中心、半寬 ${distanceText(place.halfSizeM, place.country)}的方框`}（縮放 ${FOOTPRINT_MIN_ZOOM} 起畫在地圖上）`));
-    lines.push(...row("授權", `${place.license}・${place.attribution}`));
+    if (place.coordinate.approx) lines.push(...row("Coordinate details", "Snapshot bounds"));
+    if (place.halfSizeM) lines.push(...row("Half-width", distanceText(place.halfSizeM, place.country)));
+    if (footprintBox(place)) lines.push(...row("Simulation area", `${place.bounds ? "Fixed rectangle" : `以座標為中心、半寬 ${distanceText(place.halfSizeM, place.country)}的方框`}（縮放 ${FOOTPRINT_MIN_ZOOM} 起畫在地圖上）`));
+    lines.push(...row("Licence", `${place.license}・${place.attribution}`));
     const opens = place.snapshots.map(snapshot => {
       const present = availability?.get(snapshot.path) === true;
       const button = el("button", { type: "button", class: "primary", disabled: !present,
-        text: place.snapshots.length > 1 ? `開啟（${snapshot.label}）` : "開啟" });
+        text: place.snapshots.length > 1 ? `開啟（${snapshot.label}）` : "Open" });
       button.addEventListener("click", () => openSite(place, snapshot));
       return button;
     });
-    const reason = !place.snapshots.length ? "這個地點只有軸線或進路子集，沒有完整路網快照，只能看圖釘。"
-      : availability === null ? "需要啟動 studio 服務才能開啟。"
-        : place.snapshots.some(snapshot => availability.get(snapshot.path) !== true) ? "快照檔不存在於這個工作區。" : "";
+    const reason = !place.snapshots.length ? "This location only has a road alignment or reference."
+      : availability === null ? "Start the Studio server."
+        : place.snapshots.some(snapshot => availability.get(snapshot.path) !== true) ? "Snapshot unavailable." : "";
     const runs = placeRuns(place);
     const runNodes = runs.length ? [el("h3", { text: `已存的執行（${runs.length}）` }), el("ul", { class: "map-runs" }, ...runs.map(run => {
       const button = el("button", { type: "button", dataset: { runName: run.name }, text: runLabel(run) });
@@ -251,7 +251,7 @@ export function createMapHome({ root, start, layout, hide = [], beforeOpen = () 
     }))] : [];
     revealSheet(place.id, place.name, [el("p", { text: place.summary, title: place.code }), el("dl", {}, ...lines),
       ...(place.notes ? [el("p", { class: "map-hint", text: place.notes })] : []),
-      el("div", { class: "map-sheet-actions" }, ...(opens.length ? opens : [el("button", { type: "button", class: "primary", disabled: true, text: "開啟" })])),
+      el("div", { class: "map-sheet-actions" }, ...(opens.length ? opens : [el("button", { type: "button", class: "primary", disabled: true, text: "Open" })])),
       ...(reason ? [el("p", { class: "map-hint", text: reason })] : []), ...runNodes], from, `${place.name}，座標 ${coordinates(place)}`);
   }
   function showExampleSheet(example, from) {
@@ -291,7 +291,7 @@ export function createMapHome({ root, start, layout, hide = [], beforeOpen = () 
     const opened = onOpenSite({ site: `${place.lat},${place.lon}`, osm: snapshot.path, ...(place.bounds ? { bounds: place.bounds } : { half: place.halfSizeM }), drivingSide: place.drivingSide });
     if (!opened) {
       leaveStart(wasWorkbench);
-      return toast("無法開啟：選址表單還沒準備好（需要 studio 服務與核心）。", true);
+      return toast("Location form unavailable.", true);
     }
     setOpen(false);
   }
@@ -373,7 +373,7 @@ export function createMapHome({ root, start, layout, hide = [], beforeOpen = () 
     saveTheme(themeName, browserStorage());
     night.setAttribute("aria-pressed", String(themeName === "night"));
     syncTheme();
-    say(themeName === "night" ? "夜間配色" : "淺色配色");
+    say(themeName === "night" ? "Dark theme" : "Light theme");
   });
 
   function setMode(next) {
@@ -383,15 +383,15 @@ export function createMapHome({ root, start, layout, hide = [], beforeOpen = () 
     mode = next;
     const isAtlas = mode === "atlas";
     root.dataset.mode = mode;
-    root.setAttribute("aria-label", isAtlas ? "範例地圖" : "世界地圖");
+    root.setAttribute("aria-label", isAtlas ? "Scenario map" : "World map");
     badge.hidden = !isAtlas;
     basemap.hidden = night.hidden = isAtlas;
     notice.hidden = isAtlas || !notice.textContent;
-    modeSwitch.textContent = isAtlas ? "世界地圖" : "範例地圖";
-    listTitle.textContent = isAtlas ? "範例清單" : "地點清單";
-    list.setAttribute("aria-label", isAtlas ? "範例清單" : "地點清單");
-    search.placeholder = isAtlas ? "搜尋範例" : "搜尋城市或地點";
-    search.setAttribute("aria-label", isAtlas ? "搜尋範例（本機清單）" : "搜尋城市或地點（按 Enter 查詢地名）");
+    modeSwitch.textContent = isAtlas ? "World map" : "Scenario map";
+    listTitle.textContent = isAtlas ? "Scenario list" : "Locations";
+    list.setAttribute("aria-label", isAtlas ? "Scenario list" : "Locations");
+    search.placeholder = isAtlas ? "Search scenarios" : "City or place";
+    search.setAttribute("aria-label", isAtlas ? "Search local scenarios" : "Search for a city or place");
     search.value = "";
     if (view) view.element.hidden = isAtlas;
     if (atlas) atlas.element.hidden = !isAtlas;
@@ -409,7 +409,7 @@ export function createMapHome({ root, start, layout, hide = [], beforeOpen = () 
       atlas.view.setActive(true);
       if (!atlasFitted) { atlasFitted = true; const rect = node => node.getBoundingClientRect(), box = rect(stage), relative = node => { const r = rect(node); return { left: r.left - box.left, top: r.top - box.top, right: r.right - box.left, bottom: r.bottom - box.top }; };
         atlas.fit(visibleArea({ left: 0, top: 0, right: box.width, bottom: box.height }, { bar: relative(bar), list: relative(list), narrow: matchMedia("(max-width: 860px)").matches }), box); }
-      say(`範例地圖：示意位置，${atlas.items().length} 個範例`);
+      say(`Scenario map · Illustrative layout · ${atlas.items().length} scenarios`);
     } else {
       await ensure();
       if (!isOpen || mode !== wanted) return;
@@ -457,8 +457,8 @@ export function createMapHome({ root, start, layout, hide = [], beforeOpen = () 
   }
   const pinOf = place => ({ id: place.id, lat: place.lat, lon: place.lon, label: place.name, kind: place.kind ?? "place" });
   function updateNotice(state) {
-    const text = state === "offline" ? "圖磚無法載入，已改用無底圖：經緯網格與地點圖釘仍可使用。"
-      : state === "none" ? "這個版本沒有設定底圖：顯示經緯網格與地點圖釘。" : "";
+    const text = state === "offline" ? "Map tiles unavailable. Showing pins."
+      : state === "none" ? "No tile source configured." : "";
     notice.hidden = mode === "atlas" || !text;
     notice.textContent = text;
     if (text) say(text);
@@ -490,7 +490,7 @@ export function createMapHome({ root, start, layout, hide = [], beforeOpen = () 
     if (mode === "atlas") { // the atlas has nothing to look up on a server: Enter opens the first local match
       const [first] = atlasSearch(atlas?.items() ?? [], query);
       if (first) selectExample(first, null);
-      else say("沒有符合的範例");
+      else say("No matches");
       return;
     }
     await geocode(query);
@@ -500,7 +500,7 @@ export function createMapHome({ root, start, layout, hide = [], beforeOpen = () 
     const request = new AbortController();
     pendingSearch = request;
     searchButton.disabled = true;
-    searchMessage = "查詢地名中…";
+    searchMessage = "Searching…";
     renderList();
     list.scrollTop = list.scrollLeft = 0;
     say(searchMessage);
@@ -516,12 +516,12 @@ export function createMapHome({ root, start, layout, hide = [], beforeOpen = () 
         bounds: row.bounds, kind: "result", zoom: zoomForBounds(row.bounds, width, height) }));
       view.setPins([...pinOrder(places), ...pinOrder(results)].map(pinOf));
       applyBadges();
-      searchMessage = results.length ? "" : "線上查無符合地點，請換個地名。";
+      searchMessage = results.length ? "" : "No online results";
       say(searchMessage || `找到 ${results.length} 個地點`);
       if (results.length) view.flyTo(results[0], results[0].zoom);
     } catch (error) {
       if (request.signal.aborted) return;
-      searchMessage = error instanceof TypeError ? "地名服務無法連線，請稍後再試。" : error.message;
+      searchMessage = error instanceof TypeError ? "Place search unavailable" : error.message;
       say(searchMessage);
     } finally {
       if (!request.signal.aborted) {
@@ -639,7 +639,7 @@ export function createMapHome({ root, start, layout, hide = [], beforeOpen = () 
         const button = el("button", { type: "button", dataset: { runName: run.name }, text: runLabel(run) });
         button.addEventListener("click", () => onOpenRun(run.name, run.osm ?? null));
         return el("li", {}, button);
-      }) : [el("li", { class: "hint", text: "尚無執行結果" })]));
+      }) : [el("li", { class: "hint", text: "No saved runs" })]));
     },
   };
 }

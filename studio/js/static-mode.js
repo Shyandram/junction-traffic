@@ -2,7 +2,7 @@
 // The export marks the page with <meta name="junction-mode" content="static"> (scripts/static-studio-files.mjs). Everything that is
 // specific to that mode is behind isStaticSite(), so the server-backed Studio never runs any of it.
 
-export const STATIC_REASON = "需在本機執行 Studio";
+export const STATIC_REASON = "Run Studio locally";
 // Paths that only the Studio server answers. A static page must never send one of them.
 const SERVER_PATHS = ["/studio-api/", "/core/", "/core"];
 

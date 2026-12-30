@@ -211,3 +211,64 @@
 .howto-clip-error { margin: 0; color: var(--orange); }
 .help-card .help-more { margin: 8px 0; }
 .help-card .link { background: none; border: none; padding: 2px 4px; min-height: 0; color: var(--cyan); text-decoration: underline; cursor: pointer; font: inherit; }
+
+/* The recording library stays legible in a narrow or docked viewport. */
+.recording-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  list-style: none;
+  padding: 0;
+  gap: 10px;
+}
+.recording-grid button {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 15px;
+  width: 100%;
+  height: 100%;
+  white-space: normal;
+  text-align: left;
+  align-items: start;
+  line-height: 1.4;
+  margin: 0;
+}
+.recording-grid small { color: var(--cyan); font-weight: 500; }
+.recording-grid strong { color: var(--ink); font-size: 16px; }
+.recording-grid span { color: var(--muted); font-size: 13px; font-weight: 400; }
+.recording-grid button:is(:hover, :focus-visible) { border-color: var(--cyan); }
+.home-card, .home-cards, .home-more { min-width: 0; }
+
+.home-head.has-featured { position: relative; }
+.featured-run {
+  display: block;
+  position: relative;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 12px;
+  width: 100%;
+  text-align: left;
+  margin: 10px 0;
+}
+.featured-run img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.featured-run span {
+  display: block;
+  background: #0d1c25ed;
+  padding: 12px 16px;
+  color: var(--cyan);
+  font-weight: 650;
+}
+.featured-run img + span { position: absolute; bottom: 0; left: 0; right: 0; }
+.featured-run:hover span { background: #0d1c25; color: white; }
+@media (min-width: 900px) {
+  .home-head.has-featured { padding-right: 48%; min-height: 235px; }
+  .featured-run { position: absolute; right: 0; top: 0; width: 45%; height: 100%; margin: 0; }
+}
+.is-compact .home-head.has-featured { padding: 0; min-height: 0; }
+.is-compact .featured-run { position: relative; width: 100%; height: auto; }
+.is-compact .featured-run img { display: none; }
+.is-compact .featured-run span { position: static; }
+
+@media (max-width: 410px) {
+  .top-status #serverStatus { display: none; }
+}

@@ -10,7 +10,7 @@ export function createSelectionCard(host, { onClose, laneName, names = () => nul
   const head = host.querySelector("#selectionHead"), close = host.querySelector("#selectionClose");
   let key = null, spot = null, held = false, drag = null;
   // Kept across refreshes (only its list is rewritten), so that it stays open and a click on it is not lost.
-  const list = el("dl", { class: "kv stacked" }), fold = el("details", { class: "card-details" }, el("summary", { text: "詳細資料" }), list);
+  const list = el("dl", { class: "kv stacked" }), fold = el("details", { class: "card-details" }, el("summary", { text: "Details" }), list);
   body.after(fold);
 
   function hide() {

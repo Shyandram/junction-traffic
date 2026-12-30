@@ -1,16 +1,16 @@
 // The city-builder shell's state, without the DOM: which tool tray is open, which full page, and where the focus goes back to.
 // shell.js draws it. "Tab" names are the old side-panel tabs, so callers of selectTab keep working.
 export const TRAYS = {
-  place: { label: "地點", tabs: ["scenes", "core", "info"] },
-  roads: { label: "畫路", tabs: ["roads"] },
-  traffic: { label: "車流", tabs: ["traffic", "settings"] },
-  events: { label: "事件", tabs: ["events"] },
-  layers: { label: "圖層", tabs: ["display"] },
-  analyze: { label: "分析", tabs: ["analyze"] },
+  place: { label: "Scenes", tabs: ["scenes", "core", "info"] },
+  roads: { label: "Roads", tabs: ["roads"] },
+  traffic: { label: "Traffic", tabs: ["traffic", "settings"] },
+  events: { label: "Events", tabs: ["events"] },
+  layers: { label: "Layers", tabs: ["display"] },
+  analyze: { label: "Analysis", tabs: ["analyze"] },
 };
-export const TABS = { scenes: "場景", core: "進階", info: "場景資料", roads: "道路與規則", traffic: "車流與天氣", settings: "調整",
-  events: "事件", display: "顯示", analyze: "圖表與比較" };
-export const PAGES = { experiment: "實驗", results: "實驗結果", mechanics: "力學與感測圖", compare: "比較重播", library: "參數庫" };
+export const TABS = { scenes: "Scene", core: "Advanced", info: "Scene data", roads: "Roads and rules", traffic: "Traffic and weather", settings: "Settings",
+  events: "Events", display: "Display", analyze: "Charts and comparisons" };
+export const PAGES = { experiment: "Experiments", results: "Results", mechanics: "Mechanics and sensors", compare: "Compare runs", library: "Parameter library" };
 
 export const trayOfTab = tab => Object.keys(TRAYS).find(name => TRAYS[name].tabs.includes(tab)) ?? null;
 

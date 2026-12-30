@@ -35,7 +35,7 @@ function legendRows(names, maxWidth) {
 const open = (width, height, label) => `<svg xmlns="http://www.w3.org/2000/svg" class="exp-plot mech-plot" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" role="img" aria-label="${esc(label)}">`;
 
 // A text-only chart: the reason there is nothing to draw, wrapped to the width.
-export function messageSvg(text, { width = 640, height = 120, label = "沒有資料" } = {}) {
+export function messageSvg(text, { width = 640, height = 120, label = "No data" } = {}) {
   const lines = [];
   let line = "";
   for (const ch of String(text)) {
@@ -60,7 +60,7 @@ function span(values, { fromZero = false } = {}) {
 
 // lines: [{ label, points: [{ x, y }] }] (y null breaks the line); vlines: [{ x, label }]; hlines: [{ y, label, color? }].
 // Used for the curves against time, with units on both axes (xTitle and yTitle include them).
-export function lineChartSvg({ lines, xTitle, yTitle, vlines = [], hlines = [], width = 640, height = 260, fromZero = false, emptyText = "沒有資料可畫。", label = null }) {
+export function lineChartSvg({ lines, xTitle, yTitle, vlines = [], hlines = [], width = 640, height = 260, fromZero = false, emptyText = "No points available.", label = null }) {
   const drawn = (lines ?? []).map(item => ({ label: item.label, points: (item.points ?? []).filter(p => Number.isFinite(p.x)) }));
   const ys = drawn.flatMap(item => item.points.map(p => p.y)).filter(Number.isFinite);
   if (!ys.length) return messageSvg(emptyText, { width, label: label ?? yTitle });
@@ -76,7 +76,7 @@ export function lineChartSvg({ lines, xTitle, yTitle, vlines = [], hlines = [], 
   const xAt = x => MARGIN.left + (x - xLo) / (xHi - xLo) * plotW;
   const yAt = y => top + plotH - (y - yLo) / (yHi - yLo) * plotH;
   const yTicks = niceTicks(yLo, yHi), xTicks = niceTicks(xLo, xHi);
-  const out = [open(width, height, label ?? `${yTitle} 對 ${xTitle}`)];
+  const out = [open(width, height, label ?? `${yTitle}  vs  ${xTitle}`)];
   out.push(`<g class="grid">${yTicks.map(v => `<line x1="${MARGIN.left}" y1="${round(yAt(v))}" x2="${width - MARGIN.right}" y2="${round(yAt(v))}"/>`).join("")}</g>`);
   out.push(`<g class="axis"><line x1="${MARGIN.left}" y1="${top}" x2="${MARGIN.left}" y2="${top + plotH}"/><line x1="${MARGIN.left}" y1="${top + plotH}" x2="${width - MARGIN.right}" y2="${top + plotH}"/></g>`);
   out.push(`<g class="ticks">${yTicks.map(v => `<text x="${MARGIN.left - 6}" y="${round(yAt(v) + 4)}" text-anchor="end">${esc(formatNumber(v))}</text>`).join("")}`
@@ -103,7 +103,7 @@ export function lineChartSvg({ lines, xTitle, yTitle, vlines = [], hlines = [], 
     out.push("<g class=\"series\">");
     for (const run of runs) {
       if (run.length > 1) out.push(`<polyline fill="none" style="stroke:${color(index)}" stroke-width="2" points="${run.map(p => `${round(xAt(p.x))},${round(yAt(p.y))}`).join(" ")}"/>`);
-      else out.push(`<circle cx="${round(xAt(run[0].x))}" cy="${round(yAt(run[0].y))}" r="3" style="fill:${color(index)}"><title>${esc(`${item.label}\n${formatNumber(run[0].x)}：${formatNumber(run[0].y)}`)}</title></circle>`);
+      else out.push(`<circle cx="${round(xAt(run[0].x))}" cy="${round(yAt(run[0].y))}" r="3" style="fill:${color(index)}"><title>${esc(`${item.label}\n${formatNumber(run[0].x)} · ${formatNumber(run[0].y)}`)}</title></circle>`);
     }
     out.push("</g>");
   });
@@ -120,55 +120,55 @@ export function lineChartSvg({ lines, xTitle, yTitle, vlines = [], hlines = [], 
 // --- chart 1: one collision ------------------------------------------------------------------------------------------
 
 export const COLLISION_CHARTS = Object.freeze({
-  speed: { title: "速度", yTitle: "速度（km/h）", scale: 3.6, key: "speed", note: "" },
-  decel: { title: "減速度", yTitle: "減速度（m/s²）", scale: 1, key: "decel", note: "正值＝在減速，負值＝在加速。由相鄰兩格的速度差算出。" },
-  disp: { title: "位移", yTitle: "位移（m）", scale: 1, key: "disp", note: "從撞擊前最後一格的位置起算的直線距離。" },
+  speed: { title: "Speed", yTitle: "Speed (km/h)", scale: 3.6, key: "speed", note: "" },
+  decel: { title: "Deceleration", yTitle: "Deceleration (m/s²)", scale: 1, key: "decel", note: "Positive values indicate slowing." },
+  disp: { title: "Displacement", yTitle: "Displacement (m)", scale: 1, key: "disp", note: "Relative to the last frame before impact." },
 });
 
-const roleName = (participant, index, plain) => `${index === 0 ? "甲" : "乙"}：${plain(participant.id)}`;
+const roleName = (participant, index, plain) => `${index === 0 ? "A" : "B"} · ${plain(participant.id)}`;
 
 // curves: one entry of mechanicsData.curves; chart: speed | decel | disp.
 export function collisionChartSvg({ curves, chart, width = 640, country, plain = id => id }) {
   let spec = COLLISION_CHARTS[chart];
-  if (spec?.key === "speed") spec = { ...spec, yTitle: `速度（${speedUnit(country)}）`, scale: speedFactor("m/s", country) };
+  if (spec?.key === "speed") spec = { ...spec, yTitle: `Speed (${speedUnit(country)})`, scale: speedFactor("m/s", country) };
   if (!spec) throw new Error(`Unknown collision chart: ${chart}`);
   const lines = (curves?.participants ?? []).map((participant, index) => ({
     label: roleName(participant, index, plain), points: participant[spec.key].map(p => ({ x: p.t_s, y: p.v * spec.scale })),
   }));
-  return lineChartSvg({ lines, xTitle: "離撞擊的時間（s，0＝撞擊）", yTitle: spec.yTitle, vlines: [{ x: 0, label: "撞擊" }], width, height: 250,
-    fromZero: chart !== "speed", emptyText: "這次碰撞前後沒有足夠的速度資料可畫（可能是重播被抽樣，或車輛不在畫面資料裡）。", label: `${spec.title}對時間` });
+  return lineChartSvg({ lines, xTitle: "Time from impact (s)", yTitle: spec.yTitle, vlines: [{ x: 0, label: "Impact" }], width, height: 250,
+    fromZero: chart !== "speed", emptyText: "Too few frames around impact.", label: `${spec.title} over time` });
 }
 
 // --- chart 3: a person hit by a vehicle -------------------------------------------------------------------------------------
 
 export function bodySpeedSvg({ people, width = 640, country, plain = id => id }) {
   const lines = (people ?? []).filter(person => person.curve.length).map(person => ({
-    label: person.kind === "rider" ? `騎士 ${plain(person.id)}` : `行人 ${plain(person.id)}`,
+    label: person.kind === "rider" ? `Rider ${plain(person.id)}` : `Pedestrian ${plain(person.id)}`,
     points: person.curve.map(p => ({ x: p.t_s, y: p.v * speedFactor("m/s", country) })),
   }));
-  return lineChartSvg({ lines, xTitle: "離撞擊的時間（s，0＝撞擊）", yTitle: `被撞者的速度（${speedUnit(country)}）`, vlines: [{ x: 0, label: "撞擊" }], width, height: 240, fromZero: true,
-    emptyText: "沒有被撞者的速度資料。", label: "被撞者的速度對時間" });
+  return lineChartSvg({ lines, xTitle: "Time from impact (s)", yTitle: `Body speed (${speedUnit(country)})`, vlines: [{ x: 0, label: "Impact" }], width, height: 240, fromZero: true,
+    emptyText: "Body speed unavailable.", label: "Body speed over time" });
 }
 
 // --- chart 4: sensors against the weather -----------------------------------------------------------------------------------
 
 export const SENSOR_X = Object.freeze({
-  rain_mm_h: { title: "雨量", axis: "感測器所在位置的雨量（mm/h）" },
-  fog_per_m: { title: "局部霧", axis: "感測器所在位置的局部霧光學衰減（1/m，只含局部霧區）" },
+  rain_mm_h: { title: "Rainfall", axis: "Rainfall (mm/h)" },
+  fog_per_m: { title: "Fog", axis: "Local fog extinction (1/m)" },
 });
 export const SENSOR_Y = Object.freeze({
-  farthest_m: { title: "最遠真實目標距離", axis: "每次掃描看到的最遠真實目標（m）" },
-  margin_db: { title: "偵測餘裕", axis: "偵測餘裕（dB，越小越接近看不到）" },
+  farthest_m: { title: "Farthest real target", axis: "Farthest real target (m)" },
+  margin_db: { title: "Detection margin", axis: "Margin (dB)" },
 });
 
-const sensorName = sensor => `${sensor.type === "lidar" ? "光達" : "雷達"} ${sensor.id}`;
+const sensorName = sensor => `${sensor.type === "lidar" ? "LiDAR" : "Radar"} ${sensor.id}`;
 
-// Every scan one dot. The scans that saw no real target sit on a row under the axis ("沒看到目標").
+// Every scan one dot. The scans that saw no real target sit on a row under the axis ("No target").
 export function sensorScatterSvg({ sensors, xKey = "rain_mm_h", yKey = "farthest_m", width = 640, height = 300 }) {
   const withScans = (sensors ?? []).filter(sensor => sensor.scans.length);
   const xSpec = SENSOR_X[xKey], ySpec = SENSOR_Y[yKey];
   if (!xSpec || !ySpec) throw new Error(`Unknown sensor chart axis: ${xKey} ${yKey}`);
-  if (!withScans.length) return messageSvg("這份重播沒有感測器資料（沒有雷達或光達的掃描）。", { width, label: "感測器偵測距離對天氣" });
+  if (!withScans.length) return messageSvg("No sensor readings.", { width, label: "Detection range vs weather" });
   const dots = [];
   withScans.forEach((sensor, sensorIndex) => {
     for (const scan of sensor.scans) {
@@ -178,7 +178,7 @@ export function sensorScatterSvg({ sensors, xKey = "rain_mm_h", yKey = "farthest
       dots.push({ sensorIndex, sensor, x: scan[xKey], y: Number.isFinite(y) ? y : null, t: scan.t_s });
     }
   });
-  if (!dots.length) return messageSvg("這份重播沒有天氣資料，無法對天氣畫圖（需要重播裡有 weather 區塊）。", { width, label: "感測器偵測距離對天氣" });
+  if (!dots.length) return messageSvg("Weather unavailable.", { width, label: "Detection range vs weather" });
   const stride = Math.ceil(dots.length / MAX_DOTS);
   const shown = stride > 1 ? dots.filter((_, index) => index % stride === 0) : dots;
   const missRow = yKey === "farthest_m" && dots.some(dot => dot.y === null);
@@ -196,7 +196,7 @@ export function sensorScatterSvg({ sensors, xKey = "rain_mm_h", yKey = "farthest
   const yAt = y => top + plotH - (y - yLo) / (yHi - yLo) * plotH;
   const missY = top + plotH + 20;
   const xTicks = niceTicks(xLo, xHi), yTicks = niceTicks(yLo, yHi);
-  const out = [open(width, height, `感測器${ySpec.title}對${xSpec.title}`)];
+  const out = [open(width, height, `Sensor ${ySpec.title} vs ${xSpec.title}`)];
   out.push(`<g class="grid">${yTicks.map(v => `<line x1="${MARGIN.left}" y1="${round(yAt(v))}" x2="${width - MARGIN.right}" y2="${round(yAt(v))}"/>`).join("")}</g>`);
   out.push(`<g class="axis"><line x1="${MARGIN.left}" y1="${top}" x2="${MARGIN.left}" y2="${top + plotH}"/><line x1="${MARGIN.left}" y1="${top + plotH}" x2="${width - MARGIN.right}" y2="${top + plotH}"/></g>`);
   out.push(`<g class="ticks">${yTicks.map(v => `<text x="${MARGIN.left - 6}" y="${round(yAt(v) + 4)}" text-anchor="end">${esc(formatNumber(v))}</text>`).join("")}`
@@ -207,15 +207,15 @@ export function sensorScatterSvg({ sensors, xKey = "rain_mm_h", yKey = "farthest
     withScans.forEach((sensor, index) => {
       if (!Number.isFinite(sensor.rated_range_m)) return;
       out.push(`<g class="marker"><line style="stroke:${color(index)}" stroke-dasharray="6 4" opacity="0.6" x1="${MARGIN.left}" y1="${round(yAt(sensor.rated_range_m))}" x2="${width - MARGIN.right}" y2="${round(yAt(sensor.rated_range_m))}"/>`
-        + `<text x="${width - MARGIN.right - 4}" y="${round(yAt(sensor.rated_range_m)) - 4 - index * 12}" text-anchor="end">${esc(`${sensor.id} 額定 ${formatNumber(sensor.rated_range_m)} m`)}</text></g>`);
+        + `<text x="${width - MARGIN.right - 4}" y="${round(yAt(sensor.rated_range_m)) - 4 - index * 12}" text-anchor="end">${esc(`${sensor.id} rated ${formatNumber(sensor.rated_range_m)} m`)}</text></g>`);
     });
   }
-  if (missRow) out.push(`<g class="marker"><text x="${MARGIN.left - 6}" y="${missY + 4}" text-anchor="end">沒看到目標</text><line style="stroke:var(--line)" x1="${MARGIN.left}" y1="${missY + 10}" x2="${width - MARGIN.right}" y2="${missY + 10}"/></g>`);
+  if (missRow) out.push(`<g class="marker"><text x="${MARGIN.left - 6}" y="${missY + 4}" text-anchor="end">No target</text><line style="stroke:var(--line)" x1="${MARGIN.left}" y1="${missY + 10}" x2="${width - MARGIN.right}" y2="${missY + 10}"/></g>`);
   out.push("<g class=\"dots\">");
   for (const dot of shown) {
     const cx = round(xAt(dot.x));
     const cy = dot.y === null ? missY : round(yAt(dot.y));
-    const detail = `${sensorName(dot.sensor)}　${formatNumber(dot.t)} s\n${xSpec.title} ${formatNumber(dot.x)}\n${dot.y === null ? "沒看到真實目標" : `${ySpec.title} ${formatNumber(dot.y)}`}`;
+    const detail = `${sensorName(dot.sensor)}　${formatNumber(dot.t)} s\n${xSpec.title} ${formatNumber(dot.x)}\n${dot.y === null ? "No real targets" : `${ySpec.title} ${formatNumber(dot.y)}`}`;
     out.push(`<circle cx="${cx}" cy="${cy}" r="3.5" fill-opacity="0.45" style="fill:${color(dot.sensorIndex)}"><title>${esc(detail)}</title></circle>`);
   }
   out.push("</g>");
@@ -232,18 +232,18 @@ export function sensorScatterSvg({ sensors, xKey = "rain_mm_h", yKey = "farthest
 // The same scans against time: the farthest real target per scan, dashed line at the rated range.
 export function sensorTimelineSvg({ sensors, width = 640 }) {
   const withScans = (sensors ?? []).filter(sensor => sensor.scans.length);
-  if (!withScans.length) return messageSvg("這份重播沒有感測器資料（沒有雷達或光達的掃描）。", { width, label: "感測器偵測距離對時間" });
+  if (!withScans.length) return messageSvg("No sensor readings.", { width, label: "Detection range over time" });
   const lines = withScans.map(sensor => ({ label: sensorName(sensor), points: sensor.scans.map(scan => ({ x: scan.t_s, y: scan.farthest_m })) }));
-  const hlines = withScans.slice(0, 1).map(sensor => ({ y: sensor.rated_range_m, label: `額定 ${formatNumber(sensor.rated_range_m)} m（${sensor.id}）` }));
-  return lineChartSvg({ lines, hlines, xTitle: "模擬時間（s）", yTitle: "最遠真實目標距離（m）", width, height: 250, fromZero: true,
-    emptyText: "這些感測器在重播裡一直沒看到真實目標。", label: "感測器偵測距離對時間" });
+  const hlines = withScans.slice(0, 1).map(sensor => ({ y: sensor.rated_range_m, label: `rated ${formatNumber(sensor.rated_range_m)} m(${sensor.id})` }));
+  return lineChartSvg({ lines, hlines, xTitle: "Simulation time (s)", yTitle: "Farthest real target (m)", width, height: 250, fromZero: true,
+    emptyText: "No sensor readings.", label: "Detection range over time" });
 }
 
 // Rain (or local fog) at the first sensor against time, to read under the timeline.
 export function weatherTimelineSvg({ sensors, key = "rain_mm_h", width = 640 }) {
   const first = (sensors ?? []).find(sensor => sensor.scans.some(scan => Number.isFinite(scan[key])));
-  if (!first) return messageSvg("這份重播沒有天氣資料。", { width, label: "天氣對時間" });
+  if (!first) return messageSvg("Weather unavailable.", { width, label: "Weather over time" });
   const spec = SENSOR_X[key];
-  return lineChartSvg({ lines: [{ label: `${sensorName(first)} 所在位置`, points: first.scans.map(scan => ({ x: scan.t_s, y: scan[key] })) }],
-    xTitle: "模擬時間（s）", yTitle: spec.axis, width, height: 170, fromZero: true, emptyText: "沒有天氣資料。", label: `${spec.title}對時間` });
+  return lineChartSvg({ lines: [{ label: `${sensorName(first)} location`, points: first.scans.map(scan => ({ x: scan.t_s, y: scan[key] })) }],
+    xTitle: "Simulation time (s)", yTitle: spec.axis, width, height: 170, fromZero: true, emptyText: "No weather data.", label: `${spec.title} over time` });
 }
