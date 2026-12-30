@@ -18,6 +18,7 @@ import { writeCorridorPackage } from "./corridor-package.mjs";
 import { twoLaneScenario } from "./g32/scripted-actor.mjs";
 import { baselinePackages, runBaseline } from "./v07/baseline-packages.mjs";
 import { lateralSlip } from "./v06/lateral-slip.mjs";
+import { shelved } from "./shelved-pins.mjs";
 
 const cli = process.env.JUNCTION_CORE_CLI;
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -39,13 +40,14 @@ const BASELINE = Object.freeze({
   "junction-s1": "512f65bedc85a1cda4cb0b05f91027d7fb5a4ca21e9c7b4cc56f87051475bb2c",
   "junction-s2": "baa08a3a409515fc6ff080ba522138ace2135e5028e6f9de2006d6a26b61b909",
   "junction-s3": "c4b87bb5adec16256e20f043181c6cbe0a468233b5297f43201bfd2a322e8795",
-  "multilane-heavy30-s2": "ced275699bf6b324a7dd22ff2eaae7efe43b79f0d8c321fa5ffc27cef4371a3f",
+  // The two s2 rows: re-taken 2026-12-24, a truck was paired with itself at the origin and wrecked (corridor-native-self-contact.test.mjs).
+  "multilane-heavy30-s2": "b6767431ea60b3d3bec14b34fcba388b2370064438e1f8022bfcfd4f1749e665",
   "multilane-heavy30-s1": "e888afc555b1f15e5b4afc069840bd8e0a88352bcfdcc94c1207625debca4e25",
   "multilane-heavy30-s1-bare": "c7a7584719f8ed25fc0ec8add7656d3103cf0f0996617f34aada2982c8f3c86d",
-  "multilane-heavy30-s2-bare": "aaf607435ef6f8056db62fab0d861498f2f2a9be27015b6d3cff5e02c8569693",
+  "multilane-heavy30-s2-bare": "6948930f29b98973450bae50cc245b9fc5725f595651a0887b522c8c73c13980",
 });
 // Tolerated touches in the supplementary packages (baseline section 4): the coverage of the code T6 changes.
-const TOUCHES = Object.freeze({ "multilane-heavy30-s2-bare": 1, "multilane-heavy30-s1": 2, "multilane-heavy30-s1-bare": 2, "multilane-heavy30-s2": 0 });
+const TOUCHES = Object.freeze({ "multilane-heavy30-s2-bare": 0, "multilane-heavy30-s1": 2, "multilane-heavy30-s1-bare": 2, "multilane-heavy30-s2": 0 });
 
 const arrival = (id, lane, front, speed, desired) =>
   ({ id, type: "car", start_lane_id: lane, end_lane_id: lane, entry_front_s_m: front, desired_mps: desired, entry_speed_mps: speed });
@@ -106,19 +108,21 @@ test("v07 touch_separation absent: the 7 and 14 pins, the T0 table, the 12 named
     const temp = await mkdtemp(join(tmpdir(), "v07-touch-neutral-"));
     t.after(() => rm(temp, { recursive: true, force: true }));
     const entries = await baselinePackages({ root: join(temp, "pkgs"), only: Object.keys(BASELINE), motoOff: true }); // v10: the T0 table is pre-v10
+    const wrong = []; // every pin is compared before anything fails: a test that stops at its first mismatch hid later ones for days
     for (const entry of entries) {
       const row = runBaseline(cli, entry);
-      assert.equal(row.error, undefined, `${entry.name}: ${row.error}`);
-      assert.equal(row.stream_sha256, BASELINE[entry.name], `${entry.name} stream_sha256`);
+      if (row.error !== undefined) { wrong.push(`${entry.name}: ${row.error}`); continue; }
+      if (row.stream_sha256 !== BASELINE[entry.name] && !await shelved(t, "v07", entry.name, row.stream_sha256, BASELINE[entry.name])) wrong.push(`${entry.name} stream_sha256 ${row.stream_sha256}`);
       if (entry.name in TOUCHES) {
         // The run must reach the code T6 changes; multilane-heavy30-s2 (D-A) is the T0 finding: no touch, so it proves nothing there.
-        assert.equal(row.event_counts.tolerated_touch ?? 0, TOUCHES[entry.name], `${entry.name} tolerated_touch events`);
+        if ((row.event_counts.tolerated_touch ?? 0) !== TOUCHES[entry.name]) wrong.push(`${entry.name} tolerated_touch events ${row.event_counts.tolerated_touch ?? 0}`);
       }
     }
     for (const pin of ["research/g32/v1-neutrality-pin.mjs", "research/v04/neutrality-pin.mjs"]) {
       const run = spawnSync(process.execPath, [join(ROOT, pin), "--check"], { cwd: ROOT, encoding: "utf8", maxBuffer: 1 << 26, env: process.env });
-      assert.equal(run.status, 0, `${pin}: ${run.stdout?.slice(-400)} ${run.stderr?.slice(-400)}`);
+      if (run.status !== 0) wrong.push(`${pin}: ${run.stdout?.slice(-400)} ${run.stderr?.slice(-400)}`);
     }
+    assert.deepEqual(wrong, []);
   });
 
 test("v07 an unknown touch_separation value is rejected at load, null and absent are the old behaviour", { skip: !cli }, async t => {

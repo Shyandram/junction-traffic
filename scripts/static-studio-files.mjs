@@ -2,6 +2,7 @@
 // server behind it). Used by export-website.mjs (a zip-able folder) and build-pages.mjs (the Pages site). The Studio page carries
 // <meta name="junction-mode" content="static">; main.js then runs the browser sandbox and the recordings and leaves out everything
 // that needs the server (studio/js/static-mode.js).
+import { createHash } from "node:crypto";
 import { lstat, mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -82,7 +83,7 @@ export async function staticStudioFiles({ prefix = "", meta = {}, redirect = tru
   await requireSourceDirectory("studio");
   const paths = new Map();
   if (redirect) paths.set(`${prefix}index.html`, null);
-  for (const path of ["studio/index.html", "studio/studio.css", "studio/map.css", "studio/builder.css"]) paths.set(`${prefix}${path}`, path);
+  for (const path of ["studio/index.html", "studio/studio.css", "studio/map.css", "studio/builder.css", "studio/shell.css"]) paths.set(`${prefix}${path}`, path);
   for (const path of [
     ...await browserScripts("studio/js"),
     ...await browserScripts("studio/sandbox"),
@@ -90,6 +91,16 @@ export async function staticStudioFiles({ prefix = "", meta = {}, redirect = tru
     ...await browserScripts("library"),
   ]) paths.set(`${prefix}${path}`, path);
 
+  // Only a public export supplies this manifest. Never enumerate a private asset directory.
+  const assetList = "studio/assets/public-assets.json";
+  const assets = await sourceFile(assetList).then(data => JSON.parse(data), error => {
+    if (error.code === "ENOENT") return {};
+    throw error;
+  });
+  for (const path of Object.keys(assets)) {
+    if (!/^studio\/assets\/(street|textures|meshes)\/[\w-]+\.\w+$/.test(path)) throw new Error(`invalid public asset: ${path}`);
+    paths.set(prefix + path, path);
+  }
   const clips = media ? await studioClips() : [];
   const mediaFiles = new Map();
   if (media === "inside") for (const clip of clips) for (const extension of CLIP_EXTENSIONS) mediaFiles.set(`${prefix}studio/media/${clip.id}.${extension}`, `studio/media/${clip.id}.${extension}`);
@@ -104,6 +115,9 @@ export async function staticStudioFiles({ prefix = "", meta = {}, redirect = tru
   return Promise.all([...paths.keys()].sort().map(async path => {
     const source = paths.get(path);
     let body = source === null ? Buffer.from(studioRedirect) : source === "studio/media/clips.json" ? clipsJson() : await sourceFile(source);
+    if (Object.hasOwn(assets, source) && createHash("sha256").update(body).digest("hex") !== assets[source]) {
+      throw new Error(`changed public asset: ${source}`);
+    }
     if (source === "studio/index.html") {
       const studioHtml = body.toString("utf8");
       const tags = Object.entries(meta).map(([name, content]) => {

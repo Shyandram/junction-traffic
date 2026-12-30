@@ -15,6 +15,10 @@
 /build/
 /native/**/build/
 node_modules/
+__pycache__/
+.pytest_cache/
+*.pyc
+*.pyo
 
 # Local settings and credentials
 .env

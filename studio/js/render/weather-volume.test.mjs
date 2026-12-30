@@ -31,5 +31,5 @@ test("observer cameras keep a fog bank see-through; the shader takes the same ca
   const source = readFileSync(new URL("./gl.js", import.meta.url), "utf8");
   assert.match(source, /if \(uObserverView > 0\.5\) volume = min\(volume, \$\{OBSERVER_VOLUME_FOG_MAX/);
   const renderer = readFileSync(new URL("./renderer.js", import.meta.url), "utf8");
-  assert.match(renderer, /uObserverView, this\.drivingView \|\| this\.camera\.mode === "ego" \? 0 : 1/, "driving and first-person views keep the physical extinction");
+  assert.match(renderer, /uObserverView, this\.drivingView \|\| this\.camera\.mode === "ego" \|\| this\.camera\.mode === "sensor" \? 0 : 1/, "driving, first-person and sensor views keep the physical extinction");
 });

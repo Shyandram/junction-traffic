@@ -3,6 +3,7 @@
 // An entry carries resultSchema: "junction-result-v1" when its script supports --result-json <path> (goal G2); the
 // experiment runner then passes that flag and reads the metrics, with units, from the file before scraping output.
 
+import { TRAFFIC_WORDS } from "./js/traffic-words.js";
 import { SITE_TRAFFIC_LIMITS, SITE_TRAFFIC_PROFILES } from "../research/site-scenario.mjs";
 
 // Map ids typed by hand (lanes, pedestrian nodes): letters, digits and the separators the importers use.
@@ -314,6 +315,9 @@ export const CORE_CATALOG = [
       { key: "seed", label: "需求種子", type: "integer", flag: "--seed", min: 0, max: 4294967295, default: 42 },
       { key: "trafficProfile", label: "交通案例", type: "enum", flag: "--traffic-profile", values: Object.keys(SITE_TRAFFIC_PROFILES),
         default: "single", labels: { single: "單一路線", mixed: "多路線一般流量", peak: "多路線尖峰流量", closure: "定時封道", crash: "雙車追撞與清場" } },
+      // Arrivals from published counts or road classes (research/site-demand.mjs). trips or vehiclesPerHour, when given, win.
+      { key: "demand", label: "車流量", type: "enum", flag: "--demand", values: ["none", "quiet", "normal", "peak"], default: "none",
+        labels: { none: TRAFFIC_WORDS.trips, quiet: TRAFFIC_WORDS.quiet, normal: TRAFFIC_WORDS.normal, peak: TRAFFIC_WORDS.peak } },
       siteInteger("trips", "--trips", "旅次數"),
       siteInteger("vehiclesPerHour", "--vehicles-per-hour", "每小時抵達車輛（全區）"),
       siteInteger("motorcyclePercent", "--motorcycle-percent", "機車比例（%）；留空時依地點或國家預設"),
@@ -323,12 +327,19 @@ export const CORE_CATALOG = [
       siteInteger("durationSeconds", "--duration-seconds", "模擬時間（秒）"),
       siteInteger("crashKmh", "--crash-speed-kmh", "追撞後車初速（km/h）"),
       { key: "crashLaneId", label: "事故車道 ID（留空自動選擇）", type: "text", flag: "--crash-lane", pattern: ID_PATTERN },
+      // No counts exist for these places, so the number of people is assumed (research/site-walkers.mjs).
+      { key: "pedestrians", label: "行人（人數為假設值）", type: "enum", flag: "--pedestrians", values: ["none", "few", "some", "many"],
+        default: "none", labels: { none: "無", few: "少（每小時 200 人）", some: "中（每小時 600 人）", many: "多（每小時 1800 人）" } },
+      { key: "pedestrianRules", label: "行人規則", type: "enum", flag: "--pedestrian-rules", values: ["new", "original"],
+        default: "new", labels: { new: "新規則（停讓、同向通行、閃避）", original: "原本" } },
+      // Set by the server: the footways and buildings of a known place.
+      { key: "walkSource", label: "步行圖資", type: "osm-file", flag: "--walk-source", internal: true },
       { key: "startTime", label: "模擬起始時間", type: "text", flag: "--start-time",
         pattern: String.raw`\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?(?:Z|[+-]\d{2}:\d{2})`, hint: "2026-12-07T08:00:00+08:00" },
       { key: "timeZone", label: "時區", type: "text", flag: "--time-zone",
         pattern: String.raw`UTC|[A-Za-z][A-Za-z0-9_+.-]*(?:/[A-Za-z0-9_+.-]+)+`, hint: "Asia/Taipei" },
       { key: "drivingSide", label: "行車方向（選填）", type: "enum", flag: "--driving-side", values: ["", "right", "left"],
-        labels: { "": "（依快照）", right: "靠右", left: "靠左" } },
+        labels: { "": "自動（依地點）", right: "靠右", left: "靠左" } },
       // Route and walking endpoints are ids the core prints for the cropped map (lanes, pedestrian nodes).
       { key: "routeFrom", label: "指定路線起點車道（選填，需同時填終點）", type: "text", flag: "--route-from", pattern: ID_PATTERN, hint: "車道 id" },
       { key: "routeTo", label: "指定路線終點車道", type: "text", flag: "--route-to", pattern: ID_PATTERN, hint: "車道 id" },

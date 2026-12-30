@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 
 import { CoreSandboxSource, declaredSettings, openCoreSandbox } from "./core-sandbox.js";
+import { interpolateObservation } from "./common.js";
 
 const SCENE = { type: "scene", protocol_version: 1, manifest: { step_ns: 100000000 },
   map: { topology_version: "connected-3d-v1", lanes: [{ id: "a", centerline_m: [[0, 0, 0], [100, 0, 0]], width_m: 3.5 }] } };
@@ -75,6 +76,201 @@ test("v06 a frame stream without riders or ragdolls plays as before", async () =
   assert.equal(agent.speed, 10);
   assert.deepEqual(sample.observation.signals, { g: { state: "green" } });
   assert.ok(source.time <= source.bufferEnd);
+});
+
+test("a core frame's closed lanes reach the sampled observation (flow-8: the stream now carries the list once)", async () => {
+  const source = await open(fakeServer());
+  for (const tick of [1, 2]) source.ingest({ ...frameAt(tick), observation: { ...frameAt(tick).observation, closed_lane_ids: ["a"] } });
+  source.simTime = 0.15; // between the two frames
+  assert.deepEqual(source.sample().observation.closed_lane_ids, ["a"]);
+});
+
+test("the guardrail replay interpolates shared edges and snaps to a new connection after removal", () => {
+  const station = (x, y) => [[x, y + 1, 0], [x, y - 1, 0]];
+  const observation = (tick, displacement, connected = true) => ({
+    tick,
+    time_ns: tick * 1e8,
+    agents: [],
+    physics_objects: [
+      { id: "left", position_m: [0, 0, 0], guardrail_profile: {
+        joined: [false, connected], stations_m: [station(0, 0), station(1, displacement)],
+      } },
+      ...(connected ? [{ id: "right", position_m: [2, 0, 0], guardrail_profile: {
+        joined: [true, false], stations_m: [station(1, displacement), station(2, 0)],
+      } }] : []),
+    ],
+  });
+  const old = observation(1, 0), moved = observation(2, 2), cut = observation(3, 0, false);
+  const [left, right] = interpolateObservation(old, moved, 0.25).objects;
+  assert.deepEqual(left.guardrail_profile.stations_m[1], station(1, 0.5));
+  assert.deepEqual(left.guardrail_profile.stations_m[1], right.guardrail_profile.stations_m[0]);
+  const [after] = interpolateObservation(moved, cut, 0.75).objects;
+  assert.deepEqual(after.guardrail_profile, cut.physics_objects[0].guardrail_profile);
+});
+
+test("released guardrail replay rotates the saved profile with its rigid span or isolated section", () => {
+  const localStation = (x, y) => [[x, y + 0.12, 0], [x, y - 0.12, 0]];
+  const seam = localStation(1, 0.3);
+  const first = [localStation(-1, 0), seam];
+  const second = [seam, localStation(3, 0.15)];
+  const loose = [localStation(-1, 0.3), localStation(1, 0)];
+  const atPose = (point, origin, yaw) => {
+    const c = Math.cos(yaw), s = Math.sin(yaw);
+    return [origin[0] + c * point[0] - s * point[1], origin[1] + s * point[0] + c * point[1], point[2]];
+  };
+  const observation = (tick, origin, yaw) => {
+    const rail = (id, anchor, stations, joined, group) => ({
+      id, position_m: atPose(anchor, origin, yaw),
+      yaw_rad: yaw, guardrail_released: true, ...(group && { guardrail_span_id: group }),
+      guardrail_profile: { joined, stations_m: stations.map(station => station.map(point => atPose(point, origin, yaw))) },
+    });
+    return { tick, time_ns: tick * 1e8, agents: [], physics_objects: [
+      rail("root", [0, 0, 0], first, [false, true], "root"),
+      rail("member", [2, 0, 0], second, [true, false], "root"),
+      rail("isolated", [0, 0, 0], loose, [false, false]),
+    ] };
+  };
+  const from = observation(1, [2, 3], Math.PI - 0.4);
+  const to = observation(2, [6, 5], -Math.PI + 0.4);
+  const midpoint = interpolateObservation(from, to, 0.5).objects;
+  const expected = observation(2, [4, 4], Math.PI).physics_objects;
+  const closePoint = (actual, wanted) => actual.forEach((value, axis) => {
+    assert.ok(Math.abs(value - wanted[axis]) < 1e-12, `axis ${axis}: got ${value}, expected ${wanted[axis]}`);
+  });
+  midpoint.forEach((row, index) => {
+    closePoint(row.position_m, expected[index].position_m);
+    row.guardrail_profile.stations_m.forEach((station, i) => station.forEach((point, j) =>
+      closePoint(point, expected[index].guardrail_profile.stations_m[i][j])));
+  });
+  assert.deepEqual(midpoint[0].guardrail_profile.stations_m[1], midpoint[1].guardrail_profile.stations_m[0]);
+});
+
+test("released flexible guardrail sections interpolate their own bend and retain a common seam", () => {
+  const edge = (x, y) => [[x, y + 0.12, 0], [x, y - 0.12, 0]];
+  const state = (tick, y, memberYaw) => {
+    const rail = (id, position_m, yaw_rad, joined, stations_m) => ({
+      id, position_m, yaw_rad, guardrail_released: true, guardrail_span_id: "root",
+      guardrail_profile: { joined, stations_m, flexible_span: true, ...(joined[1] && { next_joint: {
+        rotation_rad: memberYaw, permanent_rotation_rad: memberYaw / 2, elastic_moment_nm: memberYaw * 2_000,
+        plastic_work_j: memberYaw * 100,
+      } }) },
+    });
+    return { tick, time_ns: tick * 1e8, agents: [], physics_objects: [
+      rail("root", [0, 0, 0], 0, [false, true], [edge(-1, 0), edge(1, 0)]),
+      rail("member", [2, y / 2, 0], memberYaw, [true, false], [edge(1, 0), edge(3, y)]),
+    ] };
+  };
+  const [root, member] = interpolateObservation(state(1, 0, 0), state(2, 1, 0.5), 0.5).objects;
+  assert.deepEqual(member.position_m, [2, 0.25, 0]);
+  assert.ok(Math.abs(member.yaw_rad - 0.25) < 1e-12);
+  assert.equal(member.guardrail_profile.flexible_span, true);
+  assert.deepEqual(root.guardrail_profile.next_joint, {
+    rotation_rad: 0.25, permanent_rotation_rad: 0.125, elastic_moment_nm: 500, plastic_work_j: 25,
+  });
+  assert.equal(member.guardrail_profile.next_joint, undefined);
+  assert.deepEqual(member.guardrail_profile.stations_m[0], root.guardrail_profile.stations_m[1]);
+  assert.deepEqual(member.guardrail_profile.stations_m[1], edge(3, 0.5));
+});
+
+test("articulated replay interpolates trailer roll and wheel loads without altering the tractor", () => {
+  const body = { position_m: [0, 0, 0], yaw_rad: 0 };
+  const sample = (tick, roll, loads) => ({
+    tick, time_ns: tick * 1e8,
+    agents: [{
+      id: "truck", type: "articulated_vehicle", position_m: [0, 0, 0], yaw_rad: 0,
+      articulation: { tractor: body, hitch: { tractor_point_m: [1, roll, 1.5], trailer_point_m: [1, roll, 1.5 + roll],
+        tractor_velocity_mps: [2, roll, 0], trailer_velocity_mps: [2, roll, roll] },
+        trailer: { ...body, roll_rad: roll, roll_rate_rad_s: roll, axle_wheel_loads_n: loads,
+        roll_phase: tick === 1 ? "suspension" : "rocking", roll_axis_offset_m: [-roll, roll],
+        axle_roll_rad: roll / 2, axle_roll_offset_m: [-roll / 4, roll / 2] } },
+    }],
+  });
+  const from = sample(1, 0, [40_000, 40_000]), to = sample(2, 0.4, [0, 80_000]);
+  const [{ articulation }] = interpolateObservation(from, to, 0.5).agents;
+  assert.equal(articulation.tractor.roll_rad, undefined);
+  assert.ok(Math.abs(articulation.trailer.roll_rad - 0.2) < 1e-12);
+  assert.equal(articulation.trailer.roll_rate_rad_s, 0.2);
+  assert.deepEqual(articulation.trailer.axle_wheel_loads_n, [20_000, 60_000]);
+  assert.deepEqual(articulation.trailer.roll_axis_offset_m, [-0.2, 0.2]);
+  assert.deepEqual(articulation.trailer.axle_roll_offset_m, [-0.05, 0.1]);
+  assert.ok(Math.abs(articulation.trailer.axle_roll_rad - 0.1) < 1e-12);
+  assert.deepEqual(articulation.hitch.tractor_point_m, [1, 0.2, 1.5]);
+  assert.ok(Math.abs(articulation.hitch.trailer_point_m[2] - 1.7) < 1e-12);
+  assert.deepEqual(articulation.hitch.trailer_velocity_mps, [2, 0.2, 0.2]);
+  assert.equal(interpolateObservation(from, to, 0.25).agents[0].articulation.trailer.roll_phase, "suspension");
+});
+
+test("single-vehicle replay interpolates heave independently of the axle reference", () => {
+  const sample = (tick, displacement, rate) => ({ tick, time_ns: tick * 1e8, agents: [{
+    id: "pickup", type: "car", position_m: [tick, 0, 0.1], yaw_rad: 0,
+    suspension_heave_m: displacement, suspension_heave_rate_mps: rate,
+  }] });
+  const [{ position_m, suspension_heave_m, suspension_heave_rate_mps }] =
+    interpolateObservation(sample(1, 0, -1), sample(2, -0.1, 0), 0.5).agents;
+  assert.deepEqual(position_m, [1.5, 0, 0.1]);
+  assert.equal(suspension_heave_m, -0.05);
+  assert.equal(suspension_heave_rate_mps, -0.5);
+});
+
+test("articulated replay interpolates fifth-wheel force and tractor suspension motion", () => {
+  const body = { position_m: [0, 0, 0], yaw_rad: 0 };
+  const sample = (tick, value) => ({ tick, time_ns: tick * 1e8,
+    agents: [{ id: "truck", type: "articulated_vehicle", ...body,
+      articulation: { tractor: { ...body, suspension_heave_m: value / 10, suspension_heave_rate_mps: value / 5,
+        pitch_rad: -value / 20, pitch_rate_rad_s: -value / 10 }, trailer: { ...body, road_bank_rad: value / 10,
+          pitch_rad: value / 5, pitch_rate_rad_s: value / 4, pitch_pivot_m: [-3.5, value / 4, value / 8] },
+        road_plane: { origin_m: [value, 0, value / 10], gradient_xy: [value / 10, 0], ...(value && { model: "lane_profile" }) },
+        hitch: { vertical_force_n: value * 10000, tractor_point_m: [0, 0, value], trailer_point_m: [0, 0, value],
+          tractor_velocity_mps: [0, 0, value], trailer_velocity_mps: [0, 0, value] } },
+    }],
+  });
+  const [{ articulation }] = interpolateObservation(sample(1, 0), sample(2, 1), 0.5).agents;
+  assert.equal(articulation.tractor.suspension_heave_m, 0.05);
+  assert.equal(articulation.tractor.suspension_heave_rate_mps, 0.1);
+  assert.equal(articulation.tractor.pitch_rad, -0.025);
+  assert.equal(articulation.tractor.pitch_rate_rad_s, -0.05);
+  assert.equal(articulation.hitch.vertical_force_n, 5000);
+  assert.equal(articulation.trailer.suspension_heave_m, undefined);
+  assert.equal(articulation.trailer.road_bank_rad, 0.05);
+  assert.equal(articulation.trailer.pitch_rad, 0.1);
+  assert.equal(articulation.trailer.pitch_rate_rad_s, 0.125);
+  assert.deepEqual(articulation.trailer.pitch_pivot_m, [-3.5, 0.125, 0.0625]);
+  assert.deepEqual(articulation.road_plane, { origin_m: [1, 0, 0.1], gradient_xy: [0.1, 0], model: "lane_profile" });
+  const earlier = interpolateObservation(sample(1, 0), sample(2, 1), 0.25).agents[0].articulation;
+  assert.deepEqual(earlier.road_plane, { origin_m: [0, 0, 0], gradient_xy: [0, 0] });
+});
+
+test("articulated replay keeps the hitch angle continuous across wrapped headings", () => {
+  const part = yaw_rad => ({ position_m: [0, 0, 0], yaw_rad });
+  const sample = (tick, tractor, trailer, angle, engaged) => ({
+    tick, time_ns: tick * 1e8,
+    agents: [{
+      id: "truck", type: "articulated_vehicle", position_m: [0, 0, 0], yaw_rad: tractor,
+      articulation: { tractor: part(tractor), trailer: part(trailer),
+        hitch_stop: { angle_rad: angle, limit_rad: 0.3, angular_impulse_nms: engaged ? 1200 : 0, engaged } },
+    }],
+  });
+  const from = sample(1, 3.1, 3.4 - 2 * Math.PI, 0.3, true);
+  const to = sample(2, -3.1, -2.9, 0.2, false);
+  const [{ articulation }] = interpolateObservation(from, to, 0.5).agents;
+  assert.ok(Math.abs(articulation.hitch_stop.angle_rad - 0.25) < 1e-12);
+  assert.equal(articulation.hitch_stop.engaged, false);
+  assert.equal(articulation.hitch_stop.angular_impulse_nms, 0);
+});
+
+test("a hitch yaw cushion follows the interpolated approach to its engagement angle", () => {
+  const sample = (tick, angle, moment) => ({ tick, time_ns: tick * 1e8, agents: [{
+    id: "truck", type: "articulated_vehicle", position_m: [0, 0, 0], yaw_rad: 0,
+    articulation: { tractor: { position_m: [0, 0, 0], yaw_rad: 0 }, trailer: { position_m: [0, 0, 0], yaw_rad: angle },
+      hitch_stop: { angle_rad: angle, limit_rad: 0.5, angular_impulse_nms: 0, engaged: false,
+        cushion: { engagement_angle_rad: 0.2, compression_rad: Math.max(0, angle - 0.2), resisting_moment_nm: moment } } },
+  }] });
+  const from = sample(1, 0.1, 0), to = sample(2, 0.3, 500);
+  const read = fraction => interpolateObservation(from, to, fraction).agents[0].articulation.hitch_stop.cushion;
+  assert.equal(read(0.25).compression_rad, 0);
+  assert.equal(read(0.25).resisting_moment_nm, 0);
+  assert.ok(Math.abs(read(0.75).compression_rad - 0.05) < 1e-12);
+  assert.ok(Math.abs(read(0.75).resisting_moment_nm - 250) < 1e-10);
 });
 
 test("v06 a closed session sets status error with the server message and stops requesting", async () => {

@@ -7,6 +7,7 @@
 // research/result-json-null-units.json, the checked-in list of units the code does not establish. A listed key that no
 // longer comes out null in any run must be removed from the list.
 //   RESULT_SWEEP=id,id node --test studio/lab/result-coverage.test.mjs   runs only those entries
+//   (the entries that read held-out recordings run only this way)
 //   RESULT_NULLS_OUT=path ...   also writes the null-unit keys seen, per script (to regenerate the list after review)
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
@@ -23,7 +24,9 @@ import { coreTarget } from "./targets.mjs";
 
 const NULL_UNITS = JSON.parse(await readFile(join(ROOT, "research", "result-json-null-units.json"), "utf8"));
 const only = process.env.RESULT_SWEEP?.split(",").filter(Boolean);
-const runnable = CORE_CATALOG.filter(entry => coreTarget(entry) && (!only || only.includes(entry.id)));
+// These read detector recordings kept back for a final check. A sweep of everything must not open them: they run only when named.
+const HELD_OUT = /research\/ankeng-vd-cli\.mjs$/;
+const runnable = CORE_CATALOG.filter(entry => coreTarget(entry) && (only ? only.includes(entry.id) : !HELD_OUT.test(entry.script)));
 const PER_RUN_MS = 300_000;
 
 // Defaults first, then each option's other values one at a time: the cases a one-factor design can launch.
@@ -105,7 +108,7 @@ test("every runnable core entry and option value writes a valid result file whos
   }
   // Only when every entry ran: a partial sweep cannot tell a stale listing from an entry that was skipped.
   if (!only) {
-    for (const [script, keys] of Object.entries(NULL_UNITS)) {
+    for (const [script, keys] of Object.entries(NULL_UNITS).filter(([script]) => !HELD_OUT.test(script))) {
       const stale = keys.filter(key => !nullSeen.get(script)?.has(key));
       if (stale.length) problems.push(`${script}: listed null units no longer null: ${stale.join(" ")}`);
     }

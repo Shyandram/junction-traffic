@@ -150,6 +150,7 @@ public:
     void reserve(const double* intervals, std::size_t count);
     void freeze_segment(std::size_t segment, const std::vector<std::size_t>& order);
     void add_step_start_reader(double owner);
+    void ignore(double reader, double owner) { unseen_[reader].push_back(owner); }  // reader's leader queries skip owner (record_only contacts)
     bool reads_step_start(double owner) const;
     double visible_limit(std::size_t segment, double owner) const;
     std::size_t owner_label_count() const noexcept { return owner_labels_.size(); }
@@ -177,6 +178,7 @@ private:
     std::vector<std::u16string> owner_labels_;
     std::unordered_map<std::size_t, std::size_t> step_start_sizes_;
     std::unordered_set<double> step_start_readers_;
+    std::unordered_map<double, std::vector<double>> unseen_;
 };
 
 constexpr std::size_t route_occupancy_input_stride = 5;

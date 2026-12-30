@@ -16,7 +16,9 @@ async function lockedRows(t, results) {
   for (const row of results) {
     const where = typeof row.line === "number" ? `:${row.line}` : ` ${row.line}`;
     const name = `${row.label} [${row.layer}]`;
-    if (row.status === "no-data") {
+    if (row.status === "retired") {
+      t.diagnostic(`${name}: limit retired, exceeds it: ${row.exceeds_retired_limit} ${JSON.stringify(row.value)}`);
+    } else if (row.status === "no-data") {
       await t.test(name, { skip: row.detail }, () => {});
     } else if (row.expect === "known-fail" || row.expect === "unstable") {
       await t.test(name, { todo: `${row.expect}: ${row.reason}` }, () => assert.equal(row.status, "pass", `tolerance at${where}`));

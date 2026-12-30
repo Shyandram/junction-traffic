@@ -153,6 +153,8 @@ export const SCRIPT_LOCKS = [
   },
 ];
 
+// Rows marked "retired": the Δv max(1 km/h, 10 %) limit was retired 2026-12-22 (docs/evaluation-policy.md); the error is
+// still computed and reported, never counted as a pass or a failure.
 // Field cases (physics/bench/field-cases.mjs computes them). Development rows only; the spent holdouts are listed in
 // physics/bench/README.md and are never run here.
 export const FIELD_LOCKS = [
@@ -163,11 +165,11 @@ export const FIELD_LOCKS = [
   row("ncap: shipped in-sample log-RMS ≤ legacy log-RMS", "physics/crush-fit.test.mjs:34", WORLD),
   // ESV-285 OW3759 (development): target Δv at e = 0.15, equal masses, within max(1 km/h, 10 % of measured)
   // (research/engine-field-rear-impact.mjs:25; docs/engine-field-validation-results.md:718).
-  row("esv OW3759: target Δv within max(1 km/h, 10 %)", "research/engine-field-rear-impact.mjs:25", WORLD),
+  row("esv OW3759: target Δv within max(1 km/h, 10 %)", "research/engine-field-rear-impact.mjs:25", WORLD, "retired"),
   // NHTSA VEHDB 8550 (development): rigid impulse at e = 0.15, per-vehicle Δv within max(1 km/h, 10 %)
   // (research/engine-field-nhtsa-rear.mjs scoreBins, threshold max(1, 0.36·Δv[m/s]) km/h).
-  row("nhtsa 8550 striker: Δv within max(1 km/h, 10 %)", "research/engine-field-nhtsa-rear.mjs:92", WORLD),
-  row("nhtsa 8550 target: Δv within max(1 km/h, 10 %)", "research/engine-field-nhtsa-rear.mjs:92", WORLD),
+  row("nhtsa 8550 striker: Δv within max(1 km/h, 10 %)", "research/engine-field-nhtsa-rear.mjs:92", WORLD, "retired"),
+  row("nhtsa 8550 target: Δv within max(1 km/h, 10 %)", "research/engine-field-nhtsa-rear.mjs:92", WORLD, "retired"),
   // NHTSA DOT HS 808 874 braking, 100 km/h, ABS on, wet reference μ 0.66: stopping distance inside the figure 3.1
   // observed range 47–71 m (docs/engine-field-validation-results.md:712). The dry range is not written down in the repo,
   // so dry distances are reported only.

@@ -314,6 +314,20 @@ void behaviour_checks() {
         expect(std::isinf(stay.gate) && stay.limit == 4, "no end gate: the stop line or signal gate holds the rider, not the zone end");
         auto closed_gate = decide(closed, rows, 1);
         expect(near(closed_gate.gate, 60 - 57.1), "a closed zone keeps its end gate");
+        auto derived = closed;
+        derived.derived = true;  // a derived zone ends where the lane's geometry does, not at anything a rider has to stop for
+        expect(near(decide(derived, rows, 1).gate, 60 - 57.1), "a derived closed zone keeps its end gate");
+        // held at the end beside another standing rider on the centre side: neither could ever be in the centre while the other stays
+        derived.speed = 0;
+        const std::vector<Row> partner = {{1, 56.0, 57.8, -0.805, -0.105, 2.0, 0.0}};
+        expect(std::isinf(decide(derived, partner, -1).gate), "a rider held abreast of another is let go");
+        const std::vector<Row> centred = {{1, 56.0, 57.8, -0.35, 0.35, 2.0, 0.0}};
+        expect(std::isfinite(decide(derived, centred, -1).gate), "a rider in the centre is not held: it can leave, so the gate stays");
+        auto hand = derived;
+        hand.derived = false;
+        expect(std::isfinite(decide(hand, partner, -1).gate), "a hand-written zone is unchanged");
+        derived.station = 60;  // past the end
+        expect(std::isinf(decide(derived, {}, -1).gate), "no gate for a rider past a derived end");
         // Starting a ride inside the return margin is not allowed in either form (the margin is the room to stop at the gate).
         auto late_closed = rider(57.2), late_open = rider(57.2);
         late_open.open_end = true;

@@ -1,8 +1,8 @@
 import { ReplayWorld } from "./replay.mjs";
 import { isId, isRecord, isVector, requireValid, validateMap } from "./road-map.mjs";
-import { indexSignals, intervalAt, PERMISSIVE_GREEN } from "./signal-timeline.mjs";
+import { indexSignals, intervalAt, PERMISSIVE_GREEN, isRed } from "./signal-timeline.mjs";
 
-const observablePhases = new Set(["red", "yellow", "green", PERMISSIVE_GREEN, "flashing_red", "flashing_yellow"]);
+const observablePhases = new Set(["red", "red_yellow", "yellow", "green", PERMISSIVE_GREEN, "flashing_red", "flashing_yellow"]);
 const vehicleTypes = new Set(["car", "motorcycle"]);
 const counts = (flashing, permissive) => ({ red: 0, yellow: 0, green: 0, ...(permissive ? { [PERMISSIVE_GREEN]: 0 } : {}),
   ...(flashing ? { flashing_red: 0, flashing_yellow: 0 } : {}), unknown: 0 });
@@ -245,8 +245,8 @@ export async function measureSignalCompliance(scenario, bindings, { world = new 
           emit(pass, "approach_arrival", last, now, arrivalFraction, "approach_arrivals");
         }
         const result = emit(pass, "stop_line_crossing", last, now, fraction, "stop_line_crossings");
-        if (result === "red") expose(pass, last.tick, signal);
-        if (result === "red" && signal === pass.red?.window && !pass.red.gap) endRed(pass, "crossed_red", tick, "stop_line_crossing");
+        if (isRed(result)) expose(pass, last.tick, signal);
+        if (isRed(result) && signal === pass.red?.window && !pass.red.gap) endRed(pass, "crossed_red", tick, "stop_line_crossing");
         else endRed(pass, "unobservable", tick, "unresolved_at_crossing");
         resolveFlashCrossing(pass, result, now, signal, arrivalFraction);
         pass.closed = true;
@@ -265,12 +265,12 @@ export async function measureSignalCompliance(scenario, bindings, { world = new 
     if (pass.red && !pass.redDone) {
       if (last && tick - last.tick !== 1) pass.red.gap = true;
       if (tick >= pass.red.window.until_tick) {
-        if (inZone && observablePhases.has(signal?.state) && signal.state !== "red" && !pass.red.gap) {
+        if (inZone && observablePhases.has(signal?.state) && !isRed(signal.state) && !pass.red.gap) {
           endRed(pass, "stayed_upstream", tick, "observed_through_phase_end");
         } else endRed(pass, "unobservable", tick, "unresolved_at_phase_end");
       }
     }
-    if (inZone && signal?.state === "red") expose(pass, tick, signal);
+    if (inZone && isRed(signal?.state)) expose(pass, tick, signal);
     observeFlashStop(pass, now, signal, inZone);
     pass.last = now;
   }

@@ -1,0 +1,27 @@
+{
+  "id": "osm-cishan",
+  "selection": {
+    "lat": 22.8884,
+    "lon": 120.4813
+  },
+  "source": {
+    "url": "https://overpass-api.de/api/interpreter",
+    "method": "POST",
+    "query": "[out:json][timeout:90][bbox:22.885706,120.478374,22.891094,120.484226];(way[\"highway\"];way[\"building\"];way[\"building:part\"];way[\"landuse\"];way[\"natural\"];way[\"leisure\"];way[\"waterway\"];way[\"railway\"];way[\"barrier\"];way[\"amenity\"=\"parking\"];way[\"water\"];way[\"amenity\"];way[\"man_made\"];way[\"area:highway\"];relation[\"building\"];relation[\"landuse\"];relation[\"natural\"=\"water\"];relation[\"type\"=\"restriction\"];relation[\"building:part\"];relation[\"natural\"];relation[\"leisure\"];relation[\"water\"];relation[\"waterway\"];relation[\"amenity\"];node[\"natural\"=\"tree\"];node[\"highway\"~\"traffic_signals|stop|give_way|crossing|street_lamp\"];node[\"natural\"];node[\"highway\"];node[\"amenity\"];node[\"barrier\"];node[\"emergency\"];node[\"traffic_sign\"];node[\"advertising\"];node[\"man_made\"];node[\"public_transport\"];node[\"railway\"];node[\"historic\"];);(._;>;);out body;",
+    "downloaded_at": "2026-12-23T15:20:00Z",
+    "osm_base": "2026-12-23T15:19:18Z",
+    "raw_sha256": "3f3616ed859ea740005f6fdbb73721ecdaa89ca66bde8dee257c0a1eebb90412",
+    "attribution": "© OpenStreetMap contributors",
+    "license": "ODbL-1.0",
+    "license_url": "https://opendatacommons.org/licenses/odbl/1-0/"
+  },
+  "subset": {
+    "path": "osm.json",
+    "sha256": "ae42957b1ad78eea3f2a180af998708e1f404be450526af4bd3ac090fe93da2a",
+    "nodes": 1658,
+    "ways": 243,
+    "relations": 1,
+    "removed_contact_tags": 21,
+    "note": "Contact tags removed; otherwise the fetched elements."
+  }
+}

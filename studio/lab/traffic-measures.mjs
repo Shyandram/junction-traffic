@@ -30,6 +30,7 @@
 //                             < ASSUMED.stopSpeedMps; a stop counts when it sets off again (speed back at or above the threshold)
 //                             after having moved before. Stopped at the start, or still stopped at the end: not a stop.  stops/veh
 //   contact_count             `contact` events                                                  count
+//   incident_count            accidents: chains of contact as the Studio counts them (studio/js/accident-accounting.js)        count
 //   tolerated_touch_count     `tolerated_touch` events                                          count
 //   red_light_violation_count `vehicle_signal_violation` events (the core's name for running a red light)   count
 //   stop_line_violation_count `stop_sign_violation` (passing a stop line without a full stop; both cores emit it) plus
@@ -46,6 +47,7 @@
 // Each point has t_end_s (the end of the bin, the last bin ends at the last frame), speed_kmh (time-mean over the bin's
 // vehicle-frames, null with none), flow_veh_h (completions in the bin / the bin's width * 3600, the last bin's width is
 // shorter) and queue_m (the largest queue over the bin's frames, over all stop-line lanes) and vehicles (mean number present).
+import { createIncidents, linkIds } from "../js/accident-accounting.js";
 import { createReadStream } from "node:fs";
 import { createInterface } from "node:readline";
 
@@ -92,6 +94,7 @@ export function createAnalyzer(options = {}) {
   let allTime = 0;
   const queueMax = new Map(); // lane -> max queue
   const counts = { contact: 0, tolerated: 0, red: 0, stopLine: 0 };
+  const incidents = createIncidents(); // accidents, grouped as the Studio shows them
   const bins = new Map(); // k -> { speed, time, vehicleFrames, frames, queue, completed }
   let ego = { prev: null, minTtc: null, maxDecel: null, maxLat: null, seen: false };
   let frames = 0;
@@ -204,7 +207,7 @@ export function createAnalyzer(options = {}) {
 
     for (const event of Array.isArray(row.events) ? row.events : []) {
       switch (event?.type) {
-        case "contact": counts.contact++; break;
+        case "contact": counts.contact++; incidents.add(ns / 1e9, linkIds(event)); break;
         case "tolerated_touch": counts.tolerated++; break;
         case "vehicle_signal_violation": counts.red++; break;
         case "stop_sign_rolling_pass":
@@ -250,6 +253,7 @@ export function createAnalyzer(options = {}) {
     for (const [id, value] of [...queueMax].sort(([a], [b]) => (a < b ? -1 : 1))) add(`queue.${id}.max_m`, value, "m");
     if (queueMax.size) add("queue_max_m", Math.max(...queueMax.values()), "m");
     add("contact_count", counts.contact, "count");
+    add("incident_count", incidents.count(), "count");
     add("tolerated_touch_count", counts.tolerated, "count");
     add("red_light_violation_count", counts.red, "count");
     add("stop_line_violation_count", counts.stopLine, "count");

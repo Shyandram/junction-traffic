@@ -85,7 +85,7 @@ export function createBuilderRoutes({ scenariosDir, runsDir }) {
       const started = Date.now();
       const file = `${stamp()}-job-${randomUUID()}-user-scenario.jsonl`;
       const partial = join(runsDir, `${file}.partial`);
-      const outcome = await runCore({ packageDir: join(directory, "package"), replayPath: partial });
+      const outcome = await runCore({ packageDir: join(directory, "package"), replayPath: partial, flags: ["--vehicle-lights"] });
       if (!outcome.ok) {
         await rm(partial, { force: true });
         return { ...summary, ok: false, stage: "core", engine: "cpp", run: { ok: false, error: outcome.error, exit_code: outcome.exit_code, interrupted: outcome.interrupted === true } };

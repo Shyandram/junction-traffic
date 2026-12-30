@@ -92,6 +92,24 @@ export function flowStraight({ seconds = 600, perLaneVph = 600, motoShare = 0.3,
   return packageOf({ id: "v10-flow-straight", duration: seconds * 10, map, arrivals });
 }
 
+/** Two 3.25 m lanes that run straight for `straight` m and then bend: their derived zones end in mid-lane, well short of the junction. */
+export function bentApproach({ straight = 120, seconds = 600, perLaneVph = 900, motoShare = 0.5, slowEvery = 3, seed = 3 } = {}) {
+  const radius = 80, width = 3.25;
+  const points = y => [[0, y, 0], [straight, y, 0], ...Array.from({ length: 6 }, (_, i) => {
+    const angle = (i + 1) * 0.1;  // both lanes bend left about one centre
+    return [straight + (radius - y) * Math.sin(angle), radius - (radius - y) * Math.cos(angle), 0];
+  })];
+  const base = flowStraight({ seconds, perLaneVph, motoShare, slowEvery, seed });
+  const approach = index => ({ id: `s${index}`, centerline_m: points(index * width), width_m: width, allowed_types: ["car", "motorcycle"], successors: [`e${index}`] });
+  const heading = 0.6, exit = index => {
+    const end = points(index * width).at(-1), at = d => [end[0] + d * Math.cos(heading), end[1] + d * Math.sin(heading), 0];
+    return { lane: { id: `e${index}`, centerline_m: [at(10), at(90)], width_m: width, allowed_types: ["car", "motorcycle"], successors: [] },
+      movement: { id: `m${index}`, incoming_lane_id: `s${index}`, outgoing_lane_id: `e${index}`, path_m: [end, at(10)] } };
+  };
+  const map = { ...base.map, lanes: [approach(0), approach(1), exit(0).lane, exit(1).lane], movements: [exit(0).movement, exit(1).movement] };
+  return { ...base, map, straight, manifest: { ...base.manifest, scenario_id: "v10-bent-approach" } };
+}
+
 export function longRun() {
   return flowStraight({ seconds: 2400, perLaneVph: 700, motoShare: 0.4, slowEvery: 5, seed: 11 });
 }

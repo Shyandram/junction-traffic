@@ -8,6 +8,7 @@ import { join, resolve } from "node:path";
 
 import { isId, requireValid } from "./road-map.mjs";
 import { compileTurnCalendar } from "./site-turn-calendar.mjs";
+import { signalDocument } from "./signal-document.mjs";
 
 const sidecars = [
   ["signals", "signalIntervals"],
@@ -64,7 +65,7 @@ export async function writeFreewayPackage(scenario, directory, { cli = process.e
   const manifest = { ...scenario.manifest, map: "map.json", closed_loop: closedLoop };
   const documents = [["map.json", packageMap(scenario)], ["arrivals.json", scenario.arrivals]];
   for (const [key, property] of sidecars) {
-    const value = key === "signals" ? scenario.signalCycles ?? scenario[property] : scenario[property];
+    const value = key === "signals" ? signalDocument(scenario.signalCycles, scenario[property]) : scenario[property];
     if (value === undefined) delete closedLoop[key];
     else {
       const filename = `${key}.json`;

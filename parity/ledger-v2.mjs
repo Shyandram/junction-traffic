@@ -7,7 +7,8 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { LEDGER_PATH, ROOT, assertUsable, fillHashes, loadLedger, validateLedger, verifyLedger } from "./ledger.mjs";
+import { LEDGER_PATH, ROOT, assertUsable, fillHashes, loadLedger, usageReport, validateLedger, verifyLedger } from "./ledger.mjs";
+import { markUsed } from "./ledger-usage.mjs";
 
 export const LEDGER_V2_SCHEMA = "g15-data-ledger-v2";
 export const LEDGER_V2_PATH = join(ROOT, "research/fixtures/g15/data-ledger-v2.json");
@@ -89,6 +90,8 @@ export function loadLedgerV2({ ledgerV2Path = LEDGER_V2_PATH, ledgerPath = LEDGE
   const v2Rows = raw.datasets.map(row => ({ ...structuredClone(row), files: structuredClone(row.files ?? []) }));
   const datasets = [...v1.datasets, ...v2Rows];
   validateLedger({ datasets });
+  // The v1 rows are marked by loadLedger; the v2 rows are copies and are marked here, again only for the real files.
+  if (resolve(ledgerV2Path) === LEDGER_V2_PATH && resolve(ledgerPath) === LEDGER_PATH) markUsed(v2Rows);
   return {
     schema: LEDGER_V2_SCHEMA,
     raw,
@@ -188,7 +191,7 @@ async function main(argv) {
     if (ledger.contaminated.has(id)) { console.log(JSON.stringify({ id, contaminated: true, reason: ledger.contaminated.get(id) })); return 0; }
     const row = ledger.datasets.find(d => d.id === id) ?? ledger.alternates.find(d => d.id === id);
     if (!row) { console.error(`G15 ledger v2: unknown dataset ${id}`); return 1; }
-    console.log(JSON.stringify({ id: row.id, role: row.role, contaminated: row.contaminated ?? false }));
+    console.log(JSON.stringify({ id: row.id, role: row.role, contaminated: row.contaminated ?? false, ...usageReport(row) }));
     return 0;
   }
   if (command === "check") {
@@ -200,7 +203,8 @@ async function main(argv) {
       console.error(error.message);
       return 1;
     }
-    console.log(JSON.stringify({ id, purpose, role: ledger.datasets.find(d => d.id === id).role, allowed: true }));
+    const row = ledger.datasets.find(d => d.id === id);
+    console.log(JSON.stringify({ id, purpose, role: row.role, allowed: true, ...usageReport(row) }));
     return 0;
   }
   console.error("usage: node parity/ledger-v2.mjs verify | fill | role <id> | check <id> <purpose>");

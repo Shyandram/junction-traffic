@@ -1,3 +1,4 @@
+import { isRed } from "./signal-timeline.mjs";
 import { createHash } from "node:crypto";
 
 import { createEngineStream, engineUniform } from "../library/behaviour/index.js";
@@ -242,7 +243,7 @@ function compileLognormalPosition(settings, profiles, dt, duration, tolerance, {
 
     // Green onsets at the next tick open a window per stop line of the group, admitted from this (pregreen) frame.
     for (const [groupId, stopIds] of groupStops) {
-      if (signals[groupId]?.state !== "red" || nextSignals[groupId]?.state !== "green") continue;
+      if (!isRed(signals[groupId]?.state) || nextSignals[groupId]?.state !== "green") continue;
       const greenTick = tick + 1;
       for (const stopId of stopIds) {
         const stop = stops.get(stopId);

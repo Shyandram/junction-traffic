@@ -1,4 +1,5 @@
 #include "world/stream.h"
+#include "world/driven_report.h"
 #include "world/world.h"
 #include "world/capacity.h"
 #include "sweep.h"
@@ -300,7 +301,7 @@ StepActions parse_step_actions(const std::string& line, const Scenario& scenario
 
     static const std::unordered_set<std::string> kAllowedRoot = {
         "target_tick", "arrivals", "receiving_slots", "receiving_groups", "signals", "physics",
-        "speed_caps", "accelerations", "target_speeds", "lane_change_requests", "lateral_targets",
+        "speed_caps", "accelerations", "target_speeds", "lane_change_requests", "lateral_targets", "driven_controls",
         "pedestrian_speed_caps", "vehicle_failures", "vehicle_repairs",
         "emergency_signals", "pedestrian_arrivals", "pedestrian_incident_arrivals"
     };
@@ -420,6 +421,9 @@ StepActions parse_step_actions(const std::string& line, const Scenario& scenario
                 ExternalArrivalInput in;
                 in.id = require_string(row, "id", "boundary arrival");
                 in.type = require_string(row, "type", "boundary arrival " + in.id);
+                if (auto* variant = yyjson_obj_get(row, "variant"); variant && !yyjson_is_null(variant)) {
+                    in.variant = require_string(row, "variant", "boundary arrival " + in.id);
+                }
                 if (auto* stops = yyjson_obj_get(row,"transit_stop_ids"); stops && !yyjson_is_null(stops)) {
                     in.transit_stops = parse_id_array(stops,in.id);
                     if (in.transit_stops.empty()) throw std::runtime_error("Empty transit schedule: " + in.id);
@@ -581,6 +585,23 @@ StepActions parse_step_actions(const std::string& line, const Scenario& scenario
                 if (spd < 0.0 || !actions.target_speeds.emplace(aid, spd).second) {
                     throw std::runtime_error("Invalid or duplicate target_speed for " + aid);
                 }
+            }
+        }
+    }
+
+    if (auto* rows = yyjson_obj_get(root, "driven_controls"); rows && !yyjson_is_null(rows)) {
+        if (!yyjson_is_arr(rows)) throw std::runtime_error("Expected driven_controls array");
+        std::size_t idx = 0, max = 0;
+        yyjson_val* row = nullptr;
+        yyjson_arr_foreach(rows, idx, max, row) {
+            if (!yyjson_is_obj(row) || yyjson_obj_size(row) != 4) {
+                throw std::runtime_error("Invalid driven control entry");
+            }
+            const auto id = require_string(row, "agent_id", "driven_control");
+            const auto value = [&](const char* key) { return require_finite_num(row, key, "driven_control " + id); };
+            const DrivenControl control{value("steer_rad"), value("throttle"), value("brake")};
+            if (!actions.driven_controls.emplace(id, control).second) {
+                throw std::runtime_error("Duplicate driven control for " + id);
             }
         }
     }
@@ -1117,7 +1138,6 @@ yyjson_mut_val* build_observation(yyjson_mut_doc* doc, const Observation& obs,
     yyjson_mut_val* root = yyjson_mut_obj(doc);
     yyjson_mut_obj_add_sint(doc, root, "tick", obs.tick);
     yyjson_mut_obj_add_sint(doc, root, "time_ns", obs.time_ns);
-    if (!obs.closed_lane_ids.empty()) add_string_array(doc, root, "closed_lane_ids", obs.closed_lane_ids);
     if (!obs.road_incidents.empty()) {
         auto* rows = yyjson_mut_obj_add_arr(doc, root, "road_incidents");
         for (const auto& incident : obs.road_incidents) add_road_incident(doc, yyjson_mut_arr_add_obj(doc, rows), incident, false);
@@ -1181,7 +1201,7 @@ yyjson_mut_val* build_observation(yyjson_mut_doc* doc, const Observation& obs,
         if (!s.commanded.empty()) yyjson_mut_obj_add_strcpy(doc,val,"commanded_state",s.commanded.c_str());
         signals.add(s.signal_group_id, val);
     }
-    yyjson_mut_obj_add_arr(doc, root, "closed_lane_ids");
+    add_string_array(doc, root, "closed_lane_ids", obs.closed_lane_ids);
     if (obs.has_lane_change_restrictions) {
         add_string_array(doc, root, "active_lane_change_restriction_ids", obs.active_lane_change_restriction_ids);
     }
@@ -1235,6 +1255,16 @@ yyjson_mut_val* build_observation(yyjson_mut_doc* doc, const Observation& obs,
         yyjson_mut_val* item = yyjson_mut_arr_add_obj(doc, agents_arr);
         yyjson_mut_obj_add_strcpy(doc, item, "id", a.id.c_str());
         yyjson_mut_obj_add_strcpy(doc, item, "type", a.type.c_str());
+        if (!a.variant.empty()) yyjson_mut_obj_add_strcpy(doc, item, "variant", a.variant.c_str());
+        if (!a.route_ahead.empty()) {
+            auto* steps = yyjson_mut_obj_add_arr(doc, item, "route_ahead");
+            for (const auto& [movement, in_m] : a.route_ahead) {
+                auto* step = yyjson_mut_arr_add_obj(doc, steps);
+                yyjson_mut_obj_add_strcpy(doc, step, "movement_id", movement.c_str());
+                yyjson_mut_obj_add_real(doc, step, "in_m", clean_zero(in_m));
+            }
+        }
+        if (!a.lane_change_target.empty()) yyjson_mut_obj_add_strcpy(doc, item, "lane_change_target", a.lane_change_target.c_str());
         if (!a.parking_facility.empty()) {
             yyjson_mut_obj_add_strcpy(doc,item,"parking_facility_id",a.parking_facility.c_str());
             yyjson_mut_obj_add_str(doc,item,"parking_leg",a.parking_inbound ? "inbound" : "outbound");
@@ -1261,11 +1291,231 @@ yyjson_mut_val* build_observation(yyjson_mut_doc* doc, const Observation& obs,
             add_vec3(doc, bounds, "min", (*a.body_bounds)[0]);
             add_vec3(doc, bounds, "max", (*a.body_bounds)[1]);
         }
+        if (a.crush_geometry.contact_spans[0] || a.crush_geometry.contact_spans[1]) {
+            auto* spans = yyjson_mut_obj_add_obj(doc, item, "crush_contact_spans_m");
+            for (std::size_t side = 0; side < 2; ++side) {
+                if (!a.crush_geometry.contact_spans[side]) continue;
+                auto* span = yyjson_mut_obj_add_arr(doc, spans, side == 0 ? "front" : "rear");
+                for (const double lateral : *a.crush_geometry.contact_spans[side]) yyjson_mut_arr_add_real(doc, span, clean_zero(lateral));
+            }
+        }
+        const auto write_crush_face = [&](yyjson_mut_val* faces, const LongitudinalCrush& crush, bool forward) {
+            const auto face = crush.local_face(forward, a.width_m);
+            const auto& profile = crush.depth_profiles[forward ? 0 : 1];
+            const double peak = forward ? crush.front : crush.rear;
+            auto* entry = yyjson_mut_obj_add_obj(doc, faces, forward ? "front" : "rear");
+            if (face) {
+                yyjson_mut_obj_add_real(doc, entry, "depth_m", peak);
+                auto* lateral = yyjson_mut_obj_add_arr(doc, entry, "lateral_m");
+                for (const double edge : *face) yyjson_mut_arr_add_real(doc, lateral, clean_zero(edge));
+            } else {
+                auto* knots = yyjson_mut_obj_add_arr(doc, entry, "profile_m");
+                const auto write = [&](double lateral, double depth) {
+                    auto* knot = yyjson_mut_arr(doc);
+                    yyjson_mut_arr_add_real(doc, knot, clean_zero(lateral));
+                    yyjson_mut_arr_add_real(doc, knot, clean_zero(depth));
+                    yyjson_mut_arr_append(knots, knot);
+                };
+                if (profile.empty()) {
+                    write(-a.width_m / 2, peak);
+                    write(a.width_m / 2, peak);
+                } else for (const auto& [y, depth] : profile) write(y, depth);
+            }
+        };
+        yyjson_mut_val* local_faces = nullptr;
+        for (const bool forward : {true, false}) {
+            if (!a.crush_geometry.has_local_face(forward, a.width_m)) continue;
+            if (!local_faces) local_faces = yyjson_mut_obj_add_obj(doc, item, "localized_crush_m");
+            write_crush_face(local_faces, a.crush_geometry, forward);
+        }
+        if (!a.crush_geometry.height_layers.empty()) {
+            auto* layers = yyjson_mut_obj_add_arr(doc, item, "height_localized_crush_m");
+            for (const auto& [lower, upper, crush] : a.crush_geometry.height_layers) {
+                auto* layer = yyjson_mut_arr_add_obj(doc, layers);
+                auto* height = yyjson_mut_obj_add_arr(doc, layer, "height_m");
+                yyjson_mut_arr_add_real(doc, height, clean_zero(lower));
+                yyjson_mut_arr_add_real(doc, height, upper);
+                if (crush.front > 0) write_crush_face(layer, crush, true);
+                if (crush.rear > 0) write_crush_face(layer, crush, false);
+            }
+        }
         if (!a.tow_vehicle_id.empty()) yyjson_mut_obj_add_strcpy(doc, item, "tow_vehicle_id", a.tow_vehicle_id.c_str());
         yyjson_mut_obj_add_strcpy(doc, item, "source_track_id", a.id.c_str());
         yyjson_mut_obj_add_bool(doc, item, "valid", true);
         yyjson_mut_obj_add_real(doc, item, "length_m", clean_zero(a.length_m));
         yyjson_mut_obj_add_real(doc, item, "width_m", clean_zero(a.width_m));
+        if (a.articulation) {
+            auto* articulation = yyjson_mut_obj_add_obj(doc, item, "articulation");
+            if (a.articulation->road_plane) {
+                const auto& plane = *a.articulation->road_plane;
+                auto* surface = yyjson_mut_obj_add_obj(doc, articulation, "road_plane");
+                if (plane.from_boundaries) yyjson_mut_obj_add_str(doc, surface, "source", "lane_boundaries");
+                if (a.articulation->road_strip) yyjson_mut_obj_add_str(doc, surface, "model", "lane_profile");
+                add_vec3(doc, surface, "origin_m", plane.origin);
+                auto* gradient = yyjson_mut_obj_add_arr(doc, surface, "gradient_xy");
+                yyjson_mut_arr_add_real(doc, gradient, clean_zero(plane.gradient.x));
+                yyjson_mut_arr_add_real(doc, gradient, clean_zero(plane.gradient.y));
+            }
+            const auto write_body = [&](const char* key, const ArticulatedBody& body) {
+                auto* result = yyjson_mut_obj_add_obj(doc, articulation, key);
+                add_vec3(doc, result, "position_m", body.position);
+                add_vec3(doc, result, "velocity_mps", body.velocity);
+                yyjson_mut_obj_add_real(doc, result, "yaw_rad", clean_zero(body.yaw));
+                yyjson_mut_obj_add_real(doc, result, "yaw_rate_rad_s", clean_zero(body.yaw_rate));
+                yyjson_mut_obj_add_real(doc, result, "length_m", body.length);
+                yyjson_mut_obj_add_real(doc, result, "width_m", body.width);
+                yyjson_mut_obj_add_real(doc, result, "height_m", body.height);
+                if (body.axle_loads) {
+                    auto* loads = yyjson_mut_obj_add_arr(doc, result, "axle_loads_n");
+                    yyjson_mut_arr_add_real(doc, loads, clean_zero(body.axle_loads->front));
+                    yyjson_mut_arr_add_real(doc, loads, clean_zero(body.axle_loads->rear));
+                }
+                if (body.drive_axles) {
+                    auto* axles = yyjson_mut_obj_add_arr(doc, result, "drive_axles");
+                    for (const auto& [station, load, slip] : *body.drive_axles) {
+                        auto* row = yyjson_mut_arr_add_obj(doc, axles);
+                        yyjson_mut_obj_add_real(doc, row, "offset_m", clean_zero(station));
+                        yyjson_mut_obj_add_real(doc, row, "load_n", clean_zero(load));
+                        yyjson_mut_obj_add_real(doc, row, "slip_rad", clean_zero(slip));
+                    }
+                }
+                if (body.road_load) {
+                    const auto& load = *body.road_load;
+                    auto* row = yyjson_mut_obj_add_obj(doc, result, "road_contact");
+                    add_vec3(doc, row, "position_m", load.point);
+                    yyjson_mut_obj_add_real(doc, row, "normal_impulse_ns", clean_zero(load.normal_impulse));
+                    yyjson_mut_obj_add_real(doc, row, "tangent_impulse_ns", clean_zero(load.tangent_impulse));
+                    yyjson_mut_obj_add_real(doc, row, "dissipated_energy_j", clean_zero(load.energy));
+                }
+                if (body.suspension) {
+                    const auto& s = *body.suspension;
+                    yyjson_mut_obj_add_real(doc, result, "suspension_heave_m", clean_zero(s.heave));
+                    yyjson_mut_obj_add_real(doc, result, "suspension_heave_rate_mps", clean_zero(s.heave_rate));
+                    yyjson_mut_obj_add_real(doc, result, "pitch_rad", clean_zero(s.pitch));
+                    yyjson_mut_obj_add_real(doc, result, "pitch_rate_rad_s", clean_zero(s.pitch_rate));
+                    if (s.collision_floor) yyjson_mut_obj_add_real(doc, result, "collision_floor_m", *s.collision_floor);
+                }
+                if (body.tractor_roll) {
+                    const auto& roll = *body.tractor_roll;
+                    yyjson_mut_obj_add_real(doc, result, "roll_rad", clean_zero(roll.angle));
+                    yyjson_mut_obj_add_real(doc, result, "roll_rate_rad_s", clean_zero(roll.rate));
+                    yyjson_mut_obj_add_real(doc, result, "roll_axis_height_m", roll.axis_height);
+                    if (roll.road_bank != 0) yyjson_mut_obj_add_real(doc, result, "road_bank_rad", clean_zero(roll.road_bank));
+                }
+                if (body.roll) {
+                    yyjson_mut_obj_add_real(doc, result, "roll_rad", clean_zero(body.roll->angle));
+                    if (body.road_pitch) {
+                        const auto& pitch = *body.road_pitch;
+                        yyjson_mut_obj_add_real(doc, result, "pitch_rad", clean_zero(pitch.angle));
+                        yyjson_mut_obj_add_real(doc, result, "pitch_rate_rad_s", clean_zero(pitch.rate));
+                        add_vec3(doc, result, "pitch_pivot_m", pitch.pivot(*body.roll));
+                    }
+                    if (body.roll->road_bank != 0) yyjson_mut_obj_add_real(doc, result, "road_bank_rad", clean_zero(body.roll->road_bank));
+                    yyjson_mut_obj_add_real(doc, result, "roll_rate_rad_s", clean_zero(body.roll->rate));
+                    yyjson_mut_obj_add_real(doc, result, "roll_axis_height_m", body.roll->axis_height);
+                    auto* loads = yyjson_mut_obj_add_arr(doc, result, "axle_wheel_loads_n");
+                    const bool sprung_tandem = body.tandem_axles && body.road_pitch && body.road_pitch->inverse_inertia;
+                    const double axle_total_ratio = sprung_tandem ? (*body.tandem_axles)[0].load_fraction + (*body.tandem_axles)[1].load_fraction : 1;
+                    if (body.tandem_axles && (*body.tandem_axles)[0].wheelset && (*body.tandem_axles)[1].wheelset) {
+                        const auto& [front, rear] = *body.tandem_axles;
+                        for (std::size_t side = 0; side < 2; ++side) {
+                            yyjson_mut_arr_add_real(doc, loads, clean_zero(front.wheelset->loads[side] + rear.wheelset->loads[side]));
+                        }
+                    } else for (const double load : body.roll->wheel_loads) yyjson_mut_arr_add_real(doc, loads, clean_zero(load * axle_total_ratio));
+                    if (sprung_tandem) yyjson_mut_obj_add_bool(doc, result, "tandem_unloaded", axle_total_ratio == 0);
+                    if (body.tandem_axles) {
+                        if (!body.roll->rollover_enabled) yyjson_mut_obj_add_real(doc, result, "axle_track_m", body.roll->axle_track);
+                        auto* axles = yyjson_mut_obj_add_arr(doc, result, "tandem_axles");
+                        for (const auto& axle : *body.tandem_axles) {
+                            auto* row = yyjson_mut_arr_add_obj(doc, axles);
+                            yyjson_mut_obj_add_real(doc, row, "offset_m", clean_zero(axle.station));
+                            yyjson_mut_obj_add_real(doc, row, "road_height_m", clean_zero(axle.road_height));
+                            yyjson_mut_obj_add_real(doc, row, "suspension_offset_m", clean_zero(axle.suspension_offset));
+                            auto* wheel_loads = yyjson_mut_obj_add_arr(doc, row, "wheel_loads_n");
+                            if (axle.wheelset) {
+                                yyjson_mut_obj_add_real(doc, row, "axle_elevation_m", clean_zero(axle.wheelset->elevation));
+                                yyjson_mut_obj_add_real(doc, row, "axle_vertical_speed_mps", clean_zero(axle.wheelset->rate));
+                                if (axle.wheelset->roll) {
+                                    yyjson_mut_obj_add_real(doc, row, "axle_roll_rad", clean_zero(axle.wheelset->roll->angle));
+                                    yyjson_mut_obj_add_real(doc, row, "axle_roll_rate_rad_s", clean_zero(axle.wheelset->roll->rate));
+                                }
+                                yyjson_mut_obj_add_real(doc, row, "suspension_force_n", clean_zero(axle.wheelset->suspension_force));
+                                auto* offsets = yyjson_mut_obj_add_arr(doc, row, "tread_offsets_m");
+                                for (const double value : axle.wheelset->tread_offsets) yyjson_mut_arr_add_real(doc, offsets, clean_zero(value));
+                                for (const double load : axle.wheelset->loads) yyjson_mut_arr_add_real(doc, wheel_loads, clean_zero(load));
+                                if (axle.wheelset->loaded_radius) yyjson_mut_obj_add_real(doc, row, "tyre_loaded_radius_m", axle.wheelset->loaded_radius);
+                                const auto& reactions = axle.wheelset->edge_reactions;
+                                if (reactions[0] || reactions[1]) {
+                                    auto* edges = yyjson_mut_obj_add_arr(doc, row, "tyre_edge_contacts");
+                                    for (const auto& reaction : reactions) {
+                                        if (!reaction) {
+                                            yyjson_mut_arr_add_null(doc, edges);
+                                            continue;
+                                        }
+                                        auto* edge = yyjson_mut_arr_add_obj(doc, edges);
+                                        add_vec3(doc, edge, "position_m", reaction->point);
+                                        add_vec3(doc, edge, "normal_xyz", reaction->normal);
+                                        yyjson_mut_obj_add_real(doc, edge, "normal_force_n", reaction->force);
+                                    }
+                                }
+                            } else for (const double load : body.roll->wheel_loads) {
+                                yyjson_mut_arr_add_real(doc, wheel_loads, clean_zero(load * axle.load_fraction));
+                            }
+                        }
+                    }
+                    if (body.roll->collision_floor) {
+                        yyjson_mut_obj_add_real(doc, result, "collision_floor_m", *body.roll->collision_floor);
+                    }
+                    if (body.roll->rollover_enabled) {
+                        const auto& roll = *body.roll;
+                        const char* phase = roll.phase == TrailerRollPhase::grounded ? "grounded" :
+                            roll.phase == TrailerRollPhase::rocking ? "rocking" : "suspension";
+                        yyjson_mut_obj_add_str(doc, result, "roll_phase", phase);
+                        yyjson_mut_obj_add_bool(doc, result, "roll_over_center", roll.over_center);
+                        yyjson_mut_obj_add_real(doc, result, "axle_roll_rad", clean_zero(roll.axle_angle));
+                        yyjson_mut_obj_add_real(doc, result, "axle_track_m", roll.axle_track);
+                        auto* axis = yyjson_mut_obj_add_arr(doc, result, "roll_axis_offset_m");
+                        auto* axle = yyjson_mut_obj_add_arr(doc, result, "axle_roll_offset_m");
+                        for (const double value : roll.axis_offset) yyjson_mut_arr_add_real(doc, axis, clean_zero(value));
+                        for (const double value : roll.axle_offset) yyjson_mut_arr_add_real(doc, axle, clean_zero(value));
+                    }
+                }
+            };
+            write_body("tractor", a.articulation->tractor);
+            write_body("trailer", a.articulation->trailer);
+            if (a.articulation->hitch) {
+                const auto& hitch = *a.articulation->hitch;
+                auto* item = yyjson_mut_obj_add_obj(doc, articulation, "hitch");
+                add_vec3(doc, item, "tractor_point_m", hitch.tractor_point);
+                add_vec3(doc, item, "trailer_point_m", hitch.trailer_point);
+                add_vec3(doc, item, "tractor_velocity_mps", hitch.tractor_velocity);
+                add_vec3(doc, item, "trailer_velocity_mps", hitch.trailer_velocity);
+                if (hitch.vertical_force) yyjson_mut_obj_add_real(doc, item, "vertical_force_n", clean_zero(*hitch.vertical_force));
+                if (hitch.roll_moment) yyjson_mut_obj_add_real(doc, item, "roll_moment_nm", clean_zero(*hitch.roll_moment));
+                if (const auto& roll = hitch.roll_coupling) {
+                    auto* coupling = yyjson_mut_obj_add_obj(doc, item, "roll_coupling");
+                    yyjson_mut_obj_add_real(doc, coupling, "free_angle_rad", roll->free_angle);
+                    yyjson_mut_obj_add_real(doc, coupling, "compression_rad", roll->compression);
+                    yyjson_mut_obj_add_real(doc, coupling, "stored_energy_j", roll->stored_energy);
+                }
+            }
+            if (a.articulation->hitch_stop) {
+                const auto& stop = *a.articulation->hitch_stop;
+                auto* hitch_stop = yyjson_mut_obj_add_obj(doc, articulation, "hitch_stop");
+                yyjson_mut_obj_add_real(doc, hitch_stop, "angle_rad", clean_zero(stop.angle));
+                yyjson_mut_obj_add_real(doc, hitch_stop, "limit_rad", stop.limit);
+                yyjson_mut_obj_add_real(doc, hitch_stop, "angular_impulse_nms", clean_zero(stop.impulse));
+                yyjson_mut_obj_add_bool(doc, hitch_stop, "engaged", stop.engaged);
+                if (const auto& cushion = stop.cushion) {
+                    auto* row = yyjson_mut_obj_add_obj(doc, hitch_stop, "cushion");
+                    yyjson_mut_obj_add_real(doc, row, "engagement_angle_rad", cushion->engagement_angle);
+                    yyjson_mut_obj_add_real(doc, row, "compression_rad", cushion->compression);
+                    yyjson_mut_obj_add_real(doc, row, "resisting_moment_nm", cushion->moment);
+                    yyjson_mut_obj_add_real(doc, row, "angular_impulse_nms", cushion->impulse);
+                    yyjson_mut_obj_add_real(doc, row, "damping_work_j", cushion->damping_work);
+                }
+            }
+        }
         yyjson_mut_obj_add_sint(doc, item, "request_tick", a.request_tick);
         if (a.wait_reason.empty()) {
             yyjson_mut_obj_add_null(doc, item, "wait_reason");
@@ -1281,6 +1531,56 @@ yyjson_mut_val* build_observation(yyjson_mut_doc* doc, const Observation& obs,
             yyjson_mut_obj_add_real(doc, item, "yaw_rad", clean_zero(a.pose.yaw_rad));
             yyjson_mut_obj_add_real(doc, item, "pitch_rad", clean_zero(a.pitch_rad));
             yyjson_mut_obj_add_real(doc, item, "roll_rad", clean_zero(a.roll_rad));
+            if (a.tyre_skid > 0) yyjson_mut_obj_add_real(doc, item, "tyre_skid", std::round(a.tyre_skid * 100) / 100);
+            if (a.suspension_heave) {
+                yyjson_mut_obj_add_real(doc, item, "suspension_heave_m", clean_zero(a.suspension_heave->displacement));
+                yyjson_mut_obj_add_real(doc, item, "suspension_heave_rate_mps", clean_zero(a.suspension_heave->rate));
+            }
+            if (const auto& geometry = a.suspension_geometry) {
+                auto* pose = yyjson_mut_obj_add_obj(doc, item, "suspension_geometry");
+                add_vec3(doc, pose, "body_pivot_m", geometry->body_pivot);
+                yyjson_mut_obj_add_real(doc, pose, "wheel_diameter_m", geometry->wheel_diameter);
+                yyjson_mut_obj_add_real(doc, pose, "wheel_width_m", geometry->wheel_width);
+                if (geometry->wheel_rim_radius) yyjson_mut_obj_add_real(doc, pose, "wheel_rim_radius_m", *geometry->wheel_rim_radius);
+                auto* wheels = yyjson_mut_obj_add_arr(doc, pose, "wheels");
+                for (const auto& wheel : geometry->wheels) {
+                    if (!wheel) {
+                        yyjson_mut_arr_add_null(doc, wheels);
+                        continue;
+                    }
+                    auto* row = yyjson_mut_obj(doc);
+                    add_vec3(doc, row, "offset_m", wheel->offset);
+                    yyjson_mut_obj_add_real(doc, row, "yaw_offset_rad", clean_zero(wheel->yaw));
+                    if (wheel->vertical_rate) yyjson_mut_obj_add_real(doc, row, "vertical_rate_mps", clean_zero(*wheel->vertical_rate));
+                    if (wheel->tyre_compression) yyjson_mut_obj_add_real(doc, row, "tyre_compression_m", clean_zero(*wheel->tyre_compression));
+                    if (wheel->suspension_travel) yyjson_mut_obj_add_real(doc, row, "suspension_travel_m", clean_zero(*wheel->suspension_travel));
+                    if (const auto& support = wheel->road_support) {
+                        auto* history = yyjson_mut_obj_add_obj(doc, row, "road_support");
+                        yyjson_mut_obj_add_bool(doc, history, "airborne", support->airborne);
+                        yyjson_mut_obj_add_uint(doc, history, "liftoffs", support->liftoffs);
+                        yyjson_mut_obj_add_uint(doc, history, "touchdowns", support->touchdowns);
+                        if (support->normal_force) yyjson_mut_obj_add_real(doc, history, "normal_force_n", clean_zero(*support->normal_force));
+                        if (support->first_liftoff_s) yyjson_mut_obj_add_real(doc, history, "first_liftoff_time_ns", *support->first_liftoff_s * 1e9);
+                        if (support->first_touchdown_s) yyjson_mut_obj_add_real(doc, history, "first_touchdown_time_ns", *support->first_touchdown_s * 1e9);
+                        if (support->last_transition_s) yyjson_mut_obj_add_real(doc, history, "last_transition_time_ns", *support->last_transition_s * 1e9);
+                    }
+                    if (const auto& spin = wheel->spin) {
+                        yyjson_mut_obj_add_real(doc, row, "spin_angle_rad", clean_zero(spin->angle));
+                        yyjson_mut_obj_add_real(doc, row, "spin_rate_rad_s", clean_zero(spin->rate));
+                    }
+                    if (const auto& tread = wheel->beam_tread_patch) {
+                        auto* patch = yyjson_mut_obj_add_obj(doc, row, "beam_tread_patch");
+                        add_vec3(doc, patch, "normal", tread->normal);
+                        yyjson_mut_obj_add_real(doc, patch, "plane_m", clean_zero(tread->plane));
+                        yyjson_mut_obj_add_real(doc, patch, "compression_m", tread->compression);
+                    }
+                    yyjson_mut_arr_append(wheels, row);
+                }
+            }
+            if (a.detached_wheel_mask) {
+                yyjson_mut_obj_add_uint(doc, item, "detached_wheel_mask", a.detached_wheel_mask);
+                add_string_array(doc, item, "failed_components", a.failed_components);
+            }
             add_vec3(doc, item, "velocity_mps", a.pose.velocity_mps);
             yyjson_mut_obj_add_real(doc, item, "yaw_rate_rad_s", clean_zero(a.yaw_rate_rad_s));
             yyjson_mut_obj_add_strcpy(doc, item, "physics_state", a.physics_state.c_str());
@@ -1370,6 +1670,282 @@ yyjson_mut_val* build_observation(yyjson_mut_doc* doc, const Observation& obs,
             yyjson_mut_obj_add_real(doc, item, "width_m", clean_zero(o.width_m));
             yyjson_mut_obj_add_real(doc, item, "height_m", clean_zero(o.height_m));
             if (o.has_mass) yyjson_mut_obj_add_real(doc, item, "mass_kg", clean_zero(o.mass_kg));
+            if (o.guardrail_deflection_m) yyjson_mut_obj_add_real(doc, item, "guardrail_deflection_m", clean_zero(*o.guardrail_deflection_m));
+            if (o.guardrail_released) yyjson_mut_obj_add_bool(doc, item, "guardrail_released", true);
+            if (!o.guardrail_span_id.empty()) yyjson_mut_obj_add_strcpy(doc, item, "guardrail_span_id", o.guardrail_span_id.c_str());
+            if (o.guardrail_roll) {
+                auto* row = yyjson_mut_obj_add_obj(doc, item, "guardrail_roll");
+                add_vec3(doc, row, "center_m", o.guardrail_roll->center);
+                add_vec3(doc, row, "angular_velocity_rad_s", o.guardrail_roll->angular_velocity);
+                yyjson_mut_obj_add_real(doc, row, "ground_normal_impulse_ns", o.guardrail_roll->ground_normal_impulse);
+                if (o.guardrail_roll->first_ground_contact_s) {
+                    yyjson_mut_obj_add_real(doc, row, "first_ground_contact_s", *o.guardrail_roll->first_ground_contact_s);
+                }
+            }
+            if (const auto& wheel = o.wheel_motion) {
+                auto* row = yyjson_mut_obj_add_obj(doc, item, "wheel_motion");
+                add_vec3(doc, row, "center_m", wheel->center);
+                add_vec3(doc, row, "angular_velocity_rad_s", wheel->angular_velocity);
+                auto* orientation = yyjson_mut_obj_add_arr(doc, row, "orientation_wxyz");
+                for (double component : wheel->orientation) yyjson_mut_arr_add_real(doc, orientation, clean_zero(component));
+                yyjson_mut_obj_add_real(doc, row, "ground_normal_impulse_ns", wheel->ground_normal_impulse);
+                if (wheel->first_ground_contact_s) yyjson_mut_obj_add_real(doc, row, "first_ground_contact_s", *wheel->first_ground_contact_s);
+            }
+            if (o.guardrail_plastic_offset_m) {
+                yyjson_mut_obj_add_real(doc, item, "guardrail_plastic_offset_m", clean_zero(*o.guardrail_plastic_offset_m));
+            }
+            if (const auto& joint = o.guardrail_next_joint_plastic) {
+                auto* row = yyjson_mut_obj_add_obj(doc, item, "guardrail_next_joint_plastic");
+                yyjson_mut_obj_add_real(doc, row, "permanent_offset_m", clean_zero(joint->permanent_offset));
+                yyjson_mut_obj_add_real(doc, row, "plastic_work_j", joint->dissipated_energy);
+            }
+            if (const auto& joint = o.guardrail_next_joint_tension) {
+                auto* row = yyjson_mut_obj_add_obj(doc, item, "guardrail_next_joint_tension");
+                yyjson_mut_obj_add_real(doc, row, "extension_m", clean_zero(joint->extension));
+                yyjson_mut_obj_add_real(doc, row, "tension_n", clean_zero(joint->tension));
+                yyjson_mut_obj_add_real(doc, row, "stored_energy_j", joint->stored_energy);
+            }
+            if (o.guardrail_post) {
+                auto* post = yyjson_mut_obj_add_obj(doc, item, "guardrail_post");
+                add_vec3(doc, post, "anchor_m", o.guardrail_post->anchor);
+                yyjson_mut_obj_add_bool(doc, post, "failed", o.guardrail_post->failed);
+                if (o.guardrail_post->connector_failed) yyjson_mut_obj_add_bool(doc, post, "connector_failed", true);
+                if (o.guardrail_post->retains_support) yyjson_mut_obj_add_bool(doc, post, "retains_support", true);
+                if (o.guardrail_post->stump_failed) yyjson_mut_obj_add_bool(doc, post, "stump_failed", true);
+                if (o.guardrail_post->peak_deflection) yyjson_mut_obj_add_real(doc, post, "peak_deflection_m", *o.guardrail_post->peak_deflection);
+                if (const auto& direct = o.guardrail_post->direct_motion) {
+                    yyjson_mut_obj_add_real(doc, post, "weak_axis_deflection_m", clean_zero(direct->weak.displacement));
+                    yyjson_mut_obj_add_real(doc, post, "weak_axis_peak_deflection_m", direct->weak.peak);
+                    yyjson_mut_obj_add_real(doc, post, "strong_axis_deflection_m", clean_zero(direct->strong.displacement));
+                    yyjson_mut_obj_add_real(doc, post, "strong_axis_peak_deflection_m", direct->strong.peak);
+                }
+                if (o.guardrail_post->reference_height) yyjson_mut_obj_add_real(doc, post, "reference_height_m", *o.guardrail_post->reference_height);
+                if (o.guardrail_post->cracks[static_cast<std::size_t>(GuardrailPostAxis::weak)]) {
+                    yyjson_mut_obj_add_bool(doc, post, "weak_axis_cracked", true);
+                }
+                if (o.guardrail_post->cracks[static_cast<std::size_t>(GuardrailPostAxis::strong)]) {
+                    yyjson_mut_obj_add_bool(doc, post, "strong_axis_cracked", true);
+                }
+                if (const auto& shape = o.guardrail_post->collision_geometry) {
+                    auto* geometry = yyjson_mut_obj_add_obj(doc, post, "collision_geometry");
+                    add_vec3(doc, geometry, "base_m", shape->base);
+                    yyjson_mut_obj_add_real(doc, geometry, "yaw_rad", clean_zero(shape->yaw));
+                    yyjson_mut_obj_add_real(doc, geometry, "length_m", shape->length);
+                    yyjson_mut_obj_add_real(doc, geometry, "width_m", shape->width);
+                    yyjson_mut_obj_add_real(doc, geometry, "height_m", shape->height);
+                    if (shape->lean_xy_per_m) {
+                        auto* displacement = yyjson_mut_obj_add_arr(doc, geometry, "lean_xy_per_m");
+                        yyjson_mut_arr_add_real(doc, displacement, clean_zero(shape->lean_xy_per_m->x));
+                        yyjson_mut_arr_add_real(doc, displacement, clean_zero(shape->lean_xy_per_m->y));
+                    }
+                    if (shape->soil_pivot_depth) {
+                        yyjson_mut_obj_add_real(doc, geometry, "soil_pivot_depth_m", *shape->soil_pivot_depth);
+                    }
+                }
+            }
+            if (o.guardrail_profile) {
+                auto* profile = yyjson_mut_obj_add_obj(doc, item, "guardrail_profile");
+                if (o.guardrail_profile->panel_depth) yyjson_mut_obj_add_real(doc, profile, "panel_depth_m", *o.guardrail_profile->panel_depth);
+                if (o.guardrail_profile->panel_up) add_vec3(doc, profile, "panel_up_xyz", *o.guardrail_profile->panel_up);
+                const auto& ends = o.guardrail_profile->end_panel_up;
+                if (ends[0] || ends[1]) {
+                    auto* axes = yyjson_mut_obj_add_arr(doc, profile, "end_panel_up_xyz");
+                    for (const auto& end : ends) {
+                        if (end) {
+                            auto* axis = yyjson_mut_arr_add_arr(doc, axes);
+                            for (const double coordinate : *end) yyjson_mut_arr_add_real(doc, axis, clean_zero(coordinate));
+                        } else yyjson_mut_arr_add_null(doc, axes);
+                    }
+                }
+                if (!o.guardrail_profile->station_panel_up.empty()) {
+                    auto* axes = yyjson_mut_obj_add_arr(doc, profile, "station_panel_up_xyz");
+                    for (const auto& direction : o.guardrail_profile->station_panel_up) {
+                        auto* axis = yyjson_mut_arr_add_arr(doc, axes);
+                        for (const double coordinate : direction) yyjson_mut_arr_add_real(doc, axis, clean_zero(coordinate));
+                    }
+                }
+                if (!o.guardrail_profile->panel_folds.empty()) {
+                    auto* folds = yyjson_mut_obj_add_arr(doc, profile, "panel_folds");
+                    for (const auto& fold : o.guardrail_profile->panel_folds) {
+                        auto* row = yyjson_mut_arr_add_obj(doc, folds);
+                        yyjson_mut_obj_add_real(doc, row, "station_m", fold.station);
+                        yyjson_mut_obj_add_real(doc, row, "half_span_m", fold.half_span);
+                        yyjson_mut_obj_add_real(doc, row, "lower_offset_m", fold.lower_offset);
+                        yyjson_mut_obj_add_real(doc, row, "upper_offset_m", fold.upper_offset);
+                        yyjson_mut_obj_add_real(doc, row, "plastic_work_j", fold.plastic_work);
+                    }
+                }
+                if (const auto& rotation = o.guardrail_profile->next_joint_rotation) {
+                    auto* joint = yyjson_mut_obj_add_obj(doc, profile, "next_joint_spatial");
+                    add_vec3(doc, joint, "rotation_xyz_rad", *rotation);
+                    yyjson_mut_obj_add_real(doc, joint, "pin_gap_m", o.guardrail_profile->next_joint_gap);
+                    if (const auto& plastic = o.guardrail_profile->next_joint_spatial_plastic) {
+                        add_vec3(doc, joint, "material_rotation_xyz_rad", plastic->angle);
+                        add_vec3(doc, joint, "material_permanent_rotation_xyz_rad", plastic->permanent_angle);
+                        add_vec3(doc, joint, "material_moment_xyz_nm", plastic->moment);
+                        yyjson_mut_obj_add_real(doc, joint, "plastic_work_j", plastic->dissipated_energy);
+                    }
+                }
+                if (o.guardrail_profile->flexible_span) yyjson_mut_obj_add_bool(doc, profile, "flexible_span", true);
+                if (const auto& plastic = o.guardrail_profile->next_joint_plastic) {
+                    auto* joint = yyjson_mut_obj_add_obj(doc, profile, "next_joint");
+                    yyjson_mut_obj_add_real(doc, joint, "rotation_rad", clean_zero(plastic->angle));
+                    yyjson_mut_obj_add_real(doc, joint, "permanent_rotation_rad", clean_zero(plastic->permanent_angle));
+                    yyjson_mut_obj_add_real(doc, joint, "elastic_moment_nm", clean_zero(plastic->moment));
+                    yyjson_mut_obj_add_real(doc, joint, "plastic_work_j", clean_zero(plastic->dissipated_energy));
+                }
+                auto* joined = yyjson_mut_obj_add_arr(doc, profile, "joined");
+                for (const bool end : o.guardrail_profile->joined) yyjson_mut_arr_add_bool(doc, joined, end);
+                auto* stations = yyjson_mut_obj_add_arr(doc, profile, "stations_m");
+                for (const auto& station : o.guardrail_profile->stations) {
+                    auto* row = yyjson_mut_arr_add_arr(doc, stations);
+                    for (const auto& point : station) {
+                        auto* edge = yyjson_mut_arr_add_arr(doc, row);
+                        for (const double coordinate : point) yyjson_mut_arr_add_real(doc, edge, clean_zero(coordinate));
+                    }
+                }
+            }
+            if (o.pole_fall) {
+                auto* fall = yyjson_mut_obj_add_obj(doc, item, "pole_fall");
+                add_vec3(doc, fall, "tip_position_m", o.pole_fall->tip_position_m);
+                yyjson_mut_obj_add_real(doc, fall, "ground_normal_impulse_ns", clean_zero(o.pole_fall->ground_normal_impulse_ns));
+                if (const auto& bend = o.pole_fall->bend) {
+                    auto* row = yyjson_mut_obj_add_obj(doc, fall, "bend");
+                    add_vec3(doc, row, "position_m", bend->point_m);
+                    yyjson_mut_obj_add_real(doc, row, "station_fraction", bend->station_fraction);
+                    yyjson_mut_obj_add_real(doc, row, "angle_rad", bend->angle_rad);
+                    yyjson_mut_obj_add_real(doc, row, "permanent_angle_rad", bend->permanent_angle_rad);
+                    yyjson_mut_obj_add_real(doc, row, "plastic_work_j", bend->plastic_work_j);
+                }
+                if (o.pole_fall->base_ground_contact_s) {
+                    yyjson_mut_obj_add_real(doc, fall, "base_ground_contact_s", *o.pole_fall->base_ground_contact_s);
+                }
+                if (o.pole_fall->tip_ground_contact_s) {
+                    yyjson_mut_obj_add_real(doc, fall, "tip_ground_contact_s", *o.pole_fall->tip_ground_contact_s);
+                }
+                if (o.pole_fall->shaft_ground_contact_s) {
+                    yyjson_mut_obj_add_real(doc, fall, "shaft_ground_contact_s", *o.pole_fall->shaft_ground_contact_s);
+                }
+                if (o.pole_fall->attachment_ground_contact_s) {
+                    yyjson_mut_obj_add_real(doc, fall, "attachment_ground_contact_s", *o.pole_fall->attachment_ground_contact_s);
+                }
+                if (const auto& ground = o.pole_fall->ground_compression) {
+                    auto* row = yyjson_mut_obj_add_obj(doc, fall, "ground_compression");
+                    yyjson_mut_obj_add_real(doc, row, "compression_m", ground->compression_m);
+                    yyjson_mut_obj_add_real(doc, row, "peak_compression_m", ground->peak_compression_m);
+                    yyjson_mut_obj_add_real(doc, row, "damping_work_j", ground->damping_work_j);
+                }
+                if (o.pole_fall->center_of_mass_m) add_vec3(doc, fall, "center_of_mass_m", *o.pole_fall->center_of_mass_m);
+                if (o.pole_fall->angular_velocity_rad_s) add_vec3(doc, fall, "angular_velocity_rad_s", *o.pole_fall->angular_velocity_rad_s);
+                if (o.pole_fall->first_slipbase_contact_s) {
+                    yyjson_mut_obj_add_real(doc, fall, "first_slipbase_contact_s", *o.pole_fall->first_slipbase_contact_s);
+                }
+                if (o.pole_fall->last_slipbase_contact_s) {
+                    yyjson_mut_obj_add_real(doc, fall, "last_slipbase_contact_s", *o.pole_fall->last_slipbase_contact_s);
+                }
+                if (o.pole_fall->slipbase_normal_impulse_ns) {
+                    yyjson_mut_obj_add_real(doc, fall, "slipbase_normal_impulse_ns", *o.pole_fall->slipbase_normal_impulse_ns);
+                }
+            }
+            if (o.pole_slipbase) {
+                const auto& plate = *o.pole_slipbase;
+                auto* row = yyjson_mut_obj_add_obj(doc, item, "pole_slipbase");
+                add_vec3(doc, row, "top_center_m", plate.top_center_m);
+                auto* size = yyjson_mut_obj_add_arr(doc, row, "size_m");
+                for (const double dimension : plate.size_m) yyjson_mut_arr_add_real(doc, size, dimension);
+                yyjson_mut_obj_add_real(doc, row, "ground_z_m", plate.ground_z_m);
+                yyjson_mut_obj_add_real(doc, row, "yaw_rad", plate.yaw_rad);
+            }
+            if (o.pole_slipbase_upper_plate) {
+                const auto& plate = *o.pole_slipbase_upper_plate;
+                auto* row = yyjson_mut_obj_add_obj(doc, item, "pole_slipbase_upper_plate");
+                add_vec3(doc, row, "size_m", plate.size_m);
+                yyjson_mut_obj_add_real(doc, row, "mass_kg", plate.mass_kg);
+                yyjson_mut_obj_add_real(doc, row, "corner_cut_m", plate.corner_cut_m);
+                if (plate.slot_width_m > 0) {
+                    auto* slots = yyjson_mut_obj_add_arr(doc, row, "bolt_slots_m");
+                    yyjson_mut_arr_add_real(doc, slots, plate.slot_width_m);
+                    yyjson_mut_arr_add_real(doc, slots, plate.slot_depth_m);
+                }
+                auto* outline = yyjson_mut_obj_add_arr(doc, row, "rim_xy_m");
+                for (const auto point : plate.outline_m()) {
+                    auto* vertex = yyjson_mut_arr_add_arr(doc, outline);
+                    yyjson_mut_arr_add_real(doc, vertex, clean_zero(point.x));
+                    yyjson_mut_arr_add_real(doc, vertex, clean_zero(point.y));
+                }
+            }
+            if (o.pole_slipbase_clamps) {
+                const auto& clamps = *o.pole_slipbase_clamps;
+                const auto* history = o.slipbase_clamp_history ? &*o.slipbase_clamp_history : nullptr;
+                auto* row = yyjson_mut_obj_add_obj(doc, item, "pole_slipbase_clamps");
+                yyjson_mut_obj_add_real(doc, row, "sliding_friction", clamps.sliding_friction);
+                yyjson_mut_obj_add_real(doc, row, "release_travel_m", clamps.release_travel_m);
+                yyjson_mut_obj_add_real(doc, row, "lift_clearance_m", clamps.lift_clearance_m);
+                if (clamps.plate_friction) yyjson_mut_obj_add_real(doc, row, "plate_friction", *clamps.plate_friction);
+                auto* bolts = yyjson_mut_obj_add_arr(doc, row, "bolts");
+                for (std::size_t i = 0; i < clamps.bolts.size(); ++i) {
+                    const auto& bolt = clamps.bolts[i];
+                    auto* sample = yyjson_mut_arr_add_obj(doc, bolts);
+                    auto* position = yyjson_mut_obj_add_arr(doc, sample, "position_xy_m");
+                    for (const double coordinate : bolt.position_xy_m) yyjson_mut_arr_add_real(doc, position, clean_zero(coordinate));
+                    yyjson_mut_obj_add_real(doc, sample, "preload_n", bolt.preload_n);
+                    if (history && history->exit_s[i]) {
+                        yyjson_mut_obj_add_real(doc, sample, "exit_s", *history->exit_s[i]);
+                        yyjson_mut_obj_add_real(doc, sample, "exit_time_ns", (history->release_time_s + *history->exit_s[i]) * 1e9);
+                    }
+                }
+                if (history) {
+                    yyjson_mut_obj_add_real(doc, row, "friction_work_j", history->friction_work_j);
+                    yyjson_mut_obj_add_real(doc, row, "hold_down_impulse_ns", history->hold_down_impulse_ns);
+                }
+            }
+            if (const auto& contact = o.pole_released_contact) {
+                auto* row = yyjson_mut_obj_add_obj(doc, item, "pole_released_contact");
+                yyjson_mut_obj_add_real(doc, row, "start_time_ns", contact->start_time_s * 1e9);
+                if (contact->active_patches > 1) yyjson_mut_obj_add_uint(doc, row, "active_patches", contact->active_patches);
+                if (contact->subsequent_impact) yyjson_mut_obj_add_bool(doc, row, "subsequent_impact", true);
+                if (contact->last_load_time_s) yyjson_mut_obj_add_real(doc, row, "last_load_time_ns", *contact->last_load_time_s * 1e9);
+                yyjson_mut_obj_add_real(doc, row, "compression_m", contact->compression);
+                yyjson_mut_obj_add_real(doc, row, "peak_compression_m", contact->peak_compression);
+                add_vec3(doc, row, "position_m", contact->point);
+                add_vec3(doc, row, "normal_force_on_pole_n", contact->normal_force_on_pole);
+                add_vec3(doc, row, "normal_impulse_on_pole_ns", contact->normal_impulse_on_pole);
+                if (const auto& crush = contact->crush) {
+                    auto* result = yyjson_mut_obj_add_obj(doc, row, "crush");
+                    yyjson_mut_obj_add_real(doc, result, "elastic_compression_m", crush->elastic_compression);
+                    yyjson_mut_obj_add_real(doc, result, "permanent_shortening_m",
+                        crush->permanent_shortening[0] + crush->permanent_shortening[1]);
+                    yyjson_mut_obj_add_real(doc, result, "plastic_work_j", crush->plastic_work);
+                    yyjson_mut_obj_add_real(doc, result, "bottoming_impulse_ns", crush->bottoming_impulse);
+                }
+            }
+            if (o.tip_diameter_m) yyjson_mut_obj_add_real(doc, item, "tip_diameter_m", *o.tip_diameter_m);
+            if (!o.pole_housings.empty()) {
+                auto* housings = yyjson_mut_obj_add_arr(doc, item, "pole_housings");
+                for (const auto& housing : o.pole_housings) {
+                    auto* part = yyjson_mut_arr_add_obj(doc, housings);
+                    add_vec3(doc, part, "position_m", housing.position_m);
+                    add_vec3(doc, part, "size_m", housing.size_m);
+                }
+            }
+            if (!o.pole_tubes.empty()) {
+                auto* tubes = yyjson_mut_obj_add_arr(doc, item, "pole_tubes");
+                for (const auto& tube : o.pole_tubes) {
+                    auto* entry = yyjson_mut_arr_add_obj(doc, tubes);
+                    add_vec3(doc, entry, "position_m", tube.position_m);
+                    add_vec3(doc, entry, "axis_m", tube.axis_m);
+                    yyjson_mut_obj_add_real(doc, entry, "diameter_m", tube.diameter_m);
+                }
+            }
+            if (o.pole_orientation) {
+                auto* orientation = yyjson_mut_obj_add_arr(doc, item, "pole_orientation_wxyz");
+                for (const auto v : *o.pole_orientation) yyjson_mut_arr_add_real(doc, orientation, clean_zero(v));
+            }
+            if (o.pole_support) {
+                auto* support = yyjson_mut_obj_add_obj(doc, item, "pole_support");
+                yyjson_mut_obj_add_real(doc, support, "initial_work_j", o.pole_support->initial_work_j);
+                yyjson_mut_obj_add_real(doc, support, "remaining_work_j", o.pole_support->remaining_work_j);
+            }
             if (!o.source_agent_id.empty()) yyjson_mut_obj_add_strcpy(doc, item, "source_agent_id", o.source_agent_id.c_str());
             if (!o.source_component_id.empty()) yyjson_mut_obj_add_strcpy(doc, item, "source_component_id", o.source_component_id.c_str());
             add_string_array(doc, item, "blocked_lane_ids", o.blocked_lane_ids);
@@ -1497,6 +2073,7 @@ yyjson_mut_val* build_events(yyjson_mut_doc* doc, const std::vector<WorldEvent>&
         if (!ev.reason.empty()) {
             yyjson_mut_obj_add_strcpy(doc, obj, "reason", ev.reason.c_str());
         }
+        if (!ev.recovery_class.empty()) yyjson_mut_obj_add_strcpy(doc, obj, "recovery_class", ev.recovery_class.c_str());
         if (ev.has_request_tick) {
             yyjson_mut_obj_add_sint(doc, obj, "request_tick", ev.request_tick);
         }
@@ -1686,6 +2263,75 @@ yyjson_mut_val* build_events(yyjson_mut_doc* doc, const std::vector<WorldEvent>&
         if (ev.has_position) {
             add_vec3(doc, obj, "position_m", ev.position_m);
         }
+        if (ev.type == "guardrail_contact_start") {
+            yyjson_mut_obj_add_sint(doc, obj, "contact_time_ns", ev.contact_time_ns);
+            yyjson_mut_obj_add_real(doc, obj, "closing_speed_mps", clean_zero(ev.closing_speed_mps));
+            yyjson_mut_obj_add_real(doc, obj, "relative_speed_mps", clean_zero(ev.relative_speed_mps));
+        }
+        if (ev.guardrail_joint_failure) {
+            const auto& failure = *ev.guardrail_joint_failure;
+            auto* sections = yyjson_mut_obj_add_arr(doc, obj, "section_ids");
+            for (const auto& id : failure.section_ids) yyjson_mut_arr_add_strcpy(doc, sections, id.c_str());
+            yyjson_mut_obj_add_sint(doc, obj, "failure_time_ns", failure.time_ns);
+            if (const auto& bend = failure.released_bend) {
+                yyjson_mut_obj_add_strcpy(doc, obj, "source", ev.source.c_str());
+                yyjson_mut_obj_add_real(doc, obj, "joint_moment_nm", clean_zero(bend->moment));
+                yyjson_mut_obj_add_real(doc, obj, "joint_rotation_rad", clean_zero(bend->angle));
+                yyjson_mut_obj_add_real(doc, obj, "joint_permanent_rotation_rad", clean_zero(bend->permanent_angle));
+                yyjson_mut_obj_add_real(doc, obj, "joint_plastic_work_j", bend->dissipated_energy);
+                yyjson_mut_obj_add_real(doc, obj, "joint_fracture_work_j", failure.fracture_work_j);
+            } else if (const auto& bend = failure.spatial_bend) {
+                yyjson_mut_obj_add_strcpy(doc, obj, "source", ev.source.c_str());
+                add_vec3(doc, obj, "joint_material_rotation_xyz_rad", bend->angle);
+                add_vec3(doc, obj, "joint_material_permanent_rotation_xyz_rad", bend->permanent_angle);
+                add_vec3(doc, obj, "joint_material_moment_xyz_nm", bend->moment);
+                yyjson_mut_obj_add_real(doc, obj, "joint_plastic_work_j", bend->dissipated_energy);
+                yyjson_mut_obj_add_real(doc, obj, "joint_fracture_work_j", failure.fracture_work_j);
+            } else {
+                if (!ev.source.empty()) yyjson_mut_obj_add_strcpy(doc, obj, "source", ev.source.c_str());
+                yyjson_mut_obj_add_real(doc, obj, "joint_force_n", failure.force_n);
+                yyjson_mut_obj_add_real(doc, obj, "joint_extension_m", failure.extension_m);
+            }
+            yyjson_mut_obj_add_real(doc, obj, "joint_stored_energy_j", failure.stored_energy_j);
+        }
+        if (ev.guardrail_post_failure) {
+            const auto& failure = *ev.guardrail_post_failure;
+            yyjson_mut_obj_add_sint(doc, obj, "failure_time_ns", failure.time_ns);
+            yyjson_mut_obj_add_real(doc, obj, "post_force_n", failure.force_n);
+            yyjson_mut_obj_add_real(doc, obj, "post_deflection_m", failure.deflection_m);
+            yyjson_mut_obj_add_real(doc, obj, "post_stored_energy_j", failure.stored_energy_j);
+        }
+        if (ev.guardrail_post_crack) {
+            const auto& crack = *ev.guardrail_post_crack;
+            yyjson_mut_obj_add_sint(doc, obj, "crack_time_ns", crack.time_ns);
+            yyjson_mut_obj_add_strcpy(doc, obj, "post_crack_axis", crack.axis == GuardrailPostAxis::weak ? "weak" : "strong");
+            yyjson_mut_obj_add_real(doc, obj, "post_force_n", crack.force_n);
+            yyjson_mut_obj_add_real(doc, obj, "post_deflection_m", crack.deflection_m);
+        }
+        if (ev.guardrail_panel_fold) {
+            const auto& value = *ev.guardrail_panel_fold;
+            const auto& fold = value.fold;
+            yyjson_mut_obj_add_sint(doc, obj, "contact_time_ns", value.time_ns);
+            yyjson_mut_obj_add_real(doc, obj, "panel_fold_work_j", value.work_j);
+            yyjson_mut_obj_add_real(doc, obj, "panel_fold_depth_m", std::max(std::abs(fold.lower_offset), std::abs(fold.upper_offset)));
+            yyjson_mut_obj_add_real(doc, obj, "panel_fold_station_m", fold.station);
+        }
+        if (ev.wheel_assembly_release) {
+            const auto& release = *ev.wheel_assembly_release;
+            yyjson_mut_obj_add_sint(doc, obj, "release_time_ns", release.time_ns);
+            yyjson_mut_obj_add_strcpy(doc, obj, "source_agent_id", ev.agent_id.c_str());
+            yyjson_mut_obj_add_strcpy(doc, obj, "source_component_id", release.component_id.c_str());
+            yyjson_mut_obj_add_real(doc, obj, "mass_kg", release.mass_kg);
+            if (release.center) add_vec3(doc, obj, "wheel_center_m", *release.center);
+            if (release.angular_velocity) add_vec3(doc, obj, "wheel_angular_velocity_rad_s", *release.angular_velocity);
+        }
+        if (ev.guardrail_release) {
+            yyjson_mut_obj_add_sint(doc, obj, "release_time_ns", ev.guardrail_release->time_ns);
+            yyjson_mut_obj_add_real(doc, obj, "released_support_energy_j", ev.guardrail_release->released_support_energy_j);
+            if (!ev.guardrail_release->section_ids.empty()) add_string_array(doc, obj, "section_ids", ev.guardrail_release->section_ids);
+            if (ev.guardrail_release->capture_loss_j) yyjson_mut_obj_add_real(doc, obj, "rigid_capture_loss_j", *ev.guardrail_release->capture_loss_j);
+            if (ev.guardrail_release->joint_capture_loss_j) yyjson_mut_obj_add_real(doc, obj, "joint_capture_loss_j", *ev.guardrail_release->joint_capture_loss_j);
+        }
         if (ev.has_velocity) {
             add_vec3(doc, obj, "velocity_mps", ev.velocity_mps);
         }
@@ -1705,7 +2351,7 @@ yyjson_mut_val* build_events(yyjson_mut_doc* doc, const std::vector<WorldEvent>&
             add_string_array(doc, obj, "swept_blocked_lane_ids", ev.swept_blocked_lane_ids);
         }
         if (ev.type == "merge_standoff") add_string_array(doc, obj, "agent_ids", ev.standoff_agent_ids);
-        if (ev.is_contact || ev.type == "tolerated_touch") {
+        if (ev.is_contact || ev.type == "tolerated_touch" || ev.type == "guardrail_tread_load") {
             yyjson_mut_val* aids = yyjson_mut_obj_add_arr(doc, obj, "agent_ids");
             yyjson_mut_arr_add_strcpy(doc, aids, ev.agent_ids[0].c_str());
             yyjson_mut_arr_add_strcpy(doc, aids, ev.agent_ids[1].c_str());
@@ -1716,13 +2362,23 @@ yyjson_mut_val* build_events(yyjson_mut_doc* doc, const std::vector<WorldEvent>&
             yyjson_mut_obj_add_real(doc, obj, "normal_speed_mps", clean_zero(ev.normal_speed_mps));
             yyjson_mut_obj_add_bool(doc, obj, "counts_as_collision", false);
         }
-        if (ev.is_contact) {
+        if (ev.is_contact || ev.type == "guardrail_tread_load" || ev.type == "articulation_self_contact" || ev.type == "articulation_ground_contact" ||
+            ev.type == "vehicle_ground_contact" || ev.type == "wheel_ground_contact") {
+            if (!ev.contact_parts[0].empty() || !ev.contact_parts[1].empty()) {
+                auto* parts = yyjson_mut_obj_add_arr(doc, obj, "contact_parts");
+                for (const auto& part : ev.contact_parts) {
+                    if (part.empty()) yyjson_mut_arr_add_null(doc, parts);
+                    else yyjson_mut_arr_add_strcpy(doc, parts, part.c_str());
+                }
+            }
             if (ev.contact_onset) yyjson_mut_obj_add_str(doc, obj, "onset", ev.contact_onset);
+            if (ev.no_consequence) yyjson_mut_obj_add_str(doc, obj, "consequence", "none");
             if (ev.has_normal_xy) {
                 yyjson_mut_val* nrm = yyjson_mut_obj_add_arr(doc, obj, "normal_xy");
                 yyjson_mut_arr_add_real(doc, nrm, clean_zero(ev.normal_xy[0]));
                 yyjson_mut_arr_add_real(doc, nrm, clean_zero(ev.normal_xy[1]));
             }
+            if (ev.normal_xyz) add_vec3(doc, obj, "normal_xyz", *ev.normal_xyz);
             yyjson_mut_obj_add_strcpy(doc, obj, "kind", ev.kind.c_str());
             yyjson_mut_obj_add_sint(doc, obj, "contact_time_ns", ev.contact_time_ns);
             yyjson_mut_obj_add_real(doc, obj, "relative_speed_mps", clean_zero(ev.relative_speed_mps));
@@ -1738,11 +2394,85 @@ yyjson_mut_val* build_events(yyjson_mut_doc* doc, const std::vector<WorldEvent>&
             if (ev.has_dissipated_energy) {
                 yyjson_mut_obj_add_real(doc, obj, "dissipated_energy_j", clean_zero(ev.dissipated_energy_j));
             }
+            if (const auto& tyre = ev.tyre_contact) {
+                auto* sample = yyjson_mut_obj_add_obj(doc, obj, "tyre_contact");
+                yyjson_mut_obj_add_real(doc, sample, "interval_s", tyre->interval_s);
+                yyjson_mut_obj_add_real(doc, sample, "compression_m", tyre->compression_m);
+                yyjson_mut_obj_add_real(doc, sample, "predicted_compression_m", tyre->predicted_compression_m);
+                yyjson_mut_obj_add_real(doc, sample, "elastic_energy_change_j", clean_zero(tyre->elastic_energy_change_j));
+                yyjson_mut_obj_add_real(doc, sample, "bottoming_work_j", tyre->bottoming_work_j);
+            }
             if (!ev.severity.empty()) {
                 yyjson_mut_obj_add_strcpy(doc, obj, "severity", ev.severity.c_str());
             }
             if (!ev.source.empty()) {
                 yyjson_mut_obj_add_strcpy(doc, obj, "source", ev.source.c_str());
+            }
+            if (ev.contact_pulse) {
+                const auto& pulse = *ev.contact_pulse;
+                auto* item = yyjson_mut_obj_add_obj(doc, obj, "contact_pulse");
+                yyjson_mut_obj_add_real(doc, item, "duration_s", pulse.duration_s);
+                yyjson_mut_obj_add_real(doc, item, "peak_compression_m", pulse.peak_compression_m);
+                yyjson_mut_obj_add_bool(doc, item, "interrupted", !pulse.residual_compression_m.has_value());
+                if (pulse.residual_compression_m) yyjson_mut_obj_add_real(doc, item, "residual_compression_m", *pulse.residual_compression_m);
+                if (pulse.last_load_time_ns) yyjson_mut_obj_add_sint(doc, item, "last_load_time_ns", *pulse.last_load_time_ns);
+                if (pulse.subsequent_pole_impact) yyjson_mut_obj_add_bool(doc, item, "subsequent_pole_impact", true);
+                if (pulse.tangent_friction_work_j) yyjson_mut_obj_add_real(doc, item, "tangent_friction_work_j", *pulse.tangent_friction_work_j);
+                if (ev.permanent_shortening_m) {
+                    auto* shortening = yyjson_mut_obj_add_arr(doc, item, "permanent_shortening_m");
+                    for (const double value : *ev.permanent_shortening_m) yyjson_mut_arr_add_real(doc, shortening, value);
+                }
+            }
+            if (ev.breakaway_work_j) yyjson_mut_obj_add_real(doc, obj, "breakaway_work_j", *ev.breakaway_work_j);
+            if (ev.breakaway_compression_s) yyjson_mut_obj_add_real(doc, obj, "breakaway_compression_s", *ev.breakaway_compression_s);
+            if (ev.breakaway_support_damage_j) yyjson_mut_obj_add_real(doc, obj, "breakaway_support_damage_j", *ev.breakaway_support_damage_j);
+            if (const auto& direct = ev.guardrail_post_contact) {
+                auto* row = yyjson_mut_obj_add_obj(doc, obj, "guardrail_post_contact");
+                yyjson_mut_obj_add_real(doc, row, "duration_s", direct->duration_s);
+                yyjson_mut_obj_add_real(doc, row, "peak_deflection_m", direct->peak_deflection_m);
+                if (direct->reference_height_m) {
+                    yyjson_mut_obj_add_real(doc, row, "contact_height_m", direct->contact_height_m);
+                    yyjson_mut_obj_add_real(doc, row, "reference_height_m", *direct->reference_height_m);
+                }
+                if (direct->wheel_separation_work_j) {
+                    yyjson_mut_obj_add_real(doc, row, "wheel_separation_work_j", *direct->wheel_separation_work_j);
+                }
+            }
+            if (ev.guardrail_deflection) {
+                const auto& rail = *ev.guardrail_deflection;
+                auto* item = yyjson_mut_obj_add_obj(doc, obj, "guardrail_deflection");
+                yyjson_mut_obj_add_real(doc, item, "duration_s", rail.duration_s);
+                yyjson_mut_obj_add_real(doc, item, "peak_deflection_m", rail.peak_deflection_m);
+                yyjson_mut_obj_add_real(doc, item, "working_width_m", rail.working_width_m);
+                if (rail.installation_peak_deflection_m) {
+                    yyjson_mut_obj_add_real(doc, item, "installation_peak_deflection_m", *rail.installation_peak_deflection_m);
+                }
+                if (rail.installation_working_width_m) {
+                    yyjson_mut_obj_add_real(doc, item, "installation_working_width_m", *rail.installation_working_width_m);
+                }
+                const char* end_reason = nullptr;
+                switch (rail.termination) {
+                    case GuardrailTermination::unspecified: break;
+                    case GuardrailTermination::unloaded: end_reason = "unloaded"; break;
+                    case GuardrailTermination::rail_end: end_reason = "rail_end"; break;
+                    case GuardrailTermination::support_failure: end_reason = "support_failure"; break;
+                    case GuardrailTermination::interrupted: end_reason = "interrupted"; break;
+                }
+                if (end_reason) {
+                    yyjson_mut_obj_add_str(doc, item, "end_reason", end_reason);
+                    yyjson_mut_obj_add_real(doc, item, "spring_energy_dissipated_j", clean_zero(rail.spring_energy_dissipated_j));
+                }
+                if (rail.adjacent_sections > 0) {
+                    if (!rail.transferred_energy_j) yyjson_mut_obj_add_real(doc, item, "adjacent_stiffness_n_per_m", rail.adjacent_stiffness_n_per_m);
+                    yyjson_mut_obj_add_uint(doc, item, "adjacent_sections", rail.adjacent_sections);
+                }
+                if (rail.transferred_energy_j) {
+                    yyjson_mut_obj_add_str(doc, item, "model", "dynamic");
+                    yyjson_mut_obj_add_real(doc, item, "transferred_energy_j", clean_zero(*rail.transferred_energy_j));
+                }
+                if (rail.plastic_work_j) yyjson_mut_obj_add_real(doc, item, "plastic_work_j", clean_zero(*rail.plastic_work_j));
+                yyjson_mut_obj_add_bool(doc, item, "interrupted", rail.interrupted);
+                if (rail.residual_deflection_m) yyjson_mut_obj_add_real(doc, item, "residual_deflection_m", *rail.residual_deflection_m);
             }
             if (ev.has_contact_damage) {
                 yyjson_mut_val* darr = yyjson_mut_obj_add_arr(doc, obj, "damage");
@@ -1866,7 +2596,7 @@ yyjson_mut_val* build_boundary(yyjson_mut_doc* doc, const BoundaryResult& b) {
     return obj;
 }
 
-void write_scene_line(const Scenario& scenario, std::FILE* out) {
+MutDocPtr build_scene(const Scenario& scenario) {
     MutDocPtr doc(yyjson_mut_doc_new(nullptr));
     yyjson_mut_val* root = yyjson_mut_obj(doc.get());
     yyjson_mut_doc_set_root(doc.get(), root);
@@ -1886,17 +2616,24 @@ void write_scene_line(const Scenario& scenario, std::FILE* out) {
         yyjson_mut_obj_add_val(doc.get(),root,"parking_facilities",
             yyjson_val_mut_copy(doc.get(),yyjson_obj_get(yyjson_doc_get_root(scenario.parking_doc.get()),"facilities")));
     }
-    write_mut_doc_line(doc.get(), out);
+    // Design 2026-12-26 extension protocols 3.7: mass and crush are the class's, so a crash result is not the model's.
+    if (scenario.vehicle_variants.present) {
+        yyjson_mut_val* ids = yyjson_mut_arr(doc.get());
+        for (const auto& [id, model] : scenario.vehicle_variants.table) yyjson_mut_arr_add_strcpy(doc.get(), ids, id.c_str());
+        yyjson_mut_obj_add_val(doc.get(), root, "variants_with_class_mass", ids);
+    }
+    return doc;
 }
 
-void write_frame_line(
+void write_scene_line(const Scenario& scenario, std::FILE* out) { write_mut_doc_line(build_scene(scenario).get(), out); }
+
+MutDocPtr build_frame(
     const Observation& obs,
     const std::vector<WorldEvent>& events,
     const std::vector<AppliedActionEntry>& applied,
     const BoundaryResult* boundary,
     bool done,
     const std::string& end_reason,
-    std::FILE* out,
     const std::vector<SignalStateSnapshot>* previous_signals) {
     MutDocPtr doc(yyjson_mut_doc_new(nullptr));
     yyjson_mut_val* root = yyjson_mut_obj(doc.get());
@@ -1914,7 +2651,7 @@ void write_frame_line(
     } else {
         yyjson_mut_obj_add_null(doc.get(), root, "end_reason");
     }
-    write_mut_doc_line(doc.get(), out);
+    return doc;
 }
 
 class WorldFrameWriter {
@@ -1926,8 +2663,8 @@ public:
         const std::vector<AppliedActionEntry>& applied, const BoundaryResult* boundary,
         bool done, const std::string& end_reason) {
         const bool delta = allow_deltas_ && keyframes_.delta_at(obs.tick, !obs.signals.empty());
-        write_frame_line(obs, events, applied, boundary, done, end_reason, out_,
-            delta ? &previous_signals_ : nullptr);
+        write_mut_doc_line(build_frame(obs, events, applied, boundary, done, end_reason,
+            delta ? &previous_signals_ : nullptr).get(), out_);
         if (allow_deltas_) previous_signals_ = std::move(obs.signals);
     }
 
@@ -1939,6 +2676,18 @@ private:
 };
 
 }  // namespace
+
+yyjson_mut_doc* scene_document(const Scenario& scenario) { return build_scene(scenario).release(); }
+
+yyjson_mut_doc* frame_document(const StepResult& step) {
+    return build_frame(step.observation, step.events, step.applied_actions, &step.boundary, step.done, step.end_reason, nullptr).release();
+}
+
+yyjson_mut_doc* events_document(const std::vector<WorldEvent>& events) {
+    MutDocPtr doc(yyjson_mut_doc_new(nullptr));
+    yyjson_mut_doc_set_root(doc.get(), build_events(doc.get(), events));
+    return doc.release();
+}
 
 bool stream_recording_jsonl(const std::string& path, std::FILE* out, int64_t record_stride) {
     auto input = std::filesystem::path(path);
@@ -2335,6 +3084,7 @@ FlowCheckpoint read_flow(const std::string& path) {
         ExternalArrivalInput input;
         input.id = require_string(row,"id","flow");
         input.type = require_string(row,"type",input.id);
+        if (yyjson_obj_get(row,"variant")) input.variant = require_string(row,"variant",input.id);
         input.tick = require_safe_int(row,"tick",input.id);
         input.desired_mps = require_finite_num(row,"desired_mps",input.id);
         input.start_lane_id = endpoints(row,"start_lane_id");
@@ -2389,6 +3139,7 @@ void write_flow(const FlowCheckpoint& flow,const std::string& path) {
     const auto request = [&](yyjson_mut_val* row,const ExternalArrivalInput& input) {
         yyjson_mut_obj_add_strcpy(doc.get(),row,"id",input.id.c_str());
         yyjson_mut_obj_add_strcpy(doc.get(),row,"type",input.type.c_str());
+        if (!input.variant.empty()) yyjson_mut_obj_add_strcpy(doc.get(),row,"variant",input.variant.c_str());
         yyjson_mut_obj_add_strcpy(doc.get(),row,"start_lane_id",input.start_lane_id.c_str());
         yyjson_mut_obj_add_strcpy(doc.get(),row,"end_lane_id",input.end_lane_id.c_str());
         add_string_array(doc.get(),row,"route_lane_ids",input.route_lane_ids);
@@ -2472,6 +3223,7 @@ void stream_world_jsonl(
     // The interactive boundary interface returns self-contained observations.
     WorldFrameWriter frames(out, !stdin_actions);
     frames.write(std::move(initial_obs), {}, {}, nullptr, initial_done, initial_done ? "duration_reached" : "");
+    if (!scenario.driven_id.empty()) DrivenReport::write(world, scenario.driven_id, out);
     if (stdin_actions && std::fflush(out) != 0) {
         throw std::runtime_error("Failed to flush stdout");
     }
@@ -2493,6 +3245,7 @@ void stream_world_jsonl(
         if (retain_frame(res.observation.tick, record_stride, res.done, !res.events.empty())) {
             frames.write(std::move(res.observation), res.events, res.applied_actions,
                 res.boundary.active ? &res.boundary : nullptr, res.done, res.end_reason);
+            if (!scenario.driven_id.empty()) DrivenReport::write(world, scenario.driven_id, out);
         }
         if (stdin_actions && std::fflush(out) != 0) {
             throw std::runtime_error("Failed to flush stdout");

@@ -142,9 +142,10 @@ test("v04 a motorway diverge or merge gets no signal phase and no stop line", as
   assert.ok(motorwayMoves.length >= 8, "the diverge and merge joins exist");
   const grouped = new Set(plan.map.signal_groups.flatMap(group => group.movement_ids));
   for (const move of motorwayMoves) assert.ok(!grouped.has(move.id), `signal phase on motorway movement ${move.id}`);
-  // The two ramp terminals on the crossing road keep the importer's ordinary synthetic phases.
-  assert.ok(plan.map.signal_groups.length > 0);
-  for (const group of plan.map.signal_groups) for (const id of group.movement_ids) {
+  // The two ramp terminals on the crossing road have no mapped signal: they give way by road class instead (2026-12-23).
+  assert.equal(plan.map.signal_groups.length, 0);
+  assert.ok(plan.map.unsignalized_junctions.length > 0);
+  for (const row of plan.map.unsignalized_junctions) for (const { movement_id: id } of row.movements) {
     const move = moves.get(id);
     assert.ok(![byId.get(move.incoming_lane_id), byId.get(move.outgoing_lane_id)].some(lane => lane.source_highway === "motorway"), id);
   }

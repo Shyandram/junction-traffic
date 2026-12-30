@@ -1,7 +1,13 @@
 import { el } from "./forms.js";
+import { trustBadge } from "./trust.js";
+import { PHONE_WORKSPACE } from "./shell.js";
+import { countryAt } from "../render/signal-styles.js";
+import { distanceText } from "../units.js";
 
 export const ROUTE_COLORS = ["#56e7d3", "#81a8ff", "#e8bdff", "#f9d174", "#a9e384", "#ff9fbd"];
 const DIAGNOSTICS = {
+  driving_side_from_location: "沒有指定通行側，依地點判定為靠左通行。",
+  driving_side_unknown: "無法由地點確定通行側（靠近靠左與靠右通行的交界，或位置不在所用地圖資料畫出的陸地上），先按靠右通行；請確認通行側。",
   snapshot_does_not_cover_selection: "快照未涵蓋整個選址範圍。請移動中心、縮小半寬或更新快照。",
   snapshot_coverage_unverified: "此快照未記錄邊界。可以輸入座標調整中心。",
   no_routable_roads_in_selection: "此範圍內沒有可建立車道的道路。",
@@ -12,16 +18,35 @@ const DIAGNOSTICS = {
   busway_mode_override_unresolved: "公車專用道的通行規則無法轉譯。",
   conditional_access_unresolved: "道路有無法解析的條件式通行限制。",
   degenerate_controlled_movement: "有一個受管制的轉向無法建立有效路徑。",
-  turn_calendar_time_required: "此區的條件式轉向限制需要指定起始時間與時區。",
+  start_time_assumed: "沒有指定起始時間：此區有依時段生效的限制，按地點時區的平日時刻判定。",
+  conditional_access_evaluated: "依起始時間判定條件式通行限制。",
+  conditional_access_assumed: "條件式通行限制讀不懂，按保守方式處理（可能禁止通行的道路視為不通行）。",
+  demand_over_entry_capacity: "有入口的車流量超過車道可承受量，進不來的車在範圍外排隊，不降低流量。",
   turn_restriction_unresolved: "無法建立此轉向限制。",
   turn_condition_always_active: "無法解析轉向限制的時段，模擬期間全時段套用此限制。",
   osm_turn_lanes_unresolved: "無法解析道路的車道轉向標記。",
   osm_turn_lanes_branch_unresolved: "車道轉向標記找不到對應的出口道路。",
   traffic_signals_without_timing: "OSM 記錄了號誌位置，時相使用模型推定值。",
   inferred_lane_counts: "車道數為推定值。",
+  bus_lane_unplaced: "圖資有公車專用車道，但無法判定是哪一條，未限制車種。",
+  turn_across_bus_lane: "圖資未標此轉向由哪一車道進行，由緊鄰公車專用道的一般車道轉向。",
+  turn_only_from_bus_lane: "圖資只在公車專用道標此轉向，仍由緊鄰的一般車道轉向。",
+  junction_priority_unverified: "無號誌路口不另設號誌：支線讓幹線（以地圖道路等級判斷），同級道路依各國規則讓行或輪流通行。現場優先權未核對。",
+  junction_path_radius_below_vehicle_minimum: "部分路口轉向半徑小於車種最小迴轉半徑（停止線未後移）。",
+  signal_cluster_not_merged: "這個號誌路口由多個節點組成，因轉向規則或行人穿越設定而未合併，路口內可能多出停止線。",
+  junction_path_not_tangent: "部分路口動線無法做成與車道相切的連續路徑。",
   unverified_widths_lane_connections_and_road_elevation: "車道寬度、連接與道路高程為推定。",
   only_one_driveable_route: "此範圍內只找到一條可用的行車路線。",
+  walkers_assumed_demand: "此地沒有行人量資料，行人數是依所選等級的假設值。",
+  walk_paths_inferred: "部分街道沒有標繪人行路徑，行人沿推定的路側行走。",
+  walk_way_on_carriageway_omitted: "部分步行線段落在推定的車道範圍內，未採用。",
+  walk_crossing_unmarked_unbound: "未畫標線的穿越點不讓行人通過。",
+  walk_crossing_unbound: "有行人穿越設施無法接到路口動線，行人不在該處穿越。",
 };
+// The traffic case the site form starts with (the catalog's own default, "single", is for the command line). A place opened
+// from the map names no case and gets the same one.
+export const siteFormProfile = options => options?.trafficProfile ?? "mixed";
+
 const LEVELS = { blocking: "阻塞", approximation: "推定", information: "資訊" };
 const TURN_REASONS = {
   unsupported_rule: "轉向規則的類型或適用對象無法解析。",
@@ -29,11 +54,19 @@ const TURN_REASONS = {
   unresolved_lanes: "關係中的道路無法對應到相連的車道。",
 };
 
+// The import form's side: the place's own unless one is chosen, and restored as it was saved.
+export const sideSelect = () => el("select", {}, ...[["", "自動（依地點）"], ["right", "靠右"], ["left", "靠左"]].map(([value, text]) => el("option", { value, text })));
+export const savedSide = options => options.drivingSide || "";
+
+// The side was not chosen and is worth saying: shown beside the status, not only inside the folded diagnostics.
+export const drivingSideNote = diagnostics => diagnostics.filter(issue => issue.code.startsWith("driving_side")).map(issue => DIAGNOSTICS[issue.code]).join("");
+
 export function diagnosticText(issue) {
   const identifiers = [
     ...(issue.relation_ids ?? (issue.relation_id ? [issue.relation_id] : [])).map(id => `關係 ${id}`),
     ...(issue.way_id ? [`道路 ${issue.way_id}`] : []), ...(issue.node_id ? [`節點 ${issue.node_id}`] : []),
-    ...(issue.lane_id ? [`車道 ${issue.lane_id}`] : []),
+    ...(issue.lane_id ? [`車道 ${issue.lane_id}`] : []), ...(issue.start_time ? [`${issue.start_time}（${issue.time_zone}）`] : []),
+    ...(issue.value !== undefined ? [`${issue.key} = ${issue.value}`] : []),
   ];
   const reason = issue.code === "turn_restriction_unresolved" && TURN_REASONS[issue.reason];
   const level = issue.code === "turn_condition_always_active" ? "警告" : LEVELS[issue.level] ?? issue.level;
@@ -42,13 +75,27 @@ export function diagnosticText(issue) {
   return [level, label, reason, ...identifiers].filter(Boolean).join("・");
 }
 
+// The chosen area in metres about its origin: a square by its half width, or its own stated rectangle.
+export function areaBox({ origin, half_size_m: half, bounds }, [eastM, northM]) {
+  if (!bounds) return { west: -half, south: -half, east: half, north: half };
+  return { west: (bounds.minlon - origin.lon) * eastM, south: (bounds.minlat - origin.lat) * northM,
+    east: (bounds.maxlon - origin.lon) * eastM, north: (bounds.maxlat - origin.lat) * northM };
+}
+export function areaText({ half_size_m: half, bounds }, country = null) {
+  if (!bounds) return `半寬 ${distanceText(half, country)}`;
+  const north = (bounds.maxlat - bounds.minlat) * 111_320;
+  const east = (bounds.maxlon - bounds.minlon) * 111_320 * Math.cos((bounds.minlat + bounds.maxlat) / 2 * Math.PI / 180);
+  return `固定範圍約 ${Math.round(east / 10) * 10} × ${Math.round(north / 10) * 10} m`;
+}
+
 function makeViewport(preview, width, height) {
-  const { origin, half_size_m: half } = preview.area;
+  const { origin } = preview.area;
   const { bounds } = preview.overview;
   const [eastM, northM] = preview.overview.meters_per_degree ?? [1, 1];
   const geographic = ([lon, lat]) => [(lon - origin.lon) * eastM, (lat - origin.lat) * northM];
-  const [west, south] = bounds ? geographic([bounds.minlon, bounds.minlat]) : [-half, -half];
-  const [east, north] = bounds ? geographic([bounds.maxlon, bounds.maxlat]) : [half, half];
+  const own = areaBox(preview.area, [eastM, northM]);
+  const [west, south] = bounds ? geographic([bounds.minlon, bounds.minlat]) : [own.west, own.south];
+  const [east, north] = bounds ? geographic([bounds.maxlon, bounds.maxlat]) : [own.east, own.north];
   const pad = width < 400 ? 20 : 32;
   const scale = Math.min((width - pad * 2) / (east - west), (height - pad * 2) / (north - south));
   const left = (width - (east - west) * scale) / 2;
@@ -100,12 +147,12 @@ function drawMap(canvas, preview) {
   ctx.clip();
   for (const road of preview.overview.roads) line(road.map(geographic), "#405669", 2);
   ctx.restore();
-  const half = preview.area.half_size_m;
-  const [x, y] = screen([-half, half]);
+  const box = areaBox(preview.area, preview.overview.meters_per_degree ?? [1, 1]);
+  const [x, y] = screen([box.west, box.north]);
   ctx.setLineDash([5, 4]);
   ctx.strokeStyle = preview.canRun ? "#c4e4e9" : "#ffa568";
   ctx.lineWidth = 1;
-  ctx.strokeRect(x, y, half * scale * 2, half * scale * 2);
+  ctx.strokeRect(x, y, (box.east - box.west) * scale, (box.north - box.south) * scale);
   ctx.setLineDash([]);
   for (const road of preview.roads) line(road, "#8097a8", 1.5);
   preview.routes.forEach((route, index) => {
@@ -130,11 +177,14 @@ export function createSitePreview({ onPick, dock, onRun }) {
   const caption = el("p", { class: "site-preview-caption" });
   const returnButton = el("button", { type: "button", text: "調整車流與設定", title: "改車流量、機車比例、種子或半寬，再按「預覽場景」更新。" });
   const close = el("button", { type: "button", text: "關閉預覽" });
-  // The form's 執行場景 sits far down the workspace drawer; the preview carries its own copy so the scene can be run from here.
+  // The form's 執行場景 sits far down its tray; the preview carries its own copy so the scene can be run from here.
   const runButton = onRun ? el("button", { type: "button", class: "primary", text: "執行場景", disabled: true, title: "預覽完成後才能執行", dataset: { previewRun: "" } }) : null;
-  const toolbar = el("div", { class: "site-preview-toolbar" }, el("strong", { text: "選址預覽" }), runButton, returnButton, close);
+  const toolbar = el("div", { class: "site-preview-toolbar" }, el("span", {}, el("strong", { text: "選址預覽" }), " ", trustBadge()), runButton, returnButton, close);
   // What to do next, in plain words, plus the live state of the run (the form's own status line is out of sight).
-  const nextStep = el("p", { class: "site-preview-next", text: "下一步：按「執行場景」開始模擬。想改車流量或機車比例，按「調整車流與設定」。" });
+  const NEXT = { ready: "下一步：按「執行場景」開始模擬。想改車流量或機車比例，按「調整車流與設定」。",
+    pending: "正在準備預覽，完成後就能按「執行場景」。", failed: "預覽失敗。按「調整車流與設定」修改後再試一次。" };
+  returnButton.addEventListener("click", () => { if (dock?.dataset) delete dock.dataset.formAway; });
+  const nextStep = el("p", { class: "site-preview-next", text: NEXT.ready });
   const statusLine = el("p", { class: "site-preview-status", role: "status", "aria-live": "polite", hidden: true });
   // The motorcycle share this scene will use and where it comes from (a run's own setting, a place or country default, or the assumption).
   const mixLine = el("p", { class: "site-preview-mix", hidden: true, dataset: { motorcycleMix: "" } });
@@ -143,8 +193,16 @@ export function createSitePreview({ onPick, dock, onRun }) {
   if (dock) dock.append(toolbar, nextStep, mixLine, statusLine, canvas, caption);
   let preview, view;
   let pending = false;
+  let failed = false;
   let visible = true;
-  const setVisibility = () => { if (dock) dock.hidden = !preview || !visible; };
+  // With the form's sheet shut (a phone, or a place just opened from the list) the dock also carries the waiting and failed states.
+  const setVisibility = () => {
+    if (!dock) return;
+    const waiting = (pending || failed) && (dock.dataset?.formAway || window.matchMedia(PHONE_WORKSPACE).matches);
+    dock.hidden = !(preview || waiting) || !visible;
+    nextStep.textContent = NEXT[failed ? "failed" : preview ? "ready" : "pending"];
+    statusLine.classList.toggle("failed", failed);
+  };
   const redraw = () => { view = drawMap(canvas, preview); };
   const resize = new ResizeObserver(redraw);
   resize.observe(canvas);
@@ -175,13 +233,13 @@ export function createSitePreview({ onPick, dock, onRun }) {
 
   const show = data => {
     preview = data;
-    pending = false;
+    pending = failed = false;
     info.removeAttribute("aria-busy");
     info.hidden = !data;
     setVisibility();
     if (!data) return;
     const { area, canRun, candidateCount, crash, diagnostics, routes, signals, source, sourceRecord, traffic } = data;
-    const resolution = `中心 ${area.origin.lat.toFixed(6)}, ${area.origin.lon.toFixed(6)}・半寬 ${area.half_size_m} m`;
+    const resolution = `中心 ${area.origin.lat.toFixed(6)}, ${area.origin.lon.toFixed(6)}・${areaText(area, countryAt(area.origin.lat, area.origin.lon, area.driving_side))}`;
     caption.textContent = `${resolution}。${data.overview.bounds ? "在快照框內點選中心，也可在設定輸入座標。" : "可在設定輸入座標。"}${crash ? "橙色標記為追撞路段。" : ""}`;
     canvas.classList.toggle("pickable", Boolean(data.overview.bounds));
     mixLine.textContent = traffic.motorcycleMix?.text ?? "";
@@ -218,9 +276,20 @@ export function createSitePreview({ onPick, dock, onRun }) {
   };
   const setPending = () => {
     pending = true;
+    failed = false;
     info.setAttribute("aria-busy", "true");
     canvas.classList.remove("pickable");
     if (preview) caption.textContent = "設定已變更，正在更新選址預覽。";
+    setVisibility();
   };
-  return { element: info, show, reveal, dismiss, setPending, setRunnable, setStatus };
+  // The preview request failed: drop the old picture; the reason arrives through setStatus().
+  const fail = () => {
+    show(null);
+    failed = true;
+    canvas.width = canvas.width; // clears the drawing
+    caption.textContent = "";
+    mixLine.hidden = true;
+    setVisibility();
+  };
+  return { element: info, show, fail, reveal, dismiss, setPending, setRunnable, setStatus };
 }

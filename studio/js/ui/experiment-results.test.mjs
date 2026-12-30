@@ -308,3 +308,101 @@ test("the header links the reproduction record and the one-file export", async (
   assert.equal(results.exportAll.href, "/studio-api/experiments/A/experiment-export.json");
   results.hide();
 });
+
+test("in Great Britain the screen reads mph, the downloaded chart and the kept data stay as written", () => {
+  let country = "GB";
+  const results = new ExperimentResults(new FakeNode("section"), { onOpenReplay() {}, toast() {}, getCountry: () => country });
+  results.id = "e";
+  results.chart = "series";
+  results.seriesSeed = 1;
+  results.data = { experiment: { status: "done", target: { kind: "user-scenario" } }, summary: { points: [{ design_point: 1, values: {}, metrics: {} }] },
+    runs: [{ run_id: "r", design_point: 1, status: "done", seed: 1, outputs: [{ part: "traffic-series" }] }] };
+  results.seriesCache.set("r", { bin_s: 10, points: [{ t_end_s: 10, speed_kmh: 16.09344 }, { t_end_s: 20, speed_kmh: 32.18688 }] });
+  results.renderTable = () => {};
+  const raw = results.data;
+  const drawn = () => {
+    results.renderBody();
+    const [holder, link] = results.plotHost.children;
+    return { screen: holder.innerHTML, file: decodeURIComponent(link.attributes.href) };
+  };
+  let got = drawn();
+  assert.match(got.screen, /平均速度（mph）/u);
+  assert.match(got.file, /平均速度（km\/h）/u);
+  assert.equal(results.data, raw);
+  country = "TW";
+  got = drawn();
+  assert.match(got.screen, /平均速度（km\/h）/u);
+  assert.match(got.file, /平均速度（km\/h）/u);
+});
+
+test("an experiment that names its country is read in that country's units, whatever scene is open", () => {
+  const results = new ExperimentResults(new FakeNode("section"), { onOpenReplay() {}, toast() {}, getCountry: () => "TW" });
+  results.id = "e";
+  results.chart = "series";
+  results.seriesSeed = 1;
+  results.data = { experiment: { status: "done", country: "GB", target: { kind: "user-scenario" } }, summary: { points: [{ design_point: 1, values: {}, metrics: {} }] },
+    runs: [{ run_id: "r", design_point: 1, status: "done", seed: 1, outputs: [{ part: "traffic-series" }] }] };
+  results.seriesCache.set("r", { bin_s: 10, points: [{ t_end_s: 10, speed_kmh: 16.09344 }, { t_end_s: 20, speed_kmh: 32.18688 }] });
+  results.renderTable = () => {};
+  results.renderBody();
+  assert.match(results.plotHost.children[0].innerHTML, /平均速度（mph）/u);
+  assert.match(results.exportUnits.textContent, /依實驗地點/u);
+  delete results.data.experiment.country;
+  results.renderBody();
+  assert.match(results.plotHost.children[0].innerHTML, /平均速度（km\/h）/u);
+  assert.match(results.exportUnits.textContent, /依目前開啟的場景/u);
+});
+
+test("a swept number is called what the lab called it", () => {
+  const results = new ExperimentResults(new FakeNode("section"), { onOpenReplay() {}, toast() {} });
+  results.data = { experiment: { names: { clearanceSeconds: "封道或清場時間（秒）" }, target: { kind: "core", id: "package-site" } } };
+  assert.equal(results.paramName("clearanceSeconds"), "封道或清場時間（秒）");
+  assert.equal(results.paramName("other"), "other");
+});
+
+test("a place's results open on what became of the vehicles, several measures at once, the rest behind 其他量測值", async () => {
+  const points = [point(1, { "agents.final": stat(0), "flow.finished": { ...stat(12), unit: "count" }, "flow.not_entered": stat(2),
+    "flow.stuck_at_end": stat(0), "flow.incidents": stat(1) })];
+  globalThis.fetch = async () => ({ ok: true, json: async () => ({
+    experiment: { id: "A", label: "x", status: "done", finished: 1, total: 1 }, total: 1,
+    runs: [{ run_id: "r0", design_point: 1, seed: 7, status: "done", outputs: [{ kind: "replay", path: "a/run.jsonl" }] }],
+    summary: { points, metricNames: ["agents.final", "flow.finished", "flow.not_entered", "flow.stuck_at_end", "flow.incidents"], sourceChanged: false, groups: [] } }) });
+  const opened = [];
+  const results = new ExperimentResults(new FakeNode("section"), { onOpenReplay: url => opened.push(url), toast() {} });
+  await results.show("A");
+  const text = node => (node?.text ?? node?.textContent ?? "") + (node?.children ?? []).map(text).join("");
+  const rows = results.headline.children[0].children[0].children[1].children.map(row => [text(row.children[0]), text(row.children[1])]);
+  assert.deepEqual(rows.map(row => row[1]), ["12", "2", "0", "1"]);
+  assert.match(rows[0][0], /^走完的車（輛）/);
+  assert.match(rows[1][0], /^沒能進場（輛）.*入口/);
+  assert.match(rows[2][0], /^停超過 3 分鐘（輛）/);
+  assert.match(rows[3][0], /^事故（起）/);
+  assert.equal(results.metricName, "flow.finished"); // not the count left on the road at the end
+  assert.equal(results.more.open, false);
+  results.headline.children.at(-1).children[0].listeners.click[0]();
+  assert.deepEqual(opened, ["/studio-api/experiments/A/replays/run.jsonl"]);
+  results.hide();
+});
+
+test("the fold is decided when there is something to show, and the header says what the numbers are over", async () => {
+  let data = { experiment: { id: "A", label: "x", status: "running", finished: 0, total: 3 }, runs: [], total: 0,
+    summary: { points: [], metricNames: [], sourceChanged: false, groups: [] } };
+  globalThis.fetch = async () => ({ ok: true, json: async () => data });
+  const results = new ExperimentResults(new FakeNode("section"), { onOpenReplay() {}, toast() {} });
+  await results.show("A");
+  assert.equal(results.more.open, false);
+  data = { experiment: { ...data.experiment, status: "done", finished: 3 }, total: 3,
+    runs: [{ run_id: "r2", design_point: 1, seed: 3, status: "failed", error: "boom" }],
+    summary: { points: [{ ...point(1, { "flow.finished": stat(10, 2) }), n: 2, failed: 1 }], metricNames: ["flow.finished"], sourceChanged: false, groups: [] } };
+  await results.load();
+  const text = node => (node?.text ?? node?.textContent ?? "") + (node?.children ?? []).map(text).join("");
+  assert.equal(results.more.open, false);
+  assert.match(text(results.headline), /2 次的平均，失敗 1 次/u);
+  assert.match(text(results.headline), /1 次執行失敗：boom/u);
+  results.hide();
+  // Everything failed: the reason is in the fold's plot, so it opens.
+  data = { ...data, summary: { points: [{ ...point(1, {}), n: 0, failed: 3 }], metricNames: [], sourceChanged: false, groups: [] } };
+  await results.show("B");
+  assert.equal(results.more.open, true);
+  results.hide();
+});

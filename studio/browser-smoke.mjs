@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { spawn } from "node:child_process";
+import { PLACES } from "./js/places.js";
 import { inflateSync } from "node:zlib";
 import { once } from "node:events";
 import { existsSync } from "node:fs";
@@ -11,6 +11,7 @@ import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 
 import { DATA, LIBRARY } from "../library/index.js";
+import { removeAtEnd, spawnGuarded, stopGuarded } from "../scripts/guarded-spawn.mjs";
 import { classModels, variantRows } from "./js/ui/library-panel.js";
 import { SCENARIOS as SANDBOX_SCENARIOS } from "./sandbox/scenarios.js";
 
@@ -47,6 +48,8 @@ const profile = join(output, "profile");
 // The experiment case runs a real experiment; keep its files out of the developer's studio/experiments.
 const experimentsDir = await mkdtemp(join(tmpdir(), "junction-smoke-experiments-"));
 const scenariosDir = await mkdtemp(join(tmpdir(), "junction-smoke-scenarios-"));
+// However the run ends (a time limit kills it, say), these three go; the run's pictures stay.
+const removal = removeAtEnd([profile, experimentsDir, scenariosDir]);
 // The builder and custom-scenario cases count the scenario files on disk and expect their own one. Earlier cases leave
 // scenarios in the shared folder (builder-api saves one, the lab cases more), so those two start from an empty folder.
 async function clearScenarios() {
@@ -65,11 +68,12 @@ async function canvasSettled() {
 }
 const children = [];
 function start(file, args, env = {}) {
-  const child = spawn(file, args, { cwd: root, windowsHide: true, stdio: ["ignore", "pipe", "pipe"], env: { ...process.env, ...env } });
+  const child = spawnGuarded(file, args, { cwd: root, windowsHide: true, stdio: ["ignore", "pipe", "pipe"], env: { ...process.env, ...env } });
   const logs = { stdout: "", stderr: "" };
   for (const stream of ["stdout", "stderr"]) child[stream].on("data", chunk => { logs[stream] += chunk; });
   child.on("error", error => { logs.stderr += error.message; });
   children.push(child);
+  removal.alsoStop(child);
   return { child, logs };
 }
 async function until(check, label, timeout = 15_000) {
@@ -94,9 +98,12 @@ const completedJobRequests = [];
 const failedRequests = [];
 const pending = new Map();
 let commandId = 0;
+// The browser draws in software on a shared machine: under load one frame takes seconds. These limits end a hang, they do not judge
+// speed, so they are generous.
+const PATIENCE = 5;
 async function send(method, params = {}, timeoutMs = 12_000) {
   const id = ++commandId;
-  const timeout = AbortSignal.timeout(timeoutMs);
+  const timeout = AbortSignal.timeout(timeoutMs * PATIENCE);
   try {
     return await new Promise((resolve, reject) => {
       timeout.addEventListener("abort", () => reject(new Error(`Timed out: ${method}`)), { once: true });
@@ -113,6 +120,11 @@ async function evaluate(fn, ...args) {
   if (result.exceptionDetails) throw new Error(result.exceptionDetails.exception?.description ?? result.exceptionDetails.text);
   return result.result.value;
 }
+// What was just changed is on the screen: the camera's move is over and three frames were drawn since.
+async function settled() {
+  await delay(700);
+  await evaluate(async () => { for (let i = 0; i < 3; i++) await new Promise(resolve => requestAnimationFrame(resolve)); });
+}
 async function click(selector) {
   await evaluate(selector => {
     const element = document.querySelector(selector);
@@ -120,6 +132,27 @@ async function click(selector) {
     element.focus();
     element.click();
   }, selector);
+}
+// The controls sit in the toolbar's trays: open the tool, then its tab; charts and tables are full pages behind 分析.
+const TRAY_OF_TAB = { scenes: "place", core: "place", info: "place", roads: "roads", traffic: "traffic", settings: "traffic", events: "events", display: "layers",
+  library: "analyze", experiment: "analyze", compare: "analyze" };
+async function openTool(name) {
+  // The start page has no toolbar: its library button brings the workbench up.
+  if (await evaluate(() => document.body.classList.contains("is-start"))) await click("#openSceneLibrary");
+  if (await evaluate(name => document.querySelector(`#toolNav [data-tool="${name}"]`).getAttribute("aria-expanded") !== "true", name)) await click(`#toolNav [data-tool="${name}"]`);
+}
+async function openTab(tab) {
+  if (await evaluate(() => !document.querySelector("#pageHost").hidden)) await click("#pageBack");
+  await openTool(TRAY_OF_TAB[tab]);
+  const selector = ["library", "experiment", "compare"].includes(tab) ? `#tab-${tab}` : `[data-tab="${tab}"]`;
+  if (await evaluate(selector => Boolean(document.querySelector(selector).getClientRects().length), selector)) await click(selector);
+}
+// The editor's button sits in the 畫路 tray; inside the editor the header leads back.
+async function toggleBuilder() {
+  const where = await evaluate(() => ({ editor: document.querySelector(".layout").classList.contains("is-builder"), scene: !document.querySelector("#backToScene").hidden }));
+  if (where.editor) return click(where.scene ? "#backToScene" : "#homeButton");
+  await openTab("roads");
+  await click("#builderMode");
 }
 async function json(path) {
   const response = await fetch(`${base}${path}`, { signal: AbortSignal.timeout(8000) })
@@ -170,10 +203,13 @@ const mechanicsOnly = args.case === "mechanics";
 const builderOnly = args.case === "builder";
 const customOnly = args.case === "custom-scenario";
 const interchangeOnly = args.case === "interchange";
+const mapSearchOnly = args.case === "map-search";
 const mapHomeOnly = args.case === "map-home";
 const mapAtlasOnly = args.case === "map-atlas";
 const coreErrorOnly = args.case === "core-sandbox-error";
 const coreSandboxOnly = args.case === "core-sandbox";
+const shellOnly = args.case === "shell";
+const driveOnly = args.case === "drive";
 // The v1 interaction cells run on the C++ core only, so the unfiltered run includes them when JUNCTION_CORE_CLI is set.
 const runInteraction = interactionOnly || (!args.case && Boolean(process.env.JUNCTION_CORE_CLI));
 const runBuilderApi = builderApiOnly || (!args.case && Boolean(process.env.JUNCTION_CORE_CLI));
@@ -187,18 +223,20 @@ const runMapHome = !args.case || mapHomeOnly;
 // v0.6 T4, T13: the core-backed sandbox (the only engine). The error state needs no core (its reply is stubbed); the live path needs JUNCTION_CORE_CLI.
 const runCoreError = !args.case || coreErrorOnly;
 const runCoreSandbox = coreSandboxOnly || (!args.case && Boolean(process.env.JUNCTION_CORE_CLI));
+const runShell = shellOnly || (!args.case && Boolean(process.env.JUNCTION_CORE_CLI));
 const runMapAtlas = !args.case || mapAtlasOnly;
+const runDrive = driveOnly || (!args.case && Boolean(process.env.JUNCTION_CORE_CLI));
 const runExperiment = !args.case || experimentOnly;
 const runSandbox = sandboxOnly || (!args.case && Boolean(process.env.JUNCTION_CORE_CLI)); // the four scenarios run on the core (T13)
 const runLibrary = !args.case || libraryOnly;
-const standalone = experimentOnly || sandboxOnly || libraryOnly || interactionOnly || builderApiOnly || labUserOnly || mechanicsOnly || builderOnly || customOnly || interchangeOnly || mapHomeOnly || mapAtlasOnly || coreErrorOnly || coreSandboxOnly;
+const standalone = experimentOnly || sandboxOnly || libraryOnly || interactionOnly || builderApiOnly || labUserOnly || mechanicsOnly || builderOnly || customOnly || interchangeOnly || mapHomeOnly || mapSearchOnly || mapAtlasOnly || coreErrorOnly || coreSandboxOnly || shellOnly || driveOnly;
 const selectedCases = standalone ? [] : args.case ? cases.filter(scenario => scenario.variant === args.case) : cases;
 assert.ok(selectedCases.length || standalone, `Unknown smoke case: ${args.case}`);
 assert.ok(!(standalone && args.replay), "--replay does not apply to the experiment, sandbox and library cases.");
 
 async function openReplay(scenario) {
   if (args.replay) {
-    await click('[data-tab="scenes"]');
+    await openTab("scenes");
     await send("DOM.enable");
     const { root: documentRoot } = await send("DOM.getDocument");
     const { nodeId } = await send("DOM.querySelector", { nodeId: documentRoot.nodeId, selector: "#fileInput" });
@@ -247,7 +285,7 @@ async function runExperimentCase() {
   activeCase = "experiment";
   // The tab stays hidden until the experiment panel has loaded its targets.
   await until(() => evaluate(() => {
-    const tab = document.querySelector('[data-tab="experiment"]');
+    const tab = document.querySelector("#tab-experiment");
     if (!tab || tab.hidden) return false;
     tab.click();
     return true;
@@ -396,7 +434,7 @@ async function runSandboxCase() {
   });
   for (const scenario of SANDBOX_SCENARIOS) {
     if (scenario === SANDBOX_SCENARIOS[0]) await click("#openSceneLibrary"); // the empty page offers the library; later the tab is already there
-    await click('[data-tab="scenes"]');
+    await openTab("scenes");
     await until(() => evaluate(label => {
       const card = [...document.querySelectorAll("#scenarioList .card")].find(item => item.querySelector("strong")?.textContent === label);
       if (!card) return false;
@@ -405,15 +443,19 @@ async function runSandboxCase() {
     }, scenario.label), `${scenario.id} card`);
     await until(() => evaluate(label => document.querySelector("#sourceName")?.textContent.startsWith(label), scenario.label), `${scenario.id} source opened`);
     await click('[data-camera="top"]');
-    const director = await evaluate(() => { const tool = [...document.querySelectorAll(".toolbar .tool")].find(button => button.textContent.includes("交通指揮")); return tool ? { disabled: tool.disabled, title: tool.title } : null; });
+    const director = await evaluate(() => { const tool = [...document.querySelectorAll(".tool-bar .tool")].find(button => button.textContent.includes("交通指揮")); return tool ? { disabled: tool.disabled, title: tool.title } : null; });
     assert.ok(director?.disabled && /延後/u.test(director.title), `${scenario.id}: the director tool is disabled and marked 延後 (${JSON.stringify(director)})`);
     const started = Date.now();
+    // Counted from the page's current sample, which a new source clears: the HUD still shows the previous scene's figure for a
+    // moment, and that once passed for this scene's vehicles.
     let objects = 0;
     let lastTime = 0;
-    while (Date.now() - started < SANDBOX_SECONDS * 1000) {
+    // The wall clock alone is not enough: on a busy machine the core starts late and runs slower than real time, and the narrow
+    // road's first vehicle arrives only after about 20 s of simulated time. Without one yet, keep watching, up to four windows.
+    while (Date.now() - started < SANDBOX_SECONDS * 1000 || (!objects && Date.now() - started < SANDBOX_SECONDS * 4000)) {
       assert.deepEqual(exceptions, [], `${scenario.id}: a browser exception`);
       assert.ok(await evaluate(() => document.querySelector(".core-notice")?.hidden !== false), `${scenario.id}: the core error panel is showing`);
-      objects = Math.max(objects, await objectCount());
+      objects = Math.max(objects, await evaluate(() => globalThis.junctionStudioProbe.agents().length));
       lastTime = await evaluate(() => Number.parseFloat(document.querySelector("#timeLabel")?.textContent));
       mostCore = Math.max(mostCore, (await coreProcesses()) ?? 0);
       await delay(2000);
@@ -453,7 +495,7 @@ async function runSandboxCase() {
 async function runLibraryCase() {
   activeCase = "library";
   const errorsBefore = consoleErrors.length;
-  await click('[data-tab="library"]');
+  await openTab("library");
   await until(() => evaluate(() => Boolean(document.querySelector('#libraryHost [data-variant="car.sedan"]')?.getClientRects().length)), "library tree");
   const summary = await evaluate(() => document.querySelector("#libraryHost .lib-summary").textContent);
   assert.match(summary, /實測 \d+/u);
@@ -491,6 +533,7 @@ async function runLibraryCase() {
   const image = await send("Page.captureScreenshot", { format: "png", optimizeForSpeed: true }, 20_000);
   await writeFile(join(output, "library.png"), Buffer.from(image.data, "base64"));
   assert.deepEqual(consoleErrors.slice(errorsBefore), [], "the library tab logged console errors");
+  await click("#pageBack");
   return { rows: view.rows, links: view.links, tags: view.tags, models: view.models, summary, screenshot: "library.png" };
 }
 
@@ -551,10 +594,11 @@ function peakDecel(frames, id) {
   return peak;
 }
 const readout = () => evaluate(() => {
-  const list = document.querySelector("#selectedBody dl.kv");
-  if (!list) return null;
+  if (!document.querySelector("#selectedBody dl.kv")) return null;
   const rows = {};
-  for (let i = 0; i + 1 < list.children.length; i += 2) rows[list.children[i].textContent] = list.children[i + 1].textContent;
+  // The ids and the like are under 詳細資料; what the card shows outright wins over what is under it.
+  for (const list of document.querySelectorAll(".card-details dl, #selectedBody dl.kv"))
+    for (let i = 0; i + 1 < list.children.length; i += 2) rows[list.children[i].textContent] = list.children[i + 1].textContent;
   return rows;
 });
 const near = (text, expected, tolerance) => Number.isFinite(parseFloat(text)) && Math.abs(parseFloat(text) - expected) <= tolerance;
@@ -607,7 +651,7 @@ async function runInteractionCase() {
       const rows = await until(async () => {
         const shown = await readout();
         const scrubbed = await evaluate(seconds => Math.abs(Number(document.querySelector("#scrubber").value) - seconds) <= 0.005, seconds);
-        return scrubbed && shown && shown["編號"] === check.id && near(shown["速度"], expected.speed, 0.2) &&
+        return scrubbed && shown && (shown["代號"] ?? shown["編號"]) === check.id && parseFloat(shown["速度"]) === Math.round(expected.speed) && // the card shows whole units (units.js speedNumber)
           (expected.offset === undefined || near(shown["橫向偏移"], expected.offset, 0.01)) &&
           near(shown["位置"].split(",")[1], expected.y, 0.06) ? shown : false;
       }, `${scenario.entry} ${check.what} readout at tick ${tick}`);
@@ -683,10 +727,10 @@ function differingPixels(a, b, points) {
 // change. Also: an opaque deck (fade turned off) differs from the cut-away, and a repeated frame is identical.
 async function inspectCutaway(screenshot) {
   const errorsBefore = consoleErrors.length;
-  await click('[data-tab="display"]');
+  await openTab("display");
   await click("#frameButton");
   await click('[data-camera="top"]');
-  const settle = () => delay(700);
+  const settle = settled;
   await settle(); // the camera moves to the top view over a few frames; project only once it has arrived
   const slider = await evaluate(() => { const range = document.querySelector("#cutawayHeight"); return { max: Number(range.max), disabled: range.disabled }; });
   assert.ok(slider.max >= 8 && !slider.disabled, `the cut-away slider spans the deck: ${JSON.stringify(slider)}`);
@@ -776,18 +820,19 @@ async function inspectEvent(frames, probe, screenshot) {
   await until(() => evaluate(label => document.querySelector("#eventList .event-row b")?.textContent === label, probe.label),
     `${probe.label} search result`);
   await click('[data-camera="top"]');
+  await openTab("events");
   await click("#eventList .event-row");
   const selection = await evaluate(() => ({ heading: document.querySelector("#eventDetail strong").textContent,
     current: document.querySelector("#eventList .event-row").getAttribute("aria-current") }));
   assert.deepEqual(selection, { heading: `${seconds.toFixed(2)} s・${probe.label}`, current: "true" });
   await until(() => evaluate(seconds => {
     const scrubber = document.querySelector("#scrubber");
-    return Math.abs(Number(scrubber.value) - seconds) <= 0.005 && document.querySelector("#playButton").textContent === "▶" &&
+    return Math.abs(Number(scrubber.value) - seconds) <= 0.005 && document.querySelector("#playButton").dataset.state === "false" &&
       document.querySelector('[data-camera="orbit"]').getAttribute("aria-pressed") === "true";
   }, seconds), "event focus returns to orbit at the paused frame");
   if (probe.chip) {
     await until(() => evaluate(({ selector, text }) => [...document.querySelectorAll(selector)].some(node =>
-      node.textContent === text), probe.chip), `${probe.chip.text} scene indicator`);
+      (node.title.split("\n")[0] || node.textContent) === text), probe.chip), `${probe.chip.text} scene indicator`); // the chip reads in words; its id is on hover
   }
   if (probe.slots !== undefined) {
     const { waiting_area_id: areaId, target_channel_id: targetChannel, target_slot: targetSlot } = expected.event;
@@ -809,10 +854,10 @@ async function inspectEvent(frames, probe, screenshot) {
       document.querySelector('[data-camera="assist"]').click();
     }, actorButton);
     await until(() => evaluate((selector, actor) => document.querySelector(selector).getAttribute("aria-pressed") === "true"
-      && [...document.querySelectorAll("#selectedBody dd")].some(node => node.textContent === actor), actorButton, actor), "participant selected in observation");
+      && [...document.querySelectorAll(".card-details dd")].some(node => node.textContent === actor), actorButton, actor), "participant selected in observation");
     await until(() => evaluate(actor => !document.querySelector("#drivingHud").hidden &&
       document.querySelector('[data-camera="assist"]').getAttribute("aria-pressed") === "true" &&
-      document.querySelector("#drivingTarget").textContent.endsWith(` · ${actor}`) &&
+      document.querySelector("#drivingTarget").title === actor &&
       /[細簡] [1-9]\d*/u.test(document.querySelector("#hud").textContent), actor), "driver assist renders the selected participant");
   }
   const image = await send("Page.captureScreenshot", { format: "png", optimizeForSpeed: true }, 20_000);
@@ -847,7 +892,7 @@ async function runBuilderApiCase() {
   const frames = (await readFile(path, "utf8")).trim().split(/\r?\n/).map(line => JSON.parse(line)).filter(line => line.type === "frame");
   assert.equal(frames.length, 601, "the initial frame plus 600 ticks");
   assert.ok(frames.some(frame => frame.observation.agents.length > 0), "the replay has vehicles");
-  await click('[data-tab="scenes"]');
+  await openTab("scenes");
   await until(() => evaluate(name => {
     const button = [...document.querySelectorAll("#runList button")].find(item => item.dataset.runName === name);
     if (!button) return false;
@@ -858,8 +903,8 @@ async function runBuilderApiCase() {
     const header = document.querySelector("#sourceName");
     return header.dataset.run === name && !document.querySelector("#loadProgress").textContent.startsWith("讀取中");
   }, name), "replay loaded");
-  const shown = await evaluate(() => ({ title: document.querySelector("#sourceName").textContent, progress: document.querySelector("#loadProgress").textContent }));
-  assert.match(shown.title, /\[C\+\+\]/u, `the replay title says it came from the C++ core: ${shown.title}`);
+  const shown = await evaluate(() => ({ title: document.querySelector("#sourceName").title, progress: document.querySelector("#loadProgress").textContent }));
+  assert.match(shown.title, /C\+\+ 交通核心計算/u, `the replay title says on hover it came from the C++ core: ${shown.title}`);
   assert.match(shown.progress, new RegExp(`^${frames.length} 幀`));
   // The page shows vehicles at some moment: step to a frame with agents and read the vehicle count the HUD reports.
   const withAgents = frames.find(frame => frame.observation.agents.length >= 2);
@@ -913,7 +958,7 @@ async function runBuilderCase() {
 
   // open the editor
   await until(() => evaluate(() => !document.querySelector("#builderMode")?.hidden), "the 蓋路 button appears once the service answers");
-  await click("#builderMode");
+  await toggleBuilder();
   await until(() => evaluate(() => {
     const canvas = document.querySelector("#builderPanel .bld-canvas");
     return !document.querySelector("#builderPanel").hidden && canvas?.style.width && canvas.dataset.view;
@@ -987,10 +1032,10 @@ async function runBuilderCase() {
     const header = document.querySelector("#sourceName");
     return document.querySelector("#builderPanel").hidden && header.dataset.run && !document.querySelector("#loadProgress").textContent.startsWith("讀取中");
   }), "the replay opened in the 3D view", 90_000);
-  const shown = await evaluate(() => ({ name: document.querySelector("#sourceName").dataset.run, title: document.querySelector("#sourceName").textContent,
+  const shown = await evaluate(() => ({ name: document.querySelector("#sourceName").dataset.run, title: document.querySelector("#sourceName").title,
     progress: document.querySelector("#loadProgress").textContent, button: document.querySelector("#builderMode").textContent, viewportHidden: document.querySelector("#viewport").hidden }));
   published.add(shown.name);
-  assert.match(shown.title, /\[C\+\+\]/u, `the replay is tagged C++: ${shown.title}`);
+  assert.match(shown.title, /C\+\+ 交通核心計算/u, `the replay is tagged C++: ${shown.title}`);
   assert.equal(shown.viewportHidden, false, "the 3D stage is back");
   assert.equal(shown.button, "回到編輯");
   const frames = (await readFile(join(runs, shown.name), "utf8")).trim().split(/\r?\n/).map(line => JSON.parse(line)).filter(line => line.type === "frame");
@@ -1008,7 +1053,7 @@ async function runBuilderCase() {
   await send("Page.captureScreenshot", { format: "png", optimizeForSpeed: true }, 20_000).then(image => writeFile(join(output, "builder-replay.png"), Buffer.from(image.data, "base64")));
 
   // back to the editor: the drawing is still there
-  await click("#builderMode");
+  await toggleBuilder();
   await until(() => evaluate(() => !document.querySelector("#builderPanel").hidden), "the editor is back");
   const again = await saved();
   assert.equal(JSON.stringify(again), JSON.stringify(undone), "the file did not change while the replay was open");
@@ -1018,7 +1063,7 @@ async function runBuilderCase() {
   await send("Page.navigate", { url: base });
   await until(() => evaluate(() => document.querySelector("#hud")?.textContent.includes("fps")), "the page reloaded");
   await until(() => evaluate(() => !document.querySelector("#builderMode")?.hidden), "the 蓋路 button is back");
-  await click("#builderMode");
+  await toggleBuilder();
   await until(() => evaluate(() => /4 條道路・2 個入口・1 個路口/.test(document.querySelector('#builderPanel [data-role="stats"]')?.textContent ?? "")), "the saved crossing is restored after a reload");
 
   // narrow layout: nothing overflows sideways at 390 px
@@ -1091,7 +1136,7 @@ async function runInterchangeCase() {
   await send("Page.navigate", { url: base });
   await until(() => evaluate(() => document.querySelector("#hud")?.textContent.includes("fps")), "the page reloaded for a fresh editor");
   await until(() => evaluate(() => !document.querySelector("#builderMode")?.hidden), "the 蓋路 button appears once the service answers");
-  await click("#builderMode");
+  await toggleBuilder();
   await until(() => evaluate(() => { const canvas = document.querySelector("#builderPanel .bld-canvas"); return !document.querySelector("#builderPanel").hidden && canvas?.style.width && canvas.dataset.view; }), "the canvas is sized");
   await canvasSettled();
 
@@ -1167,10 +1212,10 @@ async function runInterchangeCase() {
   const summaryText = await evaluate(() => document.querySelector("#builderPanel .bld-summary").textContent);
   await click("#builderPanel .bld-simulate");
   await until(() => evaluate(() => { const header = document.querySelector("#sourceName"); return document.querySelector("#builderPanel").hidden && header.dataset.run && !document.querySelector("#loadProgress").textContent.startsWith("讀取中"); }), "the replay opened in the 3D view", 90_000);
-  const shown = await evaluate(() => ({ name: document.querySelector("#sourceName").dataset.run, title: document.querySelector("#sourceName").textContent, progress: document.querySelector("#loadProgress").textContent,
+  const shown = await evaluate(() => ({ name: document.querySelector("#sourceName").dataset.run, title: document.querySelector("#sourceName").title, progress: document.querySelector("#loadProgress").textContent,
     button: document.querySelector("#builderMode").textContent }));
   published.add(shown.name);
-  assert.match(shown.title, /\[C\+\+\]/u, `the replay is tagged C++: ${shown.title}`);
+  assert.match(shown.title, /C\+\+ 交通核心計算/u, `the replay is tagged C++: ${shown.title}`);
   assert.equal(shown.button, "回到編輯");
   const frames = (await readFile(join(runs, shown.name), "utf8")).trim().split(/\r?\n/).map(line => JSON.parse(line)).filter(line => line.type === "frame");
   assert.ok(frames.length > 500, `${frames.length} frames`);
@@ -1181,7 +1226,7 @@ async function runInterchangeCase() {
   await delay(800);
 
   // UI-6 cut-away over the cross road: top view, zoomed on the crossing, deck on or cut at 4 m
-  await click('[data-tab="display"]');
+  await openTab("display");
   await click("#frameButton");
   await click('[data-camera="top"]');
   await delay(800);
@@ -1189,7 +1234,7 @@ async function runInterchangeCase() {
   const centre = await evaluate(point => { const rect = document.querySelector("#view").getBoundingClientRect(); const at = globalThis.junctionStudioProbe.project(point); return at && [rect.left + at[0], rect.top + at[1]]; }, crossing);
   assert.ok(centre, "the crossing is on screen");
   for (let i = 0; i < 7; i++) { await send("Input.dispatchMouseEvent", { type: "mouseWheel", x: centre[0], y: centre[1], deltaX: 0, deltaY: -240 }); await delay(60); }
-  await delay(700);
+  await settled();
   const slider = await evaluate(() => { const range = document.querySelector("#cutawayHeight"); return { max: Number(range.max), disabled: range.disabled }; });
   assert.ok(slider.max >= 7 && !slider.disabled, `the cut-away slider spans the cross road: ${JSON.stringify(slider)}`);
   const lanes = preview.lanes.filter(lane => /^EB-through-\d$/.test(lane.id));
@@ -1198,7 +1243,7 @@ async function runInterchangeCase() {
     return lanes.map(lane => { const i = lane.points.findIndex((p, k) => k > 0 && lane.points[k - 1][0] <= 0 && p[0] >= 0), a = lane.points[i - 1], b = lane.points[i]; const at = [0, a[1] + (b[1] - a[1]) * (b[0] === a[0] ? 0 : (0 - a[0]) / (b[0] - a[0]))]; const screen = globalThis.junctionStudioProbe.project([anchor.x + at[0], anchor.y + at[1], 0]); return screen && [rect.left + screen[0], rect.top + screen[1]]; });
   }, lanes, anchor);
   assert.ok(under.every(point => point && point[0] > 4 && point[1] > 4 && point[0] < 1430 && point[1] < 990), `lane points on screen: ${JSON.stringify(under)}`);
-  const settle = () => delay(700);
+  const settle = settled;
   await evaluate(() => { const range = document.querySelector("#cutawayHeight"); range.value = range.max; range.dispatchEvent(new Event("input", { bubbles: true })); });
   await settle();
   const deckOn = await pngCount();
@@ -1214,14 +1259,14 @@ async function runInterchangeCase() {
   await evaluate(() => { const range = document.querySelector("#cutawayHeight"); range.value = range.max; range.dispatchEvent(new Event("input", { bubbles: true })); });
 
   // back to the editor: the piece is still there; then a reload restores it
-  await click("#builderMode");
+  await toggleBuilder();
   await until(() => evaluate(() => !document.querySelector("#builderPanel").hidden), "the editor is back");
   const again = await saved();
   assert.equal(JSON.stringify(again.pieces), JSON.stringify(phased.pieces), "the file did not change while the replay was open");
   await send("Page.navigate", { url: base });
   await until(() => evaluate(() => document.querySelector("#hud")?.textContent.includes("fps")), "the page reloaded");
   await until(() => evaluate(() => !document.querySelector("#builderMode")?.hidden), "the 蓋路 button is back");
-  await click("#builderMode");
+  await toggleBuilder();
   await until(() => evaluate(() => /1 個交流道（ic1）/.test(document.querySelector('#builderPanel [data-role="stats"]')?.textContent ?? "")), "the saved interchange is restored after a reload");
   await until(async () => (await standards())?.text.includes("合規"), "the standards report is back after the reload", 12_000);
 
@@ -1288,7 +1333,7 @@ async function runCustomScenarioCase() {
   const field = name => until(() => evaluate(selector => document.querySelector(`#builderPanel [data-field="${selector}"]`), name), `the ${name} field`);
 
   await until(() => evaluate(() => !document.querySelector("#builderMode")?.hidden), "the 蓋路 button appears once the service answers");
-  await click("#builderMode");
+  await toggleBuilder();
   await until(() => evaluate(() => {
     const canvas = document.querySelector("#builderPanel .bld-canvas");
     return !document.querySelector("#builderPanel").hidden && canvas?.style.width && canvas.dataset.view;
@@ -1349,9 +1394,9 @@ async function runCustomScenarioCase() {
     const header = document.querySelector("#sourceName");
     return document.querySelector("#builderPanel").hidden && header.dataset.run && !document.querySelector("#loadProgress").textContent.startsWith("讀取中");
   }), "the replay opened in the 3D view", 90_000);
-  const shown = await evaluate(() => ({ name: document.querySelector("#sourceName").dataset.run, title: document.querySelector("#sourceName").textContent }));
+  const shown = await evaluate(() => ({ name: document.querySelector("#sourceName").dataset.run, title: document.querySelector("#sourceName").title }));
   published.add(shown.name);
-  assert.match(shown.title, /\[C\+\+\]/u);
+  assert.match(shown.title, /C\+\+ 交通核心計算/u);
   const frames = (await readFile(join(runs, shown.name), "utf8")).trim().split(/\r?\n/).map(line => JSON.parse(line)).filter(line => line.type === "frame");
   assert.equal(frames.length, 401, "40 s at 10 ticks per second plus the first frame");
   const disabled = frames.flatMap(frame => frame.events).find(event => event.type === "vehicle_disabled");
@@ -1359,21 +1404,23 @@ async function runCustomScenarioCase() {
   assert.ok(frames.some(frame => frame.observation.agents.some(agent => agent.id === "ego")), "the ego is in the replay");
 
   // the event list has the breakdown; picking it selects that car in the observation panel
+  await openTab("events");
   await evaluate(() => { const search = document.querySelector("#eventSearch"); search.value = "車輛失去行駛能力"; search.dispatchEvent(new Event("input", { bubbles: true })); });
   await until(() => evaluate(() => document.querySelector("#eventList .event-row b")?.textContent === "車輛失去行駛能力"), "the breakdown is in the event list");
-  await evaluate(() => [...document.querySelectorAll("#eventList .event-row")].find(row => row.textContent.includes("breakdown-1")).click());
+  await evaluate(() => [...document.querySelectorAll("#eventList .event-row")].find(row => row.outerHTML.includes("breakdown-1")).click());
   await click('#eventDetail [data-actor="breakdown-1"]');
-  await until(() => evaluate(() => [...document.querySelectorAll("#selectedBody dd")].some(node => node.textContent === "breakdown-1")), "the breakdown car is selected");
+  await until(() => evaluate(() => [...document.querySelectorAll(".card-details dd")].some(node => node.textContent === "breakdown-1")), "the breakdown car is selected");
   // the ego can be picked in the inspector from its own event
   await evaluate(() => { const search = document.querySelector("#eventSearch"); search.value = "ego"; search.dispatchEvent(new Event("input", { bubbles: true })); });
   await until(() => evaluate(() => document.querySelectorAll("#eventList .event-row").length > 0), "the ego has events");
+  await openTab("events");
   await click("#eventList .event-row");
   await click('#eventDetail [data-actor="ego"]');
-  await until(() => evaluate(() => [...document.querySelectorAll("#selectedBody dd")].some(node => node.textContent === "ego")), "the ego is selected in the inspector");
+  await until(() => evaluate(() => [...document.querySelectorAll(".card-details dd")].some(node => node.textContent === "ego")), "the ego is selected in the inspector");
   await send("Page.captureScreenshot", { format: "png", optimizeForSpeed: true }, 20_000).then(image => writeFile(join(output, "custom-replay.png"), Buffer.from(image.data, "base64")));
 
   // back to the editor: the lanes are coloured by the run (the eastbound lane had traffic, the westbound one none)
-  await click("#builderMode");
+  await toggleBuilder();
   await until(() => evaluate(() => !document.querySelector("#builderPanel").hidden && document.querySelector("#builderPanel .bld-canvas").dataset.grades), "the lanes are coloured");
   const grades = Object.fromEntries(JSON.parse(await evaluate(() => document.querySelector("#builderPanel .bld-canvas").dataset.grades)));
   const road = placed.roads[0].id;
@@ -1393,9 +1440,9 @@ async function runCustomScenarioCase() {
   assert.equal(exported.sha, exported.compiled);
 
   // the saved scenario is in the 情境 tab's 自訂場景 category; 直接開始 runs it again on the C++ core and opens the new replay
-  await click("#builderMode");
+  await toggleBuilder();
   await until(() => evaluate(() => document.querySelector("#builderPanel").hidden), "the editor is closed");
-  await click('[data-tab="scenes"]');
+  await openTab("scenes");
   await evaluate(() => { const topic = document.querySelector('#scenarioList').closest("section, div").querySelector('select[aria-label="案例類別"]') ?? document.querySelector('select[aria-label="案例類別"]');
     topic.value = "自訂場景"; topic.dispatchEvent(new Event("change", { bubbles: true })); });
   await until(() => evaluate(id => document.querySelector(`#scenarioList .card[data-id="user-scenario:${id}"]`) !== null, placed.id), "the saved scenario is listed in the library");
@@ -1421,7 +1468,7 @@ async function runLabUserCase() {
   const requestsBefore = externalRequests.size;
   const errorsBefore = consoleErrors.length;
   await until(() => evaluate(() => {
-    const tab = document.querySelector('[data-tab="experiment"]');
+    const tab = document.querySelector("#tab-experiment");
     if (!tab || tab.hidden) return false;
     tab.click();
     return true;
@@ -1470,12 +1517,12 @@ async function runLabUserCase() {
     && document.querySelectorAll("#experimentResults svg circle").length === 2), "custom-scenario experiment results", 120_000);
   const view = await evaluate(() => ({
     rows: document.querySelectorAll("#experimentResults tbody tr.pt-row").length,
-    metrics: [...document.querySelectorAll("#experimentResults .exr-metric option")].map(node => node.textContent),
+    metrics: [...document.querySelectorAll("#experimentResults .exr-metric option")].map(node => `${node.value}・${node.textContent}`),
     charts: [...document.querySelectorAll("#experimentResults .exr-chart option")].map(node => node.value),
     csv: document.querySelector('#experimentResults a[href$="results.csv"]')?.getAttribute("href"),
   }));
   assert.equal(view.rows, 2);
-  assert.ok(view.metrics.some(text => text.startsWith("traffic.throughput_veh_h・交通指標")), view.metrics.slice(0, 5).join("|"));
+  assert.ok(view.metrics.some(text => text === "traffic.throughput_veh_h・通過流量・交通指標"), view.metrics.slice(0, 5).join("|"));
   assert.ok(view.metrics.some(text => text.startsWith("traffic.queue_max_m")));
   assert.ok(view.charts.includes("series"), view.charts.join("|"));
   // The single-run time series: one line per design point (the chart waits for the series files of the two runs).
@@ -1487,7 +1534,7 @@ async function runLabUserCase() {
     legend: [...document.querySelectorAll("#experimentResults .exr-svg .legend text")].map(node => node.textContent),
     download: document.querySelector("#experimentResults a.exr-svg-download")?.getAttribute("href") ?? "",
   }));
-  assert.deepEqual(series.legend, ["corner.c = 6", "corner.c = 12"]);
+  assert.deepEqual(series.legend, ["路口 c 圓角半徑（m） = 6", "路口 c 圓角半徑（m） = 12"]);
   assert.ok(series.download.startsWith("data:image/svg+xml;charset=utf-8,"));
   // The run details carry the scenario and package hashes.
   await pick("#experimentResults .exr-chart", "line");
@@ -1549,7 +1596,7 @@ async function runMechanicsCase() {
   const replayPath = join(output, "mechanics-ped40.jsonl");
   await writeFile(replayPath, run.stdout);
   const frames = run.stdout.trim().split(/\r?\n/).map(line => JSON.parse(line)).filter(line => line.type === "frame");
-  await click('[data-tab="scenes"]');
+  await openTab("scenes");
   await send("DOM.enable");
   const { root: documentRoot } = await send("DOM.getDocument");
   const { nodeId } = await send("DOM.querySelector", { nodeId: documentRoot.nodeId, selector: "#fileInput" });
@@ -1557,7 +1604,7 @@ async function runMechanicsCase() {
   const countText = `${frames.length} 幀`;
   await until(() => evaluate(text => document.querySelector("#loadProgress").textContent.startsWith(text), countText), "the collision replay loaded");
   await until(() => evaluate(() => {
-    const tab = document.querySelector('[data-tab="experiment"]');
+    const tab = document.querySelector("#tab-experiment");
     if (!tab || tab.hidden) return false;
     tab.click();
     return Boolean(document.querySelector("#mechanicsOpen"));
@@ -1578,6 +1625,7 @@ async function runMechanicsCase() {
       person: root.querySelector('svg[aria-label="被撞者的速度對時間"]')?.textContent ?? "",
       tyre: card ? { disabled: card.getAttribute("aria-disabled"), text: card.textContent } : null,
       unavailable: [...root.querySelectorAll(".mech-unavailable")].map(node => node.dataset.chart),
+      accidents: root.querySelector('section[aria-label="事故影響與熱點"]')?.textContent ?? "",
       sensors: root.querySelector('section[aria-label="感測器偵測距離對天氣"]')?.textContent ?? "",
       stray: /null|undefined|NaN/u.test(root.textContent),
       downloads: [...root.querySelectorAll("a.exr-svg-download")].map(node => node.getAttribute("href").slice(0, 30)),
@@ -1598,6 +1646,7 @@ async function runMechanicsCase() {
   assert.match(view.tyre.text, /目前沒有/u);
   assert.match(view.tyre.text, /核心/u);
   assert.deepEqual(view.unavailable.sort(), ["body_part_contact", "head_injury", "injury_level", "tyre_slip"]);
+  assert.match(view.accidents, /沒有事故影響[\s\S]*含事故[\s\S]*接觸熱點/u);
   assert.match(view.sensors, /沒有感測器資料/u);
   assert.equal(view.stray, false, "no stray null, undefined or NaN text in the panel");
   assert.ok(view.downloads.every(href => href.startsWith("data:image/svg+xml")) && view.downloads.length >= 4);
@@ -1614,6 +1663,140 @@ async function runMechanicsCase() {
 // "offline" path under test. Blocked loads also write console errors and externalRequests entries; both are filtered by
 // tile host (any other error or request still fails the case) and the tile requests are removed from externalRequests
 // afterwards so the final "no third-party request" assertion keeps its meaning.
+// Opt-in only: stub all writes in a fresh profile. No geocoder, core or saved replay is used.
+function mockMapSearch() {
+  const fetchLocal = window.fetch;
+  const second = { label: "第二個地點", lat: 25, lon: 121, bounds: { minlat: 24.999, minlon: 120.999, maxlat: 25.001, maxlon: 121.001 } };
+  const original = { minlat: 23, minlon: 120, maxlat: 23.001, maxlon: 120.001 };
+  localStorage.setItem("junction-studio.region-bounds", JSON.stringify(original));
+  window.queries = [];
+  window.confirm = () => true;
+  window.fetch = async (url, init) => {
+    const path = new URL(url, location.href).pathname;
+    if (path === "/studio-api/geocode") {
+      const { q } = JSON.parse(init.body);
+      window.queries.push(q);
+      if (q === "延遲") await new Promise(resolve => { window.finishOld = resolve; });
+      if (q === "限流") return Response.json({ error: "請稍候再搜尋" }, { status: 429 });
+      return Response.json({ results: q === "無結果" ? [] : [{ label: q, lat: 26, lon: 119 }, second] });
+    }
+    if (path === "/studio-api/runs/delete") {
+      if (window.deleteAttempted) throw new TypeError("offline");
+      window.deleteAttempted = true;
+      return Response.json({ error: "重播仍在產生。" }, { status: 409 });
+    }
+    if (init?.method === "POST") throw new Error(`Unexpected POST ${path}`);
+    if (path === "/studio-api/status") {
+      const status = await (await fetchLocal(url, init)).json();
+      return Response.json({ ...status, runs: [{ name: "example.jsonl", bytes: 100 }] });
+    }
+    if (path === "/studio-api/map/config") return Response.json({ tiles: null });
+    return fetchLocal(url, init);
+  };
+}
+
+async function runMapSearchCase() {
+  activeCase = "map-search";
+  const search = (value, submit = true) => evaluate((value, submit) => {
+    const input = document.querySelector("#mapSearch");
+    input.value = value;
+    input.dispatchEvent(new Event("input"));
+    if (submit) input.form.requestSubmit();
+  }, value, submit);
+  const waitText = (selector, text) => until(() => evaluate((selector, text) =>
+    document.querySelector(selector)?.textContent.includes(text), selector, text), text);
+  const size = (width, height) => send("Emulation.setDeviceMetricsOverride", { width, height, mobile: false, deviceScaleFactor: 1 });
+  await openTab("scenes");
+  await waitText("#runList", "example");
+  await click("#runList .danger");
+  await waitText("#runList .run-error", "重播仍在產生");
+  await click("#runList .danger");
+  await waitText("#runList .run-error", "無法連線");
+  assert.ok(await evaluate(() => document.querySelector("#runList .danger")?.disabled === false));
+  await click("#homeButton");
+  await evaluate(() => {
+    const input = document.querySelector("#homeSearchInput");
+    input.value = "延遲";
+    input.form.requestSubmit();
+  });
+  await search("無結果");
+  await waitText(".map-list", "線上查無");
+  await evaluate(() => window.finishOld());
+  await evaluate(() => new Promise(resolve => requestAnimationFrame(() => resolve())));
+  assert.match(await evaluate(() => document.querySelector(".map-list").textContent), /線上查無/);
+  await search("限流");
+  await waitText(".map-list", "請稍候再搜尋");
+  assert.equal(await evaluate(() => document.querySelectorAll(".map-pin-result").length), 0);
+  await search("甲");
+  await waitText(".map-list", "第二個地點");
+  await click('.map-list button[data-id="result-0"]');
+  await search("桃園", false);
+  assert.deepEqual(await evaluate(() => [document.querySelector(".map-sheet").hidden,
+    document.querySelectorAll(".map-pin-result").length, document.querySelectorAll(".map-list [data-id^=result]").length]), [true, 0, 0]);
+  await click('.map-list button[data-id="place-a05"]');
+  await waitText("#mapSheetTitle", "桃園");
+  await click("#mapSwitch");
+  await waitText(".map-list", "菱形");
+  const diamond = '.map-list button[data-id="interchange:diamond"]';
+  assert.match(await evaluate(selector => document.querySelector(selector).title, diamond), /查看型式/);
+  await click(diamond);
+  assert.equal(await evaluate(() => document.querySelectorAll(".map-sheet-actions button").length), 0);
+  await click("#mapSwitch");
+  await search("乙");
+  await waitText(".map-list", "第二個地點");
+  await click('.map-list button[data-id="result-1"]');
+  await size(1366, 768);
+  await shotTo("search-desktop.png");
+  await size(390, 844);
+  assert.ok(await evaluate(() => document.documentElement.scrollWidth <= innerWidth &&
+    document.querySelector(".map-sheet .primary").getBoundingClientRect().bottom <= innerHeight));
+  await shotTo("search-phone.png");
+  await click(".map-sheet .primary");
+  assert.deepEqual(await evaluate(() => [document.querySelector(".region-search input").value,
+    document.activeElement.dataset.mode, document.querySelector(".region-start").disabled, window.queries]),
+    ["第二個地點", "select", true, ["延遲", "無結果", "限流", "甲", "乙"]]);
+  await shotTo("region-phone.png");
+  assert.equal(await evaluate(() => JSON.parse(localStorage.getItem("junction-studio.region-bounds")).minlat), 23);
+  await click(".region-measurement button");
+  assert.equal(await evaluate(() => document.querySelector(".region-start").disabled), false);
+  await click("#homeButton");
+
+  // A result without bounds also starts in selection mode. Drawing, not merely visiting, replaces the old box.
+  await click("#openWorld");
+  await search("丙");
+  await waitText(".map-list", "第二個地點");
+  await click('.map-list button[data-id="result-0"]');
+  await click(".map-sheet .primary");
+  const drawn = await evaluate(() => {
+    const map = document.querySelector(".region-map-surface");
+    for (const key of ["Enter", "ArrowRight", "ArrowDown", "Enter"]) map.dispatchEvent(new KeyboardEvent("keydown", { key }));
+    return { bounds: JSON.parse(localStorage.getItem("junction-studio.region-bounds")),
+      enabled: !document.querySelector(".region-start").disabled, restore: !document.querySelector(".region-measurement button").hidden };
+  });
+  assert.ok(drawn.enabled && !drawn.restore && Math.abs(drawn.bounds.minlat - 26) < 0.1 && Math.abs(drawn.bounds.minlon - 119) < 0.1);
+  await click("#homeButton");
+  await evaluate(() => {
+    const scene = { type: "scene", protocol_version: 1, map: { lanes: [] }, manifest: { step_ns: 100000000 } };
+    const lines = [scene, ...[0, 600].map(tick => ({ type: "frame", observation: { tick, time_ns: tick * 100000000, agents: [] } }))];
+    const transfer = new DataTransfer();
+    transfer.items.add(new File([lines.map(line => JSON.stringify(line)).join("\n")], "empty.jsonl"));
+    const input = document.querySelector("#fileInput");
+    input.files = transfer.files;
+    input.dispatchEvent(new Event("change"));
+  });
+  await waitText("#sourceName", "empty.jsonl");
+  for (const label of ["暫停", "播放"]) {
+    await click("#playButton");
+    await click("#homeButton");
+    await click("#homeButton");
+    await click("#resumeScene");
+    await until(() => evaluate(label => document.querySelector("#playButton").getAttribute("aria-label") === label, label), label);
+  }
+  for (const href of externalRequests) if (new URL(href).host === "tile.openstreetmap.org") externalRequests.delete(href);
+  assert.deepEqual(consoleErrors.filter(message => !message.includes("tile.openstreetmap.org")), []);
+  return { searches: await evaluate(() => window.queries.length), screens: ["1366×768", "390×844"] };
+}
+
 async function runMapHomeCase() {
   activeCase = "map-home";
   const tileHost = "tile.openstreetmap.org";
@@ -1648,7 +1831,7 @@ async function runMapHomeCase() {
     hasLibraryButton: Boolean(document.querySelector("#openSceneLibrary")), mapHidden: document.querySelector("#mapHome").hidden,
   }));
   assert.deepEqual(home.cards, ["examples", "world", "howto", "runs", "places"]);
-  assert.equal(home.places, 8);
+  assert.equal(home.places, PLACES.length);
   assert.ok(home.hasLibraryButton && home.mapHidden);
   await delay(500);
   assert.equal(externalRequests.size, requestsBefore, "the start page made no outgoing request");
@@ -1656,17 +1839,17 @@ async function runMapHomeCase() {
     const shown = selector => [...document.querySelectorAll(selector)].some(node => node.getClientRects().length > 0);
     const cardTops = [...document.querySelectorAll("#homeStart .home-card")].map(card => Math.round(card.getBoundingClientRect().top));
     const stage = document.querySelector(".stage").getBoundingClientRect(), header = document.querySelector("#workspaceHeader").getBoundingClientRect();
-    return { start: document.body.classList.contains("is-start"), sidebar: shown("#workspacePanel"), inspector: shown("#inspectorPanel"), camera: shown(".camera-bar"),
-      transport: shown("#workspaceTransport"), drawerButtons: shown("[data-open-drawer]"), fullWidth: Math.abs(stage.width - innerWidth) <= 2,
+    return { start: document.body.classList.contains("is-start"), tray: shown("#workspacePanel"), playbar: shown(".timeline"),
+      toolbar: shown("#toolNav"), fullWidth: Math.abs(stage.width - innerWidth) <= 2,
       underHeader: Math.abs(stage.top - header.bottom) <= 2, oneRow: new Set(cardTops).size === 1 };
   });
-  assert.deepEqual(await startLayout(), { start: true, sidebar: false, inspector: false, camera: false, transport: false, drawerButtons: true, fullWidth: true, underHeader: true, oneRow: true },
-    "the start page is a full-width landing page: no workbench chrome, the drawer buttons stay reachable, the two main cards sit in one row");
+  assert.deepEqual(await startLayout(), { start: true, tray: false, playbar: false, toolbar: false, fullWidth: true, underHeader: true, oneRow: true },
+    "the start page is a full-width landing page: no workbench chrome, the two main cards sit in one row");
   const homeShot = await shot("map-home-start.png");
   await click("#openSceneLibrary");
   assert.equal(await evaluate(() => document.querySelector('[data-tab="scenes"]').getAttribute("aria-selected")), "true", "the scene-library button opens the scenes tab");
-  assert.deepEqual(await startLayout(), { start: false, sidebar: true, inspector: true, camera: true, transport: true, drawerButtons: true, fullWidth: false, underHeader: true, oneRow: true },
-    "the scene library brings the workbench layout back");
+  assert.deepEqual(await startLayout(), { start: false, tray: true, playbar: false, toolbar: true, fullWidth: true, underHeader: true, oneRow: true },
+    "the scene library opens its tray over the workbench; with no scene there is no playbar");
 
   // 2. the world map card: full-screen map, 3D view hidden
   await click("#openWorld");
@@ -1679,7 +1862,7 @@ async function runMapHomeCase() {
   assert.ok(Math.abs(geometry.width - geometry.innerWidth) <= 2 && Math.abs(geometry.height - (geometry.innerHeight - geometry.headerBottom)) <= 2, JSON.stringify(geometry));
   assert.ok(geometry.viewportHidden && geometry.transportHidden, "the 3D view and the transport bar are hidden");
 
-  // 3. blocked tiles: offline fallback, 8 pins, attribution
+  // 3. blocked tiles: offline fallback, one pin per place, attribution
   await until(() => evaluate(() => document.querySelector(".map-surface").dataset.tiles === "offline"), "tiles reported offline");
   const offline = await evaluate(() => {
     const link = [...document.querySelectorAll(".map-attribution a")].find(node => node.href.endsWith("openstreetmap.org/copyright"));
@@ -1688,7 +1871,7 @@ async function runMapHomeCase() {
       live: document.querySelector('[role="status"].map-sr').textContent, link: link?.textContent, inside: Boolean(rect && rect.width && rect.bottom <= innerHeight && rect.right <= innerWidth),
       gridShown: !document.querySelector(".map-grid").hidden };
   });
-  assert.equal(offline.pins, 8);
+  assert.equal(offline.pins, PLACES.length);
   assert.ok(offline.noticeShown && /無底圖/u.test(offline.notice), offline.notice);
   assert.ok(offline.inside && offline.link === "© OpenStreetMap contributors", JSON.stringify(offline));
   assert.ok(offline.gridShown, "offline shows the lat/lon grid");
@@ -1702,9 +1885,9 @@ async function runMapHomeCase() {
   await until(() => evaluate(center => document.querySelector(".map-surface").dataset.center !== center, before.center), "arrow key panned");
   await press("Tab", 9);
   const firstPin = await evaluate(() => document.activeElement?.dataset?.id);
-  assert.equal(firstPin, "place-oxford-the-plain", "the first pin in Tab order is the northernmost place");
+  assert.equal(firstPin, "place-oxford-the-plain", "the first pin in Tab order is the westernmost of the northernmost row");
   await press("Tab", 9);
-  assert.equal(await evaluate(() => document.activeElement?.dataset?.id), "place-london-bloomsbury");
+  assert.equal(await evaluate(() => document.activeElement?.dataset?.id), "place-st-albans", "then the next one east in the same row");
   await evaluate(() => document.querySelector('.map-pin[data-id="place-oxford-the-plain"]').focus());
   await press("Enter", 13, "\r");
   await until(async () => (await sheetState()).open, "sheet opened by Enter");
@@ -1731,37 +1914,44 @@ async function runMapHomeCase() {
   const site = await evaluate(() => {
     const form = document.querySelector("[data-site-import]");
     const field = text => [...form.querySelectorAll("label.field")].find(label => label.querySelector("span")?.textContent.startsWith(text))?.querySelector("input, select");
-    return { open: form.open, coordinate: field("座標")?.value, snapshot: field("圖資來源")?.value, tab: document.querySelector('[data-tab="core"]').getAttribute("aria-selected") };
+    return { open: form.open, coordinate: field("座標")?.value, snapshot: field("圖資來源")?.value };
   });
-  assert.deepEqual(site, { open: true, coordinate: "25.006206,121.312167", snapshot: "research/fixtures/place-a05/osm.json", tab: "true" });
+  assert.deepEqual(site, { open: true, coordinate: "25.006206,121.312167", snapshot: "research/fixtures/place-a05/osm.json" });
+  // The form is filled in but not beside the preview until it is asked for.
+  const formShown = () => evaluate(() => Boolean(document.querySelector("[data-site-import]")?.checkVisibility({ checkVisibilityCSS: true })));
+  await until(() => evaluate(() => !document.querySelector("#sitePreviewDock").hidden), "the preview of the opened place");
+  assert.equal(await formShown(), false, "no form beside the preview");
+  await evaluate(() => [...document.querySelectorAll("#sitePreviewDock button")].find(button => button.textContent === "調整車流與設定").click());
+  await until(formShown, "the form, when asked for");
+  assert.equal(await evaluate(() => document.querySelector('[data-tab="core"]').getAttribute("aria-selected")), "true");
 
-  // 6. the map is exclusive with the region and builder screens
-  await click("#mapMode");
-  await until(mapOpen, "map reopened from the top bar");
+  // 6. the map is exclusive with the region and builder screens: each is entered from its tool, and leaves for the scene or start page
+  const only = name => evaluate(name => ["is-map-home", "is-region-map", "is-builder"].filter(item => document.querySelector(".layout").classList.contains(item)).join() === name, name);
+  await openTab("scenes");
   await click("#regionMode");
-  await until(() => evaluate(() => document.querySelector(".layout").classList.contains("is-region-map") && !document.querySelector(".layout").classList.contains("is-map-home") && document.querySelector("#mapHome").hidden), "region map replaced the map");
-  await click("#mapMode");
-  await until(() => evaluate(() => document.querySelector(".layout").classList.contains("is-map-home") && !document.querySelector(".layout").classList.contains("is-region-map") && document.querySelector("#regionPanel").hidden), "map replaced the region map");
+  await until(() => only("is-region-map"), "the region map opened");
+  await evaluate(() => [...document.querySelectorAll("#regionPanel button")].find(button => button.textContent === "回到模擬").click());
+  await until(() => only(""), "the region map closed");
+  await openTab("roads");
   await click("#builderMode");
-  await until(() => evaluate(() => document.querySelector(".layout").classList.contains("is-builder") && !document.querySelector(".layout").classList.contains("is-map-home")), "the editor replaced the map");
-  await click("#mapMode");
-  await until(() => evaluate(() => document.querySelector(".layout").classList.contains("is-map-home") && !document.querySelector(".layout").classList.contains("is-builder")), "map replaced the editor");
-  await click("#mapBack");
-  await until(() => evaluate(() => !document.querySelector(".layout").classList.contains("is-map-home") && !document.querySelector("#viewport").hidden), "back to the start page");
+  await until(() => only("is-builder"), "the editor opened");
+  await click("#homeButton");
+  await until(() => only(""), "首頁 leaves the editor");
   assert.equal(await evaluate(() => document.querySelector("#emptyState").hidden), false, "the start page is shown again");
 
   // 7. keyboard isolation (review blocker): with a sandbox playing, keys on the map must not drive the 3D scene
-  await click('[data-tab="scenes"]');
+  await click("#openSceneLibrary");
   await until(() => evaluate(() => {
     const card = [...document.querySelectorAll("#scenarioList .card")].find(item => item.querySelector("strong")?.textContent === "十字號誌路口");
     if (!card) return false;
     card.click();
     return true;
   }), "sandbox card");
-  await until(() => evaluate(() => document.querySelector("#sourceName")?.textContent.startsWith("十字號誌路口") && document.querySelector("#playButton").textContent === "⏸"), "sandbox playing");
-  const scene = () => evaluate(() => ({ play: document.querySelector("#playButton").textContent, camera: document.querySelector('[data-camera][aria-pressed="true"]')?.dataset.camera,
+  await until(() => evaluate(() => document.querySelector("#sourceName")?.textContent.startsWith("十字號誌路口") && document.querySelector("#playButton").dataset.state === "true"), "sandbox playing");
+  const scene = () => evaluate(() => ({ play: document.querySelector("#playButton").dataset.state, camera: document.querySelector('[data-camera][aria-pressed="true"]')?.dataset.camera,
     time: document.querySelector("#timeLabel").textContent, seconds: parseFloat(document.querySelector("#timeLabel").textContent), source: document.querySelector("#sourceName").textContent }));
   await until(async () => (await scene()).seconds >= 3, "the sandbox ran for a few seconds");
+  await openTab("scenes");
   await click("#mapMode");
   await until(mapOpen, "map opened over the sandbox");
   await delay(300);
@@ -1771,18 +1961,19 @@ async function runMapHomeCase() {
   // refreshes in the render loop, which is paused too, so look at the scene after the map closes: still playing, same
   // camera, and the clock moved on from where it was (a reset would send it back to ~0, a pause would stop it).
   for (const [key, vk, text] of [[" ", 32, " "], ["ArrowRight", 39], ["ArrowLeft", 37], ["3", 51, "3"], ["f", 70, "f"], ["r", 82, "r"], ["+", 187, "+"], ["-", 189, "-"]]) await press(key, vk, text);
-  await delay(700);
+  await settled();
   assert.deepEqual(await scene(), frozen, "the render loop is paused while the map is open");
   await click("#mapBack");
   await delay(1500);
   const resumed = await scene();
-  assert.equal(resumed.play, "⏸", "still playing: Space did not pause it");
+  assert.equal(resumed.play, "true", "still playing: Space did not pause it");
   assert.equal(resumed.camera, frozen.camera, "the camera key did not change the 3D camera");
   assert.ok(resumed.seconds > frozen.seconds, `the clock moved on (${frozen.time} -> ${resumed.time}): not reset or paused`);
 
   // 8. a narrow window: the side sheet becomes a bottom drawer
   await send("Emulation.setDeviceMetricsOverride", { width: 800, height: 900, deviceScaleFactor: 1, mobile: false });
   await delay(300);
+  await openTab("scenes");
   await click("#mapMode");
   await until(mapOpen, "map opened in a narrow window");
   await click('.map-list-items button[data-id="place-chicago-pilsen"]');
@@ -1797,35 +1988,12 @@ async function runMapHomeCase() {
   await send("Emulation.clearDeviceMetricsOverride");
   await delay(300);
 
-  // 8b. other ways out of the landing layout: a header drawer button, a loaded scene; a narrow window keeps the workbench layout
+  // 8b. a loaded scene leaves the landing layout; 首頁 pauses it and 回到目前場景 brings it back.
   await ready(base);
   assert.equal((await startLayout()).start, true, "the start page is shown again after a reload");
-  await click('[data-open-drawer="inspectorPanel"]');
-  assert.deepEqual(await startLayout(), { start: false, sidebar: true, inspector: true, camera: true, transport: true, drawerButtons: true, fullWidth: false, underHeader: true, oneRow: true },
-    "a drawer button brings the workbench layout back");
-  await ready(base);
   await evaluate(() => document.querySelector("#scenarioList .card").click());
   await until(() => evaluate(() => document.querySelector("#emptyState").hidden), "a scene loaded from the start page");
-  assert.equal((await startLayout()).start, false, "a loaded scene brings the workbench layout back");
-  assert.equal((await startLayout()).sidebar, true);
-
-  // 8c. wide window: each panel button and each 關閉 button hides its sidebar (the 3D view widens) and the button shows it again;
-  // 首頁 pauses the scene and shows the start page, 回到目前場景 brings the scene back with the sidebars as they were.
-  const sidebars = () => evaluate(() => ({ sidebar: document.querySelector("#workspacePanel").getClientRects().length > 0,
-    inspector: document.querySelector("#inspectorPanel").getClientRects().length > 0, stage: Math.round(document.querySelector(".stage").getBoundingClientRect().width),
-    expanded: [...document.querySelectorAll("[data-open-drawer]")].map(button => button.getAttribute("aria-expanded")) }));
-  const bothShown = await sidebars();
-  assert.deepEqual([bothShown.sidebar, bothShown.inspector, ...bothShown.expanded], [true, true, "true", "true"], JSON.stringify(bothShown));
-  await click('[data-open-drawer="inspectorPanel"]');
-  const noInspector = await sidebars();
-  assert.ok(noInspector.sidebar && !noInspector.inspector && noInspector.stage > bothShown.stage, JSON.stringify(noInspector));
-  assert.deepEqual(noInspector.expanded, ["true", "false"]);
-  await click("#workspacePanel [data-close-drawer]");
-  const noSidebars = await sidebars();
-  assert.ok(!noSidebars.sidebar && !noSidebars.inspector && noSidebars.stage > noInspector.stage, JSON.stringify(noSidebars));
-  assert.deepEqual(JSON.parse(await evaluate(() => localStorage.getItem("junction.studio.hiddenSidebars"))).sort(), ["inspectorPanel", "workspacePanel"]);
-  await click('[data-open-drawer="workspacePanel"]');
-  assert.equal((await sidebars()).sidebar, true, "the panel button shows the hidden sidebar again");
+  assert.deepEqual([(await startLayout()).start, (await startLayout()).toolbar, (await startLayout()).tray], [false, true, false], "a loaded scene has the toolbar and no tray");
   await click("#homeButton");
   const atHome = await evaluate(() => ({ start: document.body.classList.contains("is-start"), page: !document.querySelector("#emptyState").hidden,
     resume: !document.querySelector("#homeResume").hidden, focused: document.activeElement?.id }));
@@ -1833,15 +2001,9 @@ async function runMapHomeCase() {
   await click("#resumeScene");
   const backInScene = await evaluate(() => ({ start: document.body.classList.contains("is-start"), page: !document.querySelector("#emptyState").hidden }));
   assert.deepEqual(backInScene, { start: false, page: false }, "回到目前場景 hides the start page");
-  assert.deepEqual([(await sidebars()).sidebar, (await sidebars()).inspector], [true, false], "the sidebars come back as they were");
-  await click('[data-open-drawer="inspectorPanel"]');
-  assert.equal((await sidebars()).inspector, true);
-  await send("Emulation.setDeviceMetricsOverride", { width: 800, height: 900, deviceScaleFactor: 1, mobile: false });
+  await send("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 1, mobile: false });
   await ready(base);
-  const narrowStart = await startLayout();
-  assert.equal(narrowStart.transport, true, "narrow windows keep the current layout: the transport bar stays");
-  assert.equal(narrowStart.camera, true);
-  assert.equal(narrowStart.sidebar, false, "the narrow drawers stay closed");
+  assert.equal((await startLayout()).playbar, false, "no playbar before a scene is loaded");
   await send("Emulation.clearDeviceMetricsOverride");
   await delay(300);
 
@@ -1851,7 +2013,7 @@ async function runMapHomeCase() {
     search: document.querySelector("#homeSearch").getClientRects().length, places: document.querySelector("#homePlaces").getClientRects().length,
     button: document.querySelector("#openSceneLibrary").getClientRects().length }));
   assert.deepEqual(compact, { compact: true, search: 0, places: 0, button: 1 });
-  assert.deepEqual([(await startLayout()).start, (await startLayout()).sidebar], [false, true], "?home=0 keeps the workbench layout");
+  assert.deepEqual([(await startLayout()).start, (await startLayout()).toolbar], [false, true], "?home=0 keeps the workbench layout");
 
   // blocked tile loads are the expected noise: drop them, then nothing else may remain
   const tiles = tileRequests().length;
@@ -2101,7 +2263,7 @@ const openCoreJunction = async (prepare, query = "") => {
   });
   await prepare?.();
   await click("#openSceneLibrary");
-  await click('[data-tab="scenes"]');
+  await openTab("scenes");
   await until(() => evaluate(() => {
     const card = [...document.querySelectorAll("#scenarioList .card")].find(item => item.querySelector("strong")?.textContent === "十字號誌路口");
     if (!card) return false;
@@ -2137,7 +2299,7 @@ async function runCoreSandboxErrorCase() {
     await evaluate(() => { window.fetch = window.__realFetch; });
     await click(".core-notice button");
     await until(() => evaluate(() => document.querySelector(".core-notice")?.hidden), "the error panel closed after a retry on the live core", 60_000);
-    recovered = await evaluate(() => ({ workers: window.__workers, playing: document.querySelector("#playButton")?.textContent }));
+    recovered = await evaluate(() => ({ workers: window.__workers, playing: document.querySelector("#playButton")?.dataset.state }));
     assert.equal(recovered.workers, 0);
   }
   assert.deepEqual(exceptions, [], "the core error case threw a browser exception");
@@ -2158,7 +2320,7 @@ async function runCoreSandboxCase() {
   }, "core vehicles rendered", 120_000);
   const time = await evaluate(() => Number.parseFloat(document.querySelector("#timeLabel")?.textContent));
   assert.ok(time > 0, "simulation time moves on the core");
-  await click('[data-tab="settings"]');
+  await openTab("settings");
   const settings = await evaluate(() => ({ unmapped: [...document.querySelectorAll("#settingsHost .core-unmapped li")].map(item => item.textContent),
     apply: [...document.querySelectorAll("#settingsHost button")].map(button => button.textContent) }));
   assert.ok(settings.unmapped.some(text => /反應|擬真/u.test(text)), `unmapped settings are listed: ${settings.unmapped.join(" | ")}`);
@@ -2167,14 +2329,14 @@ async function runCoreSandboxCase() {
   // the reason; a demand change goes to /controls, a mark appears on the timeline and the toast says it was sent.
   assert.ok(settings.apply.includes("即時套用到執行中的模擬"), `the settings tab offers a live apply: ${settings.apply.join(" | ")}`);
   assert.ok(await evaluate(() => [...document.querySelectorAll("#settingsHost .restart-note")].some(note => /需重新開始/u.test(note.textContent))), "restart-only settings are marked");
-  await click("#toolToggle");
-  const palette = await evaluate(() => Object.fromEntries([...document.querySelectorAll("#trafficToolbar .tool")].map(button => [(button.querySelector("span") ?? button).textContent.trim(), { off: button.disabled, title: button.title }])));
+  await openTool("traffic");
+  const palette = await evaluate(() => Object.fromEntries([...document.querySelectorAll(".tool-bar .tool")].map(button => [(button.querySelector("span") ?? button).textContent.trim(), { off: button.disabled, title: button.title }])));
   for (const name of ["車道連接", "優先標誌", "路口規則", "號誌開關", "交通指揮"]) {
     assert.equal(palette[name]?.off, true, `${name} stays greyed on the core`);
     assert.match(palette[name].title, /不能即時使用：/u, `${name} says why`);
   }
   for (const name of ["速限", "車種限制", "號誌時相", "車流與天氣"]) assert.equal(palette[name]?.off, false, `${name} works on the core`);
-  await evaluate(() => [...document.querySelectorAll("#trafficToolbar .tool")].find(button => (button.querySelector("span") ?? button).textContent.trim() === "車流與天氣").click());
+  await evaluate(() => [...document.querySelectorAll(".tool-bar .tool")].find(button => (button.querySelector("span") ?? button).textContent.trim() === "車流與天氣").click());
   await until(() => evaluate(() => Boolean(document.querySelector(".tool-panel #field-demandScale"))), "the live traffic form");
   await evaluate(() => {
     const input = document.querySelector(".tool-panel #field-demandScale");
@@ -2182,8 +2344,8 @@ async function runCoreSandboxCase() {
     input.dispatchEvent(new Event("input", { bubbles: true }));
   });
   await until(() => evaluate(() => document.querySelectorAll("#timelineMarkers .timeline-marker.control").length >= 1), "a timeline mark for the demand change", 60_000);
-  await evaluate(() => [...document.querySelectorAll("#trafficToolbar .tool")].find(button => (button.querySelector("span") ?? button).textContent.trim() === "清除車流").click());
-  await until(() => evaluate(() => !document.querySelector(".tool-confirm")?.hidden), "the clear traffic confirmation");
+  await evaluate(() => [...document.querySelectorAll(".tool-bar .tool")].find(button => (button.querySelector("span") ?? button).textContent.trim() === "清除車流").click());
+  await until(() => evaluate(() => [...document.querySelectorAll(".tool-confirm")].some(box => !box.hidden)), "the clear traffic confirmation");
   await evaluate(() => [...document.querySelectorAll(".tool-confirm button")].find(button => button.textContent.trim() === "清除車流").click());
   await until(() => evaluate(() => document.querySelectorAll("#timelineMarkers .timeline-marker.control").length >= 2), "a timeline mark for clearing the traffic", 60_000);
   const controls = await evaluate(() => performance.getEntriesByType("resource").filter(entry => entry.name.includes("/core-sandbox/") && entry.name.endsWith("/controls")).length);
@@ -2200,6 +2362,423 @@ async function runCoreSandboxCase() {
   const screenshot = await shotTo("core-sandbox.png");
   assert.deepEqual(consoleErrors.slice(errorsBefore), [], "the core sandbox logged console errors");
   return { time, unmapped: settings.unmapped.length, ...evidence, screenshot };
+}
+
+// The city-builder shell: a tool opens one tray and gives the focus back; a page pauses the run and returns to it; the card of a picked
+// car does not cover it; on a phone nothing lies over the run, play and preview buttons.
+// 「駕駛一輛車」 at two small real places: import, choose the ends, drive by key and button, the panel, a narrow window, the replay.
+async function runDriveCase() {
+  activeCase = "drive";
+  const shot = async name => send("Page.captureScreenshot", { format: "png", optimizeForSpeed: true }, 30_000)
+    .then(image => writeFile(join(output, name), Buffer.from(image.data, "base64")));
+  const slow = async (check, label) => until(() => check().catch(() => false), label, 120_000);
+  const key = async (type, name, vk) => send("Input.dispatchKeyEvent", { type, key: name, code: name, windowsVirtualKeyCode: vk, nativeVirtualKeyCode: vk }, 30_000);
+  const panel = () => evaluate(() => Object.fromEntries([...document.querySelectorAll("#drivePanel dt")].map(dt => [dt.textContent, dt.nextElementSibling.textContent])));
+  const who = () => evaluate(() => document.querySelector("#driveWho")?.textContent ?? "");
+  const speed = async () => Number((await panel())["車速"]?.replace(/\D/gu, "") || 0);
+  // Every control of the drive must be on screen and the topmost thing at its own centre.
+  const covered = selectors => evaluate(selectors => selectors.flatMap(selector => {
+    const node = document.querySelector(selector);
+    if (!node?.getClientRects().length) return [`${selector} is not shown`];
+    const box = node.getBoundingClientRect(), top = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
+    return box.right <= innerWidth + 1 && box.left >= -1 && node.contains(top) ? [] : [`${selector} under ${top?.id || top?.className}`];
+  }), selectors);
+  const controls = ["#drive-accelerate", "#drive-brake", "#drive-faster", "#drive-slower", "#driveHandBack", "#playButton", "#driveSave"];
+  const report = {}, made = [];
+  try {
+    for (const [place, half] of [["place-london-bloomsbury", 80], ["place-chicago-pilsen", null]]) {
+      const known = PLACES.find(row => row.id === place);
+      const jobId = await evaluate(async body => (await (await fetch("/studio-api/site/import", { method: "POST",
+        headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })).json()).id,
+        { site: `${known.lat},${known.lon}`, half: half ?? known.halfSizeM, osm: known.snapshots[0].path, trafficProfile: "mixed", demand: "normal", seed: 42 });
+      const job = await until(async () => {
+        const found = await jobDetails(jobId);
+        if (found.status === "running") return false;
+        assert.equal(found.status, "done", JSON.stringify(found.logs));
+        return found;
+      }, `import ${place}`, 180_000);
+      const [name] = job.outputs;
+      made.push(name);
+      published.add(basename(name));
+      await send("Emulation.setDeviceMetricsOverride", { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
+      await send("Page.navigate", { url: base });
+      await slow(() => evaluate(name => {
+        const button = document.querySelector(`#homeRuns [data-run-name="${name}"], [data-run-name="${name}"]`);
+        if (!button) return false;
+        button.click();
+        return true;
+      }, basename(name)), `open the replay of ${place}`);
+      await slow(() => evaluate(() => document.querySelector("#driveEntry")?.getClientRects().length > 0), "the drive button");
+      // What the replay's picture is made of: the drive started from it must have the same.
+      const pictured = () => evaluate(() => {
+        const { realism, tier, colorMode, scenery } = globalThis.junctionStudioProbe.look();
+        return scenery && { realism, tier, colorMode, scenery };
+      });
+      const replayLook = await until(pictured, "the replay's surroundings", 120_000);
+      await evaluate(() => document.querySelector("#driveEntry").click());
+      await slow(() => evaluate(() => Boolean(document.querySelector("#driveStart"))), "entries and exits");
+      await delay(1500);
+      const ends = await evaluate(() => ["#drive-entry", "#drive-exit"].map(id => [...document.querySelector(id).options].map(option => option.textContent)));
+      assert.ok(ends[0].length && ends[1].length, "entries and exits are listed");
+      assert.doesNotMatch(JSON.stringify(ends), /osm:/u, "no internal ids");
+      await shot(`drive-choose-${place}.png`);
+      // The buttons are in sight without scrolling, on a small laptop and on a phone.
+      const outOfSight = selectors => evaluate(selectors => selectors.filter(selector => {
+        const node = document.querySelector(selector), box = node?.getBoundingClientRect();
+        return !box?.height || !node.contains(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2));
+      }), selectors);
+      const at1440 = { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false };
+      for (const [width, height, mobile] of [[1280, 800, false], [390, 844, true]]) {
+        await send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile });
+        await delay(800);
+        assert.deepEqual(await outOfSight(["#driveStart", "#driveCancel"]), [], `the form's buttons at ${width} by ${height}`);
+      }
+      await send("Emulation.setDeviceMetricsOverride", at1440);
+      await delay(800);
+      // A traffic the place cannot be driven with leaves the dialog, with the traffic it had.
+      const had = await evaluate(() => document.querySelector("#drive-traffic").value);
+      await evaluate(() => {
+        const real = window.fetch;
+        window.fetch = async (url, options) => {
+          if (!String(url).endsWith("/place-drive/ends")) return real(url, options);
+          window.fetch = real;
+          return new Response(JSON.stringify({ error: "這個地點目前無法準備駕駛。" }), { status: 422, headers: { "Content-Type": "application/json" } });
+        };
+        const select = document.querySelector("#drive-traffic");
+        select.value = select.value === "peak" ? "normal" : "peak";
+        select.dispatchEvent(new Event("change", { bubbles: true }));
+      });
+      await delay(1500);
+      assert.equal(await evaluate(() => document.querySelector("#driveStart") && document.querySelector("#drive-traffic").value), had,
+        "the dialog is still there, with the traffic it had");
+      // A ring clicked on the map chooses that end.
+      const found = await evaluate(async run => (await (await fetch("/studio-api/place-drive/ends", { method: "POST",
+        headers: { "Content-Type": "application/json" }, body: JSON.stringify({ run }) })).json()), basename(name));
+      const chosen = await evaluate(() => document.querySelector("#drive-entry").value);
+      const other = found.entries.find(row => row.id !== chosen);
+      const ringAt = await evaluate(point => {
+        const box = document.querySelector("#view").getBoundingClientRect(), spot = globalThis.junctionStudioProbe.project(point);
+        return spot && [box.x + spot[0], box.y + spot[1]];
+      }, other.point);
+      const mouse = (type, [x, y], buttons) => send("Input.dispatchMouseEvent", { type, x, y, button: "left", buttons, clickCount: 1 }, 30_000);
+      await mouse("mousePressed", ringAt, 1);
+      await mouse("mouseReleased", ringAt, 0);
+      await slow(() => evaluate(id => document.querySelector("#drive-entry").value === id, other.id), "a click on a ring chooses it");
+      await evaluate(() => document.querySelector("#driveStart").click());
+      await slow(() => evaluate(() => document.querySelector("#driveControls")?.getClientRects().length > 0), "the car is in");
+      assert.match(await who(), /模擬代開/u);
+      assert.deepEqual(await until(pictured, "the drive's surroundings", 120_000), replayLook);
+      assert.equal(await evaluate(() => document.querySelector('[data-camera="ego"]').getAttribute("aria-pressed")), "true");
+      assert.equal(await evaluate(() => document.querySelector("#sourceKind").textContent), "手動駕駛");
+      assert.deepEqual(await covered(controls), []);
+      await evaluate(() => { document.querySelector("#helpCard").hidden = true; });
+      await click("#playButton");
+      // Held keys: accelerate, then brake to a stop.
+      await key("rawKeyDown", "ArrowUp", 38);
+      await slow(async () => await speed() >= 10, "the car speeds up");
+      await key("keyUp", "ArrowUp", 38);
+      assert.match(await who(), /你在開：不會自動為紅燈/u);
+      await delay(1500);
+      await shot(`drive-first-person-${place}.png`);
+      const fields = await panel();
+      for (const field of ["車速", "速限", "剩餘路線", "下一條停止線", "號誌", "下一個路口", "路權", "前車", "看得到的車與物件"]) assert.ok(field in fields, field);
+      assert.doesNotMatch(JSON.stringify(fields), /_|osm:|undefined|NaN/u);
+      await key("rawKeyDown", "ArrowDown", 40);
+      await slow(async () => await speed() === 0, "the brake stops the car");
+      await key("keyUp", "ArrowDown", 40);
+      await click("#driveHandBack");
+      await slow(async () => /模擬代開/u.test(await who()), "handed back");
+      // A button held by the mouse is a pedal held.
+      const middle = selector => evaluate(selector => {
+        const box = document.querySelector(selector).getBoundingClientRect();
+        return [box.x + box.width / 2, box.y + box.height / 2];
+      }, selector);
+      const pedal = await middle("#drive-accelerate");
+      await mouse("mousePressed", pedal, 1);
+      await slow(async () => /加速中/u.test(await evaluate(() => document.querySelector("#driveTarget").textContent)), "held by the mouse");
+      await mouse("mouseReleased", pedal, 0);
+      // Both places read miles.
+      await slow(async () => /\d mph/u.test(await evaluate(() => document.querySelector("#driveTarget").textContent)), "let go");
+      await click("#driveHandBack");
+      // The panel with a hidden vehicle marked, from above and close to the car.
+      const hidden = await until(async () => /看不到 [1-9]/u.test((await panel())["看得到的車與物件"] ?? ""), "a hidden vehicle", 90_000)
+        .then(() => true, () => false);
+      await click("#playButton");
+      await click('[data-camera="top"]');
+      await evaluate(() => {
+        const ego = globalThis.junctionStudioProbe.agents().find(agent => agent.id === "ego"), camera = globalThis.junctionStudioProbe.camera();
+        // Between the car and the first one it cannot see.
+        const other = globalThis.junctionStudioProbe.drive()?.objects.find(object => object.visible === false);
+        const at = other?.position_m ?? ego.position_m;
+        camera.target = [(ego.position_m[0] + at[0]) / 2, (ego.position_m[1] + at[1]) / 2, ego.position_m[2]];
+        camera.distance = Math.max(90, Math.hypot(at[0] - ego.position_m[0], at[1] - ego.position_m[1]) * 2.2);
+      });
+      await delay(2000);
+      assert.equal(await evaluate(() => document.querySelector("#driveMarks").checked), true);
+      assert.ok(!(await evaluate(() => document.querySelector("#agentLabel").textContent)).startsWith("ego"), "no internal id on the car");
+      await shot(`drive-panel-${place}.png`);
+      assert.match(await evaluate(() => document.querySelector("#drivePictureNote")?.textContent ?? ""), /^畫面：(擬真|簡化)/u, "the panel says which picture");
+      assert.equal(await evaluate(() => Boolean(document.querySelector("#drivePicture"))), true, "and switches it");
+      await send("Emulation.setDeviceMetricsOverride", { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false });
+      await delay(800);
+      assert.deepEqual(await outOfSight(["#driveSave", "#driveLeave"]), [], "save and leave at 1280 by 800");
+      await send("Emulation.setDeviceMetricsOverride", at1440);
+      report[place] = { hidden, fields: await panel(), slow: await evaluate(() => document.querySelector(".drive-slow")?.textContent ?? null), ends };
+      // Pause holds the clock.
+      await delay(400);
+      const at = await evaluate(() => document.querySelector("#timeLabel").textContent);
+      await delay(800);
+      assert.equal(await evaluate(() => document.querySelector("#timeLabel").textContent), at);
+      if (half) {
+        await send("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
+        await delay(1500);
+        await shot("drive-narrow.png");
+        // On a phone the road is the picture: the panel is shut, the bars are away, and a one-line strip stands for them.
+        const shown = selector => evaluate(selector => Boolean(document.querySelector(selector)?.getClientRects().length), selector);
+        assert.deepEqual([await shown("#drivePanel"), await shown("#playButton"), await shown("#driveStrip")], [false, false, true], "phone: shut panel, no bars");
+        await click("#driveStripMenu");
+        assert.equal(await shown("#playButton"), true, "phone: the way back to the menu and the timeline");
+        await click("#driveStripMenu");
+        await click("#driveStripInfo");
+        assert.equal(await shown("#driveSave"), true, "phone: the panel opens from the strip");
+        await click("#driveStripInfo");
+        await send("Emulation.setTouchEmulationEnabled", { enabled: true });
+        await click("#driveStripPlay");
+        const touch = await middle("#drive-brake");
+        await send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: touch[0], y: touch[1] }] }, 30_000);
+        await slow(async () => /煞車中/u.test(await evaluate(() => document.querySelector("#driveTarget").textContent)), "held by a finger");
+        await send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] }, 30_000);
+        await slow(async () => /\d mph/u.test(await evaluate(() => document.querySelector("#driveTarget").textContent)), "finger lifted");
+        await send("Emulation.setTouchEmulationEnabled", { enabled: false });
+        assert.deepEqual(await covered(["#drive-accelerate", "#drive-brake", "#driveHandBack", "#driveStripPlay", "#driveStripInfo", "#driveStripMenu"]), [], "narrow window");
+        await send("Emulation.setDeviceMetricsOverride", { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
+      }
+      // Ends as an ordinary replay, marked as driven by hand.
+      await evaluate(() => document.querySelector("#driveWatch").click());
+      await slow(() => evaluate(() => document.querySelector("#sourceKind").textContent === "重播"), "the saved replay opens");
+      // Watching one's own drive starts with the camera on one's own car.
+      await slow(() => evaluate(() => document.querySelector('[data-camera="follow"]').classList.contains("active")), "the replay follows my car");
+      assert.equal(await evaluate(() => document.querySelector("#selectionCard").hidden), true, "no card over the picture");
+      await slow(() => evaluate(() => { const b = document.querySelector("#driveEntry"); return !b.hidden && b.textContent === "再開一趟"; }), "another drive is one press away");
+      const saved = await evaluate(async () => (await (await fetch("/studio-api/status")).json()));
+      const row = saved.runs.find(item => item.name.includes("manual-drive") && !before.has(item.name));
+      assert.equal(row?.detail, "駕駛", JSON.stringify(row)); // titled like other runs: the place, then what it is
+      made.push(row.name);
+      published.add(row.name);
+      await rm(join(runs, row.name), { force: true });
+      await rm(join(runs, row.name.replace(/\.jsonl$/u, ".run.json")), { force: true });
+    }
+    await until(async () => !(await coreProcesses()), "no core is left running");
+  } finally {
+    await send("Emulation.clearDeviceMetricsOverride").catch(() => {});
+  }
+  return report;
+}
+
+async function runShellCase() {
+  activeCase = "shell";
+  const errorsBefore = consoleErrors.length;
+  const key = async (name, vk) => {
+    for (const type of ["rawKeyDown", "keyUp"]) await send("Input.dispatchKeyEvent", { type, key: name, code: name, windowsVirtualKeyCode: vk, nativeVirtualKeyCode: vk });
+  };
+  const state = () => evaluate(() => {
+    const tray = document.querySelector("#workspacePanel");
+    return { tray: tray.hidden ? null : tray.dataset.open, expanded: [...document.querySelectorAll('#toolNav [aria-expanded="true"]')].map(node => node.dataset.tool),
+      clear: tray.hidden || tray.getBoundingClientRect().bottom <= document.querySelector("#workspaceTransport").getBoundingClientRect().top + 1,
+      focusInside: tray.contains(document.activeElement), focus: document.activeElement?.dataset?.tool ?? document.activeElement?.id,
+      playing: document.querySelector("#playButton").dataset.state, seconds: parseFloat(document.querySelector("#timeLabel").textContent) };
+  });
+  // Each of these must be there, inside the window and the topmost thing at its own centre. A missing one is a failure.
+  const covered = (selectors = ["#playButton", "#resetButton", '#toolNav [data-tool="place"]']) => evaluate(selectors => selectors.flatMap(selector => {
+    const node = document.querySelector(selector);
+    if (!node?.getClientRects().length) return [`${selector} is not shown`];
+    const box = node.getBoundingClientRect(), top = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
+    if (box.right <= innerWidth + 1 && node.contains(top)) return [];
+    return [`${selector} at ${Math.round(box.x)},${Math.round(box.y)} under ${top?.id || top?.className}: ${top?.textContent.slice(0, 80)}`];
+  }), selectors);
+  await openCoreJunction();
+  await until(async () => (await state()).seconds >= 6, "the junction ran", 60_000);
+  const tools = ["place", "roads", "traffic", "events", "layers", "analyze"];
+  for (const tool of tools) {
+    await click(`#toolNav [data-tool="${tool}"]`);
+    const open = await state();
+    assert.deepEqual([Boolean(open.tray), open.expanded, open.clear, open.focusInside], [true, [tool], true, true], `${tool}: one tray above the toolbar, with the focus`);
+    await key("Escape", 27);
+    const shut = await state();
+    assert.deepEqual([shut.tray, shut.expanded, shut.focus], [null, [], tool], `${tool}: Escape shuts it and returns the focus`);
+    await click(`#toolNav [data-tool="${tool}"]`);
+    await click(`#toolNav [data-tool="${tool}"]`);
+    assert.equal((await state()).tray, null, `${tool}: its button shuts it again`);
+  }
+
+  // Opening a tray puts the first-run help away.
+  if (await evaluate(() => document.querySelector("#helpCard").hidden)) await click("#helpButton");
+  await click('#toolNav [data-tool="layers"]');
+  assert.equal(await evaluate(() => document.querySelector("#helpCard").hidden), true, "a tray closes the help card");
+  await click('#toolNav [data-tool="layers"]');
+  // On a small laptop window a tall tray stops under the status strip and the view buttons.
+  await send("Emulation.setDeviceMetricsOverride", { width: 1024, height: 768, deviceScaleFactor: 1, mobile: false });
+  await delay(600);
+  for (const tool of tools) {
+    await openTool(tool);
+    await delay(300);
+    assert.deepEqual(await covered(["#statusButton", "[data-camera=orbit]", "[data-camera=surround]", "#playButton"]), [], `1024x768, ${tool} open: the strip and view buttons stay clear`);
+  }
+  await click("#workspacePanel [data-close-drawer]");
+  await send("Emulation.clearDeviceMetricsOverride");
+  await delay(300);
+
+  await openTab("library");
+  await until(async () => (await state()).playing === "false", "the run paused under the library page");
+  const onPage = await state();
+  assert.deepEqual([onPage.playing, onPage.focus], ["false", "pageBack"], "a page pauses the run and takes the focus");
+  await settled();
+  await click("#pageBack");
+  await delay(1200);
+  const back = await state();
+  assert.deepEqual([back.playing, back.focus], ["true", "tab-library"], "back to the run, still playing, focus where it was");
+  assert.ok(back.seconds >= onPage.seconds, `the run was kept (${onPage.seconds} -> ${back.seconds})`);
+  await key("Escape", 27);
+
+  await click('[data-camera="top"]');
+  await delay(800);
+  // Cars enter from the far ends of the arms: wait until one is on screen, then stop it there.
+  const onScreen = () => evaluate(() => {
+    const canvas = document.querySelector("#view").getBoundingClientRect();
+    // Vehicles only: a walker is too small a target to aim at.
+    for (const agent of globalThis.junctionStudioProbe.agents().filter(item => (item.length_m ?? 0) > 3)) {
+      const point = globalThis.junctionStudioProbe.project([agent.position_m[0], agent.position_m[1], agent.position_m[2] + 0.7]);
+      const x = point && point[0] + canvas.x, y = point && point[1] + canvas.y;
+      if (x && document.elementFromPoint(x, y)?.id === "view") return { x, y, id: String(agent.id) };
+    }
+    return null;
+  });
+  await until(onScreen, "a car on screen", 60_000);
+  await click("#playButton");
+  await delay(800);
+  const car = await onScreen();
+  assert.ok(car, "a car stays on screen");
+  for (const type of ["mouseMoved", "mousePressed", "mouseReleased"]) await send("Input.dispatchMouseEvent", { type, x: car.x, y: car.y, button: type === "mouseMoved" ? "none" : "left", clickCount: 1 });
+  await until(() => evaluate(() => !document.querySelector("#selectionCard").hidden), "the card of the picked car");
+  await delay(600);
+  const card = await evaluate(() => document.querySelector("#selectionCard").getBoundingClientRect().toJSON());
+  assert.ok(car.x < card.left || car.x > card.right || car.y < card.top || car.y > card.bottom, `the card is beside the car (${JSON.stringify({ car, card })})`);
+  // It can be dragged by its head and stays where it was put.
+  const headAt = { x: card.left + 40, y: card.top + 18 };
+  const to = { x: headAt.x > 600 ? headAt.x - 300 : headAt.x + 300, y: headAt.y + 40 };
+  await send("Input.dispatchMouseEvent", { type: "mousePressed", ...headAt, button: "left", clickCount: 1 });
+  await send("Input.dispatchMouseEvent", { type: "mouseMoved", ...to, button: "left", buttons: 1 });
+  await send("Input.dispatchMouseEvent", { type: "mouseReleased", ...to, button: "left", clickCount: 1 });
+  await send("Input.dispatchMouseEvent", { type: "mouseMoved", x: 5, y: 500, button: "none" });
+  await delay(800);
+  const moved = await evaluate(() => document.querySelector("#selectionCard").getBoundingClientRect().toJSON());
+  assert.ok(Math.abs(moved.left - card.left) > 200, `the dragged card stays put (${card.left} -> ${moved.left})`);
+  await evaluate(() => [...document.querySelectorAll("#selectionActions button")][0].focus());
+  await key("Escape", 27);
+  assert.deepEqual(await evaluate(() => [document.querySelector("#selectionCard").hidden, document.activeElement.id]), [true, "view"], "Escape shuts the card; focus goes to the scene");
+
+  // A lane's controls keep the keyboard focus when a change comes back from the run.
+  await click("#playButton");
+  const lane = await evaluate(() => {
+    const canvas = document.querySelector("#view").getBoundingClientRect(), probe = globalThis.junctionStudioProbe;
+    for (const line of probe.lanes()) for (let i = 0; i + 1 < line.length; i++) for (const t of [0.5, 0.3, 0.7]) {
+      const at = probe.project(line[i].map((v, k) => v + (line[i + 1][k] - v) * t));
+      const x = at && at[0] + canvas.x, y = at && at[1] + canvas.y;
+      if (x && y > 160 && document.elementFromPoint(x, y)?.id === "view") return { x, y };
+    }
+    return null;
+  });
+  assert.ok(lane, "a lane is on screen");
+  for (const type of ["mouseMoved", "mousePressed", "mouseReleased"]) await send("Input.dispatchMouseEvent", { type, ...lane, button: type === "mouseMoved" ? "none" : "left", clickCount: 1 });
+  await until(() => evaluate(() => Boolean(document.querySelector("#selectionActions input"))), "the lane card");
+  await evaluate(() => document.querySelector("#selectionActions input").focus());
+  for (const type of ["keyDown", "keyUp"]) await send("Input.dispatchKeyEvent", { type, key: " ", code: "Space", windowsVirtualKeyCode: 32, ...(type === "keyDown" && { text: " " }) });
+  await delay(2500);
+  assert.deepEqual(await evaluate(() => [document.activeElement === document.querySelector("#selectionActions input"), document.activeElement.checked]), [true, false],
+    "the changed box keeps the focus and its new value");
+  await click("#selectionClose");
+
+  // The junction's card: click its middle when no vehicle is on it; its button opens the tool for that junction.
+  const centre = () => evaluate(() => {
+    const canvas = document.querySelector("#view").getBoundingClientRect(), probe = globalThis.junctionStudioProbe;
+    const at = probe.project(probe.junctions()[0]?.center ?? [0, 0, 0]);
+    return at && { x: at[0] + canvas.x, y: at[1] + canvas.y };
+  });
+  await click("#playButton");
+  await until(async () => {
+    const point = await centre();
+    for (const type of ["mouseMoved", "mousePressed", "mouseReleased"]) await send("Input.dispatchMouseEvent", { type, ...point, button: type === "mouseMoved" ? "none" : "left", clickCount: 1 });
+    await delay(300);
+    return evaluate(() => document.querySelector("#selectionCard:not([hidden]) #selectionTitle")?.textContent.startsWith("路口"));
+  }, "the junction card", 60_000);
+  await shotTo("shell-junction.png");
+  await evaluate(() => [...document.querySelectorAll("#selectionActions button")].find(button => button.textContent === "號誌時相").click());
+  await delay(600);
+  assert.deepEqual(await evaluate(() => [document.querySelector("#workspacePanel").dataset.open, [...document.querySelectorAll('#roadTools .tool[aria-pressed="true"], #roadTools .tool.active')].map(node => node.textContent.trim())]),
+    ["roads", ["號誌時相"]], "the junction card opens the signal timing tool");
+  await click("#workspacePanel [data-close-drawer]");
+  await click("#selectionClose");
+
+  await send("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 1, mobile: false });
+  await delay(600);
+  for (const tool of tools) {
+    await openTool(tool);
+    assert.deepEqual(await covered(), [], `phone, ${tool} open: nothing lies over the toolbar and playback`);
+    assert.ok((await state()).clear, `phone, ${tool}: the sheet stops at the toolbar`);
+  }
+  await click("#workspacePanel [data-close-drawer]");
+  await click("#statusButton");
+  assert.deepEqual(await covered(), [], "phone, figures open");
+  await click("#statusButton");
+  // A message keeps off an open sheet.
+  await openTool("layers");
+  await click("#cameraMenu"); // on a phone the views are behind 視角
+  await click('[data-camera="follow"]'); // nothing is picked, so this only says so
+  const apart = await evaluate(() => {
+    const box = selector => document.querySelector(selector).getBoundingClientRect();
+    const toast = box("#toast"), tray = box("#workspacePanel");
+    return { toast: toast.height > 0 && (toast.bottom <= tray.top + 1 || toast.top >= tray.bottom - 1) };
+  });
+  assert.deepEqual(apart, { toast: true }, "phone: the message is off the sheet");
+  await click("#workspacePanel [data-close-drawer]");
+  await until(() => evaluate(() => document.querySelector("#toast").hidden), "the last message is gone", 30_000);
+  assert.deepEqual(await covered(["#cameraMenu", "#frameButton", "#helpButton"]), [], "phone: the row over the picture");
+  await click("#cameraMenu");
+  assert.deepEqual(await covered(["[data-camera=orbit]", "[data-camera=assist]", "[data-camera=surround]"]), [], "phone: every view is in the menu, inside the window");
+  await click("#cameraMenu");
+  // The two run buttons that sheets have covered before: the editor's 模擬 and the site preview's 執行場景, which also runs a real place.
+  await openTab("roads");
+  await click("#builderMode");
+  await delay(500);
+  assert.deepEqual(await covered([".bld-simulate"]), [], "phone: 模擬 is on screen in the editor");
+  await click("#homeButton");
+  await click("#openWorld");
+  await until(() => evaluate(() => Boolean(document.querySelector('.map-list-items button[data-id="place-a05"]'))), "the place list");
+  await delay(1500); // the map finishes opening (and clears its sheet) after the list is drawn
+  await click('.map-list-items button[data-id="place-a05"]');
+  await until(() => evaluate(() => [...document.querySelectorAll(".map-sheet-actions button")].some(button => !button.disabled)), "the place can be opened", 60_000)
+    .catch(async error => { throw new Error(`${error.message}: ${await evaluate(() => `${document.querySelector(".layout").className} | ${document.querySelector(".map-sheet")?.hidden} | ${document.querySelector(".map-sheet")?.textContent.slice(0, 300)}`)}`); });
+  await evaluate(() => document.querySelector(".map-sheet-actions button").click());
+  await until(() => evaluate(() => Boolean(document.querySelector("[data-preview-run]:not(:disabled)")?.getClientRects().length)), "the preview is ready", 90_000);
+  assert.deepEqual(await covered(["[data-preview-run]", '#toolNav [data-tool="place"]']), [], "phone: 執行場景 is uncovered");
+  const before = await evaluate(() => document.querySelector("#sourceName").textContent);
+  await click("[data-preview-run]");
+  await until(() => evaluate(before => document.querySelector("#sourceName").textContent !== before && !document.querySelector("#emptyState:not([hidden])"), before), "the real place loaded", 120_000);
+  await delay(1500);
+  assert.deepEqual(await evaluate(() => [document.querySelector("#sitePreviewDock").hidden, document.querySelector("#workspacePanel").hidden]), [true, true],
+    "the preview and its tray are gone from the running place");
+  assert.deepEqual(await covered(), [], "phone: playback is usable on the real place");
+  // A real place wants the realistic view; this browser renders in software, so it stays simple and 圖層 says why.
+  const look = () => evaluate(() => ({ realism: document.querySelector('[data-toggle="realism"]').checked, color: document.querySelector('[data-setting="colorMode"] .active')?.dataset.value,
+    look: document.querySelector("[data-look] .active")?.dataset.value, reason: document.querySelector("#lookReason").hidden ? "" : document.querySelector("#lookReason").textContent }));
+  const simple = await look();
+  assert.deepEqual([simple.realism, simple.color, simple.look, /軟體繪圖/u.test(simple.reason)], [false, "type", "simple", true], JSON.stringify(simple));
+  await send("Emulation.clearDeviceMetricsOverride");
+  await delay(300);
+  // The map's tile requests are blocked here: that noise is expected, anything else is not.
+  for (const href of externalRequests) if (new URL(href).host === "tile.openstreetmap.org") externalRequests.delete(href);
+  assert.deepEqual(consoleErrors.slice(errorsBefore).filter(message => !message.includes("tile.openstreetmap.org")), [], "the shell case logged console errors");
+  return { tools, card };
 }
 
 try {
@@ -2259,18 +2838,24 @@ try {
   await send("Network.enable");
   // The Chrome profile is isolated and a page can only fetch from its own Studio service.
   await send("Network.setBlockedURLs", { urls: ["https://*", "http://*"], urlPatterns: [{ urlPattern: `${base}/*`, block: false }] });
+  if (mapSearchOnly) {
+    await send("Page.addScriptToEvaluateOnNewDocument", { source: `(${mockMapSearch.toString()})()` });
+    await send("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, mobile: false, deviceScaleFactor: 1 });
+  }
   await send("Page.navigate", { url: base });
   await until(() => evaluate(() => document.querySelector("#hud")?.textContent.includes("fps")), "Studio renderer");
   // The start page is a full-screen landing page with no sidebar; the scene-library button brings the workbench back.
   await click("#openSceneLibrary");
-  await click('[data-tab="display"]');
-  await click('[data-setting="displayHz"] [data-value="10"]');
+  if (!mapSearchOnly) {
+    await openTab("display");
+    await click('[data-setting="displayHz"] [data-value="10"]');
+  }
   if (!args.replay) {
     await until(async () => {
       assert.deepEqual(exceptions, [], "Studio startup threw a browser exception");
       return evaluate(() => document.querySelector("#serverStatus")?.classList.contains("ok"));
     }, "Studio connected");
-    await click('[data-tab="core"]');
+    if (!mapSearchOnly) await openTab("core");
   }
   const webgl = await evaluate(() => {
     const canvas = document.querySelector("#view");
@@ -2316,11 +2901,14 @@ try {
   const customScenario = runCustom ? await runCustomScenarioCase() : undefined;
   const coreError = runCoreError ? await runCoreSandboxErrorCase() : undefined;
   const coreSandbox = runCoreSandbox ? await runCoreSandboxCase() : undefined;
+  const mapSearch = mapSearchOnly ? await runMapSearchCase() : undefined;
   const mapHome = runMapHome ? await runMapHomeCase() : undefined;
+  const shell = runShell ? await runShellCase() : undefined;
   const mapAtlas = runMapAtlas ? await runMapAtlasCase() : undefined;
+  const drive = runDrive ? await runDriveCase() : undefined;
   assert.deepEqual(exceptions, [], "Unhandled browser exceptions");
   assert.deepEqual([...externalRequests], [], "Unexpected third-party browser requests");
-  const report = { browser: version.Browser, webgl, externalRequests: externalRequests.size, results, sandbox, library, experiment, interaction, builderApi, labUser, mechanics, builder, interchange, customScenario, coreError, coreSandbox, mapHome, mapAtlas };
+  const report = { browser: version.Browser, webgl, externalRequests: externalRequests.size, results, sandbox, library, experiment, interaction, builderApi, labUser, mechanics, builder, interchange, customScenario, coreError, coreSandbox, shell, mapSearch, mapHome, mapAtlas, drive };
   await writeFile(join(output, "report.json"), JSON.stringify(report, null, 2));
   console.log(JSON.stringify({ ...report, output }, null, 2));
 } catch (error) {
@@ -2347,7 +2935,7 @@ try {
     await exited;
     socket.close();
   }
-  for (const child of children) child.kill();
+  for (const child of children) stopGuarded(child);
   await rm(experimentsDir, { force: true, recursive: true });
   await rm(scenariosDir, { force: true, recursive: true });
   for (const name of published) {

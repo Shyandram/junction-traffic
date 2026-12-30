@@ -4,12 +4,20 @@ function sharedNode(a, b) {
   return shared.length === 1 ? shared[0] : null;
 }
 
-export function compileViaRestriction({ id, kind, wayIds, scope }, ways, lanes, withinNodes) {
+export function compileViaRestriction({ id, kind, wayIds, scope }, ways, lanes, withinNodes, junctionOf = new Map()) {
   const chain = wayIds.map(way => ways.get(way));
   if (new Set(wayIds).size !== wayIds.length || chain.some(way => !Array.isArray(way?.nodes))) return null;
   const joints = chain.slice(1).map((way, i) => sharedNode(chain[i], way));
   if (joints.some(node => node === null)) return null;
   if (!withinNodes.has(joints[0])) return false;
+  // Via ways wholly inside one merged junction carry no lanes: the rule holds from the lane in to the lane out.
+  const inside = new Set(chain.slice(1, -1).flatMap(way => way.nodes).map(node => junctionOf.get(node)));
+  if (inside.size === 1 && !inside.has(undefined)) {
+    const [junction] = inside;
+    const ends = [lanes.filter(lane => lane.source_way_id === wayIds[0] && lane.source_end_node === junction),
+      lanes.filter(lane => lane.source_way_id === wayIds.at(-1) && lane.source_start_node === junction)].map(group => group.map(lane => lane.id));
+    if (ends.every(group => group.length)) return { id: `osm-restriction:${id}`, source_relation_id: id, kind, lane_groups: ends, ...scope };
+  }
   const from = lanes.filter(lane => lane.source_way_id === wayIds[0] && lane.source_end_node === joints[0]);
   const lane_groups = [from.map(lane => lane.id)];
   for (let i = 1; i < chain.length - 1; i++) {

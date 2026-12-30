@@ -1,0 +1,27 @@
+{
+  "id": "place-bridge-tunnel-surroundings",
+  "use": "Studio drawing; the importer reads footways, crossings and buildings from it only when pedestrians are on",
+  "source": {
+    "url": "https://overpass-api.de/api/interpreter",
+    "method": "POST",
+    "query": "[out:json][timeout:90][bbox:24.218122,121.686843,24.222614,121.691769];(way[\"building\"];way[\"building:part\"];way[\"landuse\"];way[\"natural\"];way[\"leisure\"];way[\"water\"];way[\"waterway\"];way[\"railway\"];way[\"barrier\"];way[\"amenity\"];way[\"man_made\"];way[\"highway\"];way[\"area:highway\"];relation[\"building\"];relation[\"building:part\"];relation[\"landuse\"];relation[\"natural\"];relation[\"leisure\"];relation[\"water\"];relation[\"waterway\"];relation[\"amenity\"];node[\"natural\"];node[\"highway\"];node[\"amenity\"];node[\"barrier\"];node[\"emergency\"];node[\"traffic_sign\"];node[\"advertising\"];node[\"man_made\"];node[\"public_transport\"];node[\"railway\"];node[\"historic\"];);(._;>;);out body;",
+    "downloaded_at": "2026-12-23T07:03:11Z",
+    "raw_sha256": "816efc79dc7a0b71541add17a6fc58c11749f99bc24b7be59f1d6d6bbaa6b9fa",
+    "attribution": "© OpenStreetMap contributors",
+    "license": "ODbL-1.0",
+    "license_url": "https://opendatacommons.org/licenses/odbl/1-0/",
+    "bounds": {
+      "minlat": 24.218122,
+      "minlon": 121.686843,
+      "maxlat": 24.222614,
+      "maxlon": 121.691769
+    }
+  },
+  "file": {
+    "path": "surroundings.json",
+    "sha256": "08a1623e1b797ef98bb6409e1a203e0938c10b569e0b603069e1b8483c5e4c8e",
+    "elements": 5583,
+    "removed_tags": 0,
+    "note": "Contact tags (contact:*, email, phone, fax, mobile, website*, url, operator:website, opening_hours:url) removed from the fetched elements before commit: nothing draws them and they name businesses and people. raw_sha256 is of the response as fetched."
+  }
+}

@@ -62,6 +62,50 @@ export function roadLength(points) {
   return points.slice(1).reduce((length, point, index) => length + horizontalDistance(points[index], point), 0);
 }
 
+// A mapped road turns at points; a vehicle turns along a curve. Each vertex turning more than a path's samples do
+// (BEND_RAD) is rounded by an arc: the widest whose ends stay on the two segments
+// (half of one that ends at another vertex: what is left between two arcs, or an arc and a slight bend, must be long enough
+// for an offset lane not to turn back on itself) and which leaves the mapped line by no more than `aside`, so that a lane stays inside its carriageway. Where that radius is
+// under `least` the vertex stays as mapped. -> { points, tight: metres from the start of each such vertex }.
+const BEND_RAD = 6 * Math.PI / 180;
+export function smoothBends(points, least, aside) {
+  const road = points.filter((p, i) => !i || horizontalDistance(points[i - 1], p) > 1e-3);
+  const turns = road.map((p, i) => {
+    if (!i || i === road.length - 1) return 0;
+    const [a, b] = [road[i - 1], road[i + 1]], turn = Math.atan2(b[1] - p[1], b[0] - p[0]) - Math.atan2(p[1] - a[1], p[0] - a[0]);
+    return Math.atan2(Math.sin(turn), Math.cos(turn));
+  });
+  const out = [road[0]], tight = [];
+  let along = 0;
+  for (let i = 1; i < road.length - 1; i++) {
+    const p = road[i], turn = Math.abs(turns[i]);
+    along += horizontalDistance(road[i - 1], p);
+    if (turn <= BEND_RAD) { out.push(p); continue; }
+    const share = j => j === 0 || j === road.length - 1 ? 1 : 2;
+    const room = Math.min(horizontalDistance(road[i - 1], p) / share(i - 1), horizontalDistance(p, road[i + 1]) / share(i + 1));
+    const radius = Math.min(room / Math.tan(turn / 2), aside / (1 / Math.cos(turn / 2) - 1));
+    if (!(radius >= least)) { out.push(p); tight.push(along); continue; }
+    const tangent = radius * Math.tan(turn / 2), steps = Math.ceil(turn / BEND_RAD * 2);
+    const from = interpolate(p, road[i - 1], tangent / horizontalDistance(p, road[i - 1])), to = interpolate(p, road[i + 1], tangent / horizontalDistance(p, road[i + 1]));
+    const h = Math.atan2(p[1] - from[1], p[0] - from[0]), sign = Math.sign(turns[i]);
+    for (let k = 0; k <= steps; k++) {
+      const swept = turn * k / steps, chord = 2 * radius * Math.sin(swept / 2), heading = h + sign * swept / 2;
+      const z = from.length > 2 ? [from[2] + (to[2] - from[2]) * k / steps] : [];
+      out.push(k === steps ? to : [from[0] + chord * Math.cos(heading), from[1] + chord * Math.sin(heading), ...z]);
+    }
+  }
+  if (road.length > 1) out.push(road.at(-1));
+  // Where two arcs meet, a few centimetres can be left between them, which a lane offset inwards runs backwards over: a
+  // point that close to the last one is dropped (half a sample of the tightest arc, shorter than any the arcs have).
+  const gap = out.length > road.length ? least * BEND_RAD / 2 : 1e-3, kept = [out[0]];
+  for (const p of out.slice(1, -1)) if (horizontalDistance(kept.at(-1), p) > gap) kept.push(p);
+  if (out.length > 1) {
+    if (kept.length > 1 && horizontalDistance(kept.at(-1), out.at(-1)) <= gap) kept.pop();
+    kept.push(out.at(-1));
+  }
+  return { points: kept, tight };
+}
+
 export function trimRoad(points, startM, endM) {
   const result = [];
   const limit = roadLength(points) - endM;

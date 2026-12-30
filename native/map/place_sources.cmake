@@ -1,0 +1,10 @@
+# Writes TO, a header with the hash of the sources in FROM that junction_place is of; port/place-kit.mjs (nativeSources) works out the same.
+file(GLOB files RELATIVE "${FROM}" "${FROM}/js_*.cpp" "${FROM}/js_*.h" "${FROM}/place_*.cpp" "${FROM}/place_*.h")
+list(SORT files)
+set(all "")
+foreach(file IN LISTS files)
+  file(SHA256 "${FROM}/${file}" one)
+  string(APPEND all "${file} ${one}\n")
+endforeach()
+string(SHA256 hash "${all}")
+file(WRITE "${TO}" "#define JUNCTION_PLACE_SOURCES \"${hash}\"\n")

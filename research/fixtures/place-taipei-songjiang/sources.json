@@ -1,0 +1,27 @@
+{
+  "id": "osm-taipei-songjiang",
+  "selection": {
+    "lat": 25.058,
+    "lon": 121.5332
+  },
+  "source": {
+    "url": "https://overpass-api.de/api/interpreter",
+    "method": "POST",
+    "query": "[out:json][timeout:90][bbox:25.055306,121.530226,25.060694,121.536174];(way[\"highway\"];way[\"building\"];way[\"building:part\"];way[\"landuse\"];way[\"natural\"];way[\"leisure\"];way[\"waterway\"];way[\"railway\"];way[\"barrier\"];way[\"amenity\"=\"parking\"];way[\"water\"];way[\"amenity\"];way[\"man_made\"];way[\"area:highway\"];relation[\"building\"];relation[\"landuse\"];relation[\"natural\"=\"water\"];relation[\"type\"=\"restriction\"];relation[\"building:part\"];relation[\"natural\"];relation[\"leisure\"];relation[\"water\"];relation[\"waterway\"];relation[\"amenity\"];node[\"natural\"=\"tree\"];node[\"highway\"~\"traffic_signals|stop|give_way|crossing|street_lamp\"];node[\"natural\"];node[\"highway\"];node[\"amenity\"];node[\"barrier\"];node[\"emergency\"];node[\"traffic_sign\"];node[\"advertising\"];node[\"man_made\"];node[\"public_transport\"];node[\"railway\"];node[\"historic\"];);(._;>;);out body;",
+    "downloaded_at": "2026-12-23T15:19:00Z",
+    "osm_base": "2026-12-23T15:18:13Z",
+    "raw_sha256": "b148be31b5f8a91749c7248d51ad3e2ba8153775c085588580a1fb9d8f72a004",
+    "attribution": "© OpenStreetMap contributors",
+    "license": "ODbL-1.0",
+    "license_url": "https://opendatacommons.org/licenses/odbl/1-0/"
+  },
+  "subset": {
+    "path": "osm.json",
+    "sha256": "3e0534b80f78ae05f2d6af93c5cdf54dc0ff70ac8a831b81ee2fdc30edee3c11",
+    "nodes": 2812,
+    "ways": 699,
+    "relations": 19,
+    "removed_contact_tags": 61,
+    "note": "Contact tags removed; otherwise the fetched elements."
+  }
+}

@@ -1,6 +1,6 @@
 import { EMERGENCY_SIGNAL_SOURCE } from "./corridor-emergency-signal-plan.mjs";
 import { indexIds, requireValid } from "./road-map.mjs";
-import { intervalAt, sortIntervals } from "./signal-timeline.mjs";
+import { intervalAt, sortIntervals, isRed } from "./signal-timeline.mjs";
 
 const MIN_TURN_RAD = Math.PI / 12;
 const MAX_TURN_RAD = Math.PI - MIN_TURN_RAD;
@@ -54,7 +54,7 @@ export function activeRightTurnOnRed(permit, signals, tick) {
   const turn = permit?.rightTurnOnRed;
   if (!turn || turn.regional) return;
   const signal = signals[permit.groupId];
-  if (signal.state !== "red" || signal.red_display !== "circular" || signal.source === EMERGENCY_SIGNAL_SOURCE ||
+  if (!isRed(signal.state) || signal.red_display !== "circular" || signal.source === EMERGENCY_SIGNAL_SOURCE ||
       signal.source === "rail_signal_preemption" || signal.source === "signal_fault" || signal.source === "signal_fail_safe") return;
   if (!intervalAt(turn.prohibited, tick)) return turn;
 }

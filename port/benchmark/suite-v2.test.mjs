@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { cpus, tmpdir } from "node:os";
 import { join, relative } from "node:path";
 import test, { mock } from "node:test";
 import { fileURLToPath } from "node:url";
@@ -77,6 +77,10 @@ const fakeSteps = { buildScenario: (id, seed) => fakeBuild(id, seed), createEpis
 const ENGINE = { source_sha256: "s".repeat(64), native_core_sha256: "n".repeat(64), git_commit: "c".repeat(40), git_dirty: false };
 const eventPlanner = { name: "B-EVENT", version: "t", sha256: "e".repeat(64), create: () => ({ act: () => null }) };
 
+// The digest was taken on one machine and provenance names it (cpu, node, platform): put those three back, or it holds nowhere else.
+const AS_FROZEN = [[cpus()[0]?.model, "AMD Ryzen 9 9950X 16-Core Processor"], [process.version, "v24.22.3"], [`${process.platform}-${process.arch}`, "linux-x64"]];
+const asFrozen = text => AS_FROZEN.reduce((out, [here, then]) => (here ? out.replaceAll(here, then) : out), text);
+
 // Every file the run writes, plus the returned records and report, as one digest.
 async function digestOf(extra = {}) {
   const out = mkdtempSync(join(tmpdir(), "t9-bench-"));
@@ -87,7 +91,7 @@ async function digestOf(extra = {}) {
     const files = [];
     const walk = dir => { for (const name of readdirSync(dir).sort()) { const path = join(dir, name); if (statSync(path).isDirectory()) walk(path); else files.push([relative(out, path), readFileSync(path, "utf8")]); } };
     walk(out);
-    return { digest: sha256Hex(canonicalJson({ records, report, files })), records, files };
+    return { digest: sha256Hex(asFrozen(canonicalJson({ records, report, files }))), records, files };
   } finally { now.mock.restore(); rmSync(out, { recursive: true, force: true }); }
 }
 // Computed on the unmodified port/bench-v1.mjs (commit 29ca3b9), before the templates option existed.

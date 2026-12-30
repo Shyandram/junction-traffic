@@ -52,6 +52,9 @@ export async function listSourceFiles(root) {
 
 // Per-file hash cache keyed by absolute path; valid while size, mtime, ctime and inode are unchanged. The mtime alone
 // can be set back (an editor or `touch -d` keeping it); the ctime cannot, and a file replaced by a rename has a new inode.
+// The ctime moves in steps of the kernel's clock (some ms), so a file changed just before it was read could change again
+// within the same step: its hash is not kept (as git does with its index).
+const SETTLED_MS = 1000;
 const fileHashCache = new Map();
 
 async function cachedHash(absPath, key, hashOf) {
@@ -61,7 +64,8 @@ async function cachedHash(absPath, key, hashOf) {
     return hit.hash;
   }
   const hash = await hashOf();
-  fileHashCache.set(key, { size: info.size, mtimeNs: info.mtimeNs, ctimeNs: info.ctimeNs, ino: info.ino, hash });
+  if (Date.now() - Number(info.ctimeNs / 1000000n) < SETTLED_MS) fileHashCache.delete(key);
+  else fileHashCache.set(key, { size: info.size, mtimeNs: info.mtimeNs, ctimeNs: info.ctimeNs, ino: info.ino, hash });
   return hash;
 }
 

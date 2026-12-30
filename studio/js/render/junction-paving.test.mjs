@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { SCENARIOS, settingsFor } from "../../sandbox/scenarios.js";
 import { densify, nearestStation } from "./geometry.js";
+import { junctionFill } from "./junction-paving.js";
 
 const junction = SCENARIOS.find(scene => scene.id === "junction");
 
@@ -50,3 +51,13 @@ for (const settings of [{ lanesPerApproach: 2 }, { lanesPerApproach: 3 }, { left
     assert.equal(missing.length, 0, `unpaved points, e.g. ${JSON.stringify(missing.slice(0, 5))}`);
   });
 }
+
+test("a small gap enclosed by the paths of an imported junction is paved, the open corners and large areas are not", () => {
+  const ring = r => [[[-r, -r], [r, -r]], [[r, -r], [r, r]], [[r, r], [-r, r]], [[-r, r], [-r, -r]]].map(path => ({ path: path.map(p => [...p, 0]), width: 3 }));
+  const covered = (gaps, x, y) => gaps.some(([a, b]) => x >= a[0] && x <= b[0] && y >= a[1] && y <= b[1]);
+  const fill = junctionFill(ring(4));
+  for (let x = -3.3; x <= 3.4; x += 0.3) for (let y = -3.3; y <= 3.4; y += 0.3) assert.ok(covered(fill, x, y), `${x},${y}`);
+  for (const [a, b] of fill) assert.ok(a[0] > -5.5 && a[1] > -5.5 && b[0] < 5.5 && b[1] < 5.5, "nothing past the paths");
+  assert.ok(!covered(junctionFill(ring(12)), 0, 0), "too large to be road");
+  assert.ok(!covered(junctionFill(ring(4).slice(0, 3)), 0, 0), "open to one side");
+});

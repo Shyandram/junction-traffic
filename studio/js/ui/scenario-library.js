@@ -65,7 +65,7 @@ export class ScenarioLibrary {
       el("strong", { text: "核心案例需要本機服務" }),
       el("span", { text: staticSite
         ? "靜態版提供瀏覽器內的 JavaScript 沙盒（早期引擎）、C++ 核心的預錄重播和本機 JSONL 重播。事故、救援、號誌與實地選址等約 90 個可調參數重跑的核心案例，需在本機執行 Studio。"
-        : "目前只能用沙盒與本機 JSONL 重播。在專案目錄執行 node studio/server.mjs，重新整理後即可使用約 90 個核心案例。" }),
+        : "目前只能開啟本機 JSONL 重播。沙盒和核心案例都需要本機服務，請啟動 node studio/server.mjs 後重新整理。" }),
       staticSite ? el("span", {}, " ", installLink()) : null);
     this.render();
   }
@@ -112,13 +112,13 @@ export class ScenarioLibrary {
     const filtered = [...this.sandboxes, ...this.core].filter(item => sceneMatches(item, this.search.value, this.topic.value));
     this.results.replaceChildren(...filtered.slice(0, this.limit).map(item => {
       const recording = item.kind === "recording";
-      const presentation = item.sandbox ? (this.staticSite ? "JavaScript 沙盒（早期引擎，即時）" : "沙盒（即時模擬）")
+      const presentation = item.sandbox ? (this.staticSite ? "JavaScript 沙盒（早期引擎，即時）" : "沙盒（本機 C++ 核心）")
         : recording ? `C++ 核心預錄 · ${item.group}` : `核心 · ${item.group}`;
       const start = () => item.sandbox ? this.onSandbox(item.sandbox) : this.onCoreRun(item.id);
       const configure = () => item.sandbox ? this.onCustomizeSandbox(item.sandbox) : this.onCore(item.id);
       const card = el("button", { type: "button", class: `card${item.id === this.selected ? " active" : ""}`, dataset: { id: item.id },
         "aria-current": String(item.id === this.selected),
-        title: item.sandbox ? "在瀏覽器內立即開始" : recording ? "播放這段 C++ 核心預錄（不能改參數重跑）" : "以預設設定在核心執行，完成後自動開啟重播",
+        title: item.sandbox ? (this.staticSite ? "在瀏覽器內立即開始" : "在本機 C++ 核心開始模擬") : recording ? "播放這段 C++ 核心預錄（不能改參數重跑）" : "以預設設定在核心執行，完成後自動開啟重播",
         onclick: start },
       el("small", { class: "case-kind", text: presentation }), el("strong", { text: item.label }),
       item.description ? el("span", { text: item.description }) : null);
@@ -128,7 +128,7 @@ export class ScenarioLibrary {
         recording ? el("button", { type: "button", text: "先設定", disabled: true, title: "預錄重播不能改參數；要改參數重跑，需在本機執行 Studio", "aria-label": `${item.label}不能先設定` })
           : el("button", { type: "button", text: "先設定", title: "先調整參數，再開始", "aria-label": `先設定${item.label}`, onclick: configure })));
     }));
-    if (this.coreNotice && (!this.topic.value || this.topic.value === "incident")) this.results.prepend(this.coreNotice);
+    if (this.coreNotice && (!this.topic.value || this.topic.value === "incident" || this.topic.value === "sandbox")) this.results.prepend(this.coreNotice);
     this.count.textContent = filtered.length ? `顯示 ${Math.min(this.limit, filtered.length)}／${filtered.length} 個案例` : "找不到符合條件的案例。";
     this.more.hidden = filtered.length <= this.limit;
     if (focusFirstNew) this.results.querySelectorAll(".card")[this.limit - PAGE_SIZE]?.focus();

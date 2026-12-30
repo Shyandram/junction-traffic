@@ -1,8 +1,9 @@
+import { isRed } from "./signal-timeline.mjs";
 import { indexIds, requireValid } from "./road-map.mjs";
 
 export const EMERGENCY_SIGNAL_SOURCE = "emergency_signal_preemption";
 const fields = new Set(["id", "signal_group_ids", "yellow_ticks", "all_red_ticks", "recovery_all_red_ticks"]);
-const ordinaryStates = new Set(["green", "yellow", "red"]);
+const ordinaryStates = new Set(["green", "yellow", "red", "red_yellow"]);
 const positiveTicks = ticks => Number.isSafeInteger(ticks) && ticks > 0;
 
 export function compileEmergencySignalPlan(rows, { map, permits, externalSignalGroupIds = [], railSignalGroupIds = [], signalFaults = [] }) {
@@ -99,7 +100,7 @@ function advance(controller, current, { tick, requests, signals, occupiedMovemen
     const request = requests.find(row => row.phase === "approaching" && movementGroups.has(row.movementId));
     if (!request || Object.keys(red).some(id => !ordinaryStates.has(signals[id]?.state))) return undefined;
     current = { agentId: request.agentId, movementId: request.movementId, group: movementGroups.get(request.movementId) };
-    const endingGreens = vehicleGroups.filter(id => signals[id].state !== "red");
+    const endingGreens = vehicleGroups.filter(id => !isRed(signals[id].state));
     if (!endingGreens.length) return setPhase("all_red");
     const commands = { ...red };
     for (const group of endingGreens) commands[group] = "yellow";
@@ -116,7 +117,7 @@ function advance(controller, current, { tick, requests, signals, occupiedMovemen
   }
 
   // Restart the minimum interval if the prior commanded all-red was not confirmed by the displayed signals.
-  if (Object.keys(red).some(id => signals[id]?.state !== "red")) return setPhase(current.phase);
+  if (Object.keys(red).some(id => !isRed(signals[id]?.state))) return setPhase(current.phase);
   const canGrant = current.phase === "all_red" && request?.phase === "approaching";
   const minimum = canGrant ? allRed : current.phase === "recovery_all_red" ? recovery : Math.max(allRed, recovery);
   if (elapsed < minimum || !occupiedMovements || [...movementGroups.keys()].some(id => occupiedMovements.has(id))) return current;

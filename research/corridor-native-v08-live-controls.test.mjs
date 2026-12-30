@@ -177,7 +177,7 @@ test("v08 live a malformed or unknown control stops the run with a message inste
     [{ kind: "demand", rates: { nowhere: 10 } }, /unknown stream/u],
     [{ kind: "speed_limits", limits: { nowhere: 10 } }, /unknown lane/u],
     [{ kind: "demand", rates: { north: -1 } }, /must not be negative/u],
-    [{ kind: "signals", programs: { ns: { cycle: [["blue", 5]] } } }, /red, yellow, green or off/u],
+    [{ kind: "signals", programs: { ns: { cycle: [["blue", 5]] } } }, /red, red_yellow, yellow, green or off/u],
     [{ kind: "weather", ambient: { warp: 1 } }, /Unknown ambient weather field/u],
     [{ kind: "teleport" }, /unknown kind/u],
     [{ kind: "clear_traffic", extra: 1 }, /unsupported extra/u],

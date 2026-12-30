@@ -20,6 +20,7 @@ import { buildResult } from "./result.mjs";
 import { distinctVersions, pairedDifferences, summarizePoint } from "./stats.mjs";
 import { DEFAULTS, MAX_RUNS, expandDesign, labLimits, targetOfDesign } from "./targets.mjs";
 import { runSandboxOnCore } from "./sandbox-core-run.mjs";
+import { countryOfReplay } from "./replay-country.mjs";
 import { runUserScenario } from "./user-scenario-run.mjs";
 
 export const EXPERIMENT_SCHEMA = "junction-experiment-v1";
@@ -287,6 +288,7 @@ export async function runTarget(target, run, { workDir, timeoutMs = DEFAULTS.tim
     for (const replay of replays) {
       try {
         const extra = { part: replay.part, ...(target.kind === "core" && { command: ["node", ...replay.args] }) };
+        result.country ??= await countryOfReplay(replay.path) ?? undefined;
         result.outputs.push(await fileOutput(replay.path, keepReplays, extra));
       } catch { /* a stopped run may not have published it */ }
       if (!keepReplays) await rm(replay.path, { force: true }).catch(() => {});
@@ -881,6 +883,9 @@ export class ExperimentRunner {
     const experiment = {
       schema: EXPERIMENT_SCHEMA, id, created: created.toISOString(), ended: null, status: "running",
       target: { kind: target.kind, id: target.id }, label: target.label, design, settings, points, total: runs.length,
+      // What each swept or fixed number is called, so that the results page need not show the program's key.
+      names: Object.fromEntries([...Object.keys(design.fixed ?? {}), ...(design.vary ?? []).map(item => item.key)]
+        .map(key => [key, target.parameters.find(param => param.key === key)?.label]).filter(([, name]) => name)),
       provenance: { git_commit: git.commit, git_dirty: git.dirty, source_sha256: source?.sha256 ?? null, native_core_sha256: native ?? null,
         core_cli_sha256: cli?.sha256 ?? null, core_cli_path: cli?.path ?? null },
       warnings: warn, sourceChanged: false, writeError: null, csvError: null,
@@ -987,6 +992,7 @@ export class ExperimentRunner {
       } finally {
         state.active.controllers.delete(controller);
       }
+      if (res?.country) experiment.country ??= res.country;
       const known = RUN_STATUSES.includes(res?.status);
       // The wrapper stopped this run (overheating): the next ones would be stopped the same way, so the experiment stops
       // here with that reason. What finished is kept.
@@ -1121,6 +1127,7 @@ export class ExperimentRunner {
 
   async remove(id) {
     const state = this.#state(id);
+    if (state.experiment.status !== "running") await state.active?.done; // it reads as finished while its last file is being written
     if (state.active) throw httpError(409, "實驗仍在執行，請先取消。");
     await state.io;
     await rm(this.#paths(id).base, { recursive: true, force: true });

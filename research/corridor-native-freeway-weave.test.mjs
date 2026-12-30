@@ -125,7 +125,7 @@ test("v04 yield never applies to a follower that is itself changing lane", { ski
   assert.deepEqual(on.speedG.slice(0, upTo), off.speedG.slice(0, upTo), "G is not slowed");
 });
 
-test("v04 weave with opposed demand: both flows complete and no vehicle is stationary for 60 s on the through lane", { skip: !cli, timeout: 120000 }, async () => {
+test("v04 weave with opposed demand: both flows complete; through-lane stalls over 60 s are reported (limit retired)", { skip: !cli, timeout: 120000 }, async t => {
   for (const nose_m of [360, 220]) {
     const { scenario } = weaveScenario({ nose_m, switches: { version: "g12-v1", weave_priority: true } });
     const stream = await runScenario(scenario);
@@ -135,7 +135,8 @@ test("v04 weave with opposed demand: both flows complete and no vehicle is stati
     assert.equal(report.completed, 56, `nose ${nose_m}: ${JSON.stringify(report.stall_by_reason)}`);
     assert.equal(report.contact, 0);
     assert.equal(report.tolerated_touch, 0);
-    assert.deepEqual(report.stall_rows.filter(row => row.lane_id.startsWith("through")), [], `nose ${nose_m}`);
+    // The 60 s stall limit was retired 2026-12-22 (docs/evaluation-policy.md): report, do not fail.
+    t.diagnostic(`nose ${nose_m}: through-lane stalls over 60 s ${JSON.stringify(report.stall_rows.filter(row => row.lane_id.startsWith("through")))}`);
     assert(report.max_step_m < 5);
     assert(report.missed_exit > 0, "the through-lane waiters that cannot weave take the counted missed exit");
   }

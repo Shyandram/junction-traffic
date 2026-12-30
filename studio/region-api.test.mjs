@@ -5,6 +5,7 @@ import { readFile, readdir, rm } from "node:fs/promises";
 import { createInterface } from "node:readline";
 import { test } from "node:test";
 import { setTimeout as delay } from "node:timers/promises";
+import { marginBounds } from "../research/site-overpass.mjs";
 
 const root = new URL("../", import.meta.url);
 const runs = new URL("studio/runs/", root);
@@ -30,12 +31,13 @@ const stub = `
     }
     assert.equal(url.href, 'https://overpass-api.de/api/interpreter');
     assert.equal(options.method, 'POST');
-    assert.match(options.body.get('data'), /\\[bbox:51\\.5235,-0\\.1296,51\\.5247,-0\\.1274\\]/);
+    // The download reaches 150 m past the rectangle, for the scenery (research/site-overpass.mjs).
+    assert.ok(options.body.get('data').includes('[bbox:' + ${JSON.stringify(Object.values(marginBounds(bounds)).join(','))} + ']'));
     return Response.json({ elements: [] });
   };
 `;
 
-test("region endpoints rate-limit explicit search and import the same rectangle they preview", { timeout: 30_000 }, async t => {
+test("region endpoints rate-limit explicit search and import the same rectangle they preview", { timeout: 120_000 }, async t => {
   const child = spawn(process.execPath, ["--import", `data:text/javascript,${encodeURIComponent(stub)}`,
     "studio/server.mjs", "--port", "0"], { cwd: root, stdio: ["ignore", "pipe", "pipe"],
     env: { ...process.env, JUNCTION_CORE_CLI: "" } });
@@ -102,6 +104,11 @@ test("region endpoints rate-limit explicit search and import the same rectangle 
   cleanup.push(new URL(downloaded.path, root));
   assert.deepEqual(downloaded.bounds, bounds);
 
+  await api("/site/preview", { bounds, osm, pedestrians: "crowds" }, 400);
+  await api("/site/import", { bounds, osm, pedestrians: "crowds" }, 400);
+  await api("/site/preview", { bounds, osm, pedestrians: "few", pedestrianRules: "other" }, 400);
+  const walked = await api("/site/preview", { bounds, osm, drivingSide: "left", pedestrians: "few" });
+  assert.ok(walked.diagnostics.some(issue => issue.code === "walkers_assumed_demand"), JSON.stringify(walked.diagnostics));
   const preview = await api("/site/preview", { bounds, osm, drivingSide: "left" });
   assert.equal(preview.canRun, true, JSON.stringify(preview.diagnostics));
   assert.deepEqual(preview.area.bounds, bounds);

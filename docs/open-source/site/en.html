@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1018">
+<meta name="description" content="Junction is an open-source simulator for mixed traffic in Taiwan. Build road networks, run the C++ core and inspect 3D replays in Studio.">
+<title>Junction traffic simulator</title>
+<link rel="stylesheet" href="site.css">
+<link rel="alternate" hreflang="en" href="index.html">
+<link rel="alternate" hreflang="en" href="en.html">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-github" viewBox="0 0 24 24"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l6-3.5z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-cpu" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></symbol>
+  <symbol id="i-box" viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8M12 13v8"/></symbol>
+  <symbol id="i-scale" viewBox="0 0 24 24"><path d="M12 3v18M7 21h10M5 7h14M5 7l-3 7a3 3 0 0 0 6 0L5 7zM19 7l-3 7a3 3 0 0 0 6 0l-3-7z"/></symbol>
+  <symbol id="i-map" viewBox="0 0 24 24"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></symbol>
+  <symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20l4-1 11-11-3-3L5 16l-1 4zM14 6l3 3"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6.5 6.5 0 0 1 3.5 6"/></symbol>
+  <symbol id="i-zap" viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></symbol>
+  <symbol id="i-flask" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6L4.5 18.5A2 2 0 0 0 6.2 21h11.6a2 2 0 0 0 1.7-2.5L14 9V3M7 15h10"/></symbol>
+  <symbol id="i-compare" viewBox="0 0 24 24"><path d="M7 4v13M4 14l3 3 3-3M17 20V7M14 10l3-3 3 3"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3l10 18H2L12 3zM12 10v5M12 18h.01"/></symbol>
+  <symbol id="i-dot" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/></symbol>
+</svg>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="nav"><div class="wrap">
+  <a class="brand" href="en.html" aria-label="Junction home"><span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18"/></svg></span>Junction</a>
+  <nav class="nav-links" aria-label="Main navigation">
+    <a href="#features">Features</a><a href="#how">How it works</a><a href="#howto">Videos</a><a href="#carla">CARLA</a><a class="bench-link" href="#benchmarks">Benchmarks</a><a href="#start">Install</a><a href="#limits">Limits</a><a href="studio/">Studio</a>
+    <a class="language" href="index.html" hreflang="zh-Hant" lang="zh-Hant">繁中</a>
+    <a class="gh" href="https://github.com/Shyandram/junction-traffic"><svg class="icon" aria-hidden="true"><use href="#i-github"/></svg>GitHub</a>
+  </nav>
+</div></header>
+
+<main id="main">
+<div class="hero"><div class="wrap">
+  <span class="eyebrow"><b>Open source</b> Apache-2.0 · Research simulator</span>
+  <h1>See how <span class="hl">mixed traffic</span> moves</h1>
+  <p class="lede">Watch scooters filter through queues, cars merge and people cross the street. Junction models traffic on Taiwanese streets, corridors and freeways. Run the C++ core locally and use Studio to design roads, replay events and compare experiments.</p>
+  <div class="cta">
+    <a class="btn btn-primary" href="https://github.com/Shyandram/junction-traffic/blob/main/README.en.md"><svg class="icon" aria-hidden="true"><use href="#i-github"/></svg>Source and setup</a>
+    <a class="btn btn-ghost" href="studio/"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg>Open Studio</a>
+  </div>
+  <a class="bench-hero" href="#benchmarks">Traffic behaviour and driving benchmarks ↓</a>
+  <ul class="facts" aria-label="Highlights">
+    <li><svg class="icon" aria-hidden="true"><use href="#i-cpu"/></svg>C++ core</li>
+    <li><svg class="icon" aria-hidden="true"><use href="#i-box"/></svg>No npm dependencies</li>
+    <li><svg class="icon" aria-hidden="true"><use href="#i-scale"/></svg>Rules cite sources or state assumptions</li>
+  </ul>
+  <figure class="window reveal" style="margin-bottom:0">
+    <div class="window-bar" aria-hidden="true"><i></i><i></i><i></i><span>Junction Studio · 3D replay</span></div>
+    <img src="img/replay.webp" width="1440" height="1000" alt="Overhead view of a diamond interchange in Studio with display controls on the left and live metrics and events on the right" fetchpriority="high">
+  </figure>
+  <p class="caption">A diamond interchange with 151 vehicles. The right panel tracks events such as lane changes and evasive manoeuvres. Screenshot from development build v0.8.</p>
+</div></div>
+
+<section id="features"><div class="wrap">
+  <span class="kicker">Features</span>
+  <h2>From a map to a repeatable experiment</h2>
+  <p class="sub">Import a real street or draw your own. Save the run so you can replay it and compare another design.</p>
+
+  <div class="feature reveal">
+    <div class="feature-text">
+      <h3>Check roads as you draw</h3>
+      <p>Edit links, junctions, signal timing, corner radii, demand, crashes and closures on one canvas.</p>
+      <ul class="ticks">
+        <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Choose from 12 interchange layouts. Red highlights flag parameters outside design limits.</li>
+        <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Run the C++ simulation and open the result as a 3D replay.</li>
+      </ul>
+    </div>
+    <figure class="frame" style="margin:0"><img src="img/builder.webp" width="1440" height="1000" loading="lazy" alt="Road editor with a diamond interchange and its design parameters"></figure>
+  </div>
+
+  <div class="feature flip reveal">
+    <div class="feature-text">
+      <h3>Inspect a collision frame by frame</h3>
+      <p>Track speed, deceleration and displacement for both participants in a crash involving vehicles, riders or pedestrians.</p>
+      <ul class="ticks">
+        <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>See impact speed, peak body speed, landing time and time to rest for pedestrians and riders.</li>
+        <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Explore how rain and fog affect sensor range.</li>
+      </ul>
+    </div>
+    <figure class="frame" style="margin:0"><img src="img/mechanics.webp" width="1440" height="1000" loading="lazy" alt="Speed and deceleration traces before and after a vehicle hits a pedestrian at 40 km/h"></figure>
+  </div>
+
+  <div class="grid">
+    <article class="card reveal"><div class="badge"><svg class="icon" aria-hidden="true"><use href="#i-map"/></svg></div><h3>Real maps</h3><p>Enter coordinates or select an area on OpenStreetMap. Save the scenario to run offline.</p></article>
+    <article class="card reveal"><div class="badge"><svg class="icon" aria-hidden="true"><use href="#i-users"/></svg></div><h3>Mixed traffic</h3><p>Study scooter filtering, two-stage turns, pedestrian crossings, yielding and freeway weaving.</p></article>
+    <article class="card reveal"><div class="badge"><svg class="icon" aria-hidden="true"><use href="#i-zap"/></svg></div><h3>Incident response</h3><p>See how a disabled vehicle blocks traffic and how queues change after it is cleared.</p></article>
+    <article class="card reveal"><div class="badge"><svg class="icon" aria-hidden="true"><use href="#i-flask"/></svg></div><h3>Lab</h3><p>Sweep parameters and random seeds. Compare charts, confidence intervals and run records.</p></article>
+    <article class="card reveal"><div class="badge"><svg class="icon" aria-hidden="true"><use href="#i-compare"/></svg></div><h3>Compare with SUMO</h3><p>Run the same scene in SUMO or connect the two simulators for co-simulation.</p></article>
+    <article class="card reveal"><div class="badge"><svg class="icon" aria-hidden="true"><use href="#i-scale"/></svg></div><h3>Parameter sources</h3><p>Check the source and status of each value. Entries without a source are marked as assumptions.</p></article>
+  </div>
+</div></section>
+
+<section id="how" style="background:var(--bg-2);border-block:1px solid var(--line)"><div class="wrap">
+  <span class="kicker">How it works</span>
+  <h2>The core computes. Studio shows the result.</h2>
+  <p class="sub">For a local C++ run, the core calculates traffic and contacts. Studio reads the recorded steps for playback.</p>
+  <div class="flow">
+    <div class="step reveal"><h3>Scenario</h3><p>Import a map or draw roads and save the scenario as JSON.</p></div>
+    <div class="step reveal"><h3>C++ core</h3><p>Advance each vehicle, pedestrian and contact one step at a time.</p></div>
+    <div class="step reveal"><h3>Recording</h3><p>Save frames in  <code>.jsonl</code> for offline replay and hash comparisons.</p></div>
+    <div class="step reveal"><h3>Studio</h3><p>Use a local server and browser for 3D playback, charts and experiments.</p></div>
+  </div>
+</div></section>
+
+<section id="howto"><div class="wrap">
+  <span class="kicker">Videos</span>
+  <h2>Five silent walkthroughs</h2>
+  <p class="sub">The first two clips explain the model. The last three show the local Studio interface. Select a clip to play it.</p>
+  <ul class="clips">
+    <li class="reveal"><figure class="frame"><video controls muted playsinline preload="none" poster="media/explain-pipeline.jpg" aria-label="From map to replay">
+      <source src="media/explain-pipeline.webm" type="video/webm"><source src="media/explain-pipeline.mp4" type="video/mp4">
+      Your browser cannot play this clip.</video></figure><h3>From map to replay</h3><p>Follow roads, lanes and vehicle behaviour through to the recorded replay.</p></li>
+    <li class="reveal"><figure class="frame"><video controls muted playsinline preload="none" poster="media/explain-scales.jpg" aria-label="Three scales of traffic">
+      <source src="media/explain-scales.webm" type="video/webm"><source src="media/explain-scales.mp4" type="video/mp4">
+      Your browser cannot play this clip.</video></figure><h3>Three scales of traffic</h3><p>See what microscopic, mesoscopic and macroscopic models compute. The build shown here lacks a complete link between scales and field calibration.</p></li>
+    <li class="reveal"><figure class="frame"><video controls muted playsinline preload="none" poster="media/real-place.jpg" aria-label="Run a real location">
+      <source src="media/real-place.webm" type="video/webm"><source src="media/real-place.mp4" type="video/mp4">
+      Your browser cannot play this clip.</video></figure><h3>Run a real location</h3><p>Find the Oxford roundabout on the start screen, preview the roads and run the scene.</p></li>
+    <li class="reveal"><figure class="frame"><video controls muted playsinline preload="none" poster="media/draw-road.jpg" aria-label="Draw a junction">
+      <source src="media/draw-road.webm" type="video/webm"><source src="media/draw-road.mp4" type="video/mp4">
+      Your browser cannot play this clip.</video></figure><h3>Draw a junction</h3><p>Draw a four-way junction, set the signals and entrances, then run the simulation.</p></li>
+    <li class="reveal"><figure class="frame"><video controls muted playsinline preload="none" poster="media/region-select.jpg" aria-label="Select a map area">
+      <source src="media/region-select.webm" type="video/webm"><source src="media/region-select.mp4" type="video/mp4">
+      Your browser cannot play this clip.</video></figure><h3>Select a map area</h3><p>Select a neighbourhood on OpenStreetMap, preview its roads and start the simulation.</p></li>
+  </ul>
+</div></section>
+
+<section id="carla" style="padding-top:0"><div class="wrap">
+  <span class="kicker">CARLA</span>
+  <h2>Replay in CARLA</h2>
+  <p class="sub">CARLA 0.9.15 renders a one-way, offline replay. Junction first exports the network and vehicle positions at each step. CARLA has no effect on the simulation.</p>
+  <ul class="clips two">
+    <li class="reveal"><figure class="frame"><video controls muted playsinline preload="none" poster="media/carla-interchange.jpg" aria-label="CARLA replay of a diamond interchange">
+      <source src="media/carla-interchange.webm" type="video/webm"><source src="media/carla-interchange.mp4" type="video/mp4">
+      Your browser cannot play this clip.</video></figure><h3>Diamond interchange</h3><p>The default interchange template has a 7 m overpass. The dark patch below is its shadow. Traffic queues at ramp ends, although the signals are invisible in CARLA.</p></li>
+    <li class="reveal"><figure class="frame"><video controls muted playsinline preload="none" poster="media/carla-signal-junction.jpg" aria-label="CARLA replay of cars and motorcycles at a signalised junction">
+      <source src="media/carla-signal-junction.webm" type="video/webm"><source src="media/carla-signal-junction.mp4" type="video/mp4">
+      Your browser cannot play this clip.</video></figure><h3>Cars and scooters at a traffic light</h3><p>A two-phase signal controls a four-way junction. Motorcycles make up 35% of traffic and appear in green with riders. Trucks and pedestrians also appear. Pedestrians glide in a standing pose.</p></li>
+  </ul>
+  <div class="notice" role="note"><svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg><p><strong>Rendering limits. </strong>CARLA displays lane surfaces without markings, pavements or signals. The empty map has a blue background. Vehicle dimensions differ from those in Junction. The export omits fall poses, so these silent clips exclude pedestrian impacts. Press play to start.</p></div>
+  <p class="credit">Rendered in CARLA 0.9.15 (carla.org). No CARLA watermark or logo is shown. CARLA code uses the MIT licence (Copyright © 2017 Computer Vision Center, Universitat Autònoma de Barcelona). CARLA art assets, including vehicles, people and sky, are licensed under CC BY, © CARLA team. Unreal Engine 4 has its own terms. Junction code uses Apache-2.0 and does not include CARLA.</p>
+</div></section>
+
+<section id="benchmarks"><div class="wrap">
+  <span class="kicker">Benchmarks</span>
+  <h2>Traffic behaviour and driving benchmarks</h2>
+  <div class="bench-grid">
+    <article><small>01</small><h3>Traffic experiments</h3><p>Keep demand and seed fixed. Vary signal timing or merge gaps and compare queues, travel times and throughput. The package includes tools for following, lane choice and merging.</p></article>
+    <article><small>02</small><h3>Nine synthetic driving examples</h3><p>Run from the project root with Python 3.10+ and Node.js 24. Check why each run ended and record the backend, seed and step count.</p></article>
+    <article><small>03</small><h3>Historical results</h3><p>The v0.5 test manifest requires Ankeng field data for the freeway exit. The nine development examples cannot be ranked against those scores. The full public benchmark is still pending.</p></article>
+  </div>
+  <div class="bench-run">
+    <code dir="ltr">python3 port/python/examples/public_exam.py --seed 1</code>
+    <a href="https://github.com/Shyandram/junction-traffic/blob/main/port/README.md">Example guide</a>
+    <a href="https://github.com/Shyandram/junction-traffic/blob/main/README.en.md">English README</a>
+  </div>
+</div></section>
+
+<section id="start"><div class="wrap start">
+  <div>
+    <span class="kicker">Install</span>
+    <h2>Run locally</h2>
+    <p class="sub">The server listens on localhost. For Windows, test commands and environment variables, see <a href="https://github.com/Shyandram/junction-traffic/blob/main/BUILDING.en.md">BUILDING.en.md</a>.</p>
+    <ul class="reqs">
+      <li><b>Node.js</b>24.x for consistent floating-point results</li>
+      <li><b>CMake</b>3.18+ with a C++17 compiler</li>
+      <li><b>Browser</b>WebGL 2 support</li>
+    </ul>
+  </div>
+  <div class="term reveal">
+    <div class="term-bar"><span>shell</span><button class="copy" type="button" id="copy" aria-live="polite"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg><span>Copy commands</span></button></div>
+<pre id="cmds"><span class="c"># Check for v24.x</span>
+<span class="p">$ </span>node --version
+<span class="p">$ </span>cmake -S native/core -B build -DCMAKE_BUILD_TYPE=Release
+<span class="p">$ </span>cmake --build build -j1
+<span class="p">$ </span>export JUNCTION_CORE_CLI="$PWD/build/junction_core_cli"
+<span class="p">$ </span>export JUNCTION_NATIVE_CORE="$PWD/build/junction_core.node"
+<span class="p">$ </span>node studio/server.mjs
+<span class="c"># Open http://127.0.0.1:4400/</span></pre>
+  </div>
+</div></section>
+
+<section id="demo" style="padding-top:0"><div class="wrap">
+  <div class="band reveal">
+    <div>
+      <span class="kicker">No installation</span>
+      <h2>Open Studio</h2>
+      <p class="sub">Try the frozen JavaScript sandbox or inspect 15 C++ runs recorded with v0.11 in 3D with a timeline and collision charts. Results from the sandbox can differ from C++. To edit roads, import maps or rerun with different parameters, <a href="#start">run Studio locally</a>.</p>
+    </div>
+    <div class="band-links">
+      <a class="btn btn-primary" href="studio/"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg>Open Studio<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      <a class="band-sub" href="demo/">Try the earlier single-page demo</a>
+    </div>
+  </div>
+</div></section>
+
+<section id="limits" style="padding-top:0"><div class="wrap limits">
+  <div>
+    <span class="kicker">Scope</span>
+    <h2>Status and limitations</h2>
+    <p class="sub">Since v0.11 you can select an area directly from search and restore your previous selection. Explore 12 road networks and two Taichung map pins. The public build includes pedestrian models, street objects and textures. Demand uses available statistics or road-class estimates.</p>
+    <div class="notice" role="note"><svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg><p><strong>Research use. </strong>The simulator has no road-specific field calibration. Its output cannot substitute for measurements.</p></div>
+  </div>
+  <ul class="issues">
+    <li><svg class="icon" aria-hidden="true"><use href="#i-dot"/></svg><span><strong>Blocked junctions. </strong>Two disabled vehicles left in a junction blocked traffic indefinitely in 13 of 36 long runs.</span></li>
+    <li><svg class="icon" aria-hidden="true"><use href="#i-dot"/></svg><span><strong>Pedestrian impacts. </strong>Three SUV throw-distance results fell outside published ranges.</span></li>
+    <li><svg class="icon" aria-hidden="true"><use href="#i-dot"/></svg><span><strong>Missing data. </strong>Reports mark items  <code>unavailable</code>  when no readable free source was found. These count as neither a pass nor a failure.</span></li>
+    <li><svg class="icon" aria-hidden="true"><use href="#i-dot"/></svg><span><strong>Reserved data. </strong>The public package excludes reserved field data. Tests that depend on it may be skipped.</span></li>
+    <li><svg class="icon" aria-hidden="true"><use href="#i-dot"/></svg><span><strong>Installation. </strong>A fresh-machine build still needs confirmation.</span></li>
+  </ul>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+  <span>Code under Apache License 2.0 · Map data © OpenStreetMap contributors, ODbL 1.0</span>
+  <a href="https://github.com/Shyandram/junction-traffic">github.com/Shyandram/junction-traffic</a>
+</div></footer>
+
+<script>
+const languageLink = document.querySelector(".language");
+const languagePath = languageLink.getAttribute("href");
+function syncSection() { languageLink.setAttribute("href", languagePath + location.hash); }
+window.addEventListener("hashchange", syncSection);
+syncSection();
+(() => {
+  document.documentElement.classList.add("js");
+  // only content below the first screen fades in; anything still hidden after 1.5 s is shown anyway
+  const items = [...document.querySelectorAll(".reveal")];
+  const showAll = () => items.forEach(el => el.classList.add("in"));
+  items.forEach(el => { if (el.getBoundingClientRect().top < innerHeight) el.classList.add("in"); });
+  if ("IntersectionObserver" in window) {
+    const io = new IntersectionObserver(entries => entries.forEach(entry => { if (entry.isIntersecting) { entry.target.classList.add("in"); io.unobserve(entry.target); } }), { rootMargin: "0px 0px -8% 0px" });
+    items.forEach(el => { if (!el.classList.contains("in")) io.observe(el); });
+    setTimeout(showAll, 1500);
+  } else showAll();
+  const button = document.getElementById("copy"), label = button.querySelector("span");
+  button.addEventListener("click", async () => {
+    const text = [...document.getElementById("cmds").childNodes].map(node => node.classList?.contains("p") || node.classList?.contains("c") ? "" : node.textContent).join("").replace(/^\n+/, "").replace(/\n{2,}/g, "\n");
+    try { await navigator.clipboard.writeText(text.trim() + "\n"); label.textContent = "Copied"; }
+    catch { label.textContent = "Select text to copy"; }
+    setTimeout(() => { label.textContent = "Copy commands"; }, 1800);
+  });
+})();
+</script>
+</body>
+</html>

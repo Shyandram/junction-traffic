@@ -1,5 +1,5 @@
 import { openReplayFile, openReplayUrl } from "../sources/replay.js";
-import { runOptionLabel } from "./run-label.js";
+import { runDisplayTitle, runOptionLabel } from "./run-label.js";
 import { el } from "./forms.js";
 
 const formatSeconds = seconds => `${seconds.toFixed(1)} s`;
@@ -149,6 +149,20 @@ export function compareReplays(a, b) {
   };
 }
 
+// The counts run to where the replay is. At the start they are all zero, which looks like two empty runs.
+export function clockText(time) {
+  return time > 0 ? `統計至經過時間 ${formatSeconds(time)}`
+    : "統計隨時間累計，目前在開頭：拖曳下面的時間。";
+}
+
+// The elapsed time the counts are read at. `state`: { at: the panel's own time, followed: the viewed replay's last seen }. A replay
+// that has moved (played, or taken to a time by 查看) sets it; one only loaded, standing at its start, does not.
+export function countingTime(state, { viewed, syncing, end }) {
+  if (viewed !== null && viewed !== state.followed && (viewed > 0 || syncing)) state.at = viewed;
+  state.followed = viewed;
+  return Math.max(0, Math.min(end, state.at ?? end));
+}
+
 export function playbackForComparison(previous, next, sharedDuration) {
   const time = previous ? Math.max(0, Math.min(sharedDuration, elapsed(previous))) : 0;
   if (previous) next.setRate(previous.rate);
@@ -167,13 +181,24 @@ export class ComparisonPanel {
     this.slots = ["A", "B"].map(label => this.makeSlot(label));
     this.status = el("p", { class: "comparison-status hint", role: "status" });
     this.clock = el("p", { class: "hint" });
+    this.counting = { at: null, followed: null };
+    this.slider = el("input", { type: "range", class: "comparison-time", min: "0", step: "0.1", "aria-label": "統計到哪個時間", oninput: event => {
+      this.counting.at = Number(event.target.value);
+      const viewed = this.syncing ? this.selectedSource() : null;
+      if (viewed) {
+        viewed.pause();
+        viewed.seek(viewed.duration.start + this.counting.at);
+        this.counting.followed = elapsed(viewed);
+      }
+      this.update();
+    } });
     this.arrivals = el("p");
     this.completions = el("p");
     this.leave = el("button", { type: "button", text: "結束同步播放", hidden: true, onclick: () => {
       this.syncing = false;
       this.update();
     } });
-    this.results = el("div", { class: "comparison-results" }, this.clock, this.arrivals, this.completions);
+    this.results = el("div", { class: "comparison-results" }, this.clock, this.slider, this.arrivals, this.completions);
     host.append(el("div", { class: "comparison-panel" },
       el("div", { class: "comparison-slots" }, this.slots.map(slot => slot.node)),
       el("div", { class: "comparison-controls", role: "group", "aria-label": "比較地圖" }, this.slots.map(slot => slot.view), this.leave),
@@ -207,6 +232,12 @@ export class ComparisonPanel {
     return slot;
   }
 
+  // A saved run by its title; a file the reader chose by its own name.
+  sourceTitle(source) {
+    const run = this.runs.find(item => item.name === source.name);
+    return run ? runDisplayTitle(run) : source.name;
+  }
+
   setRuns(runs) {
     this.runs = runs ?? [];
     for (const slot of this.slots) {
@@ -231,10 +262,10 @@ export class ComparisonPanel {
       if (request !== slot.request) return;
       slot.source = source;
       slot.osm = osm;
-      slot.info.textContent = `${source.name}・結束於 ${formatSeconds(duration(source))}（經過時間）`;
+      slot.info.textContent = `${this.sourceTitle(source)}・結束於 ${formatSeconds(duration(source))}（經過時間）`;
     } catch (error) {
       if (request !== slot.request) return;
-      const previous = slot.source ? `・仍使用 ${slot.source.name}` : "";
+      const previous = slot.source ? `・仍使用 ${this.sourceTitle(slot.source)}` : "";
       slot.info.textContent = `無法載入：${error.message}${previous}`;
     } finally {
       if (request === slot.request) {
@@ -246,6 +277,7 @@ export class ComparisonPanel {
 
   refresh() {
     const [a, b] = this.slots.map(slot => slot.source);
+    this.counting = { at: null, followed: null };
     this.comparison = null;
     if (this.slots.some(slot => slot.loading)) this.status.textContent = "等待重播載入。";
     else if (!a || !b || a === b) this.status.textContent = "請載入兩份重播。";
@@ -299,11 +331,14 @@ export class ComparisonPanel {
     if (!available) return;
 
     const selected = this.selectedSource();
-    const time = selected ? Math.min(this.comparison.sharedDuration, elapsed(selected)) : 0;
+    const end = this.comparison.sharedDuration;
+    const time = countingTime(this.counting, { viewed: selected ? elapsed(selected) : null, syncing: this.syncing, end });
+    if (this.slider.max !== String(end)) this.slider.max = String(end);
+    if (this.slider.value !== String(time)) this.slider.value = String(time);
     const { arrivals, completions } = this.comparison.countsAt(time);
     const countLabel = counts => counts ? `A ${counts[0]}／B ${counts[1]}` : "無法比較（缺少紀錄或定義不同）";
     for (const [node, text] of [
-      [this.clock, `統計至經過時間 ${formatSeconds(time)}`],
+      [this.clock, clockText(time)],
       [this.arrivals, `背景車流入場　${countLabel(arrivals)}`],
       [this.completions, `背景車流完成旅次　${countLabel(completions)}`],
     ]) {

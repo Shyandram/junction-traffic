@@ -1,0 +1,12 @@
+{
+  "osm": {
+    "url": "https://api.openstreetmap.org/api/0.6/map.json?bbox=120.6640,24.1502,120.6700,24.1559",
+    "retrieved_at": "2026-11-22T11:22:24Z",
+    "sha256": "c4a5346dfa2d0fc64299be678c8b389b83128bbea2bffcc856820ea4bd10485",
+    "license": "ODbL-1.0",
+    "attribution": "© OpenStreetMap contributors"
+  },
+  "subsets": {
+    "osm-approaches.json": "4f9499df09fca0dfb9587fd45457cfcf0f8ab8b32d3c2212982ec45f10475572"
+  }
+}

@@ -37,16 +37,17 @@ export function niceTicks(lo, hi, target = 5) {
   return ticks;
 }
 
-const seriesLabel = (values, groupKeys) => groupKeys.map(key => `${key}=${values?.[key]}`).join(", ");
+const seriesLabel = (values, groupKeys, labelOf) => groupKeys.map(key => `${labelOf(key)}=${values?.[key]}`).join(", ");
 
-export function plotSvg({ points, xKey, metric, groupKeys = [], width = 640, height = 320 }) {
+export function plotSvg({ points, xKey, metric, groupKeys = [], width = 640, height = 320, labelOf = key => key }) {
+  const xName = labelOf(xKey), metricName = metric.label ?? metric.name;
   const dots = [];
   for (const point of points ?? []) {
     const stat = point.metrics?.[metric.name];
     // A point without the metric (or without any finished run) has nothing to show: skip it instead of plotting 0.
     if (!stat || !(stat.n > 0) || !Number.isFinite(stat.mean)) continue;
     const ci = Array.isArray(stat.ci95) && stat.ci95.every(Number.isFinite) ? stat.ci95 : null;
-    dots.push({ x: point.values?.[xKey], mean: stat.mean, ci, series: seriesLabel(point.values, groupKeys), n: stat.n });
+    dots.push({ x: point.values?.[xKey], mean: stat.mean, ci, series: seriesLabel(point.values, groupKeys, labelOf), n: stat.n });
   }
 
   const numeric = dots.length > 0 && dots.every(dot => typeof dot.x === "number" && Number.isFinite(dot.x));
@@ -102,14 +103,14 @@ export function plotSvg({ points, xKey, metric, groupKeys = [], width = 640, hei
   const yTicks = niceTicks(yLo, yHi);
 
   const unit = metric.unit ? esc(metric.unit) : "單位未知";
-  const yTitle = `${esc(metric.name)}（${unit}）`;
+  const yTitle = `${esc(metricName)}（${unit}）`;
   const out = [];
-  out.push(`<svg xmlns="http://www.w3.org/2000/svg" class="exp-plot" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" role="img" aria-label="${esc(`${metric.name} 對 ${xKey}`)}">`);
+  out.push(`<svg xmlns="http://www.w3.org/2000/svg" class="exp-plot" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" role="img" aria-label="${esc(`${metricName} 對 ${xName}`)}">`);
   out.push(`<g class="grid">${yTicks.map(value => `<line x1="${MARGIN.left}" y1="${round(yAt(value))}" x2="${width - MARGIN.right}" y2="${round(yAt(value))}"/>`).join("")}</g>`);
   out.push(`<g class="axis"><line x1="${MARGIN.left}" y1="${top}" x2="${MARGIN.left}" y2="${top + plotH}"/><line x1="${MARGIN.left}" y1="${top + plotH}" x2="${width - MARGIN.right}" y2="${top + plotH}"/></g>`);
   out.push(`<g class="ticks">${yTicks.map(value => `<text x="${MARGIN.left - 6}" y="${round(yAt(value) + 4)}" text-anchor="end">${esc(formatNumber(value))}</text>`).join("")}`
     + `${xTicks.map(tick => `<text x="${round(tick.at)}" y="${top + plotH + 16}" text-anchor="middle">${esc(tick.label)}</text>`).join("")}</g>`);
-  out.push(`<text class="axis-title" x="${round(MARGIN.left + plotW / 2)}" y="${height - 10}" text-anchor="middle">${esc(xKey)}</text>`);
+  out.push(`<text class="axis-title" x="${round(MARGIN.left + plotW / 2)}" y="${height - 10}" text-anchor="middle">${esc(xName)}</text>`);
   out.push(`<text class="axis-title" transform="translate(14 ${round(top + plotH / 2)}) rotate(-90)" text-anchor="middle">${yTitle}</text>`);
 
   seriesNames.forEach((name, index) => {
@@ -125,7 +126,7 @@ export function plotSvg({ points, xKey, metric, groupKeys = [], width = 640, hei
         out.push(`<line class="cap" style="stroke:${color}" stroke-width="1.5" x1="${cx - 4}" y1="${round(yAt(lo))}" x2="${cx + 4}" y2="${round(yAt(lo))}"/>`
           + `<line class="cap" style="stroke:${color}" stroke-width="1.5" x1="${cx - 4}" y1="${round(yAt(hi))}" x2="${cx + 4}" y2="${round(yAt(hi))}"/>`);
       }
-      const detail = `${xKey} = ${dot.x}${name ? `（${name}）` : ""}\n平均 ${formatNumber(dot.mean)}${dot.ci ? `，95% 信賴區間 ${formatNumber(dot.ci[0])} ～ ${formatNumber(dot.ci[1])}` : ""}（n = ${dot.n}）`;
+      const detail = `${xName} = ${dot.x}${name ? `（${name}）` : ""}\n平均 ${formatNumber(dot.mean)}${dot.ci ? `，95% 信賴區間 ${formatNumber(dot.ci[0])} ～ ${formatNumber(dot.ci[1])}` : ""}（n = ${dot.n}）`;
       out.push(`<circle cx="${cx}" cy="${round(yAt(dot.mean))}" r="4.5" style="fill:${color}" class="dot"><title>${esc(detail)}</title></circle>`);
     }
     out.push(`</g>`);

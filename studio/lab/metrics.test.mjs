@@ -171,3 +171,23 @@ test("result-json metrics are read and validated", async () => {
   ]) await assert.rejects(readResultMetrics(await write("bad.json", bad)));
   await assert.rejects(readResultMetrics(join(dir, "missing.json")));
 });
+
+test("a replay says what became of the vehicles: finished, never let in, stopped for over 3 minutes, accidents", async () => {
+  const path = join(await tmp(), "flow.jsonl");
+  const car = (id, speed = 5) => ({ id, type: "car", velocity_mps: [speed, 0, 0], position_m: [0, 0, 0] });
+  const row = (tick, agents, events = []) => JSON.stringify({ type: "frame", events, observation: { tick, time_ns: tick * 1e8, agents } });
+  await writeFile(path, [
+    JSON.stringify({ type: "scene", manifest: { step_ns: 100_000_000 } }),
+    row(1, [car("a"), car("stuck", 0), { id: "walker", type: "pedestrian" }], [
+      ...["a", "stuck", "late"].map(agent_id => ({ type: "arrival_requested", agent_id })),
+      ...["a", "stuck"].map(agent_id => ({ type: "spawn", agent_id }))]),
+    row(2, [car("stuck", 0)], [{ type: "despawn", agent_id: "a", reason: "route_completed" },
+      { type: "despawn", agent_id: "walker", reason: "route_completed" }, { type: "contact", agent_ids: ["stuck", "a"] }]),
+    row(2000, [car("stuck", 0)]),
+  ].join("\n") + "\n");
+  const m = Object.fromEntries((await replayMetrics(path)).map(x => [x.name, x.value]));
+  assert.equal(m["flow.finished"], 1); // the walker who crossed is not a vehicle
+  assert.equal(m["flow.not_entered"], 1);
+  assert.equal(m["flow.stuck_at_end"], 1);
+  assert.equal(m["flow.incidents"], 1);
+});

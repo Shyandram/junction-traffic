@@ -7,7 +7,7 @@ import { compileSingleLaneSections } from "./corridor-single-lane.mjs";
 import { compileStopControls } from "./corridor-stop-controls.mjs";
 import { compileTaiwanJunctions } from "./corridor-taiwan-junction.mjs";
 import { compileYieldRules, createPriorityApproachForecast } from "./corridor-yield.mjs";
-import { indexSignals, intervalAt, PERMISSIVE_GREEN, sortIntervals } from "./signal-timeline.mjs";
+import { indexSignals, intervalAt, PERMISSIVE_GREEN, sortIntervals, isRed } from "./signal-timeline.mjs";
 
 const STOP_TOLERANCE_M = 0.05;
 const STRAIGHT_ALIGNMENT_M = 1e-8;
@@ -293,7 +293,7 @@ export function compileCorridorControls(map, signalIntervals = [], closures = []
       const signal = displayed === undefined ? commanded : { state: displayed, source: failSafe ? "signal_fail_safe" : "signal_fault",
         ...(failSafe && { fail_safe_id: failSafe.fail_safe_id, commanded_state: commanded.state }) };
       const redDisplay = rightTurns.redDisplays.get(id);
-      active.push([id, signal.state === "red" && redDisplay !== undefined ? { ...signal, red_display: redDisplay } : signal]);
+      active.push([id, isRed(signal.state) && redDisplay !== undefined ? { ...signal, red_display: redDisplay } : signal]);
     }
     const closed = new Set();
     for (const [id, rows] of closureGroups) if (intervalAt(rows, tick)) closed.add(id);
@@ -316,7 +316,7 @@ export function compileCorridorControls(map, signalIntervals = [], closures = []
       const intervals = signalGroups.get(groupId), visible = traffic.signals[groupId];
       let phase = intervalAt(intervals, tick);
       if (!phase || visible.state !== phase.state || visible.source !== phase.source) continue;
-      while (phase?.state === "red") phase = intervalAt(intervals, phase.until_tick);
+      while (isRed(phase?.state)) phase = intervalAt(intervals, phase.until_tick);
       if (phase?.state !== "green") continue;
       const opens = Math.max(tick, phase.tick);
       const service = delays.get(lane) ?? 0;

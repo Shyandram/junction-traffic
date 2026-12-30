@@ -88,7 +88,7 @@ test("v06 open then step 20 ticks returns 20 frames whose ticks are 1 to 20 and 
     const frames = [];
     for (let batch = 0; batch < 2; batch += 1) frames.push(...(await manager.step(opened.id, { ticks: 10 })).frames);
     assert.deepEqual(frames.map(row => row.observation.tick), Array.from({ length: 20 }, (_, index) => index + 1));
-    const offline = spawnSync(CLI, [signalDir], { maxBuffer: 1 << 28 }).stdout.toString().split("\n").slice(0, 22).map(line => JSON.parse(line));
+    const offline = spawnSync(CLI, [signalDir, "--vehicle-lights"], { maxBuffer: 1 << 28 }).stdout.toString().split("\n").slice(0, 22).map(line => JSON.parse(line));
     assert.deepEqual(comparable(opened.scene), comparable(offline[0]));
     assert.deepEqual([opened.frame, ...frames].map(comparable), offline.slice(1).map(comparable));
   } finally { await manager.dispose(); }

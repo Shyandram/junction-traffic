@@ -286,6 +286,7 @@ function applyScenery() {
   const started = performance.now();
   const scenery = state.kind === "city" ? cityScenery(state.n, density) : quadrantScenery(state.bounds, density);
   const counts = renderer.setScenery(scenery);
+  renderer.finishScenery();
   console.log("scenery", counts, `${Math.round(performance.now() - started)} ms total`);
 }
 

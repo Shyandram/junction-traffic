@@ -79,9 +79,10 @@ public:
     const std::vector<CrowdWalker>& walkers(std::size_t crossing) const { return walkers_[crossing]; }
 
     // Signal, vehicle bands and a clear entry point (K-196) allow `request` at `stage` to step onto the crossing.
-    bool can_enter(const CrowdStep& step, const PedestrianRequest& request, std::size_t stage) const;
+    // It starts `back` metres behind its entry end and `left` of the line as it walks (0, 0 but from a kerb queue, walker_footway.cpp).
+    bool can_enter(const CrowdStep& step, const PedestrianRequest& request, std::size_t stage, double back = 0, double left = 0) const;
     void admit(const CrowdStep& step, const PedestrianRequest& request, std::size_t stage,
-        std::unordered_set<std::size_t>& blocked, std::vector<WorldEvent>& events);
+        std::unordered_set<std::size_t>& blocked, std::vector<WorldEvent>& events, double back = 0, double left = 0);
     // Moves every walker of the crossing one step; returns those that reached the far end (their exit events are in `events`).
     std::vector<CrowdWalker> advance(const CrowdStep& step, std::unordered_set<std::size_t>& blocked, std::vector<WorldEvent>& events);
 

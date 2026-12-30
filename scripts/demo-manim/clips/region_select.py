@@ -3,6 +3,7 @@ from common import HowTo
 
 
 class RegionSelect(HowTo):
+    BADGE_TOP = 150  # clear of the controls in the top-left corner
     STEPS = [
         ("14-region-empty", "找到街區", "搜尋地點，或拖曳、縮放地圖，找到要模擬的街區", [("box", "search")]),
         ("15-region-results", "點一筆結果", "點搜尋結果，地圖會移過去", [("box", "results")]),

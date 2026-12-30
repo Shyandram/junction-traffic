@@ -3,6 +3,7 @@ import { compileReturnStationProjection } from "./corridor-physics-return.mjs";
 import { indexIds, isId, isRecord, isVector, requireValid } from "./road-map.mjs";
 import { compileRoutes, poseAt } from "./route-geometry.mjs";
 import { compilePedestrianNetwork } from "./pedestrian-network.mjs";
+import { ruleState } from "./signal-timeline.mjs";
 import { footprint, footprintsOverlap } from "./planar-footprints.mjs";
 
 const BODY_M = 0.5;
@@ -363,7 +364,7 @@ function advanceColumn(column, crossing, dt, vehicleMovements, blocked, continuo
 
 const LOAD_WALKERS = Symbol("walker world fork load"); // the fork's loader (not part of the public api)
 
-export function compileCorridorCrossings(map, requests = [], duration) {
+export function compileCorridorCrossings(map, requests = [], duration, walkClearance = new Set()) {
   requireValid(Number.isSafeInteger(duration) && duration > 0, "Invalid corridor duration for crossings");
   const { crossings, movementIds, wholeMovementIds, signalIds } = compileCrosswalks(map);
   const previewEnabled = [...crossings.values()].some(crossing => crossing.bands[0].some(band => band.preview > 0));
@@ -580,7 +581,9 @@ export function compileCorridorCrossings(map, requests = [], duration) {
         const crossing = crossings.get(id);
         const state = stateById.get(id);
         const signal = signals?.[crossing.signalId];
-        const signalState = crossing.signalId == null ? null : signal?.state ?? "unknown";
+        // A walk group's clearance (cyclic v2, shown "yellow") admits nobody, exactly as the red it replaces did (as in world.cpp).
+        const signalState = crossing.signalId == null ? null : signal?.state === "yellow" && walkClearance.has(crossing.signalId) ? "red" :
+          ruleState(signal?.state ?? "unknown");
         const allowRed = signal?.source !== EMERGENCY_SIGNAL_SOURCE;
         let waitingIndex = nextWaitingIndex(state, signalState, tick, mayEnter, allowRed);
         let waiting = state.queue[waitingIndex];

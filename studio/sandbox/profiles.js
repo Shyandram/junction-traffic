@@ -9,7 +9,7 @@ export const VEHICLE = Object.fromEntries(Object.entries(DATA.legacy.sandbox.typ
 
 export const FIDELITY = {
   minimal: {
-    label: "最小可信",
+    label: "基本",
     spread: 0.05,
     spacingSpread: 0.30,
     reaction: () => 0,

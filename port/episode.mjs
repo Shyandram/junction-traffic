@@ -9,19 +9,11 @@ import { CorridorWorld } from "../research/corridor-world.mjs";
 import { canonicalJson } from "../studio/lab/provenance.mjs";
 import { NativeEpisode, nativeCliPath } from "./native-backend.mjs";
 import { buildMap, buildObservation } from "./observation.mjs";
+import { createEgoTracker } from "./ego-tracker.mjs";
+import { EGO_BLOCKED_MIN_PROGRESS_M, EpisodeError } from "./episode-error.mjs";
 import { buildScenario } from "./suite/index.mjs";
-import { createEgoTracker } from "./suite/run.mjs";
 
-// Plan Global Constraints: protocol, version_mismatch and engine_error are fatal. episode_ended (ruling P5) is not.
-const FATAL_CODES = new Set(["protocol", "version_mismatch", "engine_error"]);
-export class EpisodeError extends Error {
-  constructor(code, message, { fatal = FATAL_CODES.has(code), cause } = {}) {
-    super(message, cause === undefined ? undefined : { cause });
-    this.name = "EpisodeError";
-    this.code = code;
-    this.fatal = fatal;
-  }
-}
+export { EGO_BLOCKED_MIN_PROGRESS_M, EpisodeError };
 
 // Fix round 1 ruling (Tasks 7+8), assumed: the follower-delay run-out stops at twice the scenario duration even if traffic
 // has not cleared; vehicles still in then are reported as censored (port/metrics/l0.mjs).
@@ -56,9 +48,6 @@ export function extendSignalPlan(intervals, cycle, capTicks) {
   return out;
 }
 
-// Plan Task 4, plan call, assumed: below 1 m of progress over limits.egoBlockedS (180 s, spec §5.7 after the CARLA Leaderboard)
-// the ego counts as blocked.
-export const EGO_BLOCKED_MIN_PROGRESS_M = 1;
 const ACTION_KEYS = new Set(["max_speed_mps", "lane_change_zone_id"]);
 const PEEK = Symbol("policy-row peek");
 

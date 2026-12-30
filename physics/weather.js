@@ -39,6 +39,13 @@ export function hydroplaningSpeed(waterFilmMm, tyrePressureKpa = DEFAULT_TYRE_PR
   return full * (1 + 1.8 / Math.max(0.6, waterFilmMm - 0.4));
 }
 
+// The preset of a weather name; none is given where no name is, and a name the library does not have is an error.
+function presetOf(name) {
+  if (name === undefined || name === null) return undefined;
+  if (!Object.hasOwn(CONDITIONS, name)) throw new Error(`Unknown weather condition: ${name}`);
+  return CONDITIONS[name];
+}
+
 // Evolving weather and road surface state. `timeline` keyframes: { t, condition?, rain_mm_h?, snow_mm_h?,
 // visibility_m?, wind_mps?, wind_from_rad?, temperature_c?, cloud_cover? } interpolated linearly.
 export class WeatherModel {
@@ -60,12 +67,12 @@ export class WeatherModel {
       }
       this.#surfaceDrying = { drainage_time_s, evaporation_mm_h };
     }
-    const base = { ...CONDITIONS[condition] ?? CONDITIONS.clear };
+    const base = { ...presetOf(condition) ?? CONDITIONS.clear };
     // Explicit values (rain_mm_h, visibility_m, …) override the preset; presets carry their own temperature.
     const given = Object.fromEntries(Object.entries(overrides).filter(([key, value]) => value !== undefined && key in CONDITIONS.clear));
     this.timeline = (timeline?.length ? timeline : [{ t: 0, condition, ...base, ...given }])
       .map(key => {
-        const preset = CONDITIONS[key.condition] ?? {};
+        const preset = presetOf(key.condition) ?? {};
         return { ...preset, temperature_c: temperature_c ?? preset.temperature_c ?? 18, wind_mps, wind_from_rad, ...key };
       })
       .sort((a, b) => a.t - b.t);
@@ -87,7 +94,7 @@ export class WeatherModel {
   // Change the weather while running: blend from the current state to `condition` over `over` seconds.
   transitionTo(condition, t, over = 60, { wind_mps, time_of_day_h } = {}) {
     const now = this.sample(t);
-    const preset = CONDITIONS[condition] ?? CONDITIONS.clear;
+    const preset = presetOf(condition) ?? CONDITIONS.clear;
     const wind = wind_mps ?? now.wind_mps;
     this.timeline = [
       { ...now, t, wind_mps: wind },

@@ -83,7 +83,8 @@ test("assertUsable refuses holdout data for fitting", () => {
 });
 
 test("assertUsable follows the role table, including probe_structural (pre-flight F4)", () => {
-  const l = loadLedger();
+  // A clone carries no usage record, so this checks the locked roles alone; the used rows are ledger-usage.test.mjs.
+  const l = structuredClone(loadLedger());
   const allowed = { calibration: ["fit", "develop"], development: ["develop"], holdout: ["score_holdout", "probe_structural"], external_check: ["score_holdout", "probe_structural"] };
   const sample = { calibration: "amit-A03-01", development: "amit-A02-01", holdout: "amit-A06-01", external_check: "seattle-2011" };
   for (const [role, id] of Object.entries(sample))

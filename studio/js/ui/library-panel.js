@@ -187,7 +187,7 @@ export class LibraryPanel {
     this.rowNodes = [];
     // replaceChildren would insert the text "null" for a null child, so the optional parts are filtered out.
     this.detail.replaceChildren(...[
-      el("h3", {}, variant.label, el("small", { class: "mono", text: variant.id })),
+      el("h3", { title: variant.id }, variant.label),
       variant.note ? el("details", { class: "lib-note" }, el("summary", { text: "型號說明" }), el("p", { text: variant.note })) : null,
       this.compositionNode(variantId),
       this.hintNode(variantId),
@@ -198,18 +198,21 @@ export class LibraryPanel {
     this.applyFilter();
   }
 
+  classLabel(id) {
+    return (this.data.classes ?? []).find(cls => cls.id === id)?.label ?? id;
+  }
+
   compositionNode(variantId) {
     const shares = compositionShares(this.data, variantId);
     if (!shares.length) return null;
-    const hostLabel = host => (this.data.classes ?? []).find(cls => cls.id === host)?.label ?? host;
-    return el("ul", { class: "lib-composition" }, shares.map(share => el("li", {},
-      `車流占比${share.host ? `（${hostLabel(share.host)}上）` : ""} ${(share.value * 100).toFixed(1)}% `, tag(share.status))));
+        return el("ul", { class: "lib-composition" }, shares.map(share => el("li", {},
+      `車流占比${share.host ? `（${this.classLabel(share.host)}上）` : ""} ${(share.value * 100).toFixed(1)}% `, tag(share.status))));
   }
 
   // Behaviour rows (sandbox.*, corridor.*) sit in the same table; the sandbox does not read them yet.
   hintNode(variantId) {
     if (!variantRows(this.data, variantId).some(row => row.key.startsWith("sandbox."))) return null;
-    return el("p", { class: "hint", text: "沙盒的駕駛常數（sandbox.*）目前仍取自類別的舊表，型號的行為層尚未接線，這裡的值不影響沙盒。" });
+    return el("p", { class: "hint", title: "sandbox.*", text: "沙盒的駕駛常數目前仍取自類別的舊表，型號的行為層尚未接線，這裡的值不影響沙盒。" });
   }
 
   tableNode(variantId) {
@@ -217,10 +220,9 @@ export class LibraryPanel {
     for (const row of variantRows(this.data, variantId)) {
       const tr = el("tr", { class: `lib-row${row.status === "unavailable" ? " lib-missing" : ""}`, dataset: { key: row.key, status: row.status } },
         el("td", { class: "lib-item" },
-          el("div", { class: "lib-label", text: row.label }),
-          el("div", { class: "lib-key mono", text: row.key }),
+          el("div", { class: "lib-label", text: row.label, title: row.key }),
           row.source ? this.sourceNode(row.source) : null,
-          row.fallbackFrom ? el("div", { class: "lib-fallback", text: `沿用類別預設（${row.fallbackFrom}）` }) : null,
+          row.fallbackFrom ? el("div", { class: "lib-fallback", title: row.fallbackFrom, text: `沿用類別預設（${this.classLabel(row.fallbackFrom)}）` }) : null,
           row.note ? el("details", { class: "lib-note" }, el("summary", { text: "說明" }), el("p", { text: row.note })) : null),
         el("td", { class: "lib-value mono", text: row.value === null ? "—" : `${formatValue(row.value)}${row.unit ? ` ${row.unit}` : ""}` }),
         el("td", { class: "lib-status" }, tag(row.status)));
@@ -238,7 +240,7 @@ export class LibraryPanel {
         el("a", { href: source.href, target: "_blank", rel: "noopener", text: source.title, title: source.id }));
     }
     // A repo document (a path) or an unlinkable value shows as text.
-    return el("div", { class: "lib-source", title: source.id }, source.title, source.path ? el("code", { text: ` ${source.path}` }) : null);
+    return el("div", { class: "lib-source", title: [source.id, source.path].filter(Boolean).join("\n") }, source.title);
   }
 
   modelCard(model) {

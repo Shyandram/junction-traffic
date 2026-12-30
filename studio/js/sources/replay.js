@@ -1,8 +1,14 @@
 // Protocol-1 JSONL replay: a scene message followed by frames, possibly with later scene revisions.
 // Frames are kept as raw text and parsed on demand so long corridor runs stay light in memory.
-import { PoseTrack, SensorWatch, describeEvent, eventActor, interpolateObservation, resolveEventPosition, signalLaneChanges } from "./common.js";
+import { PoseTrack, SensorWatch, describeEvent, eventActor, interpolateObservation, resolveEventPosition } from "./common.js";
+import { permanentDeformationEnabled, permanentShorteningTimes } from "../crush.js";
 
+import { attachBodies } from "./core-frame-adapter.js";
 import { replaySignals } from "./replay-signals.js";
+import { signalVehicles } from "./vehicle-lights.js";
+
+// Frames looked back through for a vehicle an event names (a sampled run records events up to a few frames late).
+const LOOK_BACK = 20;
 
 export class ReplaySource {
   constructor(name) {
@@ -70,7 +76,7 @@ export class ReplaySource {
     if (carry?.length) this.ingestBytes(carry, decoder);
     if (!this.scenes.length) throw new Error("檔案中沒有協定 1 的 scene 訊息。");
     if (!this.frames.length) throw new Error("檔案中沒有 frame。");
-    this.time = this.frames[0].time;
+    this.time = this.openingTime();
     this.status = "paused";
     onProgress?.(bytes, this.frames.length);
   }
@@ -121,7 +127,8 @@ export class ReplaySource {
     this.eventsRecorded &&= Array.isArray(message.events) || Array.isArray(message.observation.events);
     const events = [...(message.events ?? []), ...(message.observation.events ?? [])];
     const scene = this.scenes.at(-1);
-    const described = [...events.map(event => describeEvent({ tick, ...event })), ...this.sensors.update(message.observation, tick)];
+    if (permanentDeformationEnabled(scene)) frame.shorteningTimes = permanentShorteningTimes(events) ?? null;
+    const described = [...events.map(event => describeEvent({ tick, ...event }, scene)), ...this.sensors.update(message.observation, tick)];
     for (const item of described) {
       // A sampled replay may carry events from intervening ticks in its next observation.
       const stepNs = scene.manifest?.step_ns;
@@ -136,10 +143,17 @@ export class ReplaySource {
     let index = event.frameIndex;
     if (!this.frames[index]) return null;
     const frame = this.frames[index];
-    const previous = this.frames[index - 1];
-    if (actorId && (event.raw?.type === "despawn" || event.raw?.type === "exit") &&
-      previous?.sceneIndex === frame.sceneIndex && !eventActor(this.frame(index), actorId) && eventActor(this.frame(index - 1), actorId)) {
-      index--;
+    // A vehicle that is gone by the event's own frame (cleared, towed, left) is shown as it last was, not as an empty road.
+    if (actorId && !eventActor(this.frame(index), actorId)) {
+      for (let back = index - 1; back >= Math.max(0, index - LOOK_BACK) && this.frames[back].sceneIndex === frame.sceneIndex; back--) {
+        if (!eventActor(this.frame(back), actorId)) continue;
+        index = back;
+        break;
+      }
+    }
+    // Asked for while the entry was full: shown where it did get in.
+    if (actorId && event.raw?.type === "arrival_requested" && !eventActor(this.frame(index), actorId)) {
+      index = this.events.find(item => item.raw?.type === "spawn" && item.ids?.[0] === actorId)?.frameIndex ?? index;
     }
     const sampled = this.frames[index];
     return { time: sampled.time, scene: this.scenes[sampled.sceneIndex], observation: this.frame(index) };
@@ -177,6 +191,7 @@ export class ReplaySource {
       delete parsed.signals_delta;
       parsed.signals = signals ?? {};
     }
+    if (parsed.riders || parsed.ragdolls) parsed.agents = attachBodies(parsed.agents ?? [], parsed);
     this.cache.set(index, parsed);
     if (this.cache.size > 16) this.cache.delete(this.cache.keys().next().value);
     return parsed;
@@ -201,8 +216,8 @@ export class ReplaySource {
     const alpha = next === current ? 0 : Math.min(1, Math.max(0, (this.time - current.time) / (next.time - current.time)));
     const sameScene = next.sceneIndex === current.sceneIndex;
     const observation = interpolateObservation(this.frame(index), sameScene ? this.frame(index + (next === current ? 0 : 1)) : null,
-      sameScene ? alpha : 0, this.stepSeconds);
-    signalLaneChanges(observation.agents, this.scenes[current.sceneIndex]?.map);
+      sameScene ? alpha : 0, this.stepSeconds, next.shorteningTimes);
+    signalVehicles(observation, this.scenes[current.sceneIndex]?.map);
     this.poses.attach(observation.agents, this.time);
     if (current.external) {
       const outside = interpolateObservation(this.externalFrame(current), next.external ? this.externalFrame(next) : null,
@@ -247,9 +262,15 @@ export class ReplaySource {
     if (this.status === "done" && this.time < end) this.status = this.playing ? "playing" : "paused";
   }
 
+  // A run with a demand model starts with an empty network: it opens after its warm-up (the earlier part stays on the scrubber).
+  openingTime() {
+    const warm = this.scenes[0]?.manifest?.generation?.demand?.warmup_s;
+    return (warm && this.frames.find(frame => frame.time >= warm)?.time) || this.duration.start;
+  }
+
   reset() {
     this.pause();
-    this.time = this.duration.start;
+    this.time = this.openingTime();
   }
 
   setRate(rate) {
@@ -279,6 +300,8 @@ export async function openReplayUrl(url, name, onProgress) {
   const response = await fetch(url);
   if (!response.ok || !response.body) throw new Error(`無法讀取 ${name}（${response.status}）`);
   const source = new ReplaySource(name);
-  await source.loadStream(response.body, onProgress);
+  // The file's whole length, where the server says it, makes the share read a true one.
+  const total = Number(response.headers?.get?.("content-length")) || null;
+  await source.loadStream(response.body, onProgress && ((bytes, frames) => onProgress(bytes, frames, total)));
   return source;
 }

@@ -1,5 +1,5 @@
 // F11 freeway exit (synthetic): the ego changes two lanes to the ramp past a stopped queue on the outer lane.
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 
 import { parseFreewayVdLive } from "../../../research/freeway-vd.mjs";
 import { defineTemplate } from "../template.mjs";
@@ -11,7 +11,9 @@ const SOURCE = "research/corridor-freeway-exit-demo.mjs";
 const FIXTURE = "research/fixtures/ankeng-vd";
 const DETECTOR = "VD-N3-S-30.120-M-RS";
 const directory = new URL(`../../../${FIXTURE}/`, import.meta.url);
-const files = readdirSync(directory).filter(name => /^VDLive_\d{4}\.xml$/.test(name)).sort();
+// The public copy does not carry the field files. Without them this one scenario is left out and the rest of the port loads.
+export const missing = existsSync(directory) ? null : `freeway/exit-queued needs the field data in ${FIXTURE}, which this copy does not have`;
+const files = missing ? [] : readdirSync(directory).filter(name => /^VDLive_\d{4}\.xml$/.test(name)).sort();
 const minutes = new Map();
 for (const name of files) {
   const row = parseFreewayVdLive(readFileSync(new URL(name, directory), "utf8")).detectors.find(item => item.id === DETECTOR);
@@ -49,7 +51,7 @@ const fieldEntrances = LANES.map(lane => ({
     text: `field: class-S volume-weighted mean speed (${FIELD_TEXT}); entry front stays the core default (vehicle length)` },
 }));
 
-export const template = defineTemplate({
+export const template = missing ? null : defineTemplate({
   id: "freeway/exit-queued", family: "F11", title: "Freeway exit past a stopped queue",
   sourceId: "corridor-freeway-exit-demo", extraSources: [`${FIXTURE}/study.json`],
   // Task 1 concern 2: the only stripped row is the source's own ego; replaying it would clash with the injected ego.
@@ -57,4 +59,4 @@ export const template = defineTemplate({
   fieldEntrances,
   signalCycle: { ticks: null, source: `no signal groups (${SOURCE})` },
 }, import.meta.url);
-export const provenance = template.provenance;
+export const provenance = template?.provenance ?? null;

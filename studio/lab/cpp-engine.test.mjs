@@ -40,6 +40,23 @@ test("package replay runs on the C++ core", { skip, timeout: 300_000 }, async t 
   }
 });
 
+test("vehicle lights: the flag adds the turn ahead to a replay and changes nothing else", { skip, timeout: 300_000 }, async t => {
+  const dir = await mkdtemp(join(tmpdir(), "cpp-lights-")), entry = findEntry("package-boundary"), replays = [];
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  for (const nativeFlags of [[], ["--vehicle-lights"]]) {
+    const at = join(dir, String(replays.length));
+    const { replays: [replay] } = await executeCore({ entry, args: await buildArgs(entry, {}), exportDir: join(at, "export"), engine: "cpp", nativeFlags,
+      replayPath: part => join(at, `${part}.jsonl`) });
+    assert.equal(replay.engine, "cpp");
+    replays.push((await readFile(replay.path, "utf8")).trim().split("\n").map(line => JSON.parse(line)));
+  }
+  const agents = rows => rows.flatMap(row => row.observation?.agents ?? []);
+  assert.ok(agents(replays[1]).some(row => row.route_ahead));
+  assert.ok(agents(replays[0]).every(row => !("route_ahead" in row)));
+  for (const row of agents(replays[1])) { delete row.route_ahead; delete row.lane_change_target; }
+  assert.deepEqual(replays[1], replays[0]);
+});
+
 test("a failing binary falls back to the JS CLI and records engine js", { skip, timeout: 300_000 }, async t => {
   const dir = await mkdtemp(join(tmpdir(), "cpp-fallback-"));
   t.after(() => rm(dir, { recursive: true, force: true }));

@@ -207,6 +207,113 @@ test("v06 a pedestrian ragdoll run twice gives identical frames_sha256", { skip:
   assert.equal(streamSha256(first.stdout), streamSha256(second.stdout));
 });
 
+const G8_FRONT = { bumper_bottom_m: 0.36, bumper_top_m: 0.68, bonnet_leading_edge_m: 0.99, roof_height_m: 1.60 };
+const G8_WINDSCREEN = {
+  bonnet_leading_edge_setback_m: 0.12, windscreen_base_height_m: 1.12, windscreen_wad_m: 1.85,
+  windscreen_top_setback_m: 1.80, windscreen_top_height_m: 1.55,
+};
+
+test("G8 selects a hooded front profile by vehicle id and uses it in native pedestrian contact", { skip: !cli }, async t => {
+  const run = frontLandmarks => {
+    const scene = pedestrianScene({ duration: 130 });
+    scene.manifest.closed_loop.crash_physics = crashPhysicsBlock({ frontLandmarks });
+    return runScene(t, scene);
+  };
+  const baseline = await run();
+  const unmatched = await run({ another_car: G8_FRONT });
+  const configured = await run({ striker: G8_FRONT });
+  const repeat = await run({ striker: G8_FRONT });
+  for (const result of [baseline, unmatched, configured, repeat]) assert.equal(result.run.status, 0, result.run.stderr);
+  assert.deepEqual(frameRows(unmatched.frames), frameRows(baseline.frames), "an unlisted body uses the built-in profile");
+  assert.deepEqual(frameRows(configured.frames), frameRows(repeat.frames), "the supplied profile is deterministic");
+  const [hit] = events(baseline.frames, "contact");
+  assert.ok(hit?.agent_ids.includes("person"));
+  assert.deepEqual(events(configured.frames, "contact")[0], hit, "the initial traffic-world contact still uses its usual envelope");
+  const poses = frames => frameRows(frames).flatMap(frame => (frame.observation.ragdolls ?? []).map(row => row.points_m));
+  const before = poses(baseline.frames), after = poses(configured.frames);
+  assert.ok(before.length > 5 && after.length > 5, "both runs must reach the ragdoll solver");
+  assert.ok(after.flat(2).every(Number.isFinite));
+  const maxJointShiftM = Math.max(...before.slice(0, after.length).flatMap((points, frame) => points.map((point, joint) =>
+    Math.hypot(...point.map((coordinate, axis) => coordinate - after[frame][joint][axis])))));
+  assert.ok(maxJointShiftM > 0.001, `changing the nose must move a joint by more than 1 mm (got ${maxJointShiftM} m)`);
+  t.diagnostic(`Largest joint displacement between the two synthetic replays: ${maxJointShiftM.toFixed(3)} m`);
+});
+
+test("G8 rejects malformed front landmarks before starting a native replay", { skip: !cli }, async t => {
+  for (const frontLandmarks of [
+    null,
+    { striker: { ...G8_FRONT, bumper_bottom_m: G8_FRONT.bumper_top_m } },
+    { striker: { ...G8_FRONT, roof_height_m: 4.1 } },
+    { striker: { ...G8_FRONT, bumper_top_m: "0.68" } },
+    { striker: { ...G8_FRONT, roof_height_m: undefined } },
+    { striker: { ...G8_FRONT, longitudinal: { ...G8_WINDSCREEN, windscreen_wad_m: 1.10 } } },
+    { striker: { ...G8_FRONT, longitudinal: { ...G8_WINDSCREEN, windscreen_base_height_m: 0.90 } } },
+    { striker: { ...G8_FRONT, longitudinal: { ...G8_WINDSCREEN, windscreen_top_setback_m: 0.60 } } },
+    { striker: { ...G8_FRONT, longitudinal: { ...G8_WINDSCREEN, windscreen_wad_m: undefined } } },
+    { striker: { ...G8_FRONT, longitudinal: null } },
+  ]) {
+    const result = await runScene(t, pedestrianScene({ duration: 4 }), { crash: crashPhysicsBlock({ frontLandmarks }) });
+    assert.notEqual(result.run.status, 0, JSON.stringify(frontLandmarks));
+    assert.match(result.run.stderr, /crash_physics.*front_landmarks/);
+  }
+});
+
+test("G8 rejects a windscreen setback beyond the selected vehicle's length", { skip: !cli }, async t => {
+  const longitudinal = { ...G8_WINDSCREEN, windscreen_top_setback_m: 9 };
+  const frontLandmarks = { striker: { ...G8_FRONT, longitudinal } };
+  const { run } = await runScene(t, pedestrianScene({ duration: 45 }), { crash: crashPhysicsBlock({ frontLandmarks }) });
+  assert.notEqual(run.status, 0);
+  assert.match(run.stderr, /front_landmarks.*striker.*shorter than the vehicle length/);
+});
+
+test("G8 a longitudinal contour determines whether the head meets the bonnet or windscreen", { skip: !cli }, async t => {
+  const run = windscreenBaseSetbackM => {
+    const windscreenWadM = G8_FRONT.bumper_top_m
+      + Math.hypot(G8_WINDSCREEN.bonnet_leading_edge_setback_m, G8_FRONT.bonnet_leading_edge_m - G8_FRONT.bumper_top_m)
+      + Math.hypot(windscreenBaseSetbackM - G8_WINDSCREEN.bonnet_leading_edge_setback_m,
+        G8_WINDSCREEN.windscreen_base_height_m - G8_FRONT.bonnet_leading_edge_m);
+    const longitudinal = { ...G8_WINDSCREEN, windscreen_wad_m: windscreenWadM };
+    const frontLandmarks = { striker: { ...G8_FRONT, longitudinal } };
+    return runScene(t, pedestrianScene({ duration: 110 }), { crash: crashPhysicsBlock({ frontLandmarks }) });
+  };
+  const short = await run(0.47);
+  const long = await run(1.36);
+  const repeated = await run(0.47);
+  for (const result of [short, long, repeated]) assert.equal(result.run.status, 0, result.run.stderr);
+  assert.deepEqual(frameRows(short.frames), frameRows(repeated.frames));
+  assert.deepEqual(events(short.frames, "contact")[0], events(long.frames, "contact")[0]);
+  const contacts = result => frameRows(result.frames).flatMap(row => row.observation.ragdolls ?? []).at(-1).front_contacts;
+  const shortContacts = contacts(short), longContacts = contacts(long);
+  assert.deepEqual(shortContacts[0], longContacts[0], "both vehicles have the same bumper contact");
+  assert.equal(shortContacts[0].surface, "bumper");
+  close(shortContacts[0].wrap_m, shortContacts[0].probe_position_m[2], "tape length at the vertical bumper");
+  const firstHeadContact = rows => rows.find(row => row.part_index === 4);
+  const shortHead = firstHeadContact(shortContacts), longHead = firstHeadContact(longContacts);
+  assert.equal(shortHead?.surface, "windscreen");
+  assert.equal(longHead?.surface, "bonnet");
+  assert.ok(shortHead.time_s < longHead.time_s);
+  assert.ok(shortHead.wrap_m > G8_WINDSCREEN.windscreen_base_height_m);
+  assert.ok(longContacts.every(row => row.surface !== "windscreen"));
+  t.diagnostic(`First head contact: windscreen at ${shortHead.time_s.toFixed(4)} s, long bonnet at ${longHead.time_s.toFixed(4)} s`);
+});
+
+test("G8 planar corner contact hands off to the pedestrian's longitudinal bumper profile", { skip: !cli }, async t => {
+  const scene = pedestrianScene({ duration: 65, at: [100, 0.90] });
+  const frontLandmarks = { striker: { ...G8_FRONT, longitudinal: G8_WINDSCREEN } };
+  const flat = await runScene(t, scene, { crash: crashPhysicsBlock({ frontLandmarks }) });
+  const curved = await runScene(t, scene, { crash: crashPhysicsBlock({
+    frontLandmarks, frontPlanform: { striker: { corner_width_m: 0.44, corner_setback_m: 0.28 } },
+  }) });
+  for (const replay of [flat, curved]) assert.equal(replay.run.status, 0, replay.run.stderr);
+  const event = replay => events(replay.frames, "contact").find(row => row.agent_ids.includes("person"));
+  const flatHit = event(flat), curvedHit = event(curved);
+  assert.ok(flatHit && curvedHit && curvedHit.contact_time_ns > flatHit.contact_time_ns);
+  assert.ok(Math.abs(curvedHit.normal_xy[1]) > 0.1);
+  const latest = frameRows(curved.frames).flatMap(row => row.observation.ragdolls ?? []).at(-1);
+  assert.equal(latest?.front_contacts?.[0]?.surface, "bumper");
+  assert.ok(latest.front_contacts[0].normal_speed_mps > 0);
+});
+
 test("v06 a pedestrian the car misses is untouched: no ragdolls rows", { skip: !ready }, async t => {
   const { run, frames } = await runScene(t, pedestrianScene({ duration: 120, at: [100, 6] }), { crash: true });
   assert.equal(run.status, 0, run.stderr);

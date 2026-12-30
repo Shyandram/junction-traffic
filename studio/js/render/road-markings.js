@@ -22,7 +22,10 @@
 //   crest:            true on either lane of an opposite pair declares the road a crest along its whole length.
 //   daily_volume_vpd: vehicles per day using that lane; the road's volume is the sum over the two opposite lanes.
 //                     400 or more draws the line along the whole road.
+// Maps imported from OpenStreetMap carry no neighbour links; their lines follow imported-lines.js.
+import { busSetbacks } from "./bus-lane-marks.js";
 import { nearestStation, poseAlong, polylineLength, slicePolyline } from "./geometry.js";
+import { LANE_LINE_BEFORE_STOP_M, SOLID_BEFORE_STOP_M, beforeStop, centreMarking, edgeMarking, importedNeighbours, laneLineMarking, medianLanes, paintRules } from "./imported-lines.js";
 
 export const MARKING_SPEC = {
   centre_dashed: { color: "yellow", width: 0.10, dash: [4, 6], source: "§181" },
@@ -33,6 +36,25 @@ export const MARKING_SPEC = {
   // A single solid yellow centre line: no article for it was read (§166's one-way no-overtaking line is solid beside
   // dashed), so it has no source; the 10 cm width is assumed from the §165 stroke (needs source).
   centre_solid: { color: "yellow", width: 0.10, dash: null, source: null },
+  // Along a median (分向島): single solid yellow on each side, at least 10 cm from the island.
+  median_solid: { color: "yellow", width: 0.10, inset: 0.20, dash: null, source: "§165" },
+  fast_slow: { color: "white", width: 0.10, dash: null, source: "§183-1" },
+  // Great Britain (Traffic Signs Manual ch. 5, diagram numbers) and the United States (MUTCD §3A.04): see imported-lines.js.
+  gb_lane: { color: "white", width: 0.10, dash: [1, 5], source: "TSM 1005" },
+  gb_lane_fast: { color: "white", width: 0.10, dash: [2, 7], source: "TSM 1005.1" },
+  gb_centre: { color: "white", width: 0.10, dash: [2, 4], source: "TSM 1008" },
+  gb_centre_fast: { color: "white", width: 0.10, dash: [3, 6], source: "TSM 1008.1" },
+  gb_warning: { color: "white", width: 0.10, dash: [4, 2], source: "TSM 1004" },
+  gb_warning_fast: { color: "white", width: 0.10, dash: [6, 3], source: "TSM 1004.1" },
+  // Bus lane boundary (diagram 1049A): 250 mm, 300 mm where the limit is 40 mph or more (TSM ch.3 9.3.2).
+  gb_bus: { color: "white", width: 0.25, dash: null, source: "TSM 1049A" },
+  gb_bus_wide: { color: "white", width: 0.30, dash: null, source: "TSM 1049A" },
+  us_lane: { color: "white", width: 0.10, dash: [3.05, 9.14], source: "MUTCD 3A.04" },
+  // Japan, 標識令 別表第四 and 第六: widths and marks within its ranges (imported-lines.js).
+  jp_centre: { color: "white", width: 0.15, dash: null, source: "標識令 205" },
+  jp_centre_dashed: { color: "white", width: 0.12, dash: [5, 5], source: "標識令 205" },
+  jp_lane: { color: "white", width: 0.12, dash: [5, 5], source: "標識令 206" },
+  jp_lane_solid: { color: "white", width: 0.12, dash: null, source: "標識令 109" },
   // §189-1 穿越虛線: white dashed, 0.15 or 0.30 m wide, 1 m dash, 2 m gap, between main-line and merging lanes (used
   // for map.lane_change_zones drawn as dashed merges; the wider of the two permitted widths).
   merge_dashed: { color: "white", width: 0.30, dash: [1, 2], source: "§189-1" },
@@ -50,8 +72,8 @@ export const TURN_BOX_LINE = { color: "white", width: 0.15, source: "§191" };
 // Bar positions [from, to] (m) along a crossing of the given length: 0.40 m bars with equal gaps inside the §185 range,
 // half a gap at each end. The pitch aims at a 0.50 m gap (a rendering choice inside the range) and is moved into the
 // range when the length forces it (any length of 1.6 m or more fits; shorter ones keep one bar).
-export function crosswalkBarSpans(length) {
-  const { width, minGap, maxGap } = CROSSWALK_BAR;
+export function crosswalkBarSpans(length, bar = CROSSWALK_BAR) {
+  const { width, minGap, maxGap } = bar;
   const most = Math.floor(length / (width + minGap));
   const fewest = Math.ceil(length / (width + maxGap));
   const count = Math.max(1, Math.min(most, Math.max(fewest, Math.round(length / (width + 0.5)))));
@@ -90,8 +112,32 @@ function arrowWidth(arrow) {
   return Math.max(...l) - Math.min(...l);
 }
 
+export const CROSSWALK_WIDTH_M = 3;
+
+// Japan, 標識令 別表第六 進行方向 (204), figure 322 (m): 5 m long, 0.15 stem; the straight head 2.5 long and 0.45 wide (2.2 over a
+// turn head); a turn head is a 2.2 m blade reaching 0.6 to its side. Outline read from the figure, as convex pieces.
+function jpArrow(turns) {
+  const through = turns.includes("through"), sides = ["left", "right"].filter(side => turns.includes(side));
+  const half = 0.075, polygons = [];
+  if (through) {
+    const neck = sides.length ? 2.8 : 2.5;
+    polygons.push([[neck, 0.225], [neck, -0.225], [5, 0]]);
+  }
+  const drop = through ? 2.5 : 0; // under the straight head
+  for (const side of sides) {
+    const k = side === "left" ? 1 : -1, piece = points => polygons.push(points.map(([s, l]) => [s - drop, k * l]));
+    piece([[3.3, half], [3.44, 0.27], [4.12, 0.27], [3.87, -half], [3.3, -half]]);
+    piece([[2.8, 0.29], [4.0, 0.61], [3.44, 0.27]]);
+    piece([[3.44, 0.27], [4.0, 0.61], [4.12, 0.27]]);
+    piece([[4.12, 0.27], [4.0, 0.61], [5.0, 0.26]]);
+  }
+  const top = through ? (sides.length ? 2.8 : 2.5) : 3.3;
+  return { polygons, stems: [[[0, 0], [top, 0]]], stemWidth: 2 * half };
+}
+
 // Arrow outline in its own frame ([s along the lane from the arrow's tail, l to the left]) for a set of turns.
-export function laneArrow(turns) {
+export function laneArrow(turns, rules = null) {
+  if (rules === "JP") return turns.length ? jpArrow(turns) : null;
   const key = [...new Set(turns)].sort().join(",");
   const target = ARROW_WIDTHS[key];
   if (!target) return null;
@@ -204,11 +250,12 @@ function runs(points, labels) {
 }
 
 // For each lane, the lane whose left edge runs along its own left edge in the opposite direction, point by point.
-function oppositeLeftEdges(lanes, geometries) {
+// `side`: which edge faces oncoming traffic ("right" where traffic keeps left).
+function oppositeLeftEdges(lanes, geometries, side = "left") {
   const grid = new Map();
   const key = (x, y) => `${Math.floor(x / CELL_M)},${Math.floor(y / CELL_M)}`;
   for (const lane of lanes) {
-    const left = geometries.get(lane.id)?.left;
+    const left = geometries.get(lane.id)?.[side];
     if (!left) continue;
     left.forEach(point => {
       const cell = key(point[0], point[1]);
@@ -218,7 +265,7 @@ function oppositeLeftEdges(lanes, geometries) {
   }
   const result = new Map();
   for (const lane of lanes) {
-    const left = geometries.get(lane.id)?.left;
+    const left = geometries.get(lane.id)?.[side];
     if (!left) continue;
     const labels = left.map((point, i) => {
       const [cx, cy] = [Math.floor(point[0] / CELL_M), Math.floor(point[1] / CELL_M)];
@@ -226,7 +273,7 @@ function oppositeLeftEdges(lanes, geometries) {
       for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) {
         for (const otherId of grid.get(`${cx + dx},${cy + dy}`) ?? []) {
           if (otherId === lane.id) continue;
-          const other = geometries.get(otherId).left;
+          const other = geometries.get(otherId)[side];
           const near = nearestStation(other, point);
           if (near.distance > SHARED_EDGE_M) continue;
           const pose = poseAlong(other, near.s);
@@ -250,17 +297,29 @@ const roadWidth = (a, b, geometries) =>
 
 // Returns { lines: [{ points, style, offset }], shoulders: [{ laneId, width }] }. style is a MARKING_SPEC key; offset
 // (m, positive to the left of the points' direction) places each line of a double line.
-export function planLaneMarkings(map, geometries) {
+// Lanes a planned line belongs to (a symbol key: it is not part of the plan's plain data).
+export const LINE_LANES = Symbol("lanes of a line");
+
+// unmarkedWays: Set of source way ids mapped without lane lines.
+export function planLaneMarkings(map, geometries, { unmarkedWays = null } = {}) {
   const lanes = (map.lanes ?? []).filter(lane => geometries.has(lane.id));
   const byId = new Map(lanes.map(lane => [lane.id, lane]));
-  const opposite = oppositeLeftEdges(lanes, geometries);
+  const imported = lanes.some(lane => lane.source_segment_id !== undefined && lane.source_lane_index !== undefined);
+  const leftHand = map.import_metadata?.driving_side === "left", rules = imported ? paintRules(map) : null;
+  const neighbours = imported ? importedNeighbours(lanes, geometries) : new Map();
+  const medians = imported ? medianLanes(lanes, neighbours, geometries, leftHand ? "right" : "left") : new Set();
+  const tails = imported ? { stop: beforeStop(lanes, map.stop_lines, SOLID_BEFORE_STOP_M), slow: beforeStop(lanes, map.stop_lines, LANE_LINE_BEFORE_STOP_M),
+    bus: rules === "GB" ? busSetbacks(map, geometries) : null } : null;
+  const isImported = lane => imported && lane.source_segment_id !== undefined && lane.source_lane_index !== undefined;
+  const opposite = oppositeLeftEdges(lanes, geometries, leftHand && imported ? "right" : "left");
   const lines = [];
   const shoulders = [];
+  let laneIds = []; // lanes the lines being added belong to
   const centre = (points, style) => {
     if (DOUBLE_STYLES.has(style)) {
       const half = (MARKING_SPEC[style].width + MARKING_SPEC[style].gap) / 2;
-      lines.push({ points, style, offset: half }, { points, style, offset: -half });
-    } else if (MARKING_SPEC[style]) lines.push({ points, style, offset: 0 });
+      lines.push({ points, style, offset: half, [LINE_LANES]: laneIds }, { points, style, offset: -half, [LINE_LANES]: laneIds });
+    } else if (MARKING_SPEC[style]) lines.push({ points, style, offset: MARKING_SPEC[style].inset ? (leftHand ? 1 : -1) * MARKING_SPEC[style].inset : 0, [LINE_LANES]: laneIds });
   };
   // An override on part (`piece`) of one of a lane's edges (`edge`); list runs are by centreline station, mapped to the
   // edge through the nearest edge point and clipped to the piece.
@@ -273,18 +332,43 @@ export function planLaneMarkings(map, geometries) {
       if (s1 > s0 + 1e-6) centre(slicePolyline(edge, s0, s1), run.style);
     }
   };
+  // An imported lane: the line toward its left neighbour, the centre line where an opposite lane touches, the roadway edges.
+  const importedLines = (lane, geometry) => {
+    // lane_markings=no in the map: no lane or centre lines; the edge lines stay.
+    const near = neighbours.get(lane.id) ?? {}, length = polylineLength(geometry.center), bare = unmarkedWays?.has(lane.source_way_id);
+    const [innerSide, outerSide] = leftHand ? ["right", "left"] : ["left", "right"];
+    if (near.left && !bare) {
+      laneIds = [lane.id, near.left];
+      paint(lane.left_marking ?? laneLineMarking(rules, lane, byId.get(near.left), tails, length), geometry.left, geometry.left, geometry);
+    }
+    if (!near[innerSide]) for (const run of runs(geometry[innerSide], opposite.get(lane.id))) {
+      const other = run.label === null ? null : byId.get(run.label);
+      laneIds = other ? [lane.id, other.id] : [lane.id];
+      if (!other) paint(edgeMarking(rules, lane, medians.has(lane.id)), run.points, geometry[innerSide], geometry);
+      else if (lane.id < other.id && !bare) paint(centreMarking(rules, lane, other, tails, length, Math.max(lane.source_lane_count ?? 1, other.source_lane_count ?? 1), roadWidth(lane, other, geometries)), run.points, geometry[innerSide], geometry);
+    }
+    laneIds = [lane.id];
+    if (!near[outerSide]) {
+      paint(edgeMarking(rules, lane, false), geometry[outerSide], geometry[outerSide], geometry);
+      if (lane.shoulder_right_m > 0) shoulders.push({ laneId: lane.id, width: lane.shoulder_right_m });
+    }
+  };
   for (const lane of lanes) {
     const geometry = geometries.get(lane.id);
+    laneIds = [lane.id];
+    if (isImported(lane)) { importedLines(lane, geometry); continue; }
     // Left edge: centre line where an opposite lane shares it (painted once, by the lower id), a lane line toward a
     // same-direction neighbour, otherwise the roadway edge.
     if (lane.adjacent_left_id && byId.has(lane.adjacent_left_id)) {
+      laneIds = [lane.id, lane.adjacent_left_id];
       if (lane.left_marking !== undefined) paint(lane.left_marking, geometry.left, geometry.left, geometry);
-      else lines.push({ points: geometry.left, style: "lane_dashed", offset: 0 });
+      else lines.push({ points: geometry.left, style: "lane_dashed", offset: 0, [LINE_LANES]: laneIds });
     } else {
       for (const run of runs(geometry.left, opposite.get(lane.id))) {
+        laneIds = run.label === null ? [lane.id] : [lane.id, run.label];
         if (run.label === null) {
           if (lane.left_marking !== undefined) paint(lane.left_marking, run.points, geometry.left, geometry);
-          else lines.push({ points: run.points, style: "edge", offset: 0 });
+          else lines.push({ points: run.points, style: "edge", offset: 0, [LINE_LANES]: laneIds });
           continue;
         }
         const other = byId.get(run.label);
@@ -312,9 +396,10 @@ export function planLaneMarkings(map, geometries) {
     }
     // Right edge: shared with a same-direction neighbour (painted from its side), otherwise the roadway edge, with
     // the shoulder beyond it when the lane has one.
+    laneIds = [lane.id];
     if (lane.adjacent_right_id && byId.has(lane.adjacent_right_id)) continue;
     if (lane.right_marking !== undefined) paint(lane.right_marking, geometry.right, geometry.right, geometry);
-    else lines.push({ points: geometry.right, style: "edge", offset: 0 });
+    else lines.push({ points: geometry.right, style: "edge", offset: 0, [LINE_LANES]: laneIds });
     if (lane.shoulder_right_m > 0) shoulders.push({ laneId: lane.id, width: lane.shoulder_right_m });
   }
   return { lines, shoulders };

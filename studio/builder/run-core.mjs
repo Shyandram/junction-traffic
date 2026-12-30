@@ -19,11 +19,12 @@ function sha256File(path) {
   });
 }
 
-export async function runCore({ packageDir, replayPath, timeoutMs = 10 * 60_000 }) {
+export async function runCore({ packageDir, replayPath, flags = [], timeoutMs = 10 * 60_000 }) {
   const cli = coreCli();
   if (!cli) return { ok: false, engine: "cpp", error: "找不到 C++ 核心（環境變數 JUNCTION_CORE_CLI 沒有設定或檔案不存在）；自訂場景只用 C++ 核心執行，不退回 JS" };
   const args = [cli, packageDir];
   if (existsSync(join(packageDir, "actions.jsonl"))) args.push("--actions", join(packageDir, "actions.jsonl"));
+  args.push(...flags);
   const wrapper = (process.env.JUNCTION_LAB_WRAPPER ?? "").split(" ").filter(Boolean);
   // the wrapper may print its own summary on stdout, so the core writes the replay itself through the shell
   const quote = text => `'${String(text).replaceAll("'", "'\\''")}'`;

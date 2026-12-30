@@ -1,6 +1,8 @@
 // Helpers shared by every data source: agent normalization, interpolation and event labels.
+import { swing } from "../render/body-pose.js";
 import { angleLerp } from "../render/math.js";
 import { poseAlong, polylineLength } from "../render/geometry.js";
+import { longitudinalCrushBounds } from "../crush.js";
 
 export function speedOf(agent) {
   if (Number.isFinite(agent.speed_mps)) return Math.abs(agent.speed_mps);
@@ -18,29 +20,6 @@ function indicatorOf(agent) {
   const change = agent.lane_change;
   if (change?.direction) return change.direction;
   return null;
-}
-
-// Core lane changes name only the target lane: blink toward the side its centerline lies on, measured
-// against the target lane's own direction (the vehicle heading already turns into the change).
-export function signalLaneChanges(agents, map) {
-  if (!map?.lanes) return agents;
-  for (const agent of agents) {
-    if (agent.indicator || !agent.lane_change?.target_lane_id) continue;
-    const line = map.lanes.find(lane => lane.id === agent.lane_change.target_lane_id)?.centerline_m;
-    if (!line || line.length < 2) continue;
-    const [x, y] = agent.position_m;
-    let best = Infinity, side = 0;
-    for (let i = 0; i + 1 < line.length; i++) {
-      const [ax, ay] = line[i], [bx, by] = line[i + 1];
-      const dx = bx - ax, dy = by - ay, len2 = dx * dx + dy * dy || 1;
-      const t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / len2));
-      const px = ax + dx * t, py = ay + dy * t, d = Math.hypot(x - px, y - py);
-      if (d < best) { best = d; side = dx * (py - y) - dy * (px - x); }
-    }
-    // side = lane direction × (vehicle → lane): positive when the lane lies to the vehicle's left.
-    if (best > 0.15) agent.indicator = side > 0 ? "left" : "right";
-  }
-  return agents;
 }
 
 // Nose-up pitch from the climb between two frames, for replays that move bodies along sloped paths without pitch_rad.
@@ -61,16 +40,148 @@ function normalizeObject(object) {
     length_m: object.length_m ?? 0.6, width_m: object.width_m ?? 0.6, height_m: object.height_m ?? 0.4, speed: speedOf(object) };
 }
 
-function blendObjects(previous, next, alpha) {
+function guardrailTransform(prior, after, alpha) {
+  const angle = angleLerp(prior.yaw_rad, after.yaw_rad, alpha) - prior.yaw_rad;
+  const [x0, y0, z0] = prior.position_m;
+  const [x, y, z] = prior.position_m.map((value, axis) => value + (after.position_m[axis] - value) * alpha);
+  const c = Math.cos(angle), s = Math.sin(angle);
+  return ([px, py, pz]) => [x + c * (px - x0) - s * (py - y0), y + s * (px - x0) + c * (py - y0), z + (pz - z0)];
+}
+
+function quaternionProduct([w, x, y, z], [a, b, c, d]) {
+  return [w * a - x * b - y * c - z * d, w * b + x * a + y * d - z * c,
+    w * c - x * d + y * a + z * b, w * d + x * c - y * b + z * a];
+}
+
+function blendRigidMotion(prior, after, alpha, seconds) {
+  const valid = (v, count) => Array.isArray(v) && v.length === count && v.every(Number.isFinite);
+  const qa = prior?.orientation_wxyz, qb = after?.orientation_wxyz;
+  if (!valid(qa, 4) || !valid(qb, 4) || !valid(prior.center_m, 3) || !valid(after.center_m, 3)) return after;
+  const [cosine, ...vector] = quaternionProduct(qb, [qa[0], -qa[1], -qa[2], -qa[3]]);
+  const sine = Math.hypot(...vector);
+  const rateA = prior.angular_velocity_rad_s, rateB = after.angular_velocity_rad_s;
+  const velocity = valid(rateA, 3) && valid(rateB, 3) ? rateA.map((value, i) => (value + rateB[i]) / 2) : [0, 0, 0];
+  const speed = Math.hypot(...velocity);
+  const axis = sine > 1e-8 ? vector.map(value => value / sine) : speed > 1e-8 ? velocity.map(value => value / speed) : [0, 1, 0];
+  const angle = 2 * Math.atan2(sine, cosine);
+  const turn = 2 * Math.PI;
+  const estimated = seconds * axis.reduce((total, value, i) => total + value * velocity[i], 0);
+  const halfAngle = 0.5 * alpha * (angle + turn * Math.round((estimated - angle) / turn));
+  return {
+    ...after,
+    center_m: prior.center_m.map((value, i) => value + (after.center_m[i] - value) * alpha),
+    orientation_wxyz: quaternionProduct([Math.cos(halfAngle), ...axis.map(value => value * Math.sin(halfAngle))], qa),
+  };
+}
+
+function blendObjects(previous, next, alpha, seconds = 0, timeNs) {
   const before = new Map((previous ?? []).map(item => [item.id, item]));
+  const railTransforms = new Map();
   const out = [];
   for (const raw of next ?? []) {
     const after = normalizeObject(raw);
     if (!after) continue;
     const prior = normalizeObject(before.get(after.id));
     if (!prior) { out.push(after); continue; }
+    const deflection = prior.guardrail_deflection_m;
+    const nextDeflection = after.guardrail_deflection_m;
+    const plasticOffset = prior.guardrail_plastic_offset_m;
+    const nextPlasticOffset = after.guardrail_plastic_offset_m;
+    const oldProfile = prior.guardrail_profile, newProfile = after.guardrail_profile;
+    const advancingProfile = oldProfile && newProfile &&
+      oldProfile.stations_m.length === newProfile.stations_m.length &&
+      oldProfile.joined.every((value, index) => value === newProfile.joined[index]);
+    let transform;
+    const span = after.guardrail_span_id;
+    const oldUp = oldProfile?.panel_up_xyz, newUp = newProfile?.panel_up_xyz;
+    const up = oldUp?.length === 3 && newUp?.length === 3 ? oldUp.map((v, k) => v + (newUp[k] - v) * alpha) : null;
+    const upLength = up ? Math.hypot(...up) : 0;
+    const oldEnds = oldProfile?.end_panel_up_xyz, newEnds = newProfile?.end_panel_up_xyz;
+    const oldDirections = oldProfile?.station_panel_up_xyz, newDirections = newProfile?.station_panel_up_xyz;
+    if (advancingProfile && !oldProfile.flexible_span && !newProfile.flexible_span && !oldUp && !newUp &&
+        prior.guardrail_released && after.guardrail_released && prior.guardrail_span_id === span) {
+      // Use a common pivot for every section to retain both the bend and coincident seams during yaw.
+      const rootId = span || after.id;
+      if (!railTransforms.has(rootId)) {
+        const oldRoot = rootId === after.id ? prior : normalizeObject(before.get(rootId));
+        const newRoot = rootId === after.id ? after : normalizeObject(next.find(item => item.id === rootId));
+        if (oldRoot?.guardrail_released && newRoot?.guardrail_released &&
+            oldRoot.guardrail_span_id === span && newRoot.guardrail_span_id === span) {
+          railTransforms.set(rootId, guardrailTransform(oldRoot, newRoot, alpha));
+        }
+      }
+      transform = railTransforms.get(rootId);
+    }
+    const polePose = body => ({ center_m: body.position_m, orientation_wxyz: body.pole_orientation_wxyz,
+      angular_velocity_rad_s: body.pole_fall?.angular_velocity_rad_s });
+    const oldPost = prior.guardrail_post, newPost = after.guardrail_post;
+    const oldBase = oldPost?.collision_geometry?.base_m, newBase = newPost?.collision_geometry?.base_m;
+    const oldLean = oldPost?.collision_geometry?.lean_xy_per_m, newLean = newPost?.collision_geometry?.lean_xy_per_m;
+    const movingPost = Number.isFinite(oldPost?.weak_axis_deflection_m) && Number.isFinite(newPost?.weak_axis_deflection_m) &&
+      oldBase?.length === 3 && newBase?.length === 3 && oldPost.failed === newPost.failed && oldPost.stump_failed === newPost.stump_failed;
+    const clamps = after.pole_slipbase_clamps, oldClamps = prior.pole_slipbase_clamps;
+    const { friction_work_j: nextClampWork, hold_down_impulse_ns: nextClampImpulse, ...clampShape } = clamps ?? {};
+    const oldFall = prior.pole_fall, newFall = after.pole_fall;
+    const oldBend = oldFall?.bend, bend = newFall?.bend;
+    const oldGround = oldFall?.ground_compression, ground = newFall?.ground_compression;
+    const bendPoint = (a, b) => a.map((value, axis) => value + (b[axis] - value) * alpha);
     out.push({ ...(alpha < 0.5 ? prior : after),
-      position_m: prior.position_m.map((value, axis) => value + (after.position_m[axis] - value) * alpha),
+      ...(oldClamps && Array.isArray(clamps?.bolts) && {
+        pole_slipbase_clamps: {
+          ...clampShape,
+          bolts: clamps.bolts.map(bolt => {
+            const { exit_s, exit_time_ns, ...seat } = bolt;
+            return Number.isFinite(exit_time_ns) && timeNs < exit_time_ns ? seat : bolt;
+          }),
+          ...blendOptional({ friction_work_j: 0, hold_down_impulse_ns: 0, ...oldClamps },
+            { friction_work_j: nextClampWork, hold_down_impulse_ns: nextClampImpulse },
+            ["friction_work_j", "hold_down_impulse_ns"], alpha),
+        },
+      }),
+      ...(movingPost && { guardrail_post: {
+        ...(alpha < 0.5 ? oldPost : newPost),
+        ...blendOptional(oldPost, newPost, ["weak_axis_deflection_m", "strong_axis_deflection_m"], alpha),
+        collision_geometry: { ...newPost.collision_geometry,
+          ...(oldLean?.length === 2 && newLean?.length === 2 && {
+            lean_xy_per_m: oldLean.map((value, axis) => value + (newLean[axis] - value) * alpha),
+          }),
+          base_m: oldBase.map((value, axis) => value + (newBase[axis] - value) * alpha) },
+      } }),
+      ...(after.wheel_motion && { wheel_motion: blendRigidMotion(prior.wheel_motion, after.wheel_motion, alpha, seconds) }),
+      ...(prior.pole_orientation_wxyz && after.pole_orientation_wxyz && {
+        pole_orientation_wxyz: blendRigidMotion(polePose(prior), polePose(after), alpha, seconds).orientation_wxyz,
+      }),
+      ...((oldBend && bend || oldGround && ground) && { pole_fall: { ...(alpha < 0.5 ? oldFall : newFall),
+        ...(oldBend && bend && {
+          tip_position_m: bendPoint(oldFall.tip_position_m, newFall.tip_position_m),
+          bend: { ...bend, ...blendOptional(oldBend, bend, ["angle_rad", "permanent_angle_rad", "plastic_work_j"], alpha),
+            position_m: bendPoint(oldBend.position_m, bend.position_m) },
+        }),
+        ...(oldGround && ground && {
+          ground_compression: blendOptional(oldGround, ground, ["compression_m", "peak_compression_m", "damping_work_j"], alpha),
+        }),
+      } }),
+      ...(Number.isFinite(deflection) && Number.isFinite(nextDeflection) &&
+        { guardrail_deflection_m: deflection + (nextDeflection - deflection) * alpha }),
+      ...(Number.isFinite(plasticOffset) && Number.isFinite(nextPlasticOffset) &&
+        { guardrail_plastic_offset_m: plasticOffset + (nextPlasticOffset - plasticOffset) * alpha }),
+      ...(advancingProfile && { guardrail_profile: {
+        ...newProfile,
+        ...(upLength > 1e-8 && { panel_up_xyz: up.map(value => value / upLength) }),
+        ...(oldEnds && newEnds && { end_panel_up_xyz: newEnds.map((end, i) =>
+          end && oldEnds[i] ? end.map((value, axis) => oldEnds[i][axis] + (value - oldEnds[i][axis]) * alpha) : end) }),
+        ...(oldDirections && newDirections && { station_panel_up_xyz: newDirections.map((direction, i) =>
+          direction.map((value, axis) => oldDirections[i][axis] + (value - oldDirections[i][axis]) * alpha)) }),
+        ...(oldProfile.next_joint && newProfile.next_joint && { next_joint: { ...newProfile.next_joint,
+          ...blendOptional(oldProfile.next_joint, newProfile.next_joint,
+            ["rotation_rad", "permanent_rotation_rad", "elastic_moment_nm", "plastic_work_j"], alpha),
+        } }),
+        joined: oldProfile.joined,
+        stations_m: oldProfile.stations_m.map((station, i) => station.map((edge, j) =>
+          transform ? transform(edge) : edge.map((value, k) => value + (newProfile.stations_m[i][j][k] - value) * alpha))),
+      } }),
+      position_m: transform ? transform(prior.position_m) :
+        prior.position_m.map((value, axis) => value + (after.position_m[axis] - value) * alpha),
       yaw_rad: angleLerp(prior.yaw_rad, after.yaw_rad, alpha),
       pitch_rad: (prior.pitch_rad ?? 0) + ((after.pitch_rad ?? 0) - (prior.pitch_rad ?? 0)) * alpha,
       roll_rad: (prior.roll_rad ?? 0) + ((after.roll_rad ?? 0) - (prior.roll_rad ?? 0)) * alpha });
@@ -101,8 +212,241 @@ export function observedRefugeState(id, observation) {
     on: ids.filter(agent => !approaching.has(agent)), heading, waiting: row.waiting_agent_ids ?? [], ids };
 }
 
+// Named body joints (core-frame-adapter.js). Orientations take the shorter way round (normalised lerp). Only the pelvis' position
+// is lerped: every other joint keeps its offset in its parent segment's frame, so that limbs turning fast do not shorten between
+// frames. Parents come first, the trunk before the limbs (native/core/human_body.cpp: which segment each joint hangs from).
+const TRUNK = [["pelvis"], ["waist", "pelvis"], ["neck", "waist"], ["shoulder_l", "waist"], ["shoulder_r", "waist"], ["hip_l", "pelvis"], ["hip_r", "pelvis"]];
+const LIMBS = ["l", "r"].flatMap(side => [[`elbow_${side}`, `shoulder_${side}`], [`wrist_${side}`, `elbow_${side}`], [`knee_${side}`, `hip_${side}`], [`ankle_${side}`, `knee_${side}`]]);
+// Composed this way a limb can swing through a road that both frames have it above. What would go under is held at the lower of the
+// two frames, or at rest on the road if that is lower still, by turning it up about its joint: lengths stay. The radius is the
+// core's contact sphere there, for its 1.77 m person (human_body.cpp build()); `hand` reaches the drawn fingers' end.
+const JOINT_RADIUS = { waist: 0.11, neck: 0.06, shoulder: 0.05, elbow: 0.04, wrist: 0.03, hip: 0.08, knee: 0.06, ankle: 0.045, hand: 0.035 };
+const HAND_M = 0.17;  // wrist to the drawn fingertips: the core's 0.086 and 0.085 more of mesh (body-pose.test.mjs)
+const turned = ([w, x, y, z], [a, b, c]) => {
+  const tx = 2 * (y * c - z * b), ty = 2 * (z * a - x * c), tz = 2 * (x * b - y * a);
+  return [a + w * tx + y * tz - z * ty, b + w * ty + z * tx - x * tz, c + w * tz + x * ty - y * tx];
+};
+// The turn (w x y z) about `root` that lifts `end` to `floor`, in the vertical plane it is in (`toward` when it hangs straight
+// down and has none); null when it is high enough.
+function lift(root, end, floor, toward) {
+  if (end[2] >= floor - 1e-6) return null;
+  const v = end.map((value, axis) => value - root[axis]), length = Math.hypot(...v);
+  const [dx, dy] = Math.hypot(v[0], v[1]) > 1e-9 ? v : toward, flat = Math.hypot(dx, dy) || 1;
+  const rise = Math.max(-length, Math.min(length, floor - root[2])), wanted = Math.sqrt(length * length - rise * rise);
+  const [x, y, z, w] = swing(v, [dx / flat * wanted, dy / flat * wanted, rise]);
+  return [w, x, y, z];
+}
+
+// `road` is the ground under the body (null: an older recording that does not say).
+function blendJoints(a, b, alpha, road = null) {
+  const before = new Map(a.map(joint => [joint.name, joint])), after = new Map(b.map(joint => [joint.name, joint])), out = new Map();
+  const rest = name => road === null ? Infinity : road + JOINT_RADIUS[name];
+  const floorOf = name => Math.min((before.get(name) ?? after.get(name)).position_m[2], after.get(name).position_m[2], rest(name.replace(/_[lr]$/, "")));
+  const compose = ([name, parent]) => {
+    const now = after.get(name), prior = before.get(name) ?? now;
+    const sign = prior.quaternion.reduce((sum, value, k) => sum + value * now.quaternion[k], 0) < 0 ? -1 : 1;
+    const q = prior.quaternion.map((value, k) => value + (sign * now.quaternion[k] - value) * alpha), norm = Math.hypot(...q) || 1;
+    const offset = (joint, from) => turned([from.quaternion[0], ...from.quaternion.slice(1).map(v => -v)], joint.position_m.map((value, axis) => value - from.position_m[axis]));
+    let position_m;
+    if (parent) {
+      const x = offset(prior, before.get(parent) ?? after.get(parent)), y = offset(now, after.get(parent)), root = out.get(parent);
+      position_m = turned(root.quaternion, x.map((value, axis) => value + (y[axis] - value) * alpha)).map((value, axis) => root.position_m[axis] + value);
+    } else position_m = prior.position_m.map((value, axis) => value + (now.position_m[axis] - value) * alpha);
+    out.set(name, { name, quaternion: q.map(value => value / norm), position_m });
+  };
+  // The joints of one rigid segment (chest, pelvis) turn about `name` together, so that the spans between them stay.
+  const holdSegment = (name, ends) => {
+    const root = out.get(name);
+    for (let pass = 0; pass < 32; pass++) {
+      const under = ends.map(end => [floorOf(end) - out.get(end).position_m[2], end]).sort((p, q) => q[0] - p[0])[0];
+      const turn = lift(root.position_m, out.get(under[1]).position_m, floorOf(under[1]), turned(root.quaternion, [1, 0, 0]));
+      if (!turn) return;
+      for (const end of ends) {
+        const joint = out.get(end);
+        joint.position_m = turned(turn, joint.position_m.map((value, axis) => value - root.position_m[axis])).map((value, axis) => value + root.position_m[axis]);
+      }
+      root.quaternion = quaternionProduct(turn, root.quaternion);
+    }
+  };
+  TRUNK.slice(0, 2).forEach(compose);
+  holdSegment("pelvis", ["waist"]);
+  TRUNK.slice(2).forEach(compose);
+  holdSegment("waist", ["neck", "shoulder_l", "shoulder_r"]);
+  holdSegment("pelvis", ["hip_l", "hip_r"]);
+  for (const [name, parent] of LIMBS) {
+    compose([name, parent]);
+    const root = out.get(parent), joint = out.get(name), turn = lift(root.position_m, joint.position_m, floorOf(name), turned(root.quaternion, [1, 0, 0]));
+    if (turn) joint.position_m = turned(turn, joint.position_m.map((value, axis) => value - root.position_m[axis])).map((value, axis) => value + root.position_m[axis]);
+    if (!name.startsWith("wrist")) continue;
+    // The hand has no joint beyond the wrist: its own turn keeps the fingers' end up.
+    const tip = row => turned(row.quaternion, [0, 0, -HAND_M]).map((value, axis) => value + row.position_m[axis]);
+    const floor = Math.min(tip(before.get(name) ?? after.get(name))[2], tip(after.get(name))[2], rest("hand"));
+    const hand = lift(joint.position_m, tip(joint), floor, turned(root.quaternion, [1, 0, 0]));
+    if (hand) joint.quaternion = quaternionProduct(hand, joint.quaternion);
+  }
+  return b.map(joint => out.get(joint.name));
+}
+
+// yaw, pitch (nose up positive), roll of the renderer's Rz(yaw) Ry(-pitch) Rx(roll), blended the shorter way round.
+function blendAttitude(a, b, alpha) {
+  const quat = ({ yaw_rad: yaw = 0, pitch_rad: pitch = 0, roll_rad: roll = 0 }) => {
+    const [cy, sy, cp, sp, cr, sr] = [yaw / 2, -pitch / 2, roll / 2].flatMap(half => [Math.cos(half), Math.sin(half)]);
+    return [cy * cp * cr + sy * sp * sr, cy * cp * sr - sy * sp * cr, cy * sp * cr + sy * cp * sr, sy * cp * cr - cy * sp * sr];  // w x y z
+  };
+  const p = quat(a), n = quat(b), sign = p.reduce((sum, value, k) => sum + value * n[k], 0) < 0 ? -1 : 1;
+  const q = p.map((value, k) => value + (sign * n[k] - value) * alpha), length = Math.hypot(...q) || 1;
+  const [w, x, y, z] = q.map(value => value / length);
+  return { yaw_rad: Math.atan2(2 * (x * y + w * z), 1 - 2 * (y * y + z * z)), pitch_rad: Math.asin(Math.max(-1, Math.min(1, 2 * (x * z - w * y)))),
+    roll_rad: Math.atan2(2 * (y * z + w * x), 1 - 2 * (x * x + y * y)) };
+}
+
+// A tumbling body crosses +-pi: go the short way only then, so every other pair blends as before.
+function lerpRoll(a, b, alpha) {
+  return a + (Math.abs(b - a) > Math.PI ? b - a - 2 * Math.PI * Math.sign(b - a) : b - a) * alpha;
+}
+
+function blendOptional(a, b, fields, alpha) {
+  return Object.fromEntries(fields.filter(field =>
+    Number.isFinite(a[field]) && Number.isFinite(b[field])).map(field => [field, a[field] + (b[field] - a[field]) * alpha]));
+}
+
+function interpolateTreadPatch(a, b, alpha) {
+  const valid = p => p?.normal?.length === 3 && Array.isArray(p.normal) && p.normal.every(Number.isFinite) &&
+    Number.isFinite(p.plane_m) && Number.isFinite(p.compression_m) && p.compression_m > 0;
+  a = valid(a) ? a : null;
+  b = valid(b) ? b : null;
+  const compatible = a && b && a.normal.reduce((dot, value, axis) => dot + value * b.normal[axis], 0) > 0.5;
+  if (compatible) {
+    const direction = a.normal.map((value, axis) => value + (b.normal[axis] - value) * alpha);
+    const length = Math.hypot(...direction);
+    return { normal: direction.map(value => value / length),
+      ...blendOptional(a, b, ["plane_m", "compression_m"], alpha) };
+  }
+  const patch = a && b ? (alpha < 0.5 ? a : b) : a ?? b;
+  if (!patch) return null;
+  const weight = a && b ? Math.abs(1 - 2 * alpha) : a ? 1 - alpha : alpha;
+  return weight > 0 ? { ...patch, plane_m: patch.plane_m - (1 - weight) * patch.compression_m,
+    compression_m: weight * patch.compression_m } : null;
+}
+
+function interpolateSuspensionGeometry(prior, after, alpha, timeNs) {
+  const selected = alpha < 0.5 ? prior : after;
+  if (!selected || prior?.wheels?.length !== 4 || after?.wheels?.length !== 4 ||
+      prior.wheel_diameter_m !== after.wheel_diameter_m || prior.wheel_width_m !== after.wheel_width_m ||
+      prior.wheel_rim_radius_m !== after.wheel_rim_radius_m) return selected;
+  return {
+    ...selected,
+    wheels: selected.wheels.map((wheel, corner) => {
+      const a = prior.wheels[corner], b = after.wheels[corner];
+      if (!a?.offset_m || !b?.offset_m) return wheel;
+      const patch = interpolateTreadPatch(a.beam_tread_patch, b.beam_tread_patch, alpha);
+      const roadSupport = Number.isFinite(b.road_support?.last_transition_time_ns) &&
+        timeNs < b.road_support.last_transition_time_ns ? a.road_support : b.road_support ?? a.road_support;
+      return {
+        ...blendOptional(a, b, ["vertical_rate_mps", "tyre_compression_m", "suspension_travel_m", "spin_angle_rad", "spin_rate_rad_s"], alpha),
+        ...(patch ? { beam_tread_patch: patch } : {}),
+        ...(roadSupport && { road_support: roadSupport }),
+        offset_m: a.offset_m.map((value, axis) => value + (b.offset_m[axis] - value) * alpha),
+        yaw_offset_rad: angleLerp(a.yaw_offset_rad, b.yaw_offset_rad, alpha),
+      };
+    }),
+  };
+}
+
+function interpolateArticulation(before, after, alpha) {
+  if (!before || !after) return after ?? before;
+  const blendPoint = (a, b) => a.map((value, axis) => value + (b[axis] - value) * alpha);
+  const interpolate = (a, b) => ({
+    ...b,
+    position_m: blendPoint(a.position_m, b.position_m),
+    ...(a.velocity_mps?.length === 3 && b.velocity_mps?.length === 3 && {
+      velocity_mps: blendPoint(a.velocity_mps, b.velocity_mps),
+    }),
+    yaw_rad: angleLerp(a.yaw_rad, b.yaw_rad, alpha),
+    ...blendOptional(a, b, ["suspension_heave_m", "suspension_heave_rate_mps", "pitch_rad", "pitch_rate_rad_s", "road_bank_rad"], alpha),
+    ...(a.pitch_pivot_m?.length === 3 && b.pitch_pivot_m?.length === 3 && {
+      pitch_pivot_m: blendPoint(a.pitch_pivot_m, b.pitch_pivot_m),
+    }),
+    ...(Number.isFinite(a.roll_rad) && Number.isFinite(b.roll_rad) && { roll_rad: angleLerp(a.roll_rad, b.roll_rad, alpha) }),
+    ...(Number.isFinite(a.roll_rate_rad_s) && Number.isFinite(b.roll_rate_rad_s) && {
+      roll_rate_rad_s: a.roll_rate_rad_s + (b.roll_rate_rad_s - a.roll_rate_rad_s) * alpha,
+    }),
+    ...(Number.isFinite(a.axle_roll_rad) && Number.isFinite(b.axle_roll_rad) && { axle_roll_rad: angleLerp(a.axle_roll_rad, b.axle_roll_rad, alpha) }),
+    ...(a.roll_phase && b.roll_phase && {
+      roll_phase: alpha < 0.5 ? a.roll_phase : b.roll_phase,
+      roll_over_center: alpha < 0.5 ? a.roll_over_center : b.roll_over_center,
+    }),
+    ...(a.roll_axis_offset_m?.length === 2 && b.roll_axis_offset_m?.length === 2 && {
+      roll_axis_offset_m: blendPoint(a.roll_axis_offset_m, b.roll_axis_offset_m),
+    }),
+    ...(a.axle_roll_offset_m?.length === 2 && b.axle_roll_offset_m?.length === 2 && {
+      axle_roll_offset_m: blendPoint(a.axle_roll_offset_m, b.axle_roll_offset_m),
+    }),
+    ...(a.axle_wheel_loads_n?.length === 2 && b.axle_wheel_loads_n?.length === 2 && {
+      axle_wheel_loads_n: a.axle_wheel_loads_n.map((value, i) => value + (b.axle_wheel_loads_n[i] - value) * alpha),
+    }),
+    ...(a.drive_axles?.length === 2 && b.drive_axles?.length === 2 && {
+      drive_axles: b.drive_axles.map((next, i) => ({
+        ...next, ...blendOptional(a.drive_axles[i], next, ["offset_m", "load_n", "slip_rad"], alpha),
+      })),
+    }),
+    ...(a.tandem_axles?.length === 2 && b.tandem_axles?.length === 2 && {
+      tandem_axles: b.tandem_axles.map((next, i) => {
+        const previous = a.tandem_axles[i];
+        return { ...next, ...blendOptional(previous, next, ["offset_m", "road_height_m", "suspension_offset_m",
+          "axle_elevation_m", "axle_vertical_speed_mps", "suspension_force_n", "axle_roll_rate_rad_s"], alpha),
+          ...(Number.isFinite(previous.axle_roll_rad) && Number.isFinite(next.axle_roll_rad) && {
+            axle_roll_rad: angleLerp(previous.axle_roll_rad, next.axle_roll_rad, alpha),
+          }),
+          ...((previous.tyre_edge_contacts || next.tyre_edge_contacts) && {
+            tyre_edge_contacts: (alpha < 0.5 ? previous : next).tyre_edge_contacts,
+          }),
+          ...(previous.tread_offsets_m?.length === 2 && next.tread_offsets_m?.length === 2 && {
+            tread_offsets_m: blendPoint(previous.tread_offsets_m, next.tread_offsets_m),
+          }),
+          ...(previous.wheel_loads_n?.length === 2 && next.wheel_loads_n?.length === 2 && {
+            wheel_loads_n: blendPoint(previous.wheel_loads_n, next.wheel_loads_n),
+          }) };
+      }),
+    }),
+  });
+  const tractor = interpolate(before.tractor, after.tractor);
+  const trailer = interpolate(before.trailer, after.trailer);
+  const sample = alpha < 0.5 ? before : after;
+  const stop = sample.hitch_stop;
+  const hitch = before.hitch && after.hitch ? {
+    ...blendOptional(before.hitch, after.hitch, ["vertical_force_n", "roll_moment_nm"], alpha),
+    ...(sample.hitch?.roll_coupling && {
+      roll_coupling: sample.hitch.roll_coupling,
+      roll_moment_nm: sample.hitch.roll_moment_nm,
+    }),
+    tractor_point_m: blendPoint(before.hitch.tractor_point_m, after.hitch.tractor_point_m),
+    trailer_point_m: blendPoint(before.hitch.trailer_point_m, after.hitch.trailer_point_m),
+    tractor_velocity_mps: blendPoint(before.hitch.tractor_velocity_mps, after.hitch.tractor_velocity_mps),
+    trailer_velocity_mps: blendPoint(before.hitch.trailer_velocity_mps, after.hitch.trailer_velocity_mps),
+  } : after.hitch ?? before.hitch;
+  const difference = trailer.yaw_rad - tractor.yaw_rad;
+  const angle = Math.atan2(Math.sin(difference), Math.cos(difference));
+  const cushion = stop?.cushion;
+  const compression = cushion ? Math.max(0, Math.abs(angle) - cushion.engagement_angle_rad) : 0;
+  const firstCushion = before.hitch_stop?.cushion, secondCushion = after.hitch_stop?.cushion;
+  let loadedFraction = alpha;
+  if (firstCushion?.compression_rad === 0 && secondCushion?.compression_rad > 0) {
+    loadedFraction = Math.min(1, compression / secondCushion.compression_rad);
+  } else if (secondCushion?.compression_rad === 0 && firstCushion?.compression_rad > 0) {
+    loadedFraction = 1 - Math.min(1, compression / firstCushion.compression_rad);
+  }
+  const moment = firstCushion && secondCushion
+    ? blendOptional(firstCushion, secondCushion, ["resisting_moment_nm"], loadedFraction).resisting_moment_nm
+    : cushion?.resisting_moment_nm;
+  return { tractor, trailer, ...(hitch && { hitch }),
+    ...(sample.road_plane && { road_plane: sample.road_plane }),
+    ...(stop && { hitch_stop: { ...stop, angle_rad: angle, ...(cushion && { cushion: { ...cushion,
+      compression_rad: compression, resisting_moment_nm: compression > 0 ? moment : 0 } }) } }) };
+}
+
 // Blend two observations. Agents present in only one frame are shown from that frame.
-export function interpolateObservation(previous, next, alpha, stepSeconds = 0.1) {
+export function interpolateObservation(previous, next, alpha, stepSeconds = 0.1, shorteningTimes) {
   if (!previous || alpha >= 1) return finalize(next, previous, stepSeconds);
   if (!next || alpha <= 0) return finalize(previous, null, stepSeconds, next);
   const before = new Map();
@@ -111,30 +455,53 @@ export function interpolateObservation(previous, next, alpha, stepSeconds = 0.1)
     if (agent) before.set(agent.id, agent);
   }
   const agents = [];
+  const timeNs = lerpTime(previous, next, alpha);
   for (const raw of next.agents ?? []) {
     const after = normalizeAgent(raw);
     if (!after) continue;
     const prior = before.get(after.id);
     if (!prior || Math.hypot(after.position_m[0] - prior.position_m[0], after.position_m[1] - prior.position_m[1]) > 30) {
-      agents.push(after);
+      // A rider the core has just thrown goes over from the seat of the motorcycle as it was a frame ago (render/body-pose.js).
+      const bike = !prior && after.joints && before.get(after.source_vehicle_id);
+      agents.push(bike ? { ...after, handover: { alpha, prior: bike } } : after);
       continue;
     }
     const pick = alpha < 0.5 ? prior : after;
+    const crushTime = shorteningTimes?.get(after.id) ?? next.time_ns;
+    const crushShape = timeNs >= crushTime ? after : prior;
+    const timedCrush = shorteningTimes !== undefined &&
+      (prior.localized_crush_m || after.localized_crush_m || prior.height_localized_crush_m || after.height_localized_crush_m ||
+        longitudinalCrushBounds(prior) || longitudinalCrushBounds(after));
     const speed = prior.speed + (after.speed - prior.speed) * alpha;
     const climb = climbPitch(prior, after);
     agents.push({
       ...pick,
+      ...(timedCrush && { body_bounds_m: crushShape.body_bounds_m, crush_contact_spans_m: crushShape.crush_contact_spans_m,
+        localized_crush_m: crushShape.localized_crush_m, height_localized_crush_m: crushShape.height_localized_crush_m }),
+      ...blendOptional(prior, after, ["suspension_heave_m", "suspension_heave_rate_mps"], alpha),
+      ...(prior.joints && after.joints && { joints: blendJoints(prior.joints, after.joints, alpha, after.ragdoll?.ground_z_m ?? after.ground_z_m ?? null) }),
+      // Likewise a walker whom the core's joints have just taken over.
+      ...(!prior.joints && after.joints && { joints: after.joints, handover: { alpha, prior } }),
+      ...(pick.suspension_geometry && {
+        suspension_geometry: interpolateSuspensionGeometry(prior.suspension_geometry, after.suspension_geometry, alpha, timeNs),
+      }),
+      ...(after.articulation || prior.articulation ?
+        { articulation: interpolateArticulation(prior.articulation, after.articulation, alpha) } : {}),
       position_m: prior.position_m.map((value, axis) => value + (after.position_m[axis] - value) * alpha),
       yaw_rad: angleLerp(prior.yaw_rad, after.yaw_rad, alpha),
       pitch_rad: climb ?? (prior.pitch_rad ?? 0) + ((after.pitch_rad ?? 0) - (prior.pitch_rad ?? 0)) * alpha,
-      roll_rad: (prior.roll_rad ?? 0) + ((after.roll_rad ?? 0) - (prior.roll_rad ?? 0)) * alpha,
+      roll_rad: lerpRoll(prior.roll_rad ?? 0, after.roll_rad ?? 0, alpha),
+      // A motorcycle that has lost its rider falls about all three axes at once: between frames its attitude turns as one quaternion.
+      ...((prior.bike_body || after.bike_body) && blendAttitude(prior, after, alpha)),
       speed,
       brake: after.brake ?? (prior.speed - after.speed > 0.08 * stepSeconds * 10),
     });
   }
   const base = alpha < 0.5 ? previous : next;
-  return { ...base, agents, objects: blendObjects(previous.physics_objects, next.physics_objects, alpha),
-    tick: next.tick, time_ns: lerpTime(previous, next, alpha) };
+  const objectStepSeconds = (next.time_ns - previous.time_ns) * 1e-9;
+  return { ...base, agents, objects: blendObjects(previous.physics_objects, next.physics_objects, alpha,
+    objectStepSeconds > 0 ? objectStepSeconds : stepSeconds, timeNs),
+    tick: next.tick, time_ns: timeNs };
 }
 
 function lerpTime(previous, next, alpha) {
@@ -160,7 +527,37 @@ function finalize(observation, previous, stepSeconds, following = null) {
   return { ...observation, agents, objects: blendObjects(null, observation.physics_objects, 1) };
 }
 
-const MANEUVER_LABELS = {
+// Everything with a body that is drawn: the agents, and the loose objects as further ones.
+export function bodiesOf(observation) {
+  const objects = observation?.objects ?? [];
+  if (!objects.length) return observation?.agents ?? [];
+  return [...(observation.agents ?? []), ...objects.map(object => ({
+    ...object, id: `object:${object.id}`, objectId: object.id, objectKind: object.physics_object_kind ?? object.kind ?? "debris",
+    type: ["guardrail", "pole"].includes(object.physics_object_kind) ? object.physics_object_kind : object.physics_object_kind === "obstruction" ? "obstacle"
+      : /wheel/i.test(object.source_component_id ?? "") ? "wheel_object" : "debris",
+  }))];
+}
+
+// Tow bar ends: rear of the tow truck to the front of the wreck it pulls.
+export function towLinks(observation) {
+  const agents = observation.agents ?? [];
+  const links = [];
+  for (const wreck of agents) {
+    if (!wreck.tow_vehicle_id) continue;
+    const tow = agents.find(agent => agent.id === wreck.tow_vehicle_id);
+    if (!tow) continue;
+    const end = (agent, sign) => [agent.position_m[0] + Math.cos(agent.yaw_rad) * agent.length_m / 2 * sign,
+      agent.position_m[1] + Math.sin(agent.yaw_rad) * agent.length_m / 2 * sign, agent.position_m[2]];
+    const towRear = end(tow, -1);
+    // Pick the wreck end nearer the truck (it may be pulled backwards).
+    const front = end(wreck, 1), rear = end(wreck, -1);
+    const near = Math.hypot(front[0] - towRear[0], front[1] - towRear[1]) <= Math.hypot(rear[0] - towRear[0], rear[1] - towRear[1]) ? front : rear;
+    links.push([towRear, near]);
+  }
+  return links;
+}
+
+export const MANEUVER_LABELS = {
   swerve: "閃車", filter: "側向通過", pass_oncoming: "會車通過", yield_oncoming: "會車讓行", pull_over: "靠邊避讓", return: "回到車道",
 };
 const CONTACT_KINDS = { rear_end: "追撞", head_on: "對撞", side: "側撞", pedestrian: "撞及行人", object: "撞及障礙" };
@@ -212,7 +609,7 @@ export const RAIL_PHASES = { open: "開放", warning: "警報", occupied: "列�
 export const INCIDENT_KINDS = { landslide: "地滑", debris: "落石", collapse: "路基流失", flood: "淹水", subsidence: "下陷",
   bridge_failure: "橋面損壞", other: "其他" };
 export const PATCH_KINDS = { oil: "油污", water: "積水", other: "其他" };
-export const OBJECT_KINDS = { detached_component: "脫落零件", debris: "散落物", obstruction: "障礙物" };
+export const OBJECT_KINDS = { detached_component: "脫落零件", debris: "散落物", obstruction: "障礙物", guardrail: "護欄", pole: "路桿" };
 export const COMPONENT_STATES = { detached: "脫落", failed: "失效", impaired: "受損", intact: "正常" };
 export const EFFECT_LABELS = { reported: "通報", restricted: "限速", closed: "封閉" };
 export const WAIT_LABELS = {
@@ -220,16 +617,22 @@ export const WAIT_LABELS = {
   oncoming: "對向", pedestrian: "行人", junction_alternation: "交互放行等待",
   rail_crossing: "平交道", downstream_queue: "下游回堵", road_incident: "道路事故", closure: "封路", turn_restriction: "時段轉向管制",
   road_failure: "道路損壞暫留",
-  single_lane_yield: "窄路讓行", single_lane_control: "單線管制等待", police: "員警指揮", vehicle_disabled: "已失能", disabled_vehicle: "事故車阻擋",
+  single_lane_yield: "窄路讓行", single_lane_control: "單線管制等待", police: "員警指揮", vehicle_disabled: "已失能", waiting_for_recovery: "等待拖吊或救援（不顯示救援車輛）", disabled_vehicle: "事故車阻擋",
   road_object: "路面物體阻擋", pedestrian_crossing: "行人穿越", roadside_stop: "路邊停車", conflict: "衝突區佔用", path_conflict: "分岔路徑讓行",
   crosswalk_entry: "路緣等候穿越", refuge_full: "庇護島已滿", vehicle_failure: "故障減速停靠",
   waiting_area_full: "待轉區已滿", waiting_area_stop: "前往待轉位置", waiting_area_blocked: "待轉區受阻", waiting_area_transfer_blocked: "待轉區內跨列受阻",
   right_turn_on_red_stop: "紅燈右轉前停妥",
   transit_stop: "公車到站服務",
+  merge_queue: "匯入點被占用", all_way_stop: "全向停車再開", junction_stop: "路口停車再開", queue_start_response: "起步反應",
+  motorcycle_seam_clearance: "等縫隙淨空", required_lane_change: "等換道", lane_change_target: "等目標車道", boundary_queue: "出口排隊",
+  // --driven: why the car, due, is not on the road yet.
+  entry_queue: "入口前還有車排隊", entry_occupied: "入口被占住", entry_no_room_to_stop: "入口前方太近，來車速進不去",
+  entry_speed_limit: "入口速限低於進場車速", entry_in_path: "有車的路徑正通過入口", entry_gap: "有車正要用這個空檔",
+  entry_cuts_off: "上游來車煞不住", entry_merge_reserved: "匯入區被占用",
 };
 export const RIDER_ROLES = { operator: "騎士", passenger: "乘客" };
 // rider_outcome events and agents[].rider_outcome: what happened to a motorcycle rider in a crash.
-export const RIDER_OUTCOMES = { stayed: "留在車上", fell_with_bike: "連車倒地滑行", thrown_over: "拋飛越過", thrown_aside: "彈出落在路側" };
+export const RIDER_OUTCOMES = { stayed: "留在車上", fell_with_bike: "連車倒地滑行", thrown_over: "拋飛越過", thrown_aside: "彈出落在路側", separating: "離開座位中", left_behind: "騎士落後" };
 const IMPACT_SIDES = { front: "正面", side: "側面", rear: "後方" };
 export const SENSOR_STATUS = { mount_damaged: "支架受損", mount_unavailable: "無法取樣" };
 // agents[].vehicle_failure.state (research/corridor-emergency-pullovers.mjs, corridor-world.mjs).
@@ -252,8 +655,21 @@ const WAITING_AREA_EVENT_LABELS = {
 };
 const uniqueIds = ids => [...new Set(ids.filter(id => typeof id === "string" && id))];
 
+function guardrailEventTime(timeNs) {
+  return Number.isFinite(timeNs) ? `　場景時間 ${(timeNs / 1e6).toFixed(3)} ms` : "";
+}
+
 // Map core and sandbox events to a short, typed record for the event panel and 3D markers.
-export function describeEvent(event) {
+// Events that only need a name.
+const PLAIN_EVENTS = {
+  seam_filter_start: "機車開始鑽車縫", seam_filter_retreat: "機車退出車縫", seam_filter_clear: "機車鑽過車縫",
+  filter_start: "機車開始從旁超前", filter_end: "機車回到車道中間", filter_pass: "機車超過一輛車",
+  gap_intrusion: "車距短於安全距離", yellow_decision: "黃燈時決定停或走", pedestrian_wait_vehicle: "行人等車通過",
+  pedestrian_wait_gap: "行人等空檔", pedestrian_step_off: "行人走下人行道", tolerated_touch: "輕微擦碰（不算事故）",
+  junction_alternation: "路口輪流通行", merge_standoff: "匯入僵持",
+};
+
+export function describeEvent(event, scene) {
   // Everyone the event names, so clicking it can select any of them (first is the subject).
   const ids = uniqueIds([...(event.agent_ids ?? []), event.agent_id,
     event.object_id ? `object:${event.object_id}` : null, event.tow_vehicle_id, event.priority_agent_id,
@@ -277,23 +693,88 @@ export function describeEvent(event) {
       detail: [...ids, event.waiting_area_id, event.channel_id, slot, target, ...movementIds].filter(Boolean).join("・"), important: true };
   }
   if (event.type === "live_control") {
-    const names = { demand: "車流", weather: "天氣", signals: "號誌時相", speed_limits: "速限", lane_types: "車種限制", clear_traffic: "清除車流" };
+    const names = { demand: "車流", weather: "天氣", signals: "號誌時相", speed_limits: "速限", lane_types: "車種限制", clear_traffic: "清除車流", lane_closures: "車道封閉" };
     return { ...base, category: "control", label: `你改了${names[event.reason] ?? "設定"}`, detail: "", important: false };
   }
   switch (event.type) {
     case "contact": {
+      const poles = scene?.manifest?.closed_loop?.crash_physics?.breakaway_poles;
+      const poleContact = ["breakaway_pole", "fallen_pole", "anchored_pole"].includes(event.source);
+      const guardrailContact = ["guardrail_post", "released_guardrail_beam", "supported_guardrail_beam"].includes(event.source);
+      const looseWheel = guardrailContact && event.contact_parts?.[1] === "loose_wheel" ? event.agent_ids?.[1] : null;
+      const railObject = event.guardrail_post_contact || looseWheel ? event.agent_ids?.[0] : null;
+      const objectContact = poleContact || railObject;
+      const targets = objectContact ? uniqueIds(ids.map(id => {
+        const object = id === railObject || id === looseWheel || (poleContact && (id === event.object_id || (poles && Object.hasOwn(poles, id))));
+        return object && !id.startsWith("object:") ? `object:${id}` : id;
+      })) : ids;
+      const names = objectContact ? targets.map(id => id.replace(/^object:/, "")) : ids;
       // Physics contacts carry crush per participant; show the deepest one.
       const damage = (event.damage ?? []).filter(Boolean);
       const crush = damage.reduce((worst, item) => item.crush_m > (worst?.crush_m ?? 0) ? item : worst, null);
       const zone = { front: "車頭", rear: "車尾", left: "左側", right: "右側" }[crush?.zone];
       const deltaV = damage.reduce((max, item) => Math.max(max, item.delta_v_mps ?? 0), 0);
       const severity = SEVERITY[event.severity];
-      return { ...base, category: "collision", label: `${CONTACT_KINDS[event.kind] ?? "碰撞"}${severity ? `・${severity}` : ""}`
+      const rail = event.guardrail_deflection;
+      const pulse = event.contact_pulse;
+      const shortenings = Array.isArray(pulse?.permanent_shortening_m) ? pulse.permanent_shortening_m.flatMap((depth, side) => {
+        const id = event.agent_ids?.[side];
+        return id && Number.isFinite(depth) && depth > 0 ? [`${id} ${(depth * 100).toFixed(1)} cm`] : [];
+      }) : [];
+      const dynamicRail = rail?.model === "dynamic";
+      const railEnd = { unloaded: "正常卸載", rail_end: "離開欄端", support_failure: "支承失效", interrupted: "接觸中斷" }[rail?.end_reason];
+      const vertical = event.normal_xyz?.[2] * event.normal_impulse_ns;
+      const railPart = guardrailContact ? {
+        front_left_wheel: "左前輪", front_right_wheel: "右前輪",
+        rear_left_wheel: "左後輪", rear_right_wheel: "右後輪", underbody: "車底", chassis: "車身", loose_wheel: "脫落輪組",
+      }[event.contact_parts?.[1]] : null;
+      const railComponent = event.source === "supported_guardrail_beam" ? "護欄鋼梁" :
+        { stump: "護欄殘樁", beam: "脫離護欄鋼梁" }[event.contact_parts?.[0]] ?? "護欄立柱";
+      const fallenPoleLabel = pulse && !pulse.subsequent_pole_impact ? "路桿滑移後接觸" : "碰到倒伏路桿";
+      const poleLabel = { fallen_pole: fallenPoleLabel, anchored_pole: "撞及固定路桿" }[event.source];
+      const kind = railPart ? `${railPart}撞及${railComponent}` : dynamicRail ? "撞及護欄" :
+        poleLabel ?? CONTACT_KINDS[event.kind] ?? "碰撞";
+      const railDetail = dynamicRail ? [
+        Number.isFinite(rail.duration_s) ? `接觸 ${(rail.duration_s * 1000).toFixed(0)} ms` : null,
+        Number.isFinite(rail.peak_deflection_m) ? `最大偏移 ${rail.peak_deflection_m.toFixed(2)} m` : null,
+        rail.plastic_work_j > 0 ? `屈服耗能 ${(rail.plastic_work_j / 1000).toFixed(2)} kJ` : null,
+        railEnd,
+        rail.spring_energy_dissipated_j > 0 ? `接觸彈簧耗能 ${(rail.spring_energy_dissipated_j / 1000).toFixed(2)} kJ` : null,
+      ].filter(Boolean).map(value => `　${value}`).join("") : "";
+      const pulseDetail = pulse ? [
+        Number.isFinite(pulse.duration_s) ? `接觸 ${(pulse.duration_s * 1000).toFixed(1)} ms` : null,
+        Number.isFinite(pulse.peak_compression_m) ? `峰值壓縮 ${(pulse.peak_compression_m * 100).toFixed(1)} cm` : null,
+        event.source === "campbell_coupled" && Number.isFinite(event.tangent_impulse_ns) && event.tangent_impulse_ns !== 0
+          ? `切向衝量 ${Math.abs(event.tangent_impulse_ns).toFixed(1)} N·s` : null,
+        pulse.tangent_friction_work_j > 0 ? `滑動耗能 ${(pulse.tangent_friction_work_j / 1000).toFixed(2)} kJ` : null,
+        !pulse.interrupted && Number.isFinite(pulse.last_load_time_ns) && Number.isFinite(event.contact_time_ns)
+          ? `承力結束後 ${((event.contact_time_ns - pulse.last_load_time_ns) / 1e6).toFixed(1)} ms 分離` : null,
+        pulse.interrupted ? "接觸中斷" : null,
+        !pulse.interrupted && Number.isFinite(pulse.residual_compression_m) ?
+          `卸載後殘留 ${(pulse.residual_compression_m * 100).toFixed(1)} cm` : null,
+        shortenings.length ? `各車永久縮短 ${shortenings.join("、")}` : null,
+      ].filter(Boolean).map(value => `　${value}`).join("") : "";
+      return { ...base, ids: targets, category: "collision", label: `${kind}${severity ? `・${severity}` : ""}`
         + (damage.some(item => item.newly_disabled) ? "・致失能" : ""),
-        detail: `${ids.join(" × ")}　相對速度 ${(event.relative_speed_mps ?? 0).toFixed(1)} m/s`
-          + (crush ? `　${zone}凹陷 ${(crush.crush_m * 100).toFixed(0)} cm` : "")
+        detail: `${names.join(" × ")}　相對速度 ${(event.relative_speed_mps ?? 0).toFixed(1)} m/s`
+          + (crush && !pulse ? `　${zone}凹陷 ${(crush.crush_m * 100).toFixed(0)} cm` : "")
           + (deltaV ? `　Δv ${deltaV.toFixed(1)} m/s` : "")
-          + (event.dissipated_energy_j ? `　${(event.dissipated_energy_j / 1000).toFixed(1)} kJ` : ""), important: true };
+          + (event.dissipated_energy_j ? `　${(event.dissipated_energy_j / 1000).toFixed(1)} kJ` : "")
+          + (event.breakaway_compression_s > 0 ? `　釋放前壓縮 ${(event.breakaway_compression_s * 1000).toFixed(1)} ms` : "")
+          + (event.breakaway_support_damage_j ? `　底座損傷 ${(event.breakaway_support_damage_j / 1000).toFixed(2)} kJ` : "")
+          + (Number.isFinite(vertical) && vertical !== 0 ? `　垂向法向衝量 ${(Math.abs(vertical) / 1000).toFixed(2)} kN·s` : "")
+          + (Number.isFinite(event.tyre_contact?.compression_m) ? `　胎面壓縮 ${(event.tyre_contact.compression_m * 1000).toFixed(1)} mm` : "")
+          + (Number.isFinite(event.guardrail_post_contact?.duration_s) ? `　撞柱接觸 ${(event.guardrail_post_contact.duration_s * 1000).toFixed(1)} ms` : "")
+          + (Number.isFinite(event.guardrail_post_contact?.peak_deflection_m) ? `　柱身位移 ${(event.guardrail_post_contact.peak_deflection_m * 100).toFixed(1)} cm` : "")
+          + (Number.isFinite(event.guardrail_post_contact?.contact_height_m) ? `　撞擊高度 ${(event.guardrail_post_contact.contact_height_m * 100).toFixed(1)} cm` : "")
+          + (Number.isFinite(event.guardrail_post_contact?.wheel_separation_work_j)
+            ? `　輪組分離功 ${(event.guardrail_post_contact.wheel_separation_work_j / 1000).toFixed(2)} kJ` : "")
+          + railDetail + pulseDetail, important: true };
+    }
+    case "guardrail_tread_load": {
+      const depth = event.tyre_contact?.compression_m;
+      return { ...base, category: "other", label: "鋼梁上的輪胎載荷",
+        detail: ids.join(" × ") + (Number.isFinite(depth) ? `　胎面壓縮 ${(depth * 1000).toFixed(1)} mm` : ""), important: false };
     }
     case "rail_crossing_train_conflict":
       return { ...base, category: "collision", label: "平交道列車衝突",
@@ -351,8 +832,35 @@ export function describeEvent(event) {
         detail: `${event.patch_id ?? ""}${event.updated ? "　更新" : ""}`, important: !cleared, patchId: event.patch_id };
     }
     case "vehicle_cleared":
-      return { ...base, category: "collision", label: "事故車清除", marker: "cleared",
+      return { ...base, category: "collision", label: event.reason === "minor_contact_cleared" ? "輕碰撞車輛已移離車道" :
+        event.reason === "removed_by_recovery" ? "事故處理後移離（救援與拖吊車輛不顯示）" : "事故車清除", marker: "cleared",
         detail: `${ids[0] ?? ""}${event.blocked_lane_ids?.length ? `　恢復 ${lanes(event.blocked_lane_ids)}` : ""}`, important: true };
+    case "articulation_ground_contact":
+    case "vehicle_ground_contact": {
+      if (event.kind === "body_road_step") {
+        const part = event.contact_parts?.[1] === "trailer" ? "拖車" : "曳引車";
+        const impulse = event.normal_impulse_ns;
+        return { ...base, category: "other", label: part + "撞擊路面階差", important: true,
+          detail: `${ids[0] ?? ""}${Number.isFinite(impulse) ? `　側壁衝量 ${(impulse / 1000).toFixed(2)} kN·s` : ""}` };
+      }
+      const impulse = event.normal_impulse_ns * (event.normal_xyz?.[2] ?? 1);
+      const label = event.type === "vehicle_ground_contact" ? "車底觸地" :
+        event.contact_parts?.[1] === "trailer" ? "拖車車身觸地" : "曳引車車身觸地";
+      return { ...base, category: "other", label,
+        important: true, detail: `${ids[0] ?? ""}${Number.isFinite(impulse) ? `　向上衝量 ${(impulse / 1000).toFixed(2)} kN·s` : ""}` };
+    }
+    case "wheel_ground_contact": {
+      const impulse = event.normal_impulse_ns;
+      return { ...base, category: "other", label: "脫落輪組撞擊路面階差", important: true,
+        detail: `${event.object_id ?? ""}${Number.isFinite(impulse) ? `　階差衝量 ${impulse.toFixed(1)} N·s` : ""}` };
+    }
+    case "articulation_self_contact": {
+      const impulse = event.normal_impulse_ns;
+      const normalZ = event.normal_xyz?.[2];
+      return { ...base, category: "other", label: "拖車撞及駕駛艙", important: true,
+        detail: `${ids[0] ?? ""}${Number.isFinite(impulse) ? `　衝量 ${(impulse / 1000).toFixed(2)} kN·s` : ""}`
+          + (Number.isFinite(impulse) && Number.isFinite(normalZ) ? `　拖車垂向分量 ${(impulse * normalZ / 1000).toFixed(2)} kN·s` : "") };
+    }
     case "physics_object_spawned":
       return { ...base, category: "collision",
         label: { detached_component: "脫落零件飛出", debris: "散落物", obstruction: "障礙物闖入" }[event.kind] ?? "物體出現",
@@ -361,6 +869,49 @@ export function describeEvent(event) {
     case "physics_object_motion":
       return { ...base, category: "other", label: event.physics_state === "settled" ? "物體停穩" : "物體移動",
         detail: event.object_id ?? "", important: false };
+    case "guardrail_contact_start": {
+      const time = guardrailEventTime(event.contact_time_ns);
+      const speed = Number.isFinite(event.closing_speed_mps) ? "　法向閉合 " + event.closing_speed_mps.toFixed(1) + " m/s" : "";
+      return { ...base, category: "other", label: "護欄開始接觸", detail: ids.join(" × ") + time + speed, important: true };
+    }
+    case "guardrail_panel_folded": {
+      const depth = Number.isFinite(event.panel_fold_depth_m) ? `　摺曲 ${(event.panel_fold_depth_m * 100).toFixed(1)} cm` : "";
+      return { ...base, ids: [`object:${event.object_id}`], category: "other", label: "護欄鋼板摺曲", detail: (event.object_id ?? "") + depth, important: true };
+    }
+    case "guardrail_joint_failed": {
+      const sections = event.section_ids ?? [];
+      const bending = event.source === "released_joint_bending";
+      const tension = event.source === "supported_joint_tension";
+      const work = bending && Number.isFinite(event.joint_plastic_work_j)
+        ? `　塑性耗能 ${event.joint_plastic_work_j.toFixed(1)} J` : "";
+      const force = tension && Number.isFinite(event.joint_force_n)
+        ? `　拉力 ${(event.joint_force_n / 1000).toFixed(2)} kN` : "";
+      return { ...base, ids: sections.map(id => `object:${id}`), category: "other",
+        label: bending ? "脫離護欄接縫斷裂" : tension ? "護欄接縫拉斷" : "護欄接縫斷開",
+        detail: sections.join("／") + guardrailEventTime(event.failure_time_ns) + work + force, important: true };
+    }
+    case "guardrail_post_connector_failed":
+      return { ...base, category: "other", label: "護欄鋼梁與立柱脫接",
+        detail: (event.object_id ?? "") + guardrailEventTime(event.failure_time_ns), important: true };
+    case "guardrail_post_cracked": {
+      const axis = { weak: "弱軸", strong: "強軸" }[event.post_crack_axis];
+      const force = Number.isFinite(event.post_force_n) ? `　${(event.post_force_n / 1000).toFixed(2)} kN` : "";
+      const deflection = Number.isFinite(event.post_deflection_m) ? `　${(event.post_deflection_m * 1000).toFixed(1)} mm` : "";
+      return { ...base, ids: event.object_id ? [`object:${event.object_id}`] : ids, category: "other",
+        label: "護欄立柱開裂", detail: [event.object_id, axis].filter(Boolean).join("　") +
+          guardrailEventTime(event.crack_time_ns) + deflection + force, important: true };
+    }
+    case "guardrail_post_failed":
+      return { ...base, category: "other", label: "護欄立柱失效",
+        detail: (event.object_id ?? "") + guardrailEventTime(event.failure_time_ns), important: true };
+    case "guardrail_section_released":
+      return { ...base, category: "other", label: "護欄段脫離支承",
+        detail: (event.object_id ?? "") + guardrailEventTime(event.release_time_ns), important: true };
+    case "guardrail_span_released": {
+      const sections = event.section_ids ?? [];
+      return { ...base, ids: sections.map(id => `object:${id}`), category: "other",
+        label: "相連護欄整組脫離", detail: sections.join("／") + guardrailEventTime(event.release_time_ns), important: true };
+    }
     case "physics_object_cleared":
       return { ...base, category: "collision", label: "物體清除", detail: event.object_id ?? "", important: true };
     case "vehicle_component_state":
@@ -474,7 +1025,8 @@ export function describeEvent(event) {
     case "deadlock_resolved":
       return { ...base, category: "flow", label: "解除互卡", detail: `${event.agent_id ?? ""} 緩慢穿越 ${event.through_agent_id ?? ""}（${(event.agent_ids ?? []).length} 車循環等待）`, important: true };
     case "stop_sign_full_stop":
-      return { ...base, category: "control", label: event.turn_on_red ? "紅燈停妥後右轉" : "STOP 停妥", detail: `${ids[0] ?? ""}　停 ${event.stopped_ticks ?? "?"} 步`, important: false };
+      return { ...base, category: "control", label: event.turn_on_red ? "紅燈停妥後右轉" : "STOP 停妥",
+        detail: [ids[0] ?? "", Number.isFinite(event.stopped_ticks) && `停 ${(event.stopped_ticks * (scene?.manifest?.step_ns ?? 1e8) / 1e9).toFixed(1)} 秒`].filter(Boolean).join("　"), important: false };
     case "stop_sign_compliance_decision":
       return { ...base, category: "control", label: event.decision === "rolling_stop" ? "停讓線滑行意圖" : "停讓線完全停車意圖",
         detail: [...ids, ...movementIds].join("・"), important: false };
@@ -550,13 +1102,14 @@ export function describeEvent(event) {
     case "exit":
       return { ...base, category: "flow", label: { spawn: "進場", despawn: "離場", arrival_requested: "需求", exit: "離場" }[event.type],
         detail: `${ids[0] ?? ""}${event.end_lane_id ? `　經 ${event.end_lane_id}` : ""}`
-          + (event.reason && event.reason !== "route_completed" && event.type === "despawn" ? `　${event.reason}` : ""), important: false };
+          + (event.reason && event.reason !== "route_completed" && event.type === "despawn" ?
+            `　${event.reason === "minor_contact_cleared" ? "輕碰撞後移離" : event.reason === "removed_by_recovery" ? "事故處理後移離" : event.reason}` : ""), important: false };
     default:
       // G27 R28: in "off" runs a vehicle that cannot stop records a typed overrun (`<reason>_overrun`, research/corridor-overrun.mjs) in place of
       // safety_brake, which only "pre-g27" streams carry.
       if (/_overrun$/.test(event.type ?? "")) return { ...base, category: "control", label: `停不下（含越線）${WAIT_LABELS[event.reason] ? `（${WAIT_LABELS[event.reason]}）` : ""}`,
         detail: `${ids[0] ?? ""}${event.reason && !WAIT_LABELS[event.reason] ? `　${event.reason}` : ""}`, important: true };
-      return { ...base, category: "other", label: event.type ?? "事件", detail: ids.join("、"), important: false };
+      return { ...base, category: "other", label: PLAIN_EVENTS[event.type] ?? event.type ?? "事件", detail: ids.join("、"), important: false };
   }
 }
 

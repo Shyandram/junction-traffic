@@ -53,3 +53,7 @@
 - 套件：`studio/builder/live-block.mjs`；頁面請求轉核心控制：`studio/builder/live-session.mjs`；路由 `POST /studio-api/core-sandbox/<id>/controls`。
 - 介面：`studio/js/sources/core-sandbox.js`（`setLive`、`applyRules`、`clearTraffic`）、`studio/js/ui/traffic-tools.js`、時間軸記號 `studio/js/ui/timeline-markers.js`。
 - 測試：`research/corridor-native-v08-live-controls.test.mjs`、`studio/core-session-live.test.mjs`、`studio/builder/live-session.test.mjs`、`studio/js/sources/core-sandbox-live.test.mjs`、`studio/browser-smoke.mjs --case core-sandbox`。
+
+## 車道封閉（2026-12-24，只用在真實地點的接續模擬）
+
+`{"kind": "lane_closures", "close": [...], "open": [...]}`：在套件的排定封閉清單加一列或結束它，行為與套件自帶的 `closures` 相同，不重抽到達。沙盒面板沒有這一項；介面與限制見 `docs/superpowers/specs/2026-12-24-place-lane-closure-design.md`。

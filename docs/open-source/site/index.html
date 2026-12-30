@@ -6,161 +6,9 @@
 <meta name="theme-color" content="#0b1018">
 <meta name="description" content="Junction：研究用的混合車流模擬器，以台灣路況為主。C++ 核心加瀏覽器 Studio，Apache-2.0 開源。">
 <title>Junction 交通模擬器</title>
-<style>
-/* Design system (ui-ux-pro-max): pattern "Product Demo + Features" (hero > product view > feature breakdown > CTA),
-   style "Dark Mode (OLED)", accent "run green". Fonts: system stacks instead of the suggested Google Fonts, because the page is
-   Chinese (IBM Plex / JetBrains Mono carry no CJK) and a public page should not send visitors to a third party.
-   Checklist: SVG icons only, visible focus, 150-300 ms hover transitions, reduced motion, 375/768/1024/1440 px. */
-:root{
-  --bg:#0b1018;--bg-2:#0f1622;--card:#141c2a;--card-2:#1a2436;--line:#263247;--line-2:#34435c;
-  --fg:#f3f6fb;--muted:#a9b6c8;--faint:#8494aa;
-  --accent:#34d399;--accent-ink:#06261b;--accent-soft:rgba(52,211,153,.12);
-  --amber:#fbbf24;--amber-soft:rgba(251,191,36,.10);--cyan:#67d4e8;
-  --radius:14px;--gut:max(5vw,16px);
-  --sans:system-ui,-apple-system,"Segoe UI","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
-  --mono:ui-monospace,"SFMono-Regular","JetBrains Mono",Menlo,Consolas,monospace;
-  color-scheme:dark}
-*{box-sizing:border-box}
-html{background:var(--bg);scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.65 var(--sans);-webkit-text-size-adjust:100%}
-img{max-width:100%;height:auto;display:block}
-a{color:var(--accent);text-underline-offset:3px}
-:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:6px}
-.wrap{max-width:1200px;margin:0 auto;padding-left:max(var(--gut),env(safe-area-inset-left,0px));padding-right:max(var(--gut),env(safe-area-inset-right,0px))}
-.skip{position:absolute;left:-999px;top:8px;background:var(--accent);color:var(--accent-ink);padding:8px 12px;border-radius:8px;z-index:20}
-.skip:focus{left:12px}
-.icon{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-
-/* nav */
-.nav{position:sticky;top:0;z-index:10;background:rgba(11,16,24,.86);backdrop-filter:saturate(1.4) blur(10px);-webkit-backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--line)}
-.nav .wrap{display:flex;align-items:center;gap:20px;min-height:60px;padding-top:env(safe-area-inset-top,0px)}
-.brand{display:flex;align-items:center;gap:10px;color:var(--fg);text-decoration:none;font-weight:700;font-size:17px}
-.logo{width:30px;height:30px;border-radius:8px;background:var(--accent);display:grid;place-items:center}
-.logo svg{width:18px;height:18px;stroke:var(--accent-ink);stroke-width:2.4;fill:none;stroke-linecap:round}
-.nav-links{display:flex;gap:4px;margin-left:auto;align-items:center}
-.nav-links a{color:var(--muted);text-decoration:none;font-size:15px;padding:8px 10px;border-radius:8px;transition:color .2s,background-color .2s}
-.nav-links a:hover{color:var(--fg);background:var(--card)}
-.nav-links a.gh{display:flex;align-items:center;gap:6px;color:var(--fg);border:1px solid var(--line-2);margin-left:6px}
-
-/* buttons */
-.btn{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:12px 20px;border-radius:10px;font-weight:600;font-size:16px;text-decoration:none;cursor:pointer;
-  transition:transform .2s ease,background-color .2s,border-color .2s,box-shadow .2s;border:1px solid transparent}
-.btn-primary{background:var(--accent);color:var(--accent-ink);box-shadow:0 6px 24px -8px rgba(52,211,153,.55)}
-.btn-primary:hover{transform:translateY(-1px);box-shadow:0 10px 30px -8px rgba(52,211,153,.7)}
-.btn-ghost{background:var(--card);color:var(--fg);border-color:var(--line-2)}
-.btn-ghost:hover{border-color:var(--accent);transform:translateY(-1px)}
-
-/* hero */
-.hero{position:relative;overflow:hidden;padding-block:72px 0}
-.hero::before{content:"";position:absolute;inset:-20% -10% auto;height:620px;pointer-events:none;
-  background:radial-gradient(50% 60% at 50% 0%,rgba(52,211,153,.16),transparent 70%),radial-gradient(30% 40% at 85% 20%,rgba(103,212,232,.10),transparent 70%)}
-.hero .wrap{position:relative;text-align:center}
-.eyebrow{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border:1px solid var(--line-2);border-radius:999px;color:var(--muted);font-size:14px;background:var(--bg-2)}
-.eyebrow b{color:var(--accent);font-weight:600}
-h1{font-size:clamp(36px,6vw,64px);line-height:1.08;letter-spacing:-.025em;margin:20px auto 0;max-width:14em;text-wrap:balance}
-h1 .hl{color:var(--accent)}
-.lede{color:var(--muted);font-size:clamp(16px,2vw,19px);max-width:40em;margin:18px auto 0;text-wrap:pretty}
-.cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:30px}
-.facts{display:flex;gap:10px 24px;justify-content:center;flex-wrap:wrap;margin:26px 0 0;padding:0;list-style:none;color:var(--faint);font-size:14px}
-.facts li{display:flex;align-items:center;gap:6px}
-.facts .icon{width:16px;height:16px;color:var(--accent)}
-
-/* product window */
-.window{margin:48px auto 0;max-width:1120px;border:1px solid var(--line-2);border-radius:var(--radius);background:var(--card);overflow:hidden;
-  box-shadow:0 40px 120px -40px rgba(52,211,153,.35),0 20px 60px -30px rgba(0,0,0,.8)}
-.window-bar{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--bg-2)}
-.window-bar i{width:10px;height:10px;border-radius:50%;background:var(--line-2)}
-.window-bar span{margin-left:8px;font:13px var(--mono);color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.window img{aspect-ratio:1440/1000;width:100%}
-.caption{color:var(--faint);font-size:14px;text-align:center;margin:14px auto 0}
-
-/* sections */
-section{padding-block:88px}
-.kicker{font:600 13px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
-h2{font-size:clamp(28px,3.6vw,40px);line-height:1.15;letter-spacing:-.02em;margin:10px 0 14px;text-wrap:balance}
-.sub{color:var(--muted);max-width:42em;margin:0}
-
-.feature{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:48px;align-items:center;margin-top:64px}
-.feature.flip{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}
-.feature.flip .feature-text{order:2}
-.feature h3{font-size:24px;line-height:1.25;margin:0 0 10px;letter-spacing:-.01em}
-.feature p{color:var(--muted);margin:0 0 14px}
-.ticks{list-style:none;margin:0;padding:0;display:grid;gap:8px}
-.ticks li{display:flex;gap:10px;color:var(--fg)}
-.ticks .icon{width:18px;height:18px;color:var(--accent);margin-top:4px}
-.frame{border:1px solid var(--line-2);border-radius:var(--radius);overflow:hidden;background:var(--card);box-shadow:0 24px 60px -30px rgba(0,0,0,.9)}
-.frame img{aspect-ratio:1440/1000;width:100%}
-.frame video{display:block;width:100%;aspect-ratio:16/9;background:#000}
-.clips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin:40px 0 0;padding:0;list-style:none}
-.clips figure{margin:0}
-.clips h3{font-size:17px;margin:14px 0 4px}
-.clips p{margin:0;color:var(--muted);font-size:15px}
-.clips.two{grid-template-columns:repeat(2,minmax(0,1fr))}
-.credit{color:var(--faint);font-size:14px;max-width:60em;margin:28px 0 0}
-
-.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:72px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px;transition:border-color .2s,transform .2s}
-.card:hover{border-color:var(--line-2);transform:translateY(-2px)}
-.card .badge{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent);margin-bottom:14px}
-.card h3{margin:0 0 6px;font-size:18px}
-.card p{margin:0;color:var(--muted);font-size:15px}
-
-/* how it works */
-.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin-top:40px;counter-reset:step}
-.step{position:relative;padding:22px 22px 22px 0}
-.step::before{counter-increment:step;content:counter(step);display:grid;place-items:center;width:34px;height:34px;border-radius:50%;border:1px solid var(--accent);color:var(--accent);font:600 15px var(--mono);background:var(--bg);position:relative;z-index:1}
-.step::after{content:"";position:absolute;top:39px;left:34px;right:0;height:1px;background:linear-gradient(90deg,var(--accent),var(--line-2))}
-.step:last-child::after{display:none}
-.step h3{margin:16px 0 6px;font-size:17px}
-.step p{margin:0;color:var(--muted);font-size:15px}
-.step code{font:13px var(--mono);color:var(--cyan)}
-
-/* quick start */
-.start{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:48px;align-items:start}
-.reqs{list-style:none;padding:0;margin:20px 0 0;display:grid;gap:10px}
-.reqs li{display:flex;gap:10px;align-items:baseline;color:var(--muted)}
-.reqs b{color:var(--fg);font-weight:600;min-width:6.5em}
-.term{border:1px solid var(--line-2);border-radius:var(--radius);background:#070b11;overflow:hidden}
-.term-bar{display:flex;align-items:center;justify-content:space-between;padding:8px 8px 8px 16px;border-bottom:1px solid var(--line);color:var(--faint);font:13px var(--mono)}
-.copy{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:6px 12px;border-radius:8px;border:1px solid var(--line-2);background:var(--card);color:var(--fg);font:13px var(--sans);cursor:pointer;transition:border-color .2s}
-.copy:hover{border-color:var(--accent)}
-.copy .icon{width:16px;height:16px}
-pre{margin:0;padding:18px 20px;overflow-x:auto;font:14px/1.75 var(--mono);color:#d7e0ec}
-pre .c{color:var(--faint)}
-pre .p{color:var(--accent);user-select:none}
-
-/* demo band */
-.band{border:1px solid var(--line-2);border-radius:20px;padding:40px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:center;
-  background:radial-gradient(80% 140% at 100% 0%,rgba(52,211,153,.14),transparent 60%),var(--card)}
-.band h2{margin-top:0}
-.band-links{display:flex;flex-direction:column;align-items:flex-start;gap:12px}
-.band-sub{color:var(--muted);font-size:14px;text-decoration:underline;text-underline-offset:3px}
-.band-sub:hover{color:var(--fg)}
-
-/* limits */
-.limits{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:48px}
-.notice{display:flex;gap:12px;border:1px solid rgba(251,191,36,.35);background:var(--amber-soft);border-radius:var(--radius);padding:16px 18px;margin-top:20px}
-.notice .icon{color:var(--amber);margin-top:3px}
-.notice p{margin:0;color:var(--fg)}
-.issues{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
-.issues li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;padding:16px 0;border-bottom:1px solid var(--line);color:var(--muted)}
-.issues .icon{width:18px;height:18px;margin-top:4px;color:var(--faint)}
-.issues strong{color:var(--fg);font-weight:600}
-
-footer{border-top:1px solid var(--line);color:var(--faint);font-size:14px}
-footer .wrap{display:flex;gap:12px 24px;flex-wrap:wrap;justify-content:space-between;padding-block:28px calc(28px + env(safe-area-inset-bottom,0px))}
-footer a{color:var(--muted)}
-
-/* reveal: content is visible without JS; the script only adds .js */
-.js .reveal{opacity:0;transform:translateY(12px);transition:opacity .4s ease-out,transform .4s ease-out}
-.js .reveal.in{opacity:1;transform:none}
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.js .reveal{opacity:1;transform:none;transition:none}.btn,.card{transition:none}.btn:hover,.card:hover{transform:none}}
-
-@media (max-width:1023px){.feature,.feature.flip,.start,.limits{grid-template-columns:minmax(0,1fr);gap:28px}.feature.flip .feature-text{order:0}.flow{grid-template-columns:repeat(2,minmax(0,1fr))}.step:nth-child(2)::after{display:none}}
-@media (max-width:767px){.grid,.clips,.clips.two{grid-template-columns:minmax(0,1fr)}.nav-links a:not(.gh){display:none}section{padding-block:64px}.hero{padding-top:48px}.band{grid-template-columns:minmax(0,1fr);padding:28px}}
-@media (min-width:768px) and (max-width:1023px){.grid,.clips,.clips.two{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (max-width:479px){.flow{grid-template-columns:minmax(0,1fr)}.step::after{display:none}.cta .btn{width:100%;justify-content:center}}
-</style>
+<link rel="stylesheet" href="site.css">
+<link rel="alternate" hreflang="zh-Hant" href="index.html">
+<link rel="alternate" hreflang="en" href="en.html">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -186,7 +34,8 @@ footer a{color:var(--muted)}
 <header class="nav"><div class="wrap">
   <a class="brand" href="./" aria-label="Junction 首頁"><span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18"/></svg></span>Junction</a>
   <nav class="nav-links" aria-label="主要導覽">
-    <a href="#features">功能</a><a href="#how">怎麼運作</a><a href="#howto">怎麼用</a><a href="#carla">CARLA</a><a href="#start">安裝</a><a href="#limits">限制</a><a href="studio/">瀏覽器 Studio</a>
+    <a href="#features">功能</a><a href="#how">怎麼運作</a><a href="#howto">怎麼用</a><a href="#carla">CARLA</a><a class="bench-link" href="#benchmarks">評測</a><a href="#start">安裝</a><a href="#limits">限制</a><a href="studio/">瀏覽器 Studio</a>
+    <a class="language" href="en.html" hreflang="en" lang="en">English</a>
     <a class="gh" href="https://github.com/Shyandram/junction-traffic"><svg class="icon" aria-hidden="true"><use href="#i-github"/></svg>GitHub</a>
   </nav>
 </div></header>
@@ -200,6 +49,7 @@ footer a{color:var(--muted)}
     <a class="btn btn-primary" href="https://github.com/Shyandram/junction-traffic"><svg class="icon" aria-hidden="true"><use href="#i-github"/></svg>原始碼與安裝</a>
     <a class="btn btn-ghost" href="studio/"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg>在瀏覽器開 Studio</a>
   </div>
+  <a class="bench-hero" href="#benchmarks">交通行為與自駕評測 ↓</a>
   <ul class="facts" aria-label="重點">
     <li><svg class="icon" aria-hidden="true"><use href="#i-cpu"/></svg>C++ 核心</li>
     <li><svg class="icon" aria-hidden="true"><use href="#i-box"/></svg>沒有 npm 相依套件</li>
@@ -254,7 +104,7 @@ footer a{color:var(--muted)}
 <section id="how" style="background:var(--bg-2);border-block:1px solid var(--line)"><div class="wrap">
   <span class="kicker">怎麼運作</span>
   <h2>核心負責計算，Studio 負責顯示</h2>
-  <p class="sub">所有交通與物理規則只在 C++ 核心裡；瀏覽器不做模擬，只讀核心寫出的紀錄。</p>
+  <p class="sub">在本機以 C++ 核心執行時，核心逐步計算車流與碰撞，Studio 讀取紀錄並重播。</p>
   <div class="flow">
     <div class="step reveal"><h3>場景</h3><p>從地圖匯入或自己畫，存成一份 JSON 場景。</p></div>
     <div class="step reveal"><h3>C++ 核心</h3><p>逐步計算每輛車、每個人和每次接觸。</p></div>
@@ -302,6 +152,21 @@ footer a{color:var(--muted)}
   <p class="credit">畫面由 CARLA 0.9.15 算圖（carla.org），CARLA 沒有在畫面上疊任何浮水印，這裡也沒有放它的標誌。CARLA 程式碼採 MIT 授權（Copyright © 2017 Computer Vision Center, Universitat Autònoma de Barcelona）；CARLA 的美術資產（車輛、行人、天空等）採 CC-BY 授權，依授權標示來源：© CARLA team。Unreal Engine 4 依其自己的授權條款。Junction 的程式碼是 Apache-2.0，不含 CARLA。</p>
 </div></section>
 
+<section id="benchmarks"><div class="wrap">
+  <span class="kicker">評測</span>
+  <h2>交通行為與自駕評測</h2>
+  <div class="bench-grid">
+    <article><small>01</small><h3>交通實驗</h3><p>固定車流需求和種子，調整號誌或匯流間距，觀察排隊、旅行時間與通過量。公開包附跟車、選道與匯流等比較程式。</p></article>
+    <article><small>02</small><h3>九題合成駕駛範例</h3><p>使用 Python 3.10 以上與 Node.js 24，在專案根目錄執行。先檢查每題的結束原因，再核對後端、種子和步數。</p></article>
+    <article><small>03</small><h3>舊題單的使用限制</h3><p>v0.5 凍結題單的高速公路出口題需要未附的安坑實測資料。九題供開發使用，不能與舊成績合併排名。完整公開評測尚未發布。</p></article>
+  </div>
+  <div class="bench-run">
+    <code dir="ltr">python3 port/python/examples/public_exam.py --seed 1</code>
+    <a href="https://github.com/Shyandram/junction-traffic/blob/main/port/README.md">範例指南</a>
+    <a href="https://github.com/Shyandram/junction-traffic/blob/main/README.md">中文說明</a>
+  </div>
+</div></section>
+
 <section id="start"><div class="wrap start">
   <div>
     <span class="kicker">安裝</span>
@@ -331,7 +196,7 @@ footer a{color:var(--muted)}
     <div>
       <span class="kicker">免安裝</span>
       <h2>在瀏覽器開 Studio</h2>
-      <p class="sub">網站上的 Studio 是靜態版：JavaScript 沙盒在你的瀏覽器裡即時跑（早期引擎，已凍結，結果和 C++ 核心不同），另有一組 C++ 核心的預錄重播，可看 3D、時間軸與碰撞力學圖。要改參數重跑、蓋路或用地圖建立場景，需要<a href="#start">在本機執行 Studio</a>。</p>
+      <p class="sub">網站上的 Studio 是靜態版：JavaScript 沙盒在你的瀏覽器裡即時跑（早期引擎，已凍結，結果和 C++ 核心不同），另有15 段由 v0.11 C++ 核心錄製的重播，可看 3D、時間軸與碰撞力學圖。要改參數重跑、蓋路或用地圖建立場景，需要<a href="#start">在本機執行 Studio</a>。</p>
     </div>
     <div class="band-links">
       <a class="btn btn-primary" href="studio/"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg>在瀏覽器開 Studio<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
@@ -344,7 +209,7 @@ footer a{color:var(--muted)}
   <div>
     <span class="kicker">現況</span>
     <h2>現況與限制</h2>
-    <p class="sub">目前公開的是 v0.7（行人、騎士與碰撞）。v0.8（大範圍中觀與巨觀模型、匯出到 CARLA）開發中。</p>
+    <p class="sub">相較於 v0.11，Studio 可從搜尋結果直接框選地圖範圍，重畫時可還原原範圍。地點清單有 12 個路網和 2 個台中定位點。公開版含行人模型、街景與材質，車流使用可用統計或道路等級推估。</p>
     <div class="notice" role="note"><svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg><p><strong>研究程式碼。</strong>沒有對任何真實道路校準過，結果不能當成實測引用。</p></div>
   </div>
   <ul class="issues">
@@ -363,6 +228,11 @@ footer a{color:var(--muted)}
 </div></footer>
 
 <script>
+const languageLink = document.querySelector(".language");
+const languagePath = languageLink.getAttribute("href");
+function syncSection() { languageLink.setAttribute("href", languagePath + location.hash); }
+window.addEventListener("hashchange", syncSection);
+syncSection();
 (() => {
   document.documentElement.classList.add("js");
   // only content below the first screen fades in; anything still hidden after 1.5 s is shown anyway

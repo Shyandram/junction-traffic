@@ -16,7 +16,7 @@ node research/import-map-cli.mjs opendrive road.xodr --derive-lane-changes --rep
 
 `map.import_metadata.controls_resolved` 表示匯入器是否發現阻擋問題。`false` 地圖可用於資料檢視或重播，走廊閉環會拒絕啟動。未解析的動態號誌或右轉權限需要已驗證的行向、停止線、時相與規則補錄。`true` 地圖仍需配置需求、觀測範圍和任何已知的時相，並核對來源速限及管制。道路空間相鄰或上下層投影相交時，拓撲只依其來源連接建立。
 
-驗收包含兩種格式分別經 CLI 轉換，再由標準場景 manifest 重跑。Lanelet2 合成案例核對有向邊界與高程分離。OpenDRIVE 合成案例讓機車沿相接的丘陵匝道駛上橋面，並檢查下層獨立路段不可達。資料有未解號誌時另測閉環拒絕行為。 [場景與步進規格](scenario-step-v0.md)
+驗收包含兩種格式分別經 CLI 轉換，再由標準場景 manifest 重跑。Lanelet2 合成案例核對有向邊界與高程分離。OpenDRIVE 合成案例讓機車沿相接的丘陵匝道駛上橋面，並檢查下層獨立路段不可達。資料有未解號誌時另測閉環拒絕行為。 場景與步進規格（公開版未附）
 
 ## 由 OpenDRIVE 標線生成換道區段
 
@@ -48,7 +48,7 @@ node research/corridor-cli.mjs .\demo-marking\manifest.json
 
 三段連續道路的可重跑對照只改中間共用邊界。相同兩筆旅次在虛線、實線及單向虛實線的換道次數分別為 2、0、1。單向組從南側向北側換道，翻轉原始 way 點序後改成從北側向南側換道，兩組都完成全部旅次。彎道測試核對兩車道長度差，實地資料仍須核對標線時段和可用路寬。
 
-施工期間的已確認換道限制可另填 `lane_change_restrictions`，引用已匯入的換道區。 [施工標線的時間與里程欄位](corridor-strategic-lane-change.md#臨時施工標線)
+施工期間的已確認換道限制可另填 `lane_change_restrictions`，引用已匯入的換道區。 施工標線的時間與里程欄位（公開版未附）
 
 ```powershell
 node research/corridor-marking-demo.mjs --format lanelet2

@@ -1,5 +1,7 @@
 #include "world/world.h"
+#include "world/driven_report.h"
 
+#include "articulation_contact.h"
 #include "body.h"
 #include "broad_phase.h"
 #include "contact.h"
@@ -17,7 +19,11 @@
 
 #include <algorithm>
 #include <array>
+#include <map>
+#include <set>
 #include <cmath>
+#include <cstdio>
+#include <cstdlib>
 #include <limits>
 #include <numeric>
 #include <stdexcept>
@@ -73,12 +79,25 @@ double admission_grip(const Scenario& scenario, const ArrivalRequest& req, doubl
 
 constexpr double kDemandSpeedTolerance = 1e-9;
 constexpr int kMaxToleratedTouchTicks = 5;
+// record_only: a recorded pair must be apart this long before a new touch is another encounter (assumed; separation makes touches flicker).
+constexpr double kContactApartS = 1.0;
 
 using MovementReservations = std::unordered_map<std::size_t, std::unordered_set<std::string>>;
 
 SignalStateSnapshot signal_state_at(const Scenario& scenario, const std::string& group_id, int64_t tick) {
     if (auto it = scenario.signal_cycles.find(group_id); it != scenario.signal_cycles.end()) {
         const auto& cycle = it->second;
+        if (cycle.timed) {  // green, amber or walk clearance, red, red with amber: the rows of expandSignalCycles (signal-timeline.mjs)
+            const int64_t green = cycle.green_until_tick - cycle.green_from_tick;
+            int64_t into = (tick - cycle.green_from_tick) % cycle.cycle_ticks;
+            if (into < 0) into += cycle.cycle_ticks;
+            const int64_t edges[] = {0, green, green + cycle.yellow_ticks, cycle.cycle_ticks - cycle.red_yellow_ticks, cycle.cycle_ticks};
+            const char* const shown[] = {"green", "yellow", "red", "red_yellow"};
+            int part = 0;
+            while (into >= edges[part + 1]) ++part;
+            return {group_id, shown[part], true, std::max(int64_t{0}, tick - into + edges[part]),
+                std::min(tick - into + edges[part + 1], scenario.duration_ticks + 1), cycle.source};
+        }
         const int64_t phase = tick % cycle.cycle_ticks;
         const int64_t start = tick - phase;
         const bool green = phase >= cycle.green_from_tick && phase < cycle.green_until_tick;
@@ -153,7 +172,8 @@ double road_speed_limit(
     double front,
     double cruise,
     double braking,
-    double dt, const RoadLimits* limits = nullptr, double posted_scale = 1.0) {
+    double dt, const RoadLimits* limits = nullptr, double posted_scale = 1.0,
+    double grip = 1.0, double offset = 0.0) {
     if (posted_limits.empty() && !route.has_movement_speed_limits && (!limits || limits->empty())) {
         return std::numeric_limits<double>::infinity();
     }
@@ -172,6 +192,13 @@ double road_speed_limit(
             }
         } else if (seg->has_speed_limit) {
             cap = seg->speed_limit_mps;
+            has_cap = true;
+        }
+        if (seg->curve_radius > 0) {
+            // Tyre grip bounds v^2 / R (physics, not a comfort rule). A body offset towards the centre turns on a smaller radius.
+            const bool inward = (offset > 0 && seg->curve_left) || (offset < 0 && seg->curve_right);
+            const double radius = std::max(seg->curve_radius - (inward ? std::abs(offset) : 0.0), seg->curve_radius / 4);
+            cap = std::min(cap, std::sqrt(kDryBrakingLimitMps2 * grip * radius));
             has_cap = true;
         }
         if (limits && seg->location.kind == SegmentLocation::Kind::Lane) {
@@ -202,6 +229,30 @@ struct LateralBounds {
     double max = std::numeric_limits<double>::quiet_NaN();
     double clearance = 0;
 };
+
+// Signed curvature (left positive) of the movement path at a station of one of its segments; 0 on a straight lane.
+double curvature_at(const Segment& segment, double station) {
+    if (segment.vertex_yaw.empty()) return 0;
+    std::size_t i = 0;
+    while (i + 1 < segment.spans.size() && segment.spans[i].end <= station) ++i;
+    const Span& span = segment.spans[i];
+    const double limit = 1.0 / segment.curve_radius;
+    return std::clamp(std::remainder(segment.vertex_yaw[i + 1] - segment.vertex_yaw[i], 2 * std::acos(-1.0)) / (span.end - span.offset), -limit, limit);
+}
+
+// Whether the point of `path` at station s is within `apart` of the line of `other` (plan view; both leave the same point).
+bool paths_within(const Segment& path, const Segment& other, double s, double apart) {
+    std::size_t i = 0;
+    while (i + 1 < path.spans.size() && path.spans[i].end <= s) ++i;
+    const Span& at = path.spans[i];
+    const double along = std::clamp(s - at.offset, 0.0, at.end - at.offset); // span directions are unit vectors
+    const double x = at.start[0] + at.direction[0] * along, y = at.start[1] + at.direction[1] * along;
+    return std::any_of(other.spans.begin(), other.spans.end(), [&](const Span& span) {
+        const double dx = span.direction[0], dy = span.direction[1], n = dx * dx + dy * dy;
+        const double t = n > 0 ? std::clamp(((x - span.start[0]) * dx + (y - span.start[1]) * dy) / n, 0.0, span.end - span.offset) : 0.0;
+        return std::hypot(x - span.start[0] - t * dx, y - span.start[1] - t * dy) < apart;
+    });
+}
 
 LateralBounds lateral_bounds(const Scenario& scenario, double width, double before, double after) {
     if (scenario.lane_filtering.empty() && scenario.emergency_passages.empty()) return {};
@@ -251,6 +302,181 @@ void reserve_footprint(
         };
         info.leader_code = static_cast<unsigned char>(leader_code);
         meta[part.segment->key].push_back(std::move(info));
+    });
+}
+
+// Where a point is seen from a path: how far from it, and how far to its left (negative: to its right).
+std::pair<double, double> seen_from(const Segment& path, double x, double y) {
+    double distance = std::numeric_limits<double>::infinity(), left = 0;
+    for (const Span& span : path.spans) {
+        const double dx = span.direction[0], dy = span.direction[1], n = dx * dx + dy * dy;
+        const double px = x - span.start[0], py = y - span.start[1];
+        const double t = n > 0 ? std::clamp((px * dx + py * dy) / n, 0.0, span.end - span.offset) : 0.0;
+        const double away = std::hypot(px - t * dx, py - t * dy);
+        if (away < distance) { distance = away; left = dx * py - dy * px; }
+    }
+    return {distance, left};
+}
+
+// The station of `path` nearest to a point in plan.
+double station_nearest(const Segment& path, double x, double y) {
+    double distance = std::numeric_limits<double>::infinity(), station = 0;
+    for (const Span& span : path.spans) {
+        const double dx = span.direction[0], dy = span.direction[1], n = dx * dx + dy * dy;
+        const double px = x - span.start[0], py = y - span.start[1];
+        const double t = n > 0 ? std::clamp((px * dx + py * dy) / n, 0.0, span.end - span.offset) : 0.0;
+        const double away = std::hypot(px - t * dx, py - t * dy);
+        if (away < distance) { distance = away; station = span.offset + t; }
+    }
+    return station;
+}
+
+Pose compute_agent_pose(const Agent& agent, bool include_pitch);
+
+// The point of a body `ahead` metres before its middle and `left` metres to its left. A body is one rigid box turned as its middle is:
+// on a bend its ends are not on its path.
+std::array<double, 2> body_point(const Pose& middle, double ahead, double left) {
+    const double c = std::cos(middle.yaw_rad), s = std::sin(middle.yaw_rad);
+    return {middle.position_m[0] + c * ahead - s * left, middle.position_m[1] + s * ahead + c * left};
+}
+
+// A body that has entered one of the connectors leaving a lane together still lies in the others' paths until they part, so a car taking
+// another one follows it there as it would on the lane: a diverge is following, not a conflict, and nothing else sees it (Oxford, peak,
+// 8.7 m/s into a queued car). Parted: the centrelines are this body's half width and a car's apart (the widest car: 1.78 m of profile.h, or wider in
+// closed_loop.vehicle_variants; assumed follower).
+// One whose path parts and then comes back (a turner that first swings the other way) is followed until it has come back for the last
+// time: the car behind does not take his swing for a clear way (Hsinchu). The swing makes his path the longer one, so once out he is
+// laid on the other path where he is beside it, not at his own distance from the fork.
+// The other path is the connector and the exit lane it leads into: a branch often parts only a car's length or more down the road, past
+// the end of a short connector (Hammersmith, 4.5 m), and a body standing there is still in the way.
+// Only where one of the two is a curved movement path, as imported junctions have them (the same gate as the curve band): hand-built
+// scenes keep their pinned streams, and keep this gap.
+void reserve_fork(RoadOccupancyIndex& occupied, SegmentIntervalsMap& meta, OwnerRegistry& owners, const LaneNetwork& network,
+    const Agent& agent, bool track_leader, double braking, double comfort, LateralBounds lateral, double car_width) {
+    const double half = agent.profile.length_m / 2, apart = (agent.profile.width_m + car_width) / 2;
+    const double rear = agent.position - half, front = agent.position + half;
+    const auto& parts = agent.route.parts;
+    for (std::size_t i = 1; i < parts.size() && parts[i].offset < front; ++i) {
+        const RoutePart& part = parts[i];
+        if (part.segment->location.kind == SegmentLocation::Kind::Lane) continue;
+        const double from = std::max(0.0, rear - part.offset), until = front - part.offset; // along the others' paths, from the fork
+        const Pose tail = pose_at(agent.route, part.offset + from, 0.0);
+        for (const auto& [to, sibling] : network.connectors_from(parts[i - 1].segment->location.lane_id)) {
+            if (sibling.get() == part.segment || (part.segment->curve_radius <= 0 && sibling->curve_radius <= 0)) continue;
+            const Segment* onward = network.lane_segment(to); // the sibling's exit lane
+            // gone out beyond `apart` and near again from here on
+            bool parted = false, returns = false;
+            if (const auto found = part.segment->apart_from.find(sibling.get()); found != part.segment->apart_from.end()) {
+                const auto& [nearest, furthest] = found->second;
+                const auto below = static_cast<std::size_t>(from / return_step_m), above = static_cast<std::size_t>(std::ceil(from / return_step_m));
+                parted = below < furthest.size() && furthest[below] >= apart;
+                returns = parted && above < nearest.size() && nearest[above] < apart;
+            }
+            const double laid = returns ? std::min(from, station_nearest(*sibling, tail.position_m[0], tail.position_m[1])) : from;
+            const double reach = std::min(until - (from - laid), sibling->length + onward->length); // stations run on into the exit lane
+            if (reach <= laid) continue;
+            std::size_t at = i; // the body's rear end may be past this connector already, on a short link
+            while (at + 1 < parts.size() && parts[at].end <= part.offset + from) ++at;
+            LateralBounds seen = lateral;
+            // Where the body is, not at its offset beside the other path: both its ends are seen from it.
+            const auto end_seen = [&](double s) {
+                const auto [x, y] = body_point(compute_agent_pose(agent, false), s - agent.position, 0);
+                const auto on = seen_from(*sibling, x, y), past = seen_from(*onward, x, y);
+                return past.first < on.first ? past : on;
+            };
+            if (agent.lateral_offset_m == 0) {
+                const double own = part.offset + from - parts[at].offset;
+                if (!returns && !paths_within(*parts[at].segment, *sibling, own, apart) &&
+                    !paths_within(*parts[at].segment, *onward, own, apart)) continue;
+                // One out to the side on the other path meets him there; one in the middle of it follows him, as before.
+                if (std::isfinite(lateral.min)) for (const double s : {part.offset + from, front}) {
+                    const double across = end_seen(s).second;
+                    seen.min = std::min(seen.min, across - agent.profile.width_m / 2);
+                    seen.max = std::max(seen.max, across + agent.profile.width_m / 2);
+                }
+            } else {
+                const auto behind = end_seen(part.offset + from), ahead = end_seen(front);
+                if (behind.first < apart) {
+                    seen.min = std::min(behind.second, ahead.second) - agent.profile.width_m / 2;
+                    seen.max = std::max(behind.second, ahead.second) + agent.profile.width_m / 2;
+                } else if (!returns) continue;  // one out to the side who will be back is followed as on his own line
+            }
+            const auto lay = [&](const Segment& on, double first, double last) {
+                if (last <= first) return;
+                const double row[road_interval_stride]{static_cast<double>(on.key), static_cast<double>(owners.key_for(agent.id)), first, last,
+                    seen.min, seen.max, 0.0, static_cast<double>(leader_class_code(agent.type)), agent.speed};
+                occupied.reserve(row, 1);
+                OccupancyIntervalInfo info{agent.id, first, last, track_leader, agent.speed, braking, agent.profile.gap_m, agent.cruise_mps,
+                    agent.profile.acceleration_mps2, comfort, false, false, false, false, seen.min, seen.max, agent.type == "car"};
+                info.leader_code = static_cast<unsigned char>(leader_class_code(agent.type));
+                meta[on.key].push_back(std::move(info));
+            };
+            lay(*sibling, laid, std::min(reach, sibling->length));
+            lay(*onward, std::max(0.0, laid - sibling->length), reach - sibling->length);
+        }
+    }
+}
+
+// The same before a fork that lies outside the area: two lanes nothing leads into that start at one spot. A body still within a car's
+// reach of the other lane's line lies on it as well (same measure as above), so it is followed there, and nobody enters into it.
+void reserve_entry_fork(RoadOccupancyIndex& occupied, SegmentIntervalsMap& meta, OwnerRegistry& owners, const Scenario& scenario,
+    const std::string& id, const std::string& type, const Route& route, double rear, double front, double width, bool track_leader,
+    double speed, double braking, double gap, double cruise, double accel, double comfort, LateralBounds lateral) {
+    if (scenario.entry_forks.empty()) return;
+    const RoutePart& first = route.parts.front();
+    if (first.segment->location.kind != SegmentLocation::Kind::Lane || rear >= first.end) return;
+    const auto found = scenario.entry_forks.find(first.segment->location.lane_id);
+    if (found == scenario.entry_forks.end()) return;
+    for (const auto& [other, shift] : found->second) {
+        const Segment* sibling = scenario.network.lane_segment(other);
+        if (!paths_within(*first.segment, *sibling, std::max(0.0, rear), (width + scenario.vehicle_variants.car_width_m) / 2)) continue;
+        const double from = std::max(0.0, rear + shift), until = std::min(front + shift, sibling->length);
+        if (until <= from) continue;
+        const double row[road_interval_stride]{static_cast<double>(sibling->key), static_cast<double>(owners.key_for(id)), from, until,
+            lateral.min, lateral.max, 0.0, static_cast<double>(leader_class_code(type)), speed};
+        occupied.reserve(row, 1);
+        OccupancyIntervalInfo info{id, from, until, track_leader, speed, braking, gap, cruise, accel, comfort, false, false, false, false,
+            lateral.min, lateral.max, type == "car"};
+        info.leader_code = static_cast<unsigned char>(leader_class_code(type));
+        meta[sibling->key].push_back(std::move(info));
+    }
+}
+
+// Two connectors that join one lane (declared conflicting) hold two cars only when one could not stop for the other's right of way. Then the
+// one further from the lane follows the other into it, which the conflict gate, asked only at the line, cannot say: first come, ties by id
+// (G27 D36, U9; docs/scenario-step-v0.md). Art. 98's through-lane priority and taking turns are not applied here. Each body is laid on the
+// other connector at its own distance from the lane, and only while a car that is behind it is on that connector.
+using Joining = std::unordered_map<const Segment*, std::pair<double, std::string>>;  // connector -> the furthest (distance to go, id) on it
+
+template <typename Fn>
+void visit_joins(const Scenario& scenario, const Agent& agent, Fn&& fn) {
+    const double half = agent.profile.length_m / 2, rear = agent.position - half, front = agent.position + half;
+    for (const auto& part : agent.route.parts) {
+        if (part.offset >= front) break;
+        if (part.end <= rear || part.segment->location.kind != SegmentLocation::Kind::Movement) continue;
+        const auto found = scenario.permit_by_movement.find(part.segment->location.movement_id);
+        if (found != scenario.permit_by_movement.end() && !scenario.permits[found->second].joins.empty()) {
+            fn(part, scenario.permits[found->second].joins, part.end - front, rear - part.offset);
+        }
+    }
+}
+
+void reserve_join(RoadOccupancyIndex& occupied, SegmentIntervalsMap& meta, OwnerRegistry& owners, const Scenario& scenario,
+    const Joining& joining, const Agent& agent, bool track_leader, double braking, double comfort, LateralBounds lateral) {
+    visit_joins(scenario, agent, [&](const RoutePart& part, const std::vector<const Segment*>& joins, double to_go, double rear) {
+        for (const Segment* other : joins) {
+            const auto behind = joining.find(other);
+            if (behind == joining.end() || behind->second <= std::make_pair(to_go, agent.id)) continue;
+            const double from = std::max(0.0, other->length - part.segment->length + rear), end = std::min(other->length, other->length - to_go);
+            if (end <= from) continue;
+            const double row[road_interval_stride]{static_cast<double>(other->key), static_cast<double>(owners.key_for(agent.id)), from, end,
+                lateral.min, lateral.max, 0.0, static_cast<double>(leader_class_code(agent.type)), agent.speed};
+            occupied.reserve(row, 1);
+            OccupancyIntervalInfo info{agent.id, from, end, track_leader, agent.speed, braking, agent.profile.gap_m, agent.cruise_mps,
+                agent.profile.acceleration_mps2, comfort, false, false, false, false, lateral.min, lateral.max, agent.type == "car"};
+            info.leader_code = static_cast<unsigned char>(leader_class_code(agent.type));
+            meta[other->key].push_back(std::move(info));
+        }
     });
 }
 
@@ -412,6 +638,9 @@ bool junction_requires_stop(const MovementPermit& permit) {
     return std::any_of(permit.priorities.begin(), permit.priorities.end(), [](const auto& p) { return p.requires_stop; });
 }
 
+bool signal_proceeds(const std::string& signal);
+std::string control_signal(const SignalStates& signals, const MovementPermit& permit);
+
 struct ApproachHead {
     const Agent* agent;
     const MovementPermit* permit;
@@ -441,15 +670,19 @@ struct PassageOrder {
 };
 
 struct ControlPlan {
+    // behaviour.full_exit: by the priority movement, who gives way to it, is on his way and can no longer stop short of his line.
+    std::unordered_map<std::size_t, std::string> gone;
     std::unordered_map<std::string,std::size_t> emergency_red;
     std::unordered_set<std::string> emergency_stop_priority;
     std::unordered_map<std::string,PassageOrder> emergency_orders;
     std::vector<RailSnapshot> rail_crossings;
     int64_t tick = 0;
     std::unordered_map<std::string, std::size_t> yields;
+    std::unordered_map<std::string, std::string> yield_to;  // wait-graph trace only: the first head an agent in yields gives way to
     std::vector<std::string> junction_winners;
     std::vector<bool> junction_alternating;
     std::vector<std::vector<ApproachHead>> priority_approaches;
+    std::unordered_map<std::string,std::string> through_held;  // short_link "wait-unless-through-both-v1": agent -> the movement it waits before
     std::vector<std::string> all_way_winners;
     std::vector<std::vector<bool>> waiting_slots;
     std::unordered_set<std::string> waiting_exit_holds;
@@ -457,11 +690,19 @@ struct ControlPlan {
     std::vector<int> single_lane_permission;
     RoadLimits road_limits;
     std::unordered_set<std::size_t> blocked_crossings;
+    const std::unordered_map<std::string, std::vector<WalkerHold>>* walker_gates = nullptr;  // walker_priority.h
     std::unordered_set<std::string> exogenous_sources;
     std::vector<IntrusionActor> intrusion_actors;
     std::vector<double> intrusion_owners;
     behaviour::StartState* start_state = nullptr;  // v0.9 T11: set when closed_loop.behaviour.start_response is on
     const behaviour::YellowState* yellow_state = nullptr;  // v0.9 T12: set when closed_loop.behaviour.yellow_decision is on
+    std::unordered_set<std::string> left_enter;  // left_wait: may drive past the approach line into his box
+    std::unordered_map<std::string, double> abreast_hold;  // closed_loop.abreast_turn: id -> where its front stops
+    std::unordered_map<std::string, std::string> abreast_for;  // the same: id -> the one it lets go first (wait-graph trace only)
+    std::unordered_map<std::string, std::size_t> drop_wait;  // lane drop: id -> the movement it waits before, the other's turn
+    std::unordered_map<std::string, std::size_t> drop_go;    // lane drop: id of the giving-way lane's front -> whom it need not wait for
+    std::unordered_set<std::size_t> centre_clearing;  // centre_wait: movements that wait for a turner still in the junction
+    std::unordered_map<std::string, const Agent*> by_id;  // behaviour.yield_at_crossing: where each one holding a path is
 };
 
 bool has_stopped(const Agent* agent, const MovementPermit& permit, double dt) {
@@ -469,41 +710,213 @@ bool has_stopped(const Agent* agent, const MovementPermit& permit, double dt) {
         agent->stopped_ticks * dt + kTolerance >= permit.min_stop_s;
 }
 
-double approach_eta(const Agent& agent, double gap) {
+// The time to cover `gap` m: at cruise or gaining it; with closed_loop.behaviour.turn_speed, slowed for the turns on the way.
+double approach_eta(const Scenario& scenario, const Agent& agent, double gap) {
     const double a = agent.profile.acceleration_mps2;
     const double cruise = std::max(agent.speed, agent.cruise_mps);
+    if (!scenario.turn_speed.side_mps2.empty()) {
+        const double turning = scenario.turn_speed.eta(agent.type, agent.route, agent.position + agent.profile.length_m / 2,
+            agent.profile.length_m, gap, agent.speed, cruise, a, behaviour::preferred_braking(
+                braking_capability(agent.profile, scenario.phase_1b), agent.profile.comfort_decel_mps2, 1.0), agent.lateral_offset_m);
+        if (turning >= 0) return turning;
+    }
     const double reaching_cruise = (cruise * cruise - agent.speed * agent.speed) / (2 * a);
     return gap <= reaching_cruise
         ? (std::sqrt(agent.speed * agent.speed + 2 * a * gap) - agent.speed) / a
         : (cruise - agent.speed) / a + (gap - reaching_cruise) / cruise;
 }
 
+// closed_loop.behaviour.short_link (wait-before-first-junction-v1; 道路交通安全規則 art. 102 para. 1 item 13, Highway Code rule 176, both written
+// for signalled junctions and applied to the others by the user's extension): a car about to enter a junction whose exit it cannot wait on
+// clear of the next one goes only when there is room for it beyond the last such junction. Space only: no light or give-way there is asked.
+// The length `tr` asks for from `start`, or 0 where the rule does not apply (also to a car already on such a link: it has nowhere to wait).
+double short_link_room(const Scenario& scenario, const Route& route, const RouteTransition& tr, double start, double length_m) {
+    const auto& links = scenario.short_links;
+    if (links.empty() || !links.count(tr.next_lane) || links.count(route.lane_ids[&tr - route.transitions.data()])) return 0;
+    const RouteTransition* far = &tr;
+    while (far + 1 != route.transitions.data() + route.transitions.size() && links.count(far->next_lane)) ++far;
+    return far->exit + length_m - start;
+}
+
+// v10: the room is asked for in the vehicle's own lateral band (derived zones only): a rider that keeps its offset into the junction, and a
+// car beside it, are not each other's queue ahead (an abreast pair starts on its own signal and leader, not on the vehicle beside it)
+LateralBounds own_band(const Scenario& scenario, const Agent* agent) {
+    LateralBounds band;
+    if (agent && scenario.moto_lateral != MotoLateralMode::Off) {
+        band = lateral_bounds(scenario, agent->profile.width_m, agent->lateral_offset_m, agent->lateral_offset_m);
+        band.clearance = kMotoBandClearance;
+    }
+    return band;
+}
+
+bool waits_for_second(const std::unordered_map<std::string,std::string>& held, const std::string& agent_id, const std::string& movement_id) {
+    const auto found = held.find(agent_id);
+    return found != held.end() && found->second == movement_id;
+}
+
+// Whether the short-link rule holds `agent` before `tr`: it is then not on its way, and nobody gives way to it.
+bool short_link_held(const Scenario& scenario, const RoadOccupancyIndex& occupied, const SegmentIntervalsMap& meta, OwnerRegistry& owners,
+    const Agent& agent, const RouteTransition& tr,
+    const std::unordered_map<std::string,std::string>& through_held) {
+    if (waits_for_second(through_held, agent.id, tr.movement_id)) return true;
+    const double required = short_link_room(scenario, agent.route, tr, tr.entry, agent.profile.length_m);
+    return required > 0 && query_room_ahead(occupied, meta, owners, agent.route, agent.id, tr.entry, required, agent.profile.gap_m,
+        own_band(scenario, &agent)).room < required - kTolerance;
+}
+
+// A rider out to one side of his line lies in a neighbouring connector as well, and has those in a neighbouring connector within his own
+// width, whether or not the two paths are declared to meet. Where one of two is such a rider, the body in the junction is laid on the
+// other's path where it really is, and seen as anyone ahead is: a query passes over whatever ends behind the nose that asks, so of two
+// beside each other the one whose nose is ahead goes on. "Neighbouring" is not a limit: whoever lies across a path is there for everybody
+// on it, also one who crosses, and seen by all on that path.
+void reserve_beside(RoadOccupancyIndex& occupied, SegmentIntervalsMap& meta, OwnerRegistry& owners, const Scenario& scenario,
+    const std::vector<Agent>& agents, bool track_leader) {
+    if (scenario.moto_lateral == MotoLateralMode::Off) return;
+    // the connector a body is on or comes to next, as its place among the route's parts; 0 for none
+    const auto next_connector = [](const Agent& agent) -> std::size_t {
+        const double rear = agent.position - agent.profile.length_m / 2;
+        for (std::size_t i = 1; i < agent.route.parts.size(); ++i) {
+            const RoutePart& part = agent.route.parts[i];
+            if (part.end > rear && part.segment->location.kind != SegmentLocation::Kind::Lane) return i;
+        }
+        return 0;
+    };
+    const auto aside = [](const Agent& agent) { return agent.type == "motorcycle" && agent.lateral_offset_m != 0; };
+    for (const auto& body : agents) {
+        if (body.has_lane_change || body.lateral) continue;
+        const std::size_t at = next_connector(body);
+        const double half = body.profile.length_m / 2;
+        if (at == 0 || body.route.parts[at].offset >= body.position + half) continue;  // not in a junction
+        const RoutePart& on = body.route.parts[at];
+        Pose middle;
+        bool placed = false;
+        struct Seen { double from, end, min, max; bool laid; };
+        std::map<std::size_t, Seen> paths;  // where it lies on each path looked at, by segment key
+        for (const auto& other : agents) {
+            if (other.id == body.id || !(aside(body) || aside(other))) continue;
+            const std::size_t i = next_connector(other);
+            if (i == 0) continue;
+            const RoutePart& part = other.route.parts[i];
+            // its own path and the others leaving its lane are reserved already
+            if (part.segment == on.segment || other.route.parts[i - 1].segment == body.route.parts[at - 1].segment) continue;
+            auto found = paths.find(part.segment->key);
+            if (found == paths.end()) {
+                if (!placed) middle = compute_agent_pose(body, false), placed = true;
+                // its four corners: for a body lying across the path, its width runs along the path and not across it
+                constexpr double none = std::numeric_limits<double>::infinity();
+                double from = none, end = -none, min = none, max = -none;
+                for (const double ahead : {-half, half}) for (const double side : {-body.profile.width_m / 2, body.profile.width_m / 2}) {
+                    const auto [x, y] = body_point(middle, ahead, side);
+                    const double station = station_nearest(*part.segment, x, y);
+                    const auto at = seen_from(*part.segment, x, y);
+                    const double across = at.second < 0 ? -at.first : at.first;
+                    from = std::min(from, station), end = std::max(end, station), min = std::min(min, across), max = std::max(max, across);
+                }
+                found = paths.emplace(part.segment->key, Seen{from, end, min, max, false}).first;
+            }
+            Seen& seen = found->second;
+            const auto [from, end, min, max, laid] = seen;
+            const LateralBounds band = own_band(scenario, &other);
+            if (laid || end <= from || std::isnan(band.min) || max + band.clearance <= band.min + kTolerance ||
+                min - band.clearance >= band.max - kTolerance) continue;
+            seen.laid = true;
+            const double along = std::max(0.0, body.speed * std::cos(middle.yaw_rad - pose_at(other.route, part.offset + (from + end) / 2, 0.0).yaw_rad));
+            const double braking = body.profile.braking_mps2, comfort = std::min(2.0, braking);
+            const double row[road_interval_stride]{static_cast<double>(part.segment->key), static_cast<double>(owners.key_for(body.id)), from,
+                end, min, max, 0.0, static_cast<double>(leader_class_code(body.type)), along};
+            occupied.reserve(row, 1);
+            OccupancyIntervalInfo info{body.id, from, end, track_leader, along, braking, body.profile.gap_m, body.cruise_mps,
+                body.profile.acceleration_mps2, comfort, false, false, false, false, min, max, body.type == "car"};
+            info.leader_code = static_cast<unsigned char>(leader_class_code(body.type));
+            meta[part.segment->key].push_back(std::move(info));
+        }
+    }
+}
+
+// behaviour.full_exit: whether `agent` stands before `tr` because its exit is full (the gate's downstream_queue), so that he is
+// not on his way, as before a short link. A driver rule, off unless the package says so (at lights the importer does, approved
+// 2026-12-25; article 102 para. 1 item 13 keeps him out of the junction). One still moving may follow a leader that clears.
+bool exit_full(const Scenario& scenario, const RoadOccupancyIndex& occupied, const SegmentIntervalsMap& meta, OwnerRegistry& owners,
+    const Agent& agent, const RouteTransition& tr, const MovementPermit& permit) {
+    if (!(permit.signal_group_id.empty() ? scenario.full_exit_unlit : scenario.full_exit_at_lights) || agent.speed > kTolerance)
+        return false;
+    const double start = permit.concurrent_followers ? tr.exit : tr.entry;
+    const double required = permit.concurrent_followers ? agent.profile.length_m : tr.exit + agent.profile.length_m - tr.entry +
+        (permit.rail >= 0 ? scenario.rail_crossings[permit.rail].exit_buffer : 0);
+    return query_room_ahead(occupied, meta, owners, agent.route, agent.id, start, required, agent.profile.gap_m,
+        own_band(scenario, &agent)).room < required - kTolerance;
+}
+
+// Whether somebody short of the junction `tr` enters keeps him from it: not one who is moving and turns off before it.
+bool queued_ahead(const std::vector<Agent>& agents, const Agent& agent, const RouteTransition& tr, const RoomResult& room, double gap) {
+    if (room.room >= gap-kTolerance) return false;
+    if (!room.has_leader) return true;
+    const auto ahead = std::find_if(agents.begin(),agents.end(),[&](const Agent& other) { return other.id == room.leader.id && other.id != agent.id; });
+    return ahead == agents.end() || ahead->speed <= kTolerance || std::any_of(ahead->route.transitions.begin(),ahead->route.transitions.end(),
+        [&](const auto& other) { return other.movement_id == tr.movement_id; });
+}
+
 ControlPlan plan_junctions(const Scenario& scenario, const SignalStates& signals,
     const std::vector<Agent>& agents, const RoadOccupancyIndex& occupied, const SegmentIntervalsMap& meta, OwnerRegistry& owners,
-    const std::unordered_map<std::size_t,int64_t>& last_pass, const std::vector<bool>& alternating) {
+    const std::unordered_map<std::size_t,int64_t>& last_pass, const std::vector<bool>& alternating,
+    const std::unordered_map<std::string,std::string>& through_held) {
     if (scenario.junctions.empty()) return {};
     struct Queue { int64_t count = 0; int64_t slow = 0; };
     std::map<std::pair<int,int>,Queue> queues;
-    std::vector<ApproachHead> heads;
-    for (const auto& agent : agents) {
+    std::vector<ApproachHead> heads, observers;  // observers: an approach past its next control, seen but never held, selected or queued
+    std::vector<ApproachHead> beyond;  // behaviour.yield_approach: next controls past the look-ahead, for those still on their way
+    double upstream = 0;  // how far an approach is seen across uncontrolled joins and other controls (the importer's junctions only)
+    for (const auto& junction : scenario.junctions) if (junction.take_turns) upstream = std::max(upstream, junction.lookahead_m);
+    double longest = 0;  // behaviour.yield_approach: the longest any approach within the look-ahead needs to reach its line
+    if (scenario.yield_due_at_arrival) for (const auto& agent : agents) {
         const double front = agent.position + agent.profile.length_m / 2;
         for (const auto& tr : agent.route.transitions) {
             if (tr.entry + kTolerance < front) continue;
             const auto found = scenario.permit_by_movement.find(tr.movement_id);
-            if (found == scenario.permit_by_movement.end()) break;
-            const auto& permit = scenario.permits[found->second];
-            if (!junction_active(scenario, permit, signals)) break;
+            if (found == scenario.permit_by_movement.end()) continue;
             const double gap = std::max(0.0, tr.entry - front);
+            if (scenario.permits[found->second].junction >= 0 && gap <= upstream) longest = std::max(longest, approach_eta(scenario, agent, gap));
+            break;
+        }
+    }
+    for (const auto& agent : agents) {
+        if (agent.free_pose && !agent.free_pose->on_route) continue;
+        const double front = agent.position + agent.profile.length_m / 2;
+        const double sight = upstream ? upstream + agent.speed * longest : 0;  // one on his way is looked for that much farther off
+        bool headed = false;
+        for (const auto& tr : agent.route.transitions) {
+            if (tr.entry + kTolerance < front) continue;
+            const double gap = std::max(0.0, tr.entry - front);
+            const auto found = scenario.permit_by_movement.find(tr.movement_id);
+            if (found == scenario.permit_by_movement.end()) {
+                if (!upstream || tr.entry - front > sight) break;
+                continue;
+            }
+            const auto& permit = scenario.permits[found->second];
+            if (!junction_active(scenario, permit, signals)) {
+                // A signed or lane-merge yield, or a green: the main-road vehicle drives on to the junction behind it.
+                if (!upstream || gap > sight ||
+                    (!permit.signal_group_id.empty() && !signal_proceeds(control_signal(signals, permit)))) break;
+                continue;
+            }
             const auto& junction = scenario.junctions[permit.junction];
-            if (gap > junction.lookahead_m) break;
-            if (junction.alternation_minimum && gap <= junction.alternation_distance) {
+            const bool far = gap > junction.lookahead_m;
+            // With the switch, one past the look-ahead is noted whether or not he still has a junction to pass before it.
+            if ((far && !scenario.yield_due_at_arrival) || (!far && headed && !junction.take_turns)) break;
+            if (!headed && !far && junction.alternation_minimum && gap <= junction.alternation_distance) {
                 auto& queue = queues[{permit.junction,permit.junction_approach}];
                 ++queue.count;
                 if (agent.speed <= junction.alternation_speed) ++queue.slow;
             }
-            if (query_room_ahead(occupied, meta, owners, agent.route, agent.id, front, gap, 0).room < gap - kTolerance) break;
-            heads.push_back({&agent, &permit, gap, approach_eta(agent, gap)});
-            break;
+            if (queued_ahead(agents,agent,tr,query_room_ahead(occupied, meta, owners, agent.route, agent.id, front, gap, 0, own_band(scenario, &agent)),gap) ||
+                short_link_held(scenario, occupied, meta, owners, agent, tr, through_held)) break;
+            if (far) {
+                if (agent.speed > kTolerance) beyond.push_back({&agent, &permit, gap, approach_eta(scenario, agent, gap)});
+                break;
+            }
+            (headed ? observers : heads).push_back({&agent, &permit, gap, approach_eta(scenario, agent, gap)});
+            headed = true;
+            if (!upstream) break;
         }
     }
 
@@ -525,13 +938,33 @@ ControlPlan plan_junctions(const Scenario& scenario, const SignalStates& signals
     std::vector<double> rows, ids, blockers;
     for (const auto& head : heads) {
         const std::size_t first = blockers.size();
+        // behaviour.yield_approach: the other's gap counts from when he reaches his line.
+        const double own = scenario.yield_due_at_arrival ? head.eta : 0;
+        const double due = scenario.junctions[head.permit->junction].min_gap_s + own;
         for (std::size_t i = 0; i < heads.size(); ++i) {
             const auto& other = heads[i];
-            if (other.eta >= scenario.junctions[head.permit->junction].min_gap_s) continue;
+            if (other.eta >= due) continue;
             if (std::any_of(head.permit->priorities.begin(), head.permit->priorities.end(),
                 [&](const auto& p) { return p.permit_key == other.permit->key; })) blockers.push_back(i);
         }
-        if (blockers.size() > first) holds.emplace(head.agent->id, head.permit->key);
+        // One standing at the control before (or held there) is not coming. -1: no release by turns can clear a vehicle that is.
+        for (const auto& other : observers) {
+            if (other.agent == head.agent || other.agent->speed <= kTolerance || other.eta >= due) continue;
+            if (std::any_of(head.permit->priorities.begin(), head.permit->priorities.end(),
+                [&](const auto& p) { return p.permit_key == other.permit->key; })) blockers.push_back(-1);
+        }
+        for (const auto& other : beyond) {
+            const auto gives_way = [](const MovementPermit& a, const MovementPermit& b) {
+                return std::any_of(a.priorities.begin(), a.priorities.end(), [&](const auto& p) { return p.permit_key == b.key; });
+            };
+            // Only one with priority over him: of two who both give way, neither is asked from so far.
+            if (other.eta < due && other.gap <= scenario.junctions[head.permit->junction].lookahead_m + other.agent->speed * own &&
+                gives_way(*head.permit, *other.permit) && !gives_way(*other.permit, *head.permit)) blockers.push_back(-1);
+        }
+        if (blockers.size() > first) {
+            holds.emplace(head.agent->id, head.permit->key);
+            if (blockers[first] >= 0) plan.yield_to.emplace(head.agent->id, heads[static_cast<std::size_t>(blockers[first])].agent->id);
+        }
         const auto& junction = scenario.junctions[head.permit->junction];
         const auto previous = last_pass.find(head.permit->key);
         rows.insert(rows.end(), {static_cast<double>(head.permit->junction), static_cast<double>(head.agent->request_tick),
@@ -553,6 +986,73 @@ ControlPlan plan_junctions(const Scenario& scenario, const SignalStates& signals
         }
     }
     return plan;
+}
+
+bool signal_proceeds(const std::string& signal);
+
+// yield_rules[].lane_drop_turns: while both lanes queue, one by one in turn (道路交通安全規則 art. 98 para. 1 item 4); otherwise
+// the give-way rule alone. "Queue" is the test signed for unsignalized junctions (G27 D37, appendix B; N-039): within
+// min(18 m, look-ahead) of the line, at least 2 vehicles at 1 m/s or less, on each lane; once on, while each has a vehicle there.
+// The turn does not hold the other lane when its own front cannot go and the other's can.
+void plan_lane_drops(ControlPlan& plan, const Scenario& scenario, const SignalStates& signals, const std::vector<Agent>& agents,
+    const RoadOccupancyIndex& occupied, const SegmentIntervalsMap& meta, OwnerRegistry& owners, std::vector<LaneDropState>& states,
+    int64_t tick) {
+    constexpr double kQueueDistance = 18, kQueueSpeed = 1;
+    constexpr int kQueueMinimum = 2;
+    for (std::size_t k = 0; k < scenario.lane_drops.size(); ++k) {
+        const auto& drop = scenario.lane_drops[k];
+        auto& state = states[k];
+        const MovementPermit* permits[2] = {&scenario.permits[drop.through], &scenario.permits[drop.merging]};
+        const double reach = std::min(kQueueDistance, permits[1]->yield->lookahead);
+        struct Side { int count = 0, slow = 0; const Agent* head = nullptr; const RouteTransition* tr = nullptr; double gap = 0; } sides[2];
+        for (const auto& agent : agents) {
+            if (agent.free_pose && !agent.free_pose->on_route) continue;
+            const double front = agent.position + agent.profile.length_m / 2;
+            for (const auto& tr : agent.route.transitions) {
+                for (int side = 0; side < 2; ++side) {
+                    // the one that was at the front is past the line: that lane has had its turn
+                    if (tr.movement_id == permits[side]->movement_id && agent.id == state.head[side] &&
+                        tr.entry + kTolerance < front) state.last[side] = tick;
+                }
+                if (tr.entry + kTolerance < front) continue;
+                const auto found = scenario.permit_by_movement.find(tr.movement_id);
+                if (found == scenario.permit_by_movement.end()) continue;
+                const double gap = std::max(0.0, tr.entry - front);
+                for (int side = 0; side < 2; ++side) {
+                    if (found->second != permits[side]->key || gap > reach) continue;
+                    auto& queue = sides[side];
+                    ++queue.count;
+                    if (agent.speed <= kQueueSpeed) ++queue.slow;
+                    if (!queue.head || gap < queue.gap) { queue.head = &agent; queue.tr = &tr; queue.gap = gap; }
+                }
+                break;
+            }
+        }
+        bool competing[2];
+        for (int side = 0; side < 2; ++side) {
+            competing[side] = (state.alternating && sides[side].count > 0) || sides[side].slow >= kQueueMinimum;
+            state.head[side] = sides[side].head ? sides[side].head->id : std::string();
+        }
+        state.alternating = competing[0] && competing[1];
+        if (!state.alternating) continue;
+        const auto blocked = [&](int side) {
+            const Agent& agent = *sides[side].head;
+            const auto& tr = *sides[side].tr;
+            const auto& permit = *permits[side];
+            const double front = agent.position + agent.profile.length_m / 2, gap = sides[side].gap;
+            if (agent.failure || plan.blocked_crossings.count(permit.key) || plan.yields.count(agent.id) ||
+                (!permit.signal_group_id.empty() && !signal_proceeds(control_signal(signals, permit)))) return true;
+            if (queued_ahead(agents, agent, tr, query_room_ahead(occupied, meta, owners, agent.route, agent.id, front, gap, 0,
+                    own_band(scenario, &agent)), gap)) return true;
+            const double required = tr.exit + agent.profile.length_m - tr.entry;
+            return query_room_ahead(occupied, meta, owners, agent.route, agent.id, tr.entry, required, agent.profile.gap_m,
+                own_band(scenario, &agent)).room < required - kTolerance;
+        };
+        int turn = state.last[0] <= state.last[1] ? 0 : 1;
+        if (blocked(turn) && !blocked(1 - turn)) turn = 1 - turn;
+        plan.drop_wait.emplace(sides[1 - turn].head->id, permits[1 - turn]->key);
+        if (turn == 1) plan.drop_go.emplace(sides[1].head->id, permits[1]->key);
+    }
 }
 
 bool signal_proceeds(const std::string& signal) {
@@ -609,10 +1109,15 @@ bool rolling_control(const MovementPermit& permit,const StopCompliance& config,c
         !agent.has_lane_change && agent.lateral_offset_m == 0;
 }
 
+// GB red with amber "also means STOP" (Traffic Signs Manual ch. 6, 6.1.1): every rule reads it as red; observations keep the name.
+std::string rule_state(const std::string& state) {
+    return state == "red_yellow" ? std::string("red") : state;
+}
+
 bool can_turn_on_red(const MovementPermit& permit,const SignalStates& signals,int64_t tick) {
     if (!permit.right_on_red || !permit.right_on_red->permitted) return false;
     const auto signal = signals.find(permit.signal_group_id);
-    if (signal == signals.end() || signal->second.state != "red" || !signal->second.fault_id.empty() ||
+    if (signal == signals.end() || rule_state(signal->second.state) != "red" || !signal->second.fault_id.empty() ||
         !signal->second.fail_safe_id.empty() || signal->second.source == "emergency_signal_preemption" ||
         signal->second.source == "rail_signal_preemption") return false;
     return std::none_of(permit.right_on_red->prohibited.begin(),permit.right_on_red->prohibited.end(),
@@ -621,7 +1126,178 @@ bool can_turn_on_red(const MovementPermit& permit,const SignalStates& signals,in
 
 std::string control_signal(const SignalStates& signals, const MovementPermit& permit) {
     const auto found = signals.find(permit.signal_group_id);
-    return found == signals.end() ? "unknown" : found->second.state;
+    return found == signals.end() ? "unknown" : rule_state(found->second.state);
+}
+
+// short_link "wait-unless-through-both-v1" (user approved 2026-12-24): besides the room, a car enters the first junction only if it can also go
+// straight through each junction the short link leads to: the light there is green now and until it has cleared it, and nobody it gives way to
+// there will be in that junction, or due within its gap, when it gets there, by the core's own approach_eta, gap times and look-aheads. A movement that must stop there anyway is not
+// asked. Returns agent -> the movement it waits before. Read before planning, so that nobody gives way to a car that waits.
+std::unordered_map<std::string,std::string> through_holds(const Scenario& scenario, const SignalStates& signals, const std::vector<Agent>& agents,
+    int64_t tick) {
+    std::unordered_map<std::string,std::string> held;
+    if (!scenario.short_link_through) return held;
+    const auto permit_of = [&](const RouteTransition& tr) -> const MovementPermit* {
+        const auto found = scenario.permit_by_movement.find(tr.movement_id);
+        return found == scenario.permit_by_movement.end() ? nullptr : &scenario.permits[found->second];
+    };
+    const auto ahead = [](const Agent& agent) {
+        const double front = agent.position + agent.profile.length_m / 2;
+        return std::find_if(agent.route.transitions.begin(), agent.route.transitions.end(),
+            [&](const auto& tr) { return tr.entry + kTolerance >= front; });
+    };
+    // Who is on the way to each movement: a car's next one only, and one that stands, or waits at a red, is not coming.
+    // Movement reservations and conflict_keys are not read here.
+    struct Due { const Agent* agent; double gap, clear; };  // to its junction, and to have left it
+    std::vector<std::vector<Due>> due(scenario.permits.size());
+    for (const auto& agent : agents) {
+        const auto tr = ahead(agent);
+        const double nose = agent.position + agent.profile.length_m / 2;
+        for (auto in = agent.route.transitions.begin(); in != tr; ++in) {  // one still inside a junction is there, standing or not
+            if (in->exit <= nose - agent.profile.length_m) continue;
+            if (const auto* permit = permit_of(*in)) due[permit->key].push_back({&agent, 0,
+                agent.speed <= kTolerance ? std::numeric_limits<double>::infinity() : in->exit + agent.profile.length_m - nose});
+        }
+        if (agent.speed <= kTolerance || tr == agent.route.transitions.end()) continue;
+        const auto* permit = permit_of(*tr);
+        if (!permit || (!permit->signal_group_id.empty() && !signal_proceeds(control_signal(signals, *permit)))) continue;
+        const double front = agent.position + agent.profile.length_m / 2;
+        due[permit->key].push_back({&agent, std::max(0.0, tr->entry - front), tr->exit + agent.profile.length_m - front});
+    }
+    for (const auto& agent : agents) {
+        const auto first = ahead(agent);
+        if (first == agent.route.transitions.end() ||
+            short_link_room(scenario, agent.route, *first, first->entry, agent.profile.length_m) <= 0) continue;
+        const double front = agent.position + agent.profile.length_m / 2;
+        for (auto tr = first + 1; tr != agent.route.transitions.end() &&
+                scenario.short_links.count(agent.route.lane_ids[tr - agent.route.transitions.begin()]); ++tr) {
+            const auto* permit = permit_of(*tr);
+            if (!permit) continue;
+            const auto signal = control_signal(signals, *permit);
+            const bool active = junction_active(scenario, *permit, signals);
+            if (!permit->stop_control_id.empty() || permit->all_way_stop >= 0 || signal == "flashing_red" ||
+                (active && junction_requires_stop(*permit))) continue;
+            bool blocked = false;
+            if (!permit->signal_group_id.empty()) {
+                const auto clear = tick + static_cast<int64_t>(std::ceil(approach_eta(scenario, agent, tr->exit + agent.profile.length_m - front) / scenario.dt));
+                const auto state = signals.find(permit->signal_group_id);
+                blocked = !signal_proceeds(signal) || (state->second.until_tick <= scenario.duration_ticks && clear > state->second.until_tick);
+            }
+            const double arrival = approach_eta(scenario, agent, std::max(0.0, tr->entry - front));
+            const auto coming = [&](std::size_t key, double lookahead, double gap) {
+                return std::any_of(due[key].begin(), due[key].end(), [&](const Due& other) {
+                    return other.agent != &agent && other.gap <= lookahead && approach_eta(scenario, *other.agent, other.gap) < arrival + gap &&
+                        approach_eta(scenario, *other.agent, other.clear) > arrival; });  // one that has left by then is no longer there
+            };
+            if (permit->yield && (permit->yield->signal.empty() || permit->yield->signal == signal)) {
+                for (const auto key : permit->yield->priorities) blocked = blocked || coming(key, permit->yield->lookahead, permit->yield->gap);
+            }
+            if (active) {
+                const auto& junction = scenario.junctions[permit->junction];
+                for (const auto& p : permit->priorities) blocked = blocked || coming(p.permit_key, junction.lookahead_m, junction.min_gap_s);
+            }
+            if (blocked) { held.emplace(agent.id, first->movement_id); break; }
+        }
+    }
+    return held;
+}
+
+DrivingWeather driving_weather(const Scenario& scenario, const Agent& agent, int64_t tick);
+
+// A vehicle's own approach on a route, given to gate_ahead only where the front is the real one (R25).
+struct Approach {
+    double front;
+    double speed;
+    double capability;
+};
+
+// R25 (behaviour/yellow_decision.h, cannot-stop-goes-v1): the light is yellow and the vehicle cannot stop before the line, so the signal does not hold it.
+bool yellow_goes(const Scenario& scenario, const SignalStates& signals, const MovementPermit& permit, double entry, const Approach& approach) {
+    return scenario.yellow_decision && scenario.yellow_decision->cannot_stop_goes && !permit.signal_group_id.empty() &&
+        control_signal(signals, permit) == "yellow" &&
+        behaviour::cannot_stop(std::max(0.0, entry - approach.front), approach.speed, approach.capability, scenario.dt);
+}
+
+// left_wait (設置規則 §184): who may drive past the approach line into his waiting box, and who in one has had the arrow. A box
+// takes as many as stand wholly in it, counted from the front of the queue whether they have reached it or not; they go in on the
+// through green, when the arrow follows it. One who cannot stop at the approach line when that green turns amber goes in too.
+// Whoever is past the approach line without having been sent in went by the arrow (or its amber) and is not stopped again.
+// centre_wait (a box with no through group): they go in on their own green, or an amber they cannot stop for, when the road past
+// the junction takes all of them; nobody past the approach line is held by that light again. What he gives way to is judged at
+// the waiting line by the gates of the stop line.
+void plan_left_boxes(ControlPlan& plan, const Scenario& scenario, const SignalStates& signals, std::vector<Agent>& agents,
+    const RoadOccupancyIndex& occupied, const SegmentIntervalsMap& meta, OwnerRegistry& owners, int64_t tick) {
+    constexpr double kChangeS = 15;  // the arrow of the same cycle: green within this after the through green (ASSUMED)
+    struct Due { double to; Agent* agent; const MovementPermit* permit; double exit; };
+    std::vector<std::vector<Due>> queue(scenario.left_boxes.size());
+    for (auto& agent : agents) {
+        const double front = agent.position + agent.profile.length_m / 2;
+        if (front > agent.left_sent + kTolerance) agent.left_sent = -1;
+        if (front > agent.left_released + kTolerance) agent.left_released = -1;
+        for (const auto& tr : agent.route.transitions) {
+            const auto found = scenario.permit_by_movement.find(tr.movement_id);
+            if (tr.movement_id.empty() || found == scenario.permit_by_movement.end()) continue;
+            const auto& permit = scenario.permits[found->second];
+            if (permit.left_box < 0 || tr.entry + scenario.left_boxes[permit.left_box].line + kTolerance < front) continue;
+            queue[permit.left_box].push_back({tr.entry - front, &agent, &permit, tr.exit});
+            break;
+        }
+    }
+    for (std::size_t i = 0; i < queue.size(); ++i) {
+        const auto& box = scenario.left_boxes[i];
+        std::sort(queue[i].begin(), queue[i].end(), [](const Due& a, const Due& b) { return a.to < b.to; });
+        double used = 0;
+        for (const auto& [to, agent, permit, exit] : queue[i]) {
+            const bool arrow = signal_proceeds(control_signal(signals, *permit));
+            const double line = agent->position + agent->profile.length_m / 2 + to + box.line;
+            used += (used > 0 ? agent->profile.gap_m : 0) + agent->profile.length_m;
+            if (to < -kTolerance) {
+                // His own light has ended and he has not left the centre yet: whoever would cross his way waits for him. Not the
+                // streams of his own green, which he gives way to or takes turns with.
+                if (!arrow && box.through_group.empty()) {
+                    for (const auto key : permit->conflict_keys) {
+                        if (scenario.permits[key].signal_group_id != permit->signal_group_id) plan.centre_clearing.insert(key);
+                    }
+                }
+                if (arrow || box.through_group.empty() || std::abs(agent->left_sent - line) > kTolerance) agent->left_released = line;
+                continue;
+            }
+            agent->left_sent = -1;  // behind the approach line, what he was told a tick ago no longer counts
+            const bool fits = used <= box.line - box.from + kTolerance;
+            if (box.through_group.empty()) {
+                const auto own = control_signal(signals, *permit);
+                if (fits && (arrow || (own == "yellow" && behaviour::cannot_stop(std::max(0.0, to), agent->speed,
+                        braking_capability(agent->profile, scenario.phase_1b), scenario.dt))) &&
+                    query_room_ahead(occupied, meta, owners, agent->route, agent->id, exit, used, agent->profile.gap_m,
+                        own_band(scenario, agent)).room >= used - kTolerance) {
+                    plan.left_enter.insert(agent->id);
+                }
+                continue;
+            }
+            const auto through = signals.find(box.through_group);
+            if (arrow || !fits || through == signals.end()) continue;
+            const bool green = through->second.state == "green";
+            if (!green && !(through->second.state == "yellow" && behaviour::cannot_stop(std::max(0.0, to), agent->speed,
+                    braking_capability(agent->profile, scenario.phase_1b), scenario.dt))) continue;
+            const int64_t end = green ? through->second.until_tick : through->second.tick;
+            for (int64_t after = 0; after * scenario.dt <= kChangeS; ++after) {
+                if (signal_state_at(scenario, permit->signal_group_id, end + after).state == "green") {
+                    plan.left_enter.insert(agent->id);
+                    agent->left_sent = line;
+                    break;
+                }
+            }
+        }
+    }
+}
+
+// Whether a vehicle on this movement neither stops nor gives way for the junction itself. `yellow`: he goes through it.
+bool goes_through(const Scenario& scenario, const SignalStates& signals, const MovementPermit& permit, bool yellow) {
+    const auto signal = control_signal(signals, permit);
+    if (!permit.signal_group_id.empty() && !signal_proceeds(signal) && !yellow) return false;
+    if (signal == "flashing_red" || !permit.stop_control_id.empty() || permit.all_way_stop >= 0) return false;
+    if (permit.yield && (permit.yield->signal.empty() || permit.yield->signal == signal)) return false;
+    return !junction_active(scenario, permit, signals) || permit.priorities.empty();
 }
 
 void plan_yield_approaches(ControlPlan& plan, const Scenario& scenario, const SignalStates& signals,
@@ -643,7 +1319,49 @@ void plan_yield_approaches(ControlPlan& plan, const Scenario& scenario, const Si
         }
     }
     plan.priority_approaches.resize(scenario.permits.size());
+    // behaviour.yield_approach: the longest any who gives way to each needs to reach his line; the other is looked for that
+    // much farther off.
+    std::vector<double> arriving(scenario.permits.size());
+    double longest = 0;
+    if (scenario.yield_due_at_arrival) for (const auto& agent : agents) {
+        const double front = agent.position + agent.profile.length_m/2;
+        for (const auto& tr : agent.route.transitions) {
+            if (tr.entry + kTolerance < front) continue;
+            const auto found = scenario.permit_by_movement.find(tr.movement_id);
+            if (found == scenario.permit_by_movement.end()) continue;
+            const auto& rule = scenario.permits[found->second].yield;
+            const double gap = std::max(0.0,tr.entry-front);
+            if (rule && rule->signal.empty() && gap <= rule->lookahead) {
+                const double eta = approach_eta(scenario, agent,gap);
+                for (const auto key : rule->priorities) arriving[key] = std::max(arriving[key],eta);
+                longest = std::max(longest,eta);
+            }
+            break;
+        }
+    }
+    // behaviour.full_exit drops one standing before a full exit from those who are coming, and whoever gives way to him goes. Should
+    // the exit then free with that one too close to stop, the released one has to let him by (gate_controls).
+    if (scenario.full_exit_unlit || scenario.full_exit_at_lights) for (const auto& agent : agents) {
+        if (agent.speed <= kTolerance) continue;
+        const double front = agent.position + agent.profile.length_m/2;
+        for (const auto& tr : agent.route.transitions) {
+            if (tr.entry + kTolerance < front) continue;
+            const auto found = scenario.permit_by_movement.find(tr.movement_id);
+            if (found == scenario.permit_by_movement.end()) continue;
+            const auto& permit = scenario.permits[found->second];
+            const double braking = braking_capability(agent.profile,scenario.phase_1b,driving_weather(scenario,agent,plan.tick).grip);
+            if (permit.yield && braking_distance(agent.speed,
+                    behaviour::preferred_braking(braking,agent.profile.comfort_decel_mps2,1.0),scenario.dt) > tr.entry-front+kTolerance &&
+                (permit.signal_group_id.empty() || signal_proceeds(control_signal(signals,permit)) ||
+                    (scenario.yellow_decision && yellow_goes(scenario,signals,permit,tr.entry,{front,agent.speed,braking})))) {
+                for (const auto key : permit.yield->priorities) plan.gone.emplace(key,agent.id);
+            }
+            break;
+        }
+    }
+    const double farthest = *std::max_element(lookahead.begin(), lookahead.end());
     for (const auto& agent : agents) {
+        if (agent.free_pose && !agent.free_pose->on_route) continue;
         const double front = agent.position + agent.profile.length_m/2;
         bool next = true;
         for (const auto& tr : agent.route.transitions) {
@@ -652,17 +1370,35 @@ void plan_yield_approaches(ControlPlan& plan, const Scenario& scenario, const Si
             const double gap = std::max(0.0,tr.entry-front);
             const bool ring = roundabout > 0 && scenario.roundabout_lanes.count(tr.next_lane) &&
                 scenario.roundabout_lanes.count(agent.route.lane_ids[&tr - agent.route.transitions.data()]);
+            // A join without a permit is no junction: a lane split along his way hides nobody within the look-ahead.
+            if (next && !ring && found == scenario.permit_by_movement.end() && gap <= farthest + agent.speed*longest) continue;
+            const double reach = found == scenario.permit_by_movement.end() ? 0 : agent.speed*arriving[found->second];
+            // behaviour.yield_sight: nor does a junction by name that he goes through; one who must wait there is not yet coming.
+            const bool through = scenario.yield_sight_past_junctions && next && !ring && found != scenario.permit_by_movement.end() &&
+                gap <= farthest && goes_through(scenario, signals, scenario.permits[found->second], scenario.yellow_decision &&
+                    yellow_goes(scenario, signals, scenario.permits[found->second], tr.entry, {front, agent.speed,
+                        braking_capability(agent.profile, scenario.phase_1b, driving_weather(scenario, agent, plan.tick).grip)}));
             if ((!next && !ring) || gap > (ring ? roundabout : found == scenario.permit_by_movement.end() ?
-                0 : lookahead[found->second])) break;
+                0 : lookahead[found->second]) + reach) {
+                if (through) continue;
+                break;
+            }
             if (found != scenario.permit_by_movement.end()) {
                 const auto& permit = scenario.permits[found->second];
-                if (!permit.signal_group_id.empty() && !signal_proceeds(control_signal(signals,permit))) break;
+                // a priority vehicle that goes through its yellow is still coming
+                if (!permit.signal_group_id.empty() && !signal_proceeds(control_signal(signals,permit)) && !(scenario.yellow_decision &&
+                    yellow_goes(scenario,signals,permit,tr.entry,{front,agent.speed,
+                        braking_capability(agent.profile,scenario.phase_1b,driving_weather(scenario,agent,plan.tick).grip)}))) break;
                 const double distance = next ? lookahead[permit.key] : circulating[permit.key];
-                if (distance > 0 && gap <= distance &&
-                    query_room_ahead(occupied,meta,owners,agent.route,agent.id,front,gap,0).room >= gap-kTolerance) {
-                    plan.priority_approaches[permit.key].push_back({&agent,&permit,gap,approach_eta(agent,gap)});
+                if (distance > 0 && gap <= distance + reach &&
+                    // in his own band: a rider he passes beside is no queue ahead of him
+                    !queued_ahead(agents,agent,tr,query_room_ahead(occupied,meta,owners,agent.route,agent.id,front,gap,0,own_band(scenario,&agent)),gap) &&
+                    !short_link_held(scenario,occupied,meta,owners,agent,tr,plan.through_held) &&
+                    !exit_full(scenario,occupied,meta,owners,agent,tr,permit)) {
+                    plan.priority_approaches[permit.key].push_back({&agent,&permit,gap,approach_eta(scenario, agent,gap)});
                 }
             }
+            if (through) continue;
             next = false;
             if (!ring) break;
         }
@@ -686,8 +1422,12 @@ struct GateResult {
     double gap = std::numeric_limits<double>::infinity();
     std::string reason;
     std::string light;  // v0.9 batch 4: the signal state at the moment, set with reason "signal"
-    GateResult(double g = std::numeric_limits<double>::infinity(), std::string r = {}, std::string l = {})
-        : gap(g), reason(std::move(r)), light(std::move(l)) {}
+    std::string blocker;  // who the gate waits for, where one vehicle can be named; read only by the wait-graph trace
+    // The transition of the agent's route whose control holds, set by gate_ahead (null: no gate of one transition). It points into
+    // that route. Read only for the driven car's wait.
+    const RouteTransition* at = nullptr;
+    GateResult(double g = std::numeric_limits<double>::infinity(), std::string r = {}, std::string l = {}, std::string b = {})
+        : gap(g), reason(std::move(r)), light(std::move(l)), blocker(std::move(b)) {}
 };
 
 void plan_pullover(Agent& agent, const Scenario& scenario, double cap,
@@ -764,7 +1504,7 @@ std::optional<Route> detour(const Scenario& scenario, const Route& route, std::s
 }
 
 double path_conflict_gap(const Scenario& scenario, const Route& route, const std::string& agent,
-    double front, double horizon, const SegmentIntervalsMap& meta) {
+    double front, double horizon, const SegmentIntervalsMap& meta, std::string* blocker = nullptr) {
     double nearest = std::numeric_limits<double>::infinity();
     for (const auto& group : scenario.path_conflicts) {
         for (const auto& path : group) {
@@ -787,9 +1527,12 @@ double path_conflict_gap(const Scenario& scenario, const Route& route, const std
                 for (const auto& span : other) {
                     const auto rows = meta.find(span.segment);
                     if (rows == meta.end()) continue;
-                    occupied |= std::any_of(rows->second.begin(),rows->second.end(),[&](const auto& row) {
-                        return row.id != agent && row.until > span.start+kTolerance && row.from < span.end-kTolerance;
-                    });
+                    for (const auto& row : rows->second) {
+                        if (row.id == agent || row.until <= span.start+kTolerance || row.from >= span.end-kTolerance) continue;
+                        occupied = true;
+                        if (blocker) *blocker = row.id;
+                        break;
+                    }
                 }
             }
             if (occupied) nearest = std::min(nearest,std::max(0.0,line-front));
@@ -817,7 +1560,6 @@ void reserve_emergency_peer(RoadOccupancyIndex& occupied, SegmentIntervalsMap& m
         {bounds.min-passage.offset,bounds.max-passage.offset,0});
 }
 
-DrivingWeather driving_weather(const Scenario& scenario, const Agent& agent, int64_t tick);
 
 // v0.9 T11 (D28; research/corridor-world.mjs signalSetbackGate, C-13 and C-14): a vehicle held by a red or yellow signal stops `setback` short of
 // its stop line, where setback is its drawn distance capped at the comfortable stop (min(drawn, seen - v^2 / (2 b))). The gate is the distance to
@@ -827,7 +1569,241 @@ std::optional<GateResult> signal_setback_gate(const Scenario& scenario, const Ro
     const MovementPermit& permit, const std::unordered_map<std::string, SignalStateSnapshot>& signal_states, const ControlPlan* plan,
     int64_t tick, double front, double horizon);
 
-GateResult gate_ahead(
+// closed_loop.abreast_turn (not signed off): two that leave one lane for a turn, or for different ways, may not do it side by side
+// unless their paths, each with its side offset, stay their half widths and the clearance apart over the whole movement. Where they do
+// not, the one behind (ties by id) holds its front a gap short of the other's rear, and so drops back and follows it. A hold of its
+// own, seen by no third vehicle: agent id -> the route position its front stops at.
+// With the model turning-yields-to-straight-v1, where one of the two goes straight and the other turns (art. 102 para. 1 item 7), the
+// turning one gives way also when it is ahead: it waits at the start of its movement, if it can still stop there.
+void abreast_holds(ControlPlan& plan, const Scenario& scenario, const std::vector<Agent>& agents) {
+    auto& holds = plan.abreast_hold;
+    struct At { const Agent* agent; const RoutePart* movement; double along; };  // along: its centre from the movement's start
+    std::unordered_map<std::string, std::vector<At>> by_lane;
+    for (const auto& agent : agents) {
+        const auto& parts = agent.route.parts;
+        const double rear = agent.position - agent.profile.length_m / 2;
+        for (std::size_t i = 1; i < parts.size(); ++i) {
+            if (parts[i].segment->location.kind == SegmentLocation::Kind::Lane || parts[i].end <= rear) continue;
+            // near enough to matter: within its own stop by comfortable braking and a length. ASSUMED reach.
+            const double reach = agent.speed * agent.speed / 4.0 + agent.profile.length_m;
+            if (parts[i].offset - agent.position <= reach && parts[i - 1].segment->location.kind == SegmentLocation::Kind::Lane) {
+                by_lane[parts[i - 1].segment->location.lane_id].push_back({&agent, &parts[i], agent.position - parts[i].offset});
+            }
+            break;
+        }
+    }
+    const auto beside = [](const Agent& agent, const RoutePart& part, double s) {
+        const Pose pose = pose_at(agent.route, part.offset + s, 0.0);
+        return std::array<double, 2>{pose.position_m[0] - std::sin(pose.yaw_rad) * agent.lateral_offset_m,
+            pose.position_m[1] + std::cos(pose.yaw_rad) * agent.lateral_offset_m};
+    };
+    // ASSUMED: a movement turns when its heading changes by more than 30 degrees.
+    constexpr double half_turn = 3.14159265358979323846;
+    const auto turns = [](const At& at) {
+        const auto& route = at.agent->route;
+        const double from = at.movement->offset, to = from + at.movement->segment->length;
+        return std::abs(std::remainder(pose_at(route, to, 0.0).yaw_rad - pose_at(route, from, 0.0).yaw_rad, 2 * half_turn)) > half_turn / 6;
+    };
+    // A step of travel and 0.1 m over: the gate brakes in whole steps, and one braking for this hold must not drop out of it.
+    const auto stops_before = [&scenario](const At& at) {
+        const Agent& agent = *at.agent;
+        return agent.position + agent.profile.length_m / 2 + agent.speed * agent.speed / (2 * agent.profile.braking_mps2) <=
+            at.movement->offset + agent.speed * scenario.dt + 0.1;
+    };
+    for (const auto& [lane, rows] : by_lane) {
+        for (const auto& behind : rows) {
+            for (const auto& ahead : rows) {
+                const Agent &b = *behind.agent, &a = *ahead.agent;
+                if (&a == &b || ahead.along < behind.along || (ahead.along == behind.along && a.id > b.id)) continue;
+                // In line, one behind the other, neither crosses the other's side: the lane must have room between them.
+                const bool turner_ahead = scenario.abreast_turning_yields && turns(ahead) && !turns(behind) && stops_before(ahead) &&
+                    std::abs(a.lateral_offset_m - b.lateral_offset_m) >= (a.profile.width_m + b.profile.width_m) / 2;
+                const At &yields = turner_ahead ? ahead : behind, &goes = turner_ahead ? behind : ahead;
+                const Agent& first = *goes.agent;
+                // Not for one that stands for anything but the light: it may be standing for this one, and both would wait for good.
+                if (first.speed <= kTolerance && !first.wait.empty() && first.wait != "signal") continue;
+                if (behind.movement->segment == ahead.movement->segment && behind.movement->segment->curve_radius <= 0) continue;
+                const double apart = (a.profile.width_m + b.profile.width_m) / 2 + *scenario.abreast_clearance_m;
+                const double length = std::min(behind.movement->segment->length, ahead.movement->segment->length);
+                bool close = false;
+                for (double s = 0.0; !close && s <= length; s += 0.5) {
+                    const auto p = beside(a, *ahead.movement, s), q = beside(b, *behind.movement, s);
+                    close = std::hypot(p[0] - q[0], p[1] - q[1]) < apart;
+                }
+                if (!close) continue;
+                // One wholly behind the other with no room beside it is in line, not abreast: ordinary following has it.
+                if (ahead.along - behind.along >= (a.profile.length_m + b.profile.length_m) / 2 &&
+                    std::abs(a.lateral_offset_m - b.lateral_offset_m) < (a.profile.width_m + b.profile.width_m) / 2) continue;
+                const double limit = turner_ahead ? yields.movement->offset
+                    : behind.movement->offset + ahead.along - a.profile.length_m / 2 - b.profile.gap_m;
+                const auto [held, fresh] = holds.try_emplace(yields.agent->id, limit);
+                if (fresh || limit < held->second) {
+                    held->second = limit;
+                    plan.abreast_for[yields.agent->id] = first.id;
+                }
+            }
+        }
+    }
+}
+
+// closed_loop.abreast_turn.model behind-yields-swept-v1 (NOT SIGNED OFF): the same rule as abreast_holds, the one behind makes room, but
+// worked out on the bodies and the places they come to. Each body, as the rigid box it is, is moved along its own path with its side
+// offset. Where the two come nearer than the clearance, and nearer than they are now, only one can be at a time: the one whose front is
+// behind (ties by id) stops short of that place until the other is through it, unless only the other can still stop. Up to there he
+// may go on beside him, but does not draw ahead of him, so one who waits there is not passed by one car after another.
+void swept_holds(ControlPlan& plan, const Scenario& scenario, const std::vector<Agent>& agents) {
+    constexpr double step = 0.25;    // sampling of the paths, not a model value
+    constexpr double closer = 0.01;  // how much nearer than now counts as coming nearer: above the chords' own error at this step
+    struct Box { double x, y, c, s; };
+    struct At {
+        const Agent* agent;
+        const RoutePart* movement;
+        double front;              // from the movement's start
+        std::vector<Box> boxes;    // the body from where it is on, every `step`, until its rear is through the movement
+        std::size_t own = 0;       // the first of them past its own reach
+        bool near = false;         // the movement is within its reach
+    };
+    std::unordered_map<std::string, std::vector<At>> by_lane;
+    for (const auto& agent : agents) {
+        if (agent.has_lane_change || agent.free_pose) continue;
+        const auto& parts = agent.route.parts;
+        const double half = agent.profile.length_m / 2, rear = agent.position - half;
+        for (std::size_t i = 1; i < parts.size(); ++i) {
+            if (parts[i].segment->location.kind == SegmentLocation::Kind::Lane || parts[i].end <= rear) continue;
+            // near enough to matter: within its own stop by comfortable braking and a length. ASSUMED reach, as abreast_holds.
+            const double reach = agent.speed * agent.speed / 4.0 + agent.profile.length_m;
+            if (parts[i - 1].segment->location.kind == SegmentLocation::Kind::Lane) {
+                by_lane[parts[i - 1].segment->location.lane_id].push_back({&agent, &parts[i], agent.position + half - parts[i].offset, {},
+                    static_cast<std::size_t>(std::ceil(reach / step)) + 1, parts[i].offset - agent.position <= reach});
+            }
+            break;
+        }
+    }
+    const auto place = [](At& at) {
+        if (!at.boxes.empty()) return;
+        const Agent& agent = *at.agent;
+        const double last = std::min(agent.route.length, at.movement->end + agent.profile.length_m / 2);
+        for (double s = agent.position; ; s += step) {
+            const Pose pose = pose_at(agent.route, std::min(s, last), 0.0);
+            const auto middle = body_point(pose, 0, agent.lateral_offset_m);
+            at.boxes.push_back({middle[0], middle[1], std::cos(pose.yaw_rad), std::sin(pose.yaw_rad)});
+            if (s >= last) break;
+        }
+    };
+    // Separating axes: the widest gap between two boxes along any of their sides' directions, negative where they overlap.
+    const auto between = [](const Box& a, const VehicleProfile& p, const Box& b, const VehicleProfile& q) {
+        const double dx = b.x - a.x, dy = b.y - a.y, along = std::abs(a.c * b.c + a.s * b.s), across = std::abs(a.c * b.s - a.s * b.c);
+        const double l = p.length_m / 2, w = p.width_m / 2, L = q.length_m / 2, W = q.width_m / 2;
+        return std::max({std::abs(dx * a.c + dy * a.s) - (l + L * along + W * across), std::abs(dy * a.c - dx * a.s) - (w + L * across + W * along),
+            std::abs(dx * b.c + dy * b.s) - (L + l * along + w * across), std::abs(dy * b.c - dx * b.s) - (W + l * across + w * along)});
+    };
+    // One who stands for anything but this rule cannot go yet (the light, those coming the other way): only the
+    // place he stands in counts, not where he will go. One who stands for this rule does count, or one car after another passes him.
+    const auto kept = [](const Agent& agent) {
+        return agent.speed <= kTolerance && !agent.wait.empty() && agent.wait != "abreast_turn";
+    };
+    // How far `at` can go before he is nearer than `apart` to some place the other still comes through; nothing within his reach: infinity.
+    const auto clear_way = [&](const At& at, const At& other, double apart) {
+        const std::size_t places = kept(*other.agent) ? 1 : other.boxes.size();
+        for (std::size_t i = 0; i < std::min(at.boxes.size(), at.own); ++i) {
+            for (std::size_t j = 0; j < places; ++j) {
+                if (between(at.boxes[i], at.agent->profile, other.boxes[j], other.agent->profile) < apart) return i == 0 ? -1.0 : (i - 1) * step;
+            }
+        }
+        return std::numeric_limits<double>::infinity();
+    };
+    const auto stop = [&scenario](const Agent& agent) {  // the way a stop takes, begun in the next step
+        return agent.speed * scenario.dt + agent.speed * agent.speed / (2 * agent.profile.braking_mps2);
+    };
+    for (auto& [lane, rows] : by_lane) {
+        for (auto& behind : rows) {
+            for (auto& ahead : rows) {
+                const Agent &b = *behind.agent, &a = *ahead.agent;
+                if (&a == &b || ahead.front < behind.front || (ahead.front == behind.front && a.id > b.id)) continue;
+                // One of the two is enough: a turning car's rear swings back over one who stands beside it well short of the line.
+                if (!ahead.near && !behind.near) continue;
+                if (ahead.front - a.profile.length_m >= behind.front) continue;  // wholly ahead: following has it
+                const bool same = behind.movement->segment == ahead.movement->segment;
+                if (same && behind.movement->segment->curve_radius <= 0) continue;
+                // no room beside each other: in line
+                if (std::abs(a.lateral_offset_m - b.lateral_offset_m) < (a.profile.width_m + b.profile.width_m) / 2) continue;
+                place(behind);
+                place(ahead);
+                const double now = between(behind.boxes.front(), b.profile, ahead.boxes.front(), a.profile);
+                if (now <= 0) continue;
+                const double apart = std::min(*scenario.abreast_clearance_m, now - closer);
+                const double way = clear_way(behind, ahead, apart);
+                if (std::isinf(way)) continue;
+                bool turned = false;
+                if (way < stop(b)) {
+                    const double his = clear_way(ahead, behind, apart);
+                    turned = std::isfinite(his) && his >= stop(a);
+                }
+                const At &waits = turned ? ahead : behind, &goes = turned ? behind : ahead;
+                double limit = waits.movement->offset + waits.front;  // where his front is
+                if (turned) limit += clear_way(ahead, behind, apart);
+                else limit += std::min(std::max(0.0, way), goes.front - waits.front + goes.agent->speed * goes.agent->speed / (2 * goes.agent->profile.braking_mps2));
+                const auto [held, fresh] = plan.abreast_hold.try_emplace(waits.agent->id, limit);
+                if (fresh || limit < held->second) {
+                    held->second = limit;
+                    plan.abreast_for[waits.agent->id] = goes.agent->id;
+                }
+            }
+        }
+    }
+}
+
+// behaviour.yield_at_crossing: where a turner at a light and one he gives way to (`key`) cross, or nothing where the option is off or
+// their paths only merge or never meet (then the rule without the option holds).
+std::optional<CrossingStretch> crossing_of(const Scenario& scenario, const MovementPermit& permit, std::size_t key,
+    const Agent& mine, const Agent& other) {
+    if (!scenario.crossing || !permit.yield || permit.signal_group_id.empty() || permit.yield->roundabout || permit.yield->shoulder ||
+        !std::count(permit.yield->priorities.begin(), permit.yield->priorities.end(), key)) return std::nullopt;
+    const double clearance = 0.15;  // m each way, the core's lateral clearance between bodies
+    return scenario.crossing->stretch(permit.key, key, (mine.profile.width_m + other.profile.width_m) / 2 +
+        std::abs(mine.lateral_offset_m) + std::abs(other.lateral_offset_m) + clearance);
+}
+
+// Whether the rear of one who holds the movement `key` is past the crossing.
+bool past_crossing(const Scenario& scenario, const Agent& other, std::size_t key, const CrossingStretch& at) {
+    for (const auto& tr : other.route.transitions) {
+        const auto found = scenario.permit_by_movement.find(tr.movement_id);
+        if (tr.movement_id.empty() || found == scenario.permit_by_movement.end() || scenario.permits[found->second].key != key) continue;
+        const double rear = other.position - other.profile.length_m / 2 - tr.entry;
+        if (other.position + other.profile.length_m / 2 > tr.entry) return rear > at.other_out;
+    }
+    return false;
+}
+
+// The one of the movement `key` that the turner `agent` still waits for, "" when none, nothing when the option does not apply.
+// One who holds the movement blocks until his rear is past the crossing. One who is coming blocks when he can be at the crossing
+// sooner than the signed gap after the turner gets there, or before the turner has left it: both times from approach_eta.
+std::optional<std::string> crossing_blocker(const Scenario& scenario, const ControlPlan& plan, const MovementPermit& permit,
+    std::size_t key, const Agent& agent, const RouteTransition& tr, double front, const std::unordered_set<std::string>* holders) {
+    if (!crossing_of(scenario, permit, key, agent, agent)) return std::nullopt;
+    const auto& rule = *permit.yield;
+    if (holders) {
+        for (const auto& owner : *holders) {
+            if (owner == agent.id) continue;
+            const auto known = plan.by_id.find(owner);
+            const auto at = known == plan.by_id.end() ? std::nullopt : crossing_of(scenario, permit, key, agent, *known->second);
+            if (!at || !past_crossing(scenario, *known->second, key, *at)) return owner;
+        }
+    }
+    if (plan.priority_approaches.empty()) return std::string{};
+    for (const auto& approach : plan.priority_approaches[key]) {
+        const Agent& other = *approach.agent;
+        const auto at = crossing_of(scenario, permit, key, agent, other);
+        if (other.id == agent.id || !at) continue;
+        const double reach = approach_eta(scenario, agent, std::max(0.0, tr.entry + at->mine_in - front));
+        const double clear = approach_eta(scenario, agent, std::max(0.0, tr.entry + at->mine_out + agent.profile.length_m - front));
+        if (approach.gap <= rule.lookahead + other.speed * reach &&
+            approach_eta(scenario, other, approach.gap + at->other_in) < std::max(rule.gap + reach, clear)) return other.id;
+    }
+    return std::string{};
+}
+
+GateResult gate_controls(
     const Route& route,
     const std::string& agent_id,
     const std::string& agent_type,
@@ -843,13 +1819,43 @@ GateResult gate_ahead(
     const SegmentIntervalsMap& meta,
     OwnerRegistry& owners,
     bool entering,
-    const Agent* agent = nullptr,
-    const ControlPlan* plan = nullptr,
-    const double* free_speed = nullptr) {
+    const Agent* agent,
+    const ControlPlan* plan,
+    const double* free_speed,
+    const Approach* approach,
+    const RouteTransition** at) {
     if (scenario.permits.empty() && !scenario.network.has_scheduled_turns() &&
         (!plan || plan->closed_lanes.empty())) return {};
+    // walker_priority.h: the metres past this transition's entry at which this vehicle is held for walkers, or -1.
+    const auto walker_hold = [&](const RouteTransition& tr) {
+        if (!plan || !plan->walker_gates || tr.movement_id.empty()) return -1.0;
+        const auto gates = plan->walker_gates->find(agent_id);
+        const auto permit = scenario.permit_by_movement.find(tr.movement_id);
+        if (gates == plan->walker_gates->end() || permit == scenario.permit_by_movement.end()) return -1.0;
+        for (const auto& hold : gates->second) if (hold.permit == permit->second) return hold.offset;
+        return -1.0;
+    };
+    // left_wait: where this vehicle stops for a transition: its waiting box's line when it is in the box or may go into it.
+    const auto stop_line = [&](const RouteTransition& tr) {
+        if (scenario.left_boxes.empty() || !plan || !agent || tr.movement_id.empty()) return tr.entry;
+        const auto found = scenario.permit_by_movement.find(tr.movement_id);
+        if (found == scenario.permit_by_movement.end() || scenario.permits[found->second].left_box < 0) return tr.entry;
+        const double line = tr.entry + scenario.left_boxes[scenario.permits[found->second].left_box].line;
+        const bool inside = front > tr.entry + kTolerance;
+        return front <= line + kTolerance && (inside || plan->left_enter.count(agent_id)) ? line : tr.entry;
+    };
     for (const auto& tr : route.transitions) {
-        if (tr.entry + kTolerance < front) continue;
+        *at = &tr;  // every return below, up to the loop's end, is this transition's control
+        const double wait = walker_hold(tr);
+        const double line = stop_line(tr);
+        const bool boxed = line > tr.entry;
+        if (line + kTolerance < front) {
+            // A turning vehicle inside the junction, short of the crosswalk it waits before.
+            if (wait > 0 && tr.entry + wait + kTolerance >= front && tr.entry + wait <= front + horizon) {
+                return {std::max(0.0, tr.entry + wait - front), "pedestrian_crossing"};
+            }
+            continue;
+        }
         if (plan && tr.entry <= front + horizon && plan->closed_lanes.count(tr.next_lane)) {
             return {std::max(0.0, tr.entry - front), "closure"};
         }
@@ -880,16 +1886,17 @@ GateResult gate_ahead(
             }
         }
         // v0.9 T12 (D24): a vehicle that chose to go at the yellow onset is held by neither signal gate of this movement until its front crosses the line.
-        const bool committed = agent && plan && plan->yellow_state && plan->yellow_state->committed(agent->id, tr.movement_id);
-        if (scenario.signal_stop && agent && !committed) {  // v0.9 T11 (D28)
+        const bool committed = (agent && plan && plan->yellow_state && plan->yellow_state->committed(agent->id, tr.movement_id)) ||
+            (approach && yellow_goes(scenario, signal_states, permit, tr.entry, *approach));
+        if (scenario.signal_stop && agent && !committed && !boxed) {  // v0.9 T11 (D28)
             if (const auto setback = signal_setback_gate(scenario, route, *agent, tr, permit, signal_states, plan, tick, front, horizon)) return *setback;
         }
         if (tr.entry > front + horizon) break;
-        const double gap = std::max(0.0, tr.entry - front);
+        const double gap = std::max(0.0, line - front);
         if (plan && permit.rail >= 0 && plan->rail_crossings[permit.rail].phase != "open") {
             return {gap,"rail_crossing"};
         }
-        if (plan && plan->blocked_crossings.count(permit.key)) return {gap, "pedestrian_crossing"};
+        if ((plan && plan->blocked_crossings.count(permit.key)) || wait == 0) return {gap, "pedestrian_crossing"};
         const auto signal = control_signal(signal_states,permit);
         // JS keeps the rolling plan as the gate only when the step's free speed does not exceed the rolling speed
         // (corridor-world.mjs:1893 and :2379, `freeSpeed <= stopPlan.rollSpeed + TOLERANCE`); the speed must be positive (corridor-stop-controls.mjs:77).
@@ -899,18 +1906,41 @@ GateResult gate_ahead(
             willing_to_roll(*scenario.stop_compliance,*agent,scenario.phase_1b);
         const bool right_turn = plan && can_turn_on_red(permit,signal_states,plan->tick);
         if ((signal == "flashing_red" || right_turn) && !rolling && !has_stopped(agent,permit,scenario.dt)) return {gap,"stop_sign"};
+        if (plan) {
+            const auto wait = plan->drop_wait.find(agent_id);
+            if (wait != plan->drop_wait.end() && wait->second == permit.key) return {gap, "junction_alternation"};
+        }
+        if (plan && agent && agent->speed <= kTolerance &&
+            (permit.signal_group_id.empty() ? scenario.full_exit_unlit : scenario.full_exit_at_lights)) {
+            const auto gone = plan->gone.find(permit.key);
+            if (gone != plan->gone.end() && gone->second != agent_id) return {gap,"yield",{},gone->second};
+        }
         if (plan && permit.yield && (permit.yield->signal.empty() || permit.yield->signal == signal)) {
             const auto& rule = *permit.yield;
+            // behaviour.yield_approach: the other's gap counts from when he reaches his line, not from now.
+            const double own = scenario.yield_due_at_arrival && agent && rule.signal.empty() ? approach_eta(scenario, *agent,gap) : 0;
             for (const auto key : rule.priorities) {
                 const auto held = movement_reservations.find(key);
-                if (held != movement_reservations.end() && std::any_of(held->second.begin(),held->second.end(),
-                        [&](const auto& owner){ return owner != agent_id; })) return {gap,"yield"};
+                if (agent && crossing_of(scenario, permit, key, *agent, *agent)) {
+                    const auto who = crossing_blocker(scenario, *plan, permit, key, *agent, tr, front,
+                        held == movement_reservations.end() ? nullptr : &held->second);
+                    if (who && !who->empty()) return {gap,"yield",{},*who};
+                    continue;
+                }
+                if (held != movement_reservations.end()) {
+                    for (const auto& owner : held->second) if (owner != agent_id) return {gap,"yield",{},owner};
+                }
                 if (plan->priority_approaches.empty()) continue;
+                // its turn at a lane drop: it does not wait for the one coming, only for one already in (above)
+                if (const auto go = plan->drop_go.find(agent_id); go != plan->drop_go.end() && go->second == permit.key) continue;
                 for (const auto& approach : plan->priority_approaches[key]) {
-                    const double clearance = rule.shoulder && agent ?
-                        approach_eta(*agent,tr.exit-tr.entry+length_m) : 0;
-                    if (approach.agent->id != agent_id && approach.gap <= rule.lookahead && approach.eta < rule.gap+clearance) {
-                        return {gap,"yield"};
+                    // with a turn speed the crossing is made from the line on, at the speed of the turn there
+                    const double clearance = !rule.shoulder || !agent ? 0 : scenario.turn_speed.side_mps2.empty() ?
+                        approach_eta(scenario, *agent, tr.exit-tr.entry+length_m) :
+                        approach_eta(scenario, *agent, gap+tr.exit-tr.entry+length_m) - approach_eta(scenario, *agent, gap);
+                    if (approach.agent->id != agent_id && approach.gap <= rule.lookahead + approach.agent->speed*own &&
+                        approach.eta < rule.gap+own+clearance) {
+                        return {gap,"yield",{},approach.agent->id};
                     }
                 }
             }
@@ -927,9 +1957,13 @@ GateResult gate_ahead(
                 if (plan->junction_alternating[permit.junction] &&
                     plan->junction_winners[permit.junction] != agent_id) return {gap,"junction_alternation"};
                 const auto hold = plan->yields.find(agent_id);
-                if (hold != plan->yields.end() && hold->second == permit.key) return {gap, "yield"};
+                if (hold != plan->yields.end() && hold->second == permit.key) {
+                    const auto to = plan->yield_to.find(agent_id);
+                    return {gap, "yield", {}, to == plan->yield_to.end() ? std::string{} : to->second};
+                }
             }
-        } else if (!committed && !permit.signal_group_id.empty() && !signal_proceeds(signal)) {
+        } else if (!committed && !(boxed && agent && std::abs(agent->left_released - line) <= kTolerance) &&
+            !permit.signal_group_id.empty() && !signal_proceeds(signal)) {
             const auto* window = agent && agent->red_entry ? &*agent->red_entry : nullptr;
             const auto priority = plan ? plan->emergency_red.find(agent_id) : decltype(plan->emergency_red)::const_iterator{};
             const bool emergency = plan && priority != plan->emergency_red.end() && priority->second == permit.key &&
@@ -937,7 +1971,7 @@ GateResult gate_ahead(
             if (!right_turn && !emergency && !(signal == "red" && window && plan && window->movement == permit.movement_id &&
                 window->tick <= plan->tick && plan->tick < window->until)) return {gap,"signal",signal};
         }
-        if (entering && !permit.conflict_keys.empty()) {
+        if ((entering && !permit.conflict_keys.empty()) || (plan && plan->centre_clearing.count(permit.key))) {
             return {gap, "conflict"};
         }
         for (const std::size_t conflict_key : permit.conflict_keys) {
@@ -945,28 +1979,85 @@ GateResult gate_ahead(
             if (res_it == movement_reservations.end()) continue;
             for (const auto& owner : res_it->second) {
                 if (owner != agent_id) {
-                    return {gap, "conflict"};
+                    // behaviour.yield_at_crossing: one he gives way to who is past the crossing is not in his way
+                    if (plan && agent) {
+                        const auto known = plan->by_id.find(owner);
+                        const auto at = known == plan->by_id.end() ? std::nullopt : crossing_of(scenario, permit, conflict_key, *agent, *known->second);
+                        if (at && past_crossing(scenario, *known->second, conflict_key, *at)) continue;
+                    }
+                    return {gap, "conflict", {}, owner};
                 }
             }
         }
         // C-106: a concurrent-followers movement measures its receiving room from the exit (corridor-world.mjs:1104)
-        const double start = permit.concurrent_followers ? tr.exit : tr.entry;
-        const double required = permit.concurrent_followers ? length_m : tr.exit + length_m - tr.entry +
-            (permit.rail >= 0 ? scenario.rail_crossings[permit.rail].exit_buffer : 0);
-        // v10 fix: the room the box needs is asked for in the vehicle's own lateral band (derived zones only): a rider that keeps its offset into the junction, and
-        // a car beside it, are not each other's queue ahead (an abreast pair starts on its own signal and leader, not on the vehicle beside it)
-        LateralBounds band;
-        if (agent && scenario.moto_lateral != MotoLateralMode::Off) {
-            band = lateral_bounds(scenario, agent->profile.width_m, agent->lateral_offset_m, agent->lateral_offset_m);
-            band.clearance = kMotoBandClearance;
+        const double start = permit.concurrent_followers ? tr.exit : line;
+        double required = std::max(short_link_room(scenario, route, tr, start, length_m),
+            permit.concurrent_followers ? length_m : tr.exit + length_m - tr.entry +
+                (permit.rail >= 0 ? scenario.rail_crossings[permit.rail].exit_buffer : 0));
+        // follow_in_junction: those of this movement already on their way through are followed, not waited out, so the room through
+        // the junction is asked without them; everyone else still counts, one who turned off the same lane among them. Then there
+        // must be room beyond the exit for each of them and for this one, so none that enters is left standing in the box.
+        std::vector<double> followed;
+        double promised = 0;
+        if (scenario.follow_in_junction && !permit.concurrent_followers) {
+            const auto held = movement_reservations.find(permit.key);
+            if (held != movement_reservations.end()) {
+                for (const auto& owner : held->second) {
+                    if (owner == agent_id) continue;
+                    followed.push_back(owners.key_for(owner));
+                    const auto known = scenario.follow_lengths.find(owner);
+                    promised += (known != scenario.follow_lengths.end() ? known->second : length_m) + gap_m;
+                }
+            }
         }
-        const double ahead = query_room_ahead(
-            occupied, meta, owners, route, agent_id, start, required, gap_m, band).room;
-        if (ahead < required - kTolerance) {
-            return {gap, "downstream_queue"};
+        RoomResult receiving = query_room_ahead(
+            occupied, meta, owners, route, agent_id, start, required, gap_m, own_band(scenario, agent), followed);
+        if (!followed.empty() && !(receiving.room < required - kTolerance)) {
+            required = promised + length_m + (permit.rail >= 0 ? scenario.rail_crossings[permit.rail].exit_buffer : 0);
+            // one of them partly out of the junction already is in `promised`: not met a second time standing at the exit
+            receiving = query_room_ahead(
+                occupied, meta, owners, route, agent_id, tr.exit, required, gap_m, own_band(scenario, agent), followed);
         }
+        const double ahead = receiving.room;
+        if (ahead < required - kTolerance || (plan && waits_for_second(plan->through_held, agent_id, permit.movement_id))) {
+            return {gap, "downstream_queue", {}, receiving.has_leader ? receiving.leader.id : std::string{}};
+        }
+        if (wait > 0 && tr.entry + wait <= front + horizon) return {std::max(0.0, tr.entry + wait - front), "pedestrian_crossing"};
     }
     return {};
+}
+
+GateResult gate_ahead(
+    const Route& route,
+    const std::string& agent_id,
+    const std::string& agent_type,
+    double length_m,
+    double gap_m,
+    const Scenario& scenario,
+    int64_t tick,
+    const std::unordered_map<std::string, SignalStateSnapshot>& signal_states,
+    const MovementReservations& movement_reservations,
+    double front,
+    double horizon,
+    const RoadOccupancyIndex& occupied,
+    const SegmentIntervalsMap& meta,
+    OwnerRegistry& owners,
+    bool entering,
+    const Agent* agent = nullptr,
+    const ControlPlan* plan = nullptr,
+    const double* free_speed = nullptr,
+    const Approach* approach = nullptr) {
+    const RouteTransition* at = nullptr;
+    GateResult result = gate_controls(route, agent_id, agent_type, length_m, gap_m, scenario, tick, signal_states, movement_reservations, front, horizon, occupied, meta, owners, entering, agent, plan, free_speed, approach, &at);
+    if (!result.reason.empty()) result.at = at;
+    if (plan) {
+        if (const auto hold = plan->abreast_hold.find(agent_id); hold != plan->abreast_hold.end()) {
+            const double room = std::max(0.0, hold->second - front);
+            const auto other = plan->abreast_for.find(agent_id);
+            if (room <= horizon && room < result.gap) result = {room, "abreast_turn", {}, other == plan->abreast_for.end() ? std::string{} : other->second};
+        }
+    }
+    return result;
 }
 
 void select_all_way_winners(ControlPlan& plan, const Scenario& scenario, const SignalStates& signals,
@@ -1026,10 +2117,11 @@ double target_control_room(
     const SegmentIntervalsMap& meta,
     OwnerRegistry& owners,
     bool entering,
-    int64_t tick) {
+    int64_t tick,
+    const Approach* approach = nullptr) {
     const double gate = gate_ahead(
         route, agent_id, agent_type, profile.length_m, profile.gap_m, scenario, tick, signal_states,
-        movement_reservations, front, horizon, occupied, meta, owners, entering).gap;
+        movement_reservations, front, horizon, occupied, meta, owners, entering, nullptr, nullptr, nullptr, approach).gap;
     const double merge = scenario.merge_guard
         ? scenario.merge_guard->room_ahead(merge_owners, route, agent_type, agent_id, front, horizon)
         : std::numeric_limits<double>::infinity();
@@ -1097,6 +2189,94 @@ double queued_entry_speed(
     return speed;
 }
 
+// Whether a moving vehicle's swept path meets the newcomer before that vehicle can stop, defined with the boxes below.
+bool met_before_stopping(const std::vector<Agent>& agents, const Scenario& scenario, const ArrivalRequest& req, double center, bool followed,
+    std::string* who = nullptr);
+
+// The next movement with a permit at or past `from`, and the distance to it; `yields`: the next one that gives way to somebody.
+std::pair<const MovementPermit*, double> next_junction(const Scenario& scenario, const SignalStates& signals,
+    const Route& route, double from, bool yields) {
+    for (const auto& tr : route.transitions) {
+        if (tr.entry + kTolerance < from) continue;
+        const auto found = scenario.permit_by_movement.find(tr.movement_id);
+        if (found == scenario.permit_by_movement.end()) continue;
+        const auto& permit = scenario.permits[found->second];
+        if (!yields || permit.yield || junction_active(scenario, permit, signals)) return {&permit, std::max(0.0, tr.entry - from)};
+    }
+    return {nullptr, 0.0};
+}
+
+// Whether the newcomer would appear ahead of one on his way onto its entry lane who could not follow it, by the car-following
+// rule, braking no harder than he ordinarily does.
+bool cuts_off_one_coming(const std::vector<Agent>& agents, const Scenario& scenario, const ArrivalRequest& req, double rear,
+    double speed, double braking, std::string* who = nullptr) {
+    for (const Agent& other : agents) {
+        if (other.speed <= kTolerance) continue;
+        const auto part = std::find_if(other.route.parts.begin(), other.route.parts.end(), [&](const RoutePart& p) {
+            return p.segment->location.kind == SegmentLocation::Kind::Lane && p.segment->location.lane_id == req.start_lane_id;
+        });
+        if (part == other.route.parts.end() || other.position >= part->offset + req.profile.length_m / 2.0) continue; // not coming, or past it
+        const double room = part->offset + rear - (other.position + other.profile.length_m / 2.0) - other.profile.gap_m;
+        const double ordinary = behaviour::preferred_braking(braking_capability(other.profile, scenario.phase_1b),
+            other.profile.comfort_decel_mps2, 1.0);
+        if (room < 0.0 || other.speed > leader_braking_speed(room, speed, braking, ordinary, scenario.dt,
+                leader_headway(scenario, other.speed, &other.profile)) + kDemandSpeedTolerance) {
+            if (who) *who = other.id;
+            return true;
+        }
+    }
+    return false;
+}
+
+// Whether the newcomer would appear inside a gap already taken: a vehicle that has to give way to it, and can no longer stop
+// before its own line by the braking it plans with, would find it due within that rule's gap. Nobody appears like that in the road;
+// it waits outside.
+bool takes_a_gap(const std::vector<Agent>& agents, const Scenario& scenario, const SignalStates& signals,
+    const ArrivalRequest& req, double front, double speed, std::string* who = nullptr) {
+    const auto [mine, distance] = next_junction(scenario, signals, req.route, front, false);
+    if (!mine) return false;
+    Agent newcomer;
+    newcomer.speed = speed;
+    newcomer.cruise_mps = req.cruise_mps;
+    newcomer.profile = req.profile;
+    if (!scenario.turn_speed.side_mps2.empty()) {
+        newcomer.type = req.type;
+        newcomer.route = req.route;
+        newcomer.position = front - req.profile.length_m / 2.0;
+    }
+    const double due = approach_eta(scenario, newcomer, distance);
+    for (const Agent& other : agents) {
+        if (other.speed <= kTolerance) continue;
+        const double front_of = other.position + other.profile.length_m / 2.0;
+        const double stop = braking_distance(other.speed, behaviour::preferred_braking(braking_capability(other.profile, scenario.phase_1b),
+            other.profile.comfort_decel_mps2, 1.0), scenario.dt);
+        // every junction nearer than he can stop, not only the next: he has taken those gaps too
+        for (double from = front_of; ; ) {
+            const auto [theirs, gap] = next_junction(scenario, signals, other.route, from, true);
+            if (!theirs || from + gap - front_of >= stop) break;
+            from += gap + 2 * kTolerance;
+            const auto within = [&](std::size_t key, double lookahead, double rule_gap) {
+                return key == mine->key && distance <= lookahead && due < rule_gap;
+            };
+            if (theirs->yield && (theirs->yield->signal.empty() || theirs->yield->signal == control_signal(signals, *theirs)) &&
+                std::any_of(theirs->yield->priorities.begin(), theirs->yield->priorities.end(),
+                    [&](std::size_t key) { return within(key, theirs->yield->lookahead, theirs->yield->gap); })) {
+                if (who) *who = other.id;
+                return true;
+            }
+            if (junction_active(scenario, *theirs, signals)) {
+                const auto& junction = scenario.junctions[theirs->junction];
+                if (std::any_of(theirs->priorities.begin(), theirs->priorities.end(),
+                        [&](const auto& p) { return within(p.permit_key, junction.lookahead_m, junction.min_gap_s); })) {
+                    if (who) *who = other.id;
+                    return true;
+                }
+            }
+        }
+    }
+    return false;
+}
+
 bool try_admit_to_road(
     const ArrivalRequest& req,
     const Scenario& scenario,
@@ -1108,7 +2288,12 @@ bool try_admit_to_road(
     SegmentIntervalsMap& meta,
     OwnerRegistry& owners,
     std::vector<Agent>& agents,
-    std::vector<WorldEvent>& events) {
+    std::vector<WorldEvent>& events,
+    DrivenEntry* why = nullptr) {  // --driven: filled with what keeps it outside
+    const auto held = [&](const char* reason, const std::string& vehicle = {}) {
+        if (why) *why = {reason, vehicle, {}, {}};
+        return false;
+    };
     const double length = req.profile.length_m;
     const double front = req.has_entry_front ? req.entry_front_m : length;
     const double rear = front - length;
@@ -1117,11 +2302,14 @@ bool try_admit_to_road(
         admission_grip(scenario, req, center, current_tick));
 
     if (scenario.merge_guard && !scenario.merge_guard->can_admit(merge_owners, req.route, req.type, rear, front)) {
-        return false;
+        return held("entry_merge_reserved");
     }
 
     if (!has_admission_space(occupied, meta, req.route, rear, front, req.profile.gap_m)) {
-        return false;
+        if (!why) return false;
+        const RoomResult there = query_room_ahead(occupied, meta, owners, req.route, req.id, rear - req.profile.gap_m,
+            front - rear + req.profile.gap_m, req.profile.gap_m);
+        return held("entry_occupied", there.has_leader ? there.leader.id : std::string{});
     }
 
     const double requested = req.entry_speed_mps;
@@ -1167,7 +2355,9 @@ bool try_admit_to_road(
                     ? std::sqrt(2.0 * braking * spacing)
                     : std::numeric_limits<double>::infinity();
                 if (std::min({leader_safe, stationary_safe, buffered}) < speed - kDemandSpeedTolerance) {
-                    return false;
+                    if (!why) return false;
+                    const RoomResult near = query_room_ahead(occupied, meta, owners, req.route, req.id, front, 250, req.profile.gap_m);
+                    return held("entry_no_room_to_stop", near.has_leader ? near.leader.id : std::string{});
                 }
             } else {
                 if (spacing < horizon) speed = std::sqrt(2.0 * braking * spacing);
@@ -1182,15 +2372,40 @@ bool try_admit_to_road(
     if (speed > 0.0 && !scenario.oracle_entry &&
         (scenario.any_posted_limits() || req.route.has_movement_speed_limits)) {
         const double limit = road_speed_limit(
-            scenario.posted_for(req.type), req.route, rear, front, speed, braking, scenario.dt, nullptr, speed_scale(req.profile));
+            scenario.posted_for(req.type), req.route, rear, front, speed, braking, scenario.dt, nullptr, speed_scale(req.profile),
+            req.route.has_curves ? admission_grip(scenario, req, (rear + front) / 2.0, current_tick) : 1.0);
         speed = std::min(speed, limit);
     }
     if (demand && speed < requested - kDemandSpeedTolerance) {
-        return false;
+        return held("entry_speed_limit");
+    }
+    // Nobody arrives at a junction faster than normal braking can stop him there: a way cut short by the area's edge gives little room.
+    if (scenario.entry_in_traffic && speed > 0.0 && !req.has_entry_front) {
+        const auto [junction, distance] = next_junction(scenario, signal_states, req.route, front, false);
+        const double preferred = behaviour::preferred_braking(braking, req.profile.comfort_decel_mps2, 1.0);
+        if (junction) speed = std::min(speed, stationary_safe_speed(distance, preferred, scenario.dt, kTolerance));
+    }
+
+    // Room is measured along the newcomer's own route; a vehicle beside it on another path would not see it appear. It waits outside.
+    // A request that names its place (entry_front_s_m: hand-built and replay scenes) is put there as asked.
+    const bool moving = speed > kTolerance;
+    std::string other;
+    if ((!moving || scenario.entry_in_traffic) && !req.has_entry_front && met_before_stopping(agents, scenario, req, center, moving, &other)) {
+        return held("entry_in_path", other);
+    }
+
+    if (!scenario.oracle_entry && !req.has_entry_front && takes_a_gap(agents, scenario, signal_states, req, front, speed, &other)) {
+        return held("entry_gap", other);
+    }
+    // An entry lane a junction feeds: room on the lane says nothing of who is still coming through.
+    if (!scenario.oracle_entry && !req.has_entry_front && cuts_off_one_coming(agents, scenario, req, rear, speed, braking, &other)) {
+        return held("entry_cuts_off", other);
     }
 
     reserve_footprint(occupied, meta, owners, req.id, req.type, req.route, rear, front, false, speed, braking, 0, 0, 0, 0,
         lateral_bounds(scenario, req.profile.width_m, 0, 0));
+    reserve_entry_fork(occupied, meta, owners, scenario, req.id, req.type, req.route, rear, front, req.profile.width_m, false, speed,
+        braking, 0, 0, 0, 0, lateral_bounds(scenario, req.profile.width_m, 0, 0));
     if (scenario.merge_guard) {
         scenario.merge_guard->reserve(merge_owners, req.route, req.type, req.id, rear, front, rear, &events);
     }
@@ -1269,6 +2484,9 @@ void reserve_crossings(
         const MovementPermit& permit = scenario.permits[pit->second];
         double reservation_start = tr.entry, reservation_end = tr.exit;
         if (permit.rail >= 0) reservation_end += scenario.rail_crossings[permit.rail].exit_buffer;
+        // left_wait: a vehicle in its box is not yet in the junction's conflicts; it passes the light at the box line.
+        const double passes = permit.left_box < 0 ? tr.entry : tr.entry + scenario.left_boxes[permit.left_box].line;
+        if (permit.left_box >= 0) reservation_start = passes;
         if (permit.single_lane >= 0) {
             const auto& section = scenario.single_lanes[permit.single_lane];
             reservation_start -= section.setback;
@@ -1276,7 +2494,7 @@ void reserve_crossings(
         }
         if (next_position + half <= reservation_start + kTolerance || position - half >= reservation_end - kTolerance) continue;
         reservations[permit.key].insert(agent.id);
-        if (events && next_position + half > tr.entry + kTolerance && position + half <= tr.entry + kTolerance) {
+        if (events && next_position + half > passes + kTolerance && position + half <= passes + kTolerance) {
             WorldEvent ev;
             if (permit.single_lane >= 0) {
                 const auto& section = scenario.single_lanes[permit.single_lane];
@@ -1471,6 +2689,14 @@ std::string severity_of_dv(double dv) {
     return "critical";
 }
 
+// Crush or delta-v past which the vehicle cannot drive away.
+template <class Damage> bool beyond_driving(const Damage& d) {
+    return d.front > 0.15 || d.rear > 0.45 || d.left > 0.4 || d.right > 0.4 || d.max_delta_v_mps > 8.5;
+}
+
+// A rider is unprotected: injury cannot be excluded unless the core computed that he stayed on (CrashBodies::seated).
+bool two_wheeler(const std::string& type) { return type == "motorcycle" || type == "bicycle"; }
+
 double round_to(double val, double scale) noexcept {
     return std::round(val * scale) / scale;
 }
@@ -1592,6 +2818,12 @@ void apply_contact_offset(const Agent& agent, Pose& pose) noexcept {
 }
 
 void apply_lateral_pose(const Agent& agent, Pose& base) {
+    if (const auto& free = agent.free_pose) {
+        base.position_m = {free->x, free->y, free->z};
+        base.yaw_rad = free->yaw;
+        base.velocity_mps = {free->vx, free->vy, 0};
+        return;
+    }
     if (agent.lateral) {
         agent.lateral->apply_pose(base);
         return;
@@ -1615,6 +2847,7 @@ double waiting_ease_rate(double u) {
 }
 
 void apply_waiting_pose(const Agent& agent, Pose& pose) {
+    if (agent.free_pose) return;
     if (agent.waiting_transfer) {
         const auto& state = *agent.waiting_transfer;
         const auto& spec = *state.spec;
@@ -1764,6 +2997,33 @@ double effective_height(const VehicleProfile& p) noexcept {
 ObbBox traffic_box(const Agent& agent, const Pose& pose) noexcept {
     return {pose.position_m[0], pose.position_m[1], pose.position_m[2], pose.yaw_rad,
             agent.profile.length_m, agent.profile.width_m, effective_height(agent.profile)};
+}
+
+// `followed`: the newcomer moves, so a vehicle whose path passes its entry lane follows it (or is followed) and is left to that.
+bool met_before_stopping(const std::vector<Agent>& agents, const Scenario& scenario, const ArrivalRequest& req, double center, bool followed, std::string* who) {
+    const Pose place = pose_at(req.route, center, 0.0);
+    const ObbBox mine{place.position_m[0], place.position_m[1], place.position_m[2], place.yaw_rad,
+                      req.profile.length_m, req.profile.width_m, effective_height(req.profile)};
+    for (const Agent& other : agents) {
+        if (other.speed <= kTolerance || (followed && std::find(other.route.lane_ids.begin(), other.route.lane_ids.end(),
+                req.start_lane_id) != other.route.lane_ids.end())) continue;
+        const double stop = other.speed * other.speed / (2.0 * braking_capability(other.profile, scenario.phase_1b)) + other.speed * scenario.dt;
+        const Pose now = compute_agent_pose(other);
+        const double reach = stop + (other.profile.length_m + req.profile.length_m) / 2.0 + req.profile.width_m;
+        if (std::hypot(now.position_m[0] - mine.x, now.position_m[1] - mine.y) > reach) continue;
+        const Pose on_path = pose_at(other.route, other.position, 0.0);
+        for (double ahead = 0.0;; ahead += 0.5) {  // half a metre: under any vehicle's width
+            const double along = std::min({ahead, stop, other.route.length - other.position});
+            Pose pose = pose_at(other.route, other.position + along, 0.0);
+            for (int i = 0; i < 3; ++i) pose.position_m[i] += now.position_m[i] - on_path.position_m[i];  // its offset from the path goes with it
+            if (check_obb_overlap(traffic_box(other, pose), mine).hit) {
+                if (who) *who = other.id;
+                return true;
+            }
+            if (along < ahead) break;
+        }
+    }
+    return false;
 }
 
 void separate_traffic_agent(Agent& agent, const Pose& end, bool exiting, double dx, double dy) {
@@ -2125,10 +3385,16 @@ Agent advance_waiting_transfer(const Agent& agent, const Scenario& scenario, con
         next.position = next.waiting_area.center;
         next.speed = 0;
         next.wait = "waiting_area_stop";
+        next.wait_vehicle.clear();
+        next.wait_movement.clear();
+        next.wait_light.clear();
         waiting_transfer_event("box_transfer_end", next, spec, scenario, events);
         next.waiting_transfer.reset();
     } else {
         next.wait = blocked ? "waiting_area_transfer_blocked" : "";
+        next.wait_vehicle.clear();
+        next.wait_movement.clear();
+        next.wait_light.clear();
         const auto velocity = compute_agent_pose(next).velocity_mps;
         next.speed = std::hypot(velocity[0], velocity[1]);
     }
@@ -2235,7 +3501,12 @@ std::optional<SeamDecision> plan_seam_filter(const Agent& agent, const Scenario&
         };
         if (blocked(part.segment, 0) || (reaches_adjacent(seam, lateral) && blocked(peer, seam.shift))) offset = old;
     }
-    const double room = (old != 0 || offset != 0) && !settings.open_end ? std::max(0.0, settings.end - front) : std::numeric_limits<double>::infinity();  // v10 D4: an open zone has no end gate
+    // as filtering.cpp: a derived end gates nobody past it, nor a rider held abreast of another
+    const bool yields = settings.derived && (front > settings.end + kTolerance ||
+        (agent.speed <= 0.05 && any(part.segment, [&](const auto& row) {
+            return row.until > rear && row.from < front && held_partner(row.leader_code, row.speed_mps, row.min_lateral, row.max_lateral, old);
+        })));
+    const double room = (old != 0 || offset != 0) && !settings.open_end && !yields ? std::max(0.0, settings.end - front) : std::numeric_limits<double>::infinity();  // v10 D4: an open zone has no end gate
     return SeamDecision{offset, room, old != 0 && !continuing && !at_open_end, pinched};
 }
 
@@ -2250,10 +3521,17 @@ const SeamFilteringZone* seam_for_offset(const Scenario& scenario, const std::st
 
 void reserve_seam_filter(RoadOccupancyIndex& occupied, SegmentIntervalsMap& meta, OwnerRegistry& owners,
     const Scenario& scenario, const Agent& agent, double next_position, double next_offset) {
-    if (scenario.seam_filtering.empty() || agent.has_lane_change ||
+    if ((scenario.seam_filtering.empty() && scenario.moto_beside.empty()) || agent.has_lane_change ||
         (agent.lateral_offset_m == 0 && next_offset == 0)) return;
     const auto& part = route_part_at(agent.route, agent.position);
-    const auto* found = seam_for_offset(scenario, part.segment->location.lane_id, agent.lateral_offset_m != 0 ? agent.lateral_offset_m : next_offset);
+    const double side = agent.lateral_offset_m != 0 ? agent.lateral_offset_m : next_offset;
+    const auto* found = seam_for_offset(scenario, part.segment->location.lane_id, side);
+    if (!found && agent.type == "motorcycle") {  // a piece without a zone: the rider is in the lane beside it all the same
+        const auto beside = scenario.moto_beside.find(part.segment->location.lane_id);
+        if (beside != scenario.moto_beside.end()) {
+            for (const auto& row : beside->second) if ((row.shift < 0) == (side > 0)) found = &row;
+        }
+    }
     if (!found) return;
     const auto& seam = *found;
     auto lateral = lateral_bounds(scenario, agent.profile.width_m, agent.lateral_offset_m, next_offset);
@@ -2423,6 +3701,43 @@ bool perceived_source(ReactionState& response, const Scenario& scenario, int64_t
     return true;
 }
 
+// Counts how long `agent`, standing within `max_gap` before a line it must stop at, has stood there.
+void note_stop(Agent& updated, const Agent& agent, const Scenario& scenario, const SignalStates& signal_states,
+    int64_t decision_tick, std::vector<WorldEvent>& events, double max_gap) {
+    const double half = agent.profile.length_m / 2.0, dt = scenario.dt;
+    for (const auto& tr : agent.route.transitions) {
+        const double gap = tr.entry - agent.position - half;
+        if (gap < -kTolerance) continue;
+        if (gap > max_gap) break;
+        const auto found = scenario.permit_by_movement.find(tr.movement_id);
+        if (found == scenario.permit_by_movement.end()) break;
+        const auto& permit = scenario.permits[found->second];
+        const bool junction_stop = junction_active(scenario, permit, signal_states) && junction_requires_stop(permit);
+        const auto signal = control_signal(signal_states,permit);
+        const bool right_turn = can_turn_on_red(permit,signal_states,decision_tick);
+        if (!junction_stop && permit.stop_control_id.empty() && signal != "flashing_red" && !right_turn) break;
+        if (has_stopped(&agent, permit, dt)) break;
+        if (updated.stopped_movement != tr.movement_id) {
+            updated.stopped_movement = tr.movement_id;
+            updated.stopped_ticks = 0;
+            updated.first_stop_tick = decision_tick + 1;
+        }
+        ++updated.stopped_ticks;
+        if (has_stopped(&updated, permit, dt)) {
+            WorldEvent event;
+            event.type = junction_stop ? "junction_stop" : right_turn ? "right_turn_on_red_full_stop" : "stop_sign_full_stop";
+            event.agent_id = agent.id;
+            event.movement_id = tr.movement_id;
+            event.stop_control_id = permit.stop_control_id;
+            if (junction_stop) event.junction_id = scenario.junctions[permit.junction].id;
+            event.stop_line_id = permit.stop_line_id;
+            event.stopped_ticks = updated.stopped_ticks;
+            events.push_back(std::move(event));
+        }
+        break;
+    }
+}
+
 Agent advance_scalar_agent(
     const Agent& agent,
     const Scenario& scenario,
@@ -2465,13 +3780,18 @@ Agent advance_scalar_agent(
 
     double road_cap = road_speed_limit(
         scenario.posted_for(agent.type), agent.route, agent.position - envelope, agent.position + envelope,
-        std::max(cruise, agent.speed), braking, dt, &control_plan.road_limits, speed_scale(agent.profile));
+        std::max(cruise, agent.speed), braking, dt, &control_plan.road_limits, speed_scale(agent.profile),
+        weather.grip, agent.lateral_offset_m);
+    if (!scenario.turn_speed.side_mps2.empty()) road_cap = std::min(road_cap, scenario.turn_speed.cap(agent.type, agent.route,
+        agent.position - envelope, agent.position + envelope, std::max(cruise, agent.speed),
+        behaviour::preferred_braking(braking, agent.profile.comfort_decel_mps2, weather.grip), dt, agent.lateral_offset_m));
     if (agent.has_lane_change &&
         (scenario.any_posted_limits() || agent.lane_change.route.has_movement_speed_limits || !control_plan.road_limits.empty())) {
         const double target = LaneChangeSystem::target_position(agent.lane_change, agent.position);
         const double target_cap = road_speed_limit(
             scenario.posted_for(agent.type), agent.lane_change.route, target - envelope, target + envelope,
-            std::max(cruise, agent.speed) * ratio, braking * ratio, dt, &control_plan.road_limits, speed_scale(agent.profile)) / ratio;
+            std::max(cruise, agent.speed) * ratio, braking * ratio, dt, &control_plan.road_limits, speed_scale(agent.profile),
+            weather.grip, agent.lateral_offset_m) / ratio;
         road_cap = std::min(road_cap, target_cap);
     }
 
@@ -2549,6 +3869,38 @@ Agent advance_scalar_agent(
             // The rows of the previous segment are out of this query: hold the offset until the whole body is on this segment.
             if (agent.position - half < part.offset) filter_cap = ease_zone().max_speed;
             else run(ease_zone(), nullptr, true);
+        }
+        // follow_in_junction: vehicles come out of a junction beside and behind one another. Those still on the piece just left are not
+        // among the rows of this one, so a change of offset, however it was chosen, is asked of them there.
+        if (scenario.follow_in_junction && moto_on && filter_offset != old_offset) {
+            const RoutePart* left = nullptr;
+            for (const auto& before : agent.route.parts) if (before.offset < part.offset && (!left || before.offset > left->offset)) left = &before;
+            if (left && meta.find(left->segment->key) != meta.end()) {
+                const auto& back = meta.at(left->segment->key);
+                const auto there = static_cast<std::size_t>(std::min(static_cast<double>(back.size()), occupied.visible_limit(left->segment->key, owners.key_for(agent.id))));
+                const double behind = agent.position - left->offset;
+                const auto stopping = [&](double gap, double speed, double decel) {
+                    return gap + speed * std::max(dt, leader_headway(scenario, speed, &agent.profile)) + speed * speed / (2 * decel);
+                };
+                if (return_blocked(back.data(), there, agent.id, {old_offset, filter_offset, agent.profile.width_m / 2, behind - half, behind + half,
+                    filter_clearance, agent.profile.gap_m, agent.speed, braking, true}, stopping)) filter_offset = old_offset;
+            }
+        }
+        // And asked of the pieces ahead that he could not stop short of: the guards above see only the rows of the piece he is on, and a
+        // rider who comes back to the middle of a connector meets what stands on the lane after it.
+        if (moto_on && filter_offset != old_offset) {
+            const double front = agent.position + half;
+            const auto stopping = [&](double gap, double speed, double decel) {
+                return gap + speed * std::max(dt, leader_headway(scenario, speed, &agent.profile)) + speed * speed / (2 * decel);
+            };
+            const double reach = front + stopping(agent.profile.gap_m, agent.speed, braking);
+            for (const auto& after : agent.route.parts) {
+                if (after.offset <= part.offset || after.offset >= reach || meta.find(after.segment->key) == meta.end()) continue;
+                const auto& rows = meta.at(after.segment->key);
+                const auto count = static_cast<std::size_t>(std::min(static_cast<double>(rows.size()), occupied.visible_limit(after.segment->key, owners.key_for(agent.id))));
+                if (return_blocked(rows.data(), count, agent.id, {old_offset, filter_offset, agent.profile.width_m / 2, agent.position - half - after.offset,
+                    front - after.offset, filter_clearance, agent.profile.gap_m, agent.speed, braking, true}, stopping)) filter_offset = old_offset;
+            }
         }
     }
 
@@ -2660,13 +4012,46 @@ Agent advance_scalar_agent(
             }
         }
     }
+    // On a curve the outer corners of a rigid body reach further from the path than half its width: the band ahead takes them in, so a
+    // rider standing where only a corner passes is seen (geometry of the box on an arc; offsets are positive to the left).
+    if (agent.type != "motorcycle" && std::isfinite(lateral.min)) {
+        const auto& part = route_part_at(agent.route, agent.position);
+        const double curvature = curvature_at(*part.segment, agent.position - part.offset);
+        if (curvature != 0) {
+            const double reach = std::hypot(1 / std::abs(curvature) + agent.profile.width_m / 2, half) - 1 / std::abs(curvature) - agent.profile.width_m / 2;
+            (curvature > 0 ? lateral.min : lateral.max) -= curvature > 0 ? reach : -reach;
+        }
+    }
     const double front = agent.position + envelope;
     const double half_width = agent.profile.width_m / 2;
     const LateralBounds body_width{agent.lateral_offset_m - half_width, agent.lateral_offset_m + half_width, 0};
     // A sidestep adds a lateral offset to braking; it never narrows the strip that braking is planned on (that released the brake
     // for a few ticks while the hazard was still crossing and restarted the jerk ramp).
-    const RoomResult physical_nearest = query_room_ahead(occupied, meta, owners, agent.route, agent.id, front,
-        following_horizon, agent.profile.gap_m, interaction.intrusion || interaction.sidestep ? body_width : lateral);
+    // follow_in_junction: whoever of one's own movement is in the junction and wholly ahead is followed, wherever it rides across the
+    // lane: room left beside it is no way past. One already alongside is not (it would be a leader at negative room).
+    const auto follow_own = [&](RoomResult found) {
+        if (!scenario.follow_in_junction) return found;
+        std::unordered_set<std::string> own;
+        for (const auto& tr : agent.route.transitions) {
+            if (tr.movement_id.empty() || tr.exit + half < agent.position || tr.entry > front + following_horizon) continue;
+            const auto permit = scenario.permit_by_movement.find(tr.movement_id);
+            if (permit == scenario.permit_by_movement.end()) continue;
+            const auto held = movement_reservations.find(scenario.permits[permit->second].key);
+            if (held == movement_reservations.end()) continue;
+            for (const auto& owner : held->second) if (owner != agent.id) own.insert(owner);
+        }
+        if (own.empty()) return found;
+        std::vector<double> passed_over;
+        for (;;) {
+            const auto whole = query_room_ahead(occupied, meta, owners, agent.route, agent.id, front,
+                following_horizon, agent.profile.gap_m, {}, passed_over);
+            if (!whole.has_leader || whole.raw >= found.raw) return found;
+            if (whole.raw >= -kTolerance && own.count(whole.leader.id)) return whole;
+            passed_over.push_back(owners.key_for(whole.leader.id));
+        }
+    };
+    const RoomResult physical_nearest = follow_own(query_room_ahead(occupied, meta, owners, agent.route, agent.id, front,
+        following_horizon, agent.profile.gap_m, interaction.intrusion || interaction.sidestep ? body_width : lateral));
     std::vector<RoomResult> intrusions;
     if (interaction.intrusion && response) {
         intrusions = recognize_intrusions(scenario, agent, *response,
@@ -2682,7 +4067,7 @@ Agent advance_scalar_agent(
                 lateral.max <= candidate.leader.min_lateral)) continue;
             nearest = candidate;
         }
-        return nearest;
+        return follow_own(nearest);
     };
     RoomResult nearest = interaction.intrusion || interaction.sidestep ? ahead() : physical_nearest;
     bool delayed = false;
@@ -2722,17 +4107,21 @@ Agent advance_scalar_agent(
         const Route& target_route = agent.lane_change.route;
         const double target_front = LaneChangeSystem::target_position(agent.lane_change, agent.position) + envelope;
         const double target_horizon = horizon * ratio;
+        // R25 on the target path: its own front, and speed and capability at the vehicle's station (corridor-world.mjs, rulings C-R25a, C-R25b)
+        const double local_ratio = agent.lane_change.zone->ratio_at(agent.position - agent.lane_change.source_offset);
+        const Approach target_approach{target_front - envelope + half, agent.speed * local_ratio, braking * local_ratio};
         const double target_ahead = query_room_ahead(
             occupied, meta, owners, target_route, agent.id, target_front, target_horizon, agent.profile.gap_m).room;
         const double target_ctrl = target_control_room(
             target_route, agent.id, agent.type, agent.profile, scenario, signal_states,
-            movement_reservations, merge_owners, target_front, target_horizon, occupied, meta, owners, false, decision_tick);
+            movement_reservations, merge_owners, target_front, target_horizon, occupied, meta, owners, false, decision_tick, &target_approach);
         target_spacing = std::min(target_ahead, target_ctrl) / ratio;
     }
 
+    const Approach approach{agent.position + half, agent.speed, braking};
     const GateResult gate = gate_ahead(
         agent.route, agent.id, agent.type, agent.profile.length_m, agent.profile.gap_m, scenario, decision_tick, signal_states,
-        movement_reservations, agent.position + half, horizon, occupied, meta, owners, false, &agent, &control_plan, &free_speed);
+        movement_reservations, agent.position + half, horizon, occupied, meta, owners, false, &agent, &control_plan, &free_speed, &approach);
     auto box = agent.waiting_area;
     double box_entry = inf;
     double box_gap = inf;
@@ -2805,8 +4194,26 @@ Agent advance_scalar_agent(
             agent.failure->stop_front.value_or(agent.route.length);
         failure_gap = std::max(0.0, stop_front - agent.position - half);
     }
+    // The nearest leader may ride past someone who stands in this one's own way (a rider at the edge of the lane), and he is then the
+    // nearest only once it has gone by him, which can be too late to stop. So the first standing body beyond the moving ones is asked
+    // for too, and counts when the nearest leader passes beside it.
+    double standing_room = inf;
+    if (scenario.moto_lateral != MotoLateralMode::Off && scenario.has_leader_braking && nearest.has_leader && nearest.leader.has_kinematics &&
+        nearest.leader.speed_mps > kTolerance) {
+        auto passed = ignored;
+        passed.push_back(owners.key_for(nearest.leader.id));
+        for (;;) {
+            const auto found = query_room_ahead(occupied, meta, owners, agent.route, agent.id, front, following_horizon,
+                agent.profile.gap_m, lateral, passed, control_plan.intrusion_owners);
+            if (!found.has_leader) break;
+            if (found.leader.speed_mps > kTolerance) { passed.push_back(owners.key_for(found.leader.id)); continue; }
+            if (nearest.leader.max_lateral + kMotoBandClearance <= found.leader.min_lateral + kTolerance ||
+                nearest.leader.min_lateral - kMotoBandClearance >= found.leader.max_lateral - kTolerance) standing_room = found.room;
+            break;
+        }
+    }
     const double stationary_room = std::min({gate.gap, boundary_gap, merge_gap, target_spacing, transfer_room, filter_gate,
-        box_gap, seam_room, path_gap, failure_gap, transit_gap});
+        box_gap, seam_room, path_gap, failure_gap, transit_gap, standing_room});
     const double room = std::min(spacing, stationary_room);
 
     std::string reason = leader_wait_reason(nearest.has_leader ? &nearest.leader : nullptr);
@@ -2848,11 +4255,18 @@ Agent advance_scalar_agent(
 
     contact.exogenous = control_plan.exogenous_sources.count(contact.instance) != 0 ||
         (response && response->pending.count(contact.instance) != 0);
+    // An offset body on a curved path: the planner works in ground metres, the route in stations (see ground_between).
+    // Vehicles with rear-axle lateral state already integrate their station from ground travel.
+    const bool offset_curve = agent.route.has_curves && agent.lateral_offset_m != 0 && !agent.lateral && !agent.has_lane_change;
+    const auto ground = [&](double distance) {
+        return offset_curve && std::isfinite(distance)
+            ? ground_between(agent.route, agent.position, agent.position + distance, agent.lateral_offset_m) : distance;
+    };
     auto step_res = advance_longitudinal_vehicle({
         agent.speed,
         free_speed,
-        room,
-        stopping_room,
+        ground(room),
+        ground(stopping_room),
         braking,
         preferred,
         dt,
@@ -2863,14 +4277,19 @@ Agent advance_scalar_agent(
         moving_leader ? nearest.leader.braking_mps2 : 0.0,
         moving_leader ? headway : 0.0,
         agent.position,
-        limit,
+        offset_curve ? agent.position + ground(limit - agent.position) : limit,
         scenario.phase_1b ? kRestSnapMps : 0.0,
         scenario.phase_1b || interaction.longitudinal() ? 1 : 0,
-        !delayed || !contact.exogenous ? contact.room : inf,
+        !delayed || !contact.exogenous ? ground(contact.room) : inf,
         safety_buffer,
         response && interaction.jerk ? response->traits.brake_jerk_mps3 : 0.0,
         response ? response->brake_mps2 : 0.0,
     });
+    if (offset_curve) {
+        for (double* position : {&step_res.next_position, &step_res.held_position}) {
+            *position = station_after(agent.route, agent.position, *position - agent.position, agent.lateral_offset_m);
+        }
+    }
     // v0.9 T11 (D29; corridor-world.mjs asksStartResponse): a vehicle that would start this step stays at rest while its start response lasts.
     bool start_held = false;
     if (control_plan.start_state && !step_res.rest_held &&
@@ -2915,7 +4334,7 @@ Agent advance_scalar_agent(
             agent.position - half, step_res.next_position + half, false, scenario.lane_filtering.empty() ? 0.0 : step_res.next_speed, 0.0, 0, 0, 0, 0, lateral);
     }
 
-    if (seam_decision) reserve_seam_filter(occupied, meta, owners, scenario, agent, step_res.next_position, filter_offset);
+    reserve_seam_filter(occupied, meta, owners, scenario, agent, step_res.next_position, filter_offset);
     if (emergency_motion) reserve_emergency_peer(occupied,meta,owners,scenario,agent,step_res.next_position,filter_offset);
 
     if (scenario.merge_guard) {
@@ -2937,37 +4356,7 @@ Agent advance_scalar_agent(
 
     if ((!scenario.junctions.empty() || !agent.stopped_movement.empty() || gate.reason == "stop_sign") &&
         agent.speed <= kTolerance && step_res.next_speed <= kTolerance) {
-        for (const auto& tr : agent.route.transitions) {
-            const double gap = tr.entry - agent.position - half;
-            if (gap < -kTolerance) continue;
-            if (gap > 0.05) break;
-            const auto found = scenario.permit_by_movement.find(tr.movement_id);
-            if (found == scenario.permit_by_movement.end()) break;
-            const auto& permit = scenario.permits[found->second];
-            const bool junction_stop = junction_active(scenario, permit, signal_states) && junction_requires_stop(permit);
-            const auto signal = control_signal(signal_states,permit);
-            const bool right_turn = can_turn_on_red(permit,signal_states,decision_tick);
-            if (!junction_stop && permit.stop_control_id.empty() && signal != "flashing_red" && !right_turn) break;
-            if (has_stopped(&agent, permit, dt)) break;
-            if (updated.stopped_movement != tr.movement_id) {
-                updated.stopped_movement = tr.movement_id;
-                updated.stopped_ticks = 0;
-                updated.first_stop_tick = decision_tick + 1;
-            }
-            ++updated.stopped_ticks;
-            if (has_stopped(&updated, permit, dt)) {
-                WorldEvent event;
-                event.type = junction_stop ? "junction_stop" : right_turn ? "right_turn_on_red_full_stop" : "stop_sign_full_stop";
-                event.agent_id = agent.id;
-                event.movement_id = tr.movement_id;
-                event.stop_control_id = permit.stop_control_id;
-                if (junction_stop) event.junction_id = scenario.junctions[permit.junction].id;
-                event.stop_line_id = permit.stop_line_id;
-                event.stopped_ticks = updated.stopped_ticks;
-                events.push_back(std::move(event));
-            }
-            break;
-        }
+        note_stop(updated, agent, scenario, signal_states, decision_tick, events, 0.05);
     }
     if (box.area >= 0) {
         const auto& area = scenario.waiting_areas[box.area];
@@ -3080,6 +4469,25 @@ Agent advance_scalar_agent(
         }
     }
     updated.wait = start_held ? "queue_start_response" : (step_res.next_speed == 0.0 && !std::isinf(room)) ? reason : std::string{};
+    updated.wait_vehicle.clear();
+    updated.wait_movement.clear();
+    updated.wait_light.clear();
+    if (agent.id != scenario.driven_id) {
+        // nobody reads whom it waits for
+    } else if (!updated.wait.empty() && !start_held) {
+        if (!gate.reason.empty() && reason == gate.reason) {
+            updated.wait_vehicle = gate.blocker;
+            if (gate.at) updated.wait_movement = gate.at->movement_id.empty() ? gate.at->next_lane : gate.at->movement_id;
+            updated.wait_light = gate.light;
+        } else if (reason == "merge_queue") {
+            const auto holder = merge_owners.find(merge_target);
+            if (holder != merge_owners.end() && holder->second.id != agent.id) updated.wait_vehicle = holder->second.id;
+        } else if (nearest.has_leader && reason == leader_wait_reason(&nearest.leader)) {
+            updated.wait_vehicle = nearest.leader.id;
+        }
+    } else if (start_held && nearest.has_leader) {
+        updated.wait_vehicle = nearest.leader.id;
+    }
     LaneChangeSystem::finish_step(updated, decision_tick, events, agent.position);
     return updated;
 }
@@ -3101,7 +4509,8 @@ Agent advance_controlled_agent(
     double arbiter_cap,
     int64_t* receiving_slots_counter,
     bool external_boundary,
-    bool* out_boundary_exit) {
+    bool* out_boundary_exit,
+    const Agent* moved = nullptr) {  // the --driven car already moved by its own vehicle: no command, no cap
     const double dt = scenario.dt;
     const bool braking_command = has_accel && accel_cmd < 0;
     const double braking = scripted_braking_capability(scenario, agent,
@@ -3124,33 +4533,40 @@ Agent advance_controlled_agent(
         next_speed = std::min(next_speed, std::max(floor, arbiter_cap));
     }
     const double limit = external_boundary ? std::max(agent.position, agent.route.length - half) : agent.route.length;
-    const double next_position = std::min(limit, agent.position + next_speed * dt);
+    const bool offset_curve = agent.route.has_curves && agent.lateral_offset_m != 0 && !agent.lateral && !agent.has_lane_change;
+    if (moved) next_speed = moved->speed;
+    const double next_position = moved ? moved->position : std::min(limit, offset_curve
+        ? station_after(agent.route, agent.position, next_speed * dt, agent.lateral_offset_m)
+        : agent.position + next_speed * dt);
 
     if (agent.has_lane_change) {
         occupy_lane_change(occupied, meta, owners, agent, next_position, false);
-    } else if (!agent.lateral) {
+    } else if (!agent.lateral && !(moved && moved->free_pose->left_lane)) {
         reserve_footprint(
             occupied, meta, owners, agent.id, agent.type, agent.route,
             agent.position - half, next_position + half, false, 0.0, 0.0);
     }
-    if (scenario.merge_guard) {
+    const bool astray = moved && !moved->free_pose->on_route;
+    if (scenario.merge_guard && !astray) {
         scenario.merge_guard->reserve(
             merge_owners, agent.route, agent.type, agent.id,
             agent.position - half, next_position + half, agent.position + half, &events, scenario.phase_1b);
     }
-    reserve_crossings(scenario, movement_reservations, agent, agent.position, next_position, &events);
-    record_section_entries(events, agent, next_position);
+    if (!astray) {
+        reserve_crossings(scenario, movement_reservations, agent, agent.position, next_position, &events);
+        record_section_entries(events, agent, next_position);
+    }
 
     if (out_boundary_exit) {
         *out_boundary_exit = false;
-        if (external_boundary && receiving_slots_counter != nullptr && *receiving_slots_counter > 0 &&
+        if (external_boundary && !astray && receiving_slots_counter != nullptr && *receiving_slots_counter > 0 &&
             next_position + half >= agent.route.length - kTolerance) {
             --(*receiving_slots_counter);
             *out_boundary_exit = true;
         }
     }
 
-    Agent updated = agent;
+    Agent updated = moved ? *moved : agent;
     updated.position = next_position;
     updated.speed = next_speed;
     if (scenario.interaction.jerk && updated.interaction_response) {
@@ -3158,6 +4574,58 @@ Agent advance_controlled_agent(
     }
     updated.wait.clear();
     LaneChangeSystem::finish_step(updated, decision_tick, events, agent.position);
+    return updated;
+}
+
+// The --driven car by its own vehicle. Nothing brakes it for a light, a sign or a give-way line: passing one is an event.
+Agent advance_driven_agent(DrivenBody& body, const Agent& agent, const Scenario& scenario, const SignalStates& signal_states,
+    RoadOccupancyIndex& occupied, SegmentIntervalsMap& meta, OwnerRegistry& owners, MergeOwners& merge_owners,
+    MovementReservations& movement_reservations, int64_t decision_tick, std::vector<WorldEvent>& events,
+    const ControlPlan& plan, int64_t* receiving_slots_counter, bool external_boundary, bool* out_boundary_exit) {
+    constexpr double kStopReachM = 3, kStandingMps = 0.1;  // ASSUMED: where and how slow counts as a driver's full stop
+    const auto moved = driven_advance(body, scenario, agent,
+        driving_weather(scenario, agent, decision_tick).grip, decision_tick * scenario.dt);
+    const double half = agent.profile.length_m / 2.0, front = agent.position + half;
+    const bool passing = moved.free_pose->on_route && !moved.free_pose->rejoined;
+    for (const auto& tr : agent.route.transitions) {
+        if (!passing) break;
+        if (tr.entry + kTolerance < front) continue;
+        if (moved.position + half <= tr.entry + kTolerance) break;
+        const auto found = scenario.permit_by_movement.find(tr.movement_id);
+        if (found == scenario.permit_by_movement.end()) continue;
+        const auto& permit = scenario.permits[found->second];
+        const auto signal = control_signal(signal_states, permit);
+        const auto gate = gate_ahead(agent.route, agent.id, agent.type, agent.profile.length_m, agent.profile.gap_m, scenario,
+            decision_tick, signal_states, movement_reservations, front, tr.entry - front + 1, occupied, meta, owners, false,
+            &agent, &plan);
+        const bool stopped = has_stopped(&agent, permit, scenario.dt);
+        const bool must_stop = !permit.stop_control_id.empty() || signal == "flashing_red" ||
+            (junction_active(scenario, permit, signal_states) && junction_requires_stop(permit));
+        const char* type = nullptr;
+        if (!permit.signal_group_id.empty() && signal == "red" &&
+            !(can_turn_on_red(permit, signal_states, decision_tick) && stopped)) type = "vehicle_signal_violation";
+        else if (must_stop && !stopped) type = "stop_sign_violation";
+        else if (gate.gap <= tr.entry - front + 0.05 &&
+            (gate.reason == "yield" || gate.reason == "conflict" || gate.reason == "junction_alternation")) type = "right_of_way_violation";
+        if (!type) continue;
+        WorldEvent event;
+        event.type = type;
+        event.agent_id = agent.id;
+        event.agent_type = agent.type;
+        event.movement_id = tr.movement_id;
+        event.stop_line_id = permit.stop_line_id;
+        event.signal_group_id = permit.signal_group_id;
+        if (event.type == "right_of_way_violation") event.reason = gate.reason;
+        event.has_speed_mps = true;
+        event.speed_mps = moved.speed;
+        events.push_back(std::move(event));
+    }
+    Agent from = agent;
+    if (moved.free_pose->rejoined) from.position = moved.position;
+    auto updated = advance_controlled_agent(from, scenario, false, 0.0, false, 0.0, occupied, meta, owners, merge_owners,
+        movement_reservations, decision_tick, events, std::numeric_limits<double>::infinity(), receiving_slots_counter,
+        external_boundary, out_boundary_exit, &moved);
+    if (updated.speed <= kStandingMps) note_stop(updated, agent, scenario, signal_states, decision_tick, events, kStopReachM);
     return updated;
 }
 
@@ -3208,6 +4676,17 @@ double walker_body_limit(const Crosswalk& crossing, int direction, double from, 
 }
 
 }  // namespace
+
+// A waiting walker's place in the queue (walker_footway.cpp): behind the crosswalk's entry, beside its mouth.
+Pose World::kerb_pose(const Crosswalk& crossing, const Walker& walker) const {
+    Pose pose = crosswalk_pose(crossing, walker.leg().direction, 0);
+    const double c = std::cos(pose.yaw_rad), s = std::sin(pose.yaw_rad);
+    // Not yet given a place (it joined this step): behind the kerb all the same.
+    const double behind = std::max(walker.queue_back, crossing.kerb_room[walker.leg().direction > 0 ? 0 : 1][3]);
+    pose.position_m[0] += -behind * c - walker.queue_lateral * s;
+    pose.position_m[1] += -behind * s + walker.queue_lateral * c;
+    return pose;
+}
 
 WorldEvent& World::pedestrian_event(const char* type, const Walker& walker, std::vector<WorldEvent>& events) const {
     WorldEvent event;
@@ -3312,7 +4791,10 @@ std::unordered_set<std::size_t> World::advance_crosswalks(
         auto& state = crosswalk_state_[i];
         const auto& crossing = scenario_->crosswalks[i];
         const auto signal = signal_states_.find(crossing.signal);
-        const std::string signal_state = signal == signal_states_.end() ? "unknown" : signal->second.state;
+        std::string signal_state = signal == signal_states_.end() ? "unknown" : rule_state(signal->second.state);
+        // A walk group's clearance (cyclic v2) admits nobody, exactly as the red it replaces did (a red runner's window included).
+        const auto walk_cycle = scenario_->signal_cycles.find(crossing.signal);
+        if (signal_state == "yellow" && walk_cycle != scenario_->signal_cycles.end() && walk_cycle->second.walk_clearance) signal_state = "red";
         if (crowd_.on()) {
             step_crowd_crossing(i, next_tick, signal_state, reservations, crowd_obstacles, crowd_hits, blocked, finished_crossings, events);
             continue;
@@ -3395,15 +4877,23 @@ std::unordered_set<std::size_t> World::advance_crosswalks(
     if (yield_.on()) yield_step(events);  // V7-02
     auto sidewalks = std::move(sidewalk_walkers_);
     sidewalk_walkers_.clear();
+    if (scenario_->pedestrian_footway) footway_step(sidewalks);
     for (auto walker : sidewalks) {
         if (walker.waits_for_refuge) {
             begin_pedestrian_stage(walker, events);
             continue;
         }
-        const double from = walker.position;
-        const double end = walker.leg().sidewalk.length;
-        walker.position = std::min(end, from + walker.request->speed * scenario_->dt);
-        walker.speed = (walker.position - from) / scenario_->dt;
+        double end = walker.leg().sidewalk.length;
+        if (scenario_->pedestrian_footway && walker.stage + 1 < walker.request->stages.size()) {
+            // The queue at a kerb may stand behind the crosswalk's end: join it from there, not out on the road and back.
+            const auto& next = walker.request->stages[walker.stage + 1];
+            if (next.crossing) end = std::max(0.0, end - scenario_->crosswalks[*next.crossing].kerb_room[next.direction > 0 ? 0 : 1][3]);
+        }
+        if (!scenario_->pedestrian_footway) {
+            const double from = walker.position;
+            walker.position = std::min(end, from + walker.request->speed * scenario_->dt);
+            walker.speed = (walker.position - from) / scenario_->dt;
+        }
         if (walker.position >= end - kTolerance) {
             ++walker.stage;
             begin_pedestrian_stage(walker, events);
@@ -3445,6 +4935,7 @@ Observation World::reset(const Scenario& scenario) {
     scenario_ = &scenario;
     junction_last_pass_.clear();
     junction_alternating_.assign(scenario.junctions.size(),false);
+    lane_drop_states_.assign(scenario.lane_drops.size(),{});
     single_lane_state_.assign(scenario.single_lanes.size(), {});
     joint_single_lane_state_.assign(scenario.joint_single_lanes.size(), {});
     tick_ = 0;
@@ -3464,11 +4955,18 @@ Observation World::reset(const Scenario& scenario) {
     }
     agents_.clear();
     reserved_ids_.clear();
+    external_variants_.clear();
     dynamic_requests_.clear();
     physics_actors_.clear();
     physics_objects_.clear();
+    accidents_.clear();
+    self_cleared_.clear();
     crash_ = {};
+    driven_body_.reset();
     tolerated_touch_streaks_.clear();
+    contacted_ids_.clear();
+    meetings_.clear();
+    open_contacts_.clear();
     start_state_.reset();  // v0.9 T11
     yellow_state_.reset();  // v0.9 T12
     if (scenario.external_flow) {
@@ -3480,6 +4978,8 @@ Observation World::reset(const Scenario& scenario) {
     crosswalk_state_.assign(scenario.crosswalks.size(), {});
     crowd_.reset(scenario.pedestrian_crowd, scenario.crosswalks.size());
     yield_.reset(scenario.pedestrian_yield);
+    priority_.reset();
+    shown_.clear();
     pedestrian_cursor_ = 0;
     sidewalk_walkers_.clear();
     pending_itineraries_.clear();
@@ -3875,6 +5375,10 @@ void World::advance_emergency(const StepActions& actions, const std::vector<Arri
 }
 
 void World::queue_arrival(const ArrivalRequest& request, std::vector<WorldEvent>& events) {
+    if (!scenario_->crash_physics.front_planforms.empty()) {
+        scenario_->crash_physics.front_planform(request.id, request.type, request.profile.length_m, request.profile.width_m,
+            effective_height(request.profile));
+    }
     auto it = queues_.find(request.start_lane_id);
     if (it == queues_.end()) {
         queue_order_.push_back(request.start_lane_id);
@@ -3888,6 +5392,13 @@ void World::queue_arrival(const ArrivalRequest& request, std::vector<WorldEvent>
     ev.agent_id = request.id;
     ev.agent_type = request.type;
     events.push_back(std::move(ev));
+}
+
+const std::string* World::body_variant(const std::string& id) const {
+    for (const auto* given : {&scenario_->body_variants, &external_variants_}) {
+        if (const auto at = given->find(id); at != given->end()) return &at->second;
+    }
+    return nullptr;
 }
 
 ArrivalRequest World::prepare_external_arrival(const ExternalArrivalInput& in, int64_t tick) const {
@@ -3909,6 +5420,7 @@ ArrivalRequest World::prepare_external_arrival(const ExternalArrivalInput& in, i
     req.end_lane_id = in.end_lane_id;
     req.cruise_mps = in.desired_mps;
     req.profile = *base_profile;
+    const bool listed = scenario_->vehicle_variants.apply(in.variant, req.profile, "external arrival " + in.id);
     if (scenario_->behaviour_set) scenario_->behaviour_set->apply(req.profile, req.id, req.type, scenario_->dt);  // v0.9 T10
     req.boundary_external = scenario_->synchronous_boundary;
     req.response_role = in.response_role;
@@ -3921,7 +5433,8 @@ ArrivalRequest World::prepare_external_arrival(const ExternalArrivalInput& in, i
         if (!std::isfinite(in.length_m) || in.length_m <= 0.0) {
             throw std::runtime_error("Invalid external vehicle dimensions: " + in.id);
         }
-        req.profile.long_vehicle = req.profile.long_vehicle || in.length_m > req.profile.length_m;
+        // A listed model says itself whether it is long; otherwise longer than the class is long.
+        if (!listed) req.profile.long_vehicle = req.profile.long_vehicle || in.length_m > req.profile.length_m;
         req.profile.length_m = in.length_m;
     }
     if (in.has_width) {
@@ -3989,7 +5502,7 @@ bool supports_flow_checkpoint(const Scenario& scenario) {
 
 FlowCheckpoint World::checkpoint_flow() const {
     if (!scenario_ || !supports_flow_checkpoint(*scenario_) || !physics_actors_.empty() || !physics_objects_.empty() ||
-        !road_incidents_.empty() || !surface_patches_.empty()) throw std::runtime_error("World cannot checkpoint corridor flow");
+        !road_incidents_.empty() || !surface_patches_.empty() || !open_contacts_.empty()) throw std::runtime_error("World cannot checkpoint corridor flow");
     FlowCheckpoint flow;
     flow.tick = tick_;
     for (const auto& agent : agents_) {
@@ -3999,6 +5512,7 @@ FlowCheckpoint World::checkpoint_flow() const {
         auto& row = flow.active.emplace_back();
         row.request.id = agent.id;
         row.request.type = agent.type;
+        if (const auto* variant = body_variant(agent.id)) row.request.variant = *variant;
         row.request.tick = agent.request_tick;
         row.request.start_lane_id = agent.route.lane_ids.front();
         row.request.end_lane_id = agent.route.lane_ids.back();
@@ -4023,6 +5537,7 @@ FlowCheckpoint World::checkpoint_flow() const {
             auto& row = flow.pending.emplace_back();
             row.id = request.id;
             row.type = request.type;
+            if (const auto* variant = body_variant(request.id)) row.variant = *variant;
             row.tick = request.tick;
             row.start_lane_id = request.start_lane_id;
             row.end_lane_id = request.end_lane_id;
@@ -4066,6 +5581,7 @@ Observation World::restore_flow(const Scenario& scenario,const FlowCheckpoint& f
         row.has_original_request_tick = true;
         auto request = restored.prepare_external_arrival(row,flow.tick);
         restored.reserved_ids_.insert(request.id);
+        if (!row.variant.empty()) restored.external_variants_[row.id] = row.variant;
         return request;
     };
     std::vector<ObbBox> occupied;
@@ -4186,7 +5702,10 @@ MergeArbiter::Verification World::verify_merge_plan(const MergeArbitrationZone& 
     levels.arrivals.clear();
     levels.lane_change_requests.clear();
     levels.lateral_targets.clear();
-    const auto rejected = [&](const StepResult& frame, bool probe) {
+    const auto rejected = [&](const StepResult& frame, const World& after, bool probe) {
+        for (const auto& [pair, open] : after.open_contacts_) {  // record_only writes an encounter once; a plan still may not hold it
+            if (open.last == after.tick_ - 1 && (probe || locks.count(pair[0]) != 0 || locks.count(pair[1]) != 0)) return true;
+        }
         for (const auto& event : frame.events) {
             const bool overrun = !event.overrun_source.empty();
             if (probe && (event.is_contact || overrun || event.type == "tolerated_touch")) return true;
@@ -4211,7 +5730,7 @@ MergeArbiter::Verification World::verify_merge_plan(const MergeArbitrationZone& 
         if (levels.has_target_tick) levels.target_tick = probe.tick_ + 1;
         --budget;
         const auto frame = probe.step(levels);
-        if (rejected(frame, true) || !frame.events.empty() || probe.agents_.size() != shadow.agents_.size() ||
+        if (rejected(frame, probe, true) || !frame.events.empty() || probe.agents_.size() != shadow.agents_.size() ||
             !probe.merge_arbiter_.same_locks(shadow.merge_arbiter_)) return false;
         for (std::size_t i = 0; i < probe.agents_.size(); ++i) {
             const auto state = [](const Agent& a) {
@@ -4235,7 +5754,7 @@ MergeArbiter::Verification World::verify_merge_plan(const MergeArbitrationZone& 
         if (levels.has_target_tick) levels.target_tick = shadow.tick_ + 1;
         --budget;
         const auto frame = shadow.step(k == 0 ? actions : levels);
-        if (rejected(frame, false)) break;
+        if (rejected(frame, shadow, false)) break;
         if (std::any_of(shadow.merge_arbiter_.members().begin(), shadow.merge_arbiter_.members().end(),
             [&](const auto& id) { return locks.count(id) == 0 && std::any_of(shadow.agents_.begin(), shadow.agents_.end(),
                 [&](const auto& agent) { return agent.id == id && !cleared(agent); }); })) break;
@@ -4281,7 +5800,7 @@ StepResult World::step(const StepActions& actions_in) {
         throw std::runtime_error("Call reset before stepping the corridor");
     }
 
-    if (!scenario_->interaction.lateral) actions.lateral_targets.clear();
+    DrivenReport::gate(*this, actions);  // closed_loop.interaction.lateral, or the car of --driven alone
     for (const auto& [id, target] : actions.lateral_targets) {
         if (!std::isfinite(target)) throw std::runtime_error("Invalid lateral target for " + id);
     }
@@ -4350,7 +5869,7 @@ StepResult World::step(const StepActions& actions_in) {
                 throw std::runtime_error("Expected one valid state for each external signal group");
             }
             const std::string& st = it->second;
-            if (st != "red" && st != "yellow" && st != "green" && st != "unknown") {
+            if (st != "red" && st != "red_yellow" && st != "yellow" && st != "green" && st != "unknown") {
                 throw std::runtime_error("Expected one valid state for each external signal group");
             }
         }
@@ -4359,7 +5878,7 @@ StepResult World::step(const StepActions& actions_in) {
         for (const auto& g : scenario_->signal_groups) known_groups.insert(g.id);
         for (const auto& [gid, st] : actions.signals) {
             if (known_groups.count(gid) == 0 ||
-                (st != "red" && st != "yellow" && st != "green" && st != "unknown")) {
+                (st != "red" && st != "red_yellow" && st != "yellow" && st != "green" && st != "unknown")) {
                 throw std::runtime_error("Invalid external signal override: " + gid);
             }
         }
@@ -4407,6 +5926,7 @@ StepResult World::step(const StepActions& actions_in) {
         for (const auto& id : incoming_ids) {
             reserved_ids_.insert(id);
         }
+        for (const auto& in : actions.arrivals) if (!in.variant.empty()) external_variants_[in.id] = in.variant;
     }
 
     // Index active agents
@@ -4549,6 +6069,30 @@ StepResult World::step(const StepActions& actions_in) {
     advance_external_pedestrians(actions, next_tick, events);
     std::unordered_set<std::string> returned_ids;
     std::vector<BoundaryRemovedEntry> boundary_removed;
+    const auto leave_road = [&](const PhysicsActor& pa, const char* why, const char* reason) {
+        WorldEvent ev1;
+        ev1.type = "vehicle_cleared";
+        ev1.agent_id = pa.id;
+        ev1.has_position = true;
+        ev1.position_m = pa.position_m;
+        ev1.blocked_lane_ids = pa.blocked_lane_ids;
+        ev1.reason = why;
+        events.push_back(std::move(ev1));
+
+        WorldEvent ev2;
+        ev2.type = "despawn";
+        ev2.agent_id = pa.id;
+        ev2.agent_type = pa.type;
+        ev2.reason = reason;
+        ev2.boundary_external = pa.boundary_external;
+        events.push_back(std::move(ev2));
+
+        if (pa.boundary_external) boundary_removed.push_back(BoundaryRemovedEntry{pa.id, next_tick, reason});
+    };
+
+    if (scenario_->contact_record_only && (actions.physics.present || !actions.pedestrian_incidents.empty())) {
+        throw std::runtime_error("closed_loop.contact_consequences record_only cannot be combined with external physics or incidents");
+    }
 
     // External physics feed & return (simplified corridor-physics-feed.mjs / return / objects)
     {
@@ -4574,6 +6118,7 @@ StepResult World::step(const StepActions& actions_in) {
 
             std::unordered_set<std::string> clear_ids;
             for (const auto& id : phys.cleared) {
+                if (self_cleared_.erase(id)) continue;  // already gone by minor_contact_clearance; once only
                 if (!clear_ids.insert(id).second || phys_by_id.count(id) == 0) {
                     throw std::runtime_error("Invalid or duplicate disabled vehicle clearance");
                 }
@@ -4768,25 +6313,7 @@ StepResult World::step(const StepActions& actions_in) {
                 std::vector<PhysicsActor> kept;
                 for (auto& pa : physics_actors_) {
                     if (clear_ids.count(pa.id) > 0) {
-                        WorldEvent ev1;
-                        ev1.type = "vehicle_cleared";
-                        ev1.agent_id = pa.id;
-                        ev1.has_position = true;
-                        ev1.position_m = pa.position_m;
-                        ev1.blocked_lane_ids = pa.blocked_lane_ids;
-                        events.push_back(std::move(ev1));
-
-                        WorldEvent ev2;
-                        ev2.type = "despawn";
-                        ev2.agent_id = pa.id;
-                        ev2.agent_type = pa.type;
-                        ev2.reason = "disabled_vehicle_cleared";
-                        ev2.boundary_external = pa.boundary_external;
-                        events.push_back(std::move(ev2));
-
-                        if (pa.boundary_external) {
-                            boundary_removed.push_back(BoundaryRemovedEntry{pa.id, next_tick, "disabled_vehicle_cleared"});
-                        }
+                        leave_road(pa, "", "disabled_vehicle_cleared");
                     } else {
                         kept.push_back(std::move(pa));
                     }
@@ -4822,7 +6349,7 @@ StepResult World::step(const StepActions& actions_in) {
                     pa.route = ag.route;
                     pa.has_trip = true;
                     pa.boundary_external = ag.boundary_external;
-                    pa.mass_kg = physics_mass_for(ag.type);
+                    pa.mass_kg = scenario_->crash_physics.mass_for(ag.id, physics_mass_for(ag.type));
                     pa.inertia_kg_m2 = pa.mass_kg * (ag.profile.length_m * ag.profile.length_m + ag.profile.width_m * ag.profile.width_m) / 12.0;
                 } else {
                     pa = physics_actors_[phys_by_id.at(row.agent_id)];
@@ -4911,8 +6438,13 @@ StepResult World::step(const StepActions& actions_in) {
                 if (row.id.empty() || row.length_m <= 0.0 || row.width_m <= 0.0 || row.height_m <= 0.0) {
                     throw std::runtime_error("Invalid physics object dimensions: " + row.id);
                 }
+                if (scenario_->crash_physics.front_planforms.count(row.id)) {
+                    throw std::runtime_error("closed_loop.crash_physics: front_planform." + row.id +
+                        ": expected a hooded car, SUV or van effect kind");
+                }
                 auto oit = obj_by_id.find(row.id);
                 const bool existing = oit != obj_by_id.end();
+                if (existing && (physics_objects_[oit->second].pole_released || physics_objects_[oit->second].guardrail_origin)) continue;
                 if (!existing) {
                     if (reserved_ids_.count(row.id) > 0 || incoming_ids.count(row.id) > 0) {
                         throw std::runtime_error("Duplicate physics object ID: " + row.id);
@@ -4936,6 +6468,63 @@ StepResult World::step(const StepActions& actions_in) {
                 obj.height_m = row.height_m;
                 obj.has_mass = row.has_mass;
                 obj.mass_kg = row.mass_kg;
+                const auto& breakaway = scenario_->crash_physics.breakaway_poles;
+                const auto support = breakaway.find(obj.id);
+                if (support != breakaway.end()) {
+                    const double inertia = obj.mass_kg * (obj.length_m * obj.length_m + obj.width_m * obj.width_m) / 12;
+                    if (obj.kind != "pole" || row.physics_state != "settled" || row.velocity_mps != Vec3{} ||
+                        !obj.has_mass || obj.mass_kg <= 0 || !std::isfinite(1 / obj.mass_kg) || !(inertia > 0) ||
+                        !std::isfinite(inertia) || !std::isfinite(1 / inertia)) {
+                        throw std::runtime_error("breakaway_poles." + obj.id + ": expected a settled pole with finite positive mass and inertia");
+                    }
+                    obj.inertia_kg_m2 = inertia;
+                    if (support->second.damage_work_fraction > 0 && !obj.pole_remaining_work_j) {
+                        obj.pole_remaining_work_j = support->second.release_work_j;
+                    }
+                    if (support->second.fall) {
+                        if (support->second.ground_z && *support->second.ground_z > obj.position_m[2]) {
+                            throw std::runtime_error("breakaway_poles." + obj.id + ".ground_z_m: expected elevation at or below the pole base");
+                        }
+                        if (support->second.slipbase_size) {
+                            const double clearance = obj.position_m[2] - *support->second.ground_z;
+                            if (!(clearance > 0 && std::isfinite(clearance))) {
+                                throw std::runtime_error("breakaway_poles." + obj.id + ".slipbase_size_m: expected the pole base above the road");
+                            }
+                        }
+                        if (support->second.tip_diameter && (obj.length_m != obj.width_m || *support->second.tip_diameter > obj.length_m)) {
+                            throw std::runtime_error("breakaway_poles." + obj.id + ".tip_diameter_m: expected equal base diameters at least as large as the tip");
+                        }
+                        const double transverse_x = obj.mass_kg * (obj.width_m * obj.width_m + obj.height_m * obj.height_m) / 12;
+                        const double transverse_y = obj.mass_kg * (obj.length_m * obj.length_m + obj.height_m * obj.height_m) / 12;
+                        if (obj.pitch_rad != 0 || obj.roll_rad != 0 || !std::isfinite(obj.position_m[2] + obj.height_m / 2) ||
+                            !std::isfinite(transverse_x) || !std::isfinite(transverse_y) ||
+                            !std::isfinite(1 / transverse_x) || !std::isfinite(1 / transverse_y)) {
+                            throw std::runtime_error("breakaway_poles." + obj.id + ".fall: expected an upright pole with finite transverse inertia");
+                        }
+                        if (support->second.upper_plate && support->second.upper_plate->size_m[2] >= obj.height_m) {
+                            throw std::runtime_error("breakaway_poles." + obj.id + ".slipbase_upper_plate: plate must be thinner than the pole height");
+                        }
+                        if (!support->second.attachments.empty() || support->second.anchored_spatial_contacts || support->second.upper_plate) {
+                            try {
+                                PoleFall verified(obj.position_m, obj.yaw_rad, {obj.length_m, obj.width_m, obj.height_m}, obj.mass_kg,
+                                    0, support->second.ground_z, 0, support->second.tip_diameter, support->second.attachments, support->second.upper_plate);
+                                if (support->second.anchored_spatial_contacts) {
+                                    if (!verified.spatial_contacts()) verified.enable_spatial_contacts(support->second.attachments);
+                                    obj.anchored_pole = std::move(verified);
+                                }
+                            } catch (const std::invalid_argument& error) {
+                                throw std::runtime_error("breakaway_poles." + obj.id + ".attachments: " + error.what());
+                            }
+                        }
+                    }
+                }
+                if (scenario_->crash_physics.guardrails.count(obj.id)) {
+                    if (obj.kind != "guardrail" || row.physics_state != "settled" || row.velocity_mps != Vec3{} || obj.length_m <= obj.width_m) {
+                        throw std::runtime_error("guardrail_deflection." + obj.id + ": expected a settled guardrail longer than it is wide");
+                    }
+                    obj.guardrail_origin = obj.position_m;
+                    obj.guardrail_installation_yaw = obj.yaw_rad;
+                }
                 obj.source_agent_id = row.source_agent_id;
                 obj.source_component_id = row.source_component_id;
                 project_box(obj.position_m, obj.yaw_rad, obj.length_m, obj.width_m, obj.height_m, obj.occupied, obj.blocked_lane_ids);
@@ -5107,12 +6696,93 @@ StepResult World::step(const StepActions& actions_in) {
         }
     }
 
+    // closed_loop.wreck_clearance: what is known of every wreck, latched before either rule takes a party away (behaviour/wreck_clearance.h)
+    const auto* recovery = scenario_->wreck_clearance ? &*scenario_->wreck_clearance : nullptr;
+    const double recovery_step_s = scenario_->step_ns / 1e9;
+    const auto moves_itself = [&](const PhysicsActor& pa) {  // the rule below takes it: can drive, nobody can be hurt
+        if (scenario_->minor_contact_after_ticks <= 0 || !pa.accident) return false;
+        const Accident& row = accidents_[pa.accident - 1];
+        return !row.stays && row.unproven.empty() && !beyond_driving(pa.damage) && !pa.guardrail_wheels.detached;
+    };
+    const auto record_of = [&](PhysicsActor& pa) -> behaviour::WreckRecord& { return pa.accident ? accidents_[pa.accident - 1].recovery : pa.lone; };
+    if (recovery) {
+        for (auto& pa : physics_actors_) {
+            // what a feed put there stays the feed's, and so does a vehicle on a tow
+            if (!pa.internal_physics || !pa.tow_vehicle_id.empty()) continue;
+            auto& record = record_of(pa);
+            if (record.founder.empty()) record.founder = pa.id;
+            const bool person = pa.type == "pedestrian" || crash_.bodies.fell(pa.id);
+            record.person_down |= person;
+            record.injury |= person || severity_of_dv(pa.damage.max_delta_v_mps) != "minor" || (two_wheeler(pa.type) && !crash_.bodies.seated(pa.id));
+            record.heavy |= pa.type == "bus" || pa.type == "heavy_vehicle" || pa.type == "articulated_vehicle";
+            if (!pa.moving && record.first_stop < 0) record.first_stop = tick_;
+            pa.awaits_recovery = !pa.moving && !moves_itself(pa);
+        }
+    }
+
+    // closed_loop.minor_contact_clearance: nobody can be hurt and the vehicle can drive, so it is moved off the road after a while
+    // (道路交通事故處理辦法 art. 3 para. 1 item 4, para. 2; 道路交通管理處罰條例 art. 62 para. 2). Vehicles linked by contacts are one
+    // accident: it is judged, and timed, as a whole. After the feed, so a feed clearance on the same tick wins.
+    if (const int64_t after = scenario_->minor_contact_after_ticks; after > 0 && !accidents_.empty()) {
+        std::vector<char> moving(accidents_.size(), 0);
+        for (const auto& pa : physics_actors_) if (pa.accident) moving[pa.accident - 1] |= pa.moving || pa.stopped_tick < 0;
+        std::vector<PhysicsActor> kept;
+        for (auto& pa : physics_actors_) {
+            const Accident* row = pa.accident ? &accidents_[pa.accident - 1] : nullptr;
+            // can drive: the existing disabling limits, and all wheels on
+            if (!row || row->stays || !row->unproven.empty() || moving[pa.accident - 1] || next_tick - row->last_stop < after || beyond_driving(pa.damage) || pa.guardrail_wheels.detached) {
+                kept.push_back(std::move(pa));
+                continue;
+            }
+            leave_road(pa, "minor_contact_cleared", "minor_contact_cleared");
+            self_cleared_.insert(pa.id);
+            crash_.dynamics.erase(pa.id);
+            crash_.articulated.erase(pa.id);
+        }
+        physics_actors_ = std::move(kept);
+    }
+
+    if (recovery) {
+        std::vector<PhysicsActor> kept;
+        std::set<std::string> taken;
+        for (auto& pa : physics_actors_) {
+            const std::int64_t due = pa.awaits_recovery ? behaviour::wreck_due_tick(*recovery, record_of(pa), recovery_step_s) : -1;
+            if (due < 0 || next_tick < due) {
+                kept.push_back(std::move(pa));
+                continue;
+            }
+            leave_road(pa, "removed_by_recovery", "removed_by_recovery");
+            events[events.size() - 2].recovery_class = behaviour::wreck_class(record_of(pa));
+            self_cleared_.insert(pa.id);
+            taken.insert(pa.id);
+            crash_.dynamics.erase(pa.id);
+            crash_.articulated.erase(pa.id);  // its rider and body leave the computation with it (CrashBodies::step)
+        }
+        physics_actors_ = std::move(kept);
+        if (!taken.empty()) {  // and what broke off it is swept up
+            physics_objects_.erase(std::remove_if(physics_objects_.begin(), physics_objects_.end(), [&](const PhysicsObject& object) {
+                return object.loose_wheel && taken.count(object.source_agent_id) > 0;
+            }), physics_objects_.end());
+        }
+    }
+
     std::vector<AppliedActionEntry> applied;
     applied.reserve(agents_.size());
 
     RoadOccupancyIndex occupied;
     SegmentIntervalsMap meta;
     OwnerRegistry owners;
+    // record_only pairs that touched last tick (RULES.md 7): the one ahead does not count the one behind as a body ahead, and in line the
+    // one behind also waits (a zero speed cap, reached at no more than its braking) until they are apart, as for any body with no room.
+    std::unordered_set<std::string> held_behind;
+    std::set<std::pair<std::string, std::string>> unseen;  // {ahead, behind}, for the unsigned-junction planner
+    for (const auto& [pair, open] : open_contacts_) {
+        if (open.last != tick_ - 1 || open.follower.empty()) continue;
+        const auto& ahead = pair[open.follower == pair[0] ? 1 : 0];
+        occupied.ignore(owners.key_for(ahead), owners.key_for(open.follower));
+        unseen.emplace(ahead, open.follower);
+        if (open.in_line) held_behind.insert(open.follower);
+    }
     MergeOwners merge_owners;
     MovementReservations movement_reservations;
 
@@ -5378,15 +7048,87 @@ StepResult World::step(const StepActions& actions_in) {
                 agent.profile.length_m, agent.profile.width_m, effective_height(agent.profile), braking, true});
         }
     }
-    const auto reserve_lateral = [&](const Agent& agent, const Pose& start, const Pose& end) {
+    const auto speed_along = [&](const ProjectedRoadInterval& iv, double vx, double vy) {
+        for (const auto& info : scenario_->network.projection_segments()) {
+            if (info.segment->key != iv.seg_key) continue;
+            const double middle = (iv.from + iv.until) / 2;
+            for (const auto& span : info.segment->spans) {
+                if (span.end < middle && &span != &info.segment->spans.back()) continue;
+                const double planar = std::hypot(span.direction[0], span.direction[1]);
+                return planar > 0 ? std::max(0.0, (vx * span.direction[0] + vy * span.direction[1]) / planar) : 0.0;
+            }
+        }
+        return 0.0;
+    };
+    const auto reserve_lateral = [&](const Agent& agent, const Pose& start, const Pose& end,
+            const std::unordered_set<std::size_t>* not_on = nullptr) {
         std::vector<ProjectedRoadInterval> intervals;
         project_swept_lanes(start.position_m, start.yaw_rad, end.position_m, end.yaw_rad,
             agent.profile.length_m, agent.profile.width_m, effective_height(agent.profile), &intervals);
+        // The driven car may go any way: what a lane's traffic has ahead of it moves only as fast as it goes that lane's way, so
+        // one that comes the other way or crosses is to them a standing one.
+        std::optional<Agent> seen;
+        if (agent.free_pose) seen = agent;
         for (const auto& iv : intervals) {
+            if (not_on && not_on->count(iv.seg_key)) continue;
+            if (seen) seen->speed = speed_along(iv, agent.free_pose->vx, agent.free_pose->vy);
             reserve_projected_obstacle(occupied, meta, owners, agent.id, agent.type, iv.seg_key, iv.from, iv.until,
-                false, false, false, {iv.min_lateral, iv.max_lateral, 0}, false, &agent);
+                false, false, false, {iv.min_lateral, iv.max_lateral, 0}, false, seen ? &*seen : &agent);
         }
     };
+    // Standing inside a junction for whatever reason (walkers, a blocked exit, a breakdown) or held there for walkers (on the holds of
+    // the last tick, walker_priority.h), and from then on until out of it. A wreck is projected as a physics actor, below.
+    const auto stuck_inside = [&](const Agent& agent) {
+        const auto held = priority_.gates.find(agent.id);
+        const bool standing = agent.speed <= kTolerance || priority_.in_junction.count(agent.id) > 0;
+        const bool turners = !scenario_->left_boxes.empty();  // centre_wait: one short of the centre is in the way from the start
+        if (held == priority_.gates.end() && !standing && !turners) return false;
+        const double half = agent.profile.length_m / 2.0;
+        for (const auto& tr : agent.route.transitions) {
+            if (tr.movement_id.empty() || tr.entry + kTolerance >= agent.position + half || tr.exit <= agent.position - half) continue;
+            // A junction's movement has a permit (something to give way to, or a light); a way's mere join is just road.
+            const auto permit = scenario_->permit_by_movement.find(tr.movement_id);
+            if (permit == scenario_->permit_by_movement.end()) continue;
+            const int box = scenario_->permits[permit->second].left_box;
+            const bool centre = box >= 0 && scenario_->left_boxes[box].through_group.empty() &&
+                agent.position + half <= tr.entry + scenario_->left_boxes[box].line + kTolerance;
+            if (standing || centre || (held != priority_.gates.end() && std::any_of(held->second.begin(), held->second.end(),
+                    [&](const WalkerHold& hold) { return hold.offset > 0 && hold.permit == permit->second; }))) {
+                priority_.in_junction.insert(agent.id);
+                return true;
+            }
+        }
+        priority_.in_junction.erase(agent.id);
+        return false;
+    };
+    // centre_wait: who waits short of his line leaves the paths of those he gives way to open. The importer puts the place clear of
+    // them by the bodies' width; a path is taken by a whole lane's width, and he and the one he waits for would hold each other.
+    const auto kept_open = [&](const Agent& agent) {
+        std::unordered_set<std::size_t> keys;
+        const double half = agent.profile.length_m / 2.0;
+        for (const auto& tr : agent.route.transitions) {
+            const auto found = scenario_->permit_by_movement.find(tr.movement_id);
+            if (tr.movement_id.empty() || found == scenario_->permit_by_movement.end()) continue;
+            const auto& permit = scenario_->permits[found->second];
+            if (permit.left_box < 0 || !permit.yield || !scenario_->left_boxes[permit.left_box].through_group.empty() ||
+                agent.position + half <= tr.entry + kTolerance ||
+                agent.position + half > tr.entry + scenario_->left_boxes[permit.left_box].line + kTolerance) continue;
+            for (const Segment* seg : proj_seg_ptrs_) {
+                if (seg->location.movement_id.empty()) continue;
+                for (const auto key : permit.yield->priorities) {
+                    if (scenario_->permits[key].movement_id == seg->location.movement_id) keys.insert(seg->key);
+                }
+            }
+        }
+        return keys;
+    };
+    Joining joining;
+    for (const auto& agent : agents_) {
+        visit_joins(*scenario_, agent, [&](const RoutePart& part, const std::vector<const Segment*>&, double to_go, double) {
+            auto [at, first] = joining.try_emplace(part.segment, to_go, agent.id);
+            if (!first) at->second = std::max(at->second, std::make_pair(to_go, agent.id));
+        });
+    }
     for (const auto& agent : agents_) {
         const double half = agent.profile.length_m / 2.0;
         const double braking = !interaction.max_decel_override_mps2.empty() && scripted_brake(agent)
@@ -5395,17 +7137,35 @@ StepResult World::step(const StepActions& actions_in) {
         const double comfort = std::min(2.0, braking);
         if (agent.has_lane_change) {
             occupy_lane_change(occupied, meta, owners, agent, agent.position, track_leader, scenario_->phase_1b);
-        } else if (agent.lateral) {
+        } else if (agent.lateral || (agent.free_pose && agent.free_pose->left_lane)) {
             const auto pose = compute_agent_pose(agent);
             reserve_lateral(agent, pose, pose);
         } else {
             reserve_footprint(
                 occupied, meta, owners, agent.id, agent.type, agent.route,
                 agent.position - half, agent.position + half,
-                track_leader, agent.speed, braking, agent.profile.gap_m,
+                track_leader, agent.free_pose ? agent.free_pose->along_mps : agent.speed, braking, agent.profile.gap_m,
                 agent.cruise_mps, agent.profile.acceleration_mps2, comfort,
                 lateral_bounds(*scenario_, agent.profile.width_m, agent.lateral_offset_m, agent.lateral_offset_m));
+            reserve_fork(occupied, meta, owners, scenario_->network, agent, track_leader, braking, comfort,
+                lateral_bounds(*scenario_, agent.profile.width_m, agent.lateral_offset_m, agent.lateral_offset_m),
+                scenario_->vehicle_variants.car_width_m);
+            reserve_entry_fork(occupied, meta, owners, *scenario_, agent.id, agent.type, agent.route, agent.position - half,
+                agent.position + half, agent.profile.width_m, track_leader, agent.speed, braking, agent.profile.gap_m, agent.cruise_mps,
+                agent.profile.acceleration_mps2, comfort,
+                lateral_bounds(*scenario_, agent.profile.width_m, agent.lateral_offset_m, agent.lateral_offset_m));
+            const auto open = scenario_->left_boxes.empty() ? std::unordered_set<std::size_t>{} : kept_open(agent);
+            // A vehicle stuck inside a junction is an obstacle to every path its body covers, not only to those the map lists as
+            // conflicting with its movement: they follow it or wait.
+            if (stuck_inside(agent) || (agent.free_pose && agent.free_pose->outside_lane)) {
+                const auto pose = compute_agent_pose(agent);
+                reserve_lateral(agent, pose, pose, &open);
+            }
+            // one who waits short of the centre is not yet merging into his exit
+            if (open.empty()) reserve_join(occupied, meta, owners, *scenario_, joining, agent, track_leader, braking, comfort,
+                lateral_bounds(*scenario_, agent.profile.width_m, agent.lateral_offset_m, agent.lateral_offset_m));
         }
+        if (agent.free_pose && !agent.free_pose->on_route) continue;  // nothing of its route is taken
         if (scenario_->merge_guard) {
             scenario_->merge_guard->reserve(
                 merge_owners, agent.route, agent.type, agent.id,
@@ -5417,6 +7177,7 @@ StepResult World::step(const StepActions& actions_in) {
         }
         reserve_crossings(*scenario_, movement_reservations, agent, agent.position, agent.position, nullptr);
     }
+    reserve_beside(occupied, meta, owners, *scenario_, agents_, track_leader);
     for (const auto& pa : physics_actors_) {
         for (const auto& iv : pa.occupied) {
             const LateralBounds shape = interaction.intrusion || interaction.sidestep
@@ -5457,16 +7218,26 @@ StepResult World::step(const StepActions& actions_in) {
         ? scenario_->lane_changes->restrictions_at(tick_ + 1)
         : ActiveRestrictions{};
 
-    if (has_lane_changes) {
-        if (scenario_->freeway.weave_priority) scenario_->weave.apply(agents_);  // V-07: a blocked through-lane waiter gives way to a waiting weave-lane vehicle
+    const LaneChangeSystem* driven_zones = scenario_->driven_id.empty() ? nullptr : scenario_->driven_lane_changes.get();
+    driven_offers_.clear();
+    if (has_lane_changes || driven_zones) {
+        if (scenario_->freeway.weave_priority && has_lane_changes) scenario_->weave.apply(agents_);  // V-07: a blocked through-lane waiter gives way to a waiting weave-lane vehicle
         for (auto& agent : agents_) {
             if (returned_ids.count(agent.id) > 0) continue;
+            const bool own = driven_zones && agent.id == scenario_->driven_id;  // --driven: the zones made for it alone
+            if (!has_lane_changes && !own) continue;
             const bool had_lc = agent.has_lane_change;
             auto req_it = actions.lane_change_requests.find(agent.id);
             const bool has_req = req_it != actions.lane_change_requests.end();
             const bool offset_hold = scenario_->moto_lateral != MotoLateralMode::Off && !agent.lateral && agent.lateral_offset_m != 0;  // D7
             if (!had_lc && (agent.lateral || actions.lateral_targets.count(agent.id) || offset_hold)) {
                 if (has_req) lc_outcomes.emplace(agent.id, RequestOutcome{req_it->second, "deferred", offset_hold ? "lateral_offset" : "lateral_target"});
+                if (own) {
+                    const char* held = offset_hold ? "lateral_offset" : "lateral_target";
+                    for (const LaneChangeSystem* zones : {driven_zones, static_cast<const LaneChangeSystem*>(scenario_->lane_changes.get())}) {
+                        if (zones) DrivenReport::offer(driven_offers_, *zones, agent, scenario_->network, {}, {}, tick_, scenario_->dt, {}, held);
+                    }
+                }
                 continue;
             }
             const ActiveRestrictions& planning_restrictions = has_req ? next_restrictions : active_restrictions_;
@@ -5503,10 +7274,20 @@ StepResult World::step(const StepActions& actions_in) {
                 };
             }
 
+            // --driven: say which changes would be taken, before anything of this tick is decided for the car.
+            if (own && !had_lc) {
+                DrivenReport::offer(driven_offers_, *driven_zones, agent, scenario_->network, meta, ActiveRestrictions{}, tick_, dt, checks, nullptr);
+                if (scenario_->lane_changes) {
+                    DrivenReport::offer(driven_offers_, *scenario_->lane_changes, agent, scenario_->network, meta, next_restrictions,
+                                        tick_, dt, checks, nullptr);
+                }
+            }
+
             bool started_by_policy = false;
             if (has_req) {
-                const auto res = scenario_->lane_changes->plan_policy(
-                    agent, req_it->second, scenario_->network, meta, planning_restrictions,
+                const bool mine = own && driven_zones->knows(req_it->second);
+                const auto res = (mine || !scenario_->lane_changes ? driven_zones : scenario_->lane_changes.get())->plan_policy(
+                    agent, req_it->second, scenario_->network, meta, mine ? ActiveRestrictions{} : planning_restrictions,
                     tick_, dt, checks, events);
                 if (res.started) {
                     lc_outcomes.emplace(agent.id, RequestOutcome{req_it->second, "started", {}});
@@ -5515,7 +7296,7 @@ StepResult World::step(const StepActions& actions_in) {
                     lc_outcomes.emplace(agent.id, RequestOutcome{req_it->second, "deferred", res.defer_reason});
                 }
             }
-            if (!started_by_policy) {
+            if (!started_by_policy && has_lane_changes) {
                 scenario_->lane_changes->plan(
                     agent, scenario_->network, meta, active_restrictions_,
                     tick_, dt, checks, events);
@@ -5602,10 +7383,12 @@ StepResult World::step(const StepActions& actions_in) {
         const double seek_cap = agent.has_lane_change_intent && agent.lane_change_intent.has_seek_cap && !agent.has_lane_change ? agent.lane_change_intent.seek_speed_cap : inf;
         return std::min({external == actions.speed_caps.end() ? inf : external->second, yield_cap_for(agent), seek_cap,
             arbiter_cap_for(agent).value_or(inf), bare_cap_for(agent), driver == driver_caps.end() ? inf : driver->second,
-            agent.failure ? agent.failure->cap : inf});
+            agent.failure ? agent.failure->cap : inf, held_behind.count(agent.id) ? 0.0 : inf});
     };
+    auto through_held = through_holds(*scenario_, signal_states_, agents_, tick_);
     auto control_plan = plan_junctions(*scenario_, signal_states_, agents_, occupied, meta, owners,
-        junction_last_pass_,junction_alternating_);
+        junction_last_pass_,junction_alternating_,through_held);
+    control_plan.through_held = std::move(through_held);
     control_plan.exogenous_sources = std::move(exogenous_sources);
     control_plan.intrusion_actors = std::move(intrusion_actors);
     control_plan.intrusion_owners = std::move(intrusion_owners);
@@ -5614,6 +7397,9 @@ StepResult World::step(const StepActions& actions_in) {
     if (scenario_->start_response) control_plan.start_state = &start_state_;  // v0.9 T11
     if (scenario_->yellow_decision) control_plan.yellow_state = &yellow_state_;  // v0.9 T12
     plan_yield_approaches(control_plan,*scenario_,signal_states_,agents_,occupied,meta,owners);
+    if (scenario_->crossing) for (const auto& agent : agents_) control_plan.by_id.emplace(agent.id, &agent);
+    if (!scenario_->lane_drops.empty()) plan_lane_drops(control_plan,*scenario_,signal_states_,agents_,occupied,meta,owners,
+        lane_drop_states_,tick_);
     if (!scenario_->emergency_passages.empty() && !emergency_warnings_.empty()) {
         for (const auto& driver : agents_) {
             const auto& part = route_part_at(driver.route,driver.position);
@@ -5659,6 +7445,8 @@ StepResult World::step(const StepActions& actions_in) {
     }
     control_plan.road_limits = std::move(incident_limits);
     control_plan.closed_lanes = std::move(scheduled_closed);
+    if (scenario_->abreast_swept) swept_holds(control_plan, *scenario_, agents_);
+    else if (scenario_->abreast_clearance_m) abreast_holds(control_plan, *scenario_, agents_);
     if (scenario_->emergency_response && !emergency_signals_.empty()) {
         const auto& config = *scenario_->emergency_response;
         for (const auto& agent : agents_) {
@@ -5678,7 +7466,7 @@ StepResult World::step(const StepActions& actions_in) {
                 });
                 const auto signal = signal_states_.find(permit.signal_group_id);
                 if (!managed && signal != signal_states_.end() && signal->second.fail_safe_id.empty() &&
-                    signal->second.fault_id.empty() && (config.preemption || signal->second.state == "red")) {
+                    signal->second.fault_id.empty() && (config.preemption || rule_state(signal->second.state) == "red")) {
                     control_plan.emergency_red.emplace(agent.id,permit.key);
                 }
                 break;
@@ -5726,7 +7514,7 @@ StepResult World::step(const StepActions& actions_in) {
                     const auto details = std::find_if(scenario_->signal_groups.begin(),scenario_->signal_groups.end(),
                         [&](const auto& row){ return row.id == group; });
                     if (details != scenario_->signal_groups.end() && !details->movement_ids.empty() &&
-                        signal_states_.at(group).state != "red") {
+                        rule_state(signal_states_.at(group).state) != "red") {
                         state.displays[group] = "yellow";
                         yellow = true;
                     }
@@ -5778,7 +7566,9 @@ StepResult World::step(const StepActions& actions_in) {
         previous_walkers.reserve(crosswalk_state_.size());
         for (const auto& state : crosswalk_state_) previous_walkers.push_back(state.walker);
     }
+    priority_.gates.clear();
     control_plan.blocked_crossings = advance_crosswalks(next_tick, movement_reservations, events);
+    control_plan.walker_gates = &priority_.gates;
     // Scenario walkers are stationary leaders along the road axis, even as they move across it.
     for (std::size_t i = 0; i < previous_walkers.size(); ++i) {
         const auto& walker = crosswalk_state_[i].walker;
@@ -5838,7 +7628,7 @@ StepResult World::step(const StepActions& actions_in) {
         if (gap < -kTolerance || gap > lookahead) return;
         const double front = agent.position + agent.profile.length_m / 2;
         if (query_room_ahead(occupied, meta, owners, agent.route, agent.id, front, std::max(0.0, gap), 0).room < gap - kTolerance) return;
-        eta = std::min(eta, approach_eta(agent, std::max(0.0, gap)));
+        eta = std::min(eta, approach_eta(*scenario_, agent, std::max(0.0, gap)));
     };
     const auto publish_phase = [&](std::size_t index, int previous, int permission) {
         const auto& section = scenario_->single_lanes[index];
@@ -5929,6 +7719,7 @@ StepResult World::step(const StepActions& actions_in) {
     }
 
     select_all_way_winners(control_plan, *scenario_, signal_states_, agents_, movement_reservations, occupied, meta, owners, tick_);
+    if (!scenario_->left_boxes.empty()) plan_left_boxes(control_plan, *scenario_, signal_states_, agents_, occupied, meta, owners, tick_);
     for (const auto& area : scenario_->waiting_areas) control_plan.waiting_slots.emplace_back(area.slots.size());
     for (const auto& agent : agents_) {
         const auto& box = agent.waiting_area;
@@ -5982,7 +7773,7 @@ StepResult World::step(const StepActions& actions_in) {
                     front, horizon + headway * agent.cruise_mps, agent.profile.gap_m);
                 if (!room.has_leader) return std::nullopt;
                 return BareJunctionLeader{room.raw, room.leader.id, braking_for(agent), headway};
-            }, events);
+            }, events, unseen);
         for (const auto& [agent, entry] : bare.sweeps) {
             const double half = agent->profile.length_m / 2, front = agent->position + half;
             const double step = std::min(agent->cruise_mps, agent->speed + agent->profile.acceleration_mps2 * dt) * dt;
@@ -6018,11 +7809,13 @@ StepResult World::step(const StepActions& actions_in) {
     };
     auto can_batch = [&](const Agent& a) {
         if (a.lateral || actions.lateral_targets.count(a.id) || needs_interaction_scalar(a)) return false;
-        if (scenario_->signal_stop || scenario_->start_response || scenario_->yellow_decision) return false;  // v0.9 T11, T12: these live on the scalar path only
+        if (a.id == scenario_->driven_id && (driven_body_ || !actions.driven_controls.empty())) return false;
+        if (a.id == scenario_->driven_id && a.lateral_offset_m != 0 && !scenario_->interaction.lateral) return false;
+        if (scenario_->signal_stop || scenario_->start_response || scenario_->yellow_decision || !scenario_->short_links.empty()) return false;  // v0.9 T11, T12: these live on the scalar path only
         if ((a.profile.comfort_decel_mps2 > 0 && a.profile.comfort_decel_mps2 < a.profile.braking_mps2) ||
             (a.profile.desired_speed_factor > 0 && a.profile.desired_speed_factor != 1.0 && scenario_->any_posted_limits())) return false;  // v0.9 T12: D15, D32 traits that change the plan
-        if (!control_plan.emergency_red.empty() || !emergency_priority_.empty() || scenario_->has_yield_rules || flashing_stop || !scenario_->path_conflicts.empty() || !scenario_->rail_crossings.empty() || a.parking || a.failure || a.transit_index < a.transit_stops.size() || scenario_->stop_compliance || a.red_entry || !scenario_->emergency_passages.empty()) return false;
-        return scenario_->crosswalks.empty() && incident_blocks.empty() && control_plan.road_limits.empty() && control_plan.closed_lanes.empty() && scenario_->single_lanes.empty() && scenario_->waiting_areas.empty() && scenario_->lane_filtering.empty() && scenario_->junctions.empty() && !has_stop_rules && !a.has_lane_change && !a.has_lane_change_intent && !a.required_transfer &&
+        if (!control_plan.emergency_red.empty() || !emergency_priority_.empty() || scenario_->has_yield_rules || flashing_stop || !scenario_->path_conflicts.empty() || !scenario_->rail_crossings.empty() || scenario_->follow_in_junction || a.parking || a.failure || a.transit_index < a.transit_stops.size() || scenario_->stop_compliance || a.red_entry || !scenario_->emergency_passages.empty()) return false;
+        return scenario_->crosswalks.empty() && incident_blocks.empty() && control_plan.road_limits.empty() && control_plan.closed_lanes.empty() && scenario_->single_lanes.empty() && scenario_->waiting_areas.empty() && scenario_->left_boxes.empty() && scenario_->lane_filtering.empty() && scenario_->junctions.empty() && !has_stop_rules && !a.has_lane_change && !a.has_lane_change_intent && !a.required_transfer &&
                !is_controlled_longitudinal(a) && !(scenario_->phase_1b && scenario_->merge_guard && !scenario_->merge_guard->empty());
     };
     auto receiving_counter_for = [&](const Agent& a) -> int64_t* {
@@ -6097,6 +7890,9 @@ StepResult World::step(const StepActions& actions_in) {
                 held.speed = 0;
                 held.lateral_velocity_mps = 0;
                 held.wait = "road_failure";
+                held.wait_vehicle.clear();
+                held.wait_movement.clear();
+                held.wait_light.clear();
                 AppliedActionEntry entry;
                 entry.agent_id = agent.id;
                 entry.acceleration_mps2 = -agent.speed / dt;
@@ -6116,12 +7912,26 @@ StepResult World::step(const StepActions& actions_in) {
             bool b_exit = false;
             int64_t* rec_ptr = receiving_counter_for(agent);
 
+            const bool pedals = agent.id == scenario_->driven_id && (driven_body_ || !actions.driven_controls.empty());
+            if (pedals) {
+                if (const auto control = actions.driven_controls.find(agent.id); control != actions.driven_controls.end()) {
+                    if (!driven_body_) {
+                        const auto at = compute_agent_pose(agent);
+                        driven_body_ = driven_engage(*scenario_, agent, at.position_m, at.yaw_rad, effective_height(agent.profile));
+                    }
+                    driven_body_->control = control->second;
+                }
+            }
             const auto lateral_target = actions.lateral_targets.find(agent.id);
-            const bool can_steer = !agent.has_lane_change && agent.waiting_area.area < 0 &&
+            const bool can_steer = !pedals && !agent.has_lane_change && agent.waiting_area.area < 0 &&
                 !agent.failure && agent.emergency_passage.empty();
             const bool scripted_lateral = lateral_target != actions.lateral_targets.end();
-            if (can_steer && scripted_lateral) ensure_lateral_state(agent);
-            Agent updated = agent.waiting_transfer
+            // --driven without closed_loop.interaction.lateral: moved over within its lane (DrivenReport::hold), no lateral dynamics.
+            const bool held = !pedals && !scenario_->interaction.lateral && agent.id == scenario_->driven_id;
+            if (can_steer && scripted_lateral && !held) ensure_lateral_state(agent);
+            Agent updated = pedals ? advance_driven_agent(*driven_body_, agent, *scenario_, signal_states_, occupied, meta, owners,
+                    merge_owners, movement_reservations, tick_, events, control_plan, rec_ptr, has_receiving, &b_exit)
+                : agent.waiting_transfer
                 ? advance_waiting_transfer(agent, *scenario_, control_plan, motion_cap(agent), meta, tick_, events)
                 : (has_acc || has_tgt) ? advance_controlled_agent(
                     agent, *scenario_, has_acc, has_acc ? acc_it->second : 0.0,
@@ -6151,7 +7961,12 @@ StepResult World::step(const StepActions& actions_in) {
                 updated.lateral_offset_m = updated.lateral->axle.d_out;
                 updated.lateral_velocity_mps = (updated.lateral_offset_m - agent.lateral_offset_m) / dt;
             }
-            if (updated.lateral) reserve_lateral(updated, start_p, compute_agent_pose(updated));
+            if (held && !updated.lateral) {
+                DrivenReport::hold(*this, agent, updated, can_steer && scripted_lateral ? lateral_target->second : 0.0);
+            }
+            if (updated.lateral || (updated.free_pose && updated.free_pose->outside_lane)) {
+                reserve_lateral(updated, start_p, compute_agent_pose(updated));
+            }
 
             if (!single_lane_state_.empty()) {
                 const double half = agent.profile.length_m / 2;
@@ -6190,7 +8005,7 @@ StepResult World::step(const StepActions& actions_in) {
                 entry.requested_lateral_offset_m = lateral_target->second;
                 entry.lateral_offset_m = updated.lateral_offset_m;
                 entry.lateral_rate_limited = can_steer && updated.lateral && updated.lateral->rate_limited;
-                if (!updated.lateral || !can_steer) entry.reason = "lateral_unavailable";
+                if ((!updated.lateral && !held) || !can_steer) entry.reason = "lateral_unavailable";
             } else if (updated.lateral && !updated.sidestep && std::abs(updated.lateral_offset_m) < 1e-6 &&
                 std::abs(updated.lateral->axle.theta_e) < 1e-6 && std::abs(updated.lateral->axle.kappa) < 1e-6) {
                 updated.lateral.reset();
@@ -6218,7 +8033,7 @@ StepResult World::step(const StepActions& actions_in) {
             applied.push_back(std::move(entry));
 
             const bool exited = b_exit || (!updated.parking && !updated.required_transfer && !has_receiving &&
-                updated.position >= updated.route.length);
+                !(updated.free_pose && !updated.free_pose->on_route) && updated.position >= updated.route.length);
             const Pose end_p = end_traffic_pose(updated, start_p);
             stepped.push_back(SteppedAgent{std::move(updated), start_p, end_p, exited, b_exit, false});
             ++order;
@@ -6248,6 +8063,7 @@ StepResult World::step(const StepActions& actions_in) {
         std::vector<double> merge_states;
         std::vector<std::string> gate_reasons(count, "queue");
         std::vector<std::string> gate_lights(count);
+        std::string driven_gate;  // the movement the driven car's light or turn ban stands at
         std::vector<double> jobs(count * centered_job_stride, 0.0);
         std::size_t sweep_capacity = 0;
 
@@ -6316,14 +8132,17 @@ StepResult World::step(const StepActions& actions_in) {
             const double front = agent.position + half;
             const auto weather = driving_weather(*scenario_, agent, tick_);
             const double braking = braking_capability(agent.profile, scenario_->phase_1b, weather.grip);
-            const double road_cap = road_speed_limit(
+            double road_cap = road_speed_limit(
                 scenario_->posted_for(agent.type),
                 agent.route,
                 agent.position - half,
                 front,
                 std::max(agent.cruise_mps, agent.speed),
                 braking,
-                dt);
+                dt, nullptr, 1.0, weather.grip, agent.lateral_offset_m);
+            if (!scenario_->turn_speed.side_mps2.empty()) road_cap = std::min(road_cap, scenario_->turn_speed.cap(agent.type, agent.route,
+                agent.position - half, front, std::max(agent.cruise_mps, agent.speed),
+                behaviour::preferred_braking(braking, agent.profile.comfort_decel_mps2, weather.grip), dt, agent.lateral_offset_m));
             const double requested_cap = motion_cap(agent);
             const double min_speed = agent.speed - braking * dt;
             const double free_speed = std::min({
@@ -6349,6 +8168,7 @@ StepResult World::step(const StepActions& actions_in) {
                     if (scenario_->network.turn_restricted(tr, agent.type, tick_)) {
                         gate_gap = std::max(0.0, tr.entry - front);
                         gate_reasons[k] = "turn_restriction";
+                        if (agent.id == scenario_->driven_id) driven_gate = tr.movement_id.empty() ? tr.next_lane : tr.movement_id;
                         break;
                     }
                     if (tr.movement_id.empty()) continue;
@@ -6359,7 +8179,8 @@ StepResult World::step(const StepActions& actions_in) {
                     if (sig_it == signal_states_.end() || !signal_proceeds(sig_it->second.state)) {
                         gate_gap = std::max(0.0, tr.entry - front);
                         gate_reasons[k] = "signal";
-                        gate_lights[k] = sig_it == signal_states_.end() ? "unknown" : sig_it->second.state;
+                        gate_lights[k] = sig_it == signal_states_.end() ? "unknown" : rule_state(sig_it->second.state);
+                        if (agent.id == scenario_->driven_id) driven_gate = tr.movement_id;
                         break;
                     }
                     auto conf_it = conflict_ranges.find(permit.key);
@@ -6534,6 +8355,9 @@ StepResult World::step(const StepActions& actions_in) {
                     leader = &it->second[leader_index];
                 }
             }
+            // (copied here: `leader` points into `meta`, which grows below)
+            const bool own = agent.id == scenario_->driven_id;  // whom it waits for is read for the driven car alone
+            const std::string leader_id = own && leader ? leader->id : std::string{};
             std::string reason = leader_wait_reason(leader);
             if ((flags & 64) != 0) reason = "merge_queue";
             else if ((flags & 16) != 0) reason = "conflict";
@@ -6604,6 +8428,25 @@ StepResult World::step(const StepActions& actions_in) {
             updated.position = next_position;
             updated.speed = next_speed;
             updated.wait = (next_speed == 0.0 && !std::isinf(room)) ? reason : std::string{};
+            updated.wait_vehicle.clear();
+            updated.wait_movement.clear();
+            updated.wait_light.clear();
+            if (own && !updated.wait.empty()) {
+                if ((flags & (4 | 8 | 16)) != 0) {
+                    // The gate that held: the kernel's row for a crossing or a full exit, else the one found above for the light or ban.
+                    if ((flags & (8 | 16)) != 0) {
+                        if (contact_winner == 2 && contact_index >= 0) {  // else another limit sits at the same place: not guessed
+                        const auto gate_row = static_cast<std::size_t>(jobs[k * centered_job_stride + 14]) + contact_index;
+                            updated.wait_movement = scenario_->permits[static_cast<std::size_t>(gates[gate_row * centered_gate_stride + 4])].movement_id;
+                        }
+                    } else {
+                        updated.wait_movement = driven_gate;
+                    }
+                    updated.wait_light = gate_lights[k];
+                } else if ((flags & (1 | 64)) == 0) {
+                    updated.wait_vehicle = leader_id;
+                }
+            }
 
             const bool exited = boundary_exit || (!has_receiving && next_position >= updated.route.length);
             const Pose end_p = end_traffic_pose(updated, start_p);
@@ -6661,7 +8504,7 @@ StepResult World::step(const StepActions& actions_in) {
             pa.yaw_rad = wrap_angle(st.start_pose.yaw_rad + frac * dyaw);
             pa.velocity_mps = Vec3{vx, vy, 0.0};
             pa.yaw_rate_rad_s = yr;
-            pa.mass_kg = physics_mass_for(pa.type);
+            pa.mass_kg = scenario_->crash_physics.mass_for(pa.id, physics_mass_for(pa.type));
             pa.inertia_kg_m2 = pa.mass_kg * (pa.profile.length_m * pa.profile.length_m + pa.profile.width_m * pa.profile.width_m) / 12.0;
             pa.internal_physics = true;
             pa.moving = true;
@@ -6688,7 +8531,89 @@ StepResult World::step(const StepActions& actions_in) {
         };
         std::vector<ToleratedPair> tolerated_pairs;
         std::vector<WorldEvent> escalated_contacts;
+        std::vector<std::pair<std::string, std::string>> touched;  // pairs that met this step, for minor_contact_clearance
+        // A vehicle taken from traffic on a meeting is stopped by it, but the impulse step reports only closing speeds from kRestingContactSpeed
+        // up. The meeting is kept here and written only if the vehicle is stopped without any contact of its own.
+        const auto met = [&](const std::array<std::string, 2>& ids, const std::string& type_a, double yaw_a, const std::string& type_b, double yaw_b,
+                             bool b_static, PlaneVector axis, const Vec3& at, double time_s, const PlaneVector& relative) {
+            WorldEvent ev;
+            ev.type = "contact";
+            ev.is_contact = true;
+            ev.agent_ids = {ids[0], ids[1]};
+            ev.has_position = true;
+            ev.position_m = at;
+            ev.has_normal_xy = true;
+            ev.normal_xy = {axis.x, axis.y};
+            ev.kind = classify_contact_kind(type_a, yaw_a, false, type_b, yaw_b, b_static, axis);
+            ev.contact_time_ns = tick_ * scenario_->step_ns + static_cast<int64_t>(std::llround(time_s * 1e9));
+            ev.relative_speed_mps = std::hypot(relative.x, relative.y);
+            ev.has_closing_speed = true;
+            ev.closing_speed_mps = std::max(0.0, relative.x * axis.x + relative.y * axis.y);
+            for (const auto& id : ids) meetings_.try_emplace(id, ev);
+        };
         decltype(tolerated_touch_streaks_) current_streaks;
+        const auto& rail_runs = scenario_->crash_physics.guardrail_runs;
+        const bool objects_changed = !actions.physics.objects.empty() || !actions.physics.cleared_objects.empty();
+        bool needs_native_step = objects_changed && std::any_of(rail_runs.begin(), rail_runs.end(), [&](const GuardrailRun& run) {
+            if (!run.continuous_profile && !run.dynamics) return false;
+            return std::any_of(run.sections.begin(), run.sections.end(), [&](const std::string& id) {
+                return std::find(actions.physics.cleared_objects.begin(), actions.physics.cleared_objects.end(), id) !=
+                    actions.physics.cleared_objects.end() || std::any_of(actions.physics.objects.begin(), actions.physics.objects.end(),
+                        [&](const auto& object) { return object.id == id; });
+            });
+        });
+        const auto& post_specs = scenario_->crash_physics.guardrail_posts;
+        const auto& post_vehicles = scenario_->crash_physics.guardrail_vehicle_geometry;
+        if (!needs_native_step && !stepped.empty() && !post_vehicles.empty() && !post_specs.empty()) {
+            struct PostFootprint { PlaneVector center; double radius; };
+            std::vector<PostFootprint> posts;
+            for (const auto& object : physics_objects_) {
+                const auto post = post_specs.find(object.id);
+                if (!object.guardrail_origin || post == post_specs.end() || !post->second.geometry) continue;
+                const auto& shape = *post->second.geometry;
+                if (object.guardrail_post_failed && (shape.stump_height <= 0 || object.guardrail_stump_failed)) continue;
+                const auto ref = shape.weak_axis_contact ? shape.weak_axis_contact->reference_height : std::nullopt;
+                const auto depth = shape.weak_axis_contact ? shape.weak_axis_contact->soil_pivot_depth : std::nullopt;
+                if (depth && !object.guardrail_post_failed) {
+                    const auto base = shape.base_position(*object.guardrail_origin, object.guardrail_installation_yaw);
+                    posts.push_back({{base[0], base[1]}, shape.height + *depth + std::hypot(shape.length, shape.width) / 2});
+                    continue;
+                }
+                const double scale = ref && !object.guardrail_post_failed ? shape.height / (2 * *ref) : 1;
+                const auto& motion = object.guardrail_post_direct_motion;
+                const auto base = shape.base_position(*object.guardrail_origin, object.guardrail_installation_yaw,
+                    object.guardrail_post_failed ? 0 : scale * motion.weak.displacement,
+                    object.guardrail_post_failed ? 0 : scale * motion.strong.displacement);
+                const double padding = ref && !object.guardrail_post_failed ?
+                    scale * std::hypot(motion.weak.displacement, motion.strong.displacement) : 0;
+                posts.push_back({{base[0], base[1]}, std::hypot(shape.length, shape.width) / 2 + padding});
+            }
+            needs_native_step = !posts.empty() && std::any_of(stepped.begin(), stepped.end(), [&](const SteppedAgent& row) {
+                const auto vehicle = post_vehicles.find(row.agent.id);
+                if (vehicle == post_vehicles.end() || row.collided) return false;
+                const auto& shape = vehicle->second;
+                const auto& profile = row.agent.profile;
+                const double reach = std::hypot((profile.length_m + shape.wheel_diameter) / 2 +
+                        scenario_->crash_physics.rear_outset(row.agent.id),
+                    (profile.width_m + shape.wheel_width) / 2, shape.chassis_follow_suspension ? effective_height(profile) : 0);
+                const auto& start = row.start_pose.position_m;
+                const auto& end = row.end_pose.position_m;
+                const PlaneVector step{end[0] - start[0], end[1] - start[1]};
+                const double distance_squared = step.x * step.x + step.y * step.y;
+                return std::any_of(posts.begin(), posts.end(), [&](const PostFootprint& post) {
+                    const double x = post.center.x - start[0], y = post.center.y - start[1];
+                    const double fraction = distance_squared > 0
+                        ? std::clamp((x * step.x + y * step.y) / distance_squared, 0.0, 1.0) : 0;
+                    return std::hypot(x - fraction * step.x, y - fraction * step.y) <= reach + post.radius;
+                });
+            });
+        }
+        const auto& articulation_specs = scenario_->crash_physics.articulations;
+        const bool guided_articulation = !articulation_specs.empty() && std::any_of(stepped.begin(), stepped.end(),
+            [&](const SteppedAgent& row) { return articulation_specs.count(row.agent.id) != 0; });
+        const bool articulated_obstruction = !stepped.empty() && !crash_.articulated.empty() &&
+            std::any_of(physics_actors_.begin(), physics_actors_.end(),
+                [&](const PhysicsActor& row) { return crash_.articulated.count(row.id) != 0; });
 
         // Broad-phase candidate pairs across stepped traffic agents, physics actors, and physics objects
         const std::size_t n_step = stepped.size();
@@ -6702,7 +8627,8 @@ StepResult World::step(const StepActions& actions_in) {
                 const double speed = std::hypot(
                     st.end_pose.position_m[0] - st.start_pose.position_m[0],
                     st.end_pose.position_m[1] - st.start_pose.position_m[1]) / dt;
-                const double r = std::hypot(st.agent.profile.length_m, st.agent.profile.width_m) * 0.5 + speed * dt + 0.1;
+                const double r = std::hypot(st.agent.profile.length_m, st.agent.profile.width_m) * 0.5 + speed * dt + 0.1 +
+                    scenario_->crash_physics.rear_outset(st.agent.id);
                 double* row = bp_rows.data() + i * broad_phase_input_stride;
                 row[0] = st.start_pose.position_m[0];
                 row[1] = st.start_pose.position_m[1];
@@ -6716,7 +8642,8 @@ StepResult World::step(const StepActions& actions_in) {
             for (std::size_t i = 0; i < n_phys; ++i) {
                 const auto& pa = physics_actors_[i];
                 const double speed = std::hypot(pa.velocity_mps[0], pa.velocity_mps[1]);
-                const double r = std::hypot(pa.profile.length_m, pa.profile.width_m) * 0.5 + speed * dt + 0.1;
+                const double r = std::hypot(pa.profile.length_m, pa.profile.width_m) * 0.5 + speed * dt + 0.1 +
+                    scenario_->crash_physics.rear_outset(pa.id);
                 double* row = bp_rows.data() + (n_step + i) * broad_phase_input_stride;
                 row[0] = pa.position_m[0];
                 row[1] = pa.position_m[1];
@@ -6729,9 +8656,20 @@ StepResult World::step(const StepActions& actions_in) {
             }
             for (std::size_t i = 0; i < n_obj; ++i) {
                 const auto& obj = physics_objects_[i];
+                double* row = bp_rows.data() + (n_step + n_phys + i) * broad_phase_input_stride;
+                if (obj.pole_fall || obj.anchored_pole || obj.guardrail_profile) {
+                    const auto shape = obj.pole_fall ? obj.pole_fall->footprint() :
+                        obj.anchored_pole ? obj.anchored_pole->footprint() :
+                        guardrail_envelope(*obj.guardrail_profile, obj.yaw_rad, obj.height_m);
+                    const double rotation = obj.pole_fall ? obj.pole_fall->angular_sweep_speed() * dt : 0;
+                    const double radius = std::hypot(shape.length, shape.width) / 2 + std::hypot(shape.vx, shape.vy) * dt + rotation + 0.1;
+                    const double bounds[]{shape.x, shape.y, shape.z - rotation, shape.height + 2 * rotation, shape.vz, radius,
+                        obj.moving ? 0.0 : 1.0, -1};
+                    std::copy(std::begin(bounds), std::end(bounds), row);
+                    continue;
+                }
                 const double speed = std::hypot(obj.velocity_mps[0], obj.velocity_mps[1]);
                 const double r = std::hypot(obj.length_m, obj.width_m) * 0.5 + speed * dt + 0.1;
-                double* row = bp_rows.data() + (n_step + n_phys + i) * broad_phase_input_stride;
                 row[0] = obj.position_m[0];
                 row[1] = obj.position_m[1];
                 row[2] = obj.position_m[2];
@@ -6743,6 +8681,17 @@ StepResult World::step(const StepActions& actions_in) {
             }
 
             const std::vector<std::uint32_t> pairs = junction::collect_candidate_pairs(bp_rows.data(), total_bp, 12.0);
+            std::vector<std::array<double, 8>> shortened_outlines;
+            if (scenario_->crash_physics.permanent_campbell_crush) {
+                shortened_outlines.resize(n_phys);
+                for (std::size_t i = 0; i < n_phys; ++i) {
+                    const auto& pa = physics_actors_[i];
+                    if (pa.permanent_crush.applied()) {
+                        shortened_outlines[i] = pa.permanent_crush.envelope(pa.profile.width_m).outline(
+                            pa.profile.length_m + 2 * scenario_->crash_physics.rear_outset(pa.id), pa.profile.width_m);
+                    }
+                }
+            }
             auto make_sweep_body = [&](std::size_t idx) -> SweepBody {
                 if (idx < n_step) {
                     const auto& st = stepped[idx];
@@ -6753,25 +8702,32 @@ StepResult World::step(const StepActions& actions_in) {
                         (st.end_pose.position_m[1] - st.start_pose.position_m[1]) / dt,
                         (st.end_pose.position_m[2] - st.start_pose.position_m[2]) / dt,
                         wrap_angle(st.end_pose.yaw_rad - st.start_pose.yaw_rad) / dt,
-                        st.agent.profile.length_m, st.agent.profile.width_m, effective_height(st.agent.profile),
-                        false, nullptr, 0,
+                        st.agent.profile.length_m + 2 * scenario_->crash_physics.rear_outset(st.agent.id), st.agent.profile.width_m,
+                        effective_height(st.agent.profile), false, nullptr, 0,
                     };
                 }
                 if (idx < n_step + n_phys) {
                     const auto& pa = physics_actors_[idx - n_step];
+                    const bool shortened = pa.permanent_crush.applied();
                     return SweepBody{
                         pa.position_m[0], pa.position_m[1], pa.position_m[2], pa.yaw_rad,
                         pa.velocity_mps[0], pa.velocity_mps[1], 0.0, pa.yaw_rate_rad_s,
-                        pa.profile.length_m, pa.profile.width_m, effective_height(pa.profile),
-                        false, nullptr, 0,
+                        pa.profile.length_m + 2 * scenario_->crash_physics.rear_outset(pa.id), pa.profile.width_m,
+                        effective_height(pa.profile), shortened, shortened ? shortened_outlines[idx - n_step].data() : nullptr, shortened ? 4U : 0U,
                     };
                 }
                 const auto& obj = physics_objects_[idx - n_step - n_phys];
+                if (obj.pole_fall) return obj.pole_fall->footprint();
+                if (obj.guardrail_profile) return guardrail_envelope(*obj.guardrail_profile, obj.yaw_rad, obj.height_m);
+                const Vec3 velocity = obj.guardrail_origin && !obj.guardrail_released ? Vec3{} : obj.velocity_mps;
+                const auto& supports = scenario_->crash_physics.breakaway_poles;
+                const auto support = supports.find(obj.id);
+                const double tip = !obj.moving && support != supports.end() ? support->second.tip_diameter.value_or(0) : 0;
                 return SweepBody{
                     obj.position_m[0], obj.position_m[1], obj.position_m[2], obj.yaw_rad,
-                    obj.velocity_mps[0], obj.velocity_mps[1], 0.0, 0.0,
+                    velocity[0], velocity[1], 0.0, obj.guardrail_released ? obj.yaw_rate_rad_s : 0.0,
                     obj.length_m, obj.width_m, obj.height_m,
-                    false, nullptr, 0,
+                    false, nullptr, 0, nullptr, tip,
                 };
             };
             auto make_end_obb = [&](std::size_t idx) -> ObbBox {
@@ -6781,12 +8737,74 @@ StepResult World::step(const StepActions& actions_in) {
                 }
                 if (idx < n_step + n_phys) {
                     const auto& pa = physics_actors_[idx - n_step];
+                    if (pa.permanent_crush.applied()) {
+                        const auto envelope = pa.permanent_crush.envelope(pa.profile.width_m);
+                        const double shift = envelope.center_offset();
+                        return ObbBox{pa.position_m[0] + std::cos(pa.yaw_rad) * shift, pa.position_m[1] + std::sin(pa.yaw_rad) * shift,
+                            pa.position_m[2], pa.yaw_rad, envelope.length_after(pa.profile.length_m),
+                            pa.profile.width_m, effective_height(pa.profile)};
+                    }
                     return ObbBox{pa.position_m[0], pa.position_m[1], pa.position_m[2],
                                   pa.yaw_rad, pa.profile.length_m, pa.profile.width_m, effective_height(pa.profile)};
                 }
                 const auto& obj = physics_objects_[idx - n_step - n_phys];
+                if (obj.pole_fall || obj.guardrail_profile) {
+                    const auto shape = obj.pole_fall ? obj.pole_fall->footprint() :
+                        guardrail_envelope(*obj.guardrail_profile, obj.yaw_rad, obj.height_m);
+                    return ObbBox{shape.x, shape.y, shape.z, shape.yaw, shape.length, shape.width, shape.height};
+                }
+                if (obj.guardrail_released) {
+                    return ObbBox{obj.position_m[0] + dt * obj.velocity_mps[0], obj.position_m[1] + dt * obj.velocity_mps[1],
+                        obj.position_m[2], obj.yaw_rad + dt * obj.yaw_rate_rad_s, obj.length_m, obj.width_m, obj.height_m};
+                }
                 return ObbBox{obj.position_m[0], obj.position_m[1], obj.position_m[2],
                               obj.yaw_rad, obj.length_m, obj.width_m, obj.height_m};
+            };
+            const auto apply_planform = [&](std::size_t i, SweepBody& body, FrontPlanform::Outline& outline,
+                std::vector<FrontSweepBand>& bands, SpatialFrontHull& hull, SpatialHullPieces& pieces, bool& requests_spatial) {
+                const auto& config = scenario_->crash_physics;
+                if (i >= n_step + n_phys) return false;
+                const bool guided = i < n_step;
+                const auto crush = guided ? LongitudinalCrush{} : physics_actors_[i - n_step].permanent_crush;
+                if (config.front_planforms.empty() && !crush.localized) return false;
+                const auto& id = guided ? stepped[i].agent.id : physics_actors_[i - n_step].id;
+                const auto& type = guided ? stepped[i].agent.type : physics_actors_[i - n_step].type;
+                const auto* planform = config.front_planform(id, type, body.length, body.width, body.height);
+                if (!planform) {
+                    bands = localized_box_bands(body.length, body.width, body.height, crush);
+                    if (bands.empty()) return false;
+                    body.front_bands = &bands;
+                    pieces = make_spatial_crush(body, crush);
+                    return true;
+                }
+                outline = planform->base.outline(body.length, body.width, crush.envelope(body.width));
+                body.outline = outline.data();
+                body.vertex_count = outline.size() / 2;
+                body.use_outline_centroid = false;
+                bands = front_sweep_bands(planform->base, planform->bands, body.length, body.width, body.height, crush);
+                if (!bands.empty()) body.front_bands = &bands;
+                if (planform->spatial_hull) {
+                    pieces = make_spatial_crush(body, crush, &planform->base, &planform->bands);
+                    if (pieces.empty()) hull = make_spatial_front(body, planform->bands.size());
+                    requests_spatial = !hull.points.empty() || !pieces.empty();
+                }
+                return true;
+            };
+            const auto move_to_end = [&](std::size_t i, SweepBody shape) {
+                if (i < n_step) {
+                    const auto& end = stepped[i].end_pose;
+                    shape.x = end.position_m[0];
+                    shape.y = end.position_m[1];
+                    shape.z = end.position_m[2];
+                    shape.yaw = end.yaw_rad;
+                }
+                return shape;
+            };
+            const auto curved_overlap = [](const SweepBody& a, const SweepBody& b) -> ObbOverlapResult {
+                SweepResult hit{};
+                if (!overlap_shape(a, {}, b, {}, hit) || hit.depth <= kTolerance) return {};
+                shape_contact_point(a, {}, b, {}, hit);
+                return {true, hit.normal, {hit.x, hit.y, hit.z}, hit.width, hit.depth};
             };
 
             std::vector<std::size_t> stepped_to_promote;
@@ -6795,25 +8813,104 @@ StepResult World::step(const StepActions& actions_in) {
                 const std::size_t a = pairs[p];
                 const std::size_t b = pairs[p + 1];
                 const std::uint32_t gate = pairs[p + 2];
-                if (gate == 0) continue;
+                if (gate == 0 || a == b) continue;  // a hash collision of two cells pairs a long body with itself
                 const bool a_is_ext = (a >= n_step && a < n_step + n_phys && !physics_actors_[a - n_step].internal_physics) || (a >= n_step + n_phys);
                 const bool b_is_ext = (b >= n_step && b < n_step + n_phys && !physics_actors_[b - n_step].internal_physics) || (b >= n_step + n_phys);
                 if (a_is_ext && b_is_ext) continue;
+                const auto articulated = [&](std::size_t i) {
+                    if (i < n_step) return articulation_specs.count(stepped[i].agent.id) != 0;
+                    return i < n_step + n_phys && articulation_specs.count(physics_actors_[i - n_step].id) != 0;
+                };
+                if (!articulation_specs.empty() && (articulated(a) || articulated(b))) continue;
 
-                const SweepBody sba = make_sweep_body(a);
-                const SweepBody sbb = make_sweep_body(b);
+                SweepBody sba = make_sweep_body(a), sbb = make_sweep_body(b);
+                if (a < n_step && b >= n_step + n_phys) {
+                    const auto& config = scenario_->crash_physics;
+                    const auto& id = stepped[a].agent.id;
+                    const auto& rail = physics_objects_[b - n_step - n_phys];
+                    const auto geometry = config.guardrail_vehicle_geometry.find(id);
+                    if (rail.guardrail_origin && geometry != config.guardrail_vehicle_geometry.end() &&
+                        geometry->second.released_beam_contacts && config.front_planforms.count(id)) {
+                        const bool supported = !rail.guardrail_released && geometry->second.wheel_assembly &&
+                            geometry->second.wheel_assembly->unsprung_vertical &&
+                            std::any_of(config.guardrail_runs.begin(), config.guardrail_runs.end(), [&](const auto& run) {
+                                return run.dynamics && run.dynamics->supported_beam_contacts &&
+                                    std::find(run.sections.begin(), run.sections.end(), rail.id) != run.sections.end();
+                            });
+                        if (supported || rail.guardrail_roll || rail.guardrail_span_roll) {
+                            // The traffic gate hands off a conservative envelope. The sprung
+                            // shell and tyre geometry decide whether any contact actually occurs.
+                            SweepResult possible{};
+                            if (junction::sweep_convex(sba, sbb, dt, 1e-6, possible) ||
+                                check_obb_overlap(make_end_obb(a), make_end_obb(b)).hit) needs_native_step = true;
+                            continue;
+                        }
+                    }
+                }
+                FrontPlanform::Outline outline_a, outline_b;
+                std::vector<FrontSweepBand> bands_a, bands_b;
+                SpatialFrontHull hull_a, hull_b;
+                SpatialHullPieces pieces_a, pieces_b;
+                bool spatial_a = false, spatial_b = false;
+                const bool curved_a = apply_planform(a, sba, outline_a, bands_a, hull_a, pieces_a, spatial_a);
+                const bool curved_b = apply_planform(b, sbb, outline_b, bands_b, hull_b, pieces_b, spatial_b);
+                const bool profiled_pair = curved_a || curved_b || sba.upright_pole_tip_diameter > 0 || sbb.upright_pole_tip_diameter > 0;
+                const auto* anchored_pole = b >= n_step + n_phys && physics_objects_[b - n_step - n_phys].anchored_pole
+                    ? &*physics_objects_[b - n_step - n_phys].anchored_pole : nullptr;
+                const auto spatial_participant = [&](std::size_t i, bool curved, bool convex_or_crushed) {
+                    if (curved) return convex_or_crushed;
+                    if (i >= n_step + n_phys) {
+                        const auto& object = physics_objects_[i - n_step - n_phys];
+                        return object.anchored_pole || (object.kind != "pole" && object.kind != "guardrail");
+                    }
+                    const auto& type = i < n_step ? stepped[i].agent.type : physics_actors_[i - n_step].type;
+                    const auto& kinds = scenario_->crash_physics.effect_kinds;
+                    const auto it = kinds.find(type);
+                    return it != kinds.end() && it->second < 5;
+                };
+                const bool spatial = (spatial_a || spatial_b || anchored_pole) && spatial_participant(a, curved_a, spatial_a || !pieces_a.empty()) &&
+                    spatial_participant(b, curved_b, spatial_b || !pieces_b.empty());
+                const auto spatial_shape = [](const SweepBody& body, const SpatialFrontHull& hull, const SpatialHullPieces& pieces) {
+                    return SpatialContactShape{body, std::nullopt, std::nullopt, nullptr, std::nullopt,
+                        hull.points.empty() ? nullptr : &hull, std::nullopt, pieces.empty() ? nullptr : &pieces};
+                };
+                const auto second_shape = [&](const SweepBody& body) {
+                    if (!anchored_pole) return spatial_shape(body, hull_b, pieces_b);
+                    auto shape = anchored_pole->spatial_shape();
+                    shape.fixed_pose = true;
+                    return shape;
+                };
+                const auto profile_overlap = [&](const SweepBody& first, const SweepBody& second) -> ObbOverlapResult {
+                    if (!spatial) return curved_overlap(first, second);
+                    SweepResult hit{};
+                    if (!overlap_spatial_boxes(spatial_shape(first, hull_a, pieces_a), second_shape(second), hit) ||
+                        hit.depth <= kTolerance) return {};
+                    return {true, hit.normal, {hit.x, hit.y, hit.z}, hit.width, hit.depth};
+                };
                 SweepResult sr{};
-                const bool swept_hit = junction::sweep_convex(sba, sbb, dt, 1e-6, sr);
-                const ObbOverlapResult end_overlap = (b < n_step || !swept_hit)
-                    ? check_obb_overlap(make_end_obb(a), make_end_obb(b)) : ObbOverlapResult{};
+                const bool swept_hit = spatial ? sweep_spatial_boxes(spatial_shape(sba, hull_a, pieces_a), second_shape(sbb), dt, sr) :
+                    junction::sweep_convex(sba, sbb, dt, 1e-6, sr);
+                ObbOverlapResult end_overlap{};
+                if (b < n_step || !swept_hit) {
+                    end_overlap = profiled_pair || (spatial && anchored_pole) ? profile_overlap(move_to_end(a, sba), move_to_end(b, sbb)) :
+                        check_obb_overlap(make_end_obb(a), make_end_obb(b));
+                }
                 if (!swept_hit && !end_overlap.hit) continue;
 
-                if (a < n_step && b < n_step && stepped[a].agent.type != "pedestrian" &&
-                    stepped[b].agent.type != "pedestrian") {
+                if (b >= n_step + n_phys) {
+                    const auto& object = physics_objects_[b - n_step - n_phys];
+                    if (object.guardrail_origin || object.pole_fall || (spatial && anchored_pole)) {
+                        needs_native_step = true;
+                        continue;
+                    }
+                }
+                const bool record_only = scenario_->contact_record_only;  // no physics actors or objects exist then: every pair is traffic
+                if (record_only || (a < n_step && b < n_step && stepped[a].agent.type != "pedestrian" &&
+                    stepped[b].agent.type != "pedestrian")) {
                     const auto& first = stepped[a];
                     const auto& second = stepped[b];
-                    const auto start_overlap = check_obb_overlap(traffic_box(first.agent, first.start_pose),
-                                                                 traffic_box(second.agent, second.start_pose));
+                    const auto start_overlap = profiled_pair ? profile_overlap(sba, sbb) :
+                        check_obb_overlap(traffic_box(first.agent, first.start_pose), traffic_box(second.agent, second.start_pose));
                     const double depth = std::max({sr.depth, start_overlap.depth, end_overlap.depth});
                     const PlaneVector axis = end_overlap.hit ? end_overlap.normal : sr.normal;
                     const double yaw_a = end_overlap.hit ? first.end_pose.yaw_rad : sba.yaw + sr.time * sba.yaw_rate;
@@ -6843,14 +8940,16 @@ StepResult World::step(const StepActions& actions_in) {
                     const auto condition = tolerated_condition(follower.speed, leader.speed,
                         reverse ? -along_b : along_a, reverse ? -along_a : along_b,
                         alignment, turned, held, depth, normal_speed);
-                    if (condition.name) {
+                    if (condition.name || record_only) {
                         std::array<std::string, 2> key{first.agent.id, second.agent.id};
                         if (key[1] < key[0]) std::swap(key[0], key[1]);
+                        const auto encounter = record_only ? open_contacts_.find(key) : open_contacts_.end();
+                        const bool open = encounter != open_contacts_.end();
                         const auto previous = tolerated_touch_streaks_.find(key);
                         const int streak = previous == tolerated_touch_streaks_.end() ? 1 : previous->second + 1;
                         WorldEvent ev;
                         ev.agent_ids = {follower.id, leader.id};
-                        if (streak <= kMaxToleratedTouchTicks) {
+                        if (condition.name && !open && streak <= kMaxToleratedTouchTicks) {
                             current_streaks.emplace(std::move(key), streak);
                             tolerated_pairs.push_back({f, l, condition, end_overlap.depth});
                             ev.type = "tolerated_touch";
@@ -6876,10 +8975,58 @@ StepResult World::step(const StepActions& actions_in) {
                         ev.relative_speed_mps = std::hypot(sba.vx - sbb.vx, sba.vy - sbb.vy);
                         ev.has_closing_speed = true;
                         ev.closing_speed_mps = std::max(0.0, normal_speed);
-                        escalated_contacts.push_back(std::move(ev));
+                        if (!record_only) {
+                            escalated_contacts.push_back(std::move(ev));
+                        } else {
+                            // Nothing is pushed or capped here. The first touch fixes one order for the encounter; from the next tick the one ahead
+                            // does not see the one behind, so they never wait for each other. Head-on pairs have no order.
+                            std::string behind = open ? encounter->second.follower : std::string{};
+                            bool in_line = open && encounter->second.in_line;
+                            if (!open && alignment > -0.7) {
+                                // Behind along the mean heading at the start of the tick, not by the overlap axis, which flips on deep or
+                                // narrow pairs; exactly level, the later id is behind (assumed).
+                                const auto& p = first.start_pose;
+                                const auto& q = second.start_pose;
+                                const double dx = q.position_m[0] - p.position_m[0], dy = q.position_m[1] - p.position_m[1];
+                                const double hx = std::cos(p.yaw_rad) + std::cos(q.yaw_rad), hy = std::sin(p.yaw_rad) + std::sin(q.yaw_rad);
+                                const double along = (dx * hx + dy * hy) / std::hypot(hx, hy);
+                                behind = along > kTolerance || (along >= -kTolerance && second.agent.id < first.agent.id) ? first.agent.id : second.agent.id;
+                                // In line: one lane, or offset under a quarter of the summed widths (assumed).
+                                const double across = dy * std::cos(p.yaw_rad) - dx * std::sin(p.yaw_rad);
+                                in_line = alignment > 0.7 && ((!p.location.lane_id.empty() && p.location.lane_id == q.location.lane_id) ||
+                                    std::abs(across) < (first.agent.profile.width_m + second.agent.profile.width_m) / 4.0);
+                            }
+                            open_contacts_[key] = {tick_, behind, in_line};
+                            if (!open) {
+                                const bool second_behind = in_line && behind == second.agent.id;
+                                if (second_behind) ev.agent_ids = {second.agent.id, first.agent.id};  // rear one first
+                                else if (in_line) ev.agent_ids = {first.agent.id, second.agent.id};
+                                ev.no_consequence = true;
+                                const auto& at = second_behind ? second : first;
+                                ev.lane_id = at.end_pose.location.lane_id;  // the place; empty inside a junction, where the position says it
+                                escalated_contacts.push_back(std::move(ev));
+                            }
+                            continue;
+                        }
                     }
                 }
 
+                if (profiled_pair) {
+                    needs_native_step = true;
+                    continue;
+                }
+                const auto body_id = [&](std::size_t i) -> const std::string& {
+                    return i < n_step ? stepped[i].agent.id : i < n_step + n_phys ? physics_actors_[i - n_step].id : physics_objects_[i - n_step - n_phys].id;
+                };
+                touched.emplace_back(body_id(a), body_id(b));
+                if (a < n_step || b < n_step) {
+                    const auto body_type = [&](std::size_t i) -> std::string {
+                        return i < n_step ? stepped[i].agent.type : i < n_step + n_phys ? physics_actors_[i - n_step].type : "object";
+                    };
+                    met({body_id(a), body_id(b)}, body_type(a), sba.yaw, body_type(b), sbb.yaw, b >= n_step + n_phys,
+                        end_overlap.hit ? end_overlap.normal : sr.normal, swept_hit ? Vec3{sr.x, sr.y, sr.z} : end_overlap.point,
+                        swept_hit ? sr.time : dt, {sba.vx - sbb.vx, sba.vy - sbb.vy});
+                }
                 if (a < n_step && promoted_set.insert(a).second) stepped_to_promote.push_back(a);
                 if (b < n_step && promoted_set.insert(b).second) stepped_to_promote.push_back(b);
                 if (a >= n_step && a < n_step + n_phys && physics_actors_[a - n_step].internal_physics) {
@@ -6897,12 +9044,16 @@ StepResult World::step(const StepActions& actions_in) {
             }
         }
         tolerated_touch_streaks_ = std::move(current_streaks);
+        const int64_t apart_ticks = std::max<int64_t>(1, std::llround(kContactApartS / dt));
+        for (auto it = open_contacts_.begin(); it != open_contacts_.end();) {
+            it = tick_ - it->second.last >= apart_ticks ? open_contacts_.erase(it) : std::next(it);
+        }
 
         // Run substepped rigid-body physics and damage for all active internal physics actors
         const bool any_internal_moving = std::any_of(
             physics_actors_.begin(), physics_actors_.end(),
             [](const PhysicsActor& pa) { return pa.internal_physics && pa.moving; });
-        if (any_internal_moving || crash_.live) {  // crash_.live: a ragdoll or rider still moves (V6-01 world-v1 only)
+        if (any_internal_moving || crash_.live || needs_native_step || guided_articulation || articulated_obstruction) {
             const double h = dt / static_cast<double>(kPhysicsSubsteps);
             const int64_t step_origin_ns = tick_ * scenario_->step_ns;
 
@@ -7062,6 +9213,11 @@ StepResult World::step(const StepActions& actions_in) {
                         phys_start_pos.push_back(physics_actors_[phys_b].position_m);
                         phys_start_yaw.push_back(physics_actors_[phys_b].yaw_rad);
                         phys_active_at_start.push_back(true);
+                        const PhysicsActor& hitter = physics_actors_[best_a];
+                        const PhysicsActor& taken = physics_actors_[phys_b];
+                        met({hitter.id, taken.id}, hitter.type, hitter.yaw_rad, taken.type, taken.yaw_rad, false, best_sr.normal,
+                            {best_sr.x, best_sr.y, best_sr.z}, sub_start_t + elapsed_sub,
+                            {hitter.velocity_mps[0] - taken.velocity_mps[0], hitter.velocity_mps[1] - taken.velocity_mps[1]});
                     }
 
                     PhysicsActor& pa = physics_actors_[best_a];
@@ -7105,6 +9261,7 @@ StepResult World::step(const StepActions& actions_in) {
                     const ContactResult cr = junction::solve_contact_impulse(
                         cb_a, cb_b, {best_sr.x, best_sr.y}, best_sr.normal, kContactRestitution, kContactFriction);
                     if (cr.applied) {
+                        touched.emplace_back(pa.id, b_id);
                         pa.velocity_mps[0] = cr.first.velocity.x;
                         pa.velocity_mps[1] = cr.first.velocity.y;
                         pa.yaw_rate_rad_s = cr.first.yaw_rate;
@@ -7159,10 +9316,7 @@ StepResult World::step(const StepActions& actions_in) {
                                 actor->damage.impacts += 1;
                                 actor->damage.severity = severity_of_dv(actor->damage.max_delta_v_mps);
                                 const bool was_disabled = actor->damage.disabled;
-                                actor->damage.disabled = was_disabled ||
-                                    actor->damage.front > 0.15 || actor->damage.rear > 0.45 ||
-                                    actor->damage.left > 0.4 || actor->damage.right > 0.4 ||
-                                    actor->damage.max_delta_v_mps > 8.5;
+                                actor->damage.disabled = was_disabled || beyond_driving(actor->damage);
 
                                 // Update native structural crush kernel
                                 const double dx_c = best_sr.x - actor->position_m[0];
@@ -7307,11 +9461,65 @@ StepResult World::step(const StepActions& actions_in) {
                 if (!was_active && !pa.takeover_pending && !pa.moving) continue;
 
                 const double h_m = effective_height(pa.profile);
-                project_box(pa.position_m, pa.yaw_rad, pa.profile.length_m, pa.profile.width_m, h_m,
-                            pa.occupied, pa.blocked_lane_ids);
-                const bool stopped = std::hypot(pa.velocity_mps[0], pa.velocity_mps[1]) == 0.0 && pa.yaw_rate_rad_s == 0.0;
+                const auto crash_envelope = pa.permanent_crush.envelope(pa.profile.width_m);
+                const double shift = crash_envelope.center_offset();
+                auto envelope_center = pa.position_m;
+                if (shift != 0.0) {
+                    envelope_center[0] += std::cos(pa.yaw_rad) * shift;
+                    envelope_center[1] += std::sin(pa.yaw_rad) * shift;
+                }
+                const auto articulated = crash_.articulated.find(pa.id);
+                SweepBody front_hull{envelope_center[0], envelope_center[1], envelope_center[2], pa.yaw_rad,
+                    0, 0, 0, 0, crash_envelope.length_after(pa.profile.length_m), pa.profile.width_m, h_m, false, nullptr, 0};
+                bool pitched_hull = false;
+                if (articulated != crash_.articulated.end()) {
+                    const auto& front = articulated->second.tractor;
+                    if (front.suspension && front.suspension->collision_floor) {
+                        pitched_hull = true;
+                        const auto outline = pa.permanent_crush.outline(front.length, front.width);
+                        front_hull = tractor_pitch_footprint({front.position[0], front.position[1], front.position[2], front.yaw,
+                            0, 0, 0, 0, front.length, front.width, front.height, false, outline.data(), outline.size() / 2}, *front.suspension);
+                    }
+                }
+                project_box({front_hull.x, front_hull.y, front_hull.z}, front_hull.yaw, front_hull.length, front_hull.width,
+                            front_hull.height, pa.occupied, pa.blocked_lane_ids);
+                bool stopped = std::hypot(pa.velocity_mps[0], pa.velocity_mps[1]) == 0.0 && pa.yaw_rate_rad_s == 0.0;
+                if (pa.suspension_heave) {
+                    const auto& heave = *pa.suspension_heave;
+                    stopped &= std::abs(heave.displacement) < 0.0001 && std::abs(heave.rate) < 0.0001 &&
+                        std::abs(pa.pitch_rad) < 0.0001 && std::abs(pa.roll_rad) < 0.0001;
+                }
+                if (pa.guardrail_wheels.unsprung) {
+                    const auto& wheels = *pa.guardrail_wheels.unsprung;
+                    for (unsigned i = 0; i < wheels.size(); ++i) {
+                        if (pa.guardrail_wheels.detached & (1u << i)) continue;
+                        stopped &= wheels[i].displacement < 0.0001 && std::abs(wheels[i].rate) < 0.0001;
+                    }
+                }
+                if (pa.guardrail_wheels.spin) {
+                    const auto& wheels = *pa.guardrail_wheels.spin;
+                    for (unsigned i = 0; i < wheels.size(); ++i) {
+                        if (pa.guardrail_wheels.detached & (1u << i)) continue;
+                        stopped &= std::abs(wheels[i].rate) < 0.05;
+                    }
+                }
+                if (articulated != crash_.articulated.end()) {
+                    const auto& rear = articulated->second.trailer;
+                    decltype(pa.occupied) occupied;
+                    std::vector<std::string> blocked;
+                    SweepBody hull{rear.position[0], rear.position[1], rear.position[2], rear.yaw,
+                        0, 0, 0, 0, rear.length, rear.width, rear.height, false, nullptr, 0};
+                    if (rear.roll) hull = trailer_roll_footprint(hull, *rear.roll);
+                    project_box({hull.x, hull.y, hull.z}, hull.yaw, hull.length, hull.width, hull.height, occupied, blocked);
+                    pa.occupied.insert(pa.occupied.end(), occupied.begin(), occupied.end());
+                    pa.blocked_lane_ids.insert(pa.blocked_lane_ids.end(), blocked.begin(), blocked.end());
+                    std::sort(pa.blocked_lane_ids.begin(), pa.blocked_lane_ids.end());
+                    pa.blocked_lane_ids.erase(std::unique(pa.blocked_lane_ids.begin(), pa.blocked_lane_ids.end()), pa.blocked_lane_ids.end());
+                    stopped = stopped && rear.velocity == Vec3{} && rear.yaw_rate == 0.0 && !articulated->second.suspension_moving;
+                }
                 if (stopped) {
                     pa.moving = false;
+                    if (pa.stopped_tick < 0) pa.stopped_tick = next_tick;
                     pa.damage.disabled = true;
                     WorldEvent ev;
                     ev.type = "vehicle_disabled";
@@ -7324,6 +9532,7 @@ StepResult World::step(const StepActions& actions_in) {
                     events.push_back(std::move(ev));
                 } else {
                     pa.moving = true;
+                    pa.stopped_tick = -1;
                     WorldEvent ev;
                     ev.type = "vehicle_physics_motion";
                     ev.agent_id = pa.id;
@@ -7338,8 +9547,8 @@ StepResult World::step(const StepActions& actions_in) {
                     ev.takeover = pa.takeover_pending;
                     if (i < phys_start_pos.size()) {
                         ev.swept_blocked_lane_ids = project_swept_lanes(
-                            phys_start_pos[i], phys_start_yaw[i], pa.position_m, pa.yaw_rad,
-                            pa.profile.length_m, pa.profile.width_m, h_m);
+                            phys_start_pos[i], phys_start_yaw[i], pitched_hull ? Vec3{front_hull.x, front_hull.y, front_hull.z} : pa.position_m, pa.yaw_rad,
+                            std::max(pa.profile.length_m, front_hull.length), front_hull.width, std::max(h_m, front_hull.height));
                     }
                     events.push_back(std::move(ev));
                 }
@@ -7352,7 +9561,71 @@ StepResult World::step(const StepActions& actions_in) {
                 return other.is_contact && (other.agent_ids == ev.agent_ids ||
                     (other.agent_ids[0] == ev.agent_ids[1] && other.agent_ids[1] == ev.agent_ids[0]));
             });
-            if (!reported) events.push_back(std::move(ev));
+            if (!reported && !crash_.bodies.down(ev.agent_ids[0]) && !crash_.bodies.down(ev.agent_ids[1])) events.push_back(std::move(ev));
+        }
+
+        const auto note_contacts = [&](const WorldEvent& ev) {
+            if (ev.is_contact) contacted_ids_.insert(ev.agent_ids.begin(), ev.agent_ids.end());
+        };
+        for (const auto& ev : events) note_contacts(ev);
+        for (std::size_t i = 0, end = events.size(); i < end; ++i) {
+            if (events[i].type != "vehicle_disabled" || contacted_ids_.count(events[i].agent_id)) continue;
+            const auto meeting = meetings_.find(events[i].agent_id);
+            if (meeting == meetings_.end()) continue;
+            note_contacts(meeting->second);
+            events.push_back(meeting->second);
+        }
+
+        if (scenario_->minor_contact_after_ticks > 0 || scenario_->wreck_clearance) {  // every new contact makes one accident of the two and starts the time again
+            for (const auto& ev : events) if (ev.is_contact) touched.emplace_back(ev.agent_ids[0], ev.agent_ids[1]);
+            const auto actor = [&](const std::string& id) {
+                const auto at = std::find_if(physics_actors_.begin(), physics_actors_.end(), [&](const PhysicsActor& row) { return row.id == id; });
+                return at == physics_actors_.end() ? nullptr : &*at;
+            };
+            for (const auto& [first, second] : touched) {
+                for (const auto& [id, other] : {std::pair{first, second}, std::pair{second, first}}) {
+                    PhysicsActor* pa = actor(id);
+                    if (!pa) continue;
+                    if (!pa->accident) {
+                        accidents_.emplace_back();
+                        pa->accident = accidents_.size();
+                    }
+                    pa->stopped_tick = pa->moving ? -1 : next_tick;
+                    Accident& row = accidents_[pa->accident - 1];
+                    if (scenario_->wreck_clearance && !pa->lone.founder.empty()) {
+                        behaviour::merge_wrecks(*scenario_->wreck_clearance, row.recovery, pa->lone, scenario_->step_ns / 1e9);
+                        pa->lone = {};
+                    }
+                    if (PhysicsActor* hit = actor(other)) {
+                        if (const std::size_t old = hit->accident; old && old != pa->accident) {  // two accidents become one
+                            row.stays |= accidents_[old - 1].stays;
+                            row.unproven.insert(accidents_[old - 1].unproven.begin(), accidents_[old - 1].unproven.end());
+                            row.last_stop = std::max(row.last_stop, accidents_[old - 1].last_stop);
+                            if (scenario_->wreck_clearance) {
+                                behaviour::merge_wrecks(*scenario_->wreck_clearance, row.recovery, accidents_[old - 1].recovery, scenario_->step_ns / 1e9);
+                            }
+                            for (auto& member : physics_actors_) if (member.accident == old) member.accident = pa->accident;
+                        }
+                        hit->accident = pa->accident;
+                    } else if (std::none_of(physics_objects_.begin(), physics_objects_.end(), [&](const PhysicsObject& o) { return o.id == other; })) {
+                        row.stays = true;  // an unknown partner (not a placed object) could be anyone
+                    }
+                }
+            }
+            // noted while they are here, so it holds after one is taken away. "minor" is the existing delta-v class (severity_of_dv): above it
+            // an occupant may be hurt; of a vehicle held by the physics side the core knows no injury
+            for (const auto& pa : physics_actors_) {
+                if (!pa.accident) continue;
+                Accident& row = accidents_[pa.accident - 1];
+                // a struck walker or a fallen rider latches; a rider with no record blocks until the core computes one, and his name stays
+                // on the accident if he is taken away first
+                row.stays |= !pa.internal_physics || pa.type == "pedestrian" || crash_.bodies.fell(pa.id) || severity_of_dv(pa.damage.max_delta_v_mps) != "minor";
+                if (two_wheeler(pa.type)) {
+                    if (crash_.bodies.seated(pa.id)) row.unproven.erase(pa.id);
+                    else row.unproven.insert(pa.id);
+                }
+                row.last_stop = std::max(row.last_stop, pa.stopped_tick);
+            }
         }
 
         if (!tolerated_pairs.empty()) {
@@ -7442,6 +9715,32 @@ StepResult World::step(const StepActions& actions_in) {
         LaneChangeSystem::emit_restriction_changes(active_restrictions_, next_restrictions, events);
         active_restrictions_ = next_restrictions;
     }
+    // Wait-graph trace (debug): with JUNCTION_WAIT_GRAPH set, one line per second to stderr for every standing vehicle with
+    // whom each of its holds names. Read only; the frame stream is the same with and without it.
+    static const bool wait_graph = std::getenv("JUNCTION_WAIT_GRAPH") != nullptr;
+    if (wait_graph && next_tick % 10 == 0) {
+        for (const auto& agent : next_agents) {
+            if (agent.speed >= 0.5) continue;  // the measure's own threshold of standing
+            const double half = agent.profile.length_m / 2, front = agent.position + half;
+            const GateResult gate = gate_ahead(agent.route, agent.id, agent.type, agent.profile.length_m, agent.profile.gap_m,
+                *scenario_, decision_tick, signal_states_, movement_reservations, front, 60, occupied, meta, owners, false, &agent, &control_plan);
+            const RoomResult ahead = query_room_ahead(occupied, meta, owners, agent.route, agent.id, front, 60, agent.profile.gap_m,
+                lateral_bounds(*scenario_, agent.profile.width_m, agent.lateral_offset_m, agent.lateral_offset_m));
+            std::string merge_owner, merge_target, path_owner;
+            if (scenario_->merge_guard) {
+                const double room = scenario_->merge_guard->room_ahead(merge_owners, agent.route, agent.type, agent.id, front, 60, false, &merge_target);
+                const auto held = merge_owners.find(merge_target);
+                if (room < 60 && held != merge_owners.end()) merge_owner = held->second.id;
+            }
+            path_conflict_gap(*scenario_, agent.route, agent.id, front, 60, meta, &path_owner);
+            const auto dash = [](const std::string& text) { return text.empty() ? "-" : text.c_str(); };
+            std::fprintf(stderr, "W %lld %s %s %s %.2f %s %.2f %s %.2f %s %s\n", static_cast<long long>(next_tick), agent.id.c_str(),
+                dash(agent.wait), dash(gate.reason), std::isinf(gate.gap) ? -1 : gate.gap, dash(gate.blocker),
+                std::isinf(ahead.room) ? -1 : ahead.room, dash(ahead.has_leader ? ahead.leader.id : std::string{}),
+                agent.position, dash(merge_owner), dash(path_owner));
+        }
+    }
+
     agents_ = std::move(next_agents);
     refresh_signals(actions.signals.empty() ? nullptr : &actions.signals);
     apply_emergency_signals(tick_);
@@ -7477,6 +9776,9 @@ StepResult World::step(const StepActions& actions_in) {
                 occupied, meta, owners, body.id, body.type, body.route,
                 body.position - half, body.position + half,
                 track_leader, body.speed, body.profile.braking_mps2, 0, 0, 0, 0,
+                lateral_bounds(*scenario_, body.profile.width_m, body.lateral_offset_m, body.lateral_offset_m));
+            reserve_entry_fork(occupied, meta, owners, *scenario_, body.id, body.type, body.route, body.position - half,
+                body.position + half, body.profile.width_m, track_leader, body.speed, body.profile.braking_mps2, 0, 0, 0, 0,
                 lateral_bounds(*scenario_, body.profile.width_m, body.lateral_offset_m, body.lateral_offset_m));
         }
         for (const auto& pa : physics_actors_) {
@@ -7565,6 +9867,18 @@ StepResult World::step(const StepActions& actions_in) {
         queue_arrival(dynamic_requests_.back(), events);
     }
 
+    driven_entry_ = {};
+    std::string driven_behind;  // the entrance where it queues behind others
+    if (!scenario_->driven_id.empty()) {
+        // behind others who wait to come in at the same place
+        for (const auto& [entrance, q] : queues_) {
+            for (std::size_t i = q.head + 1; i < q.requests.size(); ++i) {
+                if (q.requests[i]->id != scenario_->driven_id) continue;
+                driven_entry_ = {"entry_queue", q.requests[q.head]->id, {}, {}};
+                driven_behind = entrance;
+            }
+        }
+    }
     std::unordered_set<std::string> spawned_ids;
     std::vector<std::string> remaining_queues;
     remaining_queues.reserve(queue_order_.size());
@@ -7585,9 +9899,16 @@ StepResult World::step(const StepActions& actions_in) {
             }
         }
         const ArrivalRequest& req = alternate ? *alternate : queued;
+        DrivenEntry first;
+        const bool ahead_of_driven = entrance == driven_behind;
         if (!try_admit_to_road(
                 req, *scenario_, signal_states_, movement_reservations, merge_owners,
-                tick_, occupied, meta, owners, agents_, events)) {
+                tick_, occupied, meta, owners, agents_, events,
+                req.id == scenario_->driven_id ? &driven_entry_ : ahead_of_driven ? &first : nullptr)) {
+            if (ahead_of_driven) {
+                driven_entry_.first_reason = first.reason;
+                driven_entry_.first_vehicle_id = first.vehicle_id;
+            }
             remaining_queues.push_back(entrance);
             continue;
         }
@@ -7671,6 +9992,21 @@ void World::observe_pedestrians(Observation& obs) const {
     for (const auto& [pedestrian, refuge] : pedestrian_refuge_reservations_) {
         occupancy(refuge).reserved.push_back(pedestrian);
     }
+    // pedestrian_footway only. Queue place, centre line and footway line are different places: the last published walker is
+    // shown walking between them, at no more than twice its own speed, never jumping.
+    const auto show = [&](double speed) {
+        if (!scenario_->pedestrian_footway) return;
+        auto& snap = obs.agents.back();
+        auto [it, fresh] = shown_.try_emplace(snap.id, Shown{tick_, snap.pose.position_m[0], snap.pose.position_m[1]});
+        auto& shown = it->second;
+        if (fresh) return;
+        const double dx = snap.pose.position_m[0] - shown.x, dy = snap.pose.position_m[1] - shown.y, far = std::hypot(dx, dy);
+        const double most = 2 * speed * scenario_->dt * static_cast<double>(tick_ - shown.tick);
+        const double part = far > most ? most / far : 1.0;
+        shown = {tick_, shown.x + part * dx, shown.y + part * dy};
+        snap.pose.position_m[0] = shown.x;
+        snap.pose.position_m[1] = shown.y;
+    };
     const auto publish = [&](const Walker& walker, bool curb) {
         const auto& stage = walker.leg();
         AgentSnapshot snap;
@@ -7682,8 +10018,9 @@ void World::observe_pedestrians(Observation& obs) const {
             const auto& crossing = scenario_->crosswalks[*stage.crossing];
             snap.crosswalk_id = crossing.id;
             snap.pose = crosswalk_pose(crossing, stage.direction, walker.position, walker.speed);
+            if (curb && scenario_->pedestrian_footway) snap.pose = kerb_pose(crossing, walker);
         } else {
-            snap.pose = pose_at(stage.sidewalk, walker.position, walker.speed);
+            snap.pose = scenario_->pedestrian_footway ? footway_pose(walker) : pose_at(stage.sidewalk, walker.position, walker.speed);
             snap.walk_link_id = snap.pose.location.lane_id;
             const auto found = scenario_->pedestrian_link_refuges.find(snap.walk_link_id);
             if (found != scenario_->pedestrian_link_refuges.end() && !walker.waits_for_refuge) snap.refuge_id = found->second;
@@ -7708,19 +10045,30 @@ void World::observe_pedestrians(Observation& obs) const {
     };
     int64_t pending = static_cast<int64_t>(pending_itineraries_.size());
     for (const auto& state : crosswalk_state_) {
-        if (state.walker.request) publish(state.walker, false);
+        if (state.walker.request) {
+            publish(state.walker, false);
+            show(state.walker.request->speed);
+        }
     }
     for (std::size_t i = 0; crowd_.on() && i < crosswalk_state_.size(); ++i) {  // V7-01: the crowd's walkers, with their lateral pose
         for (const auto& walker : crowd_.walkers(i)) {
             publish(Walker{walker.request, walker.stage, walker.along, walker.speed}, false);
             obs.agents.back().pose = crowd_.pose(scenario_->crosswalks[i], walker);
+            show(walker.request->speed);
         }
     }
-    for (const auto& walker : sidewalk_walkers_) publish(walker, false);
+    for (const auto& walker : sidewalk_walkers_) {
+        publish(walker, false);
+        show(walker.request->speed);
+    }
     for (const auto& state : crosswalk_state_) {
         for (const auto& walker : state.pending) {
-            if (walker.request->itinerary) publish(walker, true);
-            else ++pending;
+            if (walker.request->itinerary) {
+                publish(walker, true);
+                show(walker.request->speed);
+            } else {
+                ++pending;
+            }
         }
     }
     for (auto& refuge : obs.refuge_occupancy) {
@@ -7833,6 +10181,20 @@ Observation World::observe() const {
                 claim(target, agent.id, "transferring");
             }
         }
+        if (scenario_->vehicle_lights && agent.type != "bicycle") {
+            const double front = agent.position + agent.profile.length_m / 2;
+            for (const auto& step : agent.route.transitions) {
+                if (step.exit <= agent.position || step.movement_id.empty()) continue;
+                if (step.entry - front > 150) break;
+                snap.route_ahead.emplace_back(step.movement_id, std::round(std::max(0.0, step.entry - front) * 100) / 100);
+            }
+            const auto& intent = agent.lane_change_intent;
+            if (!agent.has_lane_change && agent.has_lane_change_intent && intent.announced &&
+                snap.pose.location.kind == SegmentLocation::Kind::Lane && snap.pose.location.lane_id == intent.zone->from &&
+                snap.pose.s_m < intent.zone->end) {
+                snap.lane_change_target = intent.zone->to;
+            }
+        }
         apply_lateral_pose(agent, snap.pose);
         apply_waiting_pose(agent, snap.pose);
         if (agent.lateral || agent.lateral_offset_m != 0 || agent.lateral_velocity_mps != 0) snap.lateral_offset_m = agent.lateral_offset_m;
@@ -7875,11 +10237,13 @@ Observation World::observe() const {
         snap.failed_components = pa.failed_components;
         snap.source_vehicle_id = pa.source_vehicle_id;
         snap.body_bounds = pa.body_bounds;
+        snap.crush_geometry = pa.permanent_crush;
         snap.tow_vehicle_id = pa.tow_vehicle_id;
         snap.response_role = pa.response_role;
         snap.response_to = pa.response_to;
         snap.request_tick = pa.request_tick;
-        snap.wait_reason = pa.moving || pa.type == "pedestrian" ? std::string{} : std::string("vehicle_disabled");
+        snap.wait_reason = pa.awaits_recovery && !pa.moving ? std::string("waiting_for_recovery") :
+            pa.moving || pa.type == "pedestrian" ? std::string{} : std::string("vehicle_disabled");
         snap.length_m = pa.profile.length_m;
         snap.width_m = pa.profile.width_m;
         snap.has_height = true;
@@ -7895,6 +10259,10 @@ Observation World::observe() const {
         snap.physics_state = pa.moving ? "moving" : "settled";
         snap.pitch_rad = pa.pitch_rad;
         snap.roll_rad = pa.roll_rad;
+        snap.tyre_skid = pa.tyre_skid;
+        snap.suspension_heave = pa.suspension_heave;
+        snap.suspension_geometry = pa.suspension_geometry;
+        snap.detached_wheel_mask = pa.guardrail_wheels.detached;
         snap.yaw_rate_rad_s = pa.yaw_rate_rad_s;
         snap.blocked_lane_ids = pa.blocked_lane_ids;
         if (pa.type != "pedestrian" && (pa.damage.impacts > 0 || !pa.moving || pa.damage.disabled)) {
@@ -7913,6 +10281,29 @@ Observation World::observe() const {
         }
         obs.agents.push_back(std::move(snap));
     }
+    if (!scenario_->body_variants.empty() || !external_variants_.empty()) for (auto& row : obs.agents) {
+        if (const auto* variant = body_variant(row.id)) row.variant = *variant;
+    }
+    if (!scenario_->crash_physics.articulations.empty()) {
+        for (auto& agent : obs.agents) {
+            const auto found = crash_.articulated.find(agent.id);
+            if (found != crash_.articulated.end()) {
+                agent.articulation = found->second;
+                continue;
+            }
+            const auto spec = scenario_->crash_physics.articulations.find(agent.id);
+            if (agent.type != "articulated_vehicle" || agent.has_physics || spec == scenario_->crash_physics.articulations.end()) continue;
+            const auto& cfg = spec->second;
+            const auto& pose = agent.pose;
+            const double shift = (agent.length_m - cfg.tractor_length) / 2;
+            const ArticulatedBody tractor{{pose.position_m[0] + shift * std::cos(pose.yaw_rad),
+                    pose.position_m[1] + shift * std::sin(pose.yaw_rad), pose.position_m[2]},
+                pose.velocity_mps, pose.yaw_rad, 0, cfg.tractor_length, agent.width_m, agent.has_height ? agent.height_m : 1.5};
+            const auto stop = cfg.hitch_angle_limit > 0 ?
+                std::optional{ArticulationStopState{0, cfg.hitch_angle_limit, 0, false}} : std::nullopt;
+            agent.articulation = ArticulatedVehicle{tractor, straight_trailer(cfg, tractor), stop};
+        }
+    }
     obs.physics_objects.reserve(physics_objects_.size());
     for (const auto& obj : physics_objects_) {
         PhysicsObjectSnapshot snap;
@@ -7929,6 +10320,133 @@ Observation World::observe() const {
         snap.height_m = obj.height_m;
         snap.has_mass = obj.has_mass;
         snap.mass_kg = obj.mass_kg;
+        snap.pole_released_contact = obj.pole_released_contact;
+        snap.guardrail_profile = obj.guardrail_profile;
+        const auto* rail_roll = obj.guardrail_roll ? &*obj.guardrail_roll : obj.guardrail_span_roll.get();
+        if (rail_roll) {
+            const auto& motion = rail_roll->motion;
+            std::optional<double> touchdown;
+            if (motion.uses_mapped_road()) {
+                for (const auto time : {motion.base_ground_contact_s(), motion.tip_ground_contact_s(), motion.shaft_ground_contact_s()}) {
+                    if (time && (!touchdown || *time < *touchdown)) touchdown = time;
+                }
+            }
+            snap.guardrail_roll = PhysicsObjectSnapshot::GuardrailRoll{motion.center(), motion.angular_velocity(),
+                motion.ground_impulse(), touchdown};
+        }
+        if (const auto& wheel = obj.released_wheel) {
+            const auto& body = wheel->motion;
+            const auto first = body.base_ground_contact_s(), second = body.tip_ground_contact_s();
+            const auto ground = first && second ? std::optional{std::min(*first, *second)} : first ? first : second;
+            snap.wheel_motion = PhysicsObjectSnapshot::WheelMotion{body.center(), body.angular_velocity(), body.orientation(),
+                body.ground_impulse(), ground};
+        }
+        const auto support = scenario_->crash_physics.breakaway_poles.find(obj.id);
+        if (support != scenario_->crash_physics.breakaway_poles.end()) {
+            snap.tip_diameter_m = support->second.tip_diameter;
+            snap.pole_slipbase_upper_plate = support->second.upper_plate;
+            snap.pole_slipbase_clamps = support->second.slipbase_clamps;
+            if (support->second.slipbase_size) {
+                snap.pole_slipbase = obj.pole_fall ? obj.pole_fall->slipbase() :
+                    std::optional{PoleSlipbase{obj.position_m, *support->second.slipbase_size,
+                        *support->second.ground_z, obj.yaw_rad}};
+            }
+            for (const auto& attachment : support->second.attachments) {
+                if (attachment.size_m) snap.pole_housings.push_back({attachment.position_m, *attachment.size_m});
+                if (const auto& tube = attachment.tube) snap.pole_tubes.push_back({attachment.position_m, tube->axis_m, tube->diameter_m});
+            }
+            if (!snap.pole_housings.empty() || !snap.pole_tubes.empty() || snap.pole_slipbase_upper_plate) {
+                snap.pole_orientation = obj.pole_fall ? obj.pole_fall->orientation() :
+                    std::array{std::cos(obj.yaw_rad / 2), 0.0, 0.0, std::sin(obj.yaw_rad / 2)};
+            }
+        }
+        if (obj.pole_fall) {
+            const auto& fall = *obj.pole_fall;
+            snap.pole_fall = PhysicsObjectSnapshot::FallenPole{fall.tip(), fall.ground_impulse()};
+            const auto& compression = fall.ground_compression();
+            if (compression) snap.pole_fall->ground_compression = PhysicsObjectSnapshot::FallenPole::GroundCompression{
+                compression->compression, compression->peak_compression, compression->damping_work};
+            if (const auto& bend = fall.bending()) {
+                const auto& state = bend->state;
+                snap.pole_orientation = fall.orientation();
+                snap.pole_fall->angular_velocity_rad_s = fall.angular_velocity();
+                const auto angle = [&](PlaneVector deflection) {
+                    const double magnitude = std::hypot(deflection.x, deflection.y);
+                    return std::atan2(magnitude, 1 - bend->linear * (1 - bend->linear) * magnitude * magnitude);
+                };
+                snap.pole_fall->bend = PhysicsObjectSnapshot::FallenPole::Bend{fall.bend_station(), bend->material.station_fraction,
+                    angle(state.angle), angle(state.permanent), state.plastic_work};
+            }
+            if (fall.slipbase()) {
+                snap.slipbase_clamp_history = fall.slipbase_clamp_history();
+                snap.pole_fall->first_slipbase_contact_s = fall.first_slipbase_contact_s();
+                snap.pole_fall->last_slipbase_contact_s = fall.last_slipbase_contact_s();
+                snap.pole_fall->slipbase_normal_impulse_ns = fall.slipbase_impulse();
+            }
+            if (fall.has_attachment_mass()) {
+                snap.pole_fall->center_of_mass_m = fall.center();
+                snap.pole_fall->angular_velocity_rad_s = fall.angular_velocity();
+            }
+            if (fall.spatial_contacts() || compression || (support != scenario_->crash_physics.breakaway_poles.end() &&
+                (support->second.ground_z || support->second.fall_lane_road))) {
+                snap.pole_fall->base_ground_contact_s = fall.base_ground_contact_s();
+                snap.pole_fall->tip_ground_contact_s = fall.tip_ground_contact_s();
+                snap.pole_fall->shaft_ground_contact_s = fall.shaft_ground_contact_s();
+                snap.pole_fall->attachment_ground_contact_s = fall.attachment_ground_contact_s();
+            }
+        }
+        if (obj.pole_remaining_work_j) {
+            const auto& support = scenario_->crash_physics.breakaway_poles.at(obj.id);
+            snap.pole_support = PhysicsObjectSnapshot::PoleSupport{support.release_work_j, *obj.pole_remaining_work_j};
+        }
+        if (obj.guardrail_origin) {
+            const auto& initial = *obj.guardrail_origin;
+            const double yaw = obj.guardrail_installation_yaw;
+            snap.guardrail_released = obj.guardrail_released;
+            snap.guardrail_span_id = obj.guardrail_span_id;
+            const auto post = scenario_->crash_physics.guardrail_posts.find(obj.id);
+            if (post != scenario_->crash_physics.guardrail_posts.end()) {
+                const bool retains_support = obj.guardrail_post_failed && !obj.guardrail_post_connector_failed &&
+                    post->second.fractured_stiffness.has_value();
+                snap.guardrail_post = PhysicsObjectSnapshot::GuardrailPost{initial, obj.guardrail_post_failed,
+                    obj.guardrail_post_connector_failed, retains_support, obj.guardrail_stump_failed};
+                snap.guardrail_post->cracks = obj.guardrail_post_cracks;
+                if (post->second.force_displacement_curve) snap.guardrail_post->peak_deflection = obj.guardrail_post_peak_deflection;
+                if (const auto& shape = post->second.geometry) {
+                    const double height = obj.guardrail_stump_failed ? 0 : obj.guardrail_post_failed ? shape->stump_height : shape->height;
+                    if (const auto& direct = shape->weak_axis_contact) {
+                        snap.guardrail_post->direct_motion = obj.guardrail_post_direct_motion;
+                        snap.guardrail_post->reference_height = direct->reference_height;
+                    }
+                    const auto reference = snap.guardrail_post->reference_height;
+                    const auto& motion = obj.guardrail_post_direct_motion;
+                    const double weak = obj.guardrail_post_failed ? 0 : motion.weak.displacement;
+                    const double strong = obj.guardrail_post_failed ? 0 : motion.strong.displacement;
+                    snap.guardrail_post->collision_geometry = PhysicsObjectSnapshot::GuardrailPost::CollisionGeometry{
+                        shape->base_position(initial, yaw, reference ? 0 : weak, reference ? 0 : strong),
+                        yaw, shape->length, shape->width, height};
+                    if (reference && !obj.guardrail_post_failed) {
+                        auto& collision = *snap.guardrail_post->collision_geometry;
+                        if (const auto depth = shape->weak_axis_contact->soil_pivot_depth) {
+                            collision.soil_pivot_depth = depth;
+                            collision.lean_xy_per_m = guardrail_post_pivot(collision.base, yaw, motion, *reference, *depth).lean;
+                        } else {
+                            const double c = std::cos(yaw), s = std::sin(yaw);
+                            collision.lean_xy_per_m = PlaneVector{
+                                (c * weak - s * strong) / *reference, (s * weak + c * strong) / *reference};
+                        }
+                    }
+                }
+            }
+            snap.guardrail_deflection_m = -(obj.position_m[0] - initial[0]) * std::sin(yaw) +
+                (obj.position_m[1] - initial[1]) * std::cos(yaw);
+            if (obj.guardrail_plastic_offset) {
+                const auto& offset = *obj.guardrail_plastic_offset;
+                snap.guardrail_plastic_offset_m = -offset.x * std::sin(yaw) + offset.y * std::cos(yaw);
+            }
+            snap.guardrail_next_joint_plastic = obj.guardrail_next_joint_plastic;
+            snap.guardrail_next_joint_tension = obj.guardrail_next_joint_tension;
+        }
         snap.source_agent_id = obj.source_agent_id;
         snap.source_component_id = obj.source_component_id;
         snap.blocked_lane_ids = obj.blocked_lane_ids;

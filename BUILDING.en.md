@@ -57,11 +57,24 @@ node studio/server.mjs                 # default port 4400, loopback only
 node studio/server.mjs --port 4500     # another port
 ```
 
-Open `http://127.0.0.1:4400/`. There is no static build: the page needs this server.
+Open `http://127.0.0.1:4400/`. Use this server to run adjustable scenarios and experiments.
+
+## Static preview
+
+With Node 24, build a browser-only preview in a new directory. The default build includes the JavaScript sandbox, the how-to clips and the approved public assets. It omits pre-recorded runs. Python 3 can serve the result over loopback.
+
+```sh
+node scripts/build-pages.mjs --out build/static
+python3 -m http.server 4500 --bind 127.0.0.1 --directory build/static
+```
+
+Open `http://127.0.0.1:4500/studio/`. The sandbox uses the early JavaScript engine. Replays and native runs have different requirements.
 
 ## Tests
 
-Run a targeted file, not everything at once; the full suites take a long time.
+Run targeted tests for the components you use. The browser checks need headless Chromium. Set `CHROME` to its executable path if it is outside the Playwright cache.
+
+For the default preview, run `node scripts/pages-site-smoke.mjs --site build/static --sandbox-only` with Python 3 and Chromium installed. This checks the landing page, JavaScript sandbox and example map on loopback. It requires a build without a recording index. Omit `--sandbox-only` to also check both recordings on a build that includes them.
 
 ```sh
 # native core tests: skipped when JUNCTION_CORE_CLI is unset
@@ -70,6 +83,10 @@ node --test research/corridor-native-interaction.test.mjs
 # JavaScript tests sit next to the code they test
 node --test studio/js/ui/map-core.test.mjs
 node --test physics/*.test.mjs
+
+# Vehicle geometry, then actual WebGL frames in a browser
+node --test studio/js/render/fleet.test.mjs
+node --test --test-concurrency=1 studio/js/render/sensor-camera.render.test.mjs studio/js/render/night-lamps.render.test.mjs
 ```
 
 Tests that read data under `research/fixtures/` skip when the data is not present in this snapshot.
@@ -84,6 +101,6 @@ Tests that read data under `research/fixtures/` skip when the data is not presen
 | `JUNCTION_THERMAL_RUN` | wrapper that guards long runs by temperature (`research/v05/*.sh`); defaults to `thermal-run` on `PATH` |
 | `JUNCTION_EXPERIMENTS_DIR` | absolute path of the Studio experiments folder |
 
-## Not verified yet
+## Scope of the checks
 
-These instructions follow the build files. They have not been run on a clean machine from the public snapshot.
+The [vehicle notes](docs/studio/fleet.md) cover dimensions, display assumptions and reproducible camera checks. The public snapshot can run the [nine synthetic Python examples](port/python/examples/public_exam.py) without a package install. Use Python 3.10 or newer and Node 24. These checks do not cover a fresh operating system or all supported compilers.

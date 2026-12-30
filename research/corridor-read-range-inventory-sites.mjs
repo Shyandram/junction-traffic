@@ -18,6 +18,7 @@ export const READ_RANGE_NAMES = Object.freeze({
     "research/amit-corridor-geometry.mjs::distance",
     "research/corridor-controls.mjs::STOP_TOLERANCE_M",
     "research/corridor-controls.mjs::STRAIGHT_ALIGNMENT_M",
+    "research/corridor-lane-change-geometry.mjs::reach",
     "research/corridor-surveyed-seam.mjs::HEIGHT_TOLERANCE_M",
     "research/corridor-surveyed-seam.mjs::distance",
     "research/corridor-surveyed-seam.mjs::oldDistance",

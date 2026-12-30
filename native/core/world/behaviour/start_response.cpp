@@ -102,7 +102,8 @@ std::optional<Own> own_stop(const Scenario& scenario, const StartResponseConfig&
 
 std::string state_of(const std::unordered_map<std::string, SignalStateSnapshot>& signals, const std::string& group) {
     const auto found = signals.find(group);
-    return found == signals.end() ? std::string() : found->second.state;
+    if (found == signals.end()) return {};
+    return found->second.state == "red_yellow" ? std::string("red") : found->second.state;  // red with amber is red (TSM ch. 6, 6.1.1)
 }
 
 }  // namespace
@@ -258,6 +259,35 @@ void record_stop_sites(Scenario& scenario, const std::vector<StopLine>& stop_lin
     }
 }
 
+// behaviour.yield_at_crossing: the paths of the turns under a light and of those they give way to, sampled.
+static std::shared_ptr<CrossingGeometry> crossing_geometry(const Scenario& scenario) {
+    std::unordered_set<std::size_t> wanted;
+    for (const auto& permit : scenario.permits) {
+        if (!permit.yield || permit.signal_group_id.empty()) continue;
+        wanted.insert(permit.key);
+        wanted.insert(permit.yield->priorities.begin(), permit.yield->priorities.end());
+    }
+    auto out = std::make_shared<CrossingGeometry>();
+    for (const auto& info : scenario.network.projection_segments()) {
+        if (info.segment->location.movement_id.empty() || info.segment->spans.empty()) continue;
+        const auto found = scenario.permit_by_movement.find(info.segment->location.movement_id);
+        if (found == scenario.permit_by_movement.end() || !wanted.count(scenario.permits[found->second].key)) continue;
+        std::vector<std::pair<double, double>> points;
+        std::size_t at = 0;
+        const auto& spans = info.segment->spans;
+        for (int i = 0;; ++i) {
+            const double s = std::min(info.segment->length, i * CrossingGeometry::step_m);
+            while (at + 1 < spans.size() && spans[at].end < s) ++at;
+            const auto& span = spans[at];
+            const double along = s - span.offset;
+            points.emplace_back(span.start[0] + span.direction[0] * along, span.start[1] + span.direction[1] * along);
+            if (s >= info.segment->length) break;
+        }
+        out->add(scenario.permits[found->second].key, std::move(points));
+    }
+    return out;
+}
+
 void parse_behaviour_block(yyjson_val* closed_loop, Scenario& scenario) {
     yyjson_val* block = closed_loop ? yyjson_obj_get(closed_loop, "behaviour") : nullptr;
     if (!block || yyjson_is_null(block)) return;
@@ -267,13 +297,130 @@ void parse_behaviour_block(yyjson_val* closed_loop, Scenario& scenario) {
     yyjson_val* member = nullptr;
     yyjson_obj_foreach(block, idx, max, key, member) {
         const auto name = text(key);
-        if (name != "signal_stop" && name != "start_response" && name != "yellow_decision") throw std::runtime_error("closed_loop.behaviour: unknown field \"" + name + "\"");
+        if (name != "signal_stop" && name != "start_response" && name != "yellow_decision" && name != "short_link" && name != "roundabout_entry" && name != "entry" && name != "left_wait" && name != "yield_sight" && name != "full_exit" && name != "follow_in_junction" && name != "yield_approach" && name != "turn_speed" && name != "centre_wait" && name != "yield_at_crossing") throw std::runtime_error("closed_loop.behaviour: unknown field \"" + name + "\"");
     }
     if (yyjson_val* stop = yyjson_obj_get(block, "signal_stop"); stop && !yyjson_is_null(stop)) {
         scenario.signal_stop = SignalStop::parse(stop, [](const std::string& type) { return find_corridor_profile(type) != nullptr; });
     }
     if (yyjson_val* yellow = yyjson_obj_get(block, "yellow_decision"); yellow && !yyjson_is_null(yellow)) {  // v0.9 T12
         scenario.yellow_decision = YellowDecisionConfig::parse(yellow, [](const std::string& type) { return find_corridor_profile(type) != nullptr; });
+    }
+    // The importer's arrivals come from a road already driven on (docs/scenario-step-v0.md): see try_admit_to_road.
+    if (yyjson_val* entry = yyjson_obj_get(block, "entry"); entry && !yyjson_is_null(entry)) {
+        if (!keys_are(entry, {"model"}) || !yyjson_equals_str(yyjson_obj_get(entry, "model"), "in-traffic-v1"))
+            throw std::runtime_error("Invalid closed_loop.behaviour.entry");
+        scenario.entry_in_traffic = scenario.adaptive_entry = true;  // a vehicle that waited outside comes in moving too
+    }
+    // Vehicles of one movement follow each other into the junction (world.cpp gate_controls). No importer writes it: the user's to approve.
+    if (yyjson_val* follow = yyjson_obj_get(block, "follow_in_junction"); follow && !yyjson_is_null(follow)) {
+        if (!keys_are(follow, {"model"}) || !yyjson_equals_str(yyjson_obj_get(follow, "model"), "exit-room-reserved-v1"))
+            throw std::runtime_error("Invalid closed_loop.behaviour.follow_in_junction");
+        scenario.follow_in_junction = true;
+    }
+    if (yyjson_val* due = yyjson_obj_get(block, "yield_approach"); due && !yyjson_is_null(due)) {
+        if (!keys_are(due, {"model"}) || !yyjson_equals_str(yyjson_obj_get(due, "model"), "due-at-arrival-v1"))
+            throw std::runtime_error("Invalid closed_loop.behaviour.yield_approach");
+        scenario.yield_due_at_arrival = true;
+    }
+    if (yyjson_val* turns = yyjson_obj_get(block, "turn_speed"); turns && !yyjson_is_null(turns)) scenario.turn_speed = TurnSpeed::parse(turns);
+    // The importer's junction rules (user approved 2026-12-23 and 12-24; docs/scenario-step-v0.md).
+    if (yyjson_val* sight = yyjson_obj_get(block, "yield_sight"); sight && !yyjson_is_null(sight)) {
+        if (!keys_are(sight, {"model"}) || !yyjson_equals_str(yyjson_obj_get(sight, "model"), "past-junction-joins-v1"))
+            throw std::runtime_error("Invalid closed_loop.behaviour.yield_sight");
+        scenario.yield_sight_past_junctions = true;
+    }
+    if (yyjson_val* full = yyjson_obj_get(block, "full_exit"); full && !yyjson_is_null(full)) {
+        yyjson_val* model = yyjson_obj_get(full, "model");
+        scenario.full_exit_unlit = yyjson_equals_str(model, "not-coming-v1");
+        scenario.full_exit_at_lights = scenario.full_exit_unlit || yyjson_equals_str(model, "not-coming-at-lights-v1");
+        if (!keys_are(full, {"model"}) || !scenario.full_exit_at_lights) throw std::runtime_error("Invalid closed_loop.behaviour.full_exit");
+    }
+    if (yyjson_val* link = yyjson_obj_get(block, "short_link"); link && !yyjson_is_null(link)) {
+        yyjson_val* lanes = yyjson_obj_get(link, "lane_ids");
+        const auto bad = [] { throw std::runtime_error("Invalid closed_loop.behaviour.short_link"); };
+        if (!keys_are(link, {"model", "basis", "lane_ids"}) || !yyjson_is_str(yyjson_obj_get(link, "basis")) || (!yyjson_equals_str(yyjson_obj_get(link, "model"), "wait-before-first-junction-v1") && !yyjson_equals_str(yyjson_obj_get(link, "model"), "wait-unless-through-both-v1")) ||
+            !yyjson_is_arr(lanes) || !yyjson_arr_size(lanes)) bad();
+        scenario.short_link_through = yyjson_equals_str(yyjson_obj_get(link, "model"), "wait-unless-through-both-v1");
+        yyjson_arr_foreach(lanes, idx, max, member) {
+            if (!yyjson_is_str(member) || !scenario.network.has_lane(text(member)) || !scenario.short_links.insert(text(member)).second) bad();
+        }
+    }
+    if (yyjson_val* entry = yyjson_obj_get(block, "roundabout_entry"); entry && !yyjson_is_null(entry)) {
+        yyjson_val* rows = yyjson_obj_get(entry, "entries");
+        const auto bad = [] { throw std::runtime_error("Invalid closed_loop.behaviour.roundabout_entry"); };
+        if (!keys_are(entry, {"model", "basis", "entries"}) || !yyjson_is_str(yyjson_obj_get(entry, "basis")) || !yyjson_equals_str(yyjson_obj_get(entry, "model"), "inside-lane-first-v1") ||
+            !yyjson_is_arr(rows) || !yyjson_arr_size(rows)) bad();
+        const auto permit_of = [&](yyjson_val* id) {
+            if (!yyjson_is_str(id)) bad();
+            const auto found = scenario.permit_by_movement.find(text(id));
+            if (found == scenario.permit_by_movement.end()) bad();
+            return found->second;
+        };
+        yyjson_arr_foreach(rows, idx, max, member) {
+            yyjson_val* inside = yyjson_obj_get(member, "priority_movement_ids");
+            if (!keys_are(member, {"movement_id", "priority_movement_ids"}) || !yyjson_is_arr(inside) || !yyjson_arr_size(inside)) bad();
+            const auto outside = permit_of(yyjson_obj_get(member, "movement_id"));
+            auto& yield = scenario.permits[outside].yield;  // the entry's own give-way to circulating traffic, whose gap and distance it shares
+            if (!yield) bad();
+            std::size_t i = 0, n = 0;
+            yyjson_val* id = nullptr;
+            yyjson_arr_foreach(inside, i, n, id) {
+                const auto key = permit_of(id);
+                // one way only: two entries that wait for each other would never go
+                const auto& theirs = scenario.permits[key].yield;
+                if (key == outside || std::count(yield->priorities.begin(), yield->priorities.end(), key) ||
+                    (theirs && std::count(theirs->priorities.begin(), theirs->priorities.end(), outside))) bad();
+                yield->priorities.push_back(key);
+            }
+        }
+    }
+    if (yyjson_val* left = yyjson_obj_get(block, "left_wait"); left && !yyjson_is_null(left)) {
+        yyjson_val* rows = yyjson_obj_get(left, "boxes");
+        const auto bad = [] { throw std::runtime_error("Invalid closed_loop.behaviour.left_wait"); };
+        if (!keys_are(left, {"model", "basis", "boxes"}) || !yyjson_is_str(yyjson_obj_get(left, "basis")) ||
+            !yyjson_equals_str(yyjson_obj_get(left, "model"), "tw-box-v1") || !yyjson_is_arr(rows)) bad();
+        yyjson_arr_foreach(rows, idx, max, member) {
+            yyjson_val* id = yyjson_obj_get(member, "movement_id");
+            yyjson_val* through = yyjson_obj_get(member, "through_signal_group_id");
+            yyjson_val* from = yyjson_obj_get(member, "from_s_m");
+            yyjson_val* line = yyjson_obj_get(member, "line_s_m");
+            if (!keys_are(member, {"movement_id", "through_signal_group_id", "from_s_m", "line_s_m"}) || !yyjson_is_str(id) ||
+                !yyjson_is_str(through) || !yyjson_is_num(from) || !yyjson_is_num(line) || yyjson_get_num(from) < 0 ||
+                !(yyjson_get_num(line) > yyjson_get_num(from))) bad();
+            const auto found = scenario.permit_by_movement.find(text(id));
+            if (found == scenario.permit_by_movement.end()) bad();
+            auto& permit = scenario.permits[found->second];
+            const auto group = text(through);
+            if (permit.left_box >= 0 || permit.signal_group_id.empty() || permit.signal_group_id == group ||
+                std::none_of(scenario.permits.begin(), scenario.permits.end(), [&](const auto& p) { return p.signal_group_id == group; })) bad();
+            permit.left_box = static_cast<int>(scenario.left_boxes.size());
+            scenario.left_boxes.push_back({group, yyjson_get_num(from), yyjson_get_num(line)});
+        }
+    }
+    if (yyjson_val* centre = yyjson_obj_get(block, "centre_wait"); centre && !yyjson_is_null(centre)) {
+        yyjson_val* rows = yyjson_obj_get(centre, "boxes");
+        const auto bad = [] { throw std::runtime_error("Invalid closed_loop.behaviour.centre_wait"); };
+        if (!keys_are(centre, {"model", "basis", "boxes"}) || !yyjson_is_str(yyjson_obj_get(centre, "basis")) ||
+            !yyjson_equals_str(yyjson_obj_get(centre, "model"), "centre-wait-v1") || !yyjson_is_arr(rows)) bad();
+        yyjson_arr_foreach(rows, idx, max, member) {
+            yyjson_val* id = yyjson_obj_get(member, "movement_id");
+            yyjson_val* from = yyjson_obj_get(member, "from_s_m");
+            yyjson_val* line = yyjson_obj_get(member, "line_s_m");
+            if (!keys_are(member, {"movement_id", "from_s_m", "line_s_m"}) || !yyjson_is_str(id) || !yyjson_is_num(from) ||
+                !yyjson_is_num(line) || yyjson_get_num(from) < 0 || !(yyjson_get_num(line) > yyjson_get_num(from))) bad();
+            const auto found = scenario.permit_by_movement.find(text(id));
+            if (found == scenario.permit_by_movement.end()) bad();
+            auto& permit = scenario.permits[found->second];
+            // a turn under a light that has somebody to give way to
+            if (permit.left_box >= 0 || permit.signal_group_id.empty() || !permit.yield) bad();
+            permit.left_box = static_cast<int>(scenario.left_boxes.size());
+            scenario.left_boxes.push_back({"", yyjson_get_num(from), yyjson_get_num(line)});
+        }
+    }
+    if (yyjson_val* at = yyjson_obj_get(block, "yield_at_crossing"); at && !yyjson_is_null(at)) {
+        yyjson_val* model = yyjson_obj_get(at, "model");
+        if (!keys_are(at, {"model"}) || !yyjson_equals_str(model, "at-crossing-v1")) throw std::runtime_error("Invalid closed_loop.behaviour.yield_at_crossing");
+        scenario.crossing = crossing_geometry(scenario);
     }
     if (yyjson_val* start = yyjson_obj_get(block, "start_response"); start && !yyjson_is_null(start)) {
         if (scenario.live.present) throw std::runtime_error("closed_loop.behaviour.start_response is not supported with closed_loop.live_controls");

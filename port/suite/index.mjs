@@ -7,19 +7,20 @@ import { template as crossTraffic } from "./scenarios/two-stage-left-cross-traff
 import { template as crosswalkFog } from "./scenarios/weather-crosswalk-fog.mjs";
 import { template as bridgeStaged } from "./scenarios/incident-bridge-staged.mjs";
 import { template as earlyRed } from "./scenarios/pedestrian-early-red.mjs";
-import { template as exitQueued } from "./scenarios/freeway-exit-queued.mjs";
+import { missing as exitMissing, template as exitQueued } from "./scenarios/freeway-exit-queued.mjs";
 import { template as meeting } from "./scenarios/narrow-road-meeting.mjs";
 import { template as mixedQueued } from "./scenarios/arterial-filtering-mixed-queued.mjs";
 import { template as straightStreet } from "./scenarios/arterial-filtering-straight-street.mjs";
 import { template as taiwanOutage } from "./scenarios/unsignalized-taiwan-outage.mjs";
+import { provideScenarios } from "./on-demand.mjs";
 import { buildFromTemplate } from "./template.mjs";
 
 export { buildFromTemplate } from "./template.mjs";
-export const SUITE_VERSION = "0.1.0";
+export { SUITE_VERSION } from "./on-demand.mjs";
 
 // Spec §6.1 order (Task 1's V0_SELECTION).
 export const TEMPLATES = new Map([mixedQueued, straightStreet, crossTraffic, taiwanOutage, allWayStop, meeting, earlyRed, crosswalkFog,
-  bridgeStaged, exitQueued].map(template => [template.id, template]));
+  bridgeStaged, exitQueued].filter(Boolean).map(template => [template.id, template]));
 
 export function listScenarios() {
   return [...TEMPLATES.values()].map(({ id, family, title, sources }) => ({ id, family, title, sources: [...sources] }));
@@ -27,9 +28,10 @@ export function listScenarios() {
 
 export function buildScenario(id, seed) {
   const template = TEMPLATES.get(id);
-  if (!template) throw new Error(`Unknown v0 scenario: ${id}`);
+  if (!template) throw new Error(id === "freeway/exit-queued" && exitMissing ? exitMissing : `Unknown v0 scenario: ${id}`);
   return buildFromTemplate(template, seed);
 }
+provideScenarios(buildScenario);
 
 const SPLITS_URL = new URL("./splits.json", import.meta.url);
 // Spec §6.2: dev and test use the same templates with disjoint seeds (inclusive ranges); the split file's hash goes in reports.

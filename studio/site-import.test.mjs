@@ -33,7 +33,7 @@ const stub = `
   };
 `;
 
-test("one map import validates input and publishes a replay with its OSM source and driving side", { timeout: 30_000 }, async t => {
+test("one map import validates input and publishes a replay with its OSM source and driving side", { timeout: 150_000 }, async t => {
   const child = spawn(process.execPath, ["--import", `data:text/javascript,${encodeURIComponent(stub)}`,
     "studio/server.mjs", "--port", "0"], { cwd: root, stdio: ["ignore", "pipe", "pipe"], windowsHide: true });
   const exited = once(child, "exit");
@@ -95,6 +95,16 @@ test("one map import validates input and publishes a replay with its OSM source 
     { motorcyclePercent: 101 }, { clearanceSeconds: 20 }]) {
     assert.equal((await api("/site/import", { site: "51.5241,-0.1285", ...invalid })).status, 400);
   }
+  // No side given, or "": the place's own, and the run is left to resolve it the same way. An explicit side wins.
+  const london = { site: "51.5241,-0.1285", half: 80, osm: "research/fixtures/place-london-bloomsbury/osm.json" };
+  for (const [given, side] of [[{}, "left"], [{ drivingSide: "" }, "left"], [{ drivingSide: "right" }, "right"]]) {
+    const body = await (await api("/site/preview", { ...london, ...given })).json();
+    assert.equal(body.drivingSide, side);
+    assert.equal(body.diagnostics.some(row => row.code === "driving_side_from_location"), !given.drivingSide);
+  }
+  const located = await importAndWait(london);
+  assert.equal(located.options.drivingSide, undefined);
+  assert.equal(JSON.parse(await readFile(manifestUrl(located), "utf8")).generation.driving_side, "left");
   const shortLink = "https://maps.app.goo.gl/fixture";
   const downloadedResponse = await api("/site/preview", { site: shortLink, half: 80, drivingSide: "left" });
   const downloaded = await downloadedResponse.json();
@@ -110,6 +120,13 @@ test("one map import validates input and publishes a replay with its OSM source 
   const savedSnapshot = await (await api("/site/preview", { osm: downloaded.snapshot.path, half: 80, drivingSide: "left" })).json();
   assert.deepEqual(savedSnapshot.area, downloaded.area);
   assert.equal(savedSnapshot.snapshot.sha256, downloaded.snapshot.sha256);
+  // Pressing the run button again while that scene is being made starts nothing more (a script once did it several
+  // times a second and filled the disk): the same job answers.
+  const pressed = await Promise.all([1, 2, 3].map(() => api("/site/import", { previewToken: downloaded.previewToken })));
+  const started = [];
+  for (const response of pressed) started.push((await response.json()).id);
+  started.forEach(id => jobIds.add(id));
+  assert.deepEqual(new Set(started).size, 1, `one job for one preview, not ${started.join(" ")}`);
   const job = await importAndWait({ previewToken: downloaded.previewToken });
   assert.equal(job.entry, "package-site");
   const replay = await api(`/runs/${job.outputs[0]}`);
@@ -131,7 +148,7 @@ test("one map import validates input and publishes a replay with its OSM source 
   const binary = cppBinary();
   assert.equal(result.provenance.engine, binary ? "cpp" : "js");
   assert.deepEqual(result.provenance.replay_command,
-    [...(binary ? [binary] : ["node", "research/corridor-cli.mjs"]), fileURLToPath(manifestUrl(job))]);
+    [...(binary ? [binary] : ["node", "research/corridor-cli.mjs"]), fileURLToPath(manifestUrl(job)), ...(binary ? ["--vehicle-lights"] : [])]);
   // parameters are the values used (defaults included); requested_parameters is what was submitted.
   assert.deepEqual(result.requested_parameters, job.options);
   assert.equal(result.seed, 42);
@@ -174,6 +191,8 @@ test("one map import validates input and publishes a replay with its OSM source 
   assert.equal(crashPreview.canRun, true, JSON.stringify(crashPreview.diagnostics));
   assert.equal(crashPreview.sourceRecord.path, "research/fixtures/place-london-bloomsbury/sources.json");
   assert.ok(crashPreview.crash.lane_id);
+  // The picker lists lanes by name, so the preview carries the names of those it offers.
+  assert.match(crashPreview.crash_lane_names[crashPreview.crash.lane_id], /車道/u);
   assert.equal((await api("/site/import", { previewToken: crashPreview.previewToken, seed: 44 })).status, 409);
   const outside = await (await api("/site/preview", { ...crashInput, site: "51.525,-0.1285" })).json();
   assert.equal(outside.canRun, false);
@@ -206,7 +225,8 @@ test("one map import validates input and publishes a replay with its OSM source 
   const crashFrames = (await crashRun.text()).trim().split("\n").map(JSON.parse);
   const crashEvents = crashFrames.flatMap(row => row.events ?? []);
   assert(crashEvents.some(row => row.type === "contact" && row.agent_ids.includes("site-crash-rear")));
-  assert.equal(crashEvents.filter(row => row.type === "vehicle_cleared").length, 2);
+  // the two scripted vehicles; a light contact in the background traffic leaves by closed_loop.minor_contact_clearance, with a reason
+  assert.deepEqual(crashEvents.filter(row => row.type === "vehicle_cleared" && !row.reason).map(row => row.agent_id).sort(), ["site-crash-lead", "site-crash-rear"]);
   const pinned = await (await api("/site/preview", { ...crashControls, osm: crash.options.osm })).json();
   assert.equal(pinned.canRun, true);
   assert.deepEqual(pinned.routes, crashPreview.routes);

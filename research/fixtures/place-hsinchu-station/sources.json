@@ -1,0 +1,28 @@
+{
+  "id": "osm-hsinchu-station",
+  "selection": {
+    "lat": 24.801577,
+    "lon": 120.9716085
+  },
+  "source": {
+    "url": "https://overpass-api.de/api/interpreter",
+    "method": "POST",
+    "query": "[out:json][timeout:90][bbox:24.798882,120.96765,24.804272,120.975567];(way[\"highway\"];way[\"building\"];way[\"building:part\"];way[\"landuse\"];way[\"natural\"];way[\"leisure\"];way[\"waterway\"];way[\"railway\"];way[\"barrier\"];way[\"amenity\"=\"parking\"];node[\"natural\"=\"tree\"];node[\"highway\"~\"traffic_signals|stop|give_way|crossing|street_lamp\"];relation[\"building\"];relation[\"landuse\"];relation[\"natural\"=\"water\"];relation[\"type\"=\"restriction\"];);(._;>;);out body;",
+    "downloaded_at": "2026-12-06T07:25:05Z",
+    "raw_sha256": "67ad62a770b736acd5b2033872ff5a34c4ad4979ce9811153dac86215c735469",
+    "attribution": "© OpenStreetMap contributors",
+    "license": "ODbL-1.0",
+    "license_url": "https://opendatacommons.org/licenses/odbl/1-0/",
+    "requested_by": "junction-studio",
+    "osm_base": "2026-12-06T07:23:17Z"
+  },
+  "subset": {
+    "path": "osm.json",
+    "sha256": "8e1e12a14fef046d967523af234c0bdf05c2c300ba89cd61f020bb01342df2a8",
+    "nodes": 2373,
+    "ways": 651,
+    "relations": 5,
+    "removed_contact_tags": 13,
+    "note": "Contact tags removed; otherwise the fetched elements."
+  }
+}

@@ -1,0 +1,122 @@
+{
+  "version": 2,
+  "assets": [
+    {
+      "key": "person_male_05",
+      "kind": "pedestrian",
+      "size_m": [
+        0.40649,
+        0.61381,
+        1.79913
+      ],
+      "draws": [
+        "pedestrian",
+        "pedestrian.adult_male"
+      ]
+    },
+    {
+      "key": "person_male_09",
+      "kind": "pedestrian",
+      "size_m": [
+        0.40209,
+        0.5876,
+        1.80141
+      ],
+      "draws": [
+        "pedestrian",
+        "pedestrian.adult_male"
+      ]
+    },
+    {
+      "key": "person_male_14",
+      "kind": "pedestrian",
+      "size_m": [
+        0.36203,
+        0.60813,
+        1.79161
+      ],
+      "draws": [
+        "pedestrian",
+        "pedestrian.adult_male"
+      ]
+    },
+    {
+      "key": "person_female_01",
+      "kind": "pedestrian",
+      "size_m": [
+        0.37402,
+        0.46931,
+        1.74142
+      ],
+      "draws": [
+        "pedestrian",
+        "pedestrian.adult_female"
+      ]
+    },
+    {
+      "key": "person_female_03",
+      "kind": "pedestrian",
+      "size_m": [
+        0.30941,
+        0.46647,
+        1.73235
+      ],
+      "draws": [
+        "pedestrian",
+        "pedestrian.adult_female"
+      ]
+    },
+    {
+      "key": "person_female_08",
+      "kind": "pedestrian",
+      "size_m": [
+        0.37115,
+        0.46703,
+        1.73534
+      ],
+      "draws": [
+        "pedestrian",
+        "pedestrian.adult_female"
+      ]
+    },
+    {
+      "key": "person_female_12",
+      "kind": "pedestrian",
+      "size_m": [
+        0.3699,
+        0.48358,
+        1.72562
+      ],
+      "draws": [
+        "pedestrian",
+        "pedestrian.adult_female"
+      ]
+    },
+    {
+      "key": "person_male_16",
+      "kind": "pedestrian",
+      "size_m": [
+        0.37835,
+        0.59291,
+        1.80404
+      ],
+      "draws": [
+        "pedestrian",
+        "pedestrian.adult_male"
+      ]
+    },
+    {
+      "key": "person_female_17",
+      "kind": "pedestrian",
+      "size_m": [
+        0.29984,
+        0.46575,
+        1.75694
+      ],
+      "draws": [
+        "pedestrian",
+        "pedestrian.adult_female"
+      ]
+    }
+  ]
+}

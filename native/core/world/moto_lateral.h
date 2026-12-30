@@ -109,6 +109,7 @@ inline bool accepts_leader(std::uint32_t mask, unsigned code) noexcept { return 
 struct ReturnProbe {
     double old_offset, next_offset, half_width, rear, front, clearance;
     double own_gap, own_speed, own_braking;
+    bool abreast = false;  // a body beside the rider blocks too (follow_in_junction: riders on the piece it has just left)
 };
 bool return_blocked(const OccupancyIntervalInfo* rows, std::size_t count, const std::string& self, const ReturnProbe& probe,
     const std::function<double(double, double, double)>& stopping);
@@ -119,6 +120,14 @@ FilteringInput ease_zone() noexcept;
 /** Pure geometry. `lanes` are in package order; the result lists, in the same order, the lanes that got at least one zone. */
 std::vector<MotoLaneZones> derive_moto_zones(const std::vector<MotoLane>& lanes, MotoLateralReport* report = nullptr,
     const MotoLateralTuning& tuning = {});
+
+struct MotoBeside {
+    std::string lane, other;
+    double across = 0.0;  // of `other` from `lane`, positive to the left
+};
+
+/** Pairs of lanes that lie one mean width apart, side by side from their starts, over all of their shared length (no minimum). */
+std::vector<MotoBeside> moto_beside_lanes(const std::vector<MotoLane>& lanes, const MotoLateralTuning& tuning = {});
 
 /** Longest straight run of a polyline as lane stations {start, end}; {0, 0} when there is none of at least `tuning.min_run_m`. Exposed for tests. */
 std::pair<double, double> longest_straight_run(const std::vector<Vec3>& centerline, const MotoLateralTuning& tuning = {});

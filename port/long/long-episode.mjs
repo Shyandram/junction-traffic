@@ -124,11 +124,14 @@ export class LongEpisode {
   #build; #native; #options; #field = null; #policy = null; #stream = null; #pending = []; #tick0 = 0; #started = 0; #startedAt = null; #wallS = null;
   #progress = 0; #hwmMib = null; #last = null; #endedAtWall = null;
   #c = null; #coreQueued = new Map(); #edgeOf = new Map(); #watch = null; #checkpoints = []; #nextCheckpoint = null; #heapEveryM = null;
-  #fix = null; #fixCounts = null; #openingAheadCapped = 0;
+  #fix = null; #fixCounts = null; #openingAheadCapped = 0; #gapToleranceM;
 
-  constructor({ scenarioId, seed, build, backend = "cpp", demand, rear_m, front_m, margin_m, distance_m, w10, w11, w11_merge, w12, full, heapCheckpointM = null, actionLevel = "L0", radiusM = 100, maxObjects = 64, cliPath, trace = false, ghostFix } = {}) {
+  constructor({ scenarioId, seed, build, backend = "cpp", demand, rear_m, front_m, margin_m, distance_m, w10, w11, w11_merge, w12, full, heapCheckpointM = null, actionLevel = "L0", radiusM = 100, maxObjects = 64, cliPath, trace = false, ghostFix, gap_tolerance_m } = {}) {
     this.trace = trace ? [] : null;
     this.#fix = checkGhostFix(ghostFix);
+    // flow-7: the floating-point slack of the admission gap tests (window.mjs admit). Absent: the exact comparison, and nothing new in the record.
+    if (gap_tolerance_m !== undefined && !(Number.isFinite(gap_tolerance_m) && gap_tolerance_m >= 0)) throw new EpisodeError("protocol", "gap_tolerance_m must be a finite number >= 0");
+    this.#gapToleranceM = gap_tolerance_m;
     this.#fixCounts = this.#fix ? { opening_capped_cars: 0, lookahead_entries: 0, ...(this.#fix.version === "g3" && { ahead_capped_cars: 0, own_dropped: 0 }) } : null;
     if (backend !== "cpp") throw new EpisodeError("unsupported", `the long-freeway scenarios run on the C++ backend only, not ${JSON.stringify(backend)}`);
     nativeCliPath({ backend: "cpp", cliPath });
@@ -223,7 +226,7 @@ export class LongEpisode {
         waiting.push(own ? own.item : this.#pinned(item, gate));
       }
       const candidates = [...waiting, ...fresh];
-      const decision = admit(candidates, frame0, { headway_s: HEADWAY_S, defer_max_s: DEFER_MAX_S, dt_s: long.dt_s });
+      const decision = admit(candidates, frame0, { headway_s: HEADWAY_S, defer_max_s: DEFER_MAX_S, dt_s: long.dt_s, gap_tolerance_m: this.#gapToleranceM });
       const arrivals = [];
       const ghostSpeed = new Map(candidates.map(candidate => [candidate.id, candidate.speed_mps])); // a forced item's own speed is already lowered to its leader's
       for (const item of [...decision.admit, ...decision.forced]) {
@@ -354,6 +357,7 @@ export class LongEpisode {
       demand: this.#build.long.demand,
       ...(this.#fix && { ghost_fix: { version: this.#fix.version, opening_cap: this.#fix.opening_cap, front_lookahead: this.#fix.front_lookahead,
         ...(this.#fix.version === "g3" && { ahead_cap: this.#fix.ahead_cap, own_trajectory: this.#fix.own_trajectory }), ...this.#fixCounts } }),
+      ...(this.#gapToleranceM !== undefined && { gap_tolerance_m: this.#gapToleranceM }),
       stream_sha256: this.#native.record().frames_sha256 };
   }
 

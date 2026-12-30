@@ -22,15 +22,15 @@ node research/sumo-site.mjs '24.2203678,121.689306' --osm research/fixtures/plac
 | 桃園 A05｜春日路 × 民光東路 | 257／285 | 60／204 | 15／15 | 601 |
 | 蘇花｜仁水隧道、清水溪橋及明線 | 94／100 | 2／12 | 15／15 | 1,201 |
 
-兩個場址各用座標與圖釘重跑，需求、原生逐步記錄、Studio 重播及報告逐位元組相同。用同一編譯路網、需求、步長和種子執行獨立 SUMO 1.28.0，逐車路線及統計的車輛、安全、傳送欄位均相同。兩組無 SUMO 碰撞或傳送紀錄。蘇花的 15 輛車都在重播中依實際路線經過隧道、橋面及橋南明線。 [對照與雜湊](../.verification/sumo-site-native-v2/comparison.json) · [桃園重播](../.verification/sumo-site-native-v2/a05/replay.jsonl) · [蘇花重播](../.verification/sumo-site-native-v2/suhua/replay.jsonl)
+兩個場址各用座標與圖釘重跑，需求、原生逐步記錄、Studio 重播及報告逐位元組相同。用同一編譯路網、需求、步長和種子執行獨立 SUMO 1.28.0，逐車路線及統計的車輛、安全、傳送欄位均相同。兩組無 SUMO 碰撞或傳送紀錄。蘇花的 15 輛車都在重播中依實際路線經過隧道、橋面及橋南明線。 對照與雜湊（公開版未附） · 桃園重播（公開版未附） · 蘇花重播（公開版未附）
 
-獨立 SUMO 的 FCD 以小數點後八位輸出。以決策步與程序步末的 0.1 秒差對時後，共核對 7,853 筆車道、車頭位置、車道里程、航向、速度及坡度。車道 ID 全數相同，各數值差距均低於各自單位的 0.000001。這項驗收量的是整合對 SUMO 行為的保真度，與現地準確度需另行比較。 [FCD 格式與精度](https://eclipse.dev/sumo/docs/Simulation/Output/FCDOutput.html#precision) · [逐場址誤差](../.verification/sumo-site-native-v2/comparison.json)
+獨立 SUMO 的 FCD 以小數點後八位輸出。以決策步與程序步末的 0.1 秒差對時後，共核對 7,853 筆車道、車頭位置、車道里程、航向、速度及坡度。車道 ID 全數相同，各數值差距均低於各自單位的 0.000001。這項驗收量的是整合對 SUMO 行為的保真度，與現地準確度需另行比較。 [FCD 格式與精度](https://eclipse.dev/sumo/docs/Simulation/Output/FCDOutput.html#precision) · 逐場址誤差（公開版未附）
 
 路權與號誌採編譯後的 SUMO 設定，號誌時相和需求未以實地資料校正。高程優先保留 OSM 可用的高程標籤，其餘由 SUMO 按道路層級及 6 公尺層間距推估。蘇花報告保留 netconvert 對局部坡度超過 20% 的警告，橋隧和洞口高程仍須用工程斷面或測量值校正。此入口目前驗證汽機車及離線觀測。 [SUMO 高程推估](https://eclipse.dev/sumo/docs/Networks/Import/OpenStreetMap.html#elevation-data) · [蘇花來源與現地限制](../research/fixtures/place-bridge-tunnel/README.md)
 
 ### 原生 SUMO 的天候與感測重播
 
-`sumo-site.mjs` 可加入 `--weather WEATHER.json`、`--range-sensors SENSORS.json` 和 `--driver-visibility VISIBILITY.json`。雨霧、雷達、光達及駕駛視線使用與 Junction 走廊相同的設定格式。固定感測器使用選址的 ENU 座標，車載感測器使用 SUMO 代理 ID 及車身局部座標。每筆量測採對應步末的車頭位置、航向、坡度及速度。Junction 以同一場模擬的車身姿態與環境計算感測，SUMO 照原車流設定推進。 [SUMO 逐步車身欄位](https://sumo.dlr.de/docs/TraCI/Vehicle_Value_Retrieval.html) · [共用設定格式](scenario-step-v0.md#局部天候與感測器)
+`sumo-site.mjs` 可加入 `--weather WEATHER.json`、`--range-sensors SENSORS.json` 和 `--driver-visibility VISIBILITY.json`。雨霧、雷達、光達及駕駛視線使用與 Junction 走廊相同的設定格式。固定感測器使用選址的 ENU 座標，車載感測器使用 SUMO 代理 ID 及車身局部座標。每筆量測採對應步末的車頭位置、航向、坡度及速度。Junction 以同一場模擬的車身姿態與環境計算感測，SUMO 照原車流設定推進。 [SUMO 逐步車身欄位](https://sumo.dlr.de/docs/TraCI/Vehicle_Value_Retrieval.html) · 共用設定格式（公開版未附）
 
 `--tunnel-clearance` 以指定公尺淨高，沿編譯後的隧道車道與兩端皆在隧道內的連接線生成局部遮蔽。蘇花案例用 5 公尺淨高，比較晴天、每小時 50 毫米降雨及 60 公尺能見度，再與同一場雨霧下的隧道遮蔽配對。道線、高程與洞口位置採編譯後的近似值。此處從隧道車道末端到橋面另有約 0.73 公尺的內部連接線，模型將該段視為洞外。氣象、感測器及淨高是合成試驗輸入。 [蘇花場址資料](../research/fixtures/place-bridge-tunnel/README.md)
 
@@ -40,7 +40,7 @@ node research/sumo-site.mjs '24.2203678,121.689306' --osm research/fixtures/plac
 | 344 秒，從隧道觀測清水溪橋 | 1／0.00109／0.01328 | 0／2.65／1.71 | 可見／衰減／衰減 |
 | 347 秒，從清水溪橋觀測露天段 | 1／0.000365／0.000365 | 0／3.06／3.06 | 可見／衰減／衰減 |
 
-342 秒的視線已有部分經過洞外。遮蔽使雷達雨衰由 2.38 降至 0.53 dB，該幀的駕駛視線從衰減恢復可見。晴天、雨霧及遮蔽三組皆完成 15 趟，原生逐步記錄及輸出的交通欄位雜湊一致。座標與 Google Maps 圖釘所生成的遮蔽報告及重播一致。Studio 的重播讀取器完整讀取 1,201 幀，逐幀可取出感測量測。 [逐幀驗證](../.verification/sumo-site-environment-v1/verification.json)
+342 秒的視線已有部分經過洞外。遮蔽使雷達雨衰由 2.38 降至 0.53 dB，該幀的駕駛視線從衰減恢復可見。晴天、雨霧及遮蔽三組皆完成 15 趟，原生逐步記錄及輸出的交通欄位雜湊一致。座標與 Google Maps 圖釘所生成的遮蔽報告及重播一致。Studio 的重播讀取器完整讀取 1,201 幀，逐幀可取出感測量測。 逐幀驗證（公開版未附）
 
 ```powershell
 $fixture = 'research/fixtures/place-bridge-tunnel'
@@ -65,7 +65,7 @@ node research/corridor-cli.mjs .\suhua-south-portal\manifest.json | node researc
 
 預覽列出座標範圍、圖資雜湊、候選旅程與診斷，`--map` 另輸出完整地圖。匯出加 `--approximate` 明確選用模型假設。預設種子為 42、合成需求 12 筆，可用 `--seed` 及 `--trips` 指定。以 `--route-from` 與 `--route-to` 可使用預覽中已知的車道 ID 覆寫自動選擇。輸出按一般走廊套件格式寫入新目錄，並可用 `simulation-server.mjs --manifest` 開啟同一核心的本機觀察介面。
 
-在同一份 OSM 快照上以 `--traffic-profile mixed|peak|closure` 產生可重跑的交通案例。匯入器優先選擇可通行且進、出口各異的路線，最多六條。一般流量與定時封道預設各 24 筆旅次。兩者使用同一種子時有相同的需求，定時封道組在首筆旅次入場前封閉其入口車道 30 秒，再開放通行。尖峰預設 48 筆旅次，抵達間隔更短。預覽列出候選路線，套件記錄種子、採用路線與封道時段。只有一條合格路線時會在預覽中標示。指定起訖車道時請使用 `single`。
+在同一份 OSM 快照上以 `--traffic-profile mixed|peak|closure` 產生可重跑的交通案例。匯入器優先選擇可通行且進、出口各異的路線，最多六條。一般流量與定時封道預設各 24 筆旅次。兩者使用同一種子時有相同的需求，定時封道組在首筆旅次入場前封閉其入口車道 30 秒，再開放通行。尖峰預設 48 筆旅次，抵達間隔更短。預覽列出候選路線，套件記錄種子、採用路線與封道時段。場地內部沒有前驅的車道，若從起點起一個車長（4.6 m）內與另一條同向車道的中心線相距不足 1.8 m（例如圓環上增開、旁邊就是分岔出口的車道），不作為旅次起點。裁切邊界上的車道不受此限。只有一條合格路線時會在預覽中標示。指定起訖車道時請使用 `single`。
 
 `--vehicles-per-hour` 設定整個選區的合成抵達率，`--trips` 設定旅次總數，`--motorcycle-percent` 設定可通行路線上的目標機車比例。若路線禁止機車，該筆需求使用汽車。這些參數留空會使用案例預設。
 
@@ -104,7 +104,7 @@ Studio 的 `studio-run.json` 保存輸入解析、本機快照、來源與斷面
 
 ### 選址套件的天候與洞口遮蔽
 
-匯出可加 `--ambient-weather`，讀入背景天候 JSON 物件或按步變換的時段陣列。再加 `--tunnel-clearance`，用指定的公尺淨高沿已匯入的隧道生成遮蔽。遮蔽沿原始車道橫斷面與縱坡延伸到地圖的洞口，包含為交通接線裁短的部分。套件將天候寫到 `weather.json`，manifest 留下遮蔽來源道路、淨高及體積數。場址沒有可駛隧道時，指定淨高會得到明確錯誤。 [天候資料契約](scenario-step-v0.md#局部天候與感測器)
+匯出可加 `--ambient-weather`，讀入背景天候 JSON 物件或按步變換的時段陣列。再加 `--tunnel-clearance`，用指定的公尺淨高沿已匯入的隧道生成遮蔽。遮蔽沿原始車道橫斷面與縱坡延伸到地圖的洞口，包含為交通接線裁短的部分。套件將天候寫到 `weather.json`，manifest 留下遮蔽來源道路、淨高及體積數。場址沒有可駛隧道時，指定淨高會得到明確錯誤。 天候資料契約（公開版未附）
 
 ```powershell
 '{"condition":"rain","rain_mm_h":45,"visibility_m":70,"grip_scale":0.65}' | Set-Content -Encoding utf8 .\site-rain.json
@@ -154,6 +154,9 @@ node research/corridor-cli.mjs .\london-bloomsbury\manifest.json
 
 ### 跨路段轉向限制
 
+號誌路口由多個 OSM 節點合併成一個時，節點上有時段或車種條件的轉向限制改寫成「進入車道 → 離開車道」的 `route_restrictions`，不再為它把整個路口拆開（2026-12-24；民生東路／松江路原本因一條 05–24 時禁左，路口內部變成無號誌讓行，車停在路口中央）。限制若無法用進出車道表達，仍拆開並記 `signal_cluster_not_merged`。跨路段（via way）限制照舊。
+
+
 對可確認行向、路段順序及連接點的 OSM `from → via way → to`，匯出地圖保留 `route_restrictions`。每組代表同一路段同一行向的車道。路徑搜尋會記住已符合的車道序列，處理 `no_*` 禁止完整轉向及 `only_*` 沿指定道路續行。核心驗證同步邊界的明確路徑，也在封路改道時帶入本次行程已行駛的前綴。車輛從場景邊界入場時，場景外的行駛歷史不在這個模型內。 [OpenStreetMap 轉向限制資料格式](https://wiki.openstreetmap.org/wiki/Relation:restriction)
 
 節點型及跨路段關係的已建模車種例外會保存在 `route_restrictions[].except_types`。路徑搜尋、明確路徑驗證與帶歷史的改道會按代理車種判定。例外仍須符合道路准行車種、轉向接線和號誌。支援 `motorcar`、`motorcycle`、`bus`、`bicycle`、`hgv` 和 `psv`。其中 `psv` 對應公車並記錄近似診斷，未細分計程車。選址匯入尚無獨立的 `moped` 車種。遇到 `except=moped` 時，保留已建模車種適用的轉向限制，並以 `turn_exception_moped_unmodeled` 記錄原關係 ID。 [OpenStreetMap 例外車種](https://wiki.openstreetmap.org/wiki/Key:except)
@@ -162,7 +165,7 @@ node research/corridor-cli.mjs .\london-bloomsbury\manifest.json
 
 編製場景時，可在路徑限制加入 `active_ticks: [{ tick, until_tick }]`。以決策步（含起點、至終點前）判定車頭能否進入受限接線。作用中的規則可令綠燈前的車等待，過期後按原路線繼續。已進入接線的車照常清空。路徑可在時段開始前建好，等待幀的 `wait_reason` 是 `turn_restriction`。
 
-OSM `restriction:conditional` 與 `restriction:<vehicle>:conditional` 可匯入星期、每日時段、多段時窗及跨午夜的限制。使用 `--start-time '2026-11-23T08:59:30+08:00' --time-zone Asia/Taipei` 指定模擬開始的絕對時刻與規則採用的當地時區。匯出會保留原標註及時鐘設定，共用核心按實際跑程轉成模擬步。缺少時鐘、國定假日、日期範圍及依車重等未支援條件仍回報阻擋診斷。 [OpenStreetMap 條件限制資料格式](https://wiki.openstreetmap.org/wiki/Conditional_restrictions)
+OSM `restriction:conditional` 與 `restriction:<vehicle>:conditional` 可匯入星期、每日時段、多段時窗及跨午夜的限制。使用 `--start-time '2026-11-23T08:59:30+08:00' --time-zone Asia/Taipei` 指定模擬開始的絕對時刻與規則採用的當地時區。匯出會保留原標註及時鐘設定，共用核心按實際跑程轉成模擬步。沒有指定時鐘時，按地點時區平日的時刻判定（依車流量等級；沒有等級時 11 時，假設值），並以 `start_time_assumed` 註明。國定假日、日期範圍及依車重等未支援條件仍回報阻擋診斷。 [OpenStreetMap 條件限制資料格式](https://wiki.openstreetmap.org/wiki/Conditional_restrictions)
 
 接點不唯一、鏈路裁切不完整或無法對應例外車種時也有阻擋診斷。涉及受限路段的匯入換道區會省略並記錄原因。合成路口的工作日禁行於當地 09:00 解除，汽車先通過，受限機車等到解除後通過，兩車皆抵達。同一時刻改到週六，工作日管制不生效。
 
@@ -248,7 +251,7 @@ The Plain 的 St Clements Street 入口與同一來向的兩條環道在 OSM 節
 
 ## 用工程斷面補錄仁水隧道車道
 
-`--cross-sections` 可用有來源的雙向道路斷面補充 OSM。每方向從中央分隔向外列車道寬和車種。生成器以中央分隔的一半為起點計算車道中心及左右邊界。補錄檔綁定 OSM 快照 SHA-256，保留來源類型、網址及頁碼，並檢查補錄的車種通行權是否符合來源道路的方向及通行資訊。雙方旅次須有同一序列的來源路段，機車才會生成對應路線。 [斷面資料和來源](../research/fixtures/place-bridge-tunnel/cross-sections.json)
+`--cross-sections` 可用有來源的雙向道路斷面補充 OSM。每方向從中央分隔向外列車道寬和車種。生成器以中央分隔的一半為起點計算車道中心及左右邊界。補錄檔綁定 OSM 快照 SHA-256，保留來源類型、網址及頁碼，並檢查補錄的車種通行權是否符合來源道路的方向及通行資訊。雙方旅次須有同一序列的來源路段，機車才會生成對應路線。 斷面資料和來源（公開版未附）
 
 仁水隧道以公路局圖面及通車說明補上每方向內側 3.5 公尺汽車道、外側 2.0 公尺機慢車道，以及 1.6 公尺中央分隔。以 OSM 道路線近似設計中心後，各方向的兩條車道中心分別距道路線 2.55、5.30 公尺。核心按車種選擇兩條路線，視角可讀取同一份車道邊界。這組代理的機車代表普通機車。公路局通車時亦允許自行車通行機慢車道，本組需求以汽車和普通機車為範圍。 [公路局斷面圖第 11 頁](https://ws.thb.gov.tw/001/Upload/OldFile_suhua/upload/file/20200512113604_7611.pdf) · [公路局通車前說明](https://www.thb.gov.tw/News_Content_table.aspx?n=87&s=60481)
 
@@ -292,7 +295,7 @@ node research/corridor-cli.mjs .\suhua-lanes\manifest.json | node research/view-
 
 合成停讓參數為入口前 14 公尺的讓行位置、10 公尺收束、25 公尺到達預視、出口後 12 公尺清空，再等待 0.2 秒。這些是試跑參數。高程優先用補錄資料，無補錄時按兩端路面高度插值。具避車點、支路、隧道、明示控制或未解轉向限制的候選區段留在診斷，缺寬度時附 `unresolved_width`。已匯入的道路也標明停讓未經實測。這項門檻保留了 A05 兩條待現勘道路的診斷。 [OSM 避車點標註](https://wiki.openstreetmap.org/wiki/Tag:highway%3Dpassing_place)
 
-以寬 3.2 公尺、長約 53.4 公尺的合成橋驗證，移除寬度標註後兩端無可用直通路徑。保留標註時，六波雙向汽機車在 20 分鐘內完成 48 趟，兩方向各 24 趟。42 輛曾在讓行位置等待，最長 28.1 秒。12,000 步中沒有觀測到對向同時占用或平面車身重疊。座標和 Google 地圖圖釘匯出檔案及步進雜湊一致。實地站位、視距、讓行順序和等待分布仍須量測。 [合成輸入](../research/fixtures/site-single-lane-synthetic.json) · [配對驗證](../.verification/site-shared-lane-v1/report.json)
+以寬 3.2 公尺、長約 53.4 公尺的合成橋驗證，移除寬度標註後兩端無可用直通路徑。保留標註時，六波雙向汽機車在 20 分鐘內完成 48 趟，兩方向各 24 趟。42 輛曾在讓行位置等待，最長 28.1 秒。12,000 步中沒有觀測到對向同時占用或平面車身重疊。座標和 Google 地圖圖釘匯出檔案及步進雜湊一致。實地站位、視距、讓行順序和等待分布仍須量測。 [合成輸入](../research/fixtures/site-single-lane-synthetic.json) · 配對驗證（公開版未附）
 
 ```powershell
 node .verification/site-shared-lane-v1/compare.mjs

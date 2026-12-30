@@ -361,6 +361,44 @@ export function createLaneNetwork(map, { resolveCalendar, routing = "lane-count"
     return null;
   }
 
+  // routesFrom(start, type)(end) is findRoute(start, end, type), for many ends: one search from the start finds them all. (A search
+  // takes the lanes in the same order whatever its end is, and keeps the first way to each.)
+  function routesFrom(startId, agentType) {
+    if (weighted) return endId => findRoute(startId, endId, agentType);
+    requireValid(lanes.has(startId), `Unknown route start: ${startId}`);
+    requireValid(isId(agentType), "Invalid route agent type");
+    let found; // lane -> the first entry that reached it
+    const search = () => {
+      found = new Map();
+      const start = lanes.get(startId).allowedTypes.has(agentType) && { lane: startId, active: routeState([startId], agentType), parent: null };
+      if (!start || !start.active) return;
+      const queue = [start], seen = new Set(hasStaticRestrictions ? [JSON.stringify([startId, start.active])] : [startId]);
+      for (let index = 0; index < queue.length; index++) {
+        const entry = queue[index];
+        if (!found.has(entry.lane)) found.set(entry.lane, entry);
+        for (const lane of lanes.get(entry.lane).successors) {
+          if (!lanes.get(lane).allowedTypes.has(agentType)) continue;
+          let active, key = lane;
+          if (hasStaticRestrictions) {
+            active = advance(entry.active, lane, agentType);
+            if (!active) continue;
+            key = JSON.stringify([lane, active]);
+          }
+          if (seen.has(key)) continue;
+          seen.add(key);
+          queue.push({ lane, active, parent: entry });
+        }
+      }
+    };
+    return endId => {
+      requireValid(lanes.has(endId), `Unknown route end: ${endId}`);
+      if (!found) search();
+      const route = [];
+      for (let entry = found.get(endId); entry; entry = entry.parent) route.push(entry.lane);
+      return route.length ? route.reverse() : null;
+    };
+  }
+
   const scheduledRestrictions = patterns.some(row => row.intervals?.length) ? (ids, type) => {
     const byTransition = new Map();
     let active = [];
@@ -380,5 +418,5 @@ export function createLaneNetwork(map, { resolveCalendar, routing = "lane-count"
     for (let index = 1; index < ids.length; index++) total = legArrival(ids[index - 1], ids[index], end, total, delays, timing);
     return total - elapsed;
   }
-  return { findRoute, routeCost, allowsRoute: (ids, type) => ids.length > 0 && routeState(ids, type) !== null, scheduledRestrictions };
+  return { findRoute, routesFrom, routeCost, allowsRoute: (ids, type) => ids.length > 0 && routeState(ids, type) !== null, scheduledRestrictions };
 }

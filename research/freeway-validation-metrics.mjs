@@ -2,7 +2,8 @@
 // Pure functions on plain series. Nothing here reads data, runs a simulation or fits a number: every threshold is a fixed constant from
 // the spec. Until a G12-D15 holdout registration exists, every result is an in-sample diagnostic (spec §8.1, §8.3 statistics).
 //
-// Every metric returns { value, threshold, status, evidence_class, ...detail }. status is "pass", "fail", "incomplete" or "not_judged".
+// Every metric returns { value, threshold, status, evidence_class, ...detail }. status is "pass", "fail", "incomplete", "not_judged" or
+// "report_only" (VF1, VF2, VF7: limit retired).
 // A missing or zero denominator, a missing side or an undefined spread is "not_judged", never a pass. F0-T13f: a metric is "pass" only
 // when every part of its §8.3 criterion was judged; if the judged parts hold but one part could not be (VF5 without sub-segments, VF6
 // without SUMO's value, VF10 with only some of VF1-VF5 and VF8), the status is "incomplete" and `missing` names the parts.
@@ -38,6 +39,9 @@ const fail = (message) => { throw new Error(message); };
 const finite = (x) => typeof x === "number" && Number.isFinite(x);
 const sum = (xs) => xs.reduce((a, b) => a + b, 0);
 const atMost = (x, limit) => x <= limit + EPSILON;
+// VF1, VF2 and VF7 (flow 15 %, speed 5 km/h) give no verdict since 2026-12-22 (docs/evaluation-policy.md): the error is reported,
+// with whether it exceeds the old limit. "report_only" is not a pass.
+const retired = (value, limit) => ({ status: "report_only", exceeds_retired_limit: !atMost(value, limit) });
 const atLeast = (x, limit) => x >= limit - EPSILON;
 const isPlain = (x) => x !== null && typeof x === "object" && !Array.isArray(x);
 
@@ -85,7 +89,7 @@ export function vf1Flow({ simulated, observed }, options) {
   const { value, n_pairs, n_skipped } = wape("vf1Flow", simulated, observed);
   const threshold = THRESHOLDS.VF1;
   if (value === null) return finish(notJudged(threshold, { n_pairs, n_skipped }), options);
-  return finish({ value, threshold, status: atMost(value, threshold) ? "pass" : "fail", n_pairs, n_skipped }, options);
+  return finish({ value, threshold, ...retired(value, threshold), n_pairs, n_skipped }, options);
 }
 
 /** VF2: flow-weighted MAE of the station speed, sum f |v_sim - v_obs| / sum f with f the observed flow, <= 5 km/h. */
@@ -96,7 +100,7 @@ export function vf2Speed({ observed_flow, observed_speed, simulated_speed }, opt
   if (rows.some(([f]) => f < 0)) fail("vf2Speed: flows must not be negative");
   if (rows.length === 0 || !(weight > 0)) return finish(notJudged(threshold, { n_pairs: rows.length, n_skipped: skipped }), options);
   const value = sum(rows.map(([f, o, s]) => f * Math.abs(s - o))) / weight;
-  return finish({ value, threshold, status: atMost(value, threshold) ? "pass" : "fail", n_pairs: rows.length, n_skipped: skipped }, options);
+  return finish({ value, threshold, ...retired(value, threshold), n_pairs: rows.length, n_skipped: skipped }, options);
 }
 
 /** GEH = sqrt((E - V)^2 / ((E + V) / 2)) for hourly volumes E and V; 0 when both are 0. */
@@ -335,14 +339,15 @@ export function vf7Composition({ classes }, options) {
       (n_pairs > 0 && simulated_total > 0 ? simOnlyClasses : notJudgedClasses).push(name);
       continue;
     }
-    perClass[name] = { value, status: atMost(value, threshold) ? "pass" : "fail", n_pairs, n_skipped };
+    perClass[name] = { value, ...retired(value, threshold), n_pairs, n_skipped };
   }
   const judged = Object.values(perClass);
   const detail = { per_class: perClass, not_judged_classes: notJudgedClasses, sim_only_classes: simOnlyClasses };
   if (judged.length === 0 && simOnlyClasses.length === 0) return finish(notJudged(threshold, detail), options);
   const value = judged.length === 0 ? null : Math.max(...judged.map((c) => c.value));
-  const status = simOnlyClasses.length > 0 ? "fail" : status3(judged.map((c) => c.status));
-  return finish({ value, threshold, status, ...detail }, options);
+  // A simulated class that was never observed has no WAPE at all; that stays a failure.
+  const status = simOnlyClasses.length > 0 ? "fail" : "report_only";
+  return finish({ value, threshold, status, exceeds_retired_limit: judged.some((c) => c.exceeds_retired_limit), ...detail }, options);
 }
 
 /**

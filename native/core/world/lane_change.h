@@ -33,6 +33,10 @@ struct LaneChangeZoneInput {
     std::array<double, 2> target_s_m{};
     bool has_station_pairs = false;
     std::vector<std::array<double, 2>> station_pairs_m;
+    // Driven car's zones only: the lanes the change may run on into after the source and target lanes (the intervals then count
+    // along all of them).
+    bool driven = false;  // a zone of --driven: it looks for who comes from behind on every way into the target lane
+    std::vector<std::string> source_then, target_then;
     std::vector<std::string> allowed_types;
     std::string commitment_policy;
     std::string gap_policy;
@@ -130,6 +134,14 @@ struct CompiledLaneChangeZone {
     double start = 0.0;
     double end = 0.0;
     const Segment* target_segment = nullptr;
+    // Each segment of the target side and where it starts in the target route's stations: the target lane, the pieces the zone
+    // runs on into, and, for --driven's zones, every way into the target lane (negative). Empty: the target lane only.
+    std::vector<std::pair<const Segment*, double>> target_run;
+    // A zone that runs on over more than one piece: the later segments of the source side in the zone's stations, and the
+    // later target lanes. Empty otherwise.
+    std::vector<std::pair<const Segment*, double>> source_run;
+    std::vector<std::string> later_targets;
+    bool driven = false;
     double target_start = 0.0;
     double target_end = 0.0;
 
@@ -284,6 +296,7 @@ public:
     void set_gap_seeking(bool on) noexcept { gap_seeking_ = on; }  // V-18 (closed_loop.freeway.gap_seeking), default off
 
     bool empty() const noexcept { return zones_.empty(); }
+    bool knows(const std::string& id) const { return by_id_.count(id) > 0; }
     bool has_restrictions() const noexcept { return !restrictions_.empty(); }
 
     ActiveRestrictions restrictions_at(int64_t tick) const;
@@ -370,6 +383,7 @@ private:
     bool gap_seeking_ = false;
     std::vector<std::unique_ptr<CompiledLaneChangeZone>> zones_;
     std::unordered_map<std::string, std::vector<const CompiledLaneChangeZone*>> by_source_;
+    std::vector<const CompiledLaneChangeZone*> chains_;  // the zones with a source_run
     std::unordered_map<std::string, const CompiledLaneChangeZone*> by_id_;
     std::vector<RestrictionEntry> restrictions_;
 

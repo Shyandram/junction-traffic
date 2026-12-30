@@ -180,6 +180,7 @@ struct BareJunction::Planner {
     const std::function<std::optional<BareJunctionLeader>(const Agent&, double)>& leader_of;
     BareJunctionDecision decision;
     decltype(standoffs_) standoffs;
+    const std::set<std::pair<std::string, std::string>>& unseen;
 
     // These memo tables only live for the step. Geometry-only lines and strips persist across steps.
     std::map<std::tuple<std::string_view, double, std::string_view, double, double, double>, double> clear_backs;
@@ -423,7 +424,7 @@ struct BareJunction::Planner {
             const auto path = sweep(agent, agent.position, hold_end(*row, *row));
             const auto clear_of = [&](const Row& other) {
                 const auto& body = *other.agent;
-                return &body == &agent || !overlaps(path, sweep(body, body.position, body.position));
+                return &body == &agent || unseen.count({agent.id, body.id}) || !overlaps(path, sweep(body, body.position, body.position));
             };
             if (std::all_of(contenders.begin(), contenders.end(), [&](auto other) { return clear_of(*other); }) &&
                 std::all_of(group.occupants.begin(), group.occupants.end(), clear_of)) released = row;
@@ -443,8 +444,8 @@ struct BareJunction::Planner {
 BareJunctionDecision BareJunction::plan(const Scenario& scenario, const std::vector<Agent>& agents,
     const std::unordered_set<std::string>& closed, const std::function<double(const Agent&)>& braking_for,
     const std::function<std::optional<BareJunctionLeader>(const Agent&, double)>& leader_of,
-    std::vector<WorldEvent>& events) {
-    Planner planner{*this, agents, scenario.dt, braking_for, leader_of, {}, {}, {}, {}};
+    std::vector<WorldEvent>& events, const std::set<std::pair<std::string, std::string>>& unseen) {
+    Planner planner{*this, agents, scenario.dt, braking_for, leader_of, {}, {}, unseen, {}, {}};
     std::unordered_map<std::string_view, std::size_t> indices;
     std::vector<std::pair<std::string, Group>> groups;
     for (const auto& agent : agents) {

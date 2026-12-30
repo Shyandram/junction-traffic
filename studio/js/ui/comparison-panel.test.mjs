@@ -89,3 +89,21 @@ test("switching replays seeks to the same elapsed time despite different start t
   assert.equal(b.time, 36);
   assert.equal(b.playing, false);
 });
+
+test("counts of zero at the start say how they move", async () => {
+  const { clockText } = await import("./comparison-panel.js");
+  assert.match(clockText(0), /開頭.*拖曳下面的時間/);
+  assert.equal(clockText(12), "統計至經過時間 12.0 s");
+});
+
+test("the counts are read where one looks: the whole shared range until a time is played to or dragged to", async () => {
+  const { countingTime } = await import("./comparison-panel.js");
+  const state = { at: null, followed: null };
+  assert.equal(countingTime(state, { viewed: null, syncing: false, end: 30 }), 30);
+  assert.equal(countingTime(state, { viewed: 0, syncing: false, end: 30 }), 30); // a replay just loaded stands at its start
+  assert.equal(countingTime(state, { viewed: 12, syncing: false, end: 30 }), 12); // it was played
+  state.at = 20; // dragged in the panel
+  assert.equal(countingTime(state, { viewed: 12, syncing: false, end: 30 }), 20);
+  assert.equal(countingTime(state, { viewed: 0, syncing: true, end: 30 }), 0); // 查看 took it to the start
+  assert.equal(countingTime(state, { viewed: 40, syncing: true, end: 30 }), 30);
+});

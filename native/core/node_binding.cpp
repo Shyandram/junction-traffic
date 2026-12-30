@@ -240,7 +240,7 @@ Value reaction_value(Env env, bool flag) noexcept {
 }
 
 template <std::size_t Size>
-Value reaction_fields(Env env, const std::pair<const char*, double> (&fields)[Size]) noexcept {
+Value number_fields(Env env, const std::pair<const char*, double> (&fields)[Size]) noexcept {
     Value output;
     if (api().create_object(env, &output) != ok) return nullptr;
     for (const auto& [key, number] : fields) {
@@ -266,7 +266,7 @@ Value JUNCTION_CALL sample_reaction_traits(Env env, CallbackInfo callback) noexc
         if (node.get_value_string_utf8(env, args[1], id.data(), id.size(), &length) != ok) return nullptr;
         id.resize(length);
         const auto traits = junction::world::sample_reaction_traits(static_cast<std::int64_t>(seed), id);
-        return reaction_fields(env, {{"reactionTimeS", traits.reaction_time_s},
+        return number_fields(env, {{"reactionTimeS", traits.reaction_time_s},
             {"brakeJerkMps3", traits.brake_jerk_mps3}, {"predictionHorizonS", traits.prediction_horizon_s},
             {"intrusionSpeedThresholdMps", traits.intrusion_speed_threshold_mps},
             {"sidestepProbability", traits.sidestep_probability}});
@@ -294,7 +294,7 @@ Value JUNCTION_CALL sample_reaction_traits_engine(Env env, CallbackInfo callback
         id.resize(length);
         const auto traits = junction::world::sample_reaction_traits(static_cast<std::int64_t>(seed), id, {},
             junction::world::DrawKeys::Engine);
-        return reaction_fields(env, {{"reactionTimeS", traits.reaction_time_s},
+        return number_fields(env, {{"reactionTimeS", traits.reaction_time_s},
             {"brakeJerkMps3", traits.brake_jerk_mps3}, {"predictionHorizonS", traits.prediction_horizon_s},
             {"intrusionSpeedThresholdMps", traits.intrusion_speed_threshold_mps},
             {"sidestepProbability", traits.sidestep_probability}});
@@ -447,7 +447,7 @@ Value JUNCTION_CALL advance_brake_ramp(Env env, CallbackInfo callback) noexcept 
         return nullptr;
     }
     const auto step = std::apply(junction::world::advance_brake_ramp, values);
-    return reaction_fields(env, {{"brakeMps2", step.brake_mps2}, {"speedMps", step.speed_mps},
+    return number_fields(env, {{"brakeMps2", step.brake_mps2}, {"speedMps", step.speed_mps},
         {"distanceM", step.distance_m}});
 }
 
@@ -520,6 +520,39 @@ Value JUNCTION_CALL sample_compliant_contact(Env env, CallbackInfo callback) noe
         }
     }
     return output;
+}
+
+Value JUNCTION_CALL sample_campbell_contact(Env env, CallbackInfo callback) noexcept {
+    const NodeApi& node = api();
+    std::array<Value, 9> args{};
+    std::size_t argc = args.size();
+    std::array<double, 6> values{};
+    if (node.get_cb_info(env, callback, &argc, args.data(), nullptr, nullptr) != ok || (argc != 6 && argc != 8)) {
+        node.throw_type_error(env, nullptr, "sampleCampbellContact expects six numbers with optional load drop compression and force fraction");
+        return nullptr;
+    }
+    if (!read_numbers(env, args.data(), values, "sampleCampbellContact arguments must be numbers")) return nullptr;
+    const auto [mass, speed, yield_force, crush_stiffness, unloading_stiffness, time] = values;
+    if (!std::isfinite(time) || time < 0) {
+        node.throw_type_error(env, nullptr, "Invalid Campbell contact time");
+        return nullptr;
+    }
+    junction::CampbellMaterial material{yield_force, crush_stiffness, unloading_stiffness};
+    if (argc == 8) {
+        std::array<double, 2> drop{};
+        if (!read_numbers(env, args.data() + values.size(), drop, "Campbell load drop arguments must be numbers")) return nullptr;
+        material.load_drop = junction::CampbellMaterial::LoadDrop{drop[0], drop[1]};
+    }
+    try {
+        const junction::CampbellContact contact(mass, speed, material);
+        const auto state = contact.at(time);
+        return number_fields(env, {{"compression", state.compression}, {"closing", state.closing}, {"force", state.force},
+            {"duration", contact.duration()}, {"peakTime", contact.peak_time()}, {"peakCompression", contact.peak_compression()},
+            {"residualCompression", contact.residual_compression()}});
+    } catch (const std::exception& error) {
+        node.throw_type_error(env, nullptr, error.what());
+        return nullptr;
+    }
 }
 
 Value JUNCTION_CALL find_nearest(Env env, CallbackInfo callback) noexcept {
@@ -2403,6 +2436,7 @@ extern "C" JUNCTION_EXPORT Value JUNCTION_CALL napi_register_module_v1(Env env, 
         export_method(env, exports, "advanceRolloverBody", advance_rollover_body) &&
         export_method(env, exports, "solveContactImpulse", solve_contact) &&
         export_method(env, exports, "sampleCompliantContact", sample_compliant_contact) &&
+        export_method(env, exports, "sampleCampbellContact", sample_campbell_contact) &&
         export_method(env, exports, "solveContactGroup", solve_group) &&
         export_method(env, exports, "solveWheelForces", solve_wheels) &&
         export_method(env, exports, "sweepContact", sweep_contact) &&

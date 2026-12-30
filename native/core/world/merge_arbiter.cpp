@@ -200,12 +200,12 @@ std::vector<Choice> tier_one(const std::vector<Body>& bodies,
 }  // namespace
 
 std::vector<MergeArbitrationZone> compile_merge_arbitration(
-    const std::vector<MergeZoneInput>& zones, const LaneNetwork& network, const std::vector<LaneInput>& lanes) {
-    const auto& shape = *find_corridor_profile("car");
+    const std::vector<MergeZoneInput>& zones, const LaneNetwork& network, const std::vector<LaneInput>& lanes,
+    const VehicleProfile& shape) {
     const double half = shape.length_m / 2.0;
     std::vector<MergeArbitrationZone> compiled;
     for (const auto& zone : zones) {
-        MergeArbitrationZone entry{zone, {}};
+        MergeArbitrationZone entry{zone, {}, shape};
         std::map<std::string, Route> routes;
         for (const auto& approach : zone.approach_lane_ids) {
             routes.emplace(approach, network.build_route({approach, zone.target_lane_id}));
@@ -253,12 +253,12 @@ std::unordered_map<std::string, double> MergeArbiter::caps(
     int64_t tick, const Verify& verify) {
     members_.clear();
     std::unordered_map<std::string, double> result;
-    const auto& shape = *find_corridor_profile("car");
-    const double half = shape.length_m / 2.0;
     std::unordered_map<std::string, const Agent*> by_id;
     for (const auto& agent : agents) by_id.emplace(agent.id, &agent);
     for (const auto& config : zones) {
         const auto& zone = config.zone;
+        const auto& shape = config.car;
+        const double half = shape.length_m / 2.0;
         auto& locks = locks_[zone.target_lane_id];
         const auto cleared = [&](const std::string& id) {
             const auto found = by_id.find(id);

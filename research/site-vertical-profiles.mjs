@@ -1,15 +1,25 @@
 import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
 import { indexIds, isId, isRecord, requireValid } from "./road-map.mjs";
 
+// Places whose roads have a height record of their own, by the sha256 of their snapshot. Whoever plans the place gets it unasked
+// (package, preview, drawn land, measurements), so that all have the same heights.
+const PLACE_PROFILES = {};
+export const verticalProfilesPath = snapshotSha256 => PLACE_PROFILES[snapshotSha256] && // from the project's root
+  `research/fixtures/${PLACE_PROFILES[snapshotSha256]}/vertical-profiles.json`;
+export const placeVerticalProfiles = snapshotSha256 => PLACE_PROFILES[snapshotSha256] &&
+  readFileSync(new URL(`../${verticalProfilesPath(snapshotSha256)}`, import.meta.url));
+
+// origin: that of the selection a record was asked for with. A place's own holds for every selection: its heights go by node.
 export function parseSiteVerticalProfiles(bytes, snapshotSha256, origin) {
   const data = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
   requireValid(isRecord(data) && data.schema_version === "site-vertical-profiles-v1" &&
     data.snapshot_sha256 === snapshotSha256, "Vertical profile record does not match the OSM snapshot");
-  requireValid(isRecord(data.origin) && ["lat", "lon", "elevation_m"].every(key => data.origin[key] === origin[key]),
+  requireValid(isRecord(data.origin) && ["lat", "lon", "elevation_m"].every(key => !origin || data.origin[key] === origin[key]),
     "Vertical profile record does not match the selection origin");
   const sources = indexIds(data.sources, "vertical profile source");
   for (const source of data.sources) {
-    requireValid(isId(source.reference) && ["survey", "design", "synthetic"].includes(source.basis) &&
+    requireValid(isId(source.reference) && ["survey", "design", "terrain-model", "synthetic"].includes(source.basis) &&
       (source.basis === "synthetic" || /^https:\/\/[^\s]+$/.test(source.url ?? "")),
     `Invalid vertical profile evidence for ${source.id}`);
   }

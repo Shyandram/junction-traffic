@@ -1,5 +1,6 @@
 #include "world/behaviour/yellow_decision.h"
 
+#include "longitudinal.h"
 #include "world/behaviour/normal.h"
 #include "world/engine_streams.h"
 #include "world/profile.h"
@@ -66,7 +67,12 @@ std::shared_ptr<const YellowDecisionConfig> YellowDecisionConfig::parse(yyjson_v
     check_keys(value, {"model", "seed", "critical_time_s", "by_type", "provenance", "emit_stops"}, "block");
     auto out = std::make_shared<YellowDecisionConfig>();
     yyjson_val* model = yyjson_obj_get(value, "model");
-    if (!model || !yyjson_is_str(model) || text(model) != "critical-time-v1") fail("model must be critical-time-v1");
+    if (model && yyjson_is_str(model) && text(model) == "cannot-stop-goes-v1") {
+        check_keys(value, {"model"}, "cannot-stop-goes-v1");
+        out->cannot_stop_goes = true;
+        return out;
+    }
+    if (!model || !yyjson_is_str(model) || text(model) != "critical-time-v1") fail("model must be critical-time-v1 or cannot-stop-goes-v1");
     yyjson_val* seed = yyjson_obj_get(value, "seed");
     if (!seed || !(yyjson_is_sint(seed) || yyjson_is_uint(seed)) || (yyjson_is_uint(seed) && yyjson_get_uint(seed) > 9007199254740991ULL) ||
         (yyjson_is_sint(seed) && std::llabs(yyjson_get_sint(seed)) > 9007199254740991LL)) {
@@ -104,8 +110,13 @@ double YellowDecisionConfig::critical_time(std::string_view id, std::string_view
     return dist.mean_s + dist.sd_s * ppnd16(engine_uniform(seed, kPurpose, id));
 }
 
+bool cannot_stop(double distance, double speed, double capability, double dt) noexcept {
+    return std::max(0.0, speed - capability * dt) > stationary_safe_speed(distance, capability, dt, kTolerance) + kTolerance;
+}
+
 void YellowState::reset() {
     commits_.clear();
+    went_.clear();
     previous_.clear();
 }
 
@@ -155,6 +166,53 @@ void YellowState::observe(const Scenario& scenario, const std::vector<Agent>& ag
             }
         }
         for (auto it = commits_.begin(); it != commits_.end();) it = present.count(it->first) ? std::next(it) : commits_.erase(it);
+    }
+
+    if (config.cannot_stop_goes) {
+        std::unordered_set<std::string> went;
+        // The next signalled line of `route`, judged as gate_ahead judges it there; the event once per vehicle, movement and yellow.
+        const auto judge = [&](const Agent& agent, const Route& route, double front, double speed, double braking) {
+            for (const auto& tr : route.transitions) {
+                if (tr.entry + kTolerance < front || tr.movement_id.empty()) continue;
+                const auto permit = scenario.permit_by_movement.find(tr.movement_id);
+                if (permit == scenario.permit_by_movement.end()) continue;
+                const std::string& group = scenario.permits[permit->second].signal_group_id;
+                if (group.empty() || state_of(group) != "yellow") return;
+                const double distance = std::max(0.0, tr.entry - front);
+                const std::string key = agent.id + '\n' + tr.movement_id;
+                const bool written = went_.count(key) || went.count(key);
+                if (!written && !cannot_stop(distance, speed, braking, scenario.dt)) return;
+                went.insert(key);
+                if (written) return;
+                WorldEvent ev;
+                ev.type = "yellow_decision";
+                ev.agent_id = agent.id;
+                ev.agent_type = agent.type;
+                ev.movement_id = tr.movement_id;
+                ev.signal_group_id = group;
+                ev.signal_state = "yellow";
+                ev.compliance_decision = "pass";
+                ev.reason = "not_stoppable";
+                ev.has_yellow = true;
+                ev.yd_speed_mps = speed;
+                ev.yd_distance_m = distance;
+                ev.yd_stop_distance_m = braking_distance(speed, braking, scenario.dt);
+                ev.yd_ttl_s = distance / speed;
+                events.push_back(std::move(ev));
+                return;
+            }
+        };
+        for (const auto& agent : agents) {
+            const double half = agent.profile.length_m / 2, braking = capability(agent);
+            judge(agent, agent.route, agent.position + half, agent.speed, braking);
+            if (!agent.has_lane_change) continue;
+            // the line it is changing toward, at the front, speed and capability it has on that path (as the motion judges it, C-R25a, C-R25b)
+            const double ratio = agent.lane_change.zone->ratio_at(agent.position - agent.lane_change.source_offset);
+            judge(agent, agent.lane_change.route, LaneChangeSystem::target_position(agent.lane_change, agent.position) + half,
+                agent.speed * ratio, braking * ratio);
+        }
+        went_ = std::move(went);
+        return;
     }
 
     // Decide at an onset: the first step in which the group of a vehicle's next movement shows yellow after a step that did not.

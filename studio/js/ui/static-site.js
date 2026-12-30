@@ -9,7 +9,7 @@ export const JS_ENGINE_NOTE = "早期 JavaScript 引擎（已凍結）：在瀏�
 // The 怎麼用 steps of the static site: only what works there. The clips below them show the local Studio.
 export const STATIC_HOWTO_STEPS = Object.freeze([
   ["選場景", "按「開啟範例場景」挑一個 JavaScript 沙盒場景或 C++ 核心預錄重播。"],
-  ["看模擬", "按 ▶ 播放。拖曳移動畫面、滾輪縮放，點一台車可在右側「檢查器」看它的速度與位置。"],
+  ["看模擬", "按 ▶ 播放。拖曳移動畫面、滾輪縮放，點一台車，旁邊的小卡片會顯示它的速度與位置。"],
   ["回頭看", "預錄重播可以拖時間軸回到任何一刻；時間軸上的小菱形是碰撞、閃車等事件，點一下跳過去。有碰撞的預錄可按「力學與感測圖」。"],
   ["改參數", "只有 JavaScript 沙盒能在網站上改參數（按「先設定」），它是早期引擎，結果和 C++ 核心不同。預錄不能改參數重跑。"],
   ["自己畫", `自己畫路、框選地圖、用真實地點建立場景和做實驗，${STATIC_REASON}。下面的短片示範本機版的操作。`],

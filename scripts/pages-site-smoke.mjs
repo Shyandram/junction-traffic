@@ -1,13 +1,13 @@
 #!/usr/bin/env node
-// Browser check of the built Pages site (node scripts/build-pages.mjs --out <dir> --replays <dir>): serves it from a plain HTTP server,
+// Browser check of the built Pages site (node scripts/build-pages.mjs --out <dir> [--replays <dir>]): serves it from a plain HTTP server,
 // drives headless Chromium over CDP, and checks that a visitor can go from the landing page into the static Studio, run a JavaScript
 // sandbox scene, open C++ core recordings (one with a collision and its mechanics charts) and open the example map, with
 //   - no console error and no exception,
 //   - no request to /studio-api or /core, and none blocked by the page's own guard (window.__junctionStaticBlocked),
 //   - no request to any host but the one serving the site.
-// Usage: node scripts/pages-site-smoke.mjs --site <dir> [--port 4961] [--shots <dir>] [chrome executable]
+// With --sandbox-only the site must omit recordings. The default still requires both recording checks.
+// Usage: node scripts/pages-site-smoke.mjs --site <dir> [--sandbox-only] [--port 4961] [--shots <dir>] [chrome executable]
 import assert from "node:assert/strict";
-import { spawn } from "node:child_process";
 import { once } from "node:events";
 import { existsSync } from "node:fs";
 import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
@@ -16,9 +16,12 @@ import { join, resolve } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { parseArgs } from "node:util";
 
-const { values: args, positionals } = parseArgs({ allowPositionals: true, options: { site: { type: "string" }, port: { type: "string", default: "4961" }, shots: { type: "string" } } });
-assert.ok(args.site, "usage: node scripts/pages-site-smoke.mjs --site <dir> [--port 4961] [--shots <dir>] [chrome executable]");
+import { spawnGuarded, stopGuarded } from "./guarded-spawn.mjs";
+
+const { values: args, positionals } = parseArgs({ allowPositionals: true, options: { site: { type: "string" }, port: { type: "string", default: "4961" }, shots: { type: "string" }, "sandbox-only": { type: "boolean" } } });
+assert.ok(args.site, "usage: node scripts/pages-site-smoke.mjs --site <dir> [--sandbox-only] [--port 4961] [--shots <dir>] [chrome executable]");
 const site = resolve(args.site);
+const sandboxOnly = args["sandbox-only"] ?? false;
 const port = Number(args.port);
 const origin = `http://127.0.0.1:${port}`;
 if (args.shots) await mkdir(resolve(args.shots), { recursive: true });
@@ -37,6 +40,7 @@ async function findChrome() {
 const children = [];
 const consoleErrors = [], exceptions = [], requests = [], badResponses = [];
 let socket, commandId = 0;
+const serverCall = url => /\/studio-api\/|\/core(?:\/|$)/u.test(new URL(url).pathname);
 const pending = new Map();
 const send = (method, params = {}) => new Promise((resolveCommand, reject) => {
   const id = ++commandId;
@@ -78,16 +82,58 @@ async function navigate(url, ready) {
 const results = [];
 const step = (name, detail = {}) => { results.push({ name, ...detail }); console.log(`ok  ${name}${Object.keys(detail).length ? ` ${JSON.stringify(detail)}` : ""}`); };
 
+async function checkRecordings() {
+  // 4. A recording without a collision: full replay with timeline and inspector.
+  async function openRecordingFromHome(id) {
+    await click("#homeButton");
+    await until(() => evaluate(() => !document.querySelector("#homeStart").hidden && document.querySelectorAll("#homeRecordings button").length > 0), "start page");
+    await evaluate(id => document.querySelector(`#homeRecordings button[data-recording="${id}"]`).click(), id);
+    await until(() => evaluate(() => document.querySelector("#sourceKind").textContent === "C++ 預錄" && !document.querySelector("#loadProgress").textContent.includes("讀取中")), `${id} loaded`);
+    await until(() => evaluate(() => /\d+ 幀/u.test(document.querySelector("#loadProgress").textContent)), `${id} frames`);
+  }
+  await openRecordingFromHome("signal-junction-mixed");
+  const recordingNote = await text(".static-note");
+  assert.match(recordingNote, /C\+\+ 核心預錄（不能改參數重跑）/u);
+  assert.match(await text("#sourceName"), /C\+\+ 核心預錄（不能改參數重跑）/u);
+  const r0 = await text("#timeLabel");
+  await until(async () => (await text("#timeLabel")) !== r0, "recording plays", 20_000);
+  await click('[data-camera="top"]');
+  const events = await evaluate(() => document.querySelectorAll("#eventList li").length);
+  await delay(1500);
+  await shot("4-recording-junction.png");
+  step("a C++ recording opens with timeline, camera modes and events", { events });
+
+  // 5. A recording with a collision, and its mechanics charts.
+  await openRecordingFromHome("pedestrian-collision");
+  // Wait until the button can actually be pressed: it un-hides as soon as the recording is chosen, before its toolbar is laid out.
+  await until(() => evaluate(() => { const b = document.querySelector("#mechanicsButton"); return Boolean(b && !b.hidden && !b.disabled && b.getClientRects().length); }), "mechanics button");
+  await click("#mechanicsButton");
+  await until(() => evaluate(() => !document.querySelector("#mechanicsCharts").hidden && document.querySelectorAll("#mechanicsCharts svg").length > 0), "mechanics charts", 40_000);
+  const mechanics = await evaluate(() => ({ svgs: document.querySelectorAll("#mechanicsCharts svg").length, contact: document.querySelector(".mech-contact")?.textContent ?? "",
+    people: document.querySelector("#mechanicsCharts")?.textContent.includes("行人") }));
+  assert.ok(mechanics.svgs >= 3, JSON.stringify(mechanics));
+  assert.match(mechanics.contact, /第 1 次/u);
+  await shot("5-mechanics.png");
+  await click("#mechanicsCharts .exr-close");
+  // Jump to the impact from the event list: the camera frames it.
+  await evaluate(() => [...document.querySelectorAll("#eventList .event-row")].find(item => item.textContent.includes("撞"))?.click());
+  await delay(2500);
+  await shot("5b-collision-3d.png");
+  step("a collision recording opens its mechanics charts", mechanics);
+}
+
 let python, browser, profile;
 try {
-  python = spawn("python3", ["-m", "http.server", String(port), "--bind", "127.0.0.1", "--directory", site], { stdio: "ignore" });
+  python = spawnGuarded("python3", ["-m", "http.server", String(port), "--bind", "127.0.0.1", "--directory", site], { stdio: "ignore" });
   children.push(python);
   await until(() => fetch(`${origin}/`).then(response => response.ok, () => false), "site server");
-  const recordings = await fetch(`${origin}/studio/replays/index.json`).then(response => (response.ok ? response.json() : { replays: [] }));
+  const index = await fetch(`${origin}/studio/replays/index.json`);
+  assert.equal(index.status, sandboxOnly ? 404 : 200, sandboxOnly ? "unexpected recording index" : "recording index missing (use --sandbox-only for a build without replays)");
+  const recordings = sandboxOnly ? { replays: [] } : await index.json();
 
   profile = await mkdtemp(join(tmpdir(), "pages-smoke-"));
   const chrome = await findChrome();
-  browser = spawn(chrome, ["--headless=new", "--no-first-run", "--disable-background-networking", "--disable-sync", "--disable-default-apps", "--disable-extensions",
+  browser = spawnGuarded(chrome, ["--headless=new", "--no-first-run", "--disable-background-networking", "--disable-sync", "--disable-default-apps", "--disable-extensions",
     "--disable-component-update", "--no-proxy-server", "--password-store=basic", "--use-mock-keychain", "--no-sandbox",
     // Any host but the site's own does not resolve: a third-party request would fail loudly and be listed.
     "--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1", "--remote-debugging-address=127.0.0.1", "--remote-debugging-port=0",
@@ -163,7 +209,7 @@ try {
   step("landing page links into the static Studio", { recordings: recordings.replays.length });
 
   // 2. The start page: what is offered, what is explained.
-  await until(() => evaluate(() => document.querySelectorAll("#homeRecordings button").length > 0), "recordings listed on the start page");
+  if (!sandboxOnly) await until(() => evaluate(() => document.querySelectorAll("#homeRecordings button").length > 0), "recordings listed on the start page");
   const home = await evaluate(() => ({
     status: document.querySelector("#serverStatus").textContent,
     banner: document.querySelector(".static-banner")?.textContent ?? "",
@@ -193,7 +239,7 @@ try {
   assert.ok(howto.postersLoaded, JSON.stringify(howto));
   assert.match(howto.stepsText, /需在本機執行 Studio/u);
   await shot("2-home.png");
-  step("start page explains the static site and lists the recordings", { status: home.status });
+  step("start page explains the static site", { status: home.status, recordings: home.recordings });
 
   // 3. A JavaScript sandbox scene runs live.
   await click("#openSceneLibrary");
@@ -214,46 +260,10 @@ try {
   await shot("3-sandbox.png");
   step("JavaScript sandbox runs in the browser", { from: t0, to: t1 });
 
-  // 4. A recording without a collision: full replay with timeline and inspector.
-  async function openRecordingFromHome(id) {
-    await click("#homeButton");
-    await until(() => evaluate(() => !document.querySelector("#homeStart").hidden && document.querySelectorAll("#homeRecordings button").length > 0), "start page");
-    await evaluate(id => document.querySelector(`#homeRecordings button[data-recording="${id}"]`).click(), id);
-    await until(() => evaluate(() => document.querySelector("#sourceKind").textContent === "C++ 預錄" && !document.querySelector("#loadProgress").textContent.includes("讀取中")), `${id} loaded`);
-    await until(() => evaluate(() => /\d+ 幀/u.test(document.querySelector("#loadProgress").textContent)), `${id} frames`);
-  }
-  await openRecordingFromHome("signal-junction-mixed");
-  const recordingNote = await text(".static-note");
-  assert.match(recordingNote, /C\+\+ 核心預錄（不能改參數重跑）/u);
-  assert.match(await text("#sourceName"), /C\+\+ 核心預錄（不能改參數重跑）/u);
-  const r0 = await text("#timeLabel");
-  await until(async () => (await text("#timeLabel")) !== r0, "recording plays", 20_000);
-  await click('[data-camera="top"]');
-  await click('[data-open-drawer="inspectorPanel"]').catch(() => {});
-  const events = await evaluate(() => document.querySelectorAll("#eventList li").length);
-  await delay(1500);
-  await shot("4-recording-junction.png");
-  step("a C++ recording opens with timeline, camera modes and events", { events });
-
-  // 5. A recording with a collision, and its mechanics charts.
-  await openRecordingFromHome("pedestrian-collision");
-  // Wait until the button can actually be pressed: it un-hides as soon as the recording is chosen, before its toolbar is laid out.
-  await until(() => evaluate(() => { const b = document.querySelector("#mechanicsButton"); return Boolean(b && !b.hidden && !b.disabled && b.getClientRects().length); }), "mechanics button");
-  await click("#mechanicsButton");
-  await until(() => evaluate(() => !document.querySelector("#mechanicsCharts").hidden && document.querySelectorAll("#mechanicsCharts svg").length > 0), "mechanics charts", 40_000);
-  const mechanics = await evaluate(() => ({ svgs: document.querySelectorAll("#mechanicsCharts svg").length, contact: document.querySelector(".mech-contact")?.textContent ?? "",
-    people: document.querySelector("#mechanicsCharts")?.textContent.includes("行人") }));
-  assert.ok(mechanics.svgs >= 3, JSON.stringify(mechanics));
-  assert.match(mechanics.contact, /第 1 次/u);
-  await shot("5-mechanics.png");
-  await click("#mechanicsCharts .exr-close");
-  // Jump to the impact from the event list: the camera frames it.
-  await evaluate(() => [...document.querySelectorAll("#eventList .event-row")].find(item => item.textContent.includes("撞"))?.click());
-  await delay(2500);
-  await shot("5b-collision-3d.png");
-  step("a collision recording opens its mechanics charts", mechanics);
+  if (!sandboxOnly) await checkRecordings();
 
   // 6. The example map (the only map): no tiles, no place search, recordings listed beside the sandbox scenes.
+  await click('[data-tool="place"]');
   await click("#mapMode");
   await until(() => evaluate(() => !document.querySelector("#mapHome").hidden && document.querySelectorAll("#mapHome .map-list-items button").length > 0), "example map");
   const atlas = await evaluate(() => ({ items: document.querySelectorAll("#mapHome .map-list-items button").length, mode: document.querySelector("#mapHome").dataset.mode,
@@ -264,11 +274,11 @@ try {
   assert.ok(atlas.items >= recordings.replays.length + 4, JSON.stringify(atlas));
   await delay(800);
   await shot("6-example-map.png");
-  step("example map lists sandbox scenes and recordings without tiles", atlas);
+  step("example map lists the available scenes without tiles", atlas);
 
   // 7. Nothing left the site, nothing failed.
   const blocked = await evaluate(() => globalThis.__junctionStaticBlocked ?? null);
-  const serverCalls = requests.filter(url => /\/studio-api\/|\/core(?:\/|$)/u.test(new URL(url).pathname));
+  const serverCalls = requests.filter(serverCall);
   const foreign = requests.filter(url => ["http:", "https:", "ws:", "wss:"].includes(new URL(url).protocol) && new URL(url).origin !== origin);
   assert.deepEqual(serverCalls, [], "requests to the Studio server");
   assert.deepEqual(blocked, [], "requests the page's own guard had to block");
@@ -280,11 +290,11 @@ try {
   console.log(JSON.stringify({ ok: true, requests: requests.length, steps: results.length }));
 } catch (error) {
   console.error(error.stack ?? error);
-  console.error(JSON.stringify({ consoleErrors, exceptions, badResponses, serverCalls: requests.filter(url => /studio-api|\/core/u.test(url)) }));
+  console.error(JSON.stringify({ consoleErrors, exceptions, badResponses, serverCalls: requests.filter(serverCall) }));
   if (args.shots && socket?.readyState === 1) await shot("failure.png").catch(() => {});
   process.exitCode = 1;
 } finally {
   socket?.close();
-  for (const child of children) child.kill();
+  for (const child of children) stopGuarded(child);
   if (profile) await rm(profile, { recursive: true, force: true });
 }

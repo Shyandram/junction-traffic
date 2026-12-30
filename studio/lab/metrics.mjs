@@ -2,6 +2,7 @@
 import { createReadStream } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { createInterface } from "node:readline";
+import { createAccidentLog } from "../js/accident-accounting.js";
 
 export const IDENTITY_KEYS = ["condition", "variant", "capacity", "mode", "case", "id", "name"];
 export const MAX_METRICS = 5000;
@@ -124,11 +125,15 @@ export async function replayMetrics(path, { onSkipped } = {}) {
   let lastNs = null;
   let frames = 0;
   let skipped = 0;
+  // What became of the vehicles, counted as the Studio's replay results count it.
+  let log = createAccidentLog(), logged = false;
+  const asked = new Set(), spawned = new Set(), left = new Set();
   const lines = createInterface({ input: createReadStream(path, { encoding: "utf8" }), crlfDelay: Infinity });
   for await (const line of lines) {
     if (!line.trim()) continue;
     let row;
     try { row = JSON.parse(line); } catch { skipped++; continue; }
+    if (isPlainObject(row) && row.type === "scene" && row.manifest?.step_ns > 0) log = createAccidentLog({ stepS: row.manifest.step_ns / 1e9 });
     if (!isPlainObject(row) || row.type !== "frame" || !isPlainObject(row.observation)) continue;
     frames++;
     const { agents, time_ns: ns } = row.observation;
@@ -141,6 +146,13 @@ export async function replayMetrics(path, { onSkipped } = {}) {
     for (const event of Array.isArray(row.events) ? row.events : []) {
       const type = isPlainObject(event) && typeof event.type === "string" ? event.type : "unknown";
       events.set(type, (events.get(type) ?? 0) + 1);
+      if (type === "arrival_requested") asked.add(event.agent_id);
+      else if (type === "spawn") spawned.add(event.agent_id);
+      else if (type === "despawn" && event.reason === "route_completed") left.add(event.agent_id);
+    }
+    if (Number.isFinite(row.observation.tick)) {
+      logged = true;
+      log.observe({ observation: { ...row.observation, agents: list }, events: (Array.isArray(row.events) ? row.events : []).filter(isPlainObject) });
     }
   }
   if (skipped) onSkipped?.(skipped);
@@ -155,6 +167,13 @@ export async function replayMetrics(path, { onSkipped } = {}) {
     ...sorted(byType).map(([type, n]) => row(`agents.seen.${type}`, n)),
     row("agents.final", finalAgents),
   ];
+  // only a recording that numbers its steps says enough for these
+  if (logged) {
+    const flow = log.result();
+    out.push(row("flow.finished", [...left].filter(id => seenType.has(id) && seenType.get(id) !== "pedestrian").length),
+      ...(asked.size ? [row("flow.not_entered", [...asked].filter(id => !spawned.has(id)).length)] : []),
+      row("flow.stuck_at_end", flow.stuck_at_end), row("flow.incidents", flow.with_accidents.incidents));
+  }
   if (firstNs !== null) out.push(row("duration_s", (lastNs - firstNs) / 1e9, "s"));
   return out;
 }

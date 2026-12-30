@@ -180,6 +180,7 @@ int find_nearest_interval(const double* intervals, std::size_t count, const Inte
 void RoadOccupancyIndex::reset() noexcept {
     step_start_sizes_.clear();
     step_start_readers_.clear();
+    unseen_.clear();
     for (auto& row : segments_) row.second.clear();
     owner_labels_.clear();
 }
@@ -256,6 +257,13 @@ RoadRouteNearest RoadOccupancyIndex::nearest_route(const double* sections, std::
         std::size_t credit_count, double owner, double front, double gap, double tolerance,
         const double* ignored_owners, std::size_t ignored_count) const noexcept {
     RoadRouteNearest result{-1, -1, std::numeric_limits<double>::infinity()};
+    std::vector<double> both;
+    if (const auto found = unseen_.find(owner); found != unseen_.end()) {
+        both = found->second;
+        both.insert(both.end(), ignored_owners, ignored_owners + ignored_count);
+        ignored_owners = both.data();
+        ignored_count = both.size();
+    }
     for (std::size_t index = 0; index < count; ++index) {
         const double* section = sections + index * road_query_stride;
         const auto segment = static_cast<std::size_t>(section[query_segment]);
@@ -366,6 +374,8 @@ void RoadOccupancyIndex::advance_centered_batch(const double* parts, const doubl
         const double horizon = free_speed * step + free_speed * free_speed / (2 * job[PreferredBraking]);
         const double following = headway == 0 ? horizon : horizon + free_speed * (headway - step);
         const double* current = part_at(index_at(job[Position]));
+        const auto found_unseen = unseen_.find(job[Owner]);
+        const auto* unseen = found_unseen == unseen_.end() ? nullptr : &found_unseen->second;
         const auto clearance = [&](double start, double distance, const std::vector<double>* credited, bool following_lane,
                 bool detached_credits = false) {
             RoadRouteNearest result{-1, -1, infinity};
@@ -379,7 +389,8 @@ void RoadOccupancyIndex::advance_centered_batch(const double* parts, const doubl
                 const int nearest = nearest_interval(rows.data(), rows.size() / interval_stride,
                     {job[Owner], part[Offset], start, job[Gap], tolerance, lateral ? -job[HalfWidth] : absent,
                         lateral ? job[HalfWidth] : absent, lateral ? current[LateralClearance] : 0, 0, part[VisibleLimit]}, result.room,
-                    credited ? credited->data() : nullptr, credited ? credited->size() : 0, interval_stride, detached_credits, &result.raw);
+                    credited ? credited->data() : nullptr, credited ? credited->size() : 0, interval_stride, detached_credits, &result.raw,
+                    unseen ? unseen->data() : nullptr, unseen ? unseen->size() : 0);
                 if (nearest < 0) continue;
                 result.section_index = static_cast<int>(section);
                 result.interval_index = nearest;

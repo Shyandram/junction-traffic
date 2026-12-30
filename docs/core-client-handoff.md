@@ -26,9 +26,9 @@ node research/corridor-cli.mjs .\demo-stop\stop-and-yield\manifest.json
 - 交互放行沿用 `junction_pass`，新增 `control_mode: "congestion_alternation"`，等候中的代理可有 `wait_reason: "junction_alternation"`。 [T 字路口對照](traffic-controls-and-compliance.md#壅塞時交互放行)
 - OpenDRIVE 推導的 `scene.map.lane_change_zones` 可帶 `source_road_marking`。用 `zone_id` 對應 `lane_change_*` 事件，並以 `source_s_m` 和 `target_s_m` 各自定位兩車道上的許可端點。 [道路標線匯入](map-import.md#由-opendrive-標線生成換道區段)
 - Lanelet2 匯入沿用換道事件和定位欄位。`source_road_marking` 內的 `format: "lanelet2"`、`way_id` 及 `boundary_reversed` 可對回共用標線及其原始點序。 [Lanelet2 匯入](map-import.md#由-lanelet2-共用邊界生成換道區段)
-- 施工標線排程在 `scene.map.lane_change_restrictions`，當步生效 ID 在 `active_lane_change_restriction_ids`。`lane_change_restriction_activated` 和 `lane_change_restriction_released` 提供 `restriction_id` 與 `zone_id`。受限制的換道提案可由 `reason: "temporary_marking"` 和 `restriction_ids` 顯示。 [施工標線對照](corridor-strategic-lane-change.md#臨時施工標線)
+- 施工標線排程在 `scene.map.lane_change_restrictions`，當步生效 ID 在 `active_lane_change_restriction_ids`。`lane_change_restriction_activated` 和 `lane_change_restriction_released` 提供 `restriction_id` 與 `zone_id`。受限制的換道提案可由 `reason: "temporary_marking"` 和 `restriction_ids` 顯示。 施工標線對照（公開版未附）
 
-介面需要新增欄位時，可在下方留下需要呈現的狀態、可重現的場景和影格或事件時間。我會在核心實作並以相同套件驗證。 [場景欄位](scenario-step-v0.md#stop-與讓行)
+介面需要新增欄位時，可在下方留下需要呈現的狀態、可重現的場景和影格或事件時間。我會在核心實作並以相同套件驗證。 場景欄位（公開版未附）
 
 ## Studio 即時事件
 

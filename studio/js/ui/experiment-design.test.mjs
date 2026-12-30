@@ -226,3 +226,10 @@ test("formFromDesign fills the form from a design, and buildDesign gives the des
   const fixed = formFromDesign(custom, { ...design, vary: [], fixed: { "corner.c": 8 } }, {});
   assert.equal(buildDesign(custom, fixed).design.fixed["corner.c"], 8);
 });
+
+test("the site experiment's map files are the ones kept under 進階", async () => {
+  const { isFileParam } = await import("./experiment-design.js");
+  const { listTargets } = await import("../../lab/targets.mjs");
+  const site = listTargets().find(target => target.id === "package-site");
+  assert.deepEqual(site.parameters.filter(isFileParam).map(param => param.key), ["osm", "sourceRecord", "crossSections", "verticalProfiles", "walkSource"]);
+});

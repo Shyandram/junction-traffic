@@ -146,6 +146,14 @@ test("atlas: an interchange type nothing can run gets no 開始模擬 button and
   assert.deepEqual(exampleSheet({ id: "junction", group: "道路與號誌", label: "路口", sandbox: true }).actions.map(action => action.id), ["open", "configure"]);
 });
 
+test("atlas: only the static sandbox runs in the browser, recordings stay read-only", () => {
+  const sandbox = { id: "junction", label: "路口", sandbox: true };
+  const type = staticSite => exampleSheet(sandbox, { staticSite }).lines.find(([name]) => name === "類型")[1];
+  assert.match(type(false), /本機 C\+\+ 核心/);
+  assert.match(type(true), /JavaScript.*瀏覽器/);
+  assert.deepEqual(exampleSheet({ kind: "recording" }, { staticSite: true }).actions.map(a => a.label), ["開啟重播"]);
+});
+
 test("atlas: the first fit lands inside the area right of the list panel and below the bar, centred in it", () => {
   const { bounds } = layoutAtlas(catalogItems());
   const stage = { left: 0, top: 0, right: 1440, bottom: 940 };

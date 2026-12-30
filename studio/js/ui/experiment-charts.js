@@ -50,12 +50,12 @@ export function diffBarsSvg({ rows, metric, baselineLabel = "", width = 640 }) {
   const xAt = value => DIFF.left + (value - lo) / (hi - lo) * plotW;
   const ticks = niceTicks(lo, hi);
   const bottom = DIFF.top + Math.max(1, shown.length) * ROW;
-  const out = [svgOpen(width, height, `${metric.name} 與 ${baselineLabel} 的配對差值`)];
+  const out = [svgOpen(width, height, `${metric.label ?? metric.name} 與 ${baselineLabel} 的配對差值`)];
   out.push(`<g class="grid">${ticks.map(v => `<line x1="${round(xAt(v))}" y1="${DIFF.top}" x2="${round(xAt(v))}" y2="${bottom}"/>`).join("")}</g>`);
   out.push(`<g class="axis"><line x1="${DIFF.left}" y1="${bottom}" x2="${width - DIFF.right}" y2="${bottom}"/></g>`);
   out.push(`<g class="ticks">${ticks.map(v => `<text x="${round(xAt(v))}" y="${bottom + 16}" text-anchor="middle">${esc(formatNumber(v))}</text>`).join("")}</g>`);
   out.push(`<line class="zero" style="stroke:var(--faint)" stroke-width="1.5" x1="${round(xAt(0))}" y1="${DIFF.top}" x2="${round(xAt(0))}" y2="${bottom}"/>`);
-  out.push(`<text class="axis-title" x="${round(DIFF.left + plotW / 2)}" y="${height - 10}" text-anchor="middle">${esc(`差值（${metric.name}，${unitOf(metric)}）：各點 − ${baselineLabel}`)}</text>`);
+  out.push(`<text class="axis-title" x="${round(DIFF.left + plotW / 2)}" y="${height - 10}" text-anchor="middle">${esc(`差值（${metric.label ?? metric.name}，${unitOf(metric)}）：各點 − ${baselineLabel}`)}</text>`);
   shown.forEach((row, index) => {
     const mid = DIFF.top + index * ROW + ROW / 2;
     const x0 = xAt(0);
@@ -101,11 +101,11 @@ export function distributionSvg({ groups, metric, width = 640, height = 320 }) {
   const yAt = value => DIST.top + plotH - (value - lo) / (hi - lo) * plotH;
   const slot = plotW / Math.max(1, kept.length);
   const yTicks = niceTicks(lo, hi);
-  const out = [svgOpen(width, height, `${metric.name} 各設計點的分布`)];
+  const out = [svgOpen(width, height, `${metric.label ?? metric.name} 各設計點的分布`)];
   out.push(`<g class="grid">${yTicks.map(v => `<line x1="${DIST.left}" y1="${round(yAt(v))}" x2="${width - DIST.right}" y2="${round(yAt(v))}"/>`).join("")}</g>`);
   out.push(`<g class="axis"><line x1="${DIST.left}" y1="${DIST.top}" x2="${DIST.left}" y2="${DIST.top + plotH}"/><line x1="${DIST.left}" y1="${DIST.top + plotH}" x2="${width - DIST.right}" y2="${DIST.top + plotH}"/></g>`);
   out.push(`<g class="ticks">${yTicks.map(v => `<text x="${DIST.left - 6}" y="${round(yAt(v) + 4)}" text-anchor="end">${esc(formatNumber(v))}</text>`).join("")}</g>`);
-  out.push(`<text class="axis-title" transform="translate(14 ${round(DIST.top + plotH / 2)}) rotate(-90)" text-anchor="middle">${esc(`${metric.name}（${unitOf(metric)}）`)}</text>`);
+  out.push(`<text class="axis-title" transform="translate(14 ${round(DIST.top + plotH / 2)}) rotate(-90)" text-anchor="middle">${esc(`${metric.label ?? metric.name}（${unitOf(metric)}）`)}</text>`);
   kept.forEach((group, index) => {
     const cx = DIST.left + slot * (index + 0.5);
     const sorted = group.values.map(item => item.value).sort((a, b) => a - b);
@@ -166,7 +166,7 @@ export function heatmapSvg({ cells, xKey, yKey, metric, width = 640 }) {
   const key = value => JSON.stringify(value);
   const byPair = new Map((cells ?? []).map(cell => [`${key(cell.x)}|${key(cell.y)}`, cell]));
   const label = value => (typeof value === "string" ? value : formatNumber(value));
-  const out = [svgOpen(width, height, `${metric.name} 對 ${xKey} 與 ${yKey}`)];
+  const out = [svgOpen(width, height, `${metric.label ?? metric.name} 對 ${xKey} 與 ${yKey}`)];
   out.push(`<defs><linearGradient id="exp-heat-scale" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="${heatColor(0)}"/><stop offset="1" stop-color="${heatColor(1)}"/></linearGradient></defs>`);
   ys.forEach((yValue, row) => {
     const top = HEAT.top + (ys.length - 1 - row) * cellH;

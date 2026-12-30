@@ -75,7 +75,8 @@ test("CLI loads the cross-section and preserves evidence in the scene preview", 
   assert.equal(result.status, 0, result.stderr);
   const { map, diagnostics } = JSON.parse(result.stdout);
   assert.deepEqual(map.import_metadata.cross_sections.applied_way_ids, [tunnel]);
-  assert(diagnostics.some(row => row.code === "estimated_vertical_profile" && row.way_id === tunnel));
+  assert(map.import_metadata.vertical_profiles.applied_way_ids.includes(tunnel));
+  assert(!diagnostics.some(row => row.code === "estimated_vertical_profile"));
 });
 
 test("the offline paired benchmark separates the mixed stream and actively yields under synchronized portal arrivals", () => {

@@ -115,7 +115,14 @@ void choose_motorcycle_filtering(const FilteringInput& input, const double* occu
     }
     if (offset == 0) leader = -1;
     if (input.offset != 0 || offset != 0) {
-        if (!input.open_end) gate_gap = std::max(0.0, input.end - front);
+        // derived: no gate for a rider already past the end (it returns when it can), nor for one held abreast of another (held_partner)
+        bool yields = input.derived && front > input.end + tolerance;
+        for (std::size_t index = 0; input.derived && !yields && input.speed <= 0.05 && index < count; ++index) {
+            const double* item = occupants + index * interval_stride;
+            yields = item[owner_column] != owner && overlaps(rear, front, item[from_column], item[until_column], 0) &&
+                held_partner(item[car_column], item[speed_column], item[lateral_min_column], item[lateral_max_column], input.offset);
+        }
+        if (!input.open_end && !yields) gate_gap = std::max(0.0, input.end - front);
         speed_limit = input.max_speed;
     }
 }

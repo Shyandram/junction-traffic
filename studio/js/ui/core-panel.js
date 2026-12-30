@@ -1,7 +1,14 @@
 // Launcher for the research core through studio/server.mjs: live sessions, streamed runs, packages and reports.
 // The core itself is never modified; entry points come from studio/catalog.mjs.
-import { el } from "./forms.js";
-import { createSitePreview } from "./site-preview.js";
+import { laneChoices } from "./names.js";
+import { openedText, sinceStart, stepText } from "./progress.js";
+import { snapshotName } from "./run-label.js";
+import { localField, unitLabel } from "./local-fields.js";
+import { countryAt } from "../render/signal-styles.js";
+import { toTyped, typedRange } from "../units.js";
+import { el, enumOptionAttrs } from "./forms.js";
+import { drivingSideNote, createSitePreview, savedSide, sideSelect, siteFormProfile } from "./site-preview.js";
+import { demandDefault, demandNote } from "../places.js";
 import { placeForSnapshot, resolveVehicleMix } from "../vehicle-mix.js";
 
 const KIND_LABEL = { live: "即時", stream: "串流", package: "套件", report: "報告" };
@@ -11,7 +18,7 @@ const KIND_HELP = {
   package: "建立可重跑的場景套件，完成後自動開啟重播。",
   report: "只產生數據報告，完成後顯示在卡片內。",
 };
-const SOURCE_LABEL = { sandbox: "沙盒", replay: "重播", live: "核心即時" };
+const SOURCE_LABEL = { sandbox: "沙盒", replay: "重播", live: "核心即時", "place-live": "接續模擬" };
 const DEFAULT_LIVE = "live-capacity";
 const RECENT_JOBS = 3;
 const STATUS_LABEL = { running: "執行中", done: "完成", failed: "失敗", cancelled: "已取消", starting: "啟動中", exited: "已結束", stopping: "停止中" };
@@ -26,8 +33,8 @@ async function api(path, body) {
   return data;
 }
 
-// A snapshot is listed by its last two path parts; the full path stays in the tooltip and in the value (it is not something to read on screen).
-const snapshotOption = path => el("option", { value: path, text: String(path).split("/").slice(-2).join("/"), title: path });
+// A snapshot is listed by what it is a map of; the full path stays in the tooltip and in the value.
+const snapshotOption = path => el("option", { value: path, text: snapshotName(path), title: path });
 
 export class CorePanel {
   constructor(host, { onConnectLive, onOpenRun, onRunsChanged, onOsmFiles, onConnection, onShowTemplates, toast }) {
@@ -44,7 +51,6 @@ export class CorePanel {
     this.showAllJobs = false;
     // Jobs started from this page: id -> { status, state, kind, label }. Finished ones open their replay or report.
     this.watched = new Map();
-    this.jobNotes = new Map(); // job id -> the motorcycle-share sentence shown at preview time
     this.catalog = [];
     this.manifests = [];
     this.checkpoints = [];
@@ -193,6 +199,10 @@ export class CorePanel {
   trackJobs(jobs) {
     for (const job of jobs) {
       const watch = this.watched.get(job.id);
+      // Which step a long one is at (no percentage: none is known).
+      if (watch?.state && job.status === "running" && job.step) {
+        watch.state.textContent = `${stepText(job.step)}…`;
+      }
       if (!watch || watch.status === job.status) continue;
       watch.status = job.status;
       if (job.status === "running") continue;
@@ -208,13 +218,14 @@ export class CorePanel {
     const { state } = watch;
     if (job.outputs?.length) {
       const [name] = job.outputs;
+      // One message at a time: making the picture, then that it is done (with the button that opens it again).
+      if (state) state.replaceChildren(el("span", { class: "job-opening", text: openedText(), title: name }));
+      const opened = await this.openOutput(name, job, { autoplay: true });
       if (state) {
         const open = el("button", { type: "button", text: "再次開啟重播", dataset: { runName: name } });
         open.addEventListener("click", () => this.openOutput(name, job));
-        state.replaceChildren(el("span", { text: `完成，已開啟重播。${this.jobNotes.get(job.id) ?? ""}`, title: name }), open);
-      }
-      this.toast(`${job.label} 完成，正在播放重播。`);
-      await this.openOutput(name, job, { autoplay: true });
+        state.replaceChildren(el("span", { text: openedText(opened), title: name }), open);
+      } else if (opened) this.toast(`${job.label} 完成，正在播放重播。`);
       return;
     }
     if (state) state.textContent = "完成，正在讀取報告…";
@@ -229,8 +240,8 @@ export class CorePanel {
   }
 
   async openOutput(name, job, options = {}) {
-    try { await this.onOpenRun(name, job.options?.osm ?? null, options); }
-    catch (error) { this.toast(error.message, true); }
+    try { return Boolean(await this.onOpenRun(name, job.options?.osm ?? null, options)); }
+    catch (error) { this.toast(error.message, true); return false; }
   }
 
   // Run a catalog entry with its current (default) settings, as if its own 執行 button had been pressed.
@@ -276,8 +287,7 @@ export class CorePanel {
       return el("input", { type: "text", value: option.default ?? "", placeholder: option.hint ?? "", title: option.hint ?? "", spellcheck: "false" });
     }
     if (option.type === "enum") {
-      const select = el("select", {}, option.values.map(value => el("option", { value,
-        text: option.labels?.[value] ? (value ? `${value}（${option.labels[value]}）` : option.labels[value]) : value })));
+      const select = el("select", {}, option.values.map(value => el("option", enumOptionAttrs(option, value))));
       if (option.default !== undefined) select.value = option.default;
       return select;
     }
@@ -396,10 +406,13 @@ export class CorePanel {
     const option = key => entry.options.find(row => row.key === key);
     const coordinate = this.siteInput();
     const { min, max } = option("half");
-    const half = el("input", { type: "number", min, max, step: 10, value: 300 });
-    const side = el("select", {}, el("option", { value: "right", text: "靠右" }), el("option", { value: "left", text: "靠左" }));
-    const profile = this.optionInput({ ...option("trafficProfile"), default: "mixed" });
+    const half = el("input", { type: "number", min, max, step: "any" });
+    const side = sideSelect();
+    const profile = this.optionInput({ ...option("trafficProfile"), default: siteFormProfile() });
     const seed = this.optionInput(option("seed"));
+    const demand = this.optionInput(option("demand"));
+    const demandHint = el("p", { class: "hint", dataset: { demandSource: "" } });
+    const placeDemandHint = el("p", { class: "hint", dataset: { placeDemand: "" } });
     const controls = new Map(["trips", "vehiclesPerHour", "motorcyclePercent", "clearanceSeconds"].map(key => {
       const input = this.optionInput(option(key));
       input.placeholder = key === "motorcyclePercent" ? "依地點預設" : "案例預設";
@@ -410,11 +423,27 @@ export class CorePanel {
     const mixInput = controls.get("motorcyclePercent");
     const mixHint = el("p", { class: "hint", dataset: { motorcycleMix: "" } });
     const crashSpeed = this.optionInput(option("crashKmh"));
-    crashSpeed.placeholder = "28.8";
+    // The half width and the rear car's speed are typed in the units of the place's country, and held in SI.
+    const halfField = localField(half, "distance", { range: [min, max] });
+    halfField.set(300);
+    const crashField = localField(crashSpeed, "speed", { whole: true, range: [option("crashKmh").min, option("crashKmh").max] });
+    const halfLabel = el("span"), crashLabel = el("span");
+    let lastOrigin = null;
+    const showUnits = () => {
+      const typed = /^\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*$/u.exec(coordinate.value);
+      const origin = typed ? { lat: Number(typed[1]), lon: Number(typed[2]) } : lastOrigin;
+      const country = origin ? countryAt(origin.lat, origin.lon, side.value) : null;
+      halfField.country(country);
+      crashField.country(country);
+      const [low, high] = typedRange([min, max], "distance", country);
+      halfLabel.textContent = `半寬（${low}～${high} ${halfField.unit}）`;
+      crashLabel.textContent = unitLabel(option("crashKmh").label, "speed", country);
+      crashSpeed.placeholder = String(Math.round(toTyped(28.8, "speed", country) * 10) / 10);
+    };
     const crashLane = el("select", { name: "crashLaneId" }, el("option", { value: "", text: "自動選擇" }));
     const crashControls = el("fieldset", { class: "site-crash-controls" }, el("legend", { text: "追撞設定" }),
       el("label", { class: "field" }, el("span", { text: "事故車道" }), crashLane),
-      el("label", { class: "field" }, el("span", { text: option("crashKmh").label }), crashSpeed),
+      el("label", { class: "field" }, crashLabel, crashSpeed),
       el("p", { class: "hint", text: "預覽後可選擇適合追撞的車道。清場時間由碰撞發生時起算。" }));
     const updateEventControls = () => {
       clearance.disabled = !permitsClearance(profile.value);
@@ -442,12 +471,13 @@ export class CorePanel {
     let revision = 0;
     let timer;
     let readyToken;
-    let readyMix;
     let readyValues;
     let submitting = false;
     let downloading = false;
     const view = createSitePreview({ dock: document.getElementById("sitePreviewDock"), onPick: ({ lat, lon }) => {
+      setRegion(null);
       coordinate.value = `${lat.toFixed(6)},${lon.toFixed(6)}`;
+      showUnits();
       invalidate();
     }, onRun: () => importButton.click() });
     // The preview's 執行場景 mirrors the form's button (enabled exactly when the form's is).
@@ -468,23 +498,37 @@ export class CorePanel {
       }
       snapshot.value = path;
     };
-    const values = () => ({ site: coordinate.value, half: Number(half.value), drivingSide: side.value, osm: snapshot.value,
-      trafficProfile: profile.value, seed: seed.valueAsNumber,
+    // A place that is a stated rectangle keeps it until the coordinate or the half width is edited by hand.
+    let region = null;
+    showUnits();
+    const setRegion = bounds => {
+      region = bounds ?? null;
+      half.disabled = Boolean(region);
+      half.placeholder = region ? "固定範圍" : "";
+      if (region) half.value = "";
+      else if (!half.value) halfField.set(option("half").default);
+      half.title = region ? "這個地點使用固定的矩形範圍；改座標後改回方形範圍。" : "";
+    };
+    const values = () => ({ site: coordinate.value, ...(region ? { bounds: region } : { half: halfField.get() ?? 0 }), ...(side.value && { drivingSide: side.value }), osm: snapshot.value,
+      trafficProfile: profile.value, seed: seed.valueAsNumber, demand: demand.value,
       ...Object.fromEntries([...controls].filter(([, input]) => !input.disabled && input.value !== "")
         .map(([key, input]) => [key, input.valueAsNumber])),
       ...(!crashLane.disabled && crashLane.value && { crashLaneId: crashLane.value }),
-      ...(!crashSpeed.disabled && crashSpeed.value !== "" && { crashKmh: crashSpeed.valueAsNumber }),
+      ...(!crashSpeed.disabled && crashSpeed.value !== "" && { crashKmh: crashField.get() }),
     });
-    const setCrashLanes = (lanes, selected = "") => {
+    let laneNames = {};
+    const setCrashLanes = (lanes, selected = "", names = laneNames) => {
+      laneNames = names;
       crashLane.replaceChildren(el("option", { value: "", text: "自動選擇" }),
-        ...lanes.map(id => el("option", { value: id, text: id })));
-      if (selected && !lanes.includes(selected)) crashLane.append(el("option", { value: selected, text: `目前選取：${selected}` }));
+        ...laneChoices(lanes, laneNames).map(row => el("option", row)));
+      if (selected && !lanes.includes(selected)) crashLane.append(el("option", { value: selected, title: selected, text: `目前選取：${laneNames[selected] ?? "原先的車道"}` }));
       crashLane.value = selected;
     };
     const invalidate = ({ schedule = true } = {}) => {
       clearTimeout(timer);
       revision++;
       readyToken = null;
+      demandHint.textContent = "";
       importButton.disabled = true;
       previewButton.disabled = submitting || downloading;
       view.setPending();
@@ -502,36 +546,48 @@ export class CorePanel {
       const mine = revision;
       const input = values();
       previewButton.disabled = true;
-      status.textContent = input.osm ? "正在編譯道路與路線…" : "正在下載快照並編譯道路…";
+      const doing = input.osm ? "正在讀地圖、編譯道路與路線" : "正在下載地圖快照並編譯道路";
+      status.textContent = `${doing}…`;
+      // One request with nothing to count: the time gone by, not a made-up share.
+      const stop = sinceStart(seconds => { if (mine === revision) status.textContent = `${doing}…已 ${seconds} 秒`; });
       try {
-        const result = await api("/site/preview", input);
+        const result = await api("/site/preview", input).finally(stop);
         if (mine !== revision) return;
         rememberSnapshot(result.snapshot.path, !input.osm);
         if (!coordinate.value.trim()) coordinate.value = result.site;
-        setCrashLanes(result.crash_lanes ?? [], input.crashLaneId);
+        lastOrigin = result.area?.origin ?? null;
+        showUnits();
+        setCrashLanes(result.crash_lanes ?? [], input.crashLaneId, { ...laneNames, ...result.crash_lane_names });
         refreshMix(result);
-        readyMix = result.traffic?.motorcycleMix?.text;
         readyToken = result.previewToken;
         readyValues = JSON.stringify(values());
         if (!details.open || panel?.hidden) view.dismiss();
         view.show(result);
+        demandHint.textContent = result.traffic?.demand?.text ?? "";
         importButton.disabled = !readyToken;
-        status.textContent = result.canRun ? "預覽已更新，可以執行場景。" : "請先處理選址預覽的阻塞診斷。";
+        status.textContent = `${result.canRun ? "預覽已更新，可以執行場景。" : "請先處理選址預覽的阻塞診斷。"}${drivingSideNote(result.diagnostics)}`;
       } catch (error) {
         if (mine !== revision) return;
-        view.show(null);
+        view.fail();
         status.textContent = error.message;
       } finally {
         if (mine === revision) previewButton.disabled = false;
       }
     }
     previewButton.addEventListener("click", () => { view.reveal(); refreshPreview(); });
-    coordinate.addEventListener("input", () => invalidate());
+    coordinate.addEventListener("input", () => { setRegion(null); lastOrigin = null; showUnits(); invalidate(); });
+    side.addEventListener("change", showUnits);
     coordinate.addEventListener("change", () => invalidate());
     for (const input of [half, seed, crashSpeed, ...controls.values()]) input.addEventListener("input", () => invalidate());
-    for (const select of [snapshot, side, profile, crashLane]) select.addEventListener("change", () => invalidate());
+    for (const select of [snapshot, side, profile, demand, crashLane]) select.addEventListener("change", () => invalidate());
     for (const input of [mixInput, coordinate]) input.addEventListener("input", () => refreshMix());
     snapshot.addEventListener("change", () => refreshMix());
+    const placeDemand = () => {
+      const place = placeForSnapshot(snapshot.value);
+      demand.value = demandDefault(place);
+      placeDemandHint.textContent = demandNote(place);
+    };
+    snapshot.addEventListener("change", placeDemand);
     refreshMix();
     importButton.addEventListener("click", async () => {
       if (!readyToken || submitting || downloading) return;
@@ -542,7 +598,6 @@ export class CorePanel {
       status.textContent = "正在建立場景工作…";
       try {
         const job = await api("/site/import", { previewToken: token });
-        if (readyMix) this.jobNotes.set(job.id, readyMix);
         jobsButton.hidden = false;
         // watch() writes the running and finished text into the status line; the preview dock mirrors it.
         if (mine === revision) this.watch(job, status); else this.watch(job, null);
@@ -574,7 +629,7 @@ export class CorePanel {
       try {
         const input = values();
         const site = await api("/site/parse", { value: input.site, expand: true });
-        const result = await api("/osm/fetch", { lat: site.origin.lat, lon: site.origin.lon, half_size_m: input.half });
+        const result = await api("/osm/fetch", input.bounds ? { bounds: input.bounds } : { lat: site.origin.lat, lon: site.origin.lon, half_size_m: input.half });
         if (mine === revision) {
           rememberSnapshot(result.path, true);
           view.reveal();
@@ -592,10 +647,11 @@ export class CorePanel {
     const details = el("details", { class: "core-entry", dataset: { siteImport: "", search: "從地圖匯入場景 座標 google maps osm 選址 實地 自訂地點 追撞 封道" } },
       el("summary", {}, el("span", { text: "進階・座標選址" })),
       el("label", { class: "field" }, el("span", { text: "座標或 Google Maps 連結" }), coordinate),
-      el("label", { class: "field" }, el("span", { text: `半寬（${min}～${max} 公尺）` }), half),
+      el("label", { class: "field" }, halfLabel, half),
       el("label", { class: "field" }, el("span", { text: "通行側" }), side),
       el("label", { class: "field" }, el("span", { text: "交通案例" }), profile),
       el("label", { class: "field" }, el("span", { text: "需求種子" }), seed),
+      el("label", { class: "field" }, el("span", { text: option("demand").label }), demand), placeDemandHint, demandHint,
       ...[...controls].flatMap(([key, input]) => [el("label", { class: "field" }, el("span", { text: option(key).label }), input),
         ...(input === mixInput ? [mixHint] : [])]),
       el("label", { class: "field" }, el("span", { text: "圖資來源" }), snapshot),
@@ -606,13 +662,19 @@ export class CorePanel {
       if (!options?.site || !options.osm) return null;
       rememberSnapshot(options.osm);
       coordinate.value = options.site;
-      half.value = options.half ?? option("half").default;
-      side.value = options.drivingSide || "right";
-      profile.value = options.trafficProfile ?? option("trafficProfile").default;
+      halfField.set(options.half ?? option("half").default);
+      setRegion(options.bounds);
+      side.value = savedSide(options);
+      lastOrigin = null;
+      showUnits();
+      profile.value = siteFormProfile(options);
       seed.value = options.seed ?? option("seed").default;
+      // A saved run states its seed: without a level in it, it had none. A place opened from the map starts with the place's own.
+      placeDemand();
+      if (options.demand ?? options.seed !== undefined) demand.value = options.demand ?? "none";
       for (const [key, input] of controls) input.value = options[key] ?? "";
       refreshMix();
-      crashSpeed.value = options.crashKmh ?? "";
+      crashField.set(options.crashKmh ?? "");
       setCrashLanes([], options.crashLaneId);
       updateEventControls();
       details.open = true;

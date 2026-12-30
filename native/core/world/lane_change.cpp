@@ -13,6 +13,9 @@
 #include <cstdlib>
 #include <cstring>
 #include <limits>
+#include <optional>
+#include <queue>
+#include <set>
 #include <stdexcept>
 #include <unordered_set>
 
@@ -186,6 +189,19 @@ struct IntervalPart {
     Route route;
 };
 
+// The spans of a route in its own stations: one segment for a lane, several where a zone runs on over more than one.
+std::vector<Span> route_spans(const Route& route) {
+    std::vector<Span> spans;
+    for (const auto& part : route.parts) {
+        for (Span span : part.segment->spans) {
+            span.offset += part.offset;
+            span.end += part.offset;
+            spans.push_back(span);
+        }
+    }
+    return spans;
+}
+
 bool intersects_interior(const Vec3& a, const Vec3& b, const std::array<std::array<double, 2>, 3>& limits) noexcept {
     double first = 0.0;
     double last = 1.0;
@@ -229,7 +245,7 @@ std::vector<Vec3> line_slice(const IntervalPart& part, double start, double end)
     if (end <= start + kEps) return {};
     std::vector<Vec3> pts;
     pts.push_back(position_at(part.route, start));
-    for (const auto& span : part.route.parts[0].segment->spans) {
+    for (const auto& span : route_spans(part.route)) {
         if (span.offset > start && span.offset < end) {
             pts.push_back(span.start);
         }
@@ -275,8 +291,11 @@ IntervalPart make_interval_part(
     const std::string& lane,
     const std::array<double, 2>& bounds,
     const LaneNetwork& network,
-    const std::string& id) {
-    Route route = network.build_route({lane});
+    const std::string& id,
+    const std::vector<std::string>& then = {}) {
+    std::vector<std::string> lanes{lane};
+    lanes.insert(lanes.end(), then.begin(), then.end());
+    Route route = network.build_route(lanes);
     if (!std::isfinite(bounds[0]) || !std::isfinite(bounds[1]) ||
         bounds[0] < 0.0 || bounds[0] >= bounds[1] || bounds[1] > route.length) {
         throw std::runtime_error("Invalid lane-change interval: " + id);
@@ -295,7 +314,7 @@ StraightAxis straight_axis(const IntervalPart& part, const std::string& id) {
     if (std::abs(norm3(axis) - 1.0) > kEps || std::abs(axis[2]) > 0.15) {
         throw std::runtime_error("Expected straight aligned lane-change geometry: " + id);
     }
-    for (const auto& span : part.route.parts[0].segment->spans) {
+    for (const auto& span : route_spans(part.route)) {
         // v0.4 T10a: a window end within kEps of a vertex is that vertex (a 2500 m template puts it at 429.99999999999994, not 430).
         if (span.end <= part.start + kEps || span.offset >= part.end - kEps) continue;
         for (std::size_t i = 0; i < 3; ++i) {
@@ -441,8 +460,8 @@ void compile_curved(
         if (s > source.start + kEps && s < source.end - kEps) breaks.push_back(s);
     };
     for (const auto& pair : pairs) add_break(pair[0]);
-    for (const auto& span : source.route.parts[0].segment->spans) add_break(span.offset);
-    for (const auto& span : target.route.parts[0].segment->spans) add_break(backward.station_at(span.offset));
+    for (const auto& span : route_spans(source.route)) add_break(span.offset);
+    for (const auto& span : route_spans(target.route)) add_break(backward.station_at(span.offset));
     std::sort(breaks.begin(), breaks.end());
     std::vector<double> stations{source.start};
     for (const double value : breaks) {
@@ -777,8 +796,31 @@ bool target_gap(
     double dt,
     const LaneChangeCheckCallbacks& checks,
     BlockerInfo& out_blocker) {
-    auto seg_it = occupied.find(route.parts[0].segment->key);
-    if (seg_it == occupied.end()) return false;
+    // Who is on the target side: on its lane, or, for a zone over several pieces, on any of them, one row a vehicle in the
+    // target route's stations.
+    std::vector<OccupancyIntervalInfo> run_rows;
+    for (const auto& [segment, offset] : zone.target_run) {
+        const auto found = occupied.find(segment->key);
+        if (found == occupied.end()) continue;
+        for (OccupancyIntervalInfo row : found->second) {
+            row.from += offset;
+            row.until += offset;
+            const auto same = std::find_if(run_rows.begin(), run_rows.end(),
+                [&](const OccupancyIntervalInfo& other) { return other.id == row.id; });
+            if (same == run_rows.end()) {
+                run_rows.push_back(std::move(row));
+            } else {
+                same->from = std::min(same->from, row.from);
+                same->until = std::max(same->until, row.until);
+            }
+        }
+    }
+    const std::vector<OccupancyIntervalInfo>* rows = &run_rows;
+    if (zone.target_run.empty()) {
+        const auto seg_it = occupied.find(route.parts[0].segment->key);
+        if (seg_it == occupied.end()) return false;
+        rows = &seg_it->second;
+    }
     const auto buffer = [&](const std::string& id, double b) {
         return checks.response_buffer ? checks.response_buffer(id, b, kGapSeconds) : kGapSeconds;
     };
@@ -787,7 +829,7 @@ bool target_gap(
     };
     const double front_buffer = buffer(agent.id, braking);
     const double required_front = need(target_speed, braking, agent.profile.gap_m, front_buffer);
-    for (const auto& row : seg_it->second) {
+    for (const auto& row : *rows) {
         if (row.id == agent.id) continue;
         const double center = (row.from + row.until) * 0.5;
         const bool leader = center >= position;
@@ -954,6 +996,7 @@ void LaneChangeSystem::build(
     class_lane_changes_ = class_lane_changes;
     zones_.clear();
     by_source_.clear();
+    chains_.clear();
     by_id_.clear();
     restrictions_.clear();
 
@@ -974,6 +1017,11 @@ void LaneChangeSystem::build(
     }
     for (std::size_t i = 0; i < stop_line_geoms.size(); ++i) {
         controls.push_back(GeometryPath{"stop_line_" + std::to_string(i), stop_line_geoms[i]});
+    }
+
+    std::unordered_map<std::string, std::set<std::string>> ways_into;  // lane -> the lanes that lead into it
+    for (const auto& lane : lanes) {
+        for (const auto& next : lane.successors) ways_into[next].insert(lane.id);
     }
 
     for (const auto& row : zone_inputs) {
@@ -1061,13 +1109,21 @@ void LaneChangeSystem::build(
             }
         }
 
+        // The lanes of the zone itself, and the joints between them, do not cross it.
+        std::unordered_set<std::string> own{row.source_lane_id, row.target_lane_id};
+        own.insert(row.source_then.begin(), row.source_then.end());
+        own.insert(row.target_then.begin(), row.target_then.end());
+        std::unordered_set<std::string> joints;
+        for (const auto& mov : movements) {
+            if (own.count(mov.incoming_lane_id) && own.count(mov.outgoing_lane_id)) joints.insert(mov.id);
+        }
         std::vector<GeometryPath> other_paths;
         for (const auto& lane : lanes) {
-            if (lane.id != row.source_lane_id && lane.id != row.target_lane_id) {
-                other_paths.push_back(GeometryPath{lane.id, lane.centerline_m});
-            }
+            if (!own.count(lane.id)) other_paths.push_back(GeometryPath{lane.id, lane.centerline_m});
         }
-        other_paths.insert(other_paths.end(), controls.begin(), controls.end());
+        for (const auto& control : controls) {
+            if (!joints.count(control.id)) other_paths.push_back(control);
+        }
 
         auto zone = std::make_unique<CompiledLaneChangeZone>();
         zone->id = row.id;
@@ -1100,8 +1156,8 @@ void LaneChangeSystem::build(
             };
         }
 
-        const IntervalPart src_part = make_interval_part(row.source_lane_id, row.source_s_m, network, row.id);
-        const IntervalPart tgt_part = make_interval_part(row.target_lane_id, row.target_s_m, network, row.id);
+        const IntervalPart src_part = make_interval_part(row.source_lane_id, row.source_s_m, network, row.id, row.source_then);
+        const IntervalPart tgt_part = make_interval_part(row.target_lane_id, row.target_s_m, network, row.id, row.target_then);
         if (!row.has_station_pairs) {
             compile_straight(src_part, tgt_part, other_paths, compact, *zone);
         } else {
@@ -1133,10 +1189,47 @@ void LaneChangeSystem::build(
         zone->target_segment = tgt_part.route.parts[0].segment;
         zone->target_start = tgt_part.start;
         zone->target_end = tgt_part.end;
+        zone->driven = row.driven;
+        if (!row.source_then.empty()) {
+            for (const auto& part : src_part.route.parts) {
+                if (part.offset > 0.0) zone->source_run.emplace_back(part.segment, part.offset);
+            }
+            zone->later_targets = row.target_then;
+        }
+        if (row.driven || !row.target_then.empty()) {
+            for (const auto& part : tgt_part.route.parts) zone->target_run.emplace_back(part.segment, part.offset);
+        }
+        if (row.driven) {
+            // Every way into the target lane, as far back as the map goes, each segment at its shortest distance: a car far enough
+            // back passes the gap rule, so no distance bounds the look.
+            std::unordered_set<const Segment*> seen;
+            for (const auto& [segment, offset] : zone->target_run) seen.insert(segment);
+            std::priority_queue<std::pair<double, std::string>> open;  // (station of the lane's start, lane): nearest first
+            open.emplace(0.0, row.target_lane_id);
+            std::unordered_set<std::string> done;
+            while (!open.empty()) {
+                const auto [start, lane] = open.top();
+                open.pop();
+                if (!done.insert(lane).second) continue;
+                const auto found = ways_into.find(lane);
+                if (found == ways_into.end()) continue;
+                for (const auto& from : found->second) {
+                    const Route back = network.build_route({from, lane});
+                    const double origin = start - back.parts.back().offset;
+                    for (std::size_t i = back.parts.size() - 1; i-- > 0;) {
+                        if (seen.insert(back.parts[i].segment).second) {
+                            zone->target_run.emplace_back(back.parts[i].segment, origin + back.parts[i].offset);
+                        }
+                    }
+                    open.emplace(origin, from);
+                }
+            }
+        }
 
         const CompiledLaneChangeZone* ptr = zone.get();
         by_id_.emplace(ptr->id, ptr);
         alts.push_back(ptr);
+        if (!ptr->source_run.empty()) chains_.push_back(ptr);
         std::sort(alts.begin(), alts.end(), [](const CompiledLaneChangeZone* a, const CompiledLaneChangeZone* b) {
             if (a->start != b->start) return a->start < b->start;
             return a->id < b->id;
@@ -1309,28 +1402,49 @@ std::optional<Route> LaneChangeSystem::target_route(
         network, zone.to, agent.destination, agent.destination_group, agent.type, &excluded);
 }
 
+// Where `position` of a route part is in the stations of a zone that runs on over several pieces, past the first of them.
+static std::optional<double> later_station(const CompiledLaneChangeZone& zone, const RoutePart& part, double local) noexcept {
+    for (const auto& [segment, offset] : zone.source_run) {
+        if (segment == part.segment) return offset + local;
+    }
+    return std::nullopt;
+}
+
 std::vector<const CompiledLaneChangeZone*> LaneChangeSystem::policy_zones(const Agent& agent) const {
     std::vector<const CompiledLaneChangeZone*> result;
     if (agent.has_lane_change) return result;
     const RoutePart& part = route_part_at(agent.route, agent.position);
     const double local = agent.position - part.offset;
-    if (part.segment->location.kind != SegmentLocation::Kind::Lane) return result;
-    const std::string& source_lane = part.segment->location.lane_id;
-    if (agent.required_transfer) {
-        const CompiledLaneChangeZone* z = agent.required_transfer->zone;
-        if (z->from == source_lane && z->trigger.empty() && z->type == agent.type &&
-            local < z->end && !reverses_transfer(*z, agent.has_last_lane_change ? agent.last_lane_change.zone : nullptr)) {
-            result.push_back(z);
+    const bool on_lane = part.segment->location.kind == SegmentLocation::Kind::Lane;
+    const auto* last = agent.has_last_lane_change ? agent.last_lane_change.zone : nullptr;
+    if (on_lane) {
+        const std::string& source_lane = part.segment->location.lane_id;
+        if (agent.required_transfer) {
+            const CompiledLaneChangeZone* z = agent.required_transfer->zone;
+            if (z->from == source_lane && z->trigger.empty() && z->type == agent.type && local < z->end && !reverses_transfer(*z, last)) {
+                result.push_back(z);
+            }
+            return result;
         }
-        return result;
+        const auto it = by_source_.find(source_lane);
+        if (it != by_source_.end()) {
+            for (const CompiledLaneChangeZone* z : it->second) {
+                if (z->from == source_lane && z->trigger.empty() && z->type == agent.type && local < z->end && !reverses_transfer(*z, last)) {
+                    result.push_back(z);
+                }
+            }
+        }
     }
-    auto it = by_source_.find(source_lane);
-    if (it == by_source_.end()) return result;
-    for (const CompiledLaneChangeZone* z : it->second) {
-        if (z->from == source_lane && z->trigger.empty() && z->type == agent.type &&
-            local < z->end && !reverses_transfer(*z, agent.has_last_lane_change ? agent.last_lane_change.zone : nullptr)) {
-            result.push_back(z);
-        }
+    if (agent.required_transfer) return result;
+    // A zone that started on an earlier piece is still open here, unless a zone of this lane makes the same change.
+    const std::size_t own = result.size();
+    for (const CompiledLaneChangeZone* z : chains_) {
+        const auto station = later_station(*z, part, local);
+        if (!station || !z->trigger.empty() || z->type != agent.type || *station >= z->end || reverses_transfer(*z, last)) continue;
+        const bool covered = std::any_of(result.begin(), result.begin() + static_cast<std::ptrdiff_t>(own), [&](const CompiledLaneChangeZone* mine) {
+            return std::find(z->later_targets.begin(), z->later_targets.end(), mine->to) != z->later_targets.end();
+        });
+        if (!covered) result.push_back(z);
     }
     return result;
 }
@@ -1362,14 +1476,21 @@ LaneChangeSystem::PolicyPlanResult LaneChangeSystem::plan_policy(
     }
     std::optional<Route> route = target_route(*zone, agent, network);
     if (!route) return {false, "target_route_unavailable"};
-    const RoutePart& part = route_part_at(agent.route, agent.position);
+    RoutePart part = route_part_at(agent.route, agent.position);
+    double local = agent.position - part.offset;
+    if (const auto station = later_station(*zone, part, local)) {
+        local = *station;
+        part.offset = agent.position - local;
+    }
     std::vector<WorldEvent> proposal_events;
     Agent proposal = agent;
     const bool started = plan_candidate(
-        proposal, *zone, nullptr, nullptr, route, network, part, agent.position - part.offset,
+        proposal, *zone, nullptr, nullptr, route, network, part, local,
         occupied, active_restrictions, dt, checks, proposal_events);
     if (!started) {
-        std::string reason = "outside_maneuver_window";
+        // Before the broken line, or (for --driven's zones) past the last station a change still fits from.
+        std::string reason = zone->driven && local >= zone->start + change_envelope(*zone, agent.profile).padding
+            ? "no_room_left" : "outside_maneuver_window";
         for (const auto& ev : proposal_events) {
             if (ev.type == "lane_change_blocked" && !ev.reason.empty()) {
                 reason = ev.reason;
@@ -1909,6 +2030,11 @@ void LaneChangeSystem::finish_step(
 
     agent.route = std::move(next_route);
     agent.position = next_position;
+    std::string landed = zone.to;
+    if (!zone.later_targets.empty()) {
+        const RoutePart& part = route_part_at(agent.route, agent.position);
+        if (part.segment->location.kind == SegmentLocation::Kind::Lane) landed = part.segment->location.lane_id;
+    }
     agent.speed = next_speed;
     agent.has_lane_change = false;
     agent.lane_change = ActiveLaneChange{};
@@ -1925,7 +2051,7 @@ void LaneChangeSystem::finish_step(
     end_ev.agent_id = agent.id;
     end_ev.zone_id = zone.id;
     end_ev.source_lane_id = zone.from;
-    end_ev.target_lane_id = zone.to;
+    end_ev.target_lane_id = landed;
     end_ev.has_source_s = true;
     end_ev.source_s_m = local;
     if (agent.destination_group) {
@@ -1944,7 +2070,7 @@ void LaneChangeSystem::finish_step(
     enter_ev.agent_id = agent.id;
     enter_ev.has_location = true;
     enter_ev.location.kind = SegmentLocation::Kind::Lane;
-    enter_ev.location.lane_id = zone.to;
+    enter_ev.location.lane_id = landed;
     events.push_back(std::move(enter_ev));
 }
 

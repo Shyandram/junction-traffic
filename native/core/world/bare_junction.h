@@ -36,7 +36,8 @@ public:
         const std::unordered_set<std::string>& closed,
         const std::function<double(const Agent&)>& braking_for,
         const std::function<std::optional<BareJunctionLeader>(const Agent&, double)>& leader_of,
-        std::vector<WorldEvent>& events);
+        std::vector<WorldEvent>& events,
+        const std::set<std::pair<std::string, std::string>>& unseen = {});  // {ahead, behind}: record_only contacts
 
 private:
     struct Planner;

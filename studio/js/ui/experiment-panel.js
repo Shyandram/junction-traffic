@@ -1,10 +1,15 @@
 // The 「實驗」 tab: a design form (target, parameters, seeds, run options) and the list of experiments on the server.
 // Design rules live in experiment-design.js; this file only builds the DOM and talks to /studio-api/experiments.
 import { el } from "./forms.js";
-import { buildDesign, defaultForm, estimateSeconds, formatDuration, formFromDesign, latestAvgWall, needsLongConfirm, rangeValues, rowParameters }
+import { localTarget, storedDesign, typedForm } from "./local-fields.js";
+import { countryAt } from "../render/signal-styles.js";
+import { placeAt, siteMissing } from "./site-snapshot.js";
+import { PLACES } from "../places.js";
+import { buildDesign, defaultForm, estimateSeconds, formatDuration, formFromDesign, isFileParam, latestAvgWall, needsLongConfirm, rangeValues, rowParameters }
   from "./experiment-design.js";
 
 const POLL_MS = 2000;
+const SITE_PLACES = PLACES.filter(place => place.snapshots?.length && place.halfSizeM);
 const DEFAULT_OPTION = "__default__";
 const STATUS_LABEL = { running: "執行中", done: "完成", cancelled: "已取消", interrupted: "中斷" };
 const COUNT_LABEL = { done: "完成", failed: "失敗", timeout: "逾時", cancelled: "已取消", interrupted: "中斷" };
@@ -70,6 +75,8 @@ export class ExperimentPanel {
     this.signature = "";
     this.confirming = null;
     this.submitting = false;
+    this.touched = false; // once somebody has set something, opening the tab leaves the form as it is
+    this.filledFor = null; // the scene the form was last filled for: another scene fills it again
     this.rowErrors = new Map();
     this.fieldErrors = new Map();
   }
@@ -143,6 +150,11 @@ export class ExperimentPanel {
     } }, el("option", { value: "", text: "（選一個範例設計填入表單）" }), this.examples.map(item => el("option", { value: item.id, text: item.label })));
     this.fillTargets();
     this.note = el("p", { class: "hint" });
+    this.placeSelect = el("select", { id: "experimentPlace", "aria-label": "實驗地點", onchange: event =>
+      this.usePlace(SITE_PLACES.find(item => item.id === event.target.value) ?? null) },
+    el("option", { value: "", text: "（請選一個地點）" }), SITE_PLACES.map(place => el("option", { value: place.id, text: place.name })),
+    el("option", { value: "own", text: "其他座標（在下面輸入）" }));
+    this.placeField = el("label", { class: "field" }, el("span", {}, "地點"), this.placeSelect);
     this.paramHost = el("div", { class: "exp-params" });
     this.seedHost = el("div", { class: "exp-seeds" });
     this.optionHost = el("div", { class: "exp-options" });
@@ -164,13 +176,45 @@ export class ExperimentPanel {
       this.examples.length ? el("label", { class: "field" }, el("span", {}, "範例設計"), this.exampleSelect) : null,
       el("label", { class: "field" }, el("span", {}, "目標"), this.targetSelect),
       this.note,
+      this.placeField,
       el("h3", {}, "參數", el("small", {}, "預設不填就用目標的預設值")), this.paramHost,
       el("h3", {}, "種子"), this.seedHost,
       el("h3", {}, "其他欄位"), this.optionHost,
       el("div", { class: "summary exp-summary" }, el("div", {}, this.countLine, " ", this.detailLine), el("div", {}, this.estimateLine), this.problem),
       this.submit,
       el("h3", {}, "實驗清單"), this.listNote, this.listHost));
+    for (const type of ["input", "change"]) this.host.addEventListener(type, () => { this.touched = true; });
+    if (this.targets.some(item => item.kind === "core" && item.id === "package-site")) this.targetSelect.value = "core:package-site";
     this.selectTarget(this.targetSelect.value);
+  }
+
+  // The site experiment at `origin` ({ lat, lon } of the scene that is open, or null): a shipped place brings its snapshot and size.
+  openOn(origin, snapshot = null) {
+    const scene = origin ? `${origin.lat},${origin.lon}` : null;
+    if (!this.targetSelect || (this.touched && (scene === null || scene === this.filledFor))) return;
+    this.filledFor = scene;
+    this.touched = false;
+    const place = origin ? placeAt(origin.lat, origin.lon) : null;
+    this.usePlace(place, place ? null : origin);
+    // A scene of its own place brings the snapshot it was cut from.
+    if (!place && origin && snapshot && this.target.id === "package-site") {
+      this.stateOf("osm").fixed = this.autoSnapshot = snapshot;
+      this.renderParams();
+      this.update();
+    }
+  }
+
+  usePlace(place, origin = null) {
+    const own = this.placeSelect.value === "own" && !place && !origin;
+    this.targetSelect.value = "core:package-site";
+    this.selectTarget("core:package-site");
+    if (this.target.id !== "package-site") return;
+    const at = place ?? origin;
+    if (at) this.stateOf("site").fixed = `${at.lat},${at.lon}`;
+    if (place) this.stateOf("half").fixed = String(place.halfSizeM);
+    this.placeSelect.value = place?.id ?? (origin || own ? "own" : "");
+    this.renderParams();
+    this.update();
   }
 
   // The target list, narrowed to the chosen preset group.
@@ -198,6 +242,7 @@ export class ExperimentPanel {
       keepReplays: this.form.keepReplays });
     this.target = target;
     this.form = fresh;
+    this.unitCountry = null;
     this.note.textContent = target.note ?? "";
     this.note.hidden = !target.note;
     this.renderParams();
@@ -219,6 +264,7 @@ export class ExperimentPanel {
     this.targetSelect.value = `${target.kind}:${target.id}`;
     this.selectTarget(this.targetSelect.value);
     this.form = formFromDesign(target, example.design, this.defaults);
+    this.unitCountry = null; // a design is in SI; update() puts it in the units of its site
     this.note.textContent = `${example.description} ${target.note ?? ""}`.trim();
     this.note.hidden = !this.note.textContent;
     this.renderParams();
@@ -228,6 +274,41 @@ export class ExperimentPanel {
   }
 
   // --- form fields -----------------------------------------------------------------------------------
+
+  // A speed or distance is typed in the units of the site's country. When that changes, the numbers already typed are said again
+  // in the new units, and only their rows are drawn again (the site is still being typed in its own).
+  followSite() {
+    if (this.target.id !== "package-site") return;
+    const site = /^\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*$/u.exec(this.form.params.site?.fixed ?? "");
+    const held = site ? placeAt(Number(site[1]), Number(site[2])) : null;
+    // A scene's own snapshot stays while its coordinate does.
+    if (held || (site && `${Number(site[1])},${Number(site[2])}` !== this.filledFor)) this.followSnapshot(held?.snapshots[0].path ?? null);
+    if (this.placeSelect && this.form.params.site?.fixed) this.placeSelect.value = held?.id ?? "own";
+    const country = site ? countryAt(Number(site[1]), Number(site[2]), this.form.params.drivingSide?.fixed) : null;
+    if (country === this.unitCountry) return;
+    typedForm(this.form.params, this.unitCountry, country);
+    this.unitCountry = country;
+    for (const param of rowParameters(localTarget(this.target, country))) {
+      const old = this.rows?.get(param.key);
+      if (!old || !["half", "crashKmh"].includes(param.key)) continue;
+      const row = this.paramRow(param);
+      old.replaceWith(row);
+      this.rows.set(param.key, row);
+    }
+  }
+
+  // Only an empty snapshot field, or one this filled, is written over.
+  followSnapshot(path) {
+    const state = this.stateOf("osm");
+    const mine = !state.fixed || state.fixed === this.autoSnapshot;
+    if (!mine || (state.fixed || null) === path) return;
+    state.fixed = this.autoSnapshot = path;
+    const param = rowParameters(this.target).find(row => row.key === "osm"), old = this.rows?.get("osm");
+    if (!param || !old) return;
+    const row = this.paramRow(param);
+    old.replaceWith(row);
+    this.rows.set("osm", row);
+  }
 
   stateOf(key) {
     return (this.form.params[key] ??= { sweep: false, fixed: null, list: "", checked: [] });
@@ -241,11 +322,22 @@ export class ExperimentPanel {
 
   renderParams() {
     this.rowErrors.clear();
-    const rows = rowParameters(this.target).map(param => this.paramRow(param));
-    this.paramHost.replaceChildren(...(rows.length ? rows : [el("p", { class: "hint", text: "此目標沒有可調整的參數。" })]));
+    this.rows = new Map();
+    const rows = rowParameters(localTarget(this.target, this.unitCountry)).map(param => {
+      const row = this.paramRow(param);
+      this.rows.set(param.key, row);
+      return row;
+    });
+    const files = rowParameters(this.target).filter(isFileParam).map(param => this.rows.get(param.key));
+    this.advanced = files.length ? el("details", { class: "exp-advanced" }, el("summary", { text: "進階（圖資檔案）" }), files) : null;
+    this.paramHost.replaceChildren(...(rows.length ? [...rows.filter(row => !files.includes(row)), ...(this.advanced ? [this.advanced] : [])]
+      : [el("p", { class: "hint", text: "此目標沒有可調整的參數。" })]));
+    this.placeField.hidden = this.target.id !== "package-site";
   }
 
-  paramRow(param) {
+  paramRow(shown) {
+    // The site's catalog default is never used from this form (an empty field is asked for), so it is not offered.
+    const param = this.target.id === "package-site" && shown.key === "site" ? { ...shown, default: null } : shown;
     const state = this.stateOf(param.key);
     const body = el("div", { class: "exp-param-body" });
     const error = this.errorLine(this.rowErrors, param.key);
@@ -384,7 +476,12 @@ export class ExperimentPanel {
 
   update() {
     if (!this.target) return;
-    const built = buildDesign(this.target, this.form, { maxRuns: this.maxRuns, maxConcurrency: this.limits.maxConcurrency });
+    this.followSite();
+    const built = buildDesign(localTarget(this.target, this.unitCountry), this.form, { maxRuns: this.maxRuns, maxConcurrency: this.limits.maxConcurrency });
+    if (built.design) built.design = storedDesign(built.design, this.unitCountry);
+    const unsaid = siteMissing(this.target.id, this.form.params);
+    if (unsaid) Object.assign(built, { ok: false, design: null, runs: null, errors: { site: unsaid, ...built.errors } });
+    if (unsaid && this.advanced && this.form.params.site?.fixed) this.advanced.open = true;
     this.built = built;
     this.seconds = null;
     for (const [key, line] of [...this.rowErrors, ...this.fieldErrors]) {

@@ -1,14 +1,16 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
+import { missingPlaces } from "../../../research/private-places.mjs";
 import { PLACES } from "../places.js";
 import { contrastRatio } from "./map-core.js";
 import { pinOrder, readTheme, saveTheme, searchPlaces, showsStartLayout, THEMES, THEME_KEY, zoomForBounds } from "./map-home.js";
 
 test("map-home: pins are ordered north to south, then west to east, then by id", () => {
   assert.deepEqual(pinOrder(PLACES).map(place => place.id), [
-    "place-oxford-the-plain", "place-london-bloomsbury", "place-london-hammersmith", "place-chicago-pilsen",
-    "place-a05", "place-bridge-tunnel", "place-taichung-route300", "place-taichung-yingcai"]);
+    "place-oxford-the-plain", "place-st-albans", "place-london-bloomsbury", "place-london-hammersmith", "place-oak-park",
+    "place-chicago-pilsen", "place-tokyo-ginza", "place-taipei-songjiang", "place-a05", "place-hsinchu-station", "place-bridge-tunnel",
+    "place-taichung-route300", "place-taichung-yingcai", "place-cishan"].filter(id => !missingPlaces().includes(id)));
   // Latitudes within 0.01 degrees count as one row; inside a row the west comes first, equal places fall back to id.
   const rows = pinOrder([
     { id: "b", lat: 10.004, lon: 5 }, { id: "a", lat: 10.0, lon: 5 }, { id: "w", lat: 10.009, lon: -3 }, { id: "n", lat: 20, lon: 90 }]);

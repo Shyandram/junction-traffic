@@ -50,6 +50,18 @@ test("an unavailable receiving group does not block independent outlets and shar
   assert.deepEqual(seen, ["first", "second", "blocked"]);
 });
 
+test("a boundary arrival may say its body type, which plays no part in traffic", () => {
+  const drive = variant => {
+    const model = scene(), [{ tick, ...lead }] = model.arrivals;
+    Object.assign(model.manifest.closed_loop, { external_flow: true, boundary_exchange: "synchronous-v1" });
+    model.arrivals = [];
+    const world = new CorridorWorld();
+    world.reset(model);
+    return Array.from({ length: 30 }, (_, i) => world.step({ target_tick: i + 1, ...(i === 0 && { arrivals: [{ ...lead, ...variant }] }) }).observation);
+  };
+  assert.deepEqual(drive({ variant: "car.suv" }), drive({}));
+});
+
 test("a synchronous speed cap applies bounded braking for one step and rejects invalid controls atomically", () => {
   const model = scene();
   Object.assign(model.manifest.closed_loop, { external_flow: true, boundary_exchange: "synchronous-v1" });

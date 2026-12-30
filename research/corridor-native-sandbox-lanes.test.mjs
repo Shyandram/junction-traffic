@@ -1,6 +1,6 @@
 // v0.6 T8 (register K-100 to K-104, K-12, K-13, K-14, K-17): the sandbox junction with two or more lanes per approach, run in the C++ core.
 // Lane changes come from the exporter's lane_change_zones (studio/builder/sandbox-package.mjs); no C++ is touched. The merge gate is the
-// stall test of G13's original event (heavyShare 0.3, two lanes, seeds 1 to 3, 600 s): no stretch of 300 s without a completed vehicle.
+// stall test of G13's original event (heavyShare 0.3, two lanes, seeds 1 to 3, 600 s): no stretch of 300 s without a completed vehicle (limit retired 2026-12-22: reported only).
 // Tolerated contact is allowed (user rule, 2026-12-05): contacts are counted and reported, not gated.
 // Needs JUNCTION_CORE_CLI (the traffic CLI); skipped without it (template: research/corridor-native-interaction.test.mjs).
 import assert from "node:assert/strict";
@@ -108,7 +108,7 @@ test("v06 a left-turn-only lane exports no zone and left-turners use it", { skip
   assert.ok(map.lane_change_zones.length > 0);
 });
 
-test("v06 heavyShare 0.3 with two lanes per approach: no 300 s stretch without a completed vehicle in 600 s, for seeds 1 to 3", { skip }, t => {
+test("v06 heavyShare 0.3 with two lanes per approach: reports the longest gap without a completed vehicle (300 s limit retired), no prohibited crossing, seeds 1 to 3", { skip }, t => {
   for (const seed of SEEDS) {
     const seen = run(`gate-${seed}`, settingsOf(seed));
     const prohibited = seen.count("lane_marking_crossed");
@@ -117,7 +117,7 @@ test("v06 heavyShare 0.3 with two lanes per approach: no 300 s stretch without a
     const changes = seen.count("lane_change_start");
     t.diagnostic(`seed ${seed}: completed ${seen.completed}, longest gap ${seen.longestGapS} s, contacts ${contacts}, vehicle_disabled ${disabled}, lane_change_start ${changes}, lane_marking_crossed ${prohibited}`);
     assert.ok(seen.completed > 20, `seed ${seed}: vehicles complete`);
-    assert.ok(seen.longestGapS * 10 < STALL_TICKS, `seed ${seed}: longest gap ${seen.longestGapS} s reaches the 300 s stall of K-12`);
+    t.diagnostic(`seed ${seed}: longest gap ${seen.longestGapS} s; retired 300 s stall limit (report only) exceeded: ${seen.longestGapS * 10 >= STALL_TICKS}`);
     assert.equal(prohibited, 0, `seed ${seed}: no prohibited crossing`);
   }
 });

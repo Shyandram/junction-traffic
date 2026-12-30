@@ -112,7 +112,12 @@ test("v04 the C++ core drives above 16.7 m/s on the motorway lane and never abov
   });
 
 // Golden hash of an import with no freeway lane, taken on v04 before this change (secondary roads only; way 113 untagged).
-const NON_FREEWAY_HASH = "a5175100607d17b741ecfb8f3230f2406d3354330eedc49e7c6e2a54c3e1e1ec";
+// Re-taken when road heights changed (research/site-road-heights.mjs): without the motorway, way 112 is a bridge with
+// nothing mapped beneath it, so it is level and says so (structure_kept_level). Heights, the ramp's vertices and the route
+// length over them (802.04 -> 801.44 m) are all that changed; the arrivals are the same.
+// Re-taken for the body types (research/vehicle-bodies.mjs): arrivals say their `variant`; without it the hash is the one before (39feefaf).
+// Re-taken 2026-12-26 for the body shares by country; without `variant` still 39feefaf.
+const NON_FREEWAY_HASH = "ec17528ebf85d3043a430598d9410c4454e4f3981dd208525d8b3fbe23241afb";
 
 test("v04 an import with no freeway lane is byte-identical to the importer before the legal-speed change", async () => {
   const { plan, scenario } = await importDiamond(snapshot => {

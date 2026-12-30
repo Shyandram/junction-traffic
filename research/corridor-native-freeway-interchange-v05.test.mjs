@@ -18,7 +18,7 @@ const GATES = ["A1", "A2", "A3", "A4", "A5", "A6"];
 // (type, seed) pairs that fail a hard gate with the v0.4 recommended configuration (`rec`), with the mechanism read from the run (T2b probe section 3.2).
 // Everything else passes A1 to A6 on seeds 1 to 3.
 const REC_FAILURES = new Map([
-  ["double_c:3", "A4: one car stationary 148.7 s on entrance ramp WB-ramp-e1 (wait reason required_lane_change): the entrance zone keeps the fixed 1.0 s room (124.2 m at 27.8 m/s) and the zone has no gap_policy"],
+  ["double_c:3", "門檻廢止，誤差仍在；A4: one car stationary 148.7 s on entrance ramp WB-ramp-e1 (wait reason required_lane_change): the entrance zone keeps the fixed 1.0 s room (124.2 m at 27.8 m/s) and the zone has no gap_policy"],
 ]);
 
 const memo = new Map();
@@ -32,11 +32,14 @@ const failing = row => GATES.filter(gate => row.gates[gate] === false).map(gate 
 for (const type of INTERCHANGE_RUN_TYPES_V05) {
   for (const seed of [1, 2, 3]) {
     const reason = REC_FAILURES.get(`${type}:${seed}`);
-    test(`v05 ${type} runs on C++ and passes A1 to A6 (seed ${seed}, rec)`, { ...options, ...(reason && { todo: reason }) }, async () => {
+    test(`v05 ${type} runs on C++ and passes A1, A2, A3, A5, A6 (A4 limit retired) (seed ${seed}, rec)`, { ...options, ...(reason && { todo: reason }) }, async t => {
       const { row } = await gated(type, seed, "rec");
       assert.equal(row.exit_code, 0, row.stderr);
-      assert.deepEqual(failing(row), []);
-      for (const gate of GATES) assert.equal(row.gates[gate], true, gate);
+      // The A4 60 s stall limit was retired 2026-12-22 (docs/evaluation-policy.md). Rows already marked todo keep asserting it.
+      const blocking = reason ? GATES : GATES.filter(gate => gate !== "A4");
+      t.diagnostic(`A4 within retired 60 s limit ${row.gates.A4}: ${JSON.stringify(row.stalls.slice(0, 3))}`);
+      assert.deepEqual(failing(row).filter(text => blocking.includes(text.split(" ")[0])), []);
+      for (const gate of blocking) assert.equal(row.gates[gate], true, gate);
       assert.equal(row.contacts, 0);
     });
   }

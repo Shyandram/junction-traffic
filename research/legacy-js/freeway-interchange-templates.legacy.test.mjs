@@ -108,7 +108,7 @@ test('the diamond drain run (option on, H = 600 s): zero footprint overlaps, rep
   });
 
 test('the diamond scenario admits for 180 s and drains by 600 s: every car completes, zero footprint overlaps, twice deepEqual',
-  { todo:'U8 (α): fails the hard gate — admitted 457, completed 176, last completion 599.5 s' }, () => {
+  { todo:'門檻廢止，誤差仍在；U8 (α): fails the hard gate — admitted 457, completed 176, last completion 599.5 s' }, () => {
     const { scheduled,admitted,completed,lastCompletionTick } = diamondDrainRun();
     // Every scheduled arrival completes; the message carries the counts instead of the 457-id sets. Overlap, replay
     // and missed_exit are asserted by the non-todo test above on this same run (F1-C5).
@@ -197,7 +197,7 @@ test('the trumpet drain run (option on, H = 600 s): zero footprint overlaps, rep
 // 600 veh/h, while the fixture sends 1,800 veh/h of exits into it; the queues on a_to_c and b_to_c leave 20 cars unfinished at 600 s.
 // Recorded, not tuned (U8b (α); task-7 report).
 test('the trumpet scenario admits for 180 s and drains by 600 s: every car completes, zero footprint overlaps, twice deepEqual',
-  { todo:'U8 (α): fails the hard gate — admitted 225, completed 205, last completion 594.2 s' }, () => {
+  { todo:'門檻廢止，誤差仍在；U8 (α): fails the hard gate — admitted 225, completed 205, last completion 594.2 s' }, () => {
   const { scheduled,admitted,completed,lastCompletionTick } = trumpetDrainRun();
   const unfinished = [...scheduled].filter(id => !completed.has(id));
   assert.equal(unfinished.length,0,
@@ -268,7 +268,7 @@ test('the parclo A2 drain run (option on, H = 600 s): zero footprint overlaps, r
 
 // U8b (alpha): recorded failing, not tuned (JS and native, seed 1). Demand, plan, geometry and H are fixed.
 test('the parclo A2 scenario admits for 180 s and drains by 600 s: every car completes, zero footprint overlaps, twice deepEqual',
-  { todo:'U8 (α): fails the hard gate — admitted 457, completed 236, last completion 599.5 s' }, () => {
+  { todo:'門檻廢止，誤差仍在；U8 (α): fails the hard gate — admitted 457, completed 236, last completion 599.5 s' }, () => {
   const { scheduled,admitted,completed,lastCompletionTick } = parcloDrainRun();
   const unfinished = [...scheduled].filter(id => !completed.has(id));
   assert.equal(unfinished.length,0,
@@ -371,7 +371,7 @@ for (const type of ['cloverleaf','cloverleaf_cd']) {
 
   // U8b (alpha): recorded failing, not tuned (JS and native, seed 1). Demand, plan, geometry and H are fixed.
   test(`the ${type} scenario admits for 180 s and drains by 600 s: every car completes, zero footprint overlaps, twice deepEqual`,
-    { todo:`U8 (α): fails the hard gate — admitted ${CLOVER_DRAIN_RECORD[type]}` }, () => {
+    { todo:`門檻廢止，誤差仍在；U8 (α): fails the hard gate — admitted ${CLOVER_DRAIN_RECORD[type]}` }, () => {
     const { scheduled,admitted,completed,lastCompletionTick } = cloverDrainRun(type);
     const unfinished = [...scheduled].filter(id => !completed.has(id));
     assert.equal(unfinished.length,0,
@@ -457,7 +457,7 @@ test('the directional Y drain run (option on, H = 600 s): zero footprint overlap
 // fixture sends 1,800 veh/h of exits into the merge M_br; at 600 s the 18 unfinished cars are 11 on wb_to_br, 4 on eb_to_br and 3 on BR-out, the
 // same exclusive merge form as the trumpet's M_out. Recorded, not tuned (U8b (α); task-11 report).
 test('the directional Y scenario admits for 180 s and drains by 600 s: every car completes, zero footprint overlaps, twice deepEqual',
-  { todo:'U8 (α): fails the hard gate — admitted 225, completed 207, last completion 599.2 s' }, () => {
+  { todo:'門檻廢止，誤差仍在；U8 (α): fails the hard gate — admitted 225, completed 207, last completion 599.2 s' }, () => {
   const { scheduled,admitted,completed,lastCompletionTick } = yDrainRun();
   const unfinished = [...scheduled].filter(id => !completed.has(id));
   assert.equal(unfinished.length,0,`admitted ${admitted.size}, completed ${completed.size}, last completion ${lastCompletionTick / 10} s`);
@@ -662,7 +662,7 @@ for (const type of STACK_TYPES) {
   // target_clearance (301) over the windows, median gap 3.4 m against a required 8.4 m. The cars reach the entrances late: entries into add-e1 run from about
   // 123 s to 600 s, one per 5.1 to 5.6 s median on EB, SB and NB (WB 3.3 s; the turbine 5.6 s on EB, SB, NB and 4.6 s on WB), pinned by the mechanism test below. No missed exit, no overlap, no other despawn (the non-todo tests above).
   test(`the ${type} scenario keeps the 180 s arrival schedule and drains by 600 s: every car completes, zero footprint overlaps, twice deepEqual`,
-    { todo:`U8 (α): fails the hard gate — admitted ${STACK_DRAIN_RECORD[type]}` }, () => {
+    { todo:`門檻廢止，誤差仍在；U8 (α): fails the hard gate — admitted ${STACK_DRAIN_RECORD[type]}` }, () => {
     const { scheduled,admitted,completed,lastCompletionTick } = stackDrainRun(type);
     const unfinished = [...scheduled].filter(id => !completed.has(id));
     assert.equal(unfinished.length,0,`admitted ${admitted.size}, completed ${completed.size}, last completion ${lastCompletionTick / 10} s`);
@@ -776,7 +776,7 @@ for (const type of GROUP8) {
   // queue for the terminal: at 600 s the cars still in flight stand on the approach lanes (queues on the off-ramp connectors, the ramp stubs and the crossroad
   // approach), and the terminal out legs have taken 103 (SPUI), 252 (DDI) and 172 (double-C) cars in 600 s.
   test(`the ${type} scenario admits for 180 s and drains by 600 s: every car completes, zero footprint overlaps, twice deepEqual`,
-    { todo:`U8 (α): fails the hard gate — ${GROUP8_DRAIN_RECORD[type]}` }, () => {
+    { todo:`門檻廢止，誤差仍在；U8 (α): fails the hard gate — ${GROUP8_DRAIN_RECORD[type]}` }, () => {
     const { scheduled,admitted,completed,lastCompletionTick } = group8DrainRun(type);
     const unfinished = [...scheduled].filter(id => !completed.has(id));
     assert.equal(unfinished.length,0,`admitted ${admitted.size}, completed ${completed.size}, last completion ${lastCompletionTick / 10} s`);

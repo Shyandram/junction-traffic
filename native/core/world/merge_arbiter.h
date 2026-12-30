@@ -12,10 +12,12 @@ struct Agent;
 struct MergeArbitrationZone {
     MergeZoneInput zone;
     std::unordered_map<std::string, double> safe_lines;
+    VehicleProfile car;  // the largest car of the scenario: the body the zone's lines are laid out for
 };
 
 std::vector<MergeArbitrationZone> compile_merge_arbitration(
-    const std::vector<MergeZoneInput>& zones, const LaneNetwork& network, const std::vector<LaneInput>& lanes);
+    const std::vector<MergeZoneInput>& zones, const LaneNetwork& network, const std::vector<LaneInput>& lanes,
+    const VehicleProfile& car);
 
 class MergeArbiter {
 public:

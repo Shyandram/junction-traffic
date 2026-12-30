@@ -1,6 +1,6 @@
 import { cappedCapabilityOf } from "./corridor-capability.mjs";
 import { isRecord, requireValid } from "./road-map.mjs";
-import { intervalAt, yellowSignalWindows } from "./signal-timeline.mjs";
+import { intervalAt, yellowSignalWindows, isRed } from "./signal-timeline.mjs";
 
 export function yellowApproachKinematics(speed, distance, braking, reaction, budget, tolerance = 1e-8) {
   const stopping_distance_m = speed * reaction + speed ** 2 / (2 * braking);
@@ -30,7 +30,7 @@ export function compileYellowCommitment(settings, signalIntervals = [], toleranc
     const movement = next.movementId;
     const group = motion.permits.get(movement)?.groupId;
     const signal = motion.traffic.signals[group];
-    if ((signal?.state !== "red" && signal?.state !== "yellow") || !Number.isSafeInteger(signal.tick) ||
+    if ((!isRed(signal?.state) && signal?.state !== "yellow") || !Number.isSafeInteger(signal.tick) ||
         motion.traffic.signalFaults?.has(group)) return null;
     const distance = Math.max(0, next.entry - front);
     let decision = agent.yellowBehavior;

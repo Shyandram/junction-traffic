@@ -1,11 +1,12 @@
 // Small headless-Chromium driver over raw CDP, used by the demo recorder and the usability walkthrough.
 // It starts its own Studio server and its own browser; it never touches port 4400.
-import { spawn } from "node:child_process";
 import { existsSync } from "node:fs";
 import { mkdir, mkdtemp, readFile, readdir, writeFile } from "node:fs/promises";
 import { homedir, tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
+
+import { removeAtEnd, spawnGuarded, stopGuarded } from "./guarded-spawn.mjs";
 
 export const root = resolve(new URL("..", import.meta.url).pathname);
 
@@ -20,8 +21,11 @@ async function chromePath() {
   throw new Error("headless chromium not found");
 }
 
+// The limits only catch a page that hangs. A shared, busy machine is several times slower than an idle one.
+const PATIENCE = 5;
+
 export async function until(check, label, timeout = 15_000) {
-  const deadline = Date.now() + timeout;
+  const deadline = Date.now() + timeout * PATIENCE;
   do {
     const value = await check();
     if (value) return value;
@@ -32,17 +36,22 @@ export async function until(check, label, timeout = 15_000) {
 
 // options: { port, width, height, studioEnv, network } (network: true lets the page reach OpenStreetMap tiles; default is offline)
 export async function launch(options = {}) {
-  const { port = 4410, width = 1440, height = 900, studioEnv = {}, network = false } = options;
+  // angle: the WebGL backend; software by default, "vulkan" or "gl-egl" for a machine whose graphics card is to be used.
+  // allow: other local addresses the page may reach.
+  const { port = 4410, width = 1440, height = 900, studioEnv = {}, network = false, angle = "swiftshader", allow = [] } = options;
   const children = [];
   const spawnLogged = (file, args, env = {}) => {
-    const child = spawn(file, args, { cwd: root, stdio: ["ignore", "pipe", "pipe"], env: { ...process.env, ...env } });
+    const child = spawnGuarded(file, args, { cwd: root, stdio: ["ignore", "pipe", "pipe"], env: { ...process.env, ...env } });
     const logs = { stdout: "", stderr: "" };
     for (const stream of ["stdout", "stderr"]) child[stream].on("data", chunk => { logs[stream] += chunk; });
     children.push(child);
+    removal.alsoStop(child);
     return { child, logs };
   };
   const scratch = await mkdtemp(join(tmpdir(), "junction-demo-"));
-  const studio = spawnLogged(process.execPath, ["studio/server.mjs", "--port", String(port)], {
+  const removal = removeAtEnd([scratch]); // the profile and all goes when this script ends
+  const server = options.cameraOnly ? ["scripts/camera-files.mjs"] : ["studio/server.mjs", "--port", String(port)];
+  const studio = spawnLogged(process.execPath, server, {
     JUNCTION_EXPERIMENTS_DIR: join(scratch, "experiments"), JUNCTION_SCENARIOS_DIR: join(scratch, "scenarios"), ...studioEnv,
   });
   const base = await until(() => {
@@ -53,7 +62,7 @@ export async function launch(options = {}) {
   const browser = spawnLogged(await chromePath(), ["--headless=new", "--no-first-run", "--disable-background-networking", "--disable-sync",
     "--disable-default-apps", "--disable-extensions", "--no-proxy-server", "--password-store=basic", "--use-mock-keychain", "--no-sandbox",
     ...(network ? [] : ["--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1"]), "--remote-debugging-address=127.0.0.1", "--remote-debugging-port=0",
-    "--use-angle=swiftshader", "--enable-unsafe-swiftshader", `--window-size=${width},${height}`, `--user-data-dir=${profile}`, "about:blank"]);
+    ...(angle === "swiftshader" ? ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] : [`--use-angle=${angle}`, "--ignore-gpu-blocklist", ...(angle === "vulkan" ? ["--enable-features=Vulkan"] : [])]), `--window-size=${width},${height}`, `--user-data-dir=${profile}`, "about:blank"]);
   const debugPort = await until(async () => {
     if (browser.child.exitCode !== null) throw new Error(`Chrome exited: ${browser.logs.stderr}`);
     return readFile(join(profile, "DevToolsActivePort"), "utf8").then(info => info.split(/\r?\n/)[0]).catch(() => null);
@@ -74,7 +83,7 @@ export async function launch(options = {}) {
   });
   const send = (method, params = {}, timeoutMs = 20_000) => new Promise((ok, fail) => {
     const id = ++commandId;
-    const timer = setTimeout(() => { pending.delete(id); fail(new Error(`Timed out: ${method}`)); }, timeoutMs);
+    const timer = setTimeout(() => { pending.delete(id); fail(new Error(`Timed out: ${method}`)); }, timeoutMs * PATIENCE);
     pending.set(id, { resolve: value => { clearTimeout(timer); ok(value); }, reject: error => { clearTimeout(timer); fail(error); } });
     socket.send(JSON.stringify({ id, method, params }));
   });
@@ -110,9 +119,9 @@ export async function launch(options = {}) {
   await send("Runtime.enable"); await send("Page.enable"); await send("Log.enable");
   await send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: false });
   await send("Network.enable");
-  if (!network) await send("Network.setBlockedURLs", { urls: ["https://*", "http://*"], urlPatterns: [{ urlPattern: `${base}/*`, block: false }] });
+  if (!network) await send("Network.setBlockedURLs", { urls: ["https://*", "http://*"], urlPatterns: [base, ...allow].map(address => ({ urlPattern: `${address}/*`, block: false })) });
   const resize = (w, h) => send("Emulation.setDeviceMetricsOverride", { width: w, height: h, deviceScaleFactor: 1, mobile: false });
   const goto = async url => { await send("Page.navigate", { url: url ?? base }); await until(() => evaluate(() => document.readyState === "complete" && Boolean(document.querySelector("#hud")?.textContent.includes("fps"))), "Studio renderer", 30_000); };
-  const close = async () => { try { socket.close(); } catch {} for (const child of children) try { child.kill("SIGKILL"); } catch {} };
+  const close = async () => { try { socket.close(); } catch {} for (const child of children) stopGuarded(child); };
   return { base, send, evaluate, click, pointer, rect, shot, resize, goto, close, listeners, consoleErrors, exceptions, scratch, delay, until };
 }

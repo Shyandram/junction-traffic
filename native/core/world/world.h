@@ -1,10 +1,17 @@
 #pragma once
 
+#include "world/driven_report.h"
+#include "guardrail.h"
 #include "roadside_projection.h"
+#include "rollover.h"
+#include "sweep.h"
+#include "world/walker_priority.h"
 #include "world/bare_junction.h"
 #include "world/behaviour/start_response.h"
+#include "world/behaviour/wreck_clearance.h"
 #include "world/behaviour/yellow_decision.h"
 #include "world/crash_physics.h"
+#include "world/driven_control.h"
 #include "world/lane_change.h"
 #include "world/live_controls.h"
 #include "world/profile.h"
@@ -16,6 +23,7 @@
 #include <deque>
 #include <map>
 #include <memory>
+#include <set>
 #include <string>
 #include <unordered_map>
 #include <unordered_set>
@@ -50,6 +58,15 @@ struct VehicleFailure {
     std::optional<double> stop_front;
 };
 
+// --driven: why its arrival, due, is not on the road yet, and by whom where one can be named.
+struct DrivenEntry {
+    std::string reason;
+    std::string vehicle_id;
+    // Behind others (reason entry_queue, vehicle_id the first of them): what keeps that first one out.
+    std::string first_reason;
+    std::string first_vehicle_id;
+};
+
 struct Agent {
     int64_t last_congestion_reroute = -1;
     std::vector<TransitCall> transit_stops;
@@ -76,17 +93,24 @@ struct Agent {
     double lateral_offset_m = 0;
     double lateral_velocity_mps = 0;
     std::optional<LateralState> lateral;
+    std::optional<FreePose> free_pose;  // --driven by its pedals (driven_control.h): this, not the route, is where it is
     std::optional<ReactionState> interaction_response;
     std::optional<SidestepState> sidestep;
     std::string filter_leader;
     bool seam_retreat = false;
     std::vector<std::string> road_incident_ids;
     std::string wait;
+    // Whom that wait is for, where one can be named; read only for the --driven car's line.
+    std::string wait_vehicle, wait_movement, wait_light;
     WaitingAreaState waiting_area;
     std::optional<WaitingTransferState> waiting_transfer;
     bool explicit_route = false;
     std::string waiting_queue_choice;
     std::string stopped_movement;
+    // behaviour.left_wait: the box line (route position, so one box visit) this vehicle was sent to (still so when it crossed the
+    // approach line), and the one whose light no longer holds it; dropped once past that line. -1: none.
+    double left_sent = -1;
+    double left_released = -1;
     int64_t stopped_ticks = 0;
     int64_t first_stop_tick = 0;
     bool longitudinal_started = false;
@@ -137,11 +161,17 @@ struct AgentSnapshot {
     std::vector<std::string> failed_components;
     std::string source_vehicle_id;
     std::optional<std::array<Vec3, 2>> body_bounds;
+    LongitudinalCrush crush_geometry;
     std::string tow_vehicle_id;
     std::string response_role;
     std::string response_to;
     std::string id;
     std::string type;
+    std::string variant;  // body type given by the package; empty: not said
+    // Scenario::vehicle_lights: the movements the route takes within 150 m of the front bumper, and the lane an announced
+    // lane change not yet begun is waiting to enter.
+    std::vector<std::pair<std::string, double>> route_ahead;
+    std::string lane_change_target;
     int64_t request_tick = 0;
     std::string wait_reason;
     double length_m = 0.0;
@@ -175,12 +205,39 @@ struct AgentSnapshot {
     std::string physics_state;
     double pitch_rad = 0.0;
     double roll_rad = 0.0;
+    double tyre_skid = 0.0;
+    std::optional<VehicleHeave> suspension_heave;
+    std::optional<GuardrailSuspensionGeometry> suspension_geometry;
+    unsigned detached_wheel_mask = 0;
     double yaw_rate_rad_s = 0.0;
     std::vector<std::string> blocked_lane_ids;
     DamageSnapshot damage;
+    std::optional<ArticulatedVehicle> articulation;
 };
 
 struct PhysicsObjectSnapshot {
+    struct FallenPole {
+        struct Bend {
+            Vec3 point_m;
+            double station_fraction, angle_rad, permanent_angle_rad, plastic_work_j;
+        };
+        struct GroundCompression {
+            double compression_m, peak_compression_m, damping_work_j;
+        };
+        Vec3 tip_position_m;
+        double ground_normal_impulse_ns;
+        std::optional<double> base_ground_contact_s = std::nullopt;
+        std::optional<double> tip_ground_contact_s = std::nullopt;
+        std::optional<double> shaft_ground_contact_s = std::nullopt;
+        std::optional<double> attachment_ground_contact_s = std::nullopt;
+        std::optional<Vec3> center_of_mass_m = std::nullopt;
+        std::optional<Vec3> angular_velocity_rad_s = std::nullopt;
+        std::optional<double> first_slipbase_contact_s = std::nullopt;
+        std::optional<double> last_slipbase_contact_s = std::nullopt;
+        std::optional<double> slipbase_normal_impulse_ns = std::nullopt;
+        std::optional<Bend> bend = std::nullopt;
+        std::optional<GroundCompression> ground_compression = std::nullopt;
+    };
     std::string id;
     std::string kind;
     std::string physics_state;
@@ -194,6 +251,56 @@ struct PhysicsObjectSnapshot {
     double height_m = 0.0;
     bool has_mass = false;
     double mass_kg = 0.0;
+    std::optional<double> guardrail_deflection_m;
+    std::optional<double> guardrail_plastic_offset_m;
+    std::optional<GuardrailJointPlasticState> guardrail_next_joint_plastic;
+    std::optional<GuardrailJointTensionState> guardrail_next_joint_tension;
+    bool guardrail_released = false;
+    std::string guardrail_span_id;
+    std::shared_ptr<const GuardrailProfile> guardrail_profile;
+    struct GuardrailRoll {
+        Vec3 center, angular_velocity;
+        double ground_normal_impulse;
+        std::optional<double> first_ground_contact_s = std::nullopt;
+    };
+    std::optional<GuardrailRoll> guardrail_roll;
+    struct WheelMotion {
+        Vec3 center, angular_velocity;
+        std::array<double, 4> orientation;
+        double ground_normal_impulse;
+        std::optional<double> first_ground_contact_s;
+    };
+    std::optional<WheelMotion> wheel_motion;
+    struct GuardrailPost {
+        struct CollisionGeometry {
+            Vec3 base;
+            double yaw, length, width, height;
+            std::optional<PlaneVector> lean_xy_per_m = std::nullopt;
+            std::optional<double> soil_pivot_depth = std::nullopt;
+        };
+        Vec3 anchor;
+        bool failed, connector_failed, retains_support, stump_failed;
+        std::optional<CollisionGeometry> collision_geometry = std::nullopt;
+        std::optional<double> peak_deflection = std::nullopt;
+        std::optional<GuardrailPostMotion> direct_motion = std::nullopt;
+        std::optional<double> reference_height = std::nullopt;
+        GuardrailPostCrackState cracks{};
+    };
+    std::optional<GuardrailPost> guardrail_post;
+    std::optional<FallenPole> pole_fall;
+    std::optional<double> tip_diameter_m;
+    struct PoleHousing { Vec3 position_m, size_m; };
+    std::vector<PoleHousing> pole_housings;
+    struct PoleTube { Vec3 position_m, axis_m; double diameter_m; };
+    std::vector<PoleTube> pole_tubes;
+    std::optional<PoleSlipbase> pole_slipbase;
+    std::optional<PoleSlipbaseUpper> pole_slipbase_upper_plate;
+    std::optional<PoleSlipbaseClamps> pole_slipbase_clamps;
+    std::optional<PoleSlipbaseClampHistory> slipbase_clamp_history;
+    std::optional<ReleasedPoleContactState> pole_released_contact;
+    std::optional<std::array<double, 4>> pole_orientation;
+    struct PoleSupport { double initial_work_j, remaining_work_j; };
+    std::optional<PoleSupport> pole_support;
     std::string source_agent_id;
     std::string source_component_id;
     std::vector<std::string> blocked_lane_ids;
@@ -384,6 +491,7 @@ struct WorldEvent {
     std::string agent_id;
     std::string agent_type;
     std::string reason;
+    std::string recovery_class;  // vehicle_cleared by closed_loop.wreck_clearance
     int64_t request_tick = 0;
     bool has_request_tick = false;
     bool boundary_external = false;
@@ -499,14 +607,17 @@ struct WorldEvent {
     bool takeover = false;
 
     bool is_contact = false;
+    bool no_consequence = false;  // closed_loop.contact_consequences "record_only": written as consequence "none"
     const char* contact_onset = nullptr;
     std::optional<IntrusionProjection> intrusion;
     std::array<std::string, 2> agent_ids;
+    std::array<std::string, 2> contact_parts;
     std::string condition;
     double penetration_m = 0.0;
     double normal_speed_mps = 0.0;
     bool has_normal_xy = false;
     std::array<double, 2> normal_xy{};
+    std::optional<Vec3> normal_xyz;
     std::string kind;
     int64_t contact_time_ns = 0;
     double relative_speed_mps = 0.0;
@@ -518,10 +629,88 @@ struct WorldEvent {
     double tangent_impulse_ns = 0.0;
     bool has_dissipated_energy = false;
     double dissipated_energy_j = 0.0;
+    struct TyreContact {
+        double interval_s, compression_m, predicted_compression_m, elastic_energy_change_j, bottoming_work_j;
+    };
+    std::optional<TyreContact> tyre_contact;
     std::string severity;
     std::string source;
     bool has_contact_damage = false;
     std::array<ExternalPhysicsContactDamage, 2> contact_damage{};
+    struct ContactPulse {
+        double duration_s, peak_compression_m;
+        std::optional<double> residual_compression_m;
+        std::optional<int64_t> last_load_time_ns = std::nullopt;
+        bool subsequent_pole_impact = false;
+        std::optional<double> tangent_friction_work_j = std::nullopt;
+    };
+    std::optional<ContactPulse> contact_pulse;
+    std::optional<std::array<double, 2>> permanent_shortening_m;
+    std::optional<double> breakaway_work_j;
+    std::optional<double> breakaway_compression_s;
+    std::optional<double> breakaway_support_damage_j;
+    struct GuardrailDeflection {
+        double duration_s, peak_deflection_m, working_width_m;
+        std::optional<double> residual_deflection_m;
+        double adjacent_stiffness_n_per_m = 0;
+        std::size_t adjacent_sections = 0;
+        std::optional<double> transferred_energy_j = std::nullopt;
+        std::optional<double> plastic_work_j = std::nullopt;
+        bool interrupted = false;
+        std::optional<double> installation_peak_deflection_m = std::nullopt;
+        std::optional<double> installation_working_width_m = std::nullopt;
+        GuardrailTermination termination = GuardrailTermination::unspecified;
+        double spring_energy_dissipated_j = 0;
+    };
+    std::optional<GuardrailDeflection> guardrail_deflection;
+    struct GuardrailJointFailure {
+        std::array<std::string, 2> section_ids;
+        int64_t time_ns;
+        double force_n, extension_m, stored_energy_j;
+        std::optional<ReleasedGuardrailPlasticState> released_bend = std::nullopt;
+        double fracture_work_j = 0;
+        std::optional<SpatialGuardrailPlasticState> spatial_bend = std::nullopt;
+    };
+    std::optional<GuardrailJointFailure> guardrail_joint_failure;
+    struct GuardrailPostFailure {
+        int64_t time_ns;
+        double force_n, deflection_m, stored_energy_j;
+    };
+    std::optional<GuardrailPostFailure> guardrail_post_failure;
+    struct GuardrailPostCrack {
+        int64_t time_ns;
+        GuardrailPostAxis axis;
+        double force_n, deflection_m;
+    };
+    std::optional<GuardrailPostCrack> guardrail_post_crack;
+    struct GuardrailPostContact {
+        double duration_s, peak_deflection_m, contact_height_m;
+        std::optional<double> reference_height_m;
+        std::optional<double> wheel_separation_work_j = std::nullopt;
+    };
+    std::optional<GuardrailPostContact> guardrail_post_contact;
+    struct GuardrailRelease {
+        int64_t time_ns;
+        double released_support_energy_j;
+        std::vector<std::string> section_ids{};
+        std::optional<double> capture_loss_j = std::nullopt;
+        std::optional<double> joint_capture_loss_j = std::nullopt;
+    };
+    std::optional<GuardrailRelease> guardrail_release;
+    struct GuardrailPanelFoldEvent {
+        int64_t time_ns;
+        double work_j;
+        GuardrailPanelFold fold;
+    };
+    std::optional<GuardrailPanelFoldEvent> guardrail_panel_fold;
+    struct WheelAssemblyRelease {
+        int64_t time_ns;
+        std::string component_id;
+        double mass_kg;
+        std::optional<Vec3> center = std::nullopt;
+        std::optional<Vec3> angular_velocity = std::nullopt;
+    };
+    std::optional<WheelAssemblyRelease> wheel_assembly_release;
 
     std::string object_id;
     std::string physics_state;
@@ -577,6 +766,7 @@ struct ExternalArrivalInput {
     bool has_height = false;
     double height_m = 0.0;
     std::string missed_exit_end_lane_id;
+    std::string variant;  // the body type, as in Scenario::body_variants
 };
 
 struct ReceivingGroupInput {
@@ -709,6 +899,7 @@ struct StepActions {
     std::unordered_map<std::string, double> target_speeds;
     std::unordered_map<std::string, std::string> lane_change_requests;
     std::unordered_map<std::string, double> lateral_targets;
+    std::unordered_map<std::string, DrivenControl> driven_controls;
     ExternalPhysicsInput physics;
 };
 
@@ -764,6 +955,14 @@ struct FlowCheckpoint {
     std::vector<ExternalArrivalInput> pending;
 };
 
+// One lane drop's turns: whether both lanes queue, when each last let one through, and who was at its front. [0] the lane that
+// goes on, [1] the one that gives way.
+struct LaneDropState {
+    bool alternating = false;
+    int64_t last[2] = {-1, -1};
+    std::string head[2];
+};
+
 class World {
 public:
     Observation reset(const Scenario& scenario);
@@ -778,7 +977,11 @@ public:
     int64_t tick() const noexcept { return tick_; }
 
 private:
+    friend struct DrivenReport;  // --driven: reads that vehicle's route; filters who may steer (gate)
     friend struct LiveControls;  // v0.8: live controls edit the arrival process and retire vehicles
+    std::optional<DrivenBody> driven_body_;  // the --driven car's own vehicle, from its first driven_control
+    std::vector<DrivenOffer> driven_offers_;  // --driven: which of its lane changes this tick would take
+    DrivenEntry driven_entry_;
     LiveState live_;
     friend struct CrashPhysics;  // V6-01: the world-v1 adapter reads and writes the physics actors and objects
     CrashState crash_;
@@ -802,6 +1005,7 @@ private:
     };
     std::unordered_map<std::size_t,int64_t> junction_last_pass_;
     std::vector<bool> junction_alternating_;
+    std::vector<LaneDropState> lane_drop_states_;
     std::vector<SingleLaneState> single_lane_state_;
     std::vector<SingleLaneState> joint_single_lane_state_;
 
@@ -845,6 +1049,7 @@ private:
         std::vector<std::string> failed_components;
         std::string source_vehicle_id;
         std::optional<std::array<Vec3, 2>> body_bounds;
+        LongitudinalCrush permanent_crush;
         std::string response_role;
         std::string response_to;
         std::string tow_vehicle_id;
@@ -863,6 +1068,10 @@ private:
         double yaw_rad = 0.0;
         double pitch_rad = 0.0;
         double roll_rad = 0.0;
+        double tyre_skid = 0.0;  // articulated-v1 only; written when above zero
+        std::optional<VehicleHeave> suspension_heave;
+        std::optional<GuardrailSuspensionGeometry> suspension_geometry;
+        GuardrailWheelState guardrail_wheels;
         Vec3 velocity_mps{};
         double yaw_rate_rad_s = 0.0;
         double mass_kg = 1275.0;
@@ -872,6 +1081,11 @@ private:
         bool moving = true;
         bool takeover_pending = false;
         DamageState damage;
+        // closed_loop.minor_contact_clearance: when it last came to rest (-1 while moving) and its accident (1-based; 0 = none)
+        int64_t stopped_tick = -1;
+        std::size_t accident = 0;
+        behaviour::WreckRecord lone;       // closed_loop.wreck_clearance: of a wreck no contact made part of an accident
+        bool awaits_recovery = false;      // at rest, and only recovery will take it away
         std::array<std::vector<double>, 4> crush_faces;
         std::vector<std::string> blocked_lane_ids;
         std::vector<ProjectedRoadInterval> occupied;
@@ -891,6 +1105,31 @@ private:
         double height_m = 1.0;
         bool has_mass = false;
         double mass_kg = 0.0;
+        bool loose_wheel = false, ignores_wheel_source = false;
+        std::optional<ReleasedWheel> released_wheel;
+        bool pole_released = false;
+        std::optional<PoleFall> anchored_pole;
+        std::optional<PoleFall> pole_fall;
+        std::optional<ReleasedPoleContactState> pole_released_contact;
+        std::optional<double> pole_remaining_work_j;
+        double inertia_kg_m2 = 0.0;
+        double yaw_rate_rad_s = 0.0;
+        std::optional<Vec3> guardrail_origin;
+        std::optional<PlaneVector> guardrail_plastic_offset;
+        std::optional<GuardrailJointPlasticState> guardrail_next_joint_plastic;
+        std::optional<GuardrailJointTensionState> guardrail_next_joint_tension;
+        double guardrail_post_peak_deflection = 0;
+        GuardrailPostMotion guardrail_post_direct_motion{};
+        GuardrailPostCrackState guardrail_post_cracks{};
+        double guardrail_installation_yaw = 0;
+        bool guardrail_post_failed = false;
+        bool guardrail_post_connector_failed = false;
+        bool guardrail_stump_failed = false;
+        bool guardrail_released = false;
+        std::string guardrail_span_id;
+        std::shared_ptr<const GuardrailProfile> guardrail_profile;
+        std::optional<ReleasedGuardrailRoll> guardrail_roll;
+        std::shared_ptr<const ReleasedGuardrailRoll> guardrail_span_roll;
         std::string source_agent_id;
         std::string source_component_id;
         std::vector<std::string> blocked_lane_ids;
@@ -927,10 +1166,24 @@ private:
         int64_t tick, std::vector<WorldEvent>& events);
 
     std::unordered_set<std::string> reserved_ids_;
+    std::map<std::string, std::string> external_variants_;  // body types of vehicles sent in while running
+    const std::string* body_variant(const std::string& id) const;  // null: none given
     std::deque<ArrivalRequest> dynamic_requests_;
     std::vector<PhysicsActor> physics_actors_;
     std::vector<PhysicsObject> physics_objects_;
     std::map<std::array<std::string, 2>, int> tolerated_touch_streaks_;
+    std::set<std::string> contacted_ids_;           // vehicles some contact event has named
+    std::map<std::string, WorldEvent> meetings_;    // first meeting of a vehicle taken from traffic on it
+    // closed_loop.minor_contact_clearance: what is known of each accident outlives the parties taken away from it (by anyone)
+    struct Accident { bool stays = false; int64_t last_stop = 0; std::set<std::string> unproven; behaviour::WreckRecord recovery; };
+    std::vector<Accident> accidents_;
+    std::unordered_set<std::string> self_cleared_;  // taken off the road by the core: a feed clearance that comes later is a no-op
+    struct OpenContact {
+        int64_t last;          // last tick the pair touched
+        std::string follower;  // the one behind at the first touch; empty head-on
+        bool in_line;          // one behind the other: the follower also waits
+    };
+    std::map<std::array<std::string, 2>, OpenContact> open_contacts_;  // closed_loop.contact_consequences "record_only"
     struct Walker {
         const PedestrianRequest* request = nullptr;
         std::size_t stage = 0;
@@ -938,6 +1191,9 @@ private:
         double speed = 0;
         bool report_red_entry = false;
         bool waits_for_refuge = false;
+        // walker_footway.cpp: beside the footway line, the integrated velocity, and the place in the queue at a kerb.
+        double ell = 0, forward = 0, sideways = 0, queue_lateral = 0, queue_back = 0;
+        int slow_ticks = 0, squeeze = 0;
         const PedestrianStage& leg() const { return request->stages[stage]; }
     };
     struct CrosswalkState {
@@ -947,7 +1203,14 @@ private:
     std::vector<CrosswalkState> crosswalk_state_;
     PedestrianCrowd crowd_;  // closed_loop.pedestrian_crowd (V7-01): owns the walkers on a crosswalk when on; otherwise unused
     PedestrianYield yield_;  // closed_loop.pedestrian_yield (V7-02): when a walker steps off, and which cars are recorded as yielding
+    WalkerPriority priority_;  // closed_loop.pedestrian_give_way / pedestrian_turn_yield
     std::vector<Walker> sidewalk_walkers_;
+    // pedestrian_footway only: where each walker was last shown (observe_pedestrians).
+    struct Shown {
+        int64_t tick = 0;
+        double x = 0, y = 0;
+    };
+    mutable std::unordered_map<std::string, Shown> shown_;
     std::deque<const PedestrianRequest*> pending_itineraries_;
     std::unordered_map<std::string, std::string> pedestrian_refuge_reservations_;
     std::size_t pedestrian_cursor_ = 0;
@@ -971,6 +1234,11 @@ private:
     bool yield_holds(std::size_t crossing, const Walker& walker, int64_t next_tick, std::vector<WorldEvent>& events);
     void yield_admitted(std::size_t crossing, const Walker& walker, std::vector<WorldEvent>& events);
     void yield_step(std::vector<WorldEvent>& events);
+    std::vector<double> priority_update(std::size_t crossing, bool on_crossing, bool waiting);  // walker_priority.cpp
+    static std::pair<double, double> kerb_place(std::size_t k, const std::array<double, 4>& room);  // walker_footway.cpp
+    Pose footway_pose(const Walker& walker) const;
+    Pose kerb_pose(const Crosswalk& crossing, const Walker& walker) const;  // world.cpp
+    void footway_step(std::vector<Walker>& walkers);
     bool has_refuge_space(const std::string& pedestrian, const std::string& refuge) const;
     void reserve_refuge(const std::string& pedestrian, const std::string& refuge);
     void begin_pedestrian_stage(Walker walker, std::vector<WorldEvent>& events);

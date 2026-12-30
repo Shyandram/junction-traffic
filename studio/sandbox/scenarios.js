@@ -5,7 +5,7 @@
 export const COMMON_SETTINGS = [
   { key: "seed", label: "亂數種子", type: "number", min: 0, max: 4294967295, step: 1, default: 7 },
   { key: "fidelity", label: "擬真程度", type: "select", default: "minimal",
-    options: [["minimal", "最小可信：基本反應、車距有個體差異"], ["detailed", "細緻：更廣的車距分布、反應延遲與違規"]] },
+    options: [["minimal", "基本：反應即時、車距有個體差異"], ["detailed", "細緻：更廣的車距分布、反應延遲與違規"]] },
   { key: "demandScale", label: "需求倍率", type: "range", min: 0.2, max: 3, step: 0.1, default: 1, unit: "×" },
   { key: "motorcycleShare", label: "機車比例", type: "range", min: 0, max: 0.8, step: 0.05, default: 0.35, unit: "", percent: true },
   { key: "heavyShare", label: "大型車比例", type: "range", min: 0, max: 0.3, step: 0.01, default: 0.04, percent: true },

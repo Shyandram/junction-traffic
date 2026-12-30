@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { createEngineStream, engineUniform } from "../library/behaviour/index.js";
 import { requireLegacyFlag } from "../physics/behaviour-legacy.js";
 import { isRecord, requireValid } from "./road-map.mjs";
-import { intervalAt, redSignalWindows } from "./signal-timeline.mjs";
+import { intervalAt, redSignalWindows, isRed } from "./signal-timeline.mjs";
 
 const randomWord = parts => createHash("sha256").update(JSON.stringify(parts)).digest().readUInt32LE();
 
@@ -34,7 +34,7 @@ export function compileRedEntryBehavior(settings, profiles, signalIntervals = []
     const movement = next.movementId;
     const group = motion.permits.get(movement)?.groupId;
     const signal = motion.traffic.signals[group];
-    if (signal?.state !== "red" || !Number.isSafeInteger(signal.tick) || motion.traffic.signalFaults?.has(group)) return null;
+    if (!isRed(signal?.state) || !Number.isSafeInteger(signal.tick) || motion.traffic.signalFaults?.has(group)) return null;
     const red = intervalAt(windows.get(group) ?? [], motion.tick);
     if (!red?.knownOnset) return null;
 

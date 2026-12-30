@@ -1,4 +1,5 @@
 #include "world.h"
+#include "body.h"
 
 #include <algorithm>
 #include <cmath>
@@ -96,7 +97,7 @@ int PhysicsWorld::contact_kind(Pair pair, PlaneVector normal) const {
     const auto& a = bodies_[pair.first];
     const auto& b = bodies_[pair.second];
     if ((a.damage && a.damage->pedestrian) || (b.damage && b.damage->pedestrian)) return 1;
-    if (a.state[Loose] || b.state[Loose] || !a.state[InvMass] || !b.state[InvMass]) return 0;
+    if (a.support || b.support || a.state[Loose] || b.state[Loose] || !a.state[InvMass] || !b.state[InvMass]) return 0;
     const double align = std::cos(a.state[Yaw] - b.state[Yaw]);
     const double along = std::abs(normal.x * std::cos(a.state[Yaw]) + normal.y * std::sin(a.state[Yaw]));
     if (along > 0.8 && align > 0.8) return 2;
@@ -230,9 +231,95 @@ PhysicsWorld::Balance PhysicsWorld::measure(const Body& body) const {
     const auto& s = body.state;
     if (!s[InvMass]) return {};
     const double mass = 1 / s[InvMass], px = mass * s[VX], py = mass * s[VY];
+    if (body.pole) {
+        double energy = body.pole->kinetic_energy();
+        if (const auto& mode = body.pole->bending()) {
+            const auto& state = mode->state;
+            const double x = state.angle.x - state.permanent.x, y = state.angle.y - state.permanent.y;
+            energy += 0.5 * mode->material.stiffness * (x * x + y * y);
+        }
+        return {mass, energy, px, py, body.pole->angular_momentum_z() + (s[X] - origin_x_) * py - (s[Y] - origin_y_) * px};
+    }
+    if (body.guardrail_roll) {
+        const auto& rigid = body.guardrail_roll->motion;
+        return {mass, rigid.kinetic_energy(), px, py, rigid.angular_momentum_z() + (s[X] - origin_x_) * py - (s[Y] - origin_y_) * px};
+    }
+    if (body.released_wheel) {
+        const auto& rigid = body.released_wheel->motion;
+        return {mass, rigid.kinetic_energy(), px, py, rigid.angular_momentum_z() + (s[X] - origin_x_) * py - (s[Y] - origin_y_) * px};
+    }
     const double inertia = s[InvInertia] ? 1 / s[InvInertia] : 0;
     const double spin = s[InvInertia] ? s[YawRate] / s[InvInertia] : 0;
-    const double energy = 0.5 * mass * (s[VX] * s[VX] + s[VY] * s[VY]) + 0.5 * inertia * s[YawRate] * s[YawRate];
+    double energy = 0.5 * mass * (s[VX] * s[VX] + s[VY] * s[VY]) + 0.5 * inertia * s[YawRate] * s[YawRate];
+    if (body.has_guardrail_suspension()) {
+        const auto& v = *body.vehicle;
+        if (v.has_corner_suspension()) {
+            energy += v.corner_suspension_potential() + 0.5 * (v.sprung_mass() * v.heave.rate * v.heave.rate +
+                v.spec.pitch_inertia * v.pitch_rate * v.pitch_rate + v.spec.roll_inertia * v.roll_rate * v.roll_rate);
+            if (v.unsprung_wheels) {
+                for (unsigned i = 0; i < v.corners.size(); ++i) {
+                    const double speed = (*v.unsprung_wheels)[i].rate;
+                    if (!v.corners[i].detached) energy += 0.5 * v.wheel_assembly_mass * speed * speed;
+                }
+            }
+            if (v.wheel_spin) {
+                for (unsigned i = 0; i < v.corners.size(); ++i) {
+                    const double rate = v.wheel_spin->wheels[i].rate;
+                    if (!v.corners[i].detached) energy += 0.5 * v.wheel_spin->spec.inertia * rate * rate;
+                }
+            }
+        } else if (const auto& axles = v.axle_suspension) {
+            const double front = v.heave.displacement - v.spec.a * v.pitch;
+            const double rear = v.heave.displacement + v.spec.b * v.pitch;
+            energy += 0.5 * (axles->front_stiffness * front * front + axles->rear_stiffness * rear * rear +
+                v.spec.mass * v.heave.rate * v.heave.rate + v.spec.pitch_inertia * v.pitch_rate * v.pitch_rate +
+                v.spec.roll_stiffness * v.roll * v.roll + v.spec.roll_inertia * v.roll_rate * v.roll_rate);
+        } else {
+            energy += 0.5 * (v.spec.pitch_stiffness * v.pitch * v.pitch + v.spec.pitch_inertia * v.pitch_rate * v.pitch_rate +
+                v.spec.roll_stiffness * v.roll * v.roll + v.spec.roll_inertia * v.roll_rate * v.roll_rate);
+        }
+    }
+    if (body.vehicle && body.vehicle->hitch_roll_axis_height) {
+        const auto& v = *body.vehicle;
+        energy += 0.5 * (v.spec.roll_inertia * v.roll_rate * v.roll_rate + v.spec.roll_stiffness * v.roll * v.roll);
+    }
+    if (body.vertical_hitch) energy += body.vertical_hitch->tractor_energy();
+    if (body.articulation) {
+        const auto& joint = articulations_[*body.articulation];
+        if (body.id == bodies_[joint.pair.second].id) energy += hitch_yaw_cushion_energy(joint);
+    }
+    if (body.trailer_roll) {
+        const auto pose = body.trailer_roll->state();
+        const bool independent_roll = body.unsprung_tandem && (*body.unsprung_tandem)[0].roll &&
+            pose.phase == TrailerRollPhase::suspension;
+        energy += body.trailer_roll->energy(!independent_roll);
+        if (independent_roll) {
+            const auto& spec = *articulations_[*body.articulation].trailer_tandem->dynamics->unsprung;
+            for (const auto& axle : *body.unsprung_tandem) {
+                const double twist = pose.angle - axle.roll->angle;
+                energy += 0.5 * spec.roll_inertia * axle.roll->rate * axle.roll->rate +
+                    0.25 * body.trailer_roll->spec().stiffness * twist * twist;
+            }
+        }
+        if (body.articulation) {
+            const auto& joint = articulations_[*body.articulation];
+            const auto& tractor = bodies_[joint.pair.first];
+            if (tractor.vertical_hitch) energy += tractor.vertical_hitch->coupling_energy(*body.trailer_roll);
+            if (joint.roll_hitch) {
+                const double twist = pose.angle - (tractor.vehicle->roll + tractor_road_bank(joint));
+                energy += joint.roll_hitch->energy(twist);
+            }
+        }
+    }
+    if (body.trailer_road_pitch && body.trailer_road_pitch->inverse_inertia) {
+        const auto& pitch = *body.trailer_road_pitch;
+        const double sprung_mass = pitch.sprung_inverse_mass ? 1 / pitch.sprung_inverse_mass : mass;
+        energy += 0.5 * (sprung_mass * s[VZ] * s[VZ] + pitch.rate * pitch.rate / pitch.inverse_inertia);
+        if (body.unsprung_tandem) {
+            const auto& spec = *articulations_[*body.articulation].trailer_tandem->dynamics->unsprung;
+            for (const auto& axle : *body.unsprung_tandem) energy += 0.5 * spec.mass_per_axle * axle.rate * axle.rate;
+        }
+    }
     return {mass, energy, px, py, spin + (s[X] - origin_x_) * py - (s[Y] - origin_y_) * px};
 }
 
@@ -267,17 +354,157 @@ void PhysicsWorld::detach_wheel(std::size_t index, unsigned wheel, double time) 
     loose.id = body.id + u":wheel-" + wheel_names[wheel];
     loose.state = {split[6], split[7], s[Z], s[Yaw], split[8], split[9], 0, s[YawRate], diameter, width, diameter,
         1 / mass, 1 / split[10], 0, double(index), 1, s[Slide], 0};
+    publish_detached_wheel(index, wheel, time, mass, std::move(loose), prior);
+}
+
+std::optional<std::array<double, wheel_split_size>> PhysicsWorld::guardrail_wheel_split(const Body& body, unsigned wheel) const noexcept {
+    const auto& geometry = *body.guardrail_vehicle_geometry;
+    if (wheel >= 4 || !geometry.wheel_assembly || body.vehicle->spec.lean || body.vehicle->corners[wheel].detached) {
+        return std::nullopt;
+    }
+    const auto& s = body.state;
+    const auto& spec = body.vehicle->spec;
+    const double mass = geometry.wheel_assembly->mass;
+    const double vehicle_mass = 1 / s[InvMass];
+    if (!(mass > 0 && mass < vehicle_mass && std::isfinite(vehicle_mass) && s[InvInertia] > 0)) return std::nullopt;
+    std::array<double, wheel_split_size> split{s[X], s[Y], s[VX], s[VY], s[YawRate], std::cos(s[Yaw]), std::sin(s[Yaw]),
+        (wheel < 2 ? spec.a : -spec.b) - body.mass_center.x,
+        (wheel % 2 ? -1 : 1) * spec.track / 2 - body.mass_center.y,
+        vehicle_mass, 1 / s[InvInertia], mass, geometry.wheel_diameter, geometry.wheel_width};
+    split_detached_wheel(split.data());
+    if (!(split[0] > 0 && split[1] > 0 && split[10] > 0) ||
+        !std::isfinite(1 / split[0]) || !std::isfinite(1 / split[1]) || !std::isfinite(1 / split[10]) ||
+        !std::all_of(split.begin(), split.begin() + 11, [](double value) { return std::isfinite(value); })) return std::nullopt;
+    return split;
+}
+
+void PhysicsWorld::separate_guardrail_wheel(std::size_t index, unsigned wheel, double time, double remaining_step) {
+    auto& body = bodies_[index];
+    const auto split = guardrail_wheel_split(body, wheel);
+    if (!split) return;
+    auto& s = body.state;
+    auto& v = *body.vehicle;
+    const auto& geometry = *body.guardrail_vehicle_geometry;
+    const auto prior = accounting_ ? measure(body) : Balance{};
+    const double mass = geometry.wheel_assembly->mass;
+    const double wheel_yaw = s[Yaw] + (wheel < 2 ? v.steer : 0) + v.corners[wheel].toe;
+    std::optional<ReleasedWheel> released_wheel;
+    if (geometry.wheel_assembly->spatial_release && v.unsprung_wheels) {
+        const auto tyre = guardrail_beam_vehicle_part(body, wheel).body;
+        const double radius = geometry.wheel_diameter / 2;
+        const auto& hub = (*v.unsprung_wheels)[wheel];
+        const auto spin = v.wheel_spin ? v.wheel_spin->wheels[wheel] : VehicleWheelSpinState{};
+        const double spin_inertia = v.wheel_spin ? v.wheel_spin->spec.inertia : 0.5 * mass * radius * radius;
+        released_wheel.emplace(ReleasedWheel::Vector{(*split)[6], (*split)[7], tyre.z + radius - v.tyre_compression(wheel)},
+            ReleasedWheel::Vector{(*split)[8], (*split)[9], s[VZ] + hub.rate}, wheel_yaw, spin, s[YawRate],
+            geometry.wheel_diameter, geometry.wheel_width, mass, (*split)[10], spin_inertia,
+            s[Z], s[Slide], std::max(0.0, v.spec.rolling), clock_origin_ + time);
+        if (const auto& road = body.wheel_release_road) released_wheel->motion.set_road_surface(road->surface, road->segment);
+    }
+    const double ratio = mass / (*split)[0];
+    const double longitudinal = (wheel < 2 ? v.spec.a : -v.spec.b) - body.mass_center.x;
+    const double lateral = (wheel % 2 ? -1 : 1) * v.spec.track / 2 - body.mass_center.y;
+    const double shift_x = -ratio * longitudinal, shift_y = -ratio * lateral;
+    body.mass_center.x += shift_x;
+    body.mass_center.y += shift_y;
+    for (auto& active : campbell_contacts_) {
+        if (!active.rail || !active.rail->dynamic || !active.rail->dynamic->vehicle_contact_point) continue;
+        const auto target = active.rail->side == 0 ? active.pair.second : active.pair.first;
+        if (target != index) continue;
+        auto& witness = *active.rail->dynamic->vehicle_contact_point;
+        witness.x -= shift_x;
+        witness.y -= shift_y;
+    }
+    for (auto& active : guardrail_post_contacts_) {
+        if (active.impact.pair.second != index) continue;
+        active.witness.x -= shift_x;
+        active.witness.y -= shift_y;
+    }
+    v.mass_center_x = body.mass_center.x;
+    v.mass_center_y = body.mass_center.y;
+    v.spec.mass = (*split)[0];
+    v.spec.inertia = (*split)[1];
+    v.corners[wheel].detached = v.corners[wheel].present = true;
+    s[X] = (*split)[4];
+    s[Y] = (*split)[5];
+    s[VX] = (*split)[2];
+    s[VY] = (*split)[3];
+    s[InvMass] = 1 / (*split)[0];
+    s[InvInertia] = 1 / (*split)[1];
+    if (body.damage) {
+        body.damage->mass = v.spec.mass;
+        body.damage->inertia = v.spec.inertia;
+        body.damage->detached |= 1u << wheel;
+        body.damage->changed = true;
+    }
+
+    Body loose;
+    loose.id = body.id + u":wheel-" + wheel_names[wheel];
+    loose.guardrail_loose_wheel = true;
+    loose.state = {(*split)[6], (*split)[7], s[Z], wheel_yaw, (*split)[8], (*split)[9], 0, s[YawRate],
+        geometry.wheel_diameter, geometry.wheel_width, geometry.wheel_diameter,
+        1 / mass, 1 / (*split)[10], 0, double(index), 1, s[Slide], 0};
+    if (released_wheel) {
+        loose.released_wheel = std::move(released_wheel);
+        loose.sync_released_wheel();
+    }
+    const auto loose_index = bodies_.size();
+    publish_detached_wheel(index, wheel, time, mass, std::move(loose), prior, true);
+    if (remaining_step <= 0) return;
+    auto& parent = bodies_[index];
+    advance_rigid_bodies(parent.state.data(), 1, remaining_step);
+    if (parent.has_guardrail_suspension()) {
+        auto& suspension = *parent.vehicle;
+        suspension.pitch += suspension.pitch_rate * remaining_step;
+        suspension.roll += suspension.roll_rate * remaining_step;
+        suspension.heave.displacement += suspension.heave.rate * remaining_step;
+        suspension.advance_unsprung_wheels(remaining_step);
+    }
+    auto& detached = bodies_[loose_index];
+    if (!detached.released_wheel) {
+        advance_rigid_bodies(detached.state.data(), 1, remaining_step);
+        return;
+    }
+    const auto before = accounting_ ? measure(detached) : Balance{};
+    detached.released_wheel->motion.advance(remaining_step, clock_origin_ + time);
+    detached.sync_released_wheel();
+    if (accounting_) exchange(1, before, measure(detached));
+}
+
+void PhysicsWorld::publish_detached_wheel(std::size_t index, unsigned wheel, double time, double mass,
+    Body loose, const Balance& prior, bool guardrail_release) {
     if (accounting_) {
-        auto after = measure(body);
+        auto after = measure(bodies_[index]);
         const auto part = measure(loose);
         for (std::size_t i = 0; i < after.size(); ++i) after[i] += part[i];
         exchange(2, prior, after);
     }
-    const auto existing = std::find_if(bodies_.begin(), bodies_.end(), [&](const Body& b) { return b.id == loose.id; });
+    const auto find_body = [&] {
+        return std::find_if(bodies_.begin(), bodies_.end(), [&](const Body& b) { return b.id == loose.id; });
+    };
+    auto existing = find_body();
+    if (guardrail_release) {
+        while (existing != bodies_.end()) {
+            loose.id += u'#';
+            existing = find_body();
+        }
+    }
     const auto slot = static_cast<std::size_t>(existing - bodies_.begin());
+    ContactRow event{3, double(index), double(slot), time, double(wheel), mass};
+    if (guardrail_release) {
+        const auto& s = loose.state;
+        event[6] = s[X]; event[7] = s[Y]; event[8] = s[Z];
+        event[9] = s[VX]; event[10] = s[VY];
+        if (const auto& wheel = loose.released_wheel) {
+            const auto center = wheel->motion.center(), angular = wheel->motion.angular_velocity();
+            event[11] = s[VZ];
+            event[12] = 1;
+            std::copy(center.begin(), center.end(), event.begin() + 13);
+            std::copy(angular.begin(), angular.end(), event.begin() + 16);
+        }
+    }
     if (existing == bodies_.end()) bodies_.push_back(std::move(loose));
     else *existing = std::move(loose);
-    const ContactRow event{3, double(index), double(slot), time, double(wheel), mass};
     output_.insert(output_.end(), event.begin(), event.end());
 }
 

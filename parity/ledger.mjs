@@ -4,6 +4,7 @@ import { createHash } from "node:crypto";
 import { createReadStream, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, posix, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { markUsed, usageOf } from "./ledger-usage.mjs";
 
 export const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 export const LEDGER_PATH = join(ROOT, "research/fixtures/g15/data-ledger.json");
@@ -42,13 +43,17 @@ export function validateLedger(ledger) {
 export function loadLedger(path = LEDGER_PATH) {
   const ledger = JSON.parse(readFileSync(path, "utf8"));
   if (ledger.schema !== "g15-data-ledger-v1") throw new Error(`G15 ledger: unexpected schema ${ledger.schema}`);
-  return validateLedger(ledger);
+  validateLedger(ledger);
+  // Only the real ledger carries usage records (ledger-usage.mjs); a synthetic or copied ledger is judged by its own rows.
+  if (resolve(path) === LEDGER_PATH) markUsed(ledger.datasets);
+  return ledger;
 }
 
 const hashed = file => typeof file.sha256 === "string" && /^[0-9a-f]{64}$/.test(file.sha256) && Number.isSafeInteger(file.bytes);
 
 /**
- * Throws unless the dataset's role allows the purpose. probe_structural may only leave counts and gzip integrity
+ * Throws unless the dataset's role allows the purpose; score_holdout is also refused on a row of the real ledgers that has been
+ * used since the lock (ledger-usage.mjs). probe_structural may only leave counts and gzip integrity
  * (pre-flight F4, R10). Every other purpose needs at least one file and every file of the row hashed: a row entered
  * with empty hashes or no files (a holdout day before its fetch and `fill`) refuses fit, develop and score_holdout
  * (Tasks 4+5 rulings).
@@ -59,6 +64,8 @@ export function assertUsable(ledger, id, purpose) {
   if (!PURPOSES.includes(purpose)) throw new Error(`G15 ledger: unknown purpose ${purpose}`);
   if (dataset.status !== "local") throw new Error(`G15 ledger: ${id} is ${dataset.status}; ${purpose} not allowed`);
   if (!ALLOWED[dataset.role]?.includes(purpose)) throw new Error(`G15 ledger: ${id} is ${dataset.role}; ${purpose} not allowed`);
+  const used = usageOf(dataset);
+  if (used && purpose === "score_holdout") throw new Error(`G15 ledger: ${id} has been used (${used.actual}; ${used.source}); score_holdout not allowed`);
   if (purpose === "probe_structural") return;
   // A local row with no files would pass every hash check vacuously (fix round 1).
   if (!dataset.files.length) throw new Error(`G15 ledger: ${id} lists no files; ${purpose} needs verified hashes`);
@@ -127,6 +134,12 @@ export async function fillHashes(ledger, root = ROOT) {
   return out;
 }
 
+/** The fields `role` and `check` add for a used row; nothing for any other row. */
+export function usageReport(row) {
+  const used = usageOf(row);
+  return used ? { effective_role: used.effective_role, used: { actual: used.actual, source: used.source } } : {};
+}
+
 async function main(argv) {
   const [command, id, purpose] = argv;
   if (command === "verify") {
@@ -143,7 +156,7 @@ async function main(argv) {
   if (command === "role") {
     const dataset = loadLedger().datasets.find(d => d.id === id);
     if (!dataset) { console.error(`G15 ledger: unknown dataset ${id}`); return 1; }
-    console.log(JSON.stringify({ id: dataset.id, role: dataset.role, contaminated: dataset.contaminated }));
+    console.log(JSON.stringify({ id: dataset.id, role: dataset.role, contaminated: dataset.contaminated, ...usageReport(dataset) }));
     return 0;
   }
   // check: exit 0 only when the role allows the purpose and every file of the row matches the lock (assertVerified);
@@ -157,7 +170,8 @@ async function main(argv) {
       console.error(error.message);
       return 1;
     }
-    console.log(JSON.stringify({ id, purpose, role: ledger.datasets.find(d => d.id === id).role, allowed: true }));
+    const row = ledger.datasets.find(d => d.id === id);
+    console.log(JSON.stringify({ id, purpose, role: row.role, allowed: true, ...usageReport(row) }));
     return 0;
   }
   console.error("usage: node parity/ledger.mjs verify | fill | role <id> | check <id> <purpose>");

@@ -25,12 +25,14 @@ test("VF1 WAPE", () => {
   const result = vf1Flow({ simulated: [90, 110], observed: [100, 100] });
   near(result.value, 0.10);
   assert.equal(result.threshold, 0.15);
-  assert.equal(result.status, "pass");
+  assert.equal(result.status, "report_only");
+  assert.equal(result.exceeds_retired_limit, false);
   assert.equal(result.evidence_class, DIAGNOSTIC);
   // test fixture, not a model value: 0.2 is above 0.15
-  assert.equal(vf1Flow({ simulated: [80, 120], observed: [100, 100] }).status, "fail");
-  // exactly at the threshold passes (<=)
-  assert.equal(vf1Flow({ simulated: [85, 115], observed: [100, 100] }).status, "pass");
+  const over = vf1Flow({ simulated: [80, 120], observed: [100, 100] });
+  assert.deepEqual([over.status, over.exceeds_retired_limit], ["report_only", true]);
+  // exactly at the retired limit does not exceed it (<=)
+  assert.equal(vf1Flow({ simulated: [85, 115], observed: [100, 100] }).exceeds_retired_limit, false);
   // zero observed total is not_judged, never a pass
   // test fixture, not a model value
   assert.equal(vf1Flow({ simulated: [5, 5], observed: [0, 0] }).status, "not_judged");
@@ -51,12 +53,13 @@ test("VF2 flow-weighted MAE", () => {
   const result = vf2Speed({ observed_flow: [100, 300], observed_speed: [80, 60], simulated_speed: [85, 62] });
   near(result.value, 2.75);
   assert.equal(result.threshold, 5);
-  assert.equal(result.status, "pass");
+  assert.equal(result.status, "report_only");
+  assert.equal(result.exceeds_retired_limit, false);
   assert.equal(result.evidence_class, DIAGNOSTIC);
-  // exactly 5 km/h passes; 5.5 fails
+  // exactly 5 km/h does not exceed the retired limit; 5.5 does
   // test fixture, not a model value
-  assert.equal(vf2Speed({ observed_flow: [1], observed_speed: [80], simulated_speed: [85] }).status, "pass");
-  assert.equal(vf2Speed({ observed_flow: [1], observed_speed: [80], simulated_speed: [85.5] }).status, "fail");
+  assert.equal(vf2Speed({ observed_flow: [1], observed_speed: [80], simulated_speed: [85] }).exceeds_retired_limit, false);
+  assert.equal(vf2Speed({ observed_flow: [1], observed_speed: [80], simulated_speed: [85.5] }).exceeds_retired_limit, true);
   // zero total flow is not_judged
   // test fixture, not a model value
   assert.equal(vf2Speed({ observed_flow: [0], observed_speed: [80], simulated_speed: [85] }).status, "not_judged");
@@ -365,19 +368,19 @@ test("VF7 per-class WAPE", () => {
   const result = vf7Composition({ classes: { car: { simulated: [45, 55], observed: [50, 50] } } });
   near(result.value, 0.10);
   assert.equal(result.threshold, 0.15);
-  assert.equal(result.status, "pass");
+  assert.deepEqual([result.status, result.exceeds_retired_limit], ["report_only", false]);
   near(result.per_class.car.value, 0.10);
   assert.equal(result.evidence_class, DIAGNOSTIC);
-  // every class must pass; the value is the worst class
+  // the value is the worst class
   // test fixture, not a model value
   const two = vf7Composition({ classes: { car: { simulated: [45, 55], observed: [50, 50] }, motorcycle: { simulated: [10, 30], observed: [20, 20] } } });
   near(two.value, 0.5);
-  assert.equal(two.status, "fail");
+  assert.deepEqual([two.status, two.exceeds_retired_limit], ["report_only", true]);
   // a class with no observed vehicles is left out and listed; with no judged class the result is not_judged
   // test fixture, not a model value
   const absent = vf7Composition({ classes: { car: { simulated: [45, 55], observed: [50, 50] }, bus: { simulated: [0, 0], observed: [0, 0] } } });
   assert.deepEqual(absent.not_judged_classes, ["bus"]);
-  assert.equal(absent.status, "pass");
+  assert.equal(absent.status, "report_only");
   // test fixture, not a model value
   assert.equal(vf7Composition({ classes: { bus: { simulated: [0], observed: [0] } } }).status, "not_judged");
   // m4: a class with simulated vehicles where none were observed has an undefined WAPE; it is listed and the result cannot pass

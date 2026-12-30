@@ -48,7 +48,7 @@ export function markedTurnTargets(arrows, index, targets, angleFor, diagnose, de
     const beside = sign > 0 ? arrows.slice(0, index) : arrows.slice(index + 1);
     const rank = beside.filter(list => list.includes(indication)).length;
     const side = sign > 0 ? "left" : sign < 0 ? "right" : "through";
-    result.set(matches[0].candidates, { side, rank });
+    result.set(matches[0].candidates, { side, rank, of: arrows.filter(list => list.includes(indication)).length });
   }
   return result;
 }

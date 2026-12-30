@@ -30,7 +30,7 @@ const pointsOf = lane => {
 };
 const lengthOf = line => line.slice(1).reduce((sum, point, i) => sum + distance(line[i], point), 0);
 const vehicleTypes = lane => Object.entries(VEHICLE_TYPES).filter(([, { vClass }]) => allowsVehicleClass(lane, vClass)).map(([type]) => type);
-const stateOf = new Map([["G", "green"], ["g", "permissive_green"], ["r", "red"], ["y", "yellow"], ["o", "flashing_yellow"], ["O", "off"]]);
+const stateOf = new Map([["G", "green"], ["g", "permissive_green"], ["r", "red"], ["u", "red_yellow"], ["y", "yellow"], ["o", "flashing_yellow"], ["O", "off"]]);
 
 export function exportSumoReplayMap(net, tagsByWay, coordinate_frame) {
   const lanes = new Map(), locations = new Map();

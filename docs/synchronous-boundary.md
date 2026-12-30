@@ -124,7 +124,7 @@ const { frame, actions: recorded, rejected } = world.stepWithSpeedPolicy(
 );
 ```
 
-例子假設第 1 步已提交，且場景無須外部提供號誌。策略回傳當步 `speed_caps` 建議。省略代理時，該車沿用規則層。負數、非有限數字或缺少數值的建議也由規則層接手，並在 `rejected` 標為 `invalid_speed_cap`。重複或不具控制資格的 ID 會拒絕整步，避免無法判定由誰控制。來自原同步輸入的既有上限、故障／修復與物理接管優先。核心按既有煞車能力、跟車、號誌、路權與占用檢查套用建議。將 `recorded` 寫入原有 `actions.jsonl` 即可用 `step()` 重播，重播時無需重新推論。AMIT-SI 縱向模型使用此介面。 [基準與重播測試](../research/corridor-boundary.test.mjs) · [AMIT 模型與結果](amit-learned-speed.md)
+例子假設第 1 步已提交，且場景無須外部提供號誌。策略回傳當步 `speed_caps` 建議。省略代理時，該車沿用規則層。負數、非有限數字或缺少數值的建議也由規則層接手，並在 `rejected` 標為 `invalid_speed_cap`。重複或不具控制資格的 ID 會拒絕整步，避免無法判定由誰控制。來自原同步輸入的既有上限、故障／修復與物理接管優先。核心按既有煞車能力、跟車、號誌、路權與占用檢查套用建議。將 `recorded` 寫入原有 `actions.jsonl` 即可用 `step()` 重播，重播時無需重新推論。AMIT-SI 縱向模型使用此介面。 [基準與重播測試](../research/corridor-boundary.test.mjs) · AMIT 模型與結果（公開版未附）
 
 使用雙車道合成場景每 55 秒送入一組四車，共執行 20 分鐘。策略僅對主線自車提出 7 m/s 上限，每組持續 2.5 秒。策略組與純規則組皆有 88 輛出場。策略組的後車比基準最多慢 5.00 m/s，無緊急煞車事件。將策略解析後的同步輸入重播，12,000 步的完整回覆一致。此對照檢查閉環反應、長時重播與車流計數，速度反應仍需實測校正。 [雙車道場景](../research/corridor-ego-braking-demo.mjs)
 

@@ -11,7 +11,10 @@ const nativeReleases = nativeCore?.selectUnsignalizedReleases;
 if (nativeCore && typeof nativeReleases !== "function") throw new Error("JUNCTION_NATIVE_CORE must export selectUnsignalizedReleases");
 const taiwanRule = "tw_article_102";
 const crossTrafficSide = new Map([[taiwanRule, "right_hand"], ["jp_article_36_equal", "left_hand"],
-  ["sg_rule_11_uncontrolled", "right_hand"]]);
+  ["sg_rule_11_uncontrolled", "right_hand"],
+  // The importer's rules (site-priority-controls.mjs): a lower road_rank gives way; only stop_by_class makes it stop.
+  ["us_uvc_11_401", "right_hand"], ["give_way_by_class", null], ["stop_by_class", null]]);
+const classRules = new Set(["us_uvc_11_401", "give_way_by_class", "stop_by_class"]);
 
 function compileAlternation(value, lookahead, id) {
   if (value === undefined) return null;
@@ -49,6 +52,14 @@ function priorityReason(candidate, other) {
   const a = candidate.approach, b = other.approach;
   const { rule, preferredSide } = candidate.group;
   if (a === b) return null;
+  if (classRules.has(rule)) {
+    if (a.rank !== b.rank) return a.rank < b.rank ? rule === "stop_by_class" ? "major_road" : "give_way" : null;
+    if (rule !== "us_uvc_11_401") return null;
+    const [x, y] = candidate.heading, [u, v] = other.heading;
+    // Oncoming (more than 135 degrees apart): only the left turn gives way; otherwise the one on the right goes.
+    if (x * u + y * v < -0.7) return candidate.turn === "left" && other.turn !== "left" ? "opposing_left_turn" : null;
+    return x * v - y * u > headingTolerance ? "right_hand" : null;
+  }
   if (rule === taiwanRule) {
     if (a.rank !== b.rank) return a.rank < b.rank ? a.marked ? "major_road" : "lane_count" : null;
     if ((candidate.turn === "through") !== (other.turn === "through")) {
@@ -129,7 +140,7 @@ export function compileTaiwanJunctions(rows, lanes, movements, permits, allWaySt
   const usedLanes = new Set();
   const byMovement = new Map();
   for (const { id, rule, approaches, movements: assignments, priority_lookahead_m: distance = 35, min_gap_s: gap = 3,
-    congestion_alternation: alternation } of rows) {
+    congestion_alternation: alternation, take_turns: takeTurns = false } of rows) {
     const preferredSide = crossTrafficSide.get(rule);
     requireValid(preferredSide !== undefined, `Unsupported unsignalized junction rule for ${id}`);
     const taiwan = rule === taiwanRule;
@@ -138,12 +149,14 @@ export function compileTaiwanJunctions(rows, lanes, movements, permits, allWaySt
     requireValid(Array.isArray(approaches) && approaches.length >= 2 && approaches.every(isRecord), `Expected at least two approaches for ${id}`);
     const marked = approaches.some(row => row.road_priority !== undefined);
     const laneApproaches = new Map();
-    for (const { lane_ids: laneIds, road_priority: roadPriority } of approaches) {
+    for (const { lane_ids: laneIds, road_priority: roadPriority, road_rank: roadRank } of approaches) {
       requireValid(Array.isArray(laneIds) && laneIds.length > 0, `Expected inbound lanes for ${id}`);
-      requireValid(taiwan || !marked && laneIds.length === approaches[0].lane_ids.length,
+      requireValid(roadRank === undefined || Number.isSafeInteger(roadRank), `Invalid road rank for ${id}`);
+      requireValid(taiwan || classRules.has(rule) || !marked && laneIds.length === approaches[0].lane_ids.length,
         `Rule ${rule} requires unmarked equal-lane approaches for ${id}`);
       requireValid(!marked || roadPriority === "major" || roadPriority === "minor", `Incomplete major/minor designation for ${id}`);
-      const approach = { marked, rank: marked ? Number(roadPriority === "major") : laneIds.length };
+      const approach = { marked: marked || roadRank !== undefined, rank: roadRank !== undefined ?
+        taiwan ? roadRank * 100 + laneIds.length : roadRank : marked ? Number(roadPriority === "major") : laneIds.length };
       for (const laneId of laneIds) {
         requireValid(lanes.has(laneId) && !usedLanes.has(laneId), `Unknown or reused junction inlet ${laneId} in ${id}`);
         usedLanes.add(laneId);
@@ -165,7 +178,7 @@ export function compileTaiwanJunctions(rows, lanes, movements, permits, allWaySt
         `Invalid or duplicate movement ${movementId} for ${id}`);
       const heading = approachHeading(lanes.get(incoming));
       requireValid(heading, `Expected a horizontal approach heading for ${movementId}`);
-      requireValid(taiwan || turn === "through" && !permits.has(movementId),
+      requireValid(taiwan || classRules.has(rule) || turn === "through" && !permits.has(movementId),
         `Rule ${rule} requires uncontrolled through movements for ${id}`);
       const signal = permits.get(movementId)?.groupId;
       if (signal === undefined) unsignaled++;
@@ -190,7 +203,9 @@ export function compileTaiwanJunctions(rows, lanes, movements, permits, allWaySt
         const incomingConflicts = movements.get(otherId).conflict_movement_ids ?? [];
         if (member.outgoing !== other.outgoing && !declared.includes(otherId) && !incomingConflicts.includes(movementId)) continue;
         member.conflicts.push(otherId);
-        const reason = priorityReason(member, other);
+        // take_turns: where neither gives way both do, and the stopped-cycle release lets them through in arrival order.
+        const reason = priorityReason(member, other) ??
+          (takeTurns && member.approach !== other.approach && !priorityReason(other, member) ? "take_turns" : null);
         if (reason) member.priorities.push({ movementId: otherId, reason });
       }
       member.alwaysStop = member.priorities.some(({ reason }) => reason === "major_road" || reason === "lane_count");

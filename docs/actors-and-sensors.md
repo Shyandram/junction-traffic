@@ -104,4 +104,4 @@ node research/corridor-cli.mjs .\radar-clutter\manifest.json
 
 先用可手算的合成案例驗證位置、時間和遮擋，再上混合交通場景。將光達點數與距離誤差、雷達偵測率與徑向速度誤差，依車種、距離、遮擋程度及感測器配置分開報告。外部感測資料可依實際取得條款用於本地比較，例如 nuScenes 提供光達、雷達及各感測器的校正資料。它可用來比對量測特性。台灣場景的交通行為仍需以本地軌跡及流量資料評估。 [nuScenes 感測器與校正資料](https://www.nuscenes.org/tutorials/nuscenes_tutorial.html)
 
-固定式和車載光達、雷達已讀取閉環及重播的共用狀態。SVG 檢視器用量測幀保存的感測器姿態放置光達點與雷達偵測，瀏覽器觀測台顯示各感測器的回波數或載體不可用狀態。 [設定與資料格式](scenario-step-v0.md#局部天候與感測器) · [車載晴霧對照](weather-visibility-validation.md#車載晴霧對照)
+固定式和車載光達、雷達已讀取閉環及重播的共用狀態。SVG 檢視器用量測幀保存的感測器姿態放置光達點與雷達偵測，瀏覽器觀測台顯示各感測器的回波數或載體不可用狀態。 設定與資料格式（公開版未附） · [車載晴霧對照](weather-visibility-validation.md#車載晴霧對照)

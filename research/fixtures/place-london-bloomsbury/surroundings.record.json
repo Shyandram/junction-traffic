@@ -1,0 +1,27 @@
+{
+  "id": "place-london-bloomsbury-surroundings",
+  "use": "Studio drawing; the importer reads footways, crossings and buildings from it only when pedestrians are on",
+  "source": {
+    "url": "https://overpass-api.de/api/interpreter",
+    "method": "POST",
+    "query": "[out:json][timeout:90][bbox:51.522003,-0.132388,51.525597,-0.126612];(way[\"building\"];way[\"building:part\"];way[\"landuse\"];way[\"natural\"];way[\"leisure\"];way[\"water\"];way[\"waterway\"];way[\"railway\"];way[\"barrier\"];way[\"amenity\"];way[\"man_made\"];way[\"highway\"];way[\"area:highway\"];relation[\"building\"];relation[\"building:part\"];relation[\"landuse\"];relation[\"natural\"];relation[\"leisure\"];relation[\"water\"];relation[\"waterway\"];relation[\"amenity\"];node[\"natural\"];node[\"highway\"];node[\"amenity\"];node[\"barrier\"];node[\"emergency\"];node[\"traffic_sign\"];node[\"advertising\"];node[\"man_made\"];node[\"public_transport\"];node[\"railway\"];node[\"historic\"];);(._;>;);out body;",
+    "downloaded_at": "2026-12-23T07:05:25Z",
+    "raw_sha256": "c5dbebfdd6bd4ac3f057c0f45e8ad956bfa8400a1c8214f3e9856fee91bccccc",
+    "attribution": "© OpenStreetMap contributors",
+    "license": "ODbL-1.0",
+    "license_url": "https://opendatacommons.org/licenses/odbl/1-0/",
+    "bounds": {
+      "minlat": 51.522003,
+      "minlon": -0.132388,
+      "maxlat": 51.525597,
+      "maxlon": -0.126612
+    }
+  },
+  "file": {
+    "path": "surroundings.json",
+    "sha256": "6140581a59f1319538f486a8f6c4c21c3bfaf8ace9c2acc2b6d086a4185a5e5c",
+    "elements": 6361,
+    "removed_tags": 46,
+    "note": "Contact tags (contact:*, email, phone, fax, mobile, website*, url, operator:website, opening_hours:url) removed from the fetched elements before commit: nothing draws them and they name businesses and people. raw_sha256 is of the response as fetched."
+  }
+}

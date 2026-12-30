@@ -1,6 +1,8 @@
 // Junction Studio service: serves the studio UI, launches core entry points from the catalog,
 // proxies the live core server under /core/, and stores JSONL runs in studio/runs/.
 // Run with: node studio/server.mjs [--port 4400]
+import { jobStep } from "./job-step.mjs";
+import { driveTitle, placeRun } from "./run-place.mjs";
 import { createHash, createHmac, randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
 import { createReadStream, existsSync } from "node:fs";
 import { mkdir, readFile, readdir, rm, stat, writeFile } from "node:fs/promises";
@@ -11,15 +13,20 @@ import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 
 import { createBuilderRoutes } from "./builder/routes.mjs";
+import { laneName } from "./js/place-junctions.js";
 import { planSiteScenario, previewSiteScenario, readSiteSnapshot } from "../research/site-scenario.mjs";
+import { DETAIL_LIMIT_M, marginBounds, overpassQuery, removeContactTags, simulationSource } from "../research/site-overpass.mjs";
 import { CORE_CATALOG, findEntry } from "./catalog.mjs";
 import { OSM_DIR, ROOT, buildArgs, effectiveParameters, findFiles, freewayContext, inside, regionSelection, validateSitePath, withArgs } from "./core-args.mjs";
 import { hasFreewayRoad, REGION_LIMIT_M, regionSize } from "./js/region-bounds.js";
 import { geocode, OSM_USER_AGENT } from "./geocode.mjs";
-import { placeById } from "./js/places.js";
+import { PLACES, placeById } from "./js/places.js";
 import { placeForSnapshot } from "./js/vehicle-mix.js";
 import { createCoreSandboxRoutes, createSessionManager } from "./core-session.mjs";
 import { createSandboxPackages } from "./builder/sandbox-open.mjs";
+import { runSignals } from "./place-run.mjs";
+import { createPlaceDrive } from "./place-drive.mjs";
+import { createPlaceLive, placePackage } from "./place-live.mjs";
 import { createMapRoutes } from "./map-routes.mjs";
 import { cppBinary, executeCore, killTree, runNode, waitExit } from "./lab/execute.mjs";
 import { replayMetrics } from "./lab/metrics.mjs";
@@ -41,6 +48,7 @@ if (process.env.JUNCTION_EXPERIMENTS_DIR && !isAbsolute(process.env.JUNCTION_EXP
 }
 const PHYSICS = join(ROOT, "physics");
 const LIBRARY = join(ROOT, "library");
+const MEDIA_PRIVATE = resolve(process.env.JUNCTION_MEDIA_PRIVATE_DIR ?? join(STUDIO, "media-private"));
 // JUNCTION_OVERPASS_URL points the region download at another Overpass-compatible service (a mirror, or a local stand-in for demos).
 const OVERPASS = process.env.JUNCTION_OVERPASS_URL || "https://overpass-api.de/api/interpreter";
 const TYPES = {
@@ -66,6 +74,8 @@ const mapRoutes = createMapRoutes({ root: ROOT });
 const sessions = createSessionManager({ coreCli: () => cppBinary() });
 const sandboxPackages = createSandboxPackages();
 const coreSandboxRoutes = createCoreSandboxRoutes({ manager: sessions, packageFor: sandboxPackages.packageFor, readBody });
+let placeLive = null; // made on first use: RUNS is declared above
+let placeDrive = null;
 
 function unpublishedRuns() {
   return new Set([...jobs.values()].filter(job => job.endedAt === null).flatMap(job => job.outputs));
@@ -189,6 +199,7 @@ function jobSummary(job, withLogs = false) {
     id: job.id, entry: job.entry.id, label: job.entry.label, kind: job.entry.kind, options: job.options,
     status: job.status, startedAt: job.startedAt, endedAt: job.endedAt, outputs: job.endedAt === null ? [] : job.outputs, bytes: job.bytes,
     ...(job.engine && { engine: job.engine }),
+    ...(jobStep(job) && { step: jobStep(job) }),
     ...(job.error && { error: job.error }),
     ...(withLogs ? { logs: job.logs.slice(-200), report: job.report } : {}),
   };
@@ -275,6 +286,7 @@ async function runJob(job, args) {
       engine: ["cpp", "js"].includes(job.options?.engine) ? job.options.engine : undefined,
       // A freeway region (v0.4 Task 8b) runs on the C++ core only.
       cppOnly: job.options?.freeway === true,
+      nativeFlags: ["--vehicle-lights"],
       // A replay is listed as an output from the moment its file can exist, so unpublishedRuns() hides it
       // until the job has ended and its record is written.
       replayPath: part => {
@@ -283,8 +295,12 @@ async function runJob(job, args) {
         return join(RUNS, file);
       },
       onChild: child => { job.child = child; },
-      onLog: text => pushLog(job, text),
-      onBytes: count => { job.bytes += count; },
+      onLog: text => pushLog(job, String(text)),
+      onBytes: (count, chunk) => {
+        job.bytes += count;
+        for (let i = chunk ? chunk.indexOf(10) : -1; i >= 0; i = chunk.indexOf(10, i + 1)) job.frames = (job.frames ?? 0) + 1;
+      },
+      onExpect: frames => { job.expected = frames; job.frames = 0; },
       onEngine: engine => { job.engine = engine; },
       onReplay: replay => replays.push(replay),
       isCancelled: () => job.status === "cancelled",
@@ -365,6 +381,8 @@ async function listRuns() {
   // Site packages record which OSM snapshot each replay was cut from (studio-run.json): Studio attaches it as scenery.
   const snapshots = new Map();
   const sites = new Map();
+  // Replays of a listed place are called by its name (studio/run-place.mjs), the drives from them too.
+  const places = new Map(), driven = new Map();
   for (const directory of (await readdir(RUNS, { withFileTypes: true })).filter(entry => entry.isDirectory() && entry.name.endsWith("-package"))) {
     const record = await readFile(join(RUNS, directory.name, "studio-run.json"), "utf8").then(JSON.parse).catch(() => null);
     for (const output of record?.outputs ?? []) {
@@ -374,6 +392,8 @@ async function listRuns() {
       const profile = record.settings?.trafficProfile;
       const profiles = findEntry("package-site")?.options.find(option => option.key === "trafficProfile")?.labels ?? {};
       const detail = [origin && `${origin.lat.toFixed(5)}, ${origin.lon.toFixed(5)}`, profile && (profiles[profile] ?? profile)].filter(Boolean);
+      const known = placeRun(record, PLACES);
+      if (known) places.set(name, known);
       if (detail.length) sites.set(name, detail.join("・"));
     }
   }
@@ -381,6 +401,9 @@ async function listRuns() {
   for (const name of names) {
     const sidecar = await readFile(join(RUNS, name.replace(/\.jsonl$/, ".run.json")), "utf8").then(JSON.parse).catch(() => null);
     if (typeof sidecar?.osm === "string" && !snapshots.has(name)) snapshots.set(name, sidecar.osm);
+    if (sidecar?.driven_by_hand) {
+      driven.set(name, sidecar); // saved from a drive (studio/place-drive.mjs)
+    }
   }
   const runs = await Promise.all(names.map(async name => {
     const info = await stat(join(RUNS, name));
@@ -390,7 +413,10 @@ async function listRuns() {
     return { name, bytes: info.size, modified: info.mtimeMs, ...describeRun(name, record),
       ...(record?.engine ? { engine: record.engine } : {}),
       ...(sites.has(name) ? { detail: sites.get(name) } : {}),
-      ...(snapshots.has(name) ? { osm: snapshots.get(name) } : {}) };
+      ...(snapshots.has(name) ? { osm: snapshots.get(name) } : {}),
+      ...places.get(name),
+      // A drive is at the place of its map, else at that of the replay it was started from.
+      ...(driven.has(name) && driveTitle(name, driven.get(name), PLACES, places.get(driven.get(name).source_run)?.title)) };
   }));
   return runs.sort((a, b) => b.modified - a.modified);
 }
@@ -454,10 +480,11 @@ async function writeSiteRecord(job, directory, args) {
       ...(job.options.freeway === true && { freeway_region: true }),
       seed: generation.seed, trips: generation.trips,
       traffic_profile: generation.traffic_profile ?? "single",
+      ...(generation.demand && { demand: generation.demand }),
       ...(value("startTime") && { turn_calendar: { start_time: value("startTime"), time_zone: value("timeZone") } }),
       ...Object.fromEntries(["vehicles_per_hour", "motorcycle_percent", "motorcycle_mix", "clearance_seconds", "closure", "crash", "crash_lane_id", "crash_kmh"]
         .filter(key => generation[key] !== undefined).map(key => [key, generation[key]])),
-      ...Object.fromEntries(["routeFrom", "routeTo", "walkFrom", "walkTo", "walkCrossing", "walkSignal", "refugeCapacity", "drivingSide"]
+      ...Object.fromEntries(["routeFrom", "routeTo", "walkFrom", "walkTo", "walkCrossing", "walkSignal", "refugeCapacity", "drivingSide", "pedestrians", "pedestrianRules"]
         .filter(key => value(key)).map(key => [key, String(value(key))])) },
     command: ["node", job.entry.script, ...withArgs(args, [job.entry.exportFlag ?? "--export", relative(ROOT, directory).split(sep).join("/")])],
     replay_command: "node research/corridor-cli.mjs <package>/manifest.json" +
@@ -471,16 +498,19 @@ async function writeSiteRecord(job, directory, args) {
   pushLog(job, `已寫入執行紀錄 ${relative(ROOT, join(directory, "studio-run.json"))}`);
 }
 
+function boxAround(lat, lon, metres) {
+  const dLat = metres / 111320;
+  const dLon = metres / (111320 * Math.cos(lat * Math.PI / 180));
+  return { minlat: +(lat - dLat).toFixed(6), minlon: +(lon - dLon).toFixed(6), maxlat: +(lat + dLat).toFixed(6), maxlon: +(lon + dLon).toFixed(6) };
+}
+
 // Legacy square requests retain a margin around the selected area.
 // Only the bounding box is sent to the Overpass service; triggered explicitly from the UI.
 function squareSnapshotBounds(lat, lon, half) {
   if (!Number.isFinite(lat) || Math.abs(lat) > 85 || !Number.isFinite(lon) || Math.abs(lon) > 180 || !(half >= 50 && half <= 1500)) {
     throw Object.assign(new Error("座標或範圍無效（半寬 50～1500 公尺）。"), { status: 400 });
   }
-  const margin = half * 1.25;
-  const dLat = margin / 111320;
-  const dLon = margin / (111320 * Math.cos(lat * Math.PI / 180));
-  const bounds = { minlat: +(lat - dLat).toFixed(6), minlon: +(lon - dLon).toFixed(6), maxlat: +(lat + dLat).toFixed(6), maxlon: +(lon + dLon).toFixed(6) };
+  const bounds = boxAround(lat, lon, half * 1.25);
   if (bounds.minlon < -180 || bounds.maxlon > 180) {
     throw Object.assign(new Error("匯入範圍跨越日期變更線。請縮小半寬或移動選址。"), { status: 400 });
   }
@@ -508,11 +538,10 @@ async function fetchOsm({ lat, lon, half_size_m: half = 300, bounds: selection, 
   const asFreeway = freewayRequest(freeway) && selection !== undefined;
   const rectangle = selection === undefined ? null : regionSelection(selection, asFreeway ? freewayContext({ freeway: true }) : {});
   const bounds = rectangle?.bounds ?? squareSnapshotBounds(lat, lon, half);
-  const bbox = `${bounds.minlat},${bounds.minlon},${bounds.maxlat},${bounds.maxlon}`;
-  const query = `[out:json][timeout:90][bbox:${bbox}];(way["highway"];way["building"];way["building:part"];way["landuse"];way["natural"];` +
-    `way["leisure"];way["waterway"];way["railway"];way["barrier"];way["amenity"="parking"];node["natural"="tree"];` +
-    `node["highway"~"traffic_signals|stop|give_way|crossing|street_lamp"];relation["building"];relation["landuse"];relation["natural"="water"];` +
-    `relation["type"="restriction"];);(._;>;);out body;`;
+  // The scenery reaches past the chosen area (site-overpass.mjs); a very large one is fetched as before, without scenery detail.
+  const drawn = marginBounds(bounds, rectangle?.bounds ?? boxAround(lat, lon, half));
+  const detail = regionSize(drawn).longest <= DETAIL_LIMIT_M;
+  const query = overpassQuery(detail ? drawn : bounds, { detail });
   const response = await fetch(OVERPASS, { method: "POST", body: new URLSearchParams({ data: query }),
     headers: { "User-Agent": OSM_USER_AGENT }, signal: AbortSignal.timeout(120000) }).catch(cause => {
     throw Object.assign(new Error("無法下載 OpenStreetMap 快照，可稍後重試或選用本機快照。", { cause }), { status: 502 });
@@ -521,14 +550,16 @@ async function fetchOsm({ lat, lon, half_size_m: half = 300, bounds: selection, 
   const raw = Buffer.from(await response.arrayBuffer());
   const data = JSON.parse(raw.toString("utf8"));
   if (data.remark) throw Object.assign(new Error(`Overpass 未完成：${data.remark}`), { status: 502 });
-  if (asFreeway) assertFreewayRoad(data.elements, bounds);
+  const removed = removeContactTags(data.elements ?? []);
   // Provenance travels inside the snapshot (read by research/site-scenario.mjs as `source`): where and when it
   // came from, the exact query and the hash of the raw response.
-  const snapshot = { version: 0.6, generator: data.generator ?? "overpass", bounds, ...(data.osm3s ? { osm3s: data.osm3s } : {}),
+  const snapshot = { version: 0.6, generator: data.generator ?? "overpass", bounds, ...(detail && { drawn_bounds: drawn }), ...(data.osm3s ? { osm3s: data.osm3s } : {}),
     source: { url: OVERPASS, method: "POST", query, downloaded_at: new Date().toISOString().replace(/\.\d+Z$/, "Z"),
       raw_sha256: createHash("sha256").update(raw).digest("hex"), attribution: "© OpenStreetMap contributors", license: "ODbL-1.0",
-      license_url: "https://opendatacommons.org/licenses/odbl/1-0/", requested_by: "junction-studio" },
+      license_url: "https://opendatacommons.org/licenses/odbl/1-0/", requested_by: "junction-studio", removed_contact_tags: removed,
+      walker_demand: "area" },
     elements: data.elements ?? [] };
+  if (asFreeway) assertFreewayRoad(simulationSource(snapshot).elements, bounds);
   await mkdir(OSM_DIR, { recursive: true });
   const center = rectangle?.origin ?? { lat, lon };
   const size = rectangle ? "region" : `${Math.round(half)}m`;
@@ -537,10 +568,10 @@ async function fetchOsm({ lat, lon, half_size_m: half = 300, bounds: selection, 
   return { path: `studio/runs/osm/${name}`, elements: snapshot.elements.length, bounds };
 }
 
-async function siteImportOptions({ site: value, half = 300, bounds, drivingSide = "right", osm, trafficProfile = "single", seed = 42,
-  trips, vehiclesPerHour, motorcyclePercent, clearanceSeconds, durationSeconds, crashKmh, crashLaneId, startTime, timeZone, freeway },
+async function siteImportOptions({ site: value, half = 300, bounds, drivingSide, osm, trafficProfile = "single", seed = 42,
+  trips, vehiclesPerHour, motorcyclePercent, clearanceSeconds, durationSeconds, crashKmh, crashLaneId, startTime, timeZone, freeway, pedestrians, pedestrianRules, demand },
   { allowSnapshotCenter = false } = {}) {
-  // The client's own `engine` is never read: a freeway run is C++ because of `freeway`, nothing else.
+  // The client's own `engine` is never read: C++ is chosen by `freeway` or by pedestrians being on, nothing else.
   const asFreeway = freewayRequest(freeway) && bounds !== undefined;
   const rectangle = bounds === undefined ? null : regionSelection(bounds, asFreeway ? freewayContext({ freeway: true }) : {});
   const clock = siteImportClock(startTime, timeZone);
@@ -550,12 +581,24 @@ async function siteImportOptions({ site: value, half = 300, bounds, drivingSide 
   if (!rectangle && (!Number.isFinite(half) || half < halfOption.min || half > halfOption.max)) {
     throw Object.assign(new Error(`半寬需為 ${halfOption.min}～${halfOption.max} 公尺。`), { status: 400 });
   }
-  if (drivingSide !== "right" && drivingSide !== "left") {
+  // Left out (or ""), the side is the place's (research/driving-side.mjs), and stays left out so the run resolves it the same way.
+  if (drivingSide !== undefined && !["", "right", "left"].includes(drivingSide)) {
     throw Object.assign(new Error("請指定靠右或靠左通行。"), { status: 400 });
   }
   if (!entry.options.find(option => option.key === "trafficProfile").values.includes(trafficProfile)) {
     throw Object.assign(new Error("交通案例不在可選範圍。"), { status: 400 });
   }
+  const walkLevels = entry.options.find(option => option.key === "pedestrians").values;
+  if (pedestrians !== undefined && pedestrians !== "" && !walkLevels.includes(pedestrians)) {
+    throw Object.assign(new Error("行人量不在可選範圍。"), { status: 400 });
+  }
+  if (demand !== undefined && demand !== "" && !entry.options.find(option => option.key === "demand").values.includes(demand)) {
+    throw Object.assign(new Error("車流量不在可選範圍。"), { status: 400 });
+  }
+  if (pedestrianRules !== undefined && !entry.options.find(option => option.key === "pedestrianRules").values.includes(pedestrianRules)) {
+    throw Object.assign(new Error("行人規則不在可選範圍。"), { status: 400 });
+  }
+  const walking = pedestrians && pedestrians !== "none";
   const controls = { seed, trips, vehiclesPerHour, motorcyclePercent, clearanceSeconds, durationSeconds, crashKmh };
   for (const [key, input] of Object.entries(controls)) {
     if (input === undefined) continue;
@@ -593,8 +636,16 @@ async function siteImportOptions({ site: value, half = 300, bounds, drivingSide 
   const sourcePath = join(dirname(mapPath), "sources.json");
   // A snapshot of a known place carries that place's motorcycle-share record (its country default, or its own value).
   const knownPlace = placeForSnapshot(relative(ROOT, mapPath).split(sep).join("/")) ?? placeForSnapshot(osm);
-  const options = { site, osm, ...(knownPlace && { vehicleMixPlace: knownPlace.id }), ...(rectangle ? { bounds: area.bounds } : { half }), drivingSide, trafficProfile,
+  // The crossings around the roads are where cars stop, with pedestrians or without: a known place's, or the file beside the snapshot.
+  const beside = join(dirname(mapPath), "surroundings.json");
+  const walkSource = knownPlace?.surroundings ??
+    (basename(mapPath) === "osm.json" && existsSync(beside) ? relative(ROOT, beside).split(sep).join("/") : undefined);
+  const options = { site, osm, ...(knownPlace && { vehicleMixPlace: knownPlace.id }), ...(rectangle ? { bounds: area.bounds } : { half }), ...(drivingSide && { drivingSide }), trafficProfile,
+    ...(demand && demand !== "none" && { demand }),
     ...(asFreeway && { freeway: true, engine: "cpp" }),
+    // Only the C++ core has the crowd on a crossing.
+    ...(walking && { pedestrians, pedestrianRules: pedestrianRules ?? "new", engine: "cpp" }),
+    ...(walkSource && { walkSource }),
     ...controls, ...(crashLaneId !== undefined && { crashLaneId }),
     ...(clock && { startTime: clock.start_time, timeZone: clock.time_zone }),
     ...(submittedSite && submittedSite !== site ? { submittedSite } : {}) };
@@ -605,9 +656,11 @@ async function siteImportOptions({ site: value, half = 300, bounds, drivingSide 
 }
 
 async function readSiteImportInputs(options, selectedSnapshot) {
-  const [snapshotBytes, sourceBytes] = await Promise.all([selectedSnapshot ?? readSiteSnapshot(resolve(ROOT, options.osm)),
-    options.sourceRecord && readSiteSnapshot(resolve(ROOT, options.sourceRecord))]);
-  return { snapshotBytes, sourceBytes, snapshotSha: sha256(snapshotBytes), sourceSha: sourceBytes ? sha256(sourceBytes) : null };
+  const [snapshotBytes, sourceBytes, walkBytes] = await Promise.all([selectedSnapshot ?? readSiteSnapshot(resolve(ROOT, options.osm)),
+    options.sourceRecord && readSiteSnapshot(resolve(ROOT, options.sourceRecord)),
+    options.walkSource && readSiteSnapshot(resolve(ROOT, options.walkSource))]);
+  return { snapshotBytes, sourceBytes, walkBytes, snapshotSha: sha256(snapshotBytes), sourceSha: sourceBytes ? sha256(sourceBytes) : null,
+    walkSha: walkBytes ? sha256(walkBytes) : null };
 }
 
 function sitePreviewSignature(encoded) {
@@ -617,14 +670,16 @@ function sitePreviewSignature(encoded) {
 async function previewSite(body) {
   try {
     const { options, area, snapshotBytes: selectedSnapshot } = await siteImportOptions(body, { allowSnapshotCenter: true });
-    const { snapshotBytes, sourceBytes, snapshotSha, sourceSha } = await readSiteImportInputs(options, selectedSnapshot);
-    if (options.freeway) assertFreewayRoad(JSON.parse(snapshotBytes).elements, area.bounds);
-    const plan = planSiteScenario(snapshotBytes, area, { drivingSide: options.drivingSide,
+    const { snapshotBytes, sourceBytes, walkBytes, snapshotSha, sourceSha, walkSha } = await readSiteImportInputs(options, selectedSnapshot);
+    if (options.freeway) assertFreewayRoad(simulationSource(JSON.parse(snapshotBytes)).elements, area.bounds);
+    const plan = planSiteScenario(snapshotBytes, area, { drivingSide: options.drivingSide, pedestrians: options.pedestrians, pedestrianRules: options.pedestrianRules, demand: options.demand,
+      ...(walkBytes && { walkSource: walkBytes }),
       trafficProfile: options.trafficProfile, includeOverview: true, sourceRecord: sourceBytes && JSON.parse(sourceBytes),
       ...(options.startTime && { turnCalendar: { start_time: options.startTime, time_zone: options.timeZone } }) });
     const preview = previewSiteScenario(plan, { ...options, mixPlace: options.vehicleMixPlace && placeById(options.vehicleMixPlace) });
-    const encoded = Buffer.from(JSON.stringify({ options, snapshotSha, sourceSha })).toString("base64url");
-    return { ...preview, area, site: options.site, drivingSide: options.drivingSide, trafficProfile: options.trafficProfile,
+    const encoded = Buffer.from(JSON.stringify({ options, snapshotSha, sourceSha, walkSha })).toString("base64url");
+    return { ...preview, area, site: options.site,
+      ...(preview.crash_lanes && { crash_lane_names: Object.fromEntries(preview.crash_lanes.map(id => [id, laneName(plan.map, id)]).filter(([, name]) => name)) }), drivingSide: plan.map.import_metadata.driving_side, trafficProfile: options.trafficProfile,
       ...(plan.turnCalendar && { turnCalendar: plan.turnCalendar }),
       snapshot: { path: options.osm, sha256: snapshotSha }, source: plan.map.import_metadata.source,
       sourceRecord: options.sourceRecord ? { path: options.sourceRecord, sha256: sourceSha } : null,
@@ -643,9 +698,9 @@ async function importPreview(body, id) {
   const supplied = Buffer.from(signature, "base64url");
   const expected = sitePreviewSignature(encoded);
   if (supplied.length !== expected.length || !timingSafeEqual(supplied, expected)) throw stale();
-  const { options, snapshotSha, sourceSha } = JSON.parse(Buffer.from(encoded, "base64url"));
+  const { options, snapshotSha, sourceSha, walkSha } = JSON.parse(Buffer.from(encoded, "base64url"));
   const inputs = await readSiteImportInputs(options).catch(() => { throw stale(); });
-  if (inputs.snapshotSha !== snapshotSha || inputs.sourceSha !== sourceSha) throw stale();
+  if (inputs.snapshotSha !== snapshotSha || inputs.sourceSha !== sourceSha || inputs.walkSha !== walkSha) throw stale();
 
   // Pin the verified bytes for the CLI and for replay scenery even if the selected files later change.
   const directory = join(OSM_DIR, id);
@@ -655,23 +710,49 @@ async function importPreview(body, id) {
   try {
     await writeFile(osmPath, inputs.snapshotBytes);
     if (inputs.sourceBytes) await writeFile(sourcePath, inputs.sourceBytes);
+    const walkPath = join(directory, "surroundings.json");
+    if (inputs.walkBytes) await writeFile(walkPath, inputs.walkBytes);
     return await startJob(findEntry("package-site"), { ...options, originalOsm: options.osm,
       osm: relative(ROOT, osmPath).split(sep).join("/"),
-      ...(inputs.sourceBytes && { sourceRecord: relative(ROOT, sourcePath).split(sep).join("/") }) }, id);
+      ...(inputs.sourceBytes && { sourceRecord: relative(ROOT, sourcePath).split(sep).join("/") }),
+      ...(inputs.walkBytes && { walkSource: relative(ROOT, walkPath).split(sep).join("/") }) }, id);
   } catch (error) {
     await rm(directory, { force: true, recursive: true });
     throw error;
   }
 }
 
+// One scene at a time from one preview: while its job is being made or runs, asking again answers with that job. The
+// run button stays pressable after a press, and each further press would have started another whole scene.
+const importing = new Map(); // previewToken -> the job's summary, as a promise
+async function importPreviewOnce(body, id) {
+  const key = Object.keys(body).length === 1 && typeof body.previewToken === "string" ? body.previewToken : null;
+  const pending = key && importing.get(key);
+  if (pending) {
+    const summary = await pending, job = jobs.get(summary.id);
+    if (job?.status === "running") return jobSummary(job);
+    if (importing.get(key) === pending) importing.delete(key);
+    return importPreviewOnce(body, id);
+  }
+  const made = importPreview(body, id);
+  if (key) {
+    importing.set(key, made);
+    made.catch(() => importing.delete(key));
+  }
+  return made;
+}
+
 async function importSite(body) {
   // Independently launched Studio processes can write to the same runs directory.
   const id = `job-${randomUUID()}`;
-  if (Object.hasOwn(body, "previewToken")) return importPreview(body, id);
+  if (Object.hasOwn(body, "previewToken")) return importPreviewOnce(body, id);
   const { options, area } = await siteImportOptions(body);
-  if (options.freeway) assertFreewayRoad(JSON.parse(await readSiteSnapshot(resolve(ROOT, options.osm))).elements, area.bounds);
+  if (options.freeway) assertFreewayRoad(simulationSource(JSON.parse(await readSiteSnapshot(resolve(ROOT, options.osm)))).elements, area.bounds);
   return startJob(findEntry("package-site"), options, id);
 }
+
+const places = () => (placeLive ??= createPlaceLive({ runs: RUNS, manager: sessions }));
+const drives = () => (placeDrive ??= createPlaceDrive({ runs: RUNS, coreCli: () => cppBinary() }));
 
 async function serveFile(response, target) {
   const info = await stat(target).catch(() => null);
@@ -815,6 +896,13 @@ async function serveStatic(response, path, request) {
     if (!inside(LIBRARY, target)) return send(response, 404, { error: "Not found" });
     return serveFile(response, target);
   }
+  // How-to clips that must stay out of the public copy (third-party meshes and textures in the picture) live in studio/media-private/
+  // and answer for /media/ file by file; a copy of the repository without that folder serves studio/media/.
+  if (path.startsWith("/media/")) {
+    const own = resolve(MEDIA_PRIVATE, "." + decodeURIComponent(path.slice("/media".length)));
+    const info = inside(MEDIA_PRIVATE, own) ? await stat(own).catch(() => null) : null;
+    if (info?.isFile()) return sendStatic(request, response, own, info);
+  }
   const target = resolve(STUDIO, "." + (path === "/" ? "/index.html" : decodeURIComponent(path)));
   if (!inside(STUDIO, target) || relative(STUDIO, target).split(sep)[0] === "runs" ||
     inside(DEFAULT_EXPERIMENTS, target) || inside(EXPERIMENTS, target)) return send(response, 404, { error: "Not found" });
@@ -869,6 +957,18 @@ async function handle(request, response) {
       const job = jobs.get(route.slice(6));
       return job ? send(response, 200, jobSummary(job, true)) : send(response, 404, { error: "找不到工作。" });
     }
+    // Whether a replay can be carried on (a lane closed while it goes), and the progress of getting to that moment.
+    if (route.startsWith("/runs/") && route.endsWith("/place")) {
+      const found = await placePackage(RUNS, decodeURIComponent(route.slice(6, -6)));
+      return send(response, 200, found.reason ? { reason: found.reason } : { ok: true });
+    }
+    if (route.startsWith("/runs/") && route.endsWith("/drive")) return send(response, 200, await drives().available(decodeURIComponent(route.slice(6, -6))));
+    if (route.startsWith("/place-drive/jobs/")) return send(response, 200, drives().job(route.slice("/place-drive/jobs/".length)));
+    if (route.startsWith("/place-live/jobs/")) return send(response, 200, places().job(route.slice("/place-live/jobs/".length)));
+    // The signal programme of the package that made a place replay (the floating junction card reads it).
+    if (route.startsWith("/runs/") && route.endsWith("/signals")) {
+      return send(response, 200, await runSignals(RUNS, decodeURIComponent(route.slice(6, -8))) ?? { document: null });
+    }
     if (route.startsWith("/runs/")) {
       const name = decodeURIComponent(route.slice(6));
       const target = resolve(RUNS, name);
@@ -881,6 +981,7 @@ async function handle(request, response) {
     }
     return send(response, 404, { error: "Not found" });
   }
+  if (request.method === "DELETE" && route.startsWith("/place-drive/")) return send(response, 200, drives().close(route.slice("/place-drive/".length)));
   if (request.method === "POST") {
     const body = await readBody(request);
     if (route === "/live/start") {
@@ -922,6 +1023,13 @@ async function handle(request, response) {
     }
     if (route === "/experiments") return send(response, 200, await experiments.create(body));
     if (route.startsWith("/experiments/")) return changeExperiment(response, route.slice("/experiments/".length));
+    if (route === "/place-drive/ends") return send(response, 200, await drives().ends(body));
+    if (route === "/place-drive/start") return send(response, 200, await drives().start(body));
+    if (route.startsWith("/place-drive/") && route.endsWith("/step")) return send(response, 200, await drives().step(route.slice(13, -5), body));
+    if (route.startsWith("/place-drive/") && route.endsWith("/save")) return send(response, 200, await drives().save(route.slice(13, -5)));
+    if (route === "/place-live/open") return send(response, 200, places().start(body));
+    if (route.startsWith("/place-live/jobs/") && route.endsWith("/cancel")) return send(response, 200, places().cancel(route.slice(17, -7)));
+    if (route.startsWith("/place-live/") && route.endsWith("/closures")) return send(response, 200, places().change(route.slice(12, -9), body));
     if (route === "/runs/delete") {
       const target = resolve(RUNS, String(body.name ?? ""));
       if (!inside(RUNS, target) || !String(body.name).endsWith(".jsonl")) return send(response, 400, { error: "Invalid run." });
@@ -966,6 +1074,7 @@ if (values.help) {
       clearTimeout(timer);
       for (const job of jobs.values()) if (job.child) killTree(job.child);
       await stopLive();
+      await placeDrive?.closeAll();
       await sessions.dispose();
       await sandboxPackages.dispose();
     } catch (error) {

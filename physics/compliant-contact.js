@@ -21,14 +21,10 @@ function samplePulse(mass, speed, stiffness, restitution, time) {
     closing: -speed * restitution * Math.sin(phase), force: stiffness * peak * cosine };
 }
 
-/**
- * Isolated, frictionless contact with a frozen normal and moment arms.
- * The linear unloading spring leaves permanent crush and returns e² of the normal energy.
- * This reduced model does not perform contact discovery, recontact or multi-body collision handling.
- */
-export function createCompliantContact(first, second, point, normal, { stiffness, restitution }) {
-  if (!Number.isFinite(stiffness) || stiffness <= 0 || !Number.isFinite(restitution) || restitution < 0 || restitution > 1 ||
-    Math.abs(Math.hypot(...normal) - 1) > 1e-8) throw new RangeError("Invalid compliant contact parameters");
+function contactKinematics(first, second, point, normal) {
+  if (normal.length !== 2 || !normal.every(Number.isFinite) || Math.abs(Math.hypot(...normal) - 1) > 1e-8) {
+    throw new RangeError("Invalid contact normal");
+  }
   const [nx, ny] = normal;
   const a = { ...first }, b = { ...second };
   const arm = body => (point[0] - body.x) * ny - (point[1] - body.y) * nx;
@@ -40,12 +36,10 @@ export function createCompliantContact(first, second, point, normal, { stiffness
     throw new RangeError("Expected a closing contact with positive effective mass");
   }
   const mass = 1 / inverseMass;
-  const omega = Math.sqrt(stiffness / mass);
-  const duration_s = Math.PI / (2 * omega) * (1 + restitution);
-  return { duration_s, effective_mass_kg: mass, released_compression_m: speed / omega * (1 - restitution ** 2),
-    at(time) {
+  return { mass, speed,
+    at(time, sample) {
       if (!Number.isFinite(time) || time < 0) throw new RangeError("Invalid contact time");
-      const { compression, closing, force } = (nativePulse ?? samplePulse)(mass, speed, stiffness, restitution, time);
+      const { compression, closing, force } = sample(time);
       const impulse = mass * (speed - closing);
       const drift = mass * (speed * time - compression);
       const move = (body, sign, moment) => ({ x: body.x + time * body.vx + sign * drift * nx * body.invMass,
@@ -55,4 +49,32 @@ export function createCompliantContact(first, second, point, normal, { stiffness
         r: body.r + sign * moment * body.invInertia * impulse });
       return { first: move(a, -1, armA), second: move(b, 1, armB), compression_m: compression, force_n: force, impulse_ns: impulse };
     } };
+}
+
+/**
+ * Isolated, frictionless contact with a frozen normal and moment arms.
+ * The linear unloading spring leaves permanent crush and returns e² of the normal energy.
+ */
+export function createCompliantContact(first, second, point, normal, { stiffness, restitution }) {
+  if (!Number.isFinite(stiffness) || stiffness <= 0 || !Number.isFinite(restitution) || restitution < 0 || restitution > 1) {
+    throw new RangeError("Invalid compliant contact parameters");
+  }
+  const motion = contactKinematics(first, second, point, normal);
+  const { mass, speed } = motion;
+  const omega = Math.sqrt(stiffness / mass);
+  const sample = time => (nativePulse ?? samplePulse)(mass, speed, stiffness, restitution, time);
+  return { duration_s: Math.PI / (2 * omega) * (1 + restitution), effective_mass_kg: mass,
+    released_compression_m: speed / omega * (1 - restitution ** 2), at: time => motion.at(time, sample) };
+}
+
+/** Campbell loading with an optional post-yield force drop and elastic unloading for an isolated pair. */
+export function createCampbellContact(first, second, point, normal, { yield_force_n, crush_stiffness_n_per_m, unloading_stiffness_n_per_m, load_drop }) {
+  const nativeCampbell = nativeCore?.sampleCampbellContact;
+  if (!nativeCampbell) throw new Error("Campbell contact requires a native core built with sampleCampbellContact");
+  const motion = contactKinematics(first, second, point, normal);
+  const drop = load_drop ? [load_drop.compression_m, load_drop.retained_force_fraction] : [];
+  const sample = time => nativeCampbell(motion.mass, motion.speed, yield_force_n, crush_stiffness_n_per_m, unloading_stiffness_n_per_m, time, ...drop);
+  const { duration, peakTime, peakCompression, residualCompression } = sample(0);
+  return { duration_s: duration, loading_duration_s: peakTime, peak_compression_m: peakCompression, effective_mass_kg: motion.mass,
+    released_compression_m: residualCompression, at: time => motion.at(time, sample) };
 }

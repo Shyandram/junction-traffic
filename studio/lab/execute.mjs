@@ -89,7 +89,7 @@ export async function streamReplay(args, target, { appendix = null, executable, 
       executable, wrapper,
       onStdout: chunk => {
         bytes += chunk.length;
-        onBytes?.(chunk.length);
+        onBytes?.(chunk.length, chunk);
         output.write(chunk);
       },
       onStderr: chunk => {
@@ -126,12 +126,13 @@ const isFile = path => stat(path).then(info => info.isFile()).catch(() => false)
 // argv that streamed the replay and, for packages, `exportArgs` the export argv that produced its manifest. A cancelled run returns what
 // was published so far; `onReplay` hears of each replay as it is published, so a later failure does not lose it.
 // Errors from reports and exports carry the captured stdout as `error.stdout`, and the child's exit code as `error.exitCode`.
+// `nativeFlags` are added to the C++ binary's argv: display output only (the Studio asks for the lights' state), never what is simulated.
 // `wrapper` goes in front of every child (see runNode). A run that falls back from the C++ core to the JS CLI is reported to
 // `cppOnly` (a freeway region, v0.4 Task 8b) never falls back: a missing core or a failed C++ run fails the job with the core's message.
 // `onFallback(reason)` as well as logged, so a caller that must not hide the engine switch can record it; a child that ended with
 // `wrapperAbortCode` was stopped by the wrapper (overheating), and is never retried on the other engine.
-export async function executeCore({ entry, args, exportDir = null, engine = undefined, cppOnly = false, replayPath, onChild, onLog, onBytes, onReplay,
-  onEngine, onFallback, wrapper = null, wrapperAbortCode = null, isCancelled = () => false }) {
+export async function executeCore({ entry, args, exportDir = null, engine = undefined, cppOnly = false, nativeFlags = [], replayPath, onChild, onLog, onBytes, onReplay,
+  onEngine, onFallback, onExpect, wrapper = null, wrapperAbortCode = null, isCancelled = () => false }) {
   const replays = [];
   const log = text => onLog?.(text);
   const cpp = cppBinary(engine);
@@ -146,9 +147,10 @@ export async function executeCore({ entry, args, exportDir = null, engine = unde
     if (cpp && nativeArgs) {
       try {
         onEngine?.("cpp");
-        result = await streamReplay(nativeArgs, path, { appendix, executable: cpp, wrapper, onChild, onStderr: log, onBytes, isCancelled });
+        const coreArgs = [...nativeArgs, ...nativeFlags];
+        result = await streamReplay(coreArgs, path, { appendix, executable: cpp, wrapper, onChild, onStderr: log, onBytes, isCancelled });
         used = "cpp";
-        usedArgs = [cpp, ...nativeArgs];
+        usedArgs = [cpp, ...coreArgs];
       } catch (error) {
         if (wrapper && wrapperAbortCode !== null && error.exitCode === wrapperAbortCode) throw error;
         if (cppOnly) throw Object.assign(new Error(`C++ 核心無法執行（${error.message}），此執行不會改用 JS 核心。`), { exitCode: error.exitCode });
@@ -257,9 +259,14 @@ export async function executeCore({ entry, args, exportDir = null, engine = unde
       const hasSidecar = await isFile(sidecar);
       const actionArgs = hasActions ? ["--actions", actions] : [];
       let recordArgs = [];
-      if (entry.id === "package-site" && args.includes("--bounds") && !hasActions && !hasSidecar) {
+      if (entry.id === "package-site" && (args.includes("--bounds") || (args.includes("--demand") && args[args.indexOf("--demand") + 1] !== "none")) && !hasActions && !hasSidecar) {
         const { duration_ticks: ticks } = JSON.parse(await readFile(path, "utf8"));
         if (ticks > REGION_REPLAY_SAMPLES) recordArgs = ["--record-stride", String(Math.ceil(ticks / REGION_REPLAY_SAMPLES))];
+      }
+      // The frames this run will write, for the share done.
+      if (onExpect) {
+        const { duration_ticks: ticks } = JSON.parse(await readFile(path, "utf8"));
+        onExpect(Math.ceil(ticks / Number(recordArgs[1] ?? 1)) + 1);
       }
       const packageArgs = [path, ...actionArgs, ...recordArgs];
       await stream(["research/corridor-cli.mjs", ...packageArgs],

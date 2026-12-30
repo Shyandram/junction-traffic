@@ -15,6 +15,7 @@ import { writePackage } from "../builder/compile.mjs";
 import { ROOT, inside } from "../core-args.mjs";
 import { cppBinary, killTree, streamReplay } from "./execute.mjs";
 import { MAX_METRICS, replayMetrics } from "./metrics.mjs";
+import { countryOfReplay } from "./replay-country.mjs";
 import { sha256File } from "./provenance.mjs";
 import { analyzeReplayFile } from "./traffic-measures.mjs";
 import { applyParameters, compileRun } from "./user-scenario.mjs";
@@ -92,6 +93,7 @@ export async function runUserScenario(target, run, { workDir, timeoutMs = DEFAUL
     if (skipped && !analysis.skipped) warnings.push(`replay-lines-skipped:${skipped}`);
     result.metrics = [...analysis.measures.map(({ name, value, unit }) => ({ name, value, unit, source: "traffic" })), ...generic].slice(0, MAX_METRICS);
 
+    result.country = await countryOfReplay(replayPath) ?? undefined;
     const [hash, info] = await Promise.all([sha256File(replayPath), stat(replayPath)]);
     result.outputs.push({ kind: "replay", path: keepReplays ? projectPath(replayPath) : null, sha256: hash, bytes: info.size, part: target.id, command: result.command });
     // The time series of the run, for the single-run chart: next to the records, not inside them.

@@ -1,5 +1,5 @@
-// Visual particle effects: crash dust and debris, tyre smoke, steam and smoke from damaged parts, vehicle fire
-// (flames and the smoke plume) and sparks from a sliding motorcycle. Purely visual: nothing here feeds the
+// Visual particle effects: tyre smoke, steam and smoke from parts the core reports as damaged, vehicle fire (flames and
+// the smoke plume). Dust, chips, glass and sparks at a contact were invented and are gone (user rule 2026-12-23). Purely visual: nothing here feeds the
 // simulation, and the smoke that affects drivers and sensors is the core's weather volumes (physics/smoke.js).
 // Every particle is a pure function of simulation time and a seeded hash of its emitter, so seeking, pausing and
 // playback speed reproduce the same picture. Billboards are built on the CPU each frame (a few thousand at most).
@@ -37,7 +37,6 @@ const FLOATS = 10; // center 3, corner 2, size 1, color 4
 const CORNERS = [[-1, -1], [1, -1], [1, 1], [-1, -1], [1, 1], [-1, 1]];
 const BUDGET = { high: 1, balanced: 0.75, auto: 0.75, fast: 0.4 };
 const MAX = 6000;
-const G = 9.81;
 
 // Deterministic hash in [0, 1) of an emitter seed and particle index.
 const hash = (seed, i, k = 0) => {
@@ -99,8 +98,8 @@ export class EffectsLayer {
     this.drawn = 0;
   }
 
-  // `effects`: { time (s), bursts: [{ id, position, time, speed, kind, ground }], fires: [vehicle_fire emitters] };
-  // `agents`: drawn agents (tyre smoke, damaged parts, sparks). `light`: 0–1 scene brightness for the smoke.
+  // `effects`: { time (s), fires: [vehicle_fire emitters] };
+  // `agents`: drawn agents (tyre smoke, damaged parts). `light`: 0–1 scene brightness for the smoke.
   build(effects, agents, light, quality) {
     for (const pass of this.passes) pass.count = 0;
     if (!effects) return 0;
@@ -118,46 +117,6 @@ export class EffectsLayer {
       pass.count++;
     };
     const wind = effects.wind ?? [0, 0];
-
-    // Crash bursts: a dust ring that spreads, rises and fades, and debris chips thrown ballistically that stay
-    // on the road (until the scene is cleared or 40 s pass).
-    for (const burst of effects.bursts ?? []) {
-      const age = t - burst.time;
-      if (age < 0 || age > 40) continue;
-      const seed = seedOf(burst.id), [x0, y0, z0] = burst.position, ground = burst.ground ?? z0;
-      const speed = Math.min(30, Math.max(2, burst.speed ?? 5));
-      if (age < 3.5) {
-        const dust = n(Math.min(60, 10 + speed * 1.6) * (burst.kind === "pedestrian" ? 0.4 : 1));
-        for (let i = 0; i < dust; i++) {
-          const angle = hash(seed, i, 1) * Math.PI * 2, out = (0.6 + 1.8 * hash(seed, i, 2)) * (0.4 + speed * 0.06);
-          const r = out * (1 - Math.exp(-age * 2)) / 2;
-          const life = 2.2 + 1.3 * hash(seed, i, 3);
-          if (age > life) continue;
-          const fade = (1 - age / life) ** 2;
-          push(alpha, x0 + Math.cos(angle) * r + wind[0] * age * 0.6, y0 + Math.sin(angle) * r + wind[1] * age * 0.6,
-            ground + 0.15 + 0.5 * hash(seed, i, 4) + 0.35 * age, 0.3 + age * (0.5 + 0.6 * hash(seed, i, 5)),
-            0.56 * light, 0.52 * light, 0.46 * light, 0.42 * fade);
-        }
-      }
-      if (burst.kind !== "pedestrian") {
-        const chips = n(Math.min(40, 6 + speed * 1.3));
-        for (let i = 0; i < chips; i++) {
-          const angle = hash(seed, i, 6) * Math.PI * 2, horizontal = (0.8 + 3.5 * hash(seed, i, 7)) * (0.3 + speed * 0.06);
-          const up = 1 + 3 * hash(seed, i, 8), height = Math.max(0, z0 - ground);
-          const landing = (up + Math.sqrt(up * up + 2 * G * height)) / G;
-          const flight = Math.min(age, landing);
-          // After landing the chip slides about a third of its flight distance more and stops.
-          const slide = age > landing ? Math.min(1, (age - landing) / 0.4) * 0.35 : 0;
-          const reach = horizontal * (flight + slide * landing);
-          const z = age < landing ? ground + height + up * age - G * age * age / 2 : ground + 0.02;
-          const glass = hash(seed, i, 9) < 0.35;
-          const fade = age > 30 ? 1 - (age - 30) / 10 : 1;
-          const size = 0.035 + 0.06 * hash(seed, i, 10);
-          if (glass) push(alpha, x0 + Math.cos(angle) * reach, y0 + Math.sin(angle) * reach, z, size, 0.75 * light + 0.15, 0.85 * light + 0.12, 0.9 * light + 0.1, 0.85 * fade);
-          else push(alpha, x0 + Math.cos(angle) * reach, y0 + Math.sin(angle) * reach, z, size, 0.12, 0.12, 0.13, 0.95 * fade);
-        }
-      }
-    }
 
     for (const agent of agents ?? []) {
       if (agent.type === "pedestrian" || agent.external) continue;
@@ -195,17 +154,6 @@ export class EffectsLayer {
           push(alpha, x + c * front - s * jitter - v[0] * age + wind[0] * age * 0.8, y + s * front + c * jitter - v[1] * age + wind[1] * age * 0.8,
             z + 0.9 + style.rise * age, 0.18 + 0.55 * age, style.rgb[0] * light, style.rgb[1] * light, style.rgb[2] * light,
             style.a * strength * (1 - age / life));
-        }
-      }
-      // Sparks from a motorcycle sliding on its side.
-      if (agent.type === "motorcycle" && Math.abs(agent.roll_rad ?? 0) > 0.9 && speed > 2) {
-        const sparks = n(30), life = 0.35;
-        for (let i = 0; i < sparks; i++) {
-          const age = (t + hash(seed, i, 14) * life) % life;
-          const spread = (hash(seed, i, 15) - 0.5) * 2.2, up = 0.8 + 1.6 * hash(seed, i, 16);
-          const back = -(0.6 + 1.2 * hash(seed, i, 17)) * age * speed;
-          push(glow, x + (c * back - s * spread * age * 3), y + (s * back + c * spread * age * 3), z + 0.05 + up * age - G * age * age / 2,
-            0.05, 1, 0.68 * (1 - age / life) + 0.2, 0.25, 0.9 * (1 - age / life));
         }
       }
     }

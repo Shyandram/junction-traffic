@@ -45,7 +45,9 @@ export class WindowPolicy {
 // least speed * headway_s (the candidate's own speed) and the gap to its follower, less the standstill gap, is at least the follower's speed * headway_s (no leader or follower: that side passes). The core takes one arrival per lane and tick and enters a
 // queued one later at 0 m/s, so at most one candidate per lane is sent per tick and the rest wait. A candidate that has waited defer_max_s is
 // sent anyway (`forced`), at min(speed, leader speed), and counted by the caller.
-export function admit(candidates, frame, { headway_s = 1.0, defer_max_s = 5, dt_s = 0.1, gap_m = STANDSTILL_GAP_M } = {}) {
+// `gap_tolerance_m` (default 0: the exact comparison) is the floating-point slack of the two gap tests. A ghost stream spaced by the same formula
+// (ghost.mjs, W-11) can sit exactly on the threshold and come out a few 1e-12 m short (v08-coupling-design.md 9.4).
+export function admit(candidates, frame, { headway_s = 1.0, defer_max_s = 5, dt_s = 0.1, gap_m = STANDSTILL_GAP_M, gap_tolerance_m = 0 } = {}) {
   const byLane = new Map();
   for (const agent of frame?.observation?.agents ?? []) {
     if (!byLane.has(agent.lane_id)) byLane.set(agent.lane_id, []);
@@ -69,7 +71,7 @@ export function admit(candidates, frame, { headway_s = 1.0, defer_max_s = 5, dt_
     const gapLead = leader ? (leader.s - leader.length / 2) - (c.s_m + c.length_m / 2) : Infinity;
     const gapFollow = follower ? (c.s_m - c.length_m / 2) - (follower.ahead + follower.length / 2) : Infinity;
     // The core measures the room to a leader from its standstill gap (query_room_ahead with the profile gap), so the headway is asked of the gap beyond it.
-    const clear = gapLead - gap_m >= c.speed_mps * headway_s && gapFollow - gap_m >= (follower?.speed ?? 0) * headway_s;
+    const clear = gapLead - gap_m >= c.speed_mps * headway_s - gap_tolerance_m && gapFollow - gap_m >= (follower?.speed ?? 0) * headway_s - gap_tolerance_m;
     const laneFree = !taken.has(c.lane_id);
     if (laneFree && clear) { taken.add(c.lane_id); result.admit.push({ ...c, gap_lead_m: gapLead, gap_follow_m: gapFollow, follower_speed_mps: follower?.speed ?? null,
       leader_speed_mps: leader?.speed ?? null }); }

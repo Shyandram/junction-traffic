@@ -1,34 +1,37 @@
-// Traffic toolbar for the sandbox, laid out like a city builder: a tool strip along the bottom of the view,
-// an options panel that opens above it, and clickable markers placed on the junctions and roads themselves.
+// Traffic tools for the sandbox, laid out like a city builder: the buttons live in the toolbar's trays (roads, traffic, events, layers),
+// each tool's options open under them, and clickable markers sit on the junctions and roads themselves.
 // Every edit goes to the running simulation at once (sandbox/rules.js); nothing needs a restart.
 import { COMMON_SETTINGS, SCENARIOS } from "../../sandbox/scenarios.js";
 import { BASIS_LABELS, POLICE_DISABLED_TEXT, POLICE_RELEASED, ROLE_LABELS, adjustPatch, batchOrder, directorBands, directorMarkers, laneHeadings, paramRows, placementPatch,
   rejectionText, rejectionsIn, removeAllPatch, removePatch, revertPatch, statusText } from "./director-tools.js";
 import { buildForm, el } from "./forms.js";
+import { iconSvg } from "./icons.js";
 
-// Tool groups, in the order the panel shows them: a plain heading over each set of related tools.
-const TOOL_GROUPS = [
-  { title: "路口與號誌", tools: ["select", "signals", "signs", "restrict", "connect", "timing"] },
-  { title: "道路", tools: ["speed", "vehicles"] },
-  { title: "車流與天氣", tools: ["traffic", "direct"] },
-];
+// Tool groups by tray, in the order they are shown: a plain heading over each set of related tools.
+const TOOL_GROUPS = {
+  roads: [{ title: "路口與號誌", tools: ["select", "signals", "signs", "restrict", "connect", "timing"] }, { title: "道路", tools: ["speed", "vehicles"] }],
+  traffic: [{ title: "車流與天氣", tools: ["traffic"] }],
+  events: [{ title: "交通指揮", tools: ["direct"] }],
+};
+const trayOfTool = id => Object.keys(TOOL_GROUPS).find(tray => TOOL_GROUPS[tray].some(group => group.tools.includes(id)));
+const REPLAY_NOTE = "重播不能改規則。要自訂車流：到「地點」按「找場景」重新開啟地點，按「調整車流與設定」；或改選標示「沙盒」的範例。";
 const TOOLS = [
-  { id: "select", icon: "⌖", label: "檢視", hint: "拖曳旋轉、滾輪縮放，點擊車輛查看。Esc 隨時回到檢視。" },
-  { id: "signals", icon: "◉", label: "號誌開關", needs: "signalized",
+  { id: "select", label: "檢視", hint: "拖曳旋轉、滾輪縮放，點擊車輛查看。Esc 隨時回到檢視。" },
+  { id: "signals", label: "號誌開關", needs: "signalized",
     hint: "點路口上的號誌圖示，切換號誌開／關。關閉後各進口依「優先標誌」通行（未設定時依轉向與先到先行）。" },
-  { id: "signs", icon: "◆", label: "優先標誌", needs: "junction",
+  { id: "signs", label: "優先標誌", needs: "junction",
     hint: "點進口的標誌依序切換：無 → 幹道優先 → 讓 → 停。號誌運作中的路口不看標誌。" },
-  { id: "restrict", icon: "⊘", label: "路口規則", needs: "junction",
+  { id: "restrict", label: "路口規則", needs: "junction",
     hint: "點路口圖示，設定是否禁止進入無法通過的路口、紅燈停妥後可右轉、行人可否穿越。" },
-  { id: "connect", icon: "⤳", label: "車道連接", needs: "junction",
+  { id: "connect", label: "車道連接", needs: "junction",
     hint: "點進口選取，再點出口端點切換這條轉向。移除的轉向不再有車選用，接近中的車會改走其他路線。" },
-  { id: "speed", icon: "⑥", label: "速限", needs: "lane", hint: "點路段上的速限牌選擇速限。" },
-  { id: "vehicles", icon: "⛟", label: "車種限制", needs: "lane", hint: "點路段上的車種牌，切換汽車、機車、大型車可否通行。" },
-  { id: "timing", icon: "◷", label: "號誌時相", needs: "signalized",
+  { id: "speed", label: "速限", needs: "lane", hint: "點路段上的速限牌選擇速限。" },
+  { id: "vehicles", label: "車種限制", needs: "lane", hint: "點路段上的車種牌，切換汽車、機車、大型車可否通行。" },
+  { id: "timing", label: "號誌時相", needs: "signalized",
     hint: "點路口圖示編輯定時時相：各階段的綠燈群組與秒數、黃燈、全紅。套用後從第一階段重新起算。" },
-  { id: "direct", icon: "⚑", label: "交通指揮", needs: "road",
+  { id: "direct", label: "交通指揮", needs: "road",
     hint: "點路上的障礙物派旗手（單向輪放）。點已派駐的人可調整或撤離。員警指揮尚未開放。" },
-  { id: "traffic", icon: "≋", label: "車流與天氣", hint: "即時調整需求、車種比例、行人、天氣與時刻，不需重設。" },
+  { id: "traffic", label: "車流與天氣", hint: "即時調整需求、車種比例、行人、天氣與時刻，不需重設。" },
 ];
 const INFO_VIEWS = [
   { id: "congestion", label: "壅塞", hint: "路段依平均車速與速限之比著色：綠＝順暢、黃＝緩慢、紅＝停滯、灰＝無車。" },
@@ -46,8 +49,11 @@ const MAX_MARKERS = 260;
 const lift = (points, z = 0.12) => points.map(point => [point[0], point[1], (point[2] ?? 0) + z]);
 
 export class TrafficTools {
-  constructor(host, { renderer, toast, onOpenSettings = () => {} }) {
+  // mounts: { roads, traffic, events, layers }, one node in each tray for this class to fill.
+  constructor(host, { renderer, toast, onOpenSettings = () => {}, say = (id, word) => word, mounts }) {
+    this.say = say;   // what a person reads for an id (ui/names.js); the id stays on hover
     this.host = host;
+    this.mounts = mounts;
     this.onOpenSettings = onOpenSettings;
     this.renderer = renderer;
     this.toast = toast;
@@ -55,6 +61,7 @@ export class TrafficTools {
     this.info = null;
     this.tool = "select";
     this.view = null;
+    this.shown = null; // the tray on screen that holds tools
     this.junctionId = null;
     this.approachLane = null;
     this.markers = [];
@@ -66,45 +73,35 @@ export class TrafficTools {
     this.panel.hidden = true;
     this.buttons = new Map();
     this.infoButtons = new Map();
-    const toolGroups = TOOL_GROUPS.map(group => el("div", { class: "tool-group" }, el("h5", { text: group.title }),
-      el("div", { class: "tool-buttons" }, group.tools.map(id => {
-        const tool = TOOLS.find(item => item.id === id);
-        const button = el("button", { class: "tool", title: tool.hint, onclick: () => this.setTool(this.tool === tool.id ? "select" : tool.id) },
-          el("i", { text: tool.icon }), el("span", { text: tool.label }));
-        this.buttons.set(tool.id, button);
-        return button;
-      }))));
-    const infoGroup = el("div", { class: "tool-group" }, el("h5", { text: "資訊圖層" }), el("div", { class: "tool-buttons tool-buttons-wide" }, INFO_VIEWS.map(view => {
-      const button = el("button", { class: "tool small", title: view.hint, onclick: () => this.setView(this.view === view.id ? null : view.id) },
-        el("span", { text: view.label }));
-      this.infoButtons.set(view.id, button);
-      return button;
-    })));
+    this.bars = {};
+    this.notes = {};
+    this.replayNote = REPLAY_NOTE; // the static site has no 「找場景」 to point at
+    this.unavailable = {};
+    this.confirms = [];
+    for (const [tray, groups] of Object.entries(TOOL_GROUPS)) {
+      this.bars[tray] = el("div", { class: "tool-bar", dataset: { tools: tray } }, groups.map(group => el("div", { class: "tool-group" }, el("h5", { text: group.title }),
+        el("div", { class: "tool-buttons" }, group.tools.map(id => this.toolButton(id))))));
+      // Shown instead of working tools when the source cannot edit rules while running (the core sandbox).
+      this.unavailable[tray] = el("div", { class: "tool-unavailable", role: "note", hidden: true },
+        el("p", { text: "這個場景只能在開始前調整車流與天氣；路口規則編輯要等核心支援。" }),
+        el("button", { type: "button", class: "tool small", text: "前往「調整」", onclick: () => this.onOpenSettings() }));
+      this.notes[tray] = el("p", { class: "toolbar-note hint" });
+      mounts[tray].append(this.notes[tray], this.unavailable[tray], this.bars[tray]);
+    }
     // The two destructive actions ask inside the page first (a native confirm() would block the render loop and the test browser).
-    this.confirmBox = el("div", { class: "tool-confirm", role: "alertdialog", "aria-label": "確認" });
-    this.confirmBox.hidden = true;
-    this.actionButtons = el("div", { class: "tool-buttons tool-buttons-wide" },
-      el("button", { class: "tool small", title: "移除所有行進中的車輛、事故車與行人（違停與施工物保留）",
-        onclick: () => this.askConfirm("清除所有行進中的車輛、事故車與行人？違停與施工物會保留。", "清除車流", () => this.clearTraffic()) },
-      el("span", { text: "清除車流" })),
-      el("button", { class: "tool small danger", title: "把所有交通規則（號誌、標誌、速限、轉向…）改回場景原本的設定",
-        onclick: () => this.askConfirm("把所有交通規則改回場景原本的設定？你做的修改都會消失。", "重設規則", () => this.resetRules()) },
-      el("span", { text: "重設規則" })));
-    const actions = el("div", { class: "tool-group" }, el("h5", { text: "重置（會先確認）" }), this.actionButtons, this.confirmBox);
-    // Shown instead of working tools when the source cannot edit rules while running (the core sandbox).
-    this.unavailable = el("div", { class: "tool-unavailable", role: "note" },
-      el("p", { text: "這個場景只能在開始前調整車流與天氣；路口規則編輯要等核心支援。" }),
-      el("button", { type: "button", class: "tool small", text: "前往「調整」分頁", onclick: () => this.onOpenSettings() }));
-    this.unavailable.hidden = true;
-    this.bar = el("div", { class: "toolbar", id: "trafficToolbar" }, this.unavailable, ...toolGroups, infoGroup, actions);
-    this.bar.hidden = true;
-    this.toggle = el("button", { type: "button", class: "tool-toggle", id: "toolToggle", "aria-controls": "trafficToolbar", "aria-expanded": "false",
-      title: "改變號誌、標誌、速限與車流：模擬正在跑時也能即時套用。", onclick: () => this.setOpen(!this.open) });
-    this.open = false;
-    this.note = el("div", { class: "toolbar-note", text: "重播不能改規則。要自訂車流：到「找場景」重新開啟地點，按「調整車流與設定」；或改選標示「沙盒」的範例。" });
-    this.side = el("div", { class: "tool-side" }, this.bar, this.toggle, this.note);
-    this.dock = el("div", { class: "tool-dock" }, this.panel, this.side);
-    host.append(this.overlay, this.popover, this.dock);
+    this.bars.traffic.append(this.confirmed("清除車流", "移除所有行進中的車輛、事故車與行人（違停與施工物保留）",
+      "清除所有行進中的車輛、事故車與行人？違停與施工物會保留。", () => this.clearTraffic()));
+    this.bars.roads.append(this.confirmed("重設規則", "把所有交通規則（號誌、標誌、速限、轉向…）改回場景原本的設定",
+      "把所有交通規則改回場景原本的設定？你做的修改都會消失。", () => this.resetRules(), "danger"));
+    this.legend = el("div", { class: "info-legend", hidden: true });
+    mounts.layers.append(el("div", { class: "tool-bar", dataset: { tools: "layers" } }, el("div", { class: "tool-group" }, el("h5", { text: "資訊圖層" }),
+      el("div", { class: "tool-buttons tool-buttons-wide" }, INFO_VIEWS.map(view => {
+        const button = el("button", { class: "tool small", title: view.hint, onclick: () => this.setView(this.view === view.id ? null : view.id) },
+          el("span", { text: view.label }));
+        this.infoButtons.set(view.id, button);
+        return button;
+      })))), this.legend);
+    host.append(this.overlay, this.popover);
     host.addEventListener("pointerdown", event => {
       if (!this.popover.hidden && !this.popover.contains(event.target) && !event.target.closest?.(".tool-marker")) {
         this.popover.hidden = true;
@@ -112,6 +109,31 @@ export class TrafficTools {
       }
     });
     this.setSource(null);
+  }
+
+  toolButton(id) {
+    const tool = TOOLS.find(item => item.id === id);
+    const icon = el("i", { "aria-hidden": "true" });
+    icon.innerHTML = iconSvg(id);
+    const button = el("button", { class: "tool", title: tool.hint, "aria-pressed": "false",
+      onclick: () => this.setTool(this.tool === tool.id ? "select" : tool.id) }, icon, el("span", { text: tool.label }));
+    this.buttons.set(id, button);
+    return button;
+  }
+
+  confirmed(label, title, question, action, extra = "") {
+    const button = el("button", { type: "button", class: `tool small ${extra}`, title, onclick: () => this.askConfirm(box, button, question, label, action) },
+      el("span", { text: label }));
+    const box = el("div", { class: "tool-confirm", role: "alertdialog", "aria-label": "確認", hidden: true });
+    this.confirms.push({ box, button });
+    return el("div", { class: "tool-group tool-reset" }, button, box);
+  }
+
+  // Called by the shell with the tab on screen: a tool stays active only while its tray shows it.
+  showTray(tab) {
+    this.shown = tab === "display" ? "layers" : TOOL_GROUPS[tab] ? tab : null;
+    if (this.tool !== "select" && trayOfTool(this.tool) !== this.shown) this.setTool("select");
+    if (this.shown === "traffic" && this.source && this.info && this.tool !== "traffic") this.setTool("traffic");
   }
 
   // --- source and state ----------------------------------------------------------------------------
@@ -127,11 +149,12 @@ export class TrafficTools {
     this.approachLane = null;
     this.syncTools();
     if (this.tool !== "select" && this.buttons.get(this.tool)?.disabled) this.setTool("select");
-    this.dock.classList.toggle("inactive", !this.source);
-    this.note.hidden = !!this.source || !source;
+    for (const note of Object.values(this.notes)) {
+      note.hidden = !!this.source;
+      note.textContent = source ? this.replayNote : "先在「地點」開始一個沙盒場景，才能改規則與車流。";
+    }
     this.cancelConfirm();
     this.syncCapability();
-    this.syncOpen();
     if (this.source) {
       this.source.onRules = info => {
         // A description pushed before the patch was applied (an obstruction change) is not its answer: wait for
@@ -142,22 +165,13 @@ export class TrafficTools {
         this.headings = null;
         this.syncCapability();
         this.refresh();
+        if (this.shown === "traffic" && this.tool !== "traffic") this.setTool("traffic");
         if (pending) this.checkRejected(pending, info);
       };
     }
     this.setView(null);
     this.setTool("select");
-  }
-
-  // The palette is closed until asked for, docked at the right edge so it never covers the middle of the road.
-  setOpen(value) {
-    this.open = Boolean(value);
-    if (!this.open) {
-      this.cancelConfirm();
-      if (this.tool !== "select") this.setTool("select");
-      this.setView(null);
-    }
-    this.syncOpen();
+    this.showTray(this.shown === "layers" ? "display" : this.shown);
   }
 
   // A source with no rules description (the core sandbox) cannot edit anything while it runs: every tool but 檢視 is greyed out and
@@ -188,43 +202,33 @@ export class TrafficTools {
       button.setAttribute("aria-disabled", String(off));
       if (core && id === "congestion") button.title = "不能即時使用：核心沙盒沒有逐路段的車速統計。";
     }
-    for (const button of this.actionButtons.querySelectorAll("button")) {
+    for (const { button } of this.confirms) {
       button.disabled = !capable;
       button.setAttribute("aria-disabled", String(!capable));
     }
-    this.unavailable.hidden = capable;
-    this.dock.classList.toggle("is-limited", !capable);
-    this.syncOpen();
+    for (const node of Object.values(this.unavailable)) node.hidden = capable;
+    for (const bar of Object.values(this.bars)) bar.hidden = !this.source;
+    for (const button of this.infoButtons.values()) if (!this.source) button.disabled = true;
   }
 
-  syncOpen() {
-    const usable = Boolean(this.source);
-    this.bar.hidden = !(usable && this.open);
-    this.toggle.hidden = !usable;
-    this.toggle.setAttribute("aria-expanded", String(usable && this.open));
-    const limited = usable && !this.info;
-    this.toggle.textContent = this.open ? "收合工具 ×" : limited ? "調整車流與天氣" : "編輯路口規則";
-    this.toggle.title = limited ? "這個場景由舊版核心套件執行，不能在執行中改規則；車流與天氣請在「調整」分頁設定。"
-      : "改變號誌、標誌、速限與車流：模擬正在跑時也能即時套用。";
-    this.dock.classList.toggle("is-open", usable && this.open);
-  }
-
-  askConfirm(message, label, action) {
-    clearTimeout(this.confirmTimer);
+  askConfirm(box, button, message, label, action) {
+    this.cancelConfirm();
     const done = () => this.cancelConfirm();
-    const confirm = el("button", { type: "button", class: "tool small danger", text: label, onclick: () => { done(); action(); } });
-    this.confirmBox.replaceChildren(el("p", { text: message }), el("div", { class: "tool-confirm-actions" }, confirm,
-      el("button", { type: "button", class: "tool small", text: "取消", onclick: done })));
-    this.confirmBox.hidden = false;
-    this.actionButtons.hidden = true;
+    const confirm = el("button", { type: "button", class: "tool small danger", text: label, onclick: () => { done(); action(); button.focus(); } });
+    box.replaceChildren(el("p", { text: message }), el("div", { class: "tool-confirm-actions" }, confirm,
+      el("button", { type: "button", class: "tool small", text: "取消", onclick: () => { done(); button.focus(); } })));
+    box.hidden = false;
+    button.hidden = true;
     confirm.focus();
     this.confirmTimer = setTimeout(done, 10000);
   }
 
   cancelConfirm() {
     clearTimeout(this.confirmTimer);
-    this.confirmBox.hidden = true;
-    this.actionButtons.hidden = false;
+    for (const { box, button } of this.confirms) {
+      box.hidden = true;
+      button.hidden = false;
+    }
   }
 
   get rules() {
@@ -258,7 +262,10 @@ export class TrafficTools {
       return;
     }
     this.tool = tool.id;
-    for (const [key, button] of this.buttons) button.classList.toggle("active", key === this.tool);
+    for (const [key, button] of this.buttons) {
+      button.classList.toggle("active", key === this.tool);
+      button.setAttribute("aria-pressed", String(key === this.tool));
+    }
     if (this.tool === "timing" && !this.junction()?.signalized) this.junctionId = this.info?.junctions.find(item => item.signalized)?.id ?? null;
     if (this.tool !== "connect") this.approachLane = null;
     this.popover.hidden = true;
@@ -329,7 +336,7 @@ export class TrafficTools {
           const count = tool === "restrict"
             ? ["blockBox", "turnOnRed", "pedestrians"].filter(key => rule[key] !== undefined).length : rule.timing ? 1 : 0;
           node = el("button", { class: `junction-badge${junction.id === this.junctionId ? " selected" : ""}${count ? " custom" : ""}`,
-            title: `${junction.id}（點擊編輯）` }, el("span", { text: `${junction.id}${tool === "timing" ? "・時相" : "・規則"}${count ? " ✱" : ""}` }));
+            title: `${junction.id}（點擊編輯）` }, el("span", { text: `${tool === "timing" ? "時相" : "規則"}${count ? " ✱" : ""}` }));
           add(junction.center, node, () => { this.junctionId = junction.id; this.refresh(); }, 3);
         }
       }
@@ -434,7 +441,7 @@ export class TrafficTools {
       this.popover.hidden = true;
     };
     this.openPopover(marker, [
-      el("b", { text: `${lane.id} 速限` }),
+      el("b", { title: lane.id, text: `${this.say(lane.id, "這條車道")} 速限` }),
       el("div", { class: "speed-grid" }, SPEEDS.map(value => el("button", { class: `speed-sign small${current === value ? " active" : ""}`,
         onclick: () => set(value) }, el("span", { text: String(value) })))),
       el("button", { text: `預設（${lane.speed_limit_mps ? Math.round(lane.speed_limit_mps * 3.6) : "無"}）`, class: current === null ? "active" : "", onclick: () => set(null) }),
@@ -458,7 +465,7 @@ export class TrafficTools {
       });
       return button;
     });
-    this.openPopover(marker, [el("b", { text: `${lane.id} 可通行車種` }), el("div", { class: "row" }, buttons)]);
+    this.openPopover(marker, [el("b", { title: lane.id, text: `${this.say(lane.id, "這條車道")} 可通行車種` }), el("div", { class: "row" }, buttons)]);
   }
 
   // --- options panel above the toolbar -------------------------------------------------------------
@@ -466,12 +473,17 @@ export class TrafficTools {
   renderPanel() {
     const tool = TOOLS.find(item => item.id === this.tool);
     const view = INFO_VIEWS.find(item => item.id === this.view);
-    if (!this.source || (this.tool === "select" && !view)) {
+    this.legend.hidden = !(this.source && view);
+    if (view) this.legend.replaceChildren(el("b", { text: `資訊圖：${view.label}` }), el("span", { text: view.hint }));
+    if (!this.source || this.tool === "select") {
       this.panel.hidden = true;
       return;
     }
+    this.mounts[trayOfTool(this.tool)].append(this.panel);
     const body = [];
-    if (this.tool !== "select") body.push(el("h4", {}, el("i", { text: tool.icon }), tool.label), el("p", { class: "hint", text: tool.hint }));
+    const icon = el("i", { "aria-hidden": "true" });
+    icon.innerHTML = iconSvg(tool.id);
+    body.push(el("h4", {}, icon, tool.label), el("p", { class: "hint", text: tool.hint }));
     if (this.tool === "signs") body.push(this.signLegend());
     if (this.tool === "signals") body.push(this.signalList());
     if (this.tool === "restrict") body.push(this.restrictPanel());
@@ -487,7 +499,6 @@ export class TrafficTools {
         body.push(el("button", { text: "全部恢復預設", onclick: () => this.apply({ lanes: Object.fromEntries(custom.map(id => [id, { [key]: null }])) }) }));
       }
     }
-    if (view) body.push(el("div", { class: "info-legend" }, el("b", { text: `資訊圖：${view.label}` }), el("span", { text: view.hint })));
     this.panel.replaceChildren(...body);
     this.panel.hidden = false;
   }
@@ -500,7 +511,7 @@ export class TrafficTools {
   signalList() {
     return el("div", { class: "list" }, this.info.junctions.filter(item => item.signalized).map(junction => {
       const off = this.junctionRule(junction.id).signals === "off";
-      return el("div", { class: "row" }, el("span", { text: junction.id }),
+      return el("div", { class: "row" }, el("span", { title: junction.id, text: this.say(junction.id, "路口") }),
         el("button", { class: off ? "" : "active", text: off ? "關閉中" : "運作中",
           onclick: () => this.apply({ junctions: { [junction.id]: { signals: off ? null : "off" } } }) }));
     }));
@@ -517,7 +528,7 @@ export class TrafficTools {
       return el("label", { class: "check", title: detail }, input, label);
     };
     return el("div", { class: "list" },
-      el("b", { text: junction.id }),
+      el("b", { title: junction.id, text: this.say(junction.id, "路口") }),
       toggle("blockBox", "路口內無法通過時不進入（避免堵塞路口）", rule.blockBox !== false, checked => (checked ? null : false),
         "取消後，前方仍排隊時車輛也會進入路口，可能卡住橫向車流。"),
       junction.signalized ? toggle("turnOnRed", "紅燈時停妥後可右轉（讓所有綠燈車流與行人）", rule.turnOnRed === true, checked => (checked ? true : null)) : null,
@@ -532,9 +543,9 @@ export class TrafficTools {
       return el("div", {}, el("p", { class: "hint", text: removed.length ? `已移除：${removed.join("、")}` : "點選地圖上的進口端點（箭頭）。" }),
         removed.length ? el("button", { text: "恢復所有連接", onclick: () => this.apply({ movements: Object.fromEntries(removed.map(id => [id, null])) }) }) : null);
     }
-    return el("div", { class: "list" }, el("b", { text: `${approach.lane_id} 的轉向` }), approach.movements.map(movement => {
+    return el("div", { class: "list" }, el("b", { title: approach.lane_id, text: `${this.say(approach.lane_id, "這個進口")}的轉向` }), approach.movements.map(movement => {
       const allowed = this.rules.movements?.[movement.id] !== false;
-      return el("div", { class: "row" }, el("span", { text: `${TURN_LABELS[movement.turn]} → ${movement.outgoing_lane_id}` }),
+      return el("div", { class: "row" }, el("span", { title: movement.outgoing_lane_id, text: `${TURN_LABELS[movement.turn]} → ${this.say(movement.outgoing_lane_id, "出口車道")}` }),
         el("button", { class: allowed ? "active" : "danger", text: allowed ? "連接中" : "已移除", onclick: () => this.toggleMovement(approach, movement) }));
     }));
   }
@@ -551,7 +562,7 @@ export class TrafficTools {
     const cycleOf = () => draft.steps.reduce((sum, step) => sum + step.green + draft.yellow + draft.allRed, 0);
     const render = () => {
       const cycle = cycleOf();
-      const title = el("b", { text: `${junction.id}・週期 ${cycle} s` });
+      const title = el("b", { title: junction.id, text: `${this.say(junction.id, "路口")}・週期 ${cycle} s` });
       host.replaceChildren(
         el("div", { class: "row" }, title, rule.timing ? el("small", { class: "custom-tag", text: "已自訂" }) : null),
         ...draft.steps.map((step, index) => el("div", { class: "step" },
@@ -559,12 +570,12 @@ export class TrafficTools {
             el("input", { type: "range", min: 4, max: 90, step: 1, value: step.green, oninput: event => {
               step.green = Number(event.target.value);
               event.target.nextElementSibling.textContent = `${step.green} s`;
-              title.textContent = `${junction.id}・週期 ${cycleOf()} s`;
+              title.textContent = `${this.say(junction.id, "路口")}・週期 ${cycleOf()} s`;
             } }),
             el("output", { text: `${step.green} s` }),
             el("button", { text: "↑", title: "上移", disabled: index === 0, onclick: () => { draft.steps.splice(index - 1, 0, draft.steps.splice(index, 1)[0]); render(); } }),
             el("button", { text: "✕", title: "刪除階段", disabled: draft.steps.length <= 1, onclick: () => { draft.steps.splice(index, 1); render(); } })),
-          el("div", { class: "chips" }, groups.map(id => el("button", { class: step.groups.includes(id) ? "active" : "", text: `${walk.has(id) ? "行人 " : ""}${id}`,
+          el("div", { class: "chips" }, groups.map(id => el("button", { class: step.groups.includes(id) ? "active" : "", title: id, text: `${walk.has(id) ? "行人 " : ""}${this.say(id, `號誌 ${groups.indexOf(id) + 1}`)}`,
             onclick: () => {
               if (step.groups.includes(id)) step.groups = step.groups.filter(item => item !== id); else step.groups.push(id);
               render();
@@ -614,8 +625,8 @@ export class TrafficTools {
       },
     });
     host.append(el("p", { class: "hint", text: core
-      ? "變更會在已算好的畫面之後生效，時間軸上會留一個記號。天氣會立刻換成所選天氣（核心的天氣是階梯，沒有漸變）；已在路上的車不會消失或瞬移，只影響之後進場的車。其他設定在左側「調整」分頁，需重新開始才會生效。"
-      : "天氣在 60 秒內漸變，路面積水與積雪依降水逐漸累積。其他設定（擬真程度、物理、情境參數）在左側「調整」分頁中，需重設才會生效。" }));
+      ? "變更會在已算好的畫面之後生效，時間軸上會留一個記號。天氣會立刻換成所選天氣（核心的天氣是階梯，沒有漸變）；已在路上的車不會消失或瞬移，只影響之後進場的車。其他設定在「車流 ▸ 調整」，需重新開始才會生效。"
+      : "天氣在 60 秒內漸變，路面積水與積雪依降水逐漸累積。其他設定（擬真程度、物理、情境參數）在「車流 ▸ 調整」，需重設才會生效。" }));
     return host;
   }
 
@@ -785,7 +796,7 @@ export class TrafficTools {
     if (!row || row.status !== "active") return null;
     const role = ROLE_LABELS[row.role] ?? row.role;
     const status = el("small", { class: "director-status", dataset: { director: row.id }, text: this.directorStatus(row) });
-    const content = [el("div", { class: "row" }, el("b", { text: `${role} ${row.id}` }),
+    const content = [el("div", { class: "row" }, el("b", { title: row.id, text: role }),
       row.origin === "auto" ? el("small", { class: "custom-tag", text: "自動" }) : null), status];
     if (row.kind === "segment") {
       // The 員警 role is offered only once police is released (director-tools.js POLICE_RELEASED); until then it
@@ -834,11 +845,11 @@ export class TrafficTools {
   directorPanel() {
     const rows = this.info?.directors ?? [];
     const host = el("div", { class: "list" });
-    if (!rows.length) host.append(el("p", { class: "hint", text: "尚未派駐。地圖上的「＋旗手」可派駐（員警指揮尚未開放）；左側「調整」的「自動派駐旗手」在重設後生效。" }));
+    if (!rows.length) host.append(el("p", { class: "hint", text: "尚未派駐。地圖上的「＋旗手」可派駐（員警指揮尚未開放）；「車流 ▸ 調整」的「自動派駐旗手」在重設後生效。" }));
     for (const row of rows) {
       const active = row.status === "active";
       host.append(el("div", { class: `row director-row${active ? "" : " muted"}` },
-        el("b", { text: `${ROLE_LABELS[row.role] ?? row.role} ${row.id}` }),
+        el("b", { title: row.id, text: ROLE_LABELS[row.role] ?? row.role }),
         el("span", { class: "director-status", dataset: { director: row.id }, text: this.directorStatus(row) }),
         active ? el("button", { class: "danger", text: "撤離", onclick: () => this.withdrawDirector(row) }) : null));
     }

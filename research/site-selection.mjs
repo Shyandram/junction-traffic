@@ -59,3 +59,6 @@ export function selectSiteBounds(bounds) {
   const origin = { lat: (minlat + maxlat) / 2, lon: (minlon + maxlon) / 2, elevation_m: 0 };
   return { area: { origin, bounds: { minlat, minlon, maxlat, maxlon } }, input: "bounds" };
 }
+
+// The area of a place of studio/js/places.js: a square of halfSizeM about its pin, or its own stated rectangle.
+export const placeArea = place => place.bounds ? selectSiteBounds(place.bounds).area : selectSite(`${place.lat},${place.lon}`, place.halfSizeM).area;

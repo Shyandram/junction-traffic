@@ -187,7 +187,7 @@ export function createLiveSession(live) {
     return controls;
   }
 
-  const LABELS = { demand: "車流", weather: "天氣", signals: "號誌時相", speed_limits: "速限", lane_types: "車種限制", clear_traffic: "清除車流" };
+  const LABELS = { demand: "車流", weather: "天氣", signals: "號誌時相", speed_limits: "速限", lane_types: "車種限制", clear_traffic: "清除車流", lane_closures: "車道封閉" };
 
   // One request from the page: { settings?, rules?, replaceRules?, clearTraffic? } -> { controls, label, rejected, ... } for the core.
   function change(request = {}) {

@@ -169,7 +169,7 @@ std::vector<YieldVehicle> World::yield_candidates(std::size_t crossing) const {
             if (distance < -kTol) continue;  // already holds the reservation: the legacy gates deal with it
             const auto& permit = scenario_->permits[permit_index->second];
             const auto signal = signal_states_.find(permit.signal_group_id);
-            const bool red = !permit.signal_group_id.empty() && signal != signal_states_.end() && signal->second.state == "red";
+            const bool red = !permit.signal_group_id.empty() && signal != signal_states_.end() && (signal->second.state == "red" || signal->second.state == "red_yellow");
             if (!red) cars.push_back({&agent.id, &agent.type, agent.speed, distance, std::min(2.0, agent.profile.braking_mps2), agent.wait == "pedestrian_crossing"});
             break;
         }

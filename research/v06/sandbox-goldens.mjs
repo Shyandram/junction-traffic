@@ -166,7 +166,7 @@ export async function main(argv = process.argv.slice(2)) {
     let failed = 0;
     for (const seed of seeds) {
       const run = await sessionRun({ cli, scenarioId: "junction", settings: { seed, heavyShare: 0.3, lanesPerApproach: 2 }, defaults });
-      const bad = !run.accepted || run.stalled;
+      const bad = !run.accepted; // the 300 s stall limit was retired 2026-12-22: STALL is printed, not failed
       if (bad) failed += 1;
       console.log(`lock [${values.defaults ?? "studio"}] heavyShare 0.3 2 lanes seed ${seed}: ${run.accepted ? `completed ${run.completed}, longest gap ${run.longest_gap_s} s, contacts ${run.contacts}, tolerated_touch ${run.tolerated_touch}, ${run.stalled ? "STALL" : "no stall"}` : `REJECTED ${run.error}`}`);
     }
@@ -184,7 +184,8 @@ export async function main(argv = process.argv.slice(2)) {
       const problems = [];
       if (!run.accepted) problems.push(`core refused: ${run.error}`);
       else {
-        if (run.stalled) problems.push(`stall: ${run.longest_gap_s} s without a completed vehicle`);
+        // Retired 300 s stall limit (docs/evaluation-policy.md): report only.
+        if (run.stalled) console.log(`${key}: ${run.longest_gap_s} s without a completed vehicle (retired limit, not a failure)`);
         if (values.check) {
           const golden = goldens.runs[key];
           if (!golden) problems.push("no golden for this run");

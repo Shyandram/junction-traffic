@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cmath>
 #include <limits>
+#include <stdexcept>
 #include <utility>
 
 namespace junction {
@@ -11,6 +12,7 @@ namespace {
 constexpr double gravity = 9.81;
 constexpr int iterations = 4, probes_per_segment = 4;
 constexpr double infinity = std::numeric_limits<double>::infinity();
+constexpr double minimum_panel_span = 1e-6;
 // Winter's standing joint heights and lumped masses, in foot-to-head order.
 constexpr std::array<double, 5> heights{0.03, 0.285, 0.53, 0.845, 1 - 0.095 / 1.75};
 constexpr std::array<double, 5> masses{0.061, 0.161, 0.399, 0.314, 0.065};
@@ -18,7 +20,7 @@ constexpr std::array<double, 5> radii{0.055, 0.065, 0.14, 0.12, 0.095};
 constexpr std::array<double, 4> segment_radii{0.055, 0.08, 0.16, 0.095};
 constexpr std::array<double, 3> side_limits{0.3, 0.8, 0.9};
 constexpr std::array<double, 3> front_back_limits{2.2, 1.9, 1.1};
-enum Surface { Bumper, BonnetLeadingEdge, Bonnet, Windscreen, Roof, Front, Side, Ground };
+using Surface = RagdollSurface;
 
 RagdollPoint subtract(const RagdollPoint& a, const RagdollPoint& b) {
     return {a[0] - b[0], a[1] - b[1], a[2] - b[2]};
@@ -78,13 +80,64 @@ Silhouette silhouette(const FrontProfile& profile, double x, double z) {
 }
 
 Surface surface_at(const FrontProfile& profile, double x, double z) {
-    if (profile[1][1] - profile[0][1] > 1.5) return x > -0.3 ? Front : Roof;
-    if (z < profile[2][1] + 0.02 && x > -0.2) return Bumper;
-    if (x > profile[4][0] - 0.02) return z < profile[3][1] + 0.05 && x > -0.25 ? BonnetLeadingEdge : Bonnet;
-    return profile.size() > 5 && x > profile[5][0] ? Windscreen : Roof;
+    if (profile[1][1] - profile[0][1] > 1.5) return x > -0.3 ? Surface::Front : Surface::Roof;
+    if (z < profile[2][1] + 0.02 && x > -0.2) return Surface::Bumper;
+    if (x > profile[4][0] - 0.02) {
+        return z < profile[3][1] + 0.05 && x > -0.25 ? Surface::BonnetLeadingEdge : Surface::Bonnet;
+    }
+    return profile.size() > 5 && x > profile[5][0] ? Surface::Windscreen : Surface::Roof;
+}
+
+Surface landmark_surface(const FrontProfile& profile, std::size_t edge) {
+    constexpr std::array<Surface, 5> front{Surface::Bumper, Surface::Bumper, Surface::BonnetLeadingEdge, Surface::Bonnet, Surface::Windscreen};
+    if (edge < front.size()) return front[edge];
+    return edge < profile.size() - 2 ? Surface::Roof : Surface::Front;
+}
+
+double taut_tape(const FrontProfile& profile, std::size_t edge, std::array<double, 2> endpoint) {
+    // Start at the ground below the bumper face. Retain only the convex turns
+    // between the anchor and the point where the tape ends.
+    FrontProfile path{{0, 0}};
+    const auto extend = [&](const std::array<double, 2>& end) {
+        while (path.size() > 1) {
+            const auto [ax, az] = path[path.size() - 2];
+            const auto [bx, bz] = path.back();
+            if ((bx - ax) * (end[1] - bz) > (bz - az) * (end[0] - bx)) break;
+            path.pop_back();
+        }
+        path.push_back(end);
+    };
+    for (std::size_t i = 1; i <= edge; ++i) extend(profile[i]);
+    extend(endpoint);
+    double distance = 0;
+    for (std::size_t i = 1; i < path.size(); ++i) {
+        distance += std::hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1]);
+    }
+    return distance;
 }
 
 }  // namespace
+
+double front_windscreen_base_setback(const FrontLandmarks& heights) {
+    const auto& shape = heights.longitudinal.value();
+    const double bumper_to_base = shape.windscreen_base_height_m - heights.bumper_top_m;
+    const double tape_after_bumper = shape.windscreen_wad_m - heights.bumper_top_m;
+    const auto horizontal_leg = [](double length, double rise) {
+        if (!(length > rise)) throw std::invalid_argument("windscreen_wad_m is too short to reach the windscreen base");
+        return std::sqrt((length - rise) * (length + rise));
+    };
+    double base = horizontal_leg(tape_after_bumper, bumper_to_base);
+    const double lead = shape.bonnet_leading_edge_setback_m;
+    const double bumper_to_lead = heights.bonnet_leading_edge_m - heights.bumper_top_m;
+    if (base * bumper_to_lead > lead * bumper_to_base) {
+        const double tape_after_lead = tape_after_bumper - std::hypot(lead, bumper_to_lead);
+        base = lead + horizontal_leg(tape_after_lead, bumper_to_base - bumper_to_lead);
+    }
+    if (!(base - lead >= minimum_panel_span && shape.windscreen_top_setback_m - base >= minimum_panel_span)) {
+        throw std::invalid_argument("windscreen_wad_m must place the base between the bonnet leading edge and windscreen top");
+    }
+    return base;
+}
 
 const FrontProfile& ragdoll_front(unsigned kind) {
     static const std::array<FrontProfile, 5> profiles{{
@@ -95,6 +148,38 @@ const FrontProfile& ragdoll_front(unsigned kind) {
         {{0, 0.3}, {0, 2.85}, {-0.2, 3.05}, {-12.0, 3.05}, {-12.0, 0.3}},
     }};
     return profiles.at(kind);
+}
+
+FrontProfile ragdoll_front(unsigned kind, const FrontLandmarks& landmarks, double vehicle_length) {
+    if (kind > 2) throw std::invalid_argument("Front landmarks require a hooded vehicle profile");
+    FrontProfile profile = ragdoll_front(kind);
+    // Hooded profiles use the same landmark order. Interpolate the other heights between their neighbours.
+    const std::array<double, 5> original{0, profile[1][1], profile[2][1], profile[3][1], profile[6][1]};
+    const std::array<double, 5> specified{0, landmarks.bumper_bottom_m, landmarks.bumper_top_m,
+        landmarks.bonnet_leading_edge_m, landmarks.roof_height_m};
+    for (auto& point : profile) {
+        const auto upper = std::lower_bound(original.begin() + 1, original.end() - 1, point[1]);
+        const auto i = static_cast<std::size_t>(upper - original.begin());
+        const double fraction = (point[1] - original[i - 1]) / (original[i] - original[i - 1]);
+        point[1] = specified[i - 1] + fraction * (specified[i] - specified[i - 1]);
+    }
+    if (landmarks.longitudinal) {
+        const auto& shape = *landmarks.longitudinal;
+        const double base = front_windscreen_base_setback(landmarks);
+        const double top = shape.windscreen_top_setback_m;
+        if (!(vehicle_length - top >= minimum_panel_span)) {
+            throw std::invalid_argument("windscreen top setback must be shorter than the vehicle length");
+        }
+        const double reference_top = profile[5][0], reference_rear = profile.back()[0];
+        for (std::size_t i = 6; i < profile.size(); ++i) {
+            const double fraction = (profile[i][0] - reference_top) / (reference_rear - reference_top);
+            profile[i][0] = -top - fraction * (vehicle_length - top);
+        }
+        profile[3][0] = -shape.bonnet_leading_edge_setback_m;
+        profile[4] = {-base, shape.windscreen_base_height_m};
+        profile[5] = {-top, shape.windscreen_top_height_m};
+    }
+    return profile;
 }
 
 PedestrianImpact::PedestrianImpact(RagdollSpec options)
@@ -287,21 +372,24 @@ void PedestrianImpact::vehicle_contacts(Vehicle vehicle, Vehicle prior, const Ra
     for (const auto& probe : probes_) {
         const auto p = point(probe, position_);
         const auto [x, z, lateral] = local(p, vehicle);
-        if (x < spec.profile.back()[0] - 0.5 || x > 0.5 || z > 4 || std::abs(lateral) > half_width + probe.radius) continue;
+        const double max_z = spec.has_longitudinal_front ? 4 + probe.radius : 4;
+        if (x < spec.profile.back()[0] - 0.5 || x > 0.5 || z > max_z || std::abs(lateral) > half_width + probe.radius) continue;
         const auto hit = silhouette(spec.profile, x, z);
         double depth = probe.radius + (hit.inside ? hit.distance : -hit.distance);
         if (depth <= 0) continue;
         double nx = hit.nx, nz = hit.nz;
         RagdollPoint normal;
         Surface surface;
+        std::optional<std::size_t> contour_edge;
         const auto q = point(probe, before);
         const auto [qx, qz, qlat] = local(q, prior);
         if (std::abs(qlat) > half_width + probe.radius) {
             const double side = lateral < 0 ? -1 : 1;
             depth = half_width + probe.radius - std::abs(lateral);
             normal = {-sin_ * side, cos_ * side, 0};
-            surface = Side;
+            surface = Surface::Side;
         } else {
+            std::size_t edge = hit.edge;
             // Keep a crossing probe on the face it entered through.
             if (hit.inside) {
                 const auto entry = silhouette(spec.profile, qx, qz);
@@ -309,12 +397,22 @@ void PedestrianImpact::vehicle_contacts(Vehicle vehicle, Vehicle prior, const Ra
                     const auto [ax, az] = spec.profile[entry.edge];
                     const auto [ex, ez] = edge_normal(spec.profile, entry.edge);
                     const double distance = (x - ax) * ex + (z - az) * ez;
-                    if (distance < probe.radius) { nx = ex; nz = ez; depth = probe.radius - distance; }
+                    if (distance < probe.radius) {
+                        nx = ex;
+                        nz = ez;
+                        depth = probe.radius - distance;
+                        edge = entry.edge;
+                    }
                 }
             }
             if (nz < -0.2) { nx = 1; nz = 0; }
             normal = {nx * cos_, nx * sin_, nz};
-            surface = surface_at(spec.profile, hit.x, hit.z);
+            if (spec.has_longitudinal_front) {
+                surface = landmark_surface(spec.profile, edge);
+                if (edge + 1 < spec.profile.size()) contour_edge = edge;
+            } else {
+                surface = surface_at(spec.profile, hit.x, hit.z);
+            }
         }
         if (depth <= 0) continue;
         const RagdollPoint slip{p[0] - q[0] - (vehicle.x - prior.x), p[1] - q[1] - (vehicle.y - prior.y), p[2] - q[2]};
@@ -327,7 +425,7 @@ void PedestrianImpact::vehicle_contacts(Vehicle vehicle, Vehicle prior, const Ra
             correction = {&probe, {normal[0] * depth - tangent[0] * scale, normal[1] * depth - tangent[1] * scale,
                 normal[2] * depth - tangent[2] * scale}, depth};
         }
-        record(probe, surface, &vehicle, normal, p, q);
+        record(probe, surface, &vehicle, normal, p, q, contour_edge);
     }
     for (const auto& correction : deepest) if (correction.probe) apply_probe(*correction.probe, correction.delta);
 }
@@ -342,36 +440,46 @@ void PedestrianImpact::ground_contacts(const RagdollPoints& before) {
         const double limit = spec.ground_mu * std::min(depth, std::max(0.0, q[2] - p[2]) + 0.0001);
         const double scale = sl > 1e-12 ? std::min(1.0, limit / sl) : 0;
         apply_probe(probe, {-sx * scale, -sy * scale, depth});
-        if (contact_time_ >= 0) record(probe, Ground, nullptr, {0, 0, 1}, p, q);
+        if (contact_time_ >= 0) record(probe, Surface::Ground, nullptr, {0, 0, 1}, p, q);
     }
 }
 
-void PedestrianImpact::record(const Probe& probe, int surface, const Vehicle* vehicle, const RagdollPoint& normal,
-    const RagdollPoint& p, const RagdollPoint& q) {
+void PedestrianImpact::record(const Probe& probe, Surface surface, const Vehicle* vehicle, const RagdollPoint& normal,
+    const RagdollPoint& p, const RagdollPoint& q, std::optional<std::size_t> contour_edge) {
     if (vehicle && contact_time_ < 0) contact_time_ = time_;
-    if (touched_[probe.part][surface]) return;
-    touched_[probe.part][surface] = true;
+    auto& touched = touched_[probe.part][static_cast<std::size_t>(surface)];
+    if (touched) return;
+    touched = true;
     auto relative = subtract(p, q);
     for (auto& v : relative) v /= substep;
     if (vehicle) {
         relative[0] -= vehicle->speed * cos_;
         relative[1] -= vehicle->speed * sin_;
     }
-    contacts_.push_back({probe.part, surface, time_, p, std::abs(dot(relative, normal)), vehicle ? wrap(local(p, *vehicle)) : 0});
+    const double tape_distance = vehicle ? wrap(local(p, *vehicle), contour_edge) : 0;
+    contacts_.push_back({probe.part, surface, time_, p, std::abs(dot(relative, normal)), tape_distance});
 }
 
-double PedestrianImpact::wrap(const RagdollPoint& p) const {
+double PedestrianImpact::wrap(const RagdollPoint& p, std::optional<std::size_t> contour_edge) const {
     const auto& profile = spec.profile;
     double total = profile.front()[1], best = infinity, along = 0;
-    for (std::size_t i = 0; i + 1 < profile.size(); ++i) {
+    std::size_t closest_edge = 0;
+    std::array<double, 2> closest_point{};
+    const std::size_t end = contour_edge ? *contour_edge + 1 : profile.size() - 1;
+    for (std::size_t i = contour_edge.value_or(0); i < end; ++i) {
         const auto [ax, az] = profile[i];
         const double ex = profile[i + 1][0] - ax, ez = profile[i + 1][1] - az, len = std::hypot(ex, ez);
         const double t = std::clamp(((p[0] - ax) * ex + (p[1] - az) * ez) / (len * len), 0.0, 1.0);
         const double distance = std::hypot(p[0] - ax - ex * t, p[1] - az - ez * t);
-        if (distance < best) { best = distance; along = total + len * t; }
+        if (distance < best) {
+            best = distance;
+            along = total + len * t;
+            closest_edge = i;
+            closest_point = {ax + ex * t, az + ez * t};
+        }
         total += len;
     }
-    return along;
+    return spec.has_longitudinal_front ? taut_tape(profile, closest_edge, closest_point) : along;
 }
 
 RagdollPoint PedestrianImpact::center() const {

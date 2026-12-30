@@ -15,7 +15,20 @@ from manim import (
     Scene, Text, VGroup, config, smooth, there_and_back, rate_functions, ManimColor,
 )
 import numpy as np
+from PIL import Image as PILImage
 from manim import Create, Transform, ReplacementTransform, AnimationGroup, LaggedStart, Indicate, Flash, Line, Dot, ValueTracker, always_redraw, linear
+
+# Manim 0.19 makes the empty canvas for a picture with Image.fromarray(<float zeros>, mode="RGBA"), which Pillow 13 refuses.
+_fromarray = PILImage.fromarray
+
+
+def _fromarray_empty_canvas(obj, mode=None):
+    if mode == "RGBA" and getattr(obj, "ndim", 0) == 2 and obj.dtype.kind == "f" and not obj.any():
+        return PILImage.new("RGBA", (obj.shape[1], obj.shape[0]))
+    return _fromarray(obj, mode)
+
+
+PILImage.fromarray = _fromarray_empty_canvas
 
 # ---- look -------------------------------------------------------------------------------------------------------------
 BG = ManimColor("#0e1216")
@@ -60,6 +73,8 @@ class HowTo(Scene):
     """
 
     STEPS = []
+    # The step badge sits in the top-left corner; a clip whose controls are there names a screenshot row (pixels) for its top instead.
+    BADGE_TOP = None
 
     def construct(self):
         shots = load_shots()
@@ -98,6 +113,9 @@ class HowTo(Scene):
         circle_group.move_to(plate.get_left() + RIGHT * 0.45)
         label.next_to(circle_group, RIGHT, buff=0.2)
         group.to_corner(UP + LEFT, buff=0.25)
+        if self.BADGE_TOP is not None:
+            group.shift([0, px(0, self.BADGE_TOP)[1] - group.get_top()[1], 0])
+        group.set_z_index(2)  # above the screenshots that later steps add
         if self.badge_group is None:
             self.play(FadeIn(group, shift=DOWN * 0.2), run_time=0.4)
         else:
@@ -113,6 +131,7 @@ class HowTo(Scene):
         group = VGroup(plate, label)
         label.move_to(plate)
         group.to_edge(DOWN, buff=0.3)
+        group.set_z_index(2)
         if self.caption_group is None:
             self.play(FadeIn(group, shift=UP * 0.2), run_time=0.4)
         else:
@@ -123,7 +142,7 @@ class HowTo(Scene):
         x, y, w, h = rect["x"] - pad, rect["y"] - pad, rect["width"] + 2 * pad, rect["height"] + 2 * pad
         box = Rectangle(width=w / SHOT_W * FRAME_W, height=h / SHOT_H * FRAME_H, color=WARM, stroke_width=5)
         box.move_to(px(x + w / 2, y + h / 2))
-        return box
+        return box.set_z_index(1)
 
     def act(self, action, rects, image):
         kind = action[0]
@@ -165,10 +184,11 @@ class HowTo(Scene):
             self.pointer = Polygon([0, 0, 0], [0, -0.55, 0], [0.16, -0.42, 0], [0.3, -0.7, 0], [0.42, -0.64, 0], [0.28, -0.36, 0], [0.48, -0.34, 0],
                                    color=BG, fill_color=INK, fill_opacity=1, stroke_width=2)
             self.pointer.move_to(px(1000, 650), aligned_edge=UP + LEFT)
+            self.pointer.set_z_index(3)
             self.add(self.pointer)
         self.play(self.pointer.animate.move_to(target, aligned_edge=UP + LEFT), run_time=0.9, rate_func=smooth)
         if click:
-            ring = Circle(radius=0.12, color=WARM, stroke_width=4).move_to(target)
+            ring = Circle(radius=0.12, color=WARM, stroke_width=4).move_to(target).set_z_index(3)
             self.play(ring.animate.scale(4).set_opacity(0), run_time=0.5)
             self.remove(ring)
         self.wait(0.2)

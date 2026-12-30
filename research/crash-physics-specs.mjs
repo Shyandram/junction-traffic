@@ -41,11 +41,22 @@ export function crashVehicleSpec(type) {
 }
 
 /** `closed_loop.crash_physics` for world-v1: all six corridor vehicle types and the dry road. */
-export function crashPhysicsBlock({ types = CRASH_VEHICLE_TYPES } = {}) {
+export function crashPhysicsBlock({ types = CRASH_VEHICLE_TYPES, frontLandmarks, frontPlanform, compliantContact, compliantContactMode,
+  permanentContactDeformation, breakawayPoles, guardrails, guardrailPosts, guardrailRuns, articulatedVehicles } = {}) {
   return {
     version: "world-v1",
     vehicle_specs: Object.fromEntries(types.map(type => [type, crashVehicleSpec(type)])),
     environment: { ...CRASH_DRY_SURFACE },
     effect_kinds: { ...CRASH_EFFECT_KINDS },
+    ...(frontLandmarks !== undefined && { front_landmarks: frontLandmarks }),
+    ...(frontPlanform !== undefined && { front_planform: frontPlanform }),
+    ...(compliantContact !== undefined && { compliant_contact: compliantContact }),
+    ...(compliantContactMode !== undefined && { compliant_contact_mode: compliantContactMode }),
+    ...(permanentContactDeformation !== undefined && { permanent_contact_deformation: permanentContactDeformation }),
+    ...(breakawayPoles !== undefined && { breakaway_poles: breakawayPoles }),
+    ...(guardrails !== undefined && { guardrail_deflection: guardrails }),
+    ...(guardrailPosts !== undefined && { guardrail_posts: guardrailPosts }),
+    ...(guardrailRuns !== undefined && { guardrail_runs: guardrailRuns }),
+    ...(articulatedVehicles !== undefined && { articulated_vehicles: articulatedVehicles }),
   };
 }

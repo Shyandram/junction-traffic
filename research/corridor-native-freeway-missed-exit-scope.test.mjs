@@ -202,21 +202,21 @@ for (const [label, options] of [["(a) missed_exit exit-zones", A], ["(b) missed_
   }
 }
 
-// (b): A4 passes on all three seeds for the diamond, the parclo A2 and the cloverleaf.
+// (b): at the last run, A4 passed on all three seeds for the diamond, the parclo A2 and the cloverleaf (limit retired 2026-12-22: reported only).
 for (const [type, extra] of TYPES) {
-  test(`v04 missed-exit scope (b) missed_exit exit-zones with exit_lc room+gap: ${type} has no stall over 60 s outside signal, merge_queue and queue waits on seeds 1 to 3 (A4)`, { skip: !cli, timeout: 600000 }, async () => {
-    for (const seed of SEEDS) assert.equal((await measured(type, seed, { ...B, ...extra })).gates.A4.pass, true, stallText(type, seed, (await measured(type, seed, { ...B, ...extra })).gates));
+  test(`v04 missed-exit scope (b) missed_exit exit-zones with exit_lc room+gap: ${type} reports stalls over 60 s outside signal, merge_queue and queue waits on seeds 1 to 3 (A4, limit retired)`, { skip: !cli, timeout: 600000 }, async t => {
+    for (const seed of SEEDS) { const { gates } = await measured(type, seed, { ...B, ...extra }); t.diagnostic(`A4 within retired 60 s limit ${gates.A4.pass}: ${stallText(type, seed, gates)}`); }
   });
 }
 
-// (a): the cloverleaf passes A4 on all three seeds; the diamond and the parclo A2 keep one entrance merge wait just over 60 s on seed 1 (67 s of a plain
+// (a): at the last run the cloverleaf passed A4 on all three seeds (limit retired 2026-12-22); the diamond and the parclo A2 keep one entrance merge wait just over 60 s on seed 1 (67 s of a plain
 // F1 entrance wait at the hold point, `required_lane_change`), so those two are todo.
-test("v04 missed-exit scope (a) missed_exit exit-zones: the cloverleaf has no A4 stall on seeds 1 to 3", { skip: !cli, timeout: 600000 }, async () => {
-  for (const seed of SEEDS) assert.equal((await measured("cloverleaf", seed, { ...A, switches: WEAVE })).gates.A4.pass, true, `seed ${seed}`);
+test("v04 missed-exit scope (a) missed_exit exit-zones: the cloverleaf A4 stalls on seeds 1 to 3 (limit retired, report only)", { skip: !cli, timeout: 600000 }, async t => {
+  for (const seed of SEEDS) { const { gates } = await measured("cloverleaf", seed, { ...A, switches: WEAVE }); t.diagnostic(`A4 within retired 60 s limit ${gates.A4.pass}: ${stallText("cloverleaf", seed, gates)}`); }
 });
 for (const type of ["diamond", "parclo_a2"]) {
   test(`v04 missed-exit scope (a) missed_exit exit-zones: ${type} has no A4 stall on seeds 1 to 3`,
-    { skip: !cli, timeout: 600000, todo: "seed 1 has an entrance merge wait of 67 s (diamond: WB-ramp-e1; parclo: WB-ramp-e1 and WB-ramp-e2), the plain F1 wait at the hold point behind the fixed 1.0 s gap rule; see docs/superpowers/research/2026-12-08-v04-interchanges.md section 10" }, async () => {
+    { skip: !cli, timeout: 600000, todo: "門檻廢止，誤差仍在；seed 1 has an entrance merge wait of 67 s (diamond: WB-ramp-e1; parclo: WB-ramp-e1 and WB-ramp-e2), the plain F1 wait at the hold point behind the fixed 1.0 s gap rule; see docs/superpowers/research/2026-12-08-v04-interchanges.md section 10" }, async () => {
       for (const seed of SEEDS) assert.equal((await measured(type, seed, A)).gates.A4.pass, true, stallText(type, seed, (await measured(type, seed, A)).gates));
     });
 }

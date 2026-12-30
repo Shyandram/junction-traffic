@@ -7,7 +7,9 @@ export const FOOTPRINT_MIN_ZOOM = 15;
 // The box the site importer can simulate: the place's centre plus or minus its half width. Places without a snapshot
 // (the Taichung pin-only places) have no such box.
 export function footprintBox(place) {
-  if (!place.snapshots?.length || !(place.halfSizeM > 0)) return null;
+  if (!place.snapshots?.length) return null;
+  if (place.bounds) return { ...place.bounds };
+  if (!(place.halfSizeM > 0)) return null;
   const dLat = place.halfSizeM / 111_320;
   const dLon = place.halfSizeM / (111_320 * Math.cos(place.lat * Math.PI / 180));
   return { minlat: place.lat - dLat, maxlat: place.lat + dLat, minlon: place.lon - dLon, maxlon: place.lon + dLon };

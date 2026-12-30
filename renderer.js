@@ -24,58 +24,154 @@ function surface(list, x, z, width, depth, color, y = 0) {
   face(list, [[left, y, near], [left, y, far], [right, y, far], [right, y, near]], color, true);
 }
 
-function prism(list, bottom, top, color) {
-  face(list, top, shade(color, 1.11));
+function solidShell(list, rings, color) {
+  face(list, rings.at(-1), shade(color, 1.11));
   const light = [-0.45, 0.78, -0.43];
-  for (let index = 0; index < bottom.length; index++) {
-    const next = (index + 1) % bottom.length;
-    const points = [bottom[index], bottom[next], top[next], top[index]];
-    const normal = unit(cross(sub(points[1], points[0]), sub(points[2], points[0])));
-    face(list, points, shade(color, 0.76 + dot(normal, light) * 0.31));
+  for (let ring = 1; ring < rings.length; ring++) {
+    const bottom = rings[ring - 1];
+    const top = rings[ring];
+    for (let index = 0; index < bottom.length; index++) {
+      const next = (index + 1) % bottom.length;
+      const points = [bottom[index], bottom[next], top[next], top[index]];
+      const normal = unit(cross(sub(points[1], points[0]), sub(points[2], points[0])));
+      face(list, points, shade(color, 0.76 + dot(normal, light) * 0.31));
+    }
   }
 }
 
-function box(list, x, z, width, depth, height, color, y = 0) {
-  const ring = elevation => [
-    [x - width / 2, elevation, z - depth / 2],
-    [x - width / 2, elevation, z + depth / 2],
-    [x + width / 2, elevation, z + depth / 2],
-    [x + width / 2, elevation, z - depth / 2],
-  ];
-  prism(list, ring(y), ring(y + height), color);
+function roundColumn(list, x, z, profile, color) {
+  const rings = profile.map(([elevation, radius]) =>
+    CANOPY_ANGLES.map(angle => [x + radius * Math.cos(angle), elevation, z + radius * Math.sin(angle)]));
+  solidShell(list, rings, color);
+}
+
+function streetLamp(list, x, z) {
+  const direction = Math.abs(x) < Math.abs(z) ? [-Math.sign(x), 0, 0] : [0, 0, -Math.sign(z)];
+  const side = cross(direction, [0, 1, 0]);
+  const shoulder = [x, 5.3, z];
+  const reach = 1.16;
+  roundColumn(list, x, z, [[0.13, 0.20], [0.22, 0.20], [0.28, 0.112]], "#767870");
+  roundColumn(list, x, z, [[0.27, 0.105], [5.3, 0.048]], "#686d68");
+  const arm = Array.from({ length: 6 }, (_, i) => {
+    const bend = i * Math.PI / 10;
+    const center = add(add(shoulder, mult(direction, reach * (1 - Math.cos(bend)))), [0, 0.78 * Math.sin(bend), 0]);
+    const tangent = unit(add(mult(direction, reach * Math.sin(bend)), [0, 0.78 * Math.cos(bend), 0]));
+    const radial = cross(side, tangent);
+    const radius = 0.048 - i * 0.0026;
+    return TRUNK_ANGLES.map(angle => add(center,
+      add(mult(side, radius * Math.cos(angle)), mult(radial, radius * Math.sin(angle)))));
+  });
+  solidShell(list, arm, "#686d68");
+  const center = add(shoulder, add(mult(direction, reach + 0.21), [0, 0.74, 0]));
+  const shell = (height, length, width) => CANOPY_ANGLES.map(angle => add(center,
+    add(add(mult(direction, length * Math.sin(angle)), mult(side, -width * Math.cos(angle))), [0, height, 0])));
+  const underside = shell(-0.068, 0.30, 0.127);
+  face(list, underside.slice().reverse(), "#ddd8ba");
+  solidShell(list, [underside, shell(-0.025, 0.35, 0.158), shell(0.044, 0.28, 0.122)], "#777d78");
 }
 
 function tree(list, x, z, size, color) {
-  box(list, x, z, 0.38, 0.38, size * 0.75, "#635848", 0.15);
-  const ring = (radius, y) => Array.from({ length: 6 }, (_, index) => {
-    const angle = -index * Math.PI / 3;
-    return [x + Math.cos(angle) * radius, y, z + Math.sin(angle) * radius];
+  const phase = 0.11 * x + 0.19 * z;
+  const lean = 0.09 * Math.sin(phase);
+  const ring = (angles, radius, elevation, irregularity) => angles.map(angle => {
+    const offset = angle + phase;
+    const lobes = 1 + irregularity * Math.cos(3 * offset) + irregularity * 0.6 * Math.sin(5 * offset);
+    return [x + Math.cos(offset) * radius * lobes + lean * elevation,
+      elevation, z + Math.sin(offset) * radius * lobes];
   });
-  prism(list, ring(size * 0.37, size * 0.48), ring(size * 0.66, size * 0.86), shade(color, 0.87));
-  prism(list, ring(size * 0.66, size * 0.86), ring(size * 0.33, size * 1.33), color);
+  solidShell(list, [ring(TRUNK_ANGLES, 0.2, 0.15, 0), ring(TRUNK_ANGLES, 0.13, size * 0.79, 0)], "#635848");
+  const foliage = [ring(CANOPY_ANGLES, size * 0.28, size * 0.50, 0.09),
+    ring(CANOPY_ANGLES, size * 0.60, size * 0.72, 0.10),
+    ring(CANOPY_ANGLES, size * 0.61, size * 1.015, 0.10),
+    ring(CANOPY_ANGLES, size * 0.22, size * 1.34, 0.11)];
+  face(list, foliage[0].slice().reverse(), shade(color, 0.63));
+  solidShell(list, foliage, color);
+}
+
+function facadeRing(x, z, width, depth, elevation, bevel) {
+  const left = x - width / 2, right = x + width / 2;
+  const near = z - depth / 2, far = z + depth / 2;
+  return [[left + bevel, elevation, near], [left, elevation, near + bevel],
+    [left, elevation, far - bevel], [left + bevel, elevation, far],
+    [right - bevel, elevation, far], [right, elevation, far - bevel],
+    [right, elevation, near + bevel], [right - bevel, elevation, near]];
+}
+
+function curvedFacadeRing(x, z, width, depth, elevation, radius) {
+  const u = width / 2 - radius, v = depth / 2 - radius;
+  return [[-u, -v], [-u, v], [u, v], [u, -v]].flatMap(([dx, dz], corner) =>
+    [0, 1, 2, 3].map(step => {
+      const angle = -(1 + corner + step / 3) * Math.PI / 2;
+      return [x + dx + radius * Math.cos(angle), elevation, z + dz + radius * Math.sin(angle)];
+    }));
+}
+
+function facadeWindow(list, origin, across, outward, width, height, frame) {
+  const reverse = dot(cross(across, [0, 1, 0]), outward) > 0;
+  const rim = (w, h, bevel, depth) => {
+    const outline = facadeRing(0, height / 2, w, h, depth, bevel);
+    return (reverse ? outline.reverse() : outline)
+      .map(([u, normal, up]) => add(origin, add(mult(across, u), add(mult(outward, normal), [0, up, 0]))));
+  };
+  const outside = rim(width, height, 0.075, 0.015);
+  const bezel = rim(width - 0.09, height - 0.09, 0.048, 0.105);
+  const pane = bezel.map(point => add(point, mult(outward, -0.07)));
+  const reveal = shade(frame, 0.77);
+  for (let i = 0; i < outside.length; i++) {
+    const j = (i + 1) % outside.length;
+    face(list, [outside[i], outside[j], bezel[j], bezel[i]], frame);
+    face(list, [bezel[i], bezel[j], pane[j], pane[i]], reveal);
+  }
+  face(list, pane, "#4e6465");
 }
 
 function building(list, x, z, w, d, floors, color) {
-  const height = floors * 2.8;
-  box(list, x, z, w, d, height, color, 0.18);
-  box(list, x, z, w + 0.35, d + 0.35, 0.28, shade(color, 0.91), height + 0.18);
-  box(list, x - w * 0.19, z + d * 0.17, w * 0.21, d * 0.22, 0.85, "#81817a", height + 0.46);
+  const floorHeight = 2.8;
+  const base = 0.18, height = base + floors * floorHeight;
+  const setback = floors > 2 ? 0.83 : 0.38;
+  const store = (width, depth, bottom, top, radius, paint) => solidShell(list,
+    [curvedFacadeRing(x, z, width, depth, bottom, radius),
+      curvedFacadeRing(x, z, width, depth, top, radius)], paint);
+  const entry = base + floorHeight;
+  store(w - 2.12, d - 2.12, base, entry, 0.88, shade(color, 0.83));
+  for (const side of [-1, 1]) {
+    for (const fraction of [-0.40, -0.13, 0.13, 0.40]) {
+      roundColumn(list, x + fraction * w, z + side * (d / 2 - 0.36),
+        [[base, 0.25], [base + 0.13, 0.25], [base + 0.20, 0.19], [entry, 0.19]], shade(color, 0.92));
+    }
+  }
+  store(w + 0.20, d + 0.20, entry - 0.05, entry + 0.17, 1.13, shade(color, 1.07));
+  if (floors > 2) store(w, d, entry + 0.17, height - floorHeight, 1.05, color);
+  const upperW = w - setback * 2, upperD = d - setback * 2;
+  store(upperW, upperD, Math.max(entry + 0.17, height - floorHeight), height, 0.96, color);
+  solidShell(list, [curvedFacadeRing(x, z, upperW + 0.24, upperD + 0.24, height, 1.04),
+    curvedFacadeRing(x, z, upperW + 0.24, upperD + 0.24, height + 0.19, 1.04),
+    curvedFacadeRing(x, z, upperW + 0.08, upperD + 0.08, height + 0.29, 0.96)], shade(color, 0.91));
+  const roofX = x - w * 0.13, roofZ = z + d * 0.12;
+  solidShell(list, [curvedFacadeRing(roofX, roofZ, w * 0.24, d * 0.25, height + 0.29, 0.49),
+    curvedFacadeRing(roofX, roofZ, w * 0.22, d * 0.23, height + 0.96, 0.46),
+    curvedFacadeRing(roofX, roofZ, w * 0.18, d * 0.19, height + 1.09, 0.41)], "#81817a");
   for (let floor = 0; floor < floors; floor++) {
-    const land = floor * 2.8;
-    const windowHeight = floor === 0 ? 1.65 : 1.16;
-    const y = land + 0.83;
+    const ground = floor === 0;
+    const indoorInset = ground ? 1.06 : floor === floors - 1 ? setback : 0;
+    const width = w - 2 * indoorInset, depth = d - 2 * indoorInset;
+    const windowHeight = ground ? 1.78 : 1.16;
+    const y = base + floor * floorHeight + (ground ? 0.49 : 0.83);
     const frame = shade(color, 0.87);
     for (const side of [-1, 1]) {
-      const front = z + side * d / 2;
-      for (let i = 0; i < Math.floor(w / 3); i++) {
-        const at = x - w / 2 + 1.5 + i * 3;
-        box(list, at, front, 1.66, 0.12, windowHeight + 0.15, frame, y - 0.075);
-        box(list, at, front + side * 0.07, 1.39, 0.12, windowHeight, "#4e6465", y);
+      const front = z + side * depth / 2;
+      const n = Math.floor((width - 1.4) / 3);
+      for (let i = 0; i < n; i++) {
+        const at = x + (i - (n - 1) / 2) * 3;
+        facadeWindow(list, [at, y - 0.075, front], [1, 0, 0], [0, 0, side],
+          1.62, windowHeight + 0.15, frame);
       }
-      const edge = x + side * w / 2;
-      for (let i = 0; i < Math.floor(d / 3); i++) {
-        const at = z - d / 2 + 1.5 + i * 3;
-        box(list, edge, at, 0.16, 1.35, windowHeight, "#4b5d5e", y);
+      const edge = x + side * width / 2;
+      const m = Math.floor((depth - 1.4) / 3);
+      for (let i = 0; i < m; i++) {
+        const at = z + (i - (m - 1) / 2) * 3;
+        facadeWindow(list, [edge, y - 0.075, at], [0, 0, 1], [side, 0, 0],
+          1.46, windowHeight + 0.15, frame);
       }
     }
   }
@@ -123,8 +219,8 @@ function intersection() {
   surface(ground, -21, 21, 2.3, 23, "#b2aa8e", 0.16);
   surface(ground, -21, 21, 21, 2.3, "#b2aa8e", 0.16);
   surface(ground, -21, 21, 6, 6, "#b2aa8e", 0.17);
-  box(solid, -21, 21, 3.5, 3.5, 0.48, "#aaad9f", 0.17);
-  box(solid, -21, 21, 2.85, 2.85, 0.045, "#749b92", 0.66);
+  roundColumn(solid, -21, 21, [[0.17, 1.67], [0.22, 1.80], [0.56, 1.80], [0.65, 1.72]], "#aaad9f");
+  roundColumn(solid, -21, 21, [[0.65, 1.55], [0.666, 1.55]], "#749b92");
   for (const [x, z] of [
     [-10, 15], [-11, 28], [-15, 15], [-26, 15], [-28, 27], [-15, 27], [-34, 11], [-43, 10], [-56, 10],
     [10, 35], [24, 35], [36, 34], [44, 13], [53, 12], [11, -10], [25, -10], [38, -10], [-10, -28],
@@ -132,12 +228,12 @@ function intersection() {
     [63, -13], [63, 12], [-56, -11], [-61, 33], [51, 29], [-34, 40], [-24, 47], [28, -43], [40, -41],
   ]) {
     const variation = Math.abs(x * 17 + z * 31) % 7;
-    surface(ground, x + 1, z + 1.15, 3.2, 2.3, "#667253", 0.18);
+    face(ground, CANOPY_ANGLES.map(angle => [x + 1 + 1.6 * Math.cos(angle), 0.18,
+      z + 1.15 + 1.15 * Math.sin(angle)]), "#667253", true);
     tree(solid, x, z, 2 + variation * 0.22, ["#61794d", "#788750", "#879359"][variation % 3]);
   }
   for (const [x, z] of [[-6.1, -10], [6.1, 10], [-10, 6.1], [10, -6.1], [6.1, 33], [-6.1, -33], [-33, 6.1], [33, -6.1]]) {
-    box(solid, x, z, 0.13, 0.13, 4.3, "#686b61", 0.13);
-    box(solid, x, z, 0.6, 0.35, 0.15, "#bdb9a1", 4.42);
+    streetLamp(solid, x, z);
   }
   return { ground, solid };
 }
@@ -147,43 +243,140 @@ function lights(list, world) {
     const { x: dx, z: dz, axis } = APPROACHES[route];
     const x = -dx * 8.7 - dz * 5.7;
     const z = -dz * 8.7 + dx * 5.7;
-    box(list, x, z, 0.53, 0.53, 0.22, "#686a5e", 0.13);
-    box(list, x, z, 0.19, 0.19, 3.74, "#666b63", 0.35);
-    box(list, x, z, 0.61, 0.61, 1.23, "#303639", 3.77);
+    roundColumn(list, x, z, [[0.13, 0.265], [0.29, 0.265], [0.35, 0.15]], "#686a5e");
+    roundColumn(list, x, z, [[0.34, 0.098], [3.91, 0.066]], "#666b63");
+    solidShell(list, [facadeRing(x, z, 0.54, 0.54, 3.77, 0.11), facadeRing(x, z, 0.61, 0.61, 3.88, 0.105),
+      facadeRing(x, z, 0.61, 0.61, 4.87, 0.105), facadeRing(x, z, 0.50, 0.50, 5, 0.115)], "#303639");
     const state = world.signal(axis);
     for (const [index, color, active] of [
       [0, "#76ef96", state === "green"], [1, "#ffd66b", state === "yellow"], [2, "#ff6353", state === "red"],
     ]) {
-      box(list, x, z, 0.65, 0.65, 0.22, active ? color : "#3c4340", 3.91 + index * 0.36);
+      const elevation = 4.02 + index * 0.36;
+      const lens = active ? color : "#435049";
+      for (const side of [-1, 1]) {
+        const across = angles => angles.map(angle => [x + Math.cos(angle) * 0.12, elevation + Math.sin(angle) * 0.12, z + side * 0.312]);
+        const along = angles => angles.map(angle => [x + side * 0.312, elevation + Math.sin(angle) * 0.12, z - Math.cos(angle) * 0.12]);
+        const angles = side > 0 ? LENS_ANGLES : REVERSED_LENS_ANGLES;
+        face(list, across(angles), lens);
+        face(list, along(angles), lens);
+      }
     }
   }
 }
 
-function vehicle(list, car, player) {
+const circleAngles = segments => Array.from({ length: segments }, (_, index) => index * Math.PI * 2 / segments);
+const LENS_ANGLES = circleAngles(10);
+const REVERSED_LENS_ANGLES = LENS_ANGLES.slice().reverse();
+const CANOPY_ANGLES = circleAngles(12).reverse();
+const TRUNK_ANGLES = circleAngles(6).reverse();
+const LOW_TYRE_ANGLES = circleAngles(8);
+const VEHICLE_MODELS = new Map();
+
+// Each contour follows the same rounded plan-view outline. Lower the ends of the highest
+// body rings to form the hood and deck without changing the established length and width.
+function vehicleContour(width, rear, front, y, radius, detail, frontSlope = 0, rearSlope = 0) {
+  const half = width / 2;
+  const mid = (rear + front) / 2;
+  const roundedX = Math.min(radius, half * 0.5);
+  const roundedZ = Math.min(radius * 1.35, (front - rear) * 0.28);
+  const corners = [[half - roundedX, front - roundedZ], [half - roundedX, rear + roundedZ],
+    [-half + roundedX, rear + roundedZ], [-half + roundedX, front - roundedZ]];
+  return corners.flatMap(([x, z], index) => (detail ? [0, 0.5, 1] : [0, 1]).map(fraction => {
+    const angle = (1 - index - fraction) * Math.PI / 2;
+    const offset = z + Math.sin(angle) * roundedZ;
+    const slope = offset >= mid ? frontSlope : rearSlope;
+    const height = y - slope * ((offset - mid) / (front - mid)) ** 2;
+    return [x + Math.cos(angle) * roundedX, height, offset];
+  }));
+}
+
+function vehicleWheel(mesh, centerX, axle, detail) {
+  const outward = Math.sign(centerX);
+  const angles = detail ? LENS_ANGLES : LOW_TYRE_ANGLES;
+  const tire = (width, scale) => angles.map(angle => [
+    centerX + width * outward, 0.326 + 0.282 * scale * Math.cos(angle), axle + 0.332 * scale * Math.sin(angle),
+  ]);
+  const inner = tire(-0.105, 0.92);
+  const border = tire(0.094, 1);
+  const edge = tire(0.122, 0.87);
+  const direction = points => outward > 0 ? points : points.reverse();
+  for (let index = 0; index < angles.length; index++) {
+    const next = (index + 1) % angles.length;
+    face(mesh, direction([inner[index], inner[next], border[next], border[index]]),
+      Math.cos(angles[index]) > 0 ? "#333a3c" : "#1d2426");
+    if (detail) face(mesh, direction([border[index], border[next], edge[next], edge[index]]), "#242a2b");
+  }
+  face(mesh, direction((detail ? edge : border).slice()), "#272d2f");
+  face(mesh, direction(tire(0.126, 0.49)), detail ? "#9a9fa0" : "#666e6e");
+  if (detail) face(mesh, direction(tire(0.13, 0.20)), "#515a60");
+}
+
+function vehicleModel(color, player, detail) {
+  const key = [color, player, detail].join("/");
+  if (VEHICLE_MODELS.has(key)) return VEHICLE_MODELS.get(key);
+  const mesh = [];
+  const ring = (width, rear, front, y, radius, frontSlope, rearSlope) => (
+    vehicleContour(width, rear, front, y, radius, detail, frontSlope, rearSlope)
+  );
+  face(mesh, ring(2.12, -2.3, 2.18, 0.045, 0.28), player ? "#d89252" : "#2d3335", true);
+  solidShell(mesh, [
+    ring(1.66, -2.00, 2.03, 0.169, 0.20),
+    ring(1.90, -2.15, 2.15, 0.43, 0.27),
+    ring(1.89, -2.128, 2.135, 0.649, 0.30, 0.061, 0.024),
+    ring(1.62, -1.99, 1.99, 0.795, 0.31, 0.151, 0.072),
+  ], color);
+  const glassTop = ring(1.30, -0.86, 0.62, 1.405, 0.255, 0.035, 0.02);
+  solidShell(mesh, [
+    ring(1.65, -1.36, 1.24, 0.768, 0.31, 0.018, 0.016),
+    ring(1.48, -1.14, 0.89, 1.168, 0.28, 0.026, 0.023),
+    glassTop,
+  ], "#364b53");
+  solidShell(mesh, [
+    glassTop.map(([x, y, z]) => [x, y - 0.008, z]),
+    ring(1.24, -0.82, 0.54, 1.46, 0.23, 0.025, 0.017),
+    ring(1.07, -0.723, 0.458, 1.47, 0.20),
+  ], color);
+
+  for (const side of [-1, 1]) {
+    for (const axle of [-1.32, 1.32]) vehicleWheel(mesh, side * 0.86, axle, detail);
+    for (const [end, tint] of [[-1, "#ef6457"], [1, "#fff1c5"]]) {
+      const lens = [[0.38, 0.535, 2.146], [0.78, 0.595, 2.048], [0.75, 0.662, 2.013], [0.39, 0.619, 2.136]]
+        .map(([x, y, z]) => [x * side, y, z * end]);
+      face(mesh, lens, tint, true);
+    }
+    if (detail) {
+      // Slim glazing pillars and door handles stay flush with the curved sides.
+      face(mesh, [[side * 0.824, 0.783, -0.194], [side * 0.827, 0.783, -0.255],
+        [side * 0.691, 1.273, -0.343], [side * 0.688, 1.273, -0.283]], "#263238", true);
+      face(mesh, [[side * 0.895, 0.721, 0.30], [side * 0.895, 0.721, 0.453],
+        [side * 0.895, 0.75, 0.453], [side * 0.895, 0.75, 0.30]], "#a2a7a7", true);
+      const mirror = (x, z, width, depth, y, radius) =>
+        curvedFacadeRing(side * x, z, width, depth, y, radius);
+      solidShell(mesh, [mirror(0.865, 0.949, 0.103, 0.086, 0.838, 0.027),
+        mirror(0.917, 0.935, 0.115, 0.079, 0.877, 0.031)], "#333c3d");
+      const lower = mirror(0.947, 0.932, 0.149, 0.138, 0.855, 0.044);
+      face(mesh, lower.slice().reverse(), shade(color, 0.85));
+      solidShell(mesh, [lower, mirror(0.95, 0.929, 0.216, 0.177, 0.9, 0.058),
+        mirror(0.945, 0.942, 0.182, 0.134, 0.949, 0.049)], color);
+    }
+  }
+  if (detail) face(mesh, [[-0.33, 0.457, 2.151], [0.33, 0.457, 2.151],
+    [0.266, 0.521, 2.15], [-0.266, 0.521, 2.15]], "#26343a", true);
+  VEHICLE_MODELS.set(key, mesh);
+  return mesh;
+}
+
+function vehicle(list, car, player, detail) {
   const side = Math.cos(car.angle);
   const forward = Math.sin(car.angle);
-  const point = (x, y, z) => [car.x + x * side + z * forward, y, car.z - x * forward + z * side];
-  const ring = (width, rear, front, y) => [
-    point(-width / 2, y, rear), point(-width / 2, y, front),
-    point(width / 2, y, front), point(width / 2, y, rear),
-  ];
-  face(list, ring(2.12, -2.3, 2.18, 0.045), player ? "#d89252" : "#2d3335", true);
-  prism(list, ring(1.87, -2.12, 2.12, 0.16), ring(1.9, -2.15, 2.15, 0.79), car.color);
-  prism(list, ring(1.64, -1.33, 1.16, 0.78), ring(1.39, -0.92, 0.56, 1.43), "#43585d");
-  prism(list, ring(1.4, -0.92, 0.56, 1.42), ring(1.39, -0.90, 0.54, 1.47), car.color);
-  for (const wheel of [-1, 1]) {
-    for (const axle of [-1.32, 1.32]) {
-      const lower = [
-        point(wheel * 0.86 - 0.12, 0.065, axle - 0.37), point(wheel * 0.86 - 0.12, 0.065, axle + 0.37),
-        point(wheel * 0.86 + 0.12, 0.065, axle + 0.37), point(wheel * 0.86 + 0.12, 0.065, axle - 0.37),
-      ];
-      prism(list, lower, lower.map(([x, , z]) => [x, 0.59, z]), "#24292a");
-    }
-    for (const [end, color] of [[-2.156, "#ea6050"], [2.156, "#fff3c6"]]) {
-      const x = wheel * 0.58;
-      face(list, [point(x - 0.29, 0.53, end), point(x + 0.29, 0.53, end),
-        point(x + 0.29, 0.69, end), point(x - 0.29, 0.69, end)], color, true);
-    }
+  for (const shape of vehicleModel(car.color, player, detail)) {
+    const points = shape.points.map(([x, y, z]) => [car.x + x * side + z * forward, y, car.z - x * forward + z * side]);
+    const normal = shape.normal && [
+      shape.normal[0] * side + shape.normal[2] * forward,
+      shape.normal[1],
+      -shape.normal[0] * forward + shape.normal[2] * side,
+    ];
+    list.push({ points, normal, color: shape.color });
   }
 }
 
@@ -280,8 +473,9 @@ class StreetRenderer {
     ctx.drawImage(this.groundCache, 0, 0, width, height);
     const actors = [];
     lights(actors, world);
-    world.cars.forEach(car => vehicle(actors, car, false));
-    if (player) vehicle(actors, player, true);
+    world.cars.forEach(car => vehicle(actors, car, false, perspective &&
+      (car.x - camera[0]) ** 2 + (car.z - camera[2]) ** 2 < 25 ** 2));
+    if (player) vehicle(actors, player, true, Boolean(perspective));
     const fixedFacing = mult(forward, -1);
     function projected(shape) {
       const facing = perspective ? sub(camera, shape.points[0]) : fixedFacing;

@@ -1,15 +1,21 @@
 // junction-av-v1 stdio server (spec §5.1): one UTF-8 JSON request per stdin line, exactly one reply line on stdout, strictly
-// in order. The logic is port/protocol.mjs; this file only does I/O. Usage: node port/server.mjs
+// in order. The logic is port/messages.mjs; this file only does I/O, and loads the scenarios of the suites (port/scenario-episode.mjs)
+// when the first one is asked for: a drive at a real place needs none. Usage: node port/server.mjs
 import { mkdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { createInterface } from "node:readline";
 import { fileURLToPath } from "node:url";
 
 import { nativeCoreHash, sourceFingerprint } from "../studio/lab/provenance.mjs";
-import { handleMessage, initialState } from "./protocol.mjs";
+import { handleMessage, initialState, placeEpisode } from "./messages.mjs";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
-const engine = { source_sha256: (await sourceFingerprint(ROOT)).sha256, native_core_sha256: await nativeCoreHash(),
+// The source hash is made from git's list of files: a downloaded archive has none, and then none is claimed.
+const source_sha256 = await sourceFingerprint(ROOT).then(found => found.sha256, error => {
+  process.stderr.write(`no source hash (not a git checkout?): ${error.message.split("\n")[0]}\n`);
+  return null;
+});
+const engine = { source_sha256, native_core_sha256: await nativeCoreHash(),
   node: process.version };
 
 // mkdir -p without { recursive: true }, which spins on some paths (/proc/nope/run). Each level is one mkdirSync; a missing or
@@ -47,7 +53,8 @@ const io = {
   },
 };
 
-let state = initialState({ engine, io });
+let scenarioEpisode = null;
+let state = initialState({ engine, io, createEpisode: options => (options.place === undefined ? scenarioEpisode : placeEpisode)(options) });
 let exiting = false;
 const lines = createInterface({ input: process.stdin, crlfDelay: Infinity });
 const finish = code => {
@@ -57,11 +64,26 @@ const finish = code => {
   process.stdout.write("", () => process.exit(code));
 };
 
-lines.on("line", line => {
+// Whether a line resets to a scenario. What else is wrong with it is for handleMessage to say.
+const asksForScenario = line => {
+  try {
+    const message = JSON.parse(line);
+    return message?.type === "reset" && message.place === undefined;
+  } catch {
+    return false;
+  }
+};
+
+async function answer(line) {
   if (exiting) return;
+  if (!scenarioEpisode && asksForScenario(line)) {
+    scenarioEpisode = await import("./scenario-episode.mjs").then(found => found.scenarioEpisode, error => () => { throw error; });
+  }
   const result = handleMessage(state, line);
   state = result.state;
   process.stdout.write(`${JSON.stringify(result.reply)}\n`);
   if (result.exit !== undefined) finish(result.exit);
-});
-lines.on("close", () => { if (!exiting) finish(0); });
+}
+let answered = Promise.resolve(); // one line after another, also while the scenarios are being loaded
+lines.on("line", line => { answered = answered.then(() => answer(line)); });
+lines.on("close", () => { answered = answered.then(() => { if (!exiting) finish(0); }); });

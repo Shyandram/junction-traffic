@@ -1,10 +1,14 @@
 #pragma once
 
+#include "crossing_yield.h"
+#include <memory>
 #include "filtering.h"
 #include "world/freeway.h"
+#include "world/behaviour/wreck_clearance.h"
 #include "world/crash_physics.h"
 #include "world/pedestrian_crowd.h"
 #include "world/pedestrian_yield.h"
+#include "world/walker_priority.h"
 #include "world/long_run.h"
 #include "world/live_controls.h"
 #include "world/freeway_weave.h"
@@ -16,6 +20,8 @@
 #include "world/required_search.h"
 #include "world/perception.h"
 #include "world/route.h"
+#include "world/turn_speed.h"
+#include "world/vehicle_variants.h"
 #include "world/weather.h"
 
 #include <algorithm>
@@ -140,6 +146,9 @@ struct SignalCycle {
     int64_t green_from_tick;
     int64_t green_until_tick;
     std::string source;
+    // red-green-cycle-v2: amber (or a walk group's clearance, when walk_clearance) after green, red with amber before it.
+    bool timed = false, walk_clearance = false;
+    int64_t yellow_ticks = 0, red_yellow_ticks = 0;
 };
 
 struct JunctionPriority {
@@ -155,6 +164,7 @@ struct UnsignalizedJunction {
     double alternation_distance = 0;
     double alternation_speed = 0;
     int64_t alternation_minimum = 0;
+    bool take_turns = false;  // the importer's junctions: also see an approach across uncontrolled joins (OSM splits lanes at every node)
 };
 
 struct WaitingSlot {
@@ -237,6 +247,7 @@ struct YieldRule {
     std::string signal;
     bool roundabout = false;
     bool shoulder = false;
+    bool lane_drop_turns = false;  // two lanes of one road going on as one: turns while both queue (art. 98 para. 1 item 4)
 };
 
 struct RailTrain {
@@ -260,7 +271,16 @@ struct RightTurnOnRed {
     std::vector<std::pair<int64_t,int64_t>> prohibited;
 };
 
+// behaviour.left_wait (設置規則 §184): a left turn's waiting box, in path metres past the movement's entry. With no through group it
+// is behaviour.centre_wait (道路交通安全規則 §102): short of the centre, on the turner's own green, for a turn that gives way.
+struct LeftBox {
+    std::string through_group;  // drivers go in on this green
+    double from = 0;            // no body behind this (past the near crosswalk)
+    double line = 0;            // the box's own stop line
+};
+
 struct MovementPermit {
+    int left_box = -1;
     std::optional<RightTurnOnRed> right_on_red;
     int rail = -1;
     std::optional<YieldRule> yield;
@@ -269,6 +289,7 @@ struct MovementPermit {
     std::string signal_group_id;
     std::string stop_line_id;
     std::vector<std::size_t> conflict_keys;
+    std::vector<const Segment*> joins;  // the connectors of conflicting movements that end in the same lane as this one's
     std::string stop_control_id;
     double min_stop_s = 0;
     int all_way_stop = -1;
@@ -314,6 +335,11 @@ struct Crosswalk {
     std::vector<std::size_t> whole_movements;
     std::vector<CrosswalkBand> bands;
     std::array<std::string, 2> endpoint_refuges;
+    // (movement permit, metres past the movement's entry at which a turning vehicle waits for walkers): walker_priority.h.
+    std::vector<std::pair<std::size_t, double>> movement_waits;
+    // A kerb queue at the start and the end (walker_footway.cpp): room along the kerb left and right of one walking on, room back,
+    // and how far back from the path's end its first row stands (the kerb may be behind it).
+    std::array<std::array<double, 4>, 2> kerb_room{{{2.4, 2.4, 2.4, 0}, {2.4, 2.4, 2.4, 0}}};
 };
 
 struct PedestrianStage {
@@ -447,6 +473,7 @@ struct Scenario {
     bool behaviour_library = false;  // closed_loop.behaviour_source = "library-v1" (V6-06): arrivals may carry a profile override
     // v0.9 T10: closed_loop.behaviour_set, a compiled parameter set; each arrival's class profile is replaced by per-vehicle draws. Null = absent.
     std::shared_ptr<const behaviour::BehaviourSet> behaviour_set;
+    VehicleVariants vehicle_variants;  // closed_loop.vehicle_variants; absent: every vehicle has its class's size
     // v0.9 T11 (D28, D29): closed_loop.behaviour.signal_stop and closed_loop.behaviour.start_response. Null = absent (byte-identical output).
     // Either one keeps every vehicle on the scalar path (the batch path has neither the setback gate nor the start hold).
     std::shared_ptr<const behaviour::SignalStop> signal_stop;
@@ -459,12 +486,19 @@ struct Scenario {
 
     AdmissionMode admission_mode = AdmissionMode::AdaptiveQueued;
     bool adaptive_entry = false;
+    bool entry_in_traffic = false;  // behaviour.entry "in-traffic-v1": a moving arrival can stop for its next junction and keeps off others' paths
+    std::vector<LeftBox> left_boxes;  // behaviour.left_wait: Taiwan's left-turn waiting boxes
     bool demand_entry = false;
     bool oracle_entry = false;
     bool endpoint_admission = false;
 
     RoutingMode routing_mode = RoutingMode::LaneCount;
     LaneNetwork network;
+    struct LaneRoadBoundaries {
+        std::vector<Vec3> left, right;
+    };
+    std::unordered_map<std::string, LaneRoadBoundaries> crash_road_boundaries;
+    std::shared_ptr<const WheelRoadSurface> wheel_road_surface;
 
     std::vector<SignalGroup> signal_groups;
     std::vector<SignalFault> signal_faults;
@@ -475,7 +509,26 @@ struct Scenario {
     std::vector<MovementPermit> permits;
     std::vector<UnsignalizedJunction> junctions;
     std::unordered_set<std::string> roundabout_lanes;
+    // closed_loop.behaviour.short_link (wait-before-first-junction-v1): lanes between two junctions on which no car can wait clear.
+    std::unordered_set<std::string> short_links;
+    // closed_loop.behaviour.follow_in_junction: more than one vehicle of a movement in the junction, each with its own room beyond.
+    bool follow_in_junction = false;
+    std::unordered_map<std::string, double> follow_lengths;  // vehicle id -> length, the place held for it
+    bool short_link_through = false;  // model "wait-unless-through-both-v1": the junction beyond the link is asked too
+    // behaviour.yield_sight: a yield rule's look-ahead also crosses a junction by name that he neither stops nor gives way at.
+    bool yield_sight_past_junctions = false;
+    // behaviour.full_exit: a priority vehicle standing before a full exit is not on his way at a signalled movement (approved by
+    // the user 2026-12-25), or without a light too (not approved).
+    bool full_exit_at_lights = false, full_exit_unlit = false;
+    // behaviour.yield_approach (not approved; no importer writes it): one who gives way at a sign, a merge or a minor road judges
+    // the other's gap for when he reaches his line, so that he is refused while he can still stop there.
+    bool yield_due_at_arrival = false;
+    // closed_loop.behaviour.yield_at_crossing (crossing_yield.h); null when off.
+    std::shared_ptr<CrossingGeometry> crossing;
+    TurnSpeed turn_speed;  // closed_loop.behaviour.turn_speed; empty unless asked for
     bool has_yield_rules = false;
+    struct LaneDrop { std::size_t through = 0, merging = 0; };  // permit keys
+    std::vector<LaneDrop> lane_drops;
     bool has_right_on_red = false;
     std::vector<std::string> all_way_stops;
     std::vector<WaitingArea> waiting_areas;
@@ -493,6 +546,10 @@ struct Scenario {
     std::vector<std::pair<std::string, int64_t>> pedestrian_refuges;
     bool has_weather = false;
     Weather weather;
+    // Display only (closed_loop.vehicle_lights or the CLI's --vehicle-lights): frames also say what a driver is about to do, so that
+    // the Studio can show turn signals. Nothing in the world reads it.
+    bool vehicle_lights = false;
+    std::string driven_id;  // CLI --driven: the car whose route is reported after each frame (world/driven_report.h)
     std::unordered_map<std::string, std::size_t> permit_by_movement;
 
     std::unordered_map<std::string, FilteringInput> lane_filtering;
@@ -502,6 +559,16 @@ struct Scenario {
     // by the derivation (a hand-written lane has one zone). T2 wires the second maps into the world; until then they are inert.
     std::unordered_map<std::string, FilteringInput> lane_filtering_second;
     std::unordered_map<std::string, SeamFilteringZone> seam_filtering_second;
+    // Lanes side by side by lane id, however short (a piece between a stop line and a crossing road is too short for a zone). A
+    // rider that brings its offset onto one reaches into the next lane and takes its place there too (world.cpp reserve_seam_filter).
+    std::unordered_map<std::string, std::vector<SeamFilteringZone>> moto_beside;
+    // Lanes nothing leads into that start at one spot and part (a road and its link cut by the area's edge): lane id -> the others, each
+    // with what to add to a station on this lane to have it on the other (world.cpp reserve_entry_fork).
+    std::unordered_map<std::string, std::vector<std::pair<std::string, double>>> entry_forks;
+    // closed_loop.abreast_turn.clearance_m, NOT SIGNED OFF, absent = no such rule (world.cpp reserve_abreast).
+    std::optional<double> abreast_clearance_m;
+    bool abreast_turning_yields = false;  // closed_loop.abreast_turn.model turning-yields-to-straight-v1
+    bool abreast_swept = false;           // the same, behind-yields-swept-v1 (world.cpp swept_holds)
     MotoLateralMode moto_lateral = MotoLateralMode::Default;  // closed_loop.motorcycle_lateral (design 3.1)
     MotoLateralReport moto_report;                            // coverage of the derivation; diagnostics only, never streamed
     std::unordered_map<std::string, double> posted_limits;
@@ -510,8 +577,15 @@ struct Scenario {
     LongRunSwitches long_run;  // closed_loop.long_run (W-01); default absent, every switch off
     LiveConfig live;  // closed_loop.live_controls (v0.8); default absent: the step action key "controls" is refused
     CrashPhysicsConfig crash_physics;  // closed_loop.crash_physics (V6-01); default absent: the legacy post-crash path
+    std::map<std::string, std::string> body_variants;  // arrival `variant` by vehicle id: the body type it is drawn and struck as; no part in traffic
     bool touch_moving_only = false;  // closed_loop.touch_separation = "moving-only" (V7-03): the end-of-tick separation never displaces an agent that was still
+    int64_t minor_contact_after_ticks = 0;  // closed_loop.minor_contact_clearance.after_ticks; 0 = absent, wrecks stay for ever
+    std::optional<behaviour::WreckClearanceConfig> wreck_clearance;  // closed_loop.wreck_clearance; absent: wrecks stay (behaviour/wreck_clearance.h)
+    bool contact_record_only = false;  // closed_loop.contact_consequences = "record_only" (user 2026-12-23, RULES.md 7): a contact is written once per encounter and changes nothing
     CrowdConfig pedestrian_crowd;  // closed_loop.pedestrian_crowd (V7-01); default absent: the legacy single-walker crosswalk path
+    PriorityConfig pedestrian_give_way, pedestrian_turn_yield;  // closed_loop, walker_priority.h; default absent
+    bool pedestrian_footway = false;  // closed_loop.pedestrian_footway, walker_footway.cpp; default absent
+    std::unordered_map<std::string, std::pair<double, double>> pedestrian_link_rooms;  // link -> free room left and right of its line
     YieldConfig pedestrian_yield;  // closed_loop.pedestrian_yield (V7-02); default absent: walkers step off whenever the legacy gates allow
     WeavePriority weave;  // V-07: built from the lane-change zones when closed_loop.freeway.weave_priority is on
     std::unordered_map<std::string, std::unordered_map<std::string, double>> lane_class_limits;
@@ -532,6 +606,8 @@ struct Scenario {
     std::unordered_map<std::string, const DestinationGroup*> destination_group_by_id;
     std::shared_ptr<const MergeGuard> merge_guard;
     std::shared_ptr<const LaneChangeSystem> lane_changes;
+    // map.json driven_lane_change_zones: asked for by the car of driven_id only, never planned for anyone (port/driven-zones.mjs).
+    std::shared_ptr<const LaneChangeSystem> driven_lane_changes;
     // closed_loop.required_successor_transfer_routes (V-02): default absent. The planner caches searches and counts the scenario budget,
     // so it is mutable through the const Scenario that resolve_arrival_route receives.
     SuccessorOption successor_option;

@@ -80,3 +80,21 @@ test("position-only logs use a compatible lane elevation and heading", () => {
     { ...ego, lane_id: null }), null);
   assert.equal(drivingPath(index, { ...ego, contact: true }), null);
 });
+
+test("when the car being looked from leaves, the view stays where it left", () => {
+  for (const mode of ["ego", "follow", "assist", "surround"]) {
+    const camera = new Camera();
+    camera.frame({ center: [500, 500, 0], min: [0, 0, 0], size: 1000 });
+    camera.setMode(mode);
+    camera.update(900, 600, ego, 1 / 60, mode === "ego" ? { eye: [1, 0.4, 1.2] } : undefined);
+    const last = [...camera.eye];
+    camera.update(900, 600, undefined, 1 / 60);
+    assert.deepEqual(camera.eye, last, `${mode}: the eye has not moved`);
+    camera.setMode("orbit");
+    camera.update(900, 600, undefined, 1 / 60);
+    assert.notDeepEqual(camera.eye, last, `${mode}: asking for the overview still gives it`);
+    camera.setMode(mode);
+    camera.update(900, 600, undefined, 1 / 60);
+    assert.ok(camera.eye[2] > 100, `${mode}: a place left behind is not looked at again`);
+  }
+});

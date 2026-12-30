@@ -17,6 +17,7 @@ import { canonicalJson } from "./lab/provenance.mjs";
 import { createLiveSession } from "./builder/live-session.mjs";
 
 export const STDERR_RING_BYTES = 8192; // K-05
+const SKIP_CHUNK = 20; // ticks per progress step while running on to a later tick
 const EOF_MESSAGE = /^(?:.*: )?Missing boundary action for target tick \d+$/u;
 const STATUS = {
   bad_request: 400, unknown_session: 404, session_done: 409, restore_mismatch: 409, session_closed: 410, session_limit: 429,
@@ -169,6 +170,7 @@ export function createSessionManager({
       const line = session.buffer.slice(0, newline).trim();
       session.buffer = session.buffer.slice(newline + 1);
       if (!line) continue;
+      if (session.drop > 0) { session.drop -= 1; continue; } // frames being skipped on the way to a later tick
       let row;
       try { row = JSON.parse(line); } catch {
         session.error = new SessionError("core_protocol", "核心輸出不是 JSON 行。");
@@ -206,7 +208,26 @@ export function createSessionManager({
     return session;
   }
 
-  async function open({ packageDir, restore = null, unmapped = [], onClose = null, scripter = null } = {}) {
+  // Runs on without sending the frames: `{}` lines in chunks, only the last frame of each read. The log stays complete (so the tick is
+  // right); the frame hash does not cover the skipped frames, so such a session cannot be saved.
+  async function skip(session, target, onProgress) {
+    session.unsaveable = true;
+    while (session.tick < target && session.state === "running") {
+      const count = Math.min(SKIP_CHUNK, target - session.tick);
+      session.drop = count - 1;
+      if (!session.child.stdin.writable) throw session.error ?? new SessionError("session_closed", "工作階段已結束。");
+      session.child.stdin.write("{}\n".repeat(count));
+      const row = await nextRow(session);
+      for (let index = 0; index < count; index += 1) session.log.push({});
+      session.lastFrame = row;
+      session.tick = row.observation?.tick ?? session.tick + count;
+      session.lastActive = clock.now();
+      if (row.done) { session.state = "done"; beginClose(session); }
+      onProgress?.(session.tick);
+    }
+  }
+
+  async function open({ packageDir, restore = null, unmapped = [], onClose = null, scripter = null, skipTo = 0, onProgress = null, signal = null } = {}) {
     if (disposed) throw new SessionError("disposed", "核心工作階段管理員已關閉。");
     if (typeof packageDir !== "string" || !packageDir) throw new SessionError("bad_request", "packageDir 必須是字串。");
     const cli = typeof coreCli === "function" ? coreCli() : coreCli;
@@ -218,7 +239,7 @@ export function createSessionManager({
     }
     if (liveCount() >= maxSessions) throw new SessionError("session_limit", `核心工作階段已達上限 ${maxSessions}。`);
     installExitHook();
-    const child = spawnFn(cli, [packageDir, "--stdin-actions"], { stdio: ["pipe", "pipe", "pipe"] });
+    const child = spawnFn(cli, [packageDir, "--stdin-actions", "--vehicle-lights"], { stdio: ["pipe", "pipe", "pipe"] });
     let resolveExited;
     const session = {
       id: randomBytes(8).toString("hex"), child, state: "opening", lastActive: clock.now(), rows: [], waiters: [], buffer: "",
@@ -266,6 +287,17 @@ export function createSessionManager({
         // The markers of the changes the saved run carried (their ids and words are not in the save; the kinds are).
         session.controlHistory = restore.actions.flatMap((line, index) => Array.isArray(line.controls)
           ? [{ id: null, tick: index + 1, label: "", kinds: [...new Set(line.controls.map(item => item?.kind).filter(Boolean))] }] : []);
+      }
+      if (skipTo > session.tick) {
+        const cancel = () => beginClose(session);
+        signal?.addEventListener("abort", cancel, { once: true });
+        try {
+          await skip(session, skipTo, onProgress);
+        } finally {
+          signal?.removeEventListener("abort", cancel);
+        }
+        if (signal?.aborted) throw new SessionError("session_closed", "已取消。");
+        frame = session.lastFrame;
       }
       session.lastActive = clock.now();
       return { id: session.id, scene, frame, unmapped, ...(restore !== null ? { restored: true, controls: session.controlHistory.map(item => ({ ...item })) } : {}) };
@@ -328,6 +360,7 @@ export function createSessionManager({
           const entry = { id: item.id, tick: session.log.length, label: item.label, kinds: item.kinds };
           applied.push(entry);
           session.controlHistory.push(entry);
+          item.onApplied?.(entry.tick);
         }
         frames.push(row);
         for (const event of row.events ?? []) events.push(event);
@@ -345,7 +378,7 @@ export function createSessionManager({
 
   // v0.8: a live change for the next tick the session steps. Returns its id; the step reply that carries it lists it under `applied`
   // with the tick it took effect at. Several queued changes go out together, in order.
-  function queueControls(id, { controls, label = "", kinds = [] } = {}) {
+  function queueControls(id, { controls, label = "", kinds = [], onApplied = null } = {}) {
     const session = get(id);
     if (session.error) throw session.error;
     if (session.state === "done") throw new SessionError("session_done", "模擬已經結束。");
@@ -353,7 +386,7 @@ export function createSessionManager({
     if (!Array.isArray(controls) || !controls.length) throw new SessionError("bad_request", "沒有可送進核心的變更。");
     session.lastActive = clock.now();
     session.controlSerial += 1;
-    session.pending.push({ id: session.controlSerial, controls, label, kinds });
+    session.pending.push({ id: session.controlSerial, controls, label, kinds, onApplied });
     return { id: session.controlSerial, after_tick: session.log.length };
   }
 
@@ -392,6 +425,7 @@ export function createSessionManager({
     const session = get(id);
     if (session.error) throw session.error;
     if (session.state !== "running" && session.state !== "done") throw new SessionError("session_closed", "工作階段已結束，不能存檔。");
+    if (session.unsaveable) throw new SessionError("not_available", "接續重播的工作階段不能存檔。");
     if (session.packageSha === null) throw new SessionError("not_available", "讀不到套件目錄，不能存檔。");
     session.lastActive = clock.now();
     return {

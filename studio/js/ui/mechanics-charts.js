@@ -1,5 +1,6 @@
 // SVG for the mechanics and sensor charts (UI-8). Hand-written like experiment-plot.js; every text that came from data goes through esc().
 // Each function returns a string. With no data to draw a function returns a box with the reason (never an empty frame).
+import { speedFactor, speedUnit } from "../units.js";
 import { esc, formatNumber, niceTicks, round } from "./experiment-plot.js";
 
 // Green and cyan are close in the dark theme, so the first two series are green and orange.
@@ -124,14 +125,15 @@ export const COLLISION_CHARTS = Object.freeze({
   disp: { title: "位移", yTitle: "位移（m）", scale: 1, key: "disp", note: "從撞擊前最後一格的位置起算的直線距離。" },
 });
 
-const roleName = (participant, index) => `${index === 0 ? "甲" : "乙"}：${participant.id}`;
+const roleName = (participant, index, plain) => `${index === 0 ? "甲" : "乙"}：${plain(participant.id)}`;
 
 // curves: one entry of mechanicsData.curves; chart: speed | decel | disp.
-export function collisionChartSvg({ curves, chart, width = 640 }) {
-  const spec = COLLISION_CHARTS[chart];
+export function collisionChartSvg({ curves, chart, width = 640, country, plain = id => id }) {
+  let spec = COLLISION_CHARTS[chart];
+  if (spec?.key === "speed") spec = { ...spec, yTitle: `速度（${speedUnit(country)}）`, scale: speedFactor("m/s", country) };
   if (!spec) throw new Error(`Unknown collision chart: ${chart}`);
   const lines = (curves?.participants ?? []).map((participant, index) => ({
-    label: roleName(participant, index), points: participant[spec.key].map(p => ({ x: p.t_s, y: p.v * spec.scale })),
+    label: roleName(participant, index, plain), points: participant[spec.key].map(p => ({ x: p.t_s, y: p.v * spec.scale })),
   }));
   return lineChartSvg({ lines, xTitle: "離撞擊的時間（s，0＝撞擊）", yTitle: spec.yTitle, vlines: [{ x: 0, label: "撞擊" }], width, height: 250,
     fromZero: chart !== "speed", emptyText: "這次碰撞前後沒有足夠的速度資料可畫（可能是重播被抽樣，或車輛不在畫面資料裡）。", label: `${spec.title}對時間` });
@@ -139,12 +141,12 @@ export function collisionChartSvg({ curves, chart, width = 640 }) {
 
 // --- chart 3: a person hit by a vehicle -------------------------------------------------------------------------------------
 
-export function bodySpeedSvg({ people, width = 640 }) {
+export function bodySpeedSvg({ people, width = 640, country, plain = id => id }) {
   const lines = (people ?? []).filter(person => person.curve.length).map(person => ({
-    label: person.kind === "rider" ? `騎士 ${person.id}` : `行人 ${person.id}`,
-    points: person.curve.map(p => ({ x: p.t_s, y: p.v * 3.6 })),
+    label: person.kind === "rider" ? `騎士 ${plain(person.id)}` : `行人 ${plain(person.id)}`,
+    points: person.curve.map(p => ({ x: p.t_s, y: p.v * speedFactor("m/s", country) })),
   }));
-  return lineChartSvg({ lines, xTitle: "離撞擊的時間（s，0＝撞擊）", yTitle: "被撞者的速度（km/h）", vlines: [{ x: 0, label: "撞擊" }], width, height: 240, fromZero: true,
+  return lineChartSvg({ lines, xTitle: "離撞擊的時間（s，0＝撞擊）", yTitle: `被撞者的速度（${speedUnit(country)}）`, vlines: [{ x: 0, label: "撞擊" }], width, height: 240, fromZero: true,
     emptyText: "沒有被撞者的速度資料。", label: "被撞者的速度對時間" });
 }
 

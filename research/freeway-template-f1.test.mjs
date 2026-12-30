@@ -357,7 +357,7 @@ test('the weave drain run (H = 600 s): every arrival admitted, zero footprint ov
 // U8b (α): the hard gate is recorded as failing, not tuned. Both backends, seed 1, the fixture demand above: the run reaches a standstill (entering cars hold on the
 // weave lane for through-0, exit-bound cars hold on through-0 for the weave lane). The counts are in task-9-report.md.
 test('a weave admits entering, exiting and ramp-to-ramp cars for 120 s and drains by 600 s (U8a): every car completes, zero overlaps',
-  { todo: 'U8 (α): fails the hard gate — the weave lane and through-0 block each other at their holds' }, () => {
+  { todo: '門檻廢止，誤差仍在；U8 (α): fails the hard gate — the weave lane and through-0 block each other at their holds' }, () => {
   const { scheduled, admitted, completed, lastCompletionTick } = weaveDrainRun();
   const unfinished = [...scheduled].filter((id) => !completed.has(id));
   assert.equal(unfinished.length, 0, `admitted ${admitted.size}, completed ${completed.size}, last completion ${lastCompletionTick / 10} s`);
@@ -821,7 +821,7 @@ test('the two-lane drain run (H = 600 s): every arrival admitted, zero footprint
 // required 77.5 m) about 285 m before the nose, in the lane-0 stream. The miss persists with the path conflicts removed and with the last zone unclipped, so neither the
 // option conflict nor the F1-C23 clip is the cause. The demand is not changed because of this.
 test('the two-lane drain run has no missed_exit',
-  { todo: 'U8 (α): fails the hard gate — 1 missed exit (out0-1): lane_change_blocked, reason source_clearance (gap 56.5 m, required 77.5 m) about 285 m before the nose' }, () => {
+  { todo: '門檻廢止，誤差仍在；U8 (α): fails the hard gate — 1 missed exit (out0-1): lane_change_blocked, reason source_clearance (gap 56.5 m, required 77.5 m) about 285 m before the nose' }, () => {
   const { missedExits } = twoDrainRun();
   assert.deepEqual(missedExits.map((e) => e.agent_id), [], `${missedExits.length} missed exit(s)`);
 });

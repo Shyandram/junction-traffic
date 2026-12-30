@@ -1,0 +1,18 @@
+{
+  "selection": {
+    "lat": 24.15635,
+    "lon": 120.661,
+    "half_size_m": 245
+  },
+  "osm": {
+    "url": "https://api.openstreetmap.org/api/0.6/map.json?bbox=120.6574,24.1530,120.6646,24.1596",
+    "response_date_utc": "2026-11-22T11:12:16Z",
+    "upstream_sha256": "a6ad4f97df0570da06c87975b28ab9efdb2acd17bf5790f109fc00a1345bd211",
+    "license": "ODbL-1.0",
+    "attribution": "© OpenStreetMap contributors",
+    "filter": "Eleven named fast-carriageway source ways, their nodes and four same-name transit platform references."
+  },
+  "subsets": {
+    "osm-axis.json": "dea25970646a58d5c062bc67f47978d2f80a0989e552d258096ff0668dc40146"
+  }
+}

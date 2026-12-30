@@ -1,3 +1,4 @@
+import { incidentTracker } from "../accident-accounting.js";
 import { el } from "./forms.js";
 
 const CONTACT = new Set(["contact", "rail_crossing_train_conflict"]);
@@ -9,7 +10,7 @@ export function eventMarkerGroups(events, start, end) {
   if (!(end > start)) return [];
   const rows = new Map();
   for (const event of events) {
-    if (!KEY_TYPES.has(event.raw?.type) || !Number.isFinite(event.time) || event.time < start || event.time > end) continue;
+    if (event.incidentRepeat || !KEY_TYPES.has(event.raw?.type) || !Number.isFinite(event.time) || event.time < start || event.time > end) continue;
     const position = (event.time - start) / (end - start);
     const bucket = Math.round(position * MAX_BUCKETS);
     const band = CONTACT.has(event.raw.type) ? 0 : 1;
@@ -37,12 +38,13 @@ export class TimelineMarkers {
 
   update(source, { start, end }, relative) {
     const events = source.events ?? [];
+    const tracker = incidentTracker(events);
     const seekable = source.capabilities.seek;
     // Update a moving sandbox window once per second rather than replacing focused buttons every frame.
     const windowKey = source.kind === "sandbox" ? `${Math.floor(start)} ${Math.ceil(end)}` : `${start} ${end} ${relative}`;
     let state = this.previous;
-    if (state?.source !== source || state.events !== events || state.first !== events[0] || state.scanned > events.length) {
-      state = this.previous = { source, events, first: events[0], scanned: 0, markers: [] };
+    if (state?.source !== source || state.events !== events || state.first !== events[0] || state.scanned > events.length || state.merges !== tracker.merges) {
+      state = this.previous = { source, events, first: events[0], scanned: 0, markers: [], merges: tracker.merges };
     }
     const previousSize = state.markers.length;
     for (let i = state.scanned; seekable && i < events.length; i++) {

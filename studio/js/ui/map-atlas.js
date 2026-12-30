@@ -110,7 +110,7 @@ export function interchangeEntries(response) {
 
 // The side sheet for an atlas entry, as data: { title, lines: [[term, value]], paragraphs, actions: [{ id, label, primary, hint }], reason }.
 // An interchange type nothing can run gets no 開啟 button, and says why.
-export function exampleSheet(item) {
+export function exampleSheet(item, { staticSite = false } = {}) {
   const lines = [["分類", item.group]];
   const paragraphs = item.description ? [item.description] : [];
   const actions = [];
@@ -121,9 +121,10 @@ export function exampleSheet(item) {
     else reason = "Studio 目前沒有可以執行這個交流道型式的入口，所以這裡沒有「開啟」。型式的幾何與規範檢查在研究端，尚未接進 Studio 的案例庫。";
   } else if (item.kind === "recording") {
     lines.push(["類型", "C++ 核心預錄重播（不能改參數重跑）"]);
-    actions.push({ id: "open", label: "開啟重播", primary: true, hint: "在瀏覽器內播放這段預錄，可拖時間軸、換視角、看檢查器。" });
+    actions.push({ id: "open", label: "開啟重播", primary: true, hint: "在瀏覽器內播放這段預錄，可拖時間軸、換視角、點車看資料。" });
   } else {
-    lines.push(["類型", item.sandbox ? "沙盒（在瀏覽器內執行）" : { stream: "核心串流重播", package: "核心情境套件", live: "核心即時" }[item.kind] ?? "核心案例"]);
+    const engine = staticSite ? "JavaScript 沙盒（瀏覽器內的早期引擎）" : "沙盒（本機 C++ 核心）";
+    lines.push(["類型", item.sandbox ? engine : { stream: "核心串流重播", package: "核心情境套件", live: "核心即時" }[item.kind] ?? "核心案例"]);
     if (item.options?.length) lines.push(["可調整", `${item.options.length} 項（按「先設定」）`]);
     actions.push({ id: "open", label: "開始模擬", primary: true, hint: item.sandbox ? "立即開始模擬。" : "以預設設定在核心執行，完成後自動開啟重播。" });
     actions.push({ id: "configure", label: "先設定", hint: "先調整車流、種子等參數，再開始。" });

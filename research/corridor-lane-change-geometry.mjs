@@ -48,13 +48,21 @@ function lineSlice(part, start, end) {
   return [position(route, start), ...spans.filter(span => span.offset > start && span.offset < end).map(span => span.start), position(route, end)];
 }
 
+// [min x, min y, max x, max y] of a path.
+const boxes = new WeakMap();
+const boxOf = points => boxes.get(points) ?? boxes.set(points, points.reduce(([x0, y0, x1, y1], [x, y]) =>
+  [Math.min(x0, x), Math.min(y0, y), Math.max(x1, x), Math.max(y1, y)], [Infinity, Infinity, -Infinity, -Infinity])).get(points);
+
 function validateClearPaths(otherPaths, own, origin, axis, normal, bounds, id) {
+  // No point of the interval lies further out from its start than this, whatever its height (|axis z| <= 0.15).
+  const reach = 1 + 1.2 * bounds.flat().reduce((sum, value) => sum + Math.abs(value), 0);
+  const far = ([x0, y0, x1, y1]) => x0 > origin[0] + reach || x1 < origin[0] - reach || y0 > origin[1] + reach || y1 < origin[1] - reach;
   const project = point => {
     const offset = minus(point, origin);
     const forward = dot(offset, axis);
     return [forward, dot(offset, normal), offset[2] - forward * axis[2]];
   };
-  const paths = [...otherPaths];
+  const paths = otherPaths.filter(path => !far(boxOf(path.points)));
   for (const { part, start, end } of own) {
     const before = lineSlice(part, 0, Math.max(0, start));
     const after = lineSlice(part, Math.min(part.route.length, end), part.route.length);
@@ -68,12 +76,14 @@ function validateClearPaths(otherPaths, own, origin, axis, normal, bounds, id) {
 
 const position = (route, station) => poseAt(route, station, 0).position_m;
 
-function interval(lane, bounds, buildRoute, id) {
-  const route = buildRoute([lane]);
+// then: the lanes the interval runs on into (driven car only); the stations then count along all of them.
+function interval(lane, bounds, buildRoute, id, then = []) {
+  const route = buildRoute([lane, ...then]);
   requireValid(Array.isArray(bounds) && bounds.length === 2 && bounds.every(Number.isFinite) &&
     bounds[0] >= 0 && bounds[0] < bounds[1] && bounds[1] <= route.length, `Invalid lane-change interval: ${id}`);
   const [start, end] = bounds;
-  return { lane, start, end, route, spans: route.parts[0].segment.spans };
+  return { lane, start, end, route,
+    spans: route.parts.flatMap(part => part.segment.spans.map(span => ({ ...span, offset: part.offset + span.offset, end: part.offset + span.end }))) };
 }
 
 function straightAxis(part, id) {
@@ -211,8 +221,8 @@ function compileCurved(source, target, paths, pairs, id, compact) {
 }
 
 export function compileLaneChangeGeometry(row, buildRoute, paths, compact = false) {
-  const source = interval(row.source_lane_id, row.source_s_m, buildRoute, row.id);
-  const target = interval(row.target_lane_id, row.target_s_m, buildRoute, row.id);
+  const source = interval(row.source_lane_id, row.source_s_m, buildRoute, row.id, row.source_then);
+  const target = interval(row.target_lane_id, row.target_s_m, buildRoute, row.id, row.target_then);
   const geometry = row.station_pairs_m === undefined ? compileStraight(source, target, paths, row.id, compact) :
     compileCurved(source, target, paths, row.station_pairs_m, row.id, compact);
   requireValid(!compact || Number.isFinite(geometry.compactRun), `No feasible compact lane-change heading: ${row.id}`);

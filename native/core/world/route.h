@@ -1,5 +1,7 @@
 #pragma once
 
+#include "world/profile.h"
+
 #include <array>
 #include <cstddef>
 #include <cstdint>
@@ -44,7 +46,19 @@ struct Segment {
     SegmentLocation location;
     bool has_speed_limit = false;
     double speed_limit_mps = 0.0;
+    // Tangent-continuous curved movement paths only (movement curve_min_radius_m); empty and 0 otherwise.
+    std::vector<double> vertex_yaw;  // one per span end, spans.size() + 1
+    double curve_radius = 0.0;       // tightest radius of the path
+    double turn_radius = 0.0;        // radius of the turn a driver makes of it (turn_speed.cpp), never under curve_radius
+    bool curve_left = false;
+    bool curve_right = false;
+    // Connectors leaving one lane together: by the other one, how far this path (with its own exit lane) is from it, sampled every
+    // return_step_m: `nearest` it still comes at or past each station, `furthest` it has been up to it. Worked out on build.
+    struct Apart { std::vector<double> nearest, furthest; };
+    std::unordered_map<const Segment*, Apart> apart_from;
 };
+
+constexpr double return_step_m = 0.25;
 
 struct RoutePart {
     const Segment* segment = nullptr;
@@ -66,6 +80,7 @@ struct Route {
     std::vector<RouteTransition> transitions;
     std::vector<std::string> lane_ids;
     bool has_movement_speed_limits = false;
+    bool has_curves = false;
 };
 
 struct Pose {
@@ -96,6 +111,7 @@ struct MovementInput {
     std::vector<Vec3> path_m;
     bool has_speed_limit = false;
     double speed_limit_mps = 0.0;
+    double curve_min_radius_m = 0.0;  // > 0: path_m is tangent to both lanes and curves this tightly
 };
 
 struct SegmentProjectionInfo {
@@ -120,12 +136,15 @@ struct TurnRestriction {
 class LaneNetwork {
 public:
     void build(std::vector<LaneInput> lanes, std::vector<MovementInput> movements, RoutingMode routing,
-               std::vector<TurnRestriction> restrictions = {});
+               std::vector<TurnRestriction> restrictions = {},
+               const std::vector<VehicleProfile>& class_sizes = corridor_profiles());  // the widest a lane must hold
 
     bool has_lane(const std::string& id) const;
     double lane_length(const std::string& id) const;
     std::optional<double> lane_width(const std::string& id) const;
     const Segment* lane_segment(const std::string& id) const;
+    // The connectors that leave a lane, by the lane each joins.
+    const std::unordered_map<std::string, std::unique_ptr<Segment>>& connectors_from(const std::string& id) const { return lanes_.at(id).links; }
     const std::vector<SegmentProjectionInfo>& projection_segments() const noexcept { return projection_segments_; }
     std::optional<std::vector<std::string>> find_route(
         const std::string& start_id,
@@ -167,6 +186,13 @@ private:
 
 const RoutePart& route_part_at(const Route& route, double position);
 Pose pose_at(const Route& route, double position, double speed, bool include_pitch = false);
+
+/**
+ * A body held `offset` metres left of a curved movement path covers (1 - curvature * offset) metres of ground per metre of
+ * station. These convert station distances to ground distances and back along the route; straight sections and lanes are 1:1.
+ */
+double ground_between(const Route& route, double from, double to, double offset) noexcept;
+double station_after(const Route& route, double from, double ground, double offset) noexcept;
 
 template <typename Fn>
 void visit_route_sections(const Route& route, double from, double to, Fn&& fn) {

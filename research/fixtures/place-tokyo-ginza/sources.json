@@ -1,0 +1,28 @@
+{
+  "id": "osm-tokyo-ginza",
+  "selection": {
+    "lat": 35.67035,
+    "lon": 139.76615
+  },
+  "source": {
+    "url": "https://overpass-api.de/api/interpreter",
+    "method": "POST",
+    "query": "[out:json][timeout:90][bbox:35.6668,139.7612,35.6745,139.7718];(way[\"highway\"];way[\"building\"];way[\"building:part\"];way[\"landuse\"];way[\"natural\"];way[\"leisure\"];way[\"waterway\"];way[\"railway\"];way[\"barrier\"];way[\"amenity\"=\"parking\"];way[\"water\"];way[\"amenity\"];way[\"man_made\"];way[\"area:highway\"];relation[\"building\"];relation[\"landuse\"];relation[\"natural\"=\"water\"];relation[\"type\"=\"restriction\"];relation[\"building:part\"];relation[\"natural\"];relation[\"leisure\"];relation[\"water\"];relation[\"waterway\"];relation[\"amenity\"];node[\"natural\"=\"tree\"];node[\"highway\"~\"traffic_signals|stop|give_way|crossing|street_lamp\"];node[\"natural\"];node[\"highway\"];node[\"amenity\"];node[\"barrier\"];node[\"emergency\"];node[\"traffic_sign\"];node[\"advertising\"];node[\"man_made\"];node[\"public_transport\"];node[\"railway\"];node[\"historic\"];);(._;>;);out body;",
+    "downloaded_at": "2026-12-26T14:32:38Z",
+    "osm_base": "2026-12-26T14:31:02Z",
+    "raw_sha256": "c40db13990395ab8281937776a9169f6eb1ef6dec03660dd7fc99ecdc4247de4",
+    "attribution": "© OpenStreetMap contributors",
+    "license": "ODbL-1.0",
+    "license_url": "https://opendatacommons.org/licenses/odbl/1-0/"
+  },
+  "subset": {
+    "path": "osm.json",
+    "sha256": "b7a8fac5857d2bc0025d57dfc7b220f5d4232966127f7d46be12190cd00a48b6",
+    "nodes": 14254,
+    "ways": 3442,
+    "relations": 20,
+    "removed_contact_tags": 251,
+    "cut_by": "research/osm-place-cut.mjs",
+    "note": "Contact tags removed; otherwise the fetched elements."
+  }
+}

@@ -43,6 +43,16 @@ async function waitFor(check, ms = 5000) {
 
 // --- ExperimentRunner with a stub execute ------------------------------------------------------------------------
 
+test("an experiment that reads as done can be removed at once, before its last file is written", async t => {
+  const dir = await tempDir(t), r = runner(dir, { execute: async () => done({ a: 1 }) });
+  for (let i = 0; i < 5; i++) {
+    const { id } = await r.create(sandboxDesign({ seeds: { list: [1] } }));
+    while ((await r.get(id)).experiment.status === "running") await new Promise(setImmediate);
+    await r.remove(id);
+    assert.equal(existsSync(join(dir, id)), false);
+  }
+});
+
 test("respects concurrency and records every run", async t => {
   const dir = await tempDir(t);
   let live = 0, peak = 0;
@@ -1201,4 +1211,12 @@ test("a fall back from the C++ core to the JS CLI is written to the run's warnin
   const result = await runTarget(target, stubRun, { workDir });
   assert.equal(result.status, "done", result.error);
   assert.ok(result.warnings.some(w => /^engine-fallback-js: /.test(w)), result.warnings.join("|"));
+});
+
+test("the experiment on disk keeps the country its runs took place in", async t => {
+  const dir = await tempDir(t);
+  const r = runner(dir, { execute: async () => ({ ...done({ a: 1 }), country: "GB" }) });
+  const { id } = await r.create(sandboxDesign({ seeds: { start: 1, count: 2 } }));
+  await r.wait(id);
+  assert.equal(JSON.parse(await readFile(join(dir, id, "experiment.json"), "utf8")).country, "GB");
 });

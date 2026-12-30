@@ -157,7 +157,7 @@ bool segment_hits_box(Vec2 from, Vec2 to, double lo_s, double hi_s, double lo_l,
 
 }  // namespace
 
-bool PedestrianCrowd::can_enter(const CrowdStep& step, const PedestrianRequest& request, std::size_t stage) const {
+bool PedestrianCrowd::can_enter(const CrowdStep& step, const PedestrianRequest& request, std::size_t stage, double back, double left) const {
     const auto& crossing = *step.crossing;
     const int direction = request.stages[stage].direction;
     const std::string& signal = *step.signal_state;
@@ -169,21 +169,23 @@ bool PedestrianCrowd::can_enter(const CrowdStep& step, const PedestrianRequest& 
         const auto [start, end] = band_range(crossing, band, direction);
         if (step.vehicle_reserved(band.permit) && intersects(0, 0, start, end)) return false;
     }
-    const double entry = direction == 1 ? 0 : crossing.length;  // K-196: the entry point is clear
+    const double entry = direction == 1 ? -back : crossing.length + back;  // K-196: the entry point is clear
     for (const auto& other : walkers_[step.index]) {
-        if (std::hypot(other.s - entry, other.ell) < 2 * config_.body_radius_m) return false;
+        if (std::hypot(other.s - entry, other.ell - direction * left) < 2 * config_.body_radius_m) return false;
     }
     return true;
 }
 
 void PedestrianCrowd::admit(const CrowdStep& step, const PedestrianRequest& request, std::size_t stage,
-    std::unordered_set<std::size_t>& blocked, std::vector<WorldEvent>& events) {
+    std::unordered_set<std::size_t>& blocked, std::vector<WorldEvent>& events, double back, double left) {
     const auto& crossing = *step.crossing;
     CrowdWalker walker;
     walker.request = &request;
     walker.stage = stage;
     walker.direction = request.stages[stage].direction;
-    walker.s = walker.prev_s = walker.direction == 1 ? 0 : crossing.length;  // K-197: it starts on the centre line, at rest
+    walker.s = walker.prev_s = walker.direction == 1 ? -back : crossing.length + back;  // K-197: at rest, on the centre line or in its queue place
+    walker.ell = walker.prev_ell = walker.direction * left;
+    walker.along = -back;
     walker.report_red_entry = *step.signal_state == "red";
     blocked.insert(crossing.whole_movements.begin(), crossing.whole_movements.end());
     add_event(events, request.itinerary ? "pedestrian_crosswalk_enter" : "spawn", request, crossing);
@@ -361,7 +363,7 @@ std::vector<CrowdWalker> PedestrianCrowd::advance(const CrowdStep& step, std::un
         to.l = std::max(-center_limit, std::min(center_limit, to.l));
         // The walker's own coordinate u runs from its entry end; a conflict band occupied by a vehicle holds it back (legacy rule).
         const double from_u = direction == 1 ? me.s : crossing.length - me.s;
-        double to_u = std::max(0.0, std::min(crossing.length, direction == 1 ? to.s : crossing.length - to.s));
+        double to_u = std::max(std::min(0.0, from_u), std::min(crossing.length, direction == 1 ? to.s : crossing.length - to.s));
         for (const auto& band : crossing.bands) {
             const auto [start, end] = band_range(crossing, band, direction);
             if (step.vehicle_reserved(band.permit) && from_u + kHalfBody <= start + kTolerance && intersects(from_u, to_u, start, end)) {
@@ -422,27 +424,58 @@ void World::step_crowd_crossing(std::size_t index, int64_t next_tick, const std:
     step.signal_state = &signal_state;
     step.obstacles = &obstacles;
     step.hits_vehicle = hits_vehicle;
+    // walker_priority.cpp: where one of the two rules holds vehicles one by one, a vehicle held for the walkers does not count as
+    // reserving the crosswalk, and the walkers no longer close the movements' entries as a whole.
+    const auto& crossing = *step.crossing;
+    const bool priority = crossing.signal.empty() ? scenario_->pedestrian_give_way.present
+        : scenario_->pedestrian_turn_yield.present && !crossing.movement_waits.empty();
     step.vehicle_reserved = [&](std::size_t key) {
         const auto found = reservations.find(key);
-        return found != reservations.end() && !found->second.empty();
+        if (found == reservations.end()) return false;
+        if (!priority) return !found->second.empty();
+        const auto held = priority_.held.find(index);
+        return std::any_of(found->second.begin(), found->second.end(), [&](const auto& agent) {
+            return held == priority_.held.end() || !held->second.count(agent);
+        });
     };
-    for (const auto& done : crowd_.advance(step, blocked, events)) finished.push_back(Walker{done.request, done.stage});
+    std::unordered_set<std::size_t> unused;
+    auto& closed = priority ? unused : blocked;
+    for (const auto& done : crowd_.advance(step, closed, events)) finished.push_back(Walker{done.request, done.stage});
     // Admission order does not depend on arrival order: request tick, then id.
     auto& pending = crosswalk_state_[index].pending;
     std::stable_sort(pending.begin(), pending.end(), [](const Walker& a, const Walker& b) {
         return std::tie(a.request->tick, a.request->id) < std::tie(b.request->tick, b.request->id);
     });
+    std::vector<double> hazards;
+    if (priority) {
+        const bool waiting = std::any_of(pending.begin(), pending.end(), [&](const Walker& walker) {
+            return (crossing.signal.empty() || signal_state == "green" || (signal_state == "red" && next_tick < walker.request->red_until)) &&
+                has_refuge_space(walker.request->id, walker.leg().entry_refuge) && has_refuge_space(walker.request->id, walker.leg().destination_refuge);
+        });
+        hazards = priority_update(index, !crowd_.walkers(index).empty(), waiting);
+    }
+    const double start_up = crossing.signal.empty() ? scenario_->pedestrian_give_way.start_up_s : scenario_->pedestrian_turn_yield.start_up_s;
     for (auto walker = pending.begin(); walker != pending.end();) {
         const auto& stage = walker->leg();
         const auto& id = walker->request->id;
+        // From the queue place itself (walker_footway.cpp), so that nothing has to catch up: kerb_pose's place.
+        const double back = scenario_->pedestrian_footway ? std::max(walker->queue_back, crossing.kerb_room[stage.direction > 0 ? 0 : 1][3]) : 0;
         if (!has_refuge_space(id, stage.entry_refuge) || !has_refuge_space(id, stage.destination_refuge) ||
-            !crowd_.can_enter(step, *walker->request, walker->stage) || yield_holds(index, *walker, next_tick, events)) {  // V7-02
+            !crowd_.can_enter(step, *walker->request, walker->stage, back, walker->queue_lateral) || yield_holds(index, *walker, next_tick, events)) {  // V7-02
+            ++walker;
+            continue;
+        }
+        const double needed = (crossing.length + back) / walker->request->speed + start_up;  // critical gap (HCM 2010: L / Sp + ts)
+        if (std::any_of(hazards.begin(), hazards.end(), [&](double arrives_s) { return arrives_s < needed; })) {
+            if (priority_.waited.insert(id + "#" + std::to_string(walker->stage)).second) {
+                pedestrian_event("pedestrian_wait_vehicle", *walker, events);
+            }
             ++walker;
             continue;
         }
         yield_admitted(index, *walker, events);
         reserve_refuge(id, stage.destination_refuge);
-        crowd_.admit(step, *walker->request, walker->stage, blocked, events);
+        crowd_.admit(step, *walker->request, walker->stage, closed, events, back, walker->queue_lateral);
         walker = pending.erase(walker);
     }
 }

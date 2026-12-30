@@ -405,6 +405,54 @@ std::vector<MotoLaneZones> derive_moto_zones(const std::vector<MotoLane>& lanes,
     return result;
 }
 
+std::vector<MotoBeside> moto_beside_lanes(const std::vector<MotoLane>& lanes, const MotoLateralTuning& tuning) {
+    std::vector<MotoBeside> found;
+    std::vector<Poly> polys;
+    std::vector<Box> boxes(lanes.size());
+    polys.reserve(lanes.size());
+    for (std::size_t index = 0; index < lanes.size(); ++index) {
+        polys.push_back(make_poly(lanes[index].centerline));
+        for (const auto& p : polys.back().points) boxes[index].add(p[0], p[1]);
+    }
+    const double cos_parallel = std::cos(tuning.parallel_angle_rad);
+    const auto direction = [](const Poly& poly) {
+        const Vec3 from = poly.points.front(), to = poly.points.back();
+        const double x = to[0] - from[0], y = to[1] - from[1], n = std::hypot(x, y);
+        return n > 0 ? Unit2{x / n, y / n} : Unit2{0.0, 0.0};
+    };
+    for (std::size_t a = 0; a < lanes.size(); ++a) {
+        const auto& first = lanes[a];
+        if (!first.allows_motorcycle || !first.has_width || !(first.width_m > 0.0) || !polys[a].usable()) continue;
+        for (std::size_t b = a + 1; b < lanes.size(); ++b) {
+            const auto& second = lanes[b];
+            if (!second.allows_motorcycle || !second.has_width || !(second.width_m > 0.0) || !polys[b].usable() ||
+                !boxes[a].near(boxes[b], first.width_m + second.width_m + 2.0)) continue;
+            const Unit2 u = direction(polys[a]), v = direction(polys[b]);
+            if (u.x * v.x + u.y * v.y < cos_parallel) continue;
+            const double length = std::min(polys[a].length(), polys[b].length());
+            const double mean_width = (first.width_m + second.width_m) / 2;
+            double across = 0.0;
+            bool beside = true;
+            for (double s = 0.0; beside; s += tuning.sample_step_m) {
+                const double at = std::min(s, length);
+                const Vec3 pa = point_at(polys[a], at), pb = point_at(polys[b], at);
+                const double dx = pb[0] - pa[0], dy = pb[1] - pa[1];
+                const double side = cross_xy(u, dx, dy);
+                beside = std::abs(u.x * dx + u.y * dy) <= tuning.along_tolerance_m &&
+                    std::abs(std::abs(side) - mean_width) <= tuning.spacing_tolerance_m &&
+                    std::abs(pb[2] - pa[2]) <= tuning.seam_height_tolerance_m;
+                across = side;
+                if (at >= length) break;
+            }
+            if (!beside) continue;
+            found.push_back({first.id, second.id, across});
+            found.push_back({second.id, first.id, cross_xy(v, -(point_at(polys[b], 0.0)[0] - point_at(polys[a], 0.0)[0]),
+                -(point_at(polys[b], 0.0)[1] - point_at(polys[a], 0.0)[1]))});
+        }
+    }
+    return found;
+}
+
 bool return_blocked(const OccupancyIntervalInfo* rows, std::size_t count, const std::string& self, const ReturnProbe& probe,
     const std::function<double(double, double, double)>& stopping) {
     constexpr double tolerance = 1e-8;
@@ -415,6 +463,7 @@ bool return_blocked(const OccupancyIntervalInfo* rows, std::size_t count, const 
     return std::any_of(rows, rows + count, [&](const OccupancyIntervalInfo& row) {
         if (row.id == self || overlap(row, probe.old_offset - probe.half_width, probe.old_offset + probe.half_width) ||
             !overlap(row, probe.next_offset - probe.half_width, probe.next_offset + probe.half_width)) return false;
+        if (probe.abreast && row.from < probe.front && row.until > probe.rear) return true;
         if (row.from >= probe.front) return row.from - probe.front < stopping(probe.own_gap, probe.own_speed, probe.own_braking) - tolerance;
         return row.braking_mps2 > 0 && row.until <= probe.rear && row.speed_mps > kStandingSpeed &&
             probe.rear - row.until < row.gap_m + row.speed_mps * row.speed_mps / (2 * row.braking_mps2) - tolerance;
@@ -552,6 +601,11 @@ void apply_moto_lateral(Scenario& scenario) {
     });
 
     const auto zones = derive_moto_zones(lanes, &scenario.moto_report);
+    for (const auto& pair : moto_beside_lanes(lanes)) {
+        if (scenario.lane_filtering.count(pair.lane) || scenario.lane_filtering.count(pair.other)) continue;  // hand-written zones win
+        const auto width = std::find_if(lanes.begin(), lanes.end(), [&](const MotoLane& lane) { return lane.id == pair.other; });
+        scenario.moto_beside[pair.lane].push_back({pair.other, scenario.network.build_route({pair.other}), -pair.across, width->width_m});
+    }
     const auto settings_of = [&](const MotoZone& zone) {
         FilteringInput settings{};
         settings.lane_width = zone.lane_width;

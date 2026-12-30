@@ -1,13 +1,17 @@
-import test from "node:test";
+import test, { after } from "node:test";
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, readFileSync, existsSync, statSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, existsSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { homedir, hostname, tmpdir, userInfo } from "node:os";
 import { fileURLToPath } from "node:url";
 import { dirname, join, resolve } from "node:path";
 import { addDemoBar, buildPages, DEMO_FILES, INSTALL_URL } from "./build-pages.mjs";
 
+// The folders these tests make go with them.
+const made = [];
+const folder = prefix => { made.push(mkdtempSync(join(tmpdir(), prefix))); return made.at(-1); };
+after(() => { for (const path of made) rmSync(path, { recursive: true, force: true }); });
 const site = async options => {
-  const out = join(mkdtempSync(join(tmpdir(), "pages-")), "site");
+  const out = join(folder("pages-"), "site");
   const files = await buildPages({ out, ...options });
   return { out, files };
 };
@@ -75,7 +79,7 @@ test("pages: the site carries no local path, account name or address", async () 
 });
 
 test("pages: a replays folder is copied into studio/replays and announced", async () => {
-  const replays = mkdtempSync(join(tmpdir(), "replays-"));
+  const replays = folder("replays-");
   mkdirSync(replays, { recursive: true });
   writeFileSync(join(replays, "index.json"), JSON.stringify({ replays: [{ id: "a", title: "A", summary: "a", group: "g", file: "a.jsonl" }] }));
   writeFileSync(join(replays, "a.jsonl"), '{"type":"scene"}\n');
@@ -141,4 +145,25 @@ test("pages: a plain static Studio export carries the clips beside its own clips
   for (const id of ["explain-pipeline", "explain-scales", "real-place", "draw-road", "region-select"]) for (const extension of ["webm", "mp4", "jpg"]) assert.ok(paths.includes(`studio/media/${id}.${extension}`), `${id}.${extension}`);
   const list = JSON.parse(files.find(file => file.path === "studio/media/clips.json").body.toString("utf8")).clips;
   for (const clip of list) assert.ok(paths.includes(`studio/${clip.file}`) && paths.includes(`studio/${clip.poster}`) && paths.includes(`studio/${clip.mp4}`), clip.id);
+});
+
+test("pages: both languages share the same sections, media and public benchmark limits", async () => {
+  const { out, files } = await site();
+  const signatures = [];
+  for (const [name, lang, other, warning] of [
+    ["index.html", "zh-Hant", "en.html", "九題供開發使用"],
+    ["en.html", "en", "index.html", "nine development examples"],
+  ]) {
+    const html = readFileSync(join(out, name), "utf8");
+    assert.ok(html.includes('<html lang="' + lang + '">'));
+    assert.ok(html.includes('class="language" href="' + other + '"'));
+    assert.ok(html.includes('href="site.css"') && files.includes("site.css"));
+    assert.ok(html.includes('id="benchmarks"') && html.includes(warning));
+    assert.ok(html.includes("public_exam.py --seed 1"));
+    assert.ok(html.includes("CARLA") && html.includes("© CARLA team"));
+    for (const [, path] of html.matchAll(/(?:src|poster)="([^"]+)"/g)) assert.ok(files.includes(path), path);
+    for (const [, id] of html.matchAll(/href="#([^"]+)"/g)) assert.ok(html.includes('id="' + id + '"'), id);
+    signatures.push([...html.matchAll(/(?:<section id|src|poster)="([^"]+)"/g)].map(m => m[1]));
+  }
+  assert.deepEqual(signatures[0], signatures[1]);
 });

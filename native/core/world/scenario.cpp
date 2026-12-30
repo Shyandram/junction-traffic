@@ -11,6 +11,7 @@
 #include <cmath>
 #include <filesystem>
 #include <fstream>
+#include <limits>
 #include <map>
 #include <sstream>
 #include <set>
@@ -244,13 +245,22 @@ void validate_closed_loop_keys(yyjson_val* closed_loop) {
         "crash_physics",
         "pedestrian_crowd",
         "touch_separation",
+        "contact_consequences",
         "pedestrian_yield",
+        "pedestrian_give_way",
+        "pedestrian_turn_yield",
+        "pedestrian_footway",
         "behaviour_source",
         "required_successor_transfer_routes",
         "stream_keys",
         "behaviour_set",
         "behaviour",
         "motorcycle_lateral",  // v10 T1
+        "minor_contact_clearance",
+        "wreck_clearance",
+        "vehicle_lights",
+        "abreast_turn",
+        "vehicle_variants",
     };
     std::size_t idx = 0;
     std::size_t max = 0;
@@ -299,6 +309,9 @@ void parse_manifest(
         throw std::runtime_error("Expected closed_loop object in manifest");
     }
     validate_closed_loop_keys(cl);
+    if (auto* variants = yyjson_obj_get(cl, "vehicle_variants"); variants && !yyjson_is_null(variants)) {
+        scenario.vehicle_variants = parse_vehicle_variants(variants);
+    }
 
     if (require_string(cl, "model", "closed_loop") != "lane-following-v1") {
         throw std::runtime_error("Expected closed-loop model lane-following-v1");
@@ -370,8 +383,39 @@ void parse_manifest(
         if (!yyjson_equals_str(touch, "moving-only")) throw std::runtime_error("closed_loop.touch_separation must be moving-only");
         scenario.touch_moving_only = true;
     }
+    if (auto* clear = yyjson_obj_get(cl, "minor_contact_clearance"); clear && !yyjson_is_null(clear)) {
+        auto* after = yyjson_obj_get(clear, "after_ticks");
+        if (!yyjson_is_obj(clear) || yyjson_obj_size(clear) != 1 || !yyjson_is_int(after) || yyjson_get_sint(after) <= 0 || yyjson_get_sint(after) > kMaxSafeInt) {
+            throw std::runtime_error("closed_loop.minor_contact_clearance must be {after_ticks: positive integer}");
+        }
+        scenario.minor_contact_after_ticks = yyjson_get_sint(after);
+    }
+    if (auto* clear = yyjson_obj_get(cl, "wreck_clearance"); clear && !yyjson_is_null(clear)) scenario.wreck_clearance = behaviour::parse_wreck_clearance(clear);
+    if (auto* contact = yyjson_obj_get(cl, "contact_consequences"); contact && !yyjson_is_null(contact)) {
+        if (!yyjson_equals_str(contact, "record_only")) throw std::runtime_error("closed_loop.contact_consequences must be record_only");
+        // Crash physics is the consequence itself: a sample that needs it is not crash-free.
+        if (scenario.crash_physics.present) throw std::runtime_error("closed_loop.contact_consequences record_only cannot be combined with closed_loop.crash_physics");
+        // Nothing is left on the road to clear.
+        if (scenario.minor_contact_after_ticks) throw std::runtime_error("closed_loop.contact_consequences record_only cannot be combined with closed_loop.minor_contact_clearance");
+        if (scenario.wreck_clearance) throw std::runtime_error("closed_loop.contact_consequences record_only cannot be combined with closed_loop.wreck_clearance");
+        scenario.contact_record_only = true;
+    }
     if (auto* yield = yyjson_obj_get(cl, "pedestrian_yield")) {
         if (!yyjson_is_null(yield)) scenario.pedestrian_yield = parse_pedestrian_yield(yield);
+    }
+    for (const auto& [key, version, config] : {std::tuple{"pedestrian_give_way", "kerb-wait-v1", &scenario.pedestrian_give_way},
+             std::tuple{"pedestrian_turn_yield", "turn-yield-v1", &scenario.pedestrian_turn_yield}}) {
+        auto* block = yyjson_obj_get(cl, key);
+        if (!block || yyjson_is_null(block)) continue;
+        *config = parse_walker_priority(block, key, version);
+        if (!scenario.pedestrian_crowd.present) throw std::runtime_error(std::string("closed_loop.") + key + " needs closed_loop.pedestrian_crowd");
+    }
+    if (auto* block = yyjson_obj_get(cl, "pedestrian_footway"); block && !yyjson_is_null(block)) {
+        if (!yyjson_is_obj(block) || yyjson_obj_size(block) != 1 || !yyjson_equals_str(yyjson_obj_get(block, "version"), "social-force-v1")) {
+            throw std::runtime_error("closed_loop.pedestrian_footway must be { version: social-force-v1 }");
+        }
+        if (!scenario.pedestrian_crowd.present) throw std::runtime_error("closed_loop.pedestrian_footway needs closed_loop.pedestrian_crowd");
+        scenario.pedestrian_footway = true;
     }
     if (auto* source = yyjson_obj_get(cl, "behaviour_source"); source && !yyjson_is_null(source)) {
         if (!yyjson_equals_str(source, "library-v1")) throw std::runtime_error("closed_loop.behaviour_source must be library-v1");
@@ -408,6 +452,10 @@ void parse_manifest(
         scenario.legacy_draws = keys == "pre-g27";
     }
     if (!scenario.phase_1b) scenario.legacy_draws = true;
+    if (auto* lights = yyjson_obj_get(cl, "vehicle_lights"); lights && !yyjson_is_null(lights)) {
+        if (!yyjson_is_bool(lights)) throw std::runtime_error("closed_loop.vehicle_lights must be true or false");
+        scenario.vehicle_lights = yyjson_get_bool(lights);
+    }
     scenario.interaction.keys = scenario.legacy_draws ? DrawKeys::Legacy : DrawKeys::Engine;
 
     if (yyjson_val* following = yyjson_obj_get(cl, "following")) {
@@ -940,6 +988,11 @@ PedestrianGraph parse_pedestrian_graph(yyjson_val* graph, Scenario& scenario) {
         PedestrianLink link;
         auto& lane = link.lane;
         lane.id = require_string(row, "id", "pedestrian link");
+        if (yyjson_obj_get(row, "room_left_m") || yyjson_obj_get(row, "room_right_m")) {
+            const double left = require_finite_num(row, "room_left_m", lane.id), right = require_finite_num(row, "room_right_m", lane.id);
+            if (left < 0 || right < 0) throw std::runtime_error("Invalid pedestrian link room: " + lane.id);
+            scenario.pedestrian_link_rooms[lane.id] = {left, right};
+        }
         link.from = require_string(row, "from_node_id", lane.id);
         link.to = require_string(row, "to_node_id", lane.id);
         if (!link_ids.insert(lane.id).second || link.from == link.to ||
@@ -1123,6 +1176,16 @@ void parse_map(yyjson_val* root, Scenario& scenario, std::unordered_set<std::str
 
     std::vector<LaneInput> lanes;
     lanes.reserve(yyjson_arr_size(lanes_arr));
+    const bool use_road_mesh = std::any_of(scenario.crash_physics.guardrail_vehicle_geometry.begin(),
+        scenario.crash_physics.guardrail_vehicle_geometry.end(), [](const auto& entry) {
+            return entry.second.wheel_assembly && entry.second.wheel_assembly->release_lane_road;
+        }) || std::any_of(scenario.crash_physics.breakaway_poles.begin(), scenario.crash_physics.breakaway_poles.end(),
+            [](const auto& entry) { return entry.second.fall_lane_road; }) ||
+        std::any_of(scenario.crash_physics.guardrail_runs.begin(), scenario.crash_physics.guardrail_runs.end(),
+            [](const auto& run) { return run.dynamics && run.dynamics->released_lane_road; });
+    const bool use_crossfall = use_road_mesh || std::any_of(scenario.crash_physics.articulations.begin(),
+        scenario.crash_physics.articulations.end(), [](const auto& entry) { return entry.second.lane_crossfall_contacts; });
+    double terrain = 0;
     std::unordered_set<std::string> lane_ids;
     std::unordered_map<std::string, std::string> filtering_peers;
     std::size_t idx = 0;
@@ -1148,6 +1211,26 @@ void parse_map(yyjson_val* root, Scenario& scenario, std::unordered_set<std::str
             throw std::runtime_error("Duplicate lane ID: " + lane.id);
         }
         lane.centerline_m = parse_polyline(yyjson_obj_get(lane_val, "centerline_m"), "lane " + lane.id);
+        if (use_crossfall) {
+            auto* left = yyjson_obj_get(lane_val, "left_boundary_m");
+            auto* right = yyjson_obj_get(lane_val, "right_boundary_m");
+            if (left && !yyjson_is_null(left) && right && !yyjson_is_null(right)) {
+                scenario.crash_road_boundaries.emplace(lane.id, Scenario::LaneRoadBoundaries{
+                    parse_polyline(left, "lane " + lane.id + " left_boundary_m"),
+                    parse_polyline(right, "lane " + lane.id + " right_boundary_m")});
+            }
+        }
+        const auto* road_class = yyjson_get_str(yyjson_obj_get(lane_val, "road_class"));
+        if (use_road_mesh && (!road_class || std::string_view(road_class) != "tunnel")) {
+            const auto lower_terrain = [&](const std::vector<Vec3>& points) {
+                for (const auto& point : points) terrain = std::min(terrain, point[2]);
+            };
+            lower_terrain(lane.centerline_m);
+            if (const auto edges = scenario.crash_road_boundaries.find(lane.id); edges != scenario.crash_road_boundaries.end()) {
+                lower_terrain(edges->second.left);
+                lower_terrain(edges->second.right);
+            }
+        }
         lane.successors = parse_id_array(yyjson_obj_get(lane_val, "successors"), "lane " + lane.id + " successors");
         for (const auto& t : parse_id_array(yyjson_obj_get(lane_val, "allowed_types"), "lane " + lane.id + " allowed_types")) {
             lane.allowed_types.insert(t);
@@ -1238,6 +1321,10 @@ void parse_map(yyjson_val* root, Scenario& scenario, std::unordered_set<std::str
         if (yyjson_obj_get(mov_val, "speed_limit_mps") != nullptr) {
             mov.has_speed_limit = true;
             mov.speed_limit_mps = require_finite_num(mov_val, "speed_limit_mps", "movement " + mov.id);
+        }
+        if (yyjson_obj_get(mov_val, "curve_min_radius_m") != nullptr) {
+            mov.curve_min_radius_m = require_finite_num(mov_val, "curve_min_radius_m", "movement " + mov.id);
+            if (mov.curve_min_radius_m <= 0.0) throw std::runtime_error("Invalid movement curve radius: " + mov.id);
         }
         if (yyjson_val* conf = yyjson_obj_get(mov_val, "conflict_movement_ids")) {
             if (!yyjson_is_null(conf)) {
@@ -1419,13 +1506,18 @@ void parse_map(yyjson_val* root, Scenario& scenario, std::unordered_set<std::str
         const auto rule = require_string(junction_row,"rule",id);
         const bool taiwan = rule == "tw_article_102";
         const bool left = rule == "jp_article_36_equal";
-        if (!taiwan && !left && rule != "sg_rule_11_uncontrolled") {
+        // The importer's rules (research/site-priority-controls.mjs): a lower road_rank gives way; only stop_by_class makes it stop.
+        const bool us = rule == "us_uvc_11_401", class_only = rule == "give_way_by_class" || rule == "stop_by_class";
+        if (!taiwan && !left && !us && !class_only && rule != "sg_rule_11_uncontrolled") {
             throw std::runtime_error("Unsupported unsignalized junction rule: " + id);
         }
         const auto number_or = [&](const char* key, double fallback) {
             return yyjson_obj_get(junction_row, key) ? require_finite_num(junction_row, key, id) : fallback;
         };
         UnsignalizedJunction junction{id, number_or("priority_lookahead_m", 35), number_or("min_gap_s", 3), {}};
+        const bool ranked_rule = taiwan || us || class_only;
+        const bool take_turns = yyjson_is_true(yyjson_obj_get(junction_row, "take_turns"));
+        junction.take_turns = take_turns;
         if (auto* alternation = yyjson_obj_get(junction_row,"congestion_alternation"); alternation && !yyjson_is_null(alternation)) {
             if (!yyjson_is_obj(alternation)) throw std::runtime_error("Expected congestion alternation object");
             junction.alternation_distance = yyjson_obj_get(alternation,"queue_distance_m") ?
@@ -1447,6 +1539,9 @@ void parse_map(yyjson_val* root, Scenario& scenario, std::unordered_set<std::str
             const auto ids = parse_id_array(yyjson_obj_get(approach, "lane_ids"), id + " lane_ids");
             std::string rank;
             if (yyjson_obj_get(approach, "road_priority")) rank = require_string(approach, "road_priority", id);
+            // road_rank: road class from the map; in Taiwan the lane count decides between roads of one class (article 102).
+            const bool ranked = yyjson_obj_get(approach, "road_rank") != nullptr;
+            const int road_rank = ranked ? static_cast<int>(require_safe_int(approach, "road_rank", id)) : 0;
             for (const auto& lane_id : ids) {
                 const auto lane = std::find_if(lanes.begin(), lanes.end(), [&](const auto& l) { return l.id == lane_id; });
                 if (lane == lanes.end()) throw std::runtime_error("Unknown junction approach: " + lane_id);
@@ -1454,7 +1549,8 @@ void parse_map(yyjson_val* root, Scenario& scenario, std::unordered_set<std::str
                 const auto& a = line[line.size() - 2];
                 const auto& b = line.back();
                 approaches.emplace(lane_id, Approach{static_cast<int>(ai),
-                    rank.empty() ? static_cast<int>(ids.size()) : (rank == "major" ? 1 : 0),
+                    ranked ? (taiwan ? road_rank * 100 + static_cast<int>(ids.size()) : road_rank) :
+                        rank.empty() ? static_cast<int>(ids.size()) : (rank == "major" ? 1 : 0),
                     {b[0] - a[0], b[1] - a[1], 0}});
             }
         }
@@ -1503,17 +1599,26 @@ void parse_map(yyjson_val* root, Scenario& scenario, std::unordered_set<std::str
                     movement_conflicts[a.movement->id].push_back(b.movement->id);
                 }
                 if (a.approach.index == b.approach.index) continue;
-                const bool lower_rank = taiwan && a.approach.rank < b.approach.rank;
-                bool yields = lower_rank;
-                if (!taiwan || a.approach.rank == b.approach.rank) {
-                    const auto& x = a.approach.heading;
-                    const auto& y = b.approach.heading;
+                // Does p give way to q: decided by rank first, then (equal rank) by the rule's turn and side order.
+                const auto gives_way = [&](const Member& p, const Member& q) {
+                    if (ranked_rule && p.approach.rank != q.approach.rank) return p.approach.rank < q.approach.rank;
+                    if (class_only) return false;
+                    const auto& x = p.approach.heading;
+                    const auto& y = q.approach.heading;
                     const double cross = x[0]*y[1] - x[1]*y[0];
-                    if (taiwan && (a.turn == "through") != (b.turn == "through")) yields = b.turn == "through";
-                    else yields = (left ? cross < -1e-8 : cross > 1e-8) || (taiwan && std::abs(cross) <= 1e-8 && x[0]*y[0] + x[1]*y[1] < 0
-                        && a.turn == "right" && b.turn == "left" && a.movement->outgoing_lane_id == b.movement->outgoing_lane_id);
-                }
-                if (yields) permit.priorities.push_back({b.key, lower_rank});
+                    if (us) {
+                        // Oncoming (more than 135 degrees apart): only the left turn gives way; otherwise the one on the right goes.
+                        if (x[0]*y[0] + x[1]*y[1] < -0.7 * std::hypot(x[0], x[1]) * std::hypot(y[0], y[1])) return p.turn == "left" && q.turn != "left";
+                        return cross > 1e-8;
+                    }
+                    if (taiwan && (p.turn == "through") != (q.turn == "through")) return q.turn == "through";
+                    return (left ? cross < -1e-8 : cross > 1e-8) || (taiwan && std::abs(cross) <= 1e-8 && x[0]*y[0] + x[1]*y[1] < 0
+                        && p.turn == "right" && q.turn == "left" && p.movement->outgoing_lane_id == q.movement->outgoing_lane_id);
+                };
+                const bool lower_rank = ranked_rule && a.approach.rank < b.approach.rank;
+                // take_turns: where neither gives way both do, and the stopped-cycle release lets them through in arrival order.
+                const bool yields = gives_way(a, b) || (take_turns && !gives_way(b, a));
+                if (yields) permit.priorities.push_back({b.key, lower_rank && (taiwan || rule == "stop_by_class")});
             }
         }
         scenario.junctions.push_back(std::move(junction));
@@ -1579,6 +1684,11 @@ void parse_map(yyjson_val* root, Scenario& scenario, std::unordered_set<std::str
             if (scenario.permits[permit_key].yield || (!red && rule.priorities.empty()) || rule.gap <= 0 || rule.lookahead <= 0 ||
                 (!rule.signal.empty() && rule.signal != "permissive_green" && !red)) {
                 throw std::runtime_error("Invalid yield rule for " + movement);
+            }
+            if (yyjson_is_true(yyjson_obj_get(yield_row,"lane_drop_turns"))) {
+                if (red || rule.priorities.size() != 1) throw std::runtime_error("A lane drop has one lane to give way to: " + movement);
+                rule.lane_drop_turns = true;
+                scenario.lane_drops.push_back({rule.priorities.front(), permit_key});
             }
             scenario.permits[permit_key].yield = std::move(rule);
             scenario.has_yield_rules = true;
@@ -1683,6 +1793,24 @@ void parse_map(yyjson_val* root, Scenario& scenario, std::unordered_set<std::str
             }
             crossing.bands.push_back({permit->second, start, end});
             crossing.whole_movements.erase(whole);
+        }
+        if (yyjson_val* rooms = yyjson_obj_get(crossing_row, "kerb_room_m")) {
+            for (std::size_t end = 0; end < 2; ++end) {
+                auto* row = yyjson_arr_get(rooms, end);
+                for (std::size_t side = 0; side < 4; ++side) {
+                    auto* value = yyjson_arr_get(row, side);
+                    if (!yyjson_is_num(value) || yyjson_get_num(value) < 0) throw std::runtime_error("Invalid crosswalk kerb room: " + crossing.id);
+                    crossing.kerb_room[end][side] = yyjson_get_num(value);
+                }
+            }
+        }
+        yyjson_val* wait_row = nullptr;
+        yyjson_arr_foreach(yyjson_obj_get(crossing_row, "movement_waits"), bi, bn, wait_row) {
+            const auto movement = require_string(wait_row, "movement_id", crossing.id);
+            const auto permit = scenario.permit_by_movement.find(movement);
+            const double wait_s = require_finite_num(wait_row, "wait_s_m", crossing.id);
+            if (permit == scenario.permit_by_movement.end() || wait_s <= 0) throw std::runtime_error("Invalid crosswalk movement wait: " + crossing.id);
+            crossing.movement_waits.emplace_back(permit->second, wait_s);
         }
         scenario.crosswalks.push_back(std::move(crossing));
     }
@@ -1832,8 +1960,8 @@ void parse_map(yyjson_val* root, Scenario& scenario, std::unordered_set<std::str
         const auto types = parse_id_array(yyjson_obj_get(box, "allowed_types"), id);
         double radius = 0;
         for (const auto& type : types) {
-            const auto* profile = find_corridor_profile(type);
-            if (!profile) throw std::runtime_error("Invalid waiting area vehicle type: " + type);
+            if (!find_corridor_profile(type)) throw std::runtime_error("Invalid waiting area vehicle type: " + type);
+            const auto* profile = &scenario.vehicle_variants.size(type);
             radius = std::max(radius, std::hypot(profile->length_m, profile->width_m) / 2);
         }
         const auto polygon = parse_polyline(yyjson_obj_get(box, "polygon_m"), id + " polygon");
@@ -2021,7 +2149,20 @@ void parse_map(yyjson_val* root, Scenario& scenario, std::unordered_set<std::str
         }
     }
     scenario.network.build(std::move(lanes), std::move(movements), scenario.routing_mode,
-        parse_turn_restrictions(yyjson_obj_get(root, "route_restrictions"), lane_ids));
+        parse_turn_restrictions(yyjson_obj_get(root, "route_restrictions"), lane_ids), scenario.vehicle_variants.class_sizes);
+    for (const auto& a : movements_copy) {
+        const auto found = scenario.permit_by_movement.find(a.id);
+        if (found == scenario.permit_by_movement.end()) continue;
+        auto& permit = scenario.permits[found->second];
+        for (const auto& b : movements_copy) {
+            const auto other = scenario.permit_by_movement.find(b.id);
+            if (other != scenario.permit_by_movement.end() && b.outgoing_lane_id == a.outgoing_lane_id && b.incoming_lane_id != a.incoming_lane_id &&
+                    std::find(permit.conflict_keys.begin(), permit.conflict_keys.end(), other->second) != permit.conflict_keys.end()) {
+                permit.joins.push_back(scenario.network.connectors_from(b.incoming_lane_id).at(b.outgoing_lane_id).get());
+            }
+        }
+    }
+    if (use_road_mesh) scenario.wheel_road_surface = CrashPhysics::road_surface(scenario, terrain - 0.02);
     std::unordered_set<std::string> seam_lanes;
     for (const auto& [id, adjacent] : filtering_peers) {
         const auto& settings = scenario.lane_filtering.at(id);
@@ -2176,7 +2317,8 @@ void parse_map(yyjson_val* root, Scenario& scenario, std::unordered_set<std::str
             }
             merge_guard->build(mz_inputs, scenario.network);
             if (scenario.use_merge_arbitration) {
-                scenario.arbitrated_zones = compile_merge_arbitration(mz_inputs, scenario.network, lanes_copy);
+                scenario.arbitrated_zones = compile_merge_arbitration(mz_inputs, scenario.network, lanes_copy,
+                    scenario.vehicle_variants.size("car"));
                 merge_guard->build({}, scenario.network);
             }
         }
@@ -2337,6 +2479,52 @@ void parse_map(yyjson_val* root, Scenario& scenario, std::unordered_set<std::str
     lane_changes->set_required_options(scenario.freeway.required_room_relative, scenario.freeway.required_distance_hold_run);  // V-14, V-16
     lane_changes->set_gap_seeking(scenario.freeway.gap_seeking);  // V-18
     scenario.lane_changes = std::move(lane_changes);
+    if (yyjson_val* rows = yyjson_obj_get(root, "driven_lane_change_zones"); rows && !yyjson_is_null(rows)) {
+        if (!yyjson_is_arr(rows)) throw std::runtime_error("Expected driven lane-change zones array");
+        std::vector<LaneChangeZoneInput> inputs;
+        std::size_t index = 0, count = 0;
+        yyjson_val* row = nullptr;
+        yyjson_arr_foreach(rows, index, count, row) {
+            LaneChangeZoneInput zone;
+            zone.id = require_string(row, "id", "driven_lane_change_zone");
+            zone.source_lane_id = require_string(row, "source_lane_id", "driven_lane_change_zone " + zone.id);
+            zone.target_lane_id = require_string(row, "target_lane_id", "driven_lane_change_zone " + zone.id);
+            zone.source = require_string(row, "source", "driven_lane_change_zone " + zone.id);
+            const auto pair = [&](const char* key) -> std::array<double, 2> {
+                yyjson_val* values = yyjson_obj_get(row, key);
+                yyjson_val* a = yyjson_arr_get(values, 0);
+                yyjson_val* b = yyjson_arr_get(values, 1);
+                if (yyjson_arr_size(values) != 2 || !yyjson_is_num(a) || !yyjson_is_num(b)) {
+                    throw std::runtime_error("Invalid driven lane-change interval: " + zone.id);
+                }
+                return {yyjson_get_num(a), yyjson_get_num(b)};
+            };
+            zone.source_s_m = pair("source_s_m");
+            zone.target_s_m = pair("target_s_m");
+            zone.allowed_types = parse_id_array(yyjson_obj_get(row, "allowed_types"), "driven_lane_change_zone " + zone.id);
+            zone.driven = true;
+            for (auto [key, lanes] : {std::pair{"source_then", &zone.source_then}, std::pair{"target_then", &zone.target_then}}) {
+                if (yyjson_val* values = yyjson_obj_get(row, key)) *lanes = parse_id_array(values, "driven_lane_change_zone " + zone.id);
+            }
+            if (yyjson_val* values = yyjson_obj_get(row, "station_pairs_m")) {
+                zone.has_station_pairs = true;
+                std::size_t at = 0, total = 0;
+                yyjson_val* value = nullptr;
+                yyjson_arr_foreach(values, at, total, value) {
+                    yyjson_val* a = yyjson_arr_get(value, 0);
+                    yyjson_val* b = yyjson_arr_get(value, 1);
+                    if (yyjson_arr_size(value) != 2 || !yyjson_is_num(a) || !yyjson_is_num(b)) {
+                        throw std::runtime_error("Invalid driven lane-change station pairs: " + zone.id);
+                    }
+                    zone.station_pairs_m.push_back({yyjson_get_num(a), yyjson_get_num(b)});
+                }
+            }
+            inputs.push_back(std::move(zone));
+        }
+        auto driven = std::make_shared<LaneChangeSystem>();
+        driven->build(std::move(inputs), {}, scenario.network, lanes_copy, movements_copy, stop_line_geoms, scenario.merge_guard.get(), false);
+        scenario.driven_lane_changes = std::move(driven);
+    }
     if (scenario.successor_option.enabled) {
         scenario.successor_planner = std::make_shared<SuccessorPlanner>(scenario.successor_option, lanes_copy);
     }
@@ -2352,7 +2540,8 @@ void parse_signals(yyjson_val* root, Scenario& scenario) {
         group_ids.insert(group.id);
     }
 
-    if (yyjson_is_obj(root) && require_string(root, "format", "signal plan") == "red-green-cycle-v1") {
+    const std::string format = yyjson_is_obj(root) ? require_string(root, "format", "signal plan") : std::string();
+    if (format == "red-green-cycle-v1" || format == "red-green-cycle-v2") {
         auto* groups = yyjson_obj_get(root, "groups");
         if (!yyjson_is_arr(groups)) throw std::runtime_error("Expected cyclic signal groups array");
         std::size_t index, count;
@@ -2365,8 +2554,23 @@ void parse_signals(yyjson_val* root, Scenario& scenario) {
                 require_safe_int(group, "green_until_tick", id),
                 require_string(group, "source", id),
             };
-            if (group_ids.erase(id) == 0 || cycle.green_from_tick < 0 ||
-                cycle.green_until_tick <= cycle.green_from_tick || cycle.green_until_tick > cycle.cycle_ticks) {
+            bool lengths_valid = true;
+            if (format == "red-green-cycle-v2") {  // the same validation as research/signal-timeline.mjs expandSignalCycles
+                const auto length = [&](const char* key) -> int64_t {
+                    if (!yyjson_obj_get(group, key)) return 0;
+                    const auto value = require_safe_int(group, key, id);
+                    lengths_valid = lengths_valid && value >= 0;
+                    return value;
+                };
+                cycle.timed = true;
+                cycle.walk_clearance = yyjson_obj_get(group, "walk_clearance_ticks") != nullptr;
+                cycle.yellow_ticks = length(cycle.walk_clearance ? "walk_clearance_ticks" : "yellow_ticks");
+                cycle.red_yellow_ticks = length("red_yellow_ticks");
+                if (cycle.walk_clearance && (yyjson_obj_get(group, "yellow_ticks") || yyjson_obj_get(group, "red_yellow_ticks"))) lengths_valid = false;
+            }
+            if (group_ids.erase(id) == 0 || cycle.green_from_tick < 0 || !lengths_valid ||
+                cycle.green_until_tick <= cycle.green_from_tick || cycle.green_until_tick > cycle.cycle_ticks ||
+                cycle.green_until_tick - cycle.green_from_tick > cycle.cycle_ticks - cycle.yellow_ticks - cycle.red_yellow_ticks) {
                 throw std::runtime_error("Invalid cyclic signal plan for " + id);
             }
             scenario.signal_cycles.emplace(id, std::move(cycle));
@@ -2394,7 +2598,7 @@ void parse_signals(yyjson_val* root, Scenario& scenario) {
             throw std::runtime_error("Invalid signal interval for " + group_id);
         }
         const std::string state = require_string(row, "state", "signal interval " + group_id);
-        if (state != "red" && state != "yellow" && state != "green" && state != "off" && state != "unknown" &&
+        if (state != "red" && state != "red_yellow" && state != "yellow" && state != "green" && state != "off" && state != "unknown" &&
             state != "permissive_green" && state != "flashing_red" && state != "flashing_yellow") {
             throw std::runtime_error("Invalid signal interval state for " + group_id + ": " + state);
         }
@@ -2446,6 +2650,59 @@ std::shared_ptr<const ArrivalRequest> parking_departure(const Scenario& scenario
     }
     resolve_arrival_route(scenario,departure,{});
     return std::make_shared<ArrivalRequest>(std::move(departure));
+}
+
+Vec3 end_of(const Segment& path) {
+    const Span& last = path.spans.back();
+    const double n = last.end - last.offset;
+    return {last.start[0] + last.direction[0] * n, last.start[1] + last.direction[1] * n, last.start[2] + last.direction[2] * n};
+}
+
+// Seen from above.
+double distance_to_path(const Vec3& point, const Segment& path) {
+    double best = std::numeric_limits<double>::infinity();
+    for (const auto& span : path.spans) {
+        const double dx = span.direction[0], dy = span.direction[1], n = dx * dx + dy * dy;
+        const double x = point[0] - span.start[0], y = point[1] - span.start[1];
+        const double t = n > 0 ? std::clamp((x * dx + y * dy) / n, 0.0, span.end - span.offset) : 0.0;
+        best = std::min(best, std::hypot(x - t * dx, y - t * dy));
+    }
+    return best;
+}
+
+// Entry lanes (nothing leads into them) that start on one spot, their first points within half a lane width of each other, and head
+// the same way (within 30 degrees): one road cut into two. Lanes merely side by side are not.
+// They must also part, half a lane width or more by the end of the shorter: two that lie on each other all the way are no fork (the
+// crash scenes lay lanes so on purpose, to have one body run into another).
+// Whether two bodies on them are in each other's way is asked body by body, as at a fork of connectors.
+void add_entry_forks(Scenario& scenario) {
+    auto* root = yyjson_doc_get_root(scenario.map_doc.get());
+    std::unordered_set<std::string> led_into;
+    std::vector<std::string> lanes;
+    std::size_t i, n;
+    yyjson_val* row;
+    yyjson_arr_foreach(yyjson_obj_get(root, "movements"), i, n, row) {
+        led_into.insert(require_string(row, "outgoing_lane_id", "movement"));
+    }
+    yyjson_arr_foreach(yyjson_obj_get(root, "lanes"), i, n, row) {
+        lanes.push_back(require_string(row, "id", "lane"));
+        for (const auto& to : parse_id_array(yyjson_obj_get(row, "successors"), lanes.back())) led_into.insert(to);
+    }
+    std::vector<std::pair<std::string, const Segment*>> entries;
+    for (const auto& id : lanes) if (!led_into.count(id)) entries.emplace_back(id, scenario.network.lane_segment(id));
+    for (const auto& [id, lane] : entries) {
+        for (const auto& [other_id, other] : entries) {
+            if (other == lane) continue;
+            const Span &a = lane->spans.front(), &b = other->spans.front();
+            const double dx = a.start[0] - b.start[0], dy = a.start[1] - b.start[1];
+            const auto width = scenario.network.lane_width(id);
+            if (!width || std::hypot(dx, dy) >= *width / 2 || std::abs(a.start[2] - b.start[2]) > 1.0 ||
+                a.direction[0] * b.direction[0] + a.direction[1] * b.direction[1] < 0.866) continue;
+            const Segment &shorter = lane->length <= other->length ? *lane : *other, &longer = &shorter == lane ? *other : *lane;
+            if (distance_to_path(end_of(shorter), longer) < *width / 2) continue;
+            scenario.entry_forks[id].emplace_back(other_id, dx * b.direction[0] + dy * b.direction[1]);
+        }
+    }
 }
 
 void add_parking_diverges(Scenario& scenario) {
@@ -2512,6 +2769,11 @@ void parse_parking(yyjson_val* root, Scenario& scenario) {
             throw std::runtime_error("Invalid initial parking: " + request.id);
         }
         request.profile = *profile;
+        // A parked row's variant is read only with the block: before it, the row's variant was not read at all.
+        if (auto* variant = yyjson_obj_get(row,"variant"); scenario.vehicle_variants.present && variant && !yyjson_is_null(variant)) {
+            const auto id = require_string(row,"variant","parked vehicle " + request.id);
+            if (scenario.vehicle_variants.apply(id, request.profile, "parked vehicle " + request.id)) scenario.body_variants[request.id] = id;
+        }
         scenario.initial_parking[index].push_back({
             parking_departure(scenario,request,index,require_string(row,"exit_end_lane_id",request.id)),release});
     }
@@ -2568,6 +2830,9 @@ void parse_arrivals(yyjson_val* root, Scenario& scenario) {
             throw std::runtime_error("Duplicate arrival ID: " + req.id);
         }
         req.type = require_string(row, "type", "arrival " + req.id);
+        if (auto* variant = yyjson_obj_get(row, "variant"); variant && !yyjson_is_null(variant)) {
+            scenario.body_variants[req.id] = require_string(row, "variant", "arrival " + req.id);
+        }
         if (auto* role = yyjson_obj_get(row, "response_role"); role && !yyjson_is_null(role)) {
             req.response_role = require_string(row, "response_role", req.id);
             if (!valid_response_role(req.response_role)) throw std::runtime_error("Invalid response role: " + req.id);
@@ -2581,6 +2846,9 @@ void parse_arrivals(yyjson_val* root, Scenario& scenario) {
             throw std::runtime_error("Unsupported corridor vehicle type: " + req.type);
         }
         req.profile = *profile;
+        if (const auto given = scenario.body_variants.find(req.id); given != scenario.body_variants.end()) {
+            scenario.vehicle_variants.apply(given->second, req.profile, "arrival " + req.id);
+        }
         if (scenario.behaviour_set) scenario.behaviour_set->apply(req.profile, req.id, req.type, scenario.dt);  // v0.9 T10; an explicit profile below wins
         if (auto* over = yyjson_obj_get(row, "profile"); over && !yyjson_is_null(over)) apply_profile_override(over, req, scenario);
 
@@ -3223,13 +3491,18 @@ Scenario load_scenario(const std::string& path_or_dir) {
         stop.type = require_string(roadside, "type", stop.id);
         stop.kind = require_string(roadside, "kind", stop.id);
         const auto lane = require_string(roadside, "lane_id", stop.id);
-        const auto profile = find_corridor_profile(stop.type);
+        const auto base = find_corridor_profile(stop.type);
         const auto width = scenario.network.lane_width(lane);
-        if (!roadside_ids.insert(stop.id).second || !profile || !width ||
+        if (!roadside_ids.insert(stop.id).second || !base || !width ||
             (stop.kind != "curb-parking" && stop.kind != "illegal-stop" && stop.kind != "obstruction")) {
             throw std::runtime_error("Invalid roadside stop: " + stop.id);
         }
-        stop.profile = *profile;
+        stop.profile = *base;
+        if (auto* variant = yyjson_obj_get(roadside, "variant"); scenario.vehicle_variants.present && variant && !yyjson_is_null(variant)) {
+            const auto id = require_string(roadside, "variant", "roadside stop " + stop.id);
+            if (scenario.vehicle_variants.apply(id, stop.profile, "roadside stop " + stop.id)) scenario.body_variants[stop.id] = id;
+        }
+        const auto* profile = &stop.profile;
         const auto route = scenario.network.build_route({lane});
         const double station = require_finite_num(roadside, "s_m", stop.id);
         stop.lateral_offset = require_finite_num(roadside, "lateral_offset_m", stop.id);
@@ -3296,7 +3569,22 @@ Scenario load_scenario(const std::string& path_or_dir) {
             }
         }
     }
+    add_entry_forks(scenario);
+    if (yyjson_val* block = yyjson_obj_get(yyjson_obj_get(yyjson_doc_get_root(scenario.manifest_doc.get()), "closed_loop"), "abreast_turn");
+        block && !yyjson_is_null(block)) {
+        yyjson_val* value = yyjson_obj_get(block, "clearance_m");
+        if (!yyjson_is_num(value) || yyjson_get_num(value) < 0) throw std::runtime_error("closed_loop.abreast_turn.clearance_m must be a length");
+        scenario.abreast_clearance_m = yyjson_get_num(value);
+        if (yyjson_val* model = yyjson_obj_get(block, "model"); model && !yyjson_is_null(model)) {
+            scenario.abreast_turning_yields = yyjson_equals_str(model, "turning-yields-to-straight-v1");
+            scenario.abreast_swept = yyjson_equals_str(model, "behind-yields-swept-v1");
+            if (!scenario.abreast_turning_yields && !scenario.abreast_swept) throw std::runtime_error("Unknown closed_loop.abreast_turn.model");
+        }
+    }
     apply_moto_lateral(scenario);  // v10 T1: closed_loop.motorcycle_lateral; derives zones only with static motorcycle demand or mode "on"
+    if (scenario.follow_in_junction) {
+        for (const auto& request : scenario.requests) scenario.follow_lengths.emplace(request.id, request.profile.length_m);
+    }
     return scenario;
 }
 

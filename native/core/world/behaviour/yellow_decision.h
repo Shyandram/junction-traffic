@@ -7,6 +7,7 @@
 #include <string>
 #include <string_view>
 #include <unordered_map>
+#include <unordered_set>
 #include <vector>
 
 struct yyjson_val;
@@ -43,6 +44,13 @@ namespace junction::world::behaviour {
 //      A vehicle that goes is committed to the movement: neither the stop-line setback nor the ordinary signal gate holds it until its front crosses
 //      the line, even if the light has turned red meanwhile (D24 "維持到越線"); every other gate keeps working. When it crosses, a
 //      yellow_commit_crossed event records the light of the step that carried it over.
+//
+// { "model": "cannot-stop-goes-v1" } (no other field) is rule R25 of the research core (corridor-world.mjs yellowGoes; user approved for this core
+// 2026-12-23): no draw and no choice. While the light is yellow, a vehicle that cannot stop at capability before the line goes through, without an
+// overrun; one that can stop stops. Judged again every step in gate_ahead at the vehicle's real front (and at the target path's while it changes lanes), so
+// nothing carries over into red. observe() only writes the yellow_decision event (pass, not_stoppable), once per vehicle, movement and yellow.
+// Part of the same rule (user approved 2026-12-23): a driver who must give way also waits for a priority vehicle that is going through its yellow
+// because it cannot stop (plan_yield_approaches). The JS engine does not do this.
 // The yellow decision runs in gate_ahead's signal branch (through the commit), so can_batch keeps such scenarios on the scalar path.
 struct YellowDistribution {
     double mean_s = 0;
@@ -57,12 +65,16 @@ public:
     // The critical time (s) of vehicle `id` of class `type`. Pure: a function of the five hash fields only.
     double critical_time(std::string_view id, std::string_view type) const;
 
+    bool cannot_stop_goes = false;  // model cannot-stop-goes-v1; the fields below are then unused
     std::int64_t seed = 0;
     std::string provenance;
     bool emit_stops = false;
     YellowDistribution all;
     std::map<std::string, YellowDistribution> by_type;
 };
+
+// R25: whether a vehicle at `speed`, `distance` before the line, cannot stop at capability (canStopBefore of corridor-longitudinal.mjs, reaction 0).
+bool cannot_stop(double distance, double speed, double capability, double dt) noexcept;
 
 // The run state: the committed vehicles and the last signal states seen. Owned by the World (copied with it); reset() on every reset.
 class YellowState {
@@ -84,6 +96,7 @@ private:
         std::string group_id;
     };
     std::unordered_map<std::string, Commit> commits_;
+    std::unordered_set<std::string> went_;  // cannot-stop-goes: "vehicle\nmovement" whose event is written in this yellow
     std::unordered_map<std::string, std::string> previous_;  // signal group -> state of the previous observation
 };
 

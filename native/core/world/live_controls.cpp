@@ -17,7 +17,7 @@ namespace {
 
 constexpr const char* kVersion = "v08-live-1";
 const std::set<std::string> kTypes = {"car", "motorcycle", "heavy_vehicle"};
-const std::set<std::string> kSignalStates = {"red", "yellow", "green", "off"};
+const std::set<std::string> kSignalStates = {"red", "red_yellow", "yellow", "green", "off"};
 
 std::string str(yyjson_val* v) { return std::string(yyjson_get_str(v), yyjson_get_len(v)); }
 
@@ -197,7 +197,7 @@ std::vector<LiveControl> parse_live_controls(yyjson_val* rows) {
                     if (!yyjson_is_arr(step) || yyjson_arr_size(step) != 2 || !yyjson_is_str(yyjson_arr_get(step, 0))) fail(where, "a cycle step is [state, seconds]");
                     const std::string state = str(yyjson_arr_get(step, 0));
                     const double seconds = number(yyjson_arr_get(step, 1), where + ".cycle");
-                    if (!kSignalStates.count(state) || !(seconds > 0)) fail(where, "a cycle step needs red, yellow, green or off and a positive length");
+                    if (!kSignalStates.count(state) || !(seconds > 0)) fail(where, "a cycle step needs red, red_yellow, yellow, green or off and a positive length");
                     program.cycle.emplace_back(state, seconds);
                 }
                 control.programs.emplace(str(gk), std::move(program));
@@ -221,6 +221,12 @@ std::vector<LiveControl> parse_live_controls(yyjson_val* rows) {
                 for (const auto& type : list) if (!kTypes.count(type)) fail(where, "unknown vehicle type " + type);
                 control.types.emplace(str(tk), std::move(list));
             }
+        } else if (kind == "lane_closures") {
+            control.kind = LiveControl::Kind::LaneClosures;
+            allowed.insert({"close", "open"});
+            if (auto* v = yyjson_obj_get(row, "close")) control.close = id_list(v, where + ".close");
+            if (auto* v = yyjson_obj_get(row, "open")) control.open = id_list(v, where + ".open");
+            if (control.close.empty() && control.open.empty()) fail(where, "close or open must name a lane");
         } else if (kind == "clear_traffic") {
             control.kind = LiveControl::Kind::ClearTraffic;
         } else {
@@ -388,7 +394,7 @@ void LiveControls::apply(World& world, int64_t tick, const std::vector<LiveContr
         live.weights = scenario.live.weights;
     }
     bool arrivals = false;
-    static const char* const kNames[] = {"demand", "weather", "signals", "speed_limits", "lane_types", "clear_traffic"};
+    static const char* const kNames[] = {"demand", "weather", "signals", "speed_limits", "lane_types", "clear_traffic", "lane_closures"};
     for (const auto& control : controls) {
         WorldEvent noted;  // one event per applied control, so a log shows each ran exactly once
         noted.type = "live_control";
@@ -431,6 +437,27 @@ void LiveControls::apply(World& world, int64_t tick, const std::vector<LiveContr
             live.templates.clear();
             arrivals = true;
             break;
+        case LiveControl::Kind::LaneClosures: {
+            // The step that produces frame `tick` reads closures with `from <= tick - 1 < until` (world.cpp).
+            auto& rows = scenario.lane_closures;
+            const auto active = [&](const std::string& lane) {
+                return std::any_of(rows.begin(), rows.end(), [&](const LaneClosure& r) { return r.lane == lane && r.tick < tick && tick - 1 < r.until_tick; });
+            };
+            for (const auto& lane : control.open) {
+                if (!active(lane)) throw std::runtime_error("controls.lane_closures: lane is not closed " + lane);
+                for (auto& row : rows) if (row.lane == lane && row.until_tick > tick - 1) row.until_tick = tick - 1;
+            }
+            for (const auto& lane : control.close) {
+                if (!scenario.network.has_lane(lane)) throw std::runtime_error("controls.lane_closures: unknown lane " + lane);
+                if (active(lane)) throw std::runtime_error("controls.lane_closures: lane is already closed " + lane);
+                LaneClosure closure;
+                closure.lane = lane;
+                closure.tick = tick - 1;
+                closure.until_tick = scenario.duration_ticks + 1;
+                rows.push_back(std::move(closure));
+            }
+            break;
+        }
         case LiveControl::Kind::ClearTraffic: {
             std::unordered_set<std::string> owned;
             for (const auto& actor : world.physics_actors_) owned.insert(actor.id);

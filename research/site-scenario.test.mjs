@@ -22,8 +22,12 @@ import { readReplayFrames } from "./view-replay.mjs";
 
 const cli = "research/site-scenario-cli.mjs";
 const cases = [
-  { fixture: "place-a05", coords: "25.006206,121.312167", ways: [1275651455, 1249865153, 1286204067], classes: ["road"], sourceRecord: true },
-  { fixture: "place-a05-walk", coords: "25.006206,121.312167", ways: [], classes: ["road"], sourceRecord: true,
+  // The unrouted case takes the longest route. Since the signal nodes of the A05 junction are one junction (2026-12-23) the way through
+  // it is a little shorter, and the flyover of 春日路 is the longest (316.1 m; through the junction it was 317.4 m).
+  // Ways and class order of the default routes of A05 and Chicago changed 2026-12-24: lane ends moved back before the
+  // crossings (site-crossings.mjs), and the default route is the one whose lanes come nearest the chosen point.
+  { fixture: "place-a05", coords: "25.006206,121.312167", ways: [585342607, 585342608, 1383215139], classes: ["bridge", "road"], sourceRecord: true },
+  { fixture: "place-a05-walk", coords: "25.006206,121.312167", ways: [], classes: ["bridge", "road"], sourceRecord: true,
     walking: ["osm-walk:1217041440:1:boundary:0", "osm-walk:9282349852"] },
   { fixture: "place-a05-walk", coords: "25.006206,121.312167", ways: [1292032199], classes: ["road"], sourceRecord: true,
     walking: ["osm-walk:11449390620", "osm-walk:11436955277"], walkCrossing: 953898188,
@@ -36,9 +40,13 @@ const cases = [
     route: ["osm:17513383:0:0:forward:0", "osm:3241842:0:0:forward:0"] },
   { fixture: "place-london-bloomsbury", coords: "51.5241,-0.1285", ways: [237413929, 306452416],
     classes: ["road"], sourceRecord: true, drivingSide: "left", halfSize: 90, speedMps: 8.9408, viaRelation: 3958081 },
+  // Way 40286227, not 1043311799: all three lanes of Hammersmith Bridge Road now continue lane by lane through the merged
+  // junction (two of them ended there), and the route from the third one scores highest.
+  // And 1043311799 (King Street) again since the roads' bends are rounded (site-geometry.mjs smoothBends): the default route
+  // is the best scored one, and the score reads the lanes' shapes (the scores of the two were not compared).
   { fixture: "place-london-hammersmith", coords: "51.4927889,-0.2248026", ways: [40286225, 1043311799],
     classes: ["road"], sourceRecord: true, drivingSide: "left", halfSize: 80, speedMps: 8.9408, turnLanes: true },
-  { fixture: "place-chicago-pilsen", coords: "41.8560622,-87.6612638", ways: [24102441],
+  { fixture: "place-chicago-pilsen", coords: "41.8560622,-87.6612638", ways: [56393514],
     classes: ["road"], sourceRecord: true, halfSize: 65, allWayNode: 261148970 },
   { fixture: "place-oxford-the-plain", coords: "51.7500,-1.2440", ways: [2898389, 1365811034, 89477744],
     classes: ["road"], sourceRecord: true, drivingSide: "left", halfSize: 100, speedMps: 8.9408,
@@ -362,14 +370,25 @@ for (const { fixture, coords, ways, classes, sourceRecord, drivingSide, halfSize
       const circulating = movements.get(ringControl.priority_movement_ids[0]);
       assert.equal(entering.outgoing_lane_id, circulating.outgoing_lane_id);
       const build = compileRoutes(scene.map);
+      // As far short of the end of an approach as asked, or as far as the lane lets a whole car stand: a roundabout's approaches can be short.
+      const carLength = corridorVehicleFootprint("car").length_m;
+      const room = (move, distance) => Math.min(distance, build([move.incoming_lane_id]).length - carLength);
+      // the same distance for both, so that with no rule they reach the join together
+      const short = Math.min(room(entering, 2.5), room(circulating, 2.5));
       const arrivals = [["entering", entering], ["circulating", circulating]].map(([id, move]) => ({
         id, tick: 1, type: "car", start_lane_id: move.incoming_lane_id, end_lane_id: route[1],
-        entry_front_s_m: build([move.incoming_lane_id]).length - 2.5, entry_speed_mps: 6, desired_mps: 6,
+        entry_front_s_m: build([move.incoming_lane_id]).length - short, entry_speed_mps: 6, desired_mps: 6,
       }));
       const movementIds = new Set([entering.id, circulating.id]);
+      // The two end in one lane and are declared conflicting. Without the ring rule neither is a controlled movement any more, so
+      // the replays without it take that declaration away too.
+      assert(entering.conflict_movement_ids?.includes(circulating.id) && circulating.conflict_movement_ids?.includes(entering.id));
+      const unpaired = scene.map.movements.map(row => !movementIds.has(row.id) || !row.conflict_movement_ids ? row :
+        { ...row, conflict_movement_ids: row.conflict_movement_ids.filter(id => !movementIds.has(id)) });
       function replayPair(yieldRules, requests = arrivals, behaviour) {
         const world = new CorridorWorld();
-        const replayed = { ...scene, arrivals: requests, map: { ...scene.map, yield_rules: yieldRules } };
+        const replayed = { ...scene, arrivals: requests, map: { ...scene.map, yield_rules: yieldRules,
+          ...(!yieldRules.includes(ringControl) && { movements: unpaired }) } };
         if (behaviour) replayed.manifest = { ...scene.manifest, closed_loop: { ...scene.manifest.closed_loop, behaviour_legacy: behaviour } };
         world.reset(replayed);
         const passes = new Map();
@@ -431,8 +450,12 @@ for (const { fixture, coords, ways, classes, sourceRecord, drivingSide, halfSize
       // The ring cars stand 10 m (ring-left) and 5 m (ring-right) before the seam, the entering car 6 m, at the same 5 m/s; every assertion below is unchanged.
       const upstream_m = { entry: 6, "ring-left": 10, "ring-right": 5 };
       const traffic = [["entry", movements.get(narrowing.movement_id)], ["ring-left", priority[0]], ["ring-right", priority[1]]]
-        .map(([id, move]) => ({ id, tick: 1, type: "car", start_lane_id: move.incoming_lane_id, end_lane_id: route[1],
-          entry_front_s_m: build([move.incoming_lane_id]).length - upstream_m[id], entry_speed_mps: 5, desired_mps: 5 }));
+        .map(([id, move]) => {
+          // on a lane too short for that, nearer the seam and slow enough to still stop before it at 4 m/s^2
+          const before = room(move, upstream_m[id]), speed = before < upstream_m[id] ? Math.min(5, Math.floor(Math.sqrt(8 * before))) : 5;
+          return { id, tick: 1, type: "car", start_lane_id: move.incoming_lane_id, end_lane_id: route[1],
+            entry_front_s_m: build([move.incoming_lane_id]).length - before, entry_speed_mps: speed, desired_mps: speed };
+        });
       const world = new CorridorWorld();
       world.reset({ ...scene, arrivals: traffic });
       const joins = [];
@@ -453,8 +476,9 @@ for (const { fixture, coords, ways, classes, sourceRecord, drivingSide, halfSize
     assert.equal(scene.map.import_metadata.field_controls_verified, false);
     if (fixture === "place-a05") assert(info.diagnostics.some(row => row.code === "traffic_signals_without_timing"));
     if (fixture === "place-bridge-tunnel") {
-      assert.equal(info.diagnostics.some(row => row.code === "estimated_vertical_profile" && row.way_id === 395300460),
-        !verticalProfile);
+      // The place's own record (place-heights.test.mjs), unless another is given.
+      assert(!info.diagnostics.some(row => row.code === "estimated_vertical_profile"));
+      assert.equal(info.vertical_profiles.of_place, verticalProfile ? undefined : true);
       const bridges = scene.map.lanes.filter(lane => lane.source_way_id === 395300460);
       const underpass = scene.map.lanes.find(lane => lane.source_way_id === 1026971790);
       assert(bridges.length > 0 && underpass);
@@ -743,7 +767,9 @@ test("imports an OSM refuge and holds a walker there until the second roadway is
   const encoded = () => Buffer.from(JSON.stringify(overlap));
   const atGrade = planSiteScenario(encoded(), area);
   assert(atGrade.diagnostics.some(row => row.code === "osm_pedestrian_refuge_in_motor_envelope" && row.way_id === 92));
-  extraRoad.tags.bridge = "yes";
+  // The layer says the bridge is above the path: an untagged one over nothing but a path is at street level
+  // (research/site-road-heights.mjs).
+  Object.assign(extraRoad.tags, { bridge: "yes", layer: "1" });
   const separated = planSiteScenario(encoded(), area, settings);
   assert.deepEqual(separated.walking.link_ids, plan.walking.link_ids.filter(id => id !== "osm-walk:92:1:forward"));
 });
@@ -846,4 +872,77 @@ test("A05 divided zebra clears both carriageways in one coordinated pedestrian p
   const duplicate = run(coords, [...input, "--walk-signal", "953106036:31365445,13084074740,31365445"]);
   assert.notEqual(duplicate.status, 0);
   assert.match(duplicate.stderr, /Invalid signal controller list/);
+});
+
+// Sources of the numbers: studio/js/country-coarse.js SIGNAL_TIMING.
+test("imported signals carry each country's amber, all-red, red with amber and walk clearance, with greens unchanged", async () => {
+  // walkIn / walkOut: ticks of red on both sides between traffic and a walk, and between a walk and traffic.
+  const taiwan = { redYellow: 0, allRed: 10, yellow: 30, tail: 0, walkIn: 10, walkOut: 0 };
+  // Britain: at least 5 s intergreen to a crossing (TSM ch. 6, 6.6.7 with table 6-1), so 2 s of red after the 3 s amber;
+  // 1 s all-red after the black-out before red with amber (table 11-1).
+  const britain = { redYellow: 20, allRed: 0, yellow: 30, tail: 30, walkIn: 20, walkOut: 10 };
+  const usa = { redYellow: 0, allRed: 10, tail: 0, walkIn: 10, walkOut: 0 };
+  // The synthetic refuge site has walk and crossing-road signals; moving its origin gives it each country's timing.
+  const crossings = { file: "site-refuge-synthetic.json", coords: "0,0", half: 100,
+    settings: { walkCrossings: [91], walkSignals: new Map([[93, 5]]) }, walks: true };
+  const cases = [
+    { file: "place-a05/osm.json", coords: "25.006206,121.312167", ...taiwan },
+    { file: "place-london-hammersmith/osm.json", coords: "51.4927889,-0.2248026", settings: { drivingSide: "left" }, ...britain },
+    // Centred on the mapped signals 200 m north of the place: the place itself has none, and none is invented there.
+    { file: "place-chicago-pilsen/osm.json", coords: "41.8578200,-87.6612638", ...usa },
+    { file: "place-a05-walk/osm.json", coords: "25.006206,121.312167", half: 150,
+      settings: { walkSignals: new Map([[953095691, 6936369387]]) }, walks: true, ...taiwan },
+    { file: "place-a05-walk/osm.json", coords: "25.006206,121.312167", half: 150,
+      settings: { walkSignals: new Map([[953106036, [31365445, 13084074740]]]) }, walks: true, ...taiwan },
+    { ...crossings, origin: { lat: 25, lon: 121.3 }, ...taiwan },
+    { ...crossings, origin: { lat: 51.5, lon: -0.2 }, ...britain },
+    { ...crossings, origin: { lat: 41.85, lon: -87.66 }, ...usa },
+  ];
+  for (const row of cases) {
+    const bytes = await readFile(new URL(`./fixtures/${row.file}`, import.meta.url));
+    const plan = planSiteScenario(bytes, selectSite(row.coords, row.half ?? 80).area, row.settings ?? {});
+    if (row.origin) plan.map.import_metadata.area.origin = { ...plan.map.import_metadata.area.origin, ...row.origin };
+    const label = `${row.file} ${row.origin?.lat ?? ""}`;
+    const scene = createApproximateSiteScenario(plan);
+    const cycles = scene.signalCycles;
+    assert.equal(cycles.format, "red-green-cycle-v2", label);
+    const walkIds = new Set(scene.map.signal_groups.filter(group => group.crossing_role === "pedestrian").map(group => group.id));
+    const roadIds = new Set(scene.map.signal_groups.filter(group => group.crossing_role === "motor").map(group => group.id));
+    if (row.walks) assert(walkIds.size > 0 && roadIds.size > 0, `${label}: walk and crossing-road groups`);
+    for (const group of cycles.groups) {
+      const walk = walkIds.has(group.signal_group_id);
+      assert.equal(group.walk_clearance_ticks !== undefined, walk, group.signal_group_id);
+      if (walk) { assert.equal(group.green_until_tick - group.green_from_tick, 70); continue; }
+      if (!roadIds.has(group.signal_group_id)) assert.equal(group.green_until_tick - group.green_from_tick, 180);
+      if (row.yellow) assert.equal(group.yellow_ticks, row.yellow, group.signal_group_id);
+      else assert(group.yellow_ticks >= 30 && group.yellow_ticks <= 60, `${group.yellow_ticks}`);
+      assert.equal(group.red_yellow_ticks ?? 0, row.redYellow);
+    }
+    // Over two cycles of each controller (so the wrap too), two groups with different greens are never both off red, and each change
+    // leaves the country's all-red (between vehicle groups nothing for Britain: amber then red with amber fill its 5 s).
+    for (const same of Map.groupBy(cycles.groups, group => `${group.cycle_ticks} ${group.source}`).values()) {
+      const length = same[0].cycle_ticks;
+      const rows = expandSignalCycles({ format: cycles.format, groups: same }, 2 * length);
+      const states = new Map(same.map(group => [group.signal_group_id, []]));
+      for (const r of rows) for (let tick = r.tick; tick < r.until_tick; tick++) states.get(r.signal_group_id)[tick] = r.state;
+      for (const a of same) for (const b of same) {
+        if (a.green_from_tick < b.green_until_tick && b.green_from_tick < a.green_until_tick) continue;
+        const gap = walkIds.has(a.signal_group_id) ? row.walkOut : walkIds.has(b.signal_group_id) ? row.walkIn
+          : row.redYellow ? 0 : row.allRed;
+        for (let tick = 0; tick <= 2 * length; tick++) {
+          if (states.get(b.signal_group_id)[tick] === "red") continue;
+          for (let back = 0; back <= gap && tick - back >= 0; back++) assert.equal(states.get(a.signal_group_id)[tick - back], "red",
+            `${label} ${a.signal_group_id} at ${tick - back} while ${b.signal_group_id} is not red at ${tick}`);
+        }
+      }
+      // A crossing road's green still outlasts the junction's last one.
+      const junctionLast = Math.max(0, ...same.filter(g => !walkIds.has(g.signal_group_id) && !roadIds.has(g.signal_group_id))
+        .map(g => g.green_until_tick));
+      for (const road of same.filter(g => roadIds.has(g.signal_group_id))) assert(road.green_until_tick >= junctionLast + 30, label);
+      for (const walk of same.filter(g => walkIds.has(g.signal_group_id))) {
+        const after = walk.cycle_ticks - walk.green_until_tick - walk.walk_clearance_ticks;
+        assert(after >= row.tail, `${label}: ${after} after the clearance`);
+      }
+    }
+  }
 });

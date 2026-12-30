@@ -1,0 +1,27 @@
+{
+  "id": "place-chicago-pilsen-surroundings",
+  "use": "Studio drawing; the importer reads footways, crossings and buildings from it only when pedestrians are on",
+  "source": {
+    "url": "https://overpass-api.de/api/interpreter",
+    "method": "POST",
+    "query": "[out:json][timeout:90][bbox:41.854266,-87.663676,41.857859,-87.658852];(way[\"building\"];way[\"building:part\"];way[\"landuse\"];way[\"natural\"];way[\"leisure\"];way[\"water\"];way[\"waterway\"];way[\"railway\"];way[\"barrier\"];way[\"amenity\"];way[\"man_made\"];way[\"highway\"];way[\"area:highway\"];relation[\"building\"];relation[\"building:part\"];relation[\"landuse\"];relation[\"natural\"];relation[\"leisure\"];relation[\"water\"];relation[\"waterway\"];relation[\"amenity\"];node[\"natural\"];node[\"highway\"];node[\"amenity\"];node[\"barrier\"];node[\"emergency\"];node[\"traffic_sign\"];node[\"advertising\"];node[\"man_made\"];node[\"public_transport\"];node[\"railway\"];node[\"historic\"];);(._;>;);out body;",
+    "downloaded_at": "2026-12-23T07:03:33Z",
+    "raw_sha256": "8e737858fae2ba5a1ba6bdc8650b3bee567d7aa2d9636a66f7f93044739e6f1e",
+    "attribution": "© OpenStreetMap contributors",
+    "license": "ODbL-1.0",
+    "license_url": "https://opendatacommons.org/licenses/odbl/1-0/",
+    "bounds": {
+      "minlat": 41.854266,
+      "minlon": -87.663676,
+      "maxlat": 41.857859,
+      "maxlon": -87.658852
+    }
+  },
+  "file": {
+    "path": "surroundings.json",
+    "sha256": "476be09ffb5205d32991bacdd701d51b858e2b3e3958c8f84c1f0873f502f176",
+    "elements": 4540,
+    "removed_tags": 31,
+    "note": "Contact tags (contact:*, email, phone, fax, mobile, website*, url, operator:website, opening_hours:url) removed from the fetched elements before commit: nothing draws them and they name businesses and people. raw_sha256 is of the response as fetched."
+  }
+}

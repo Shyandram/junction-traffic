@@ -12,6 +12,8 @@
 //   signals       { programs: { <group id>: { cycle: [[state, seconds]...], offset_s } } }  from this tick on, a repeating program
 //   speed_limits  { limits: { <lane id>: m/s } }
 //   lane_types    { types: { <lane id>: [vehicle type...] } }
+//   lane_closures { close: [<lane id>...], open: [<lane id>...] }  from this tick on; the core's ordinary scheduled closure, added or
+//                 ended while the run goes on (no arrival is redrawn and no new behaviour: the lane closes as a package closure would)
 //   clear_traffic {}  removes every vehicle on the road that traffic control still owns (wrecks and waiting arrivals stay)
 
 #include <cstdint>
@@ -63,7 +65,7 @@ struct LiveProgram {
 };
 
 struct LiveControl {
-    enum class Kind { Demand, Weather, Signals, SpeedLimits, LaneTypes, ClearTraffic };
+    enum class Kind { Demand, Weather, Signals, SpeedLimits, LaneTypes, ClearTraffic, LaneClosures };
     Kind kind = Kind::ClearTraffic;
     std::map<std::string, double> rates;
     std::map<std::string, double> weights;
@@ -71,6 +73,8 @@ struct LiveControl {
     std::map<std::string, LiveProgram> programs;
     std::map<std::string, double> limits;
     std::map<std::string, std::vector<std::string>> types;
+    std::vector<std::string> close;  // lane_closures
+    std::vector<std::string> open;
 };
 
 // Throws std::runtime_error "controls: ..." for anything but an array of well-formed rows.
@@ -97,7 +101,7 @@ struct LiveState {
 };
 
 // Invariant (v0.8): `apply` edits the loaded Scenario in place, through the World's `const Scenario*`. The Scenario fields it touches are
-// signal_intervals, weather.periods and has_weather, posted_limits, and the lane allowed types inside `network`; `requests` is never
+// signal_intervals, weather.periods and has_weather, posted_limits, lane_closures, and the lane allowed types inside `network`; `requests` is never
 // touched (queued arrivals point into it). This is defined behaviour only because the object was created non-const: stream_world_jsonl
 // takes `Scenario&`, so a const scenario cannot reach a controls-carrying stream. Forks share the Scenario by pointer, so they must never
 // run `apply`: World::step applies and clears `controls` first, verify_merge_plan clears them again, and apply refuses on a lookahead fork.

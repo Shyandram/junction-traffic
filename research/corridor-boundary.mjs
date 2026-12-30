@@ -9,10 +9,10 @@ export const SYNCHRONOUS_ACTION_FIELDS = Object.freeze([
   "lane_change_requests", "vehicle_failures", "vehicle_repairs", "emergency_signals", "pedestrian_arrivals", "pedestrian_incident_arrivals",
 ]);
 const inputFields = new Set(SYNCHRONOUS_ACTION_FIELDS);
-const arrivalFields = new Set(["id", "type", "tick", "original_request_tick", "start_lane_id", "end_lane_id", "route_lane_ids",
+const arrivalFields = new Set(["id", "type", "variant", "tick", "original_request_tick", "start_lane_id", "end_lane_id", "route_lane_ids",
   "desired_mps", "entry_front_s_m", "entry_speed_mps", "entry_lateral_offset_m", "length_m", "width_m", "height_m",
   "response_role", "response_to", "missed_exit_end_lane_id", "red_entry", "transit_stop_ids"]);
-const signalStates = new Set(["red", "yellow", "green", PERMISSIVE_GREEN, "unknown"]);
+const signalStates = new Set(["red", "red_yellow", "yellow", "green", PERMISSIVE_GREEN, "unknown"]);
 
 export function validateBoundaryArrivals(arrivals) {
   requireValid(Array.isArray(arrivals) && Array.from(arrivals).every(row => isRecord(row) &&

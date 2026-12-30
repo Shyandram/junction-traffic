@@ -23,7 +23,7 @@ void integrate_suspension(double& angle, double& rate, double moment, double sti
 
 }  // namespace
 
-void integrate_vehicle_body(double* state) noexcept {
+void integrate_vehicle_body(double* state, bool use_planar_speed) noexcept {
     double u = state[U], v = state[V];
     double& yaw_rate = state[YawRate];
     const double step = state[Step];
@@ -40,7 +40,8 @@ void integrate_vehicle_body(double* state) noexcept {
         dr = 0.0;
     }
 
-    const double blend = std::max(0.0, 1.0 - std::abs(u) / state[BlendSpeed]);
+    const double speed = use_planar_speed ? std::hypot(u, v) : std::abs(u);
+    const double blend = state[BlendSpeed] > 0 ? std::max(0.0, 1.0 - speed / state[BlendSpeed]) : 0;
     const double yaw_kinematic = u * state[TanSteer] / state[Wheelbase];
     const double u_next = u + du * step;
     const bool crossed_zero = u != 0.0 && (u_next == 0.0 || std::signbit(u_next) != std::signbit(u) || std::isnan(u_next));

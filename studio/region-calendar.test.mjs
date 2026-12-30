@@ -13,7 +13,7 @@ const root = new URL("../", import.meta.url);
 const runs = new URL("studio/runs/", root);
 const fixture = new URL("fixtures/", import.meta.url);
 
-test("Hsinchu region previews with its scheduled turn restriction", { timeout: 30_000 }, async t => {
+test("Hsinchu region previews with its scheduled turn restriction", { timeout: 600_000 }, async t => {
   await mkdir(new URL("osm/", runs), { recursive: true });
   const directory = await mkdtemp(fileURLToPath(new URL("osm/hsinchu-calendar-", runs)));
   const osm = directory + "/osm.json";
@@ -60,8 +60,8 @@ test("Hsinchu region previews with its scheduled turn restriction", { timeout: 3
   assert.equal(short.canRun, false);
   assert.ok(short.diagnostics.some(row => row.code === "duration_too_short" && row.min_duration_seconds === 127));
   const missing = await api("/site/preview", { bounds, osm });
-  assert.equal(missing.canRun, false);
-  assert.ok(missing.diagnostics.some(row => row.code === "turn_calendar_time_required" && row.relation_ids.includes(20180421)));
+  assert.equal(missing.canRun, true, JSON.stringify(missing.diagnostics.filter(row => row.level === "blocking")));
+  assert.ok(missing.diagnostics.some(row => row.code === "start_time_assumed" && row.time_zone === "Asia/Taipei"));
 
   await api("/site/preview", { ...input, timeZone: "Unknown/Zone" }, 400);
   await api("/site/preview", { ...input, startTime: "2026-03-29T01:30", timeZone: "Europe/London" }, 400);

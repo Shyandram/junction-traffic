@@ -163,10 +163,12 @@ test("MZ-2: the shadow is a pure function of the frozen snapshot: input order, r
 
 // K9 (spec 17): the shadow must track the solver exactly. With the world's own processing order (Gauss-Seidel) and the realised state, ONE shadow step reproduces every
 // realised step of the plant exactly, for every body, in every scene of these families and both orders.
+// Since F2 round 7 5a (e39e452, corner car-following) the engine takes a planar clearance the shadow does not compute: it is given the engine's own witness for the
+// step, as the containment measurement is (corridor-merge-containment.mjs). The test was not updated with that rule and failed from then on.
 test("MZ-2: K9 fidelity: one Gauss-Seidel shadow step from the realised state reproduces the engine's step exactly (corpus plays, both orders)", () => {
   const scenes = corpusScenes().filter(row => ["af3", "probe5", "many", "c-on2", "r7-three"].includes(row.family));
   const k = constants();
-  let steps = 0;
+  let steps = 0, witnessed = 0;
   for (const row of scenes) {
     const members = [];
     for (const member of oracleMembers(row, "A")) { members.push(member); if (members.length === 2) break; } // the generator is huge for "many": never spread it
@@ -176,7 +178,9 @@ test("MZ-2: K9 fidelity: one Gauss-Seidel shadow step from the realised state re
         const now = run.trace[t], then = run.trace[t + 1];
         const caps = id => Math.min(now.sceneCaps.get(id) ?? Infinity, now.controlCaps.get(id) ?? Infinity);
         const bodies = now.order.map(id => ({ id, route: run.routes.get(id), ...now.bodies.get(id), ...k, cruise: 10, cap: caps(id) }));
-        const step = shadowRollout({ dt: DT, headway: 1, bodies }, { K: 1, order: now.order });
+        const cornerWitness = new Map([...(now.corner ?? [])].map(([id, witness]) => [id, [witness]]));
+        witnessed += cornerWitness.size;
+        const step = shadowRollout({ dt: DT, headway: 1, bodies }, { K: 1, order: now.order, cornerWitness });
         for (const id of now.order) {
           const realised = then.bodies.get(id), predicted = step.position.get(id)[1];
           if (!realised) assert.ok(Number.isNaN(predicted), `${row.id} t=${t} ${id} despawned`);
@@ -190,6 +194,7 @@ test("MZ-2: K9 fidelity: one Gauss-Seidel shadow step from the realised state re
     }
   }
   assert.ok(steps > 10000, `${steps} body-steps`);
+  assert.ok(witnessed < steps / 10, `${witnessed} of ${steps} body-steps took the engine's witness`); // the law itself stays under test
 });
 
 test("MZ-2: leader monotonicity of the solver (rev-4 point), measured: monotone in spacing; in leader speed except behind a leader at EXACT rest (the rest snap); a static (in-step) row is not conservative against the moving row", () => {

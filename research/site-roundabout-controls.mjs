@@ -1,4 +1,6 @@
-export function compileSiteRoundaboutControls(records, lanes, signs, diagnose) {
+// outerYields (the setting ringDropOuterYields, approved 2026-12-26: the driving side; absent when it is off): where two ring lanes become one,
+// the outer one gives way to the inner one, the direction of the signed rule for two entry lanes (roundabout_entry, inside lane first).
+export function compileSiteRoundaboutControls(records, lanes, signs, diagnose, { outerYields } = {}) {
   const ring = new Map(lanes.filter(lane => lane.source_junction === "roundabout").map(lane => [lane.id, lane]));
   const stopNodes = new Set(signs.all_way_stops.map(group => group.source_osm_sign.node_id));
   const signedMovements = new Set(signs.yield_rules.map(row => row.movement_id));
@@ -31,6 +33,14 @@ export function compileSiteRoundaboutControls(records, lanes, signs, diagnose) {
     const conflicts = narrowing ? local : entering;
     for (const row of conflicts) {
       if (conflicts.length > 1) row.conflict_movement_ids = conflicts.filter(other => other !== row).map(other => other.id);
+    }
+    if (narrowing && outerYields) {
+      // inner is toward the ring's middle: the driver's left where one drives on the right, his right where on the left
+      const [p, q] = sources[0].centerline_m.slice(-2), [x, y] = sources[1].centerline_m.at(-1);
+      const secondIsLeft = (q[0] - p[0]) * (y - q[1]) - (q[1] - p[1]) * (x - q[0]) > 0;
+      const [inner, outer] = secondIsLeft === (outerYields === "right") ? [circulating[1], circulating[0]] : circulating;
+      yield_rules.push({ id: `osm-ring-drop-yield:${outer.id}`, movement_id: outer.id, priority_movement_ids: [inner.id],
+        min_gap_s: 3, priority_lookahead_m: 24, source_osm_ring_drop: { node_id: nodeId } });
     }
     for (const row of entering) {
       const ringSource = ring.get(priority.incoming_lane_id).source_way_id;

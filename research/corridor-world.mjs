@@ -61,7 +61,7 @@ import { compileDriverVisibility } from "./driver-visibility.mjs";
 import { createLaneNetwork, indexIds, isId, isRecord, requireValid } from "./road-map.mjs";
 import { compileRoutes, poseAt, routePartAt, visitRouteSections } from "./route-geometry.mjs";
 import { readJson, scenarioFile, validateManifest } from "./scene-input.mjs";
-import { expandSignalCycles, intervalAt, PERMISSIVE_GREEN } from "./signal-timeline.mjs";
+import { expandSignalCycles, intervalAt, isRed, PERMISSIVE_GREEN, ruleState } from "./signal-timeline.mjs";
 import { compileTurnCalendar } from "./site-turn-calendar.mjs";
 
 const MODEL = "lane-following-v1";
@@ -183,6 +183,8 @@ function followingModel(manifest, legacy) {
 function validateCorridorManifest(manifest, { useEnv = true } = {}) {
   validateManifest(manifest);
   requireValid(manifest.closed_loop?.model === MODEL, `Expected closed-loop model ${MODEL}`);
+  requireValid(manifest.closed_loop.vehicle_variants === undefined || manifest.closed_loop.vehicle_variants === null,
+    "closed_loop.vehicle_variants is read by the native core only");
   for (const key of LEGACY_KEY_MISSPELLINGS) {
     requireValid(!Object.hasOwn(manifest.closed_loop, key), `Unknown closed_loop key ${key}: the behaviour legacy flag is closed_loop.behaviour_legacy`);
   }
@@ -243,9 +245,11 @@ export async function loadCorridorScenario(manifestPath, { useEnvLegacy = true }
     optional(responsePath, "driver response configuration"),
     optional(emergencyPath, "emergency response configuration"),
   ]);
-  const signalCycles = signalIntervals?.format === "red-green-cycle-v1" ? signalIntervals : undefined;
+  const signalCycles = signalIntervals?.format?.startsWith("red-green-cycle-") ? signalIntervals : undefined;
   return { manifest, map, arrivals,
     signalIntervals: signalCycles ? expandSignalCycles(signalCycles, manifest.duration_ticks) : signalIntervals,
+    // v2 keeps the plan beside the rows: a walk group's clearance is only told apart from a vehicle amber there
+    ...(signalCycles?.format === "red-green-cycle-v2" && { signalCycles }),
     closures, parking, pedestrians, weather, range_sensors,
     ...(signalFaults !== undefined && { signalFaults }), ...(driver_visibility !== undefined && { driver_visibility }),
     ...(driver_response !== undefined && { driver_response }), ...(emergency_response !== undefined && { emergency_response }) };
@@ -314,7 +318,8 @@ function prepareScenario(arbitrated, options = {}) {
   const laneWidths = (boundary || map.transit_stops?.length) && new Map(map.lanes.map(lane => [lane.id, lane.width_m]));
   const destinationGroups = new Map((map.destination_groups ?? []).map(({ id, lane_ids }) => [id, { id, lanes: [...lane_ids] }]));
   const filtering = compileLaneFiltering(map);
-  const crossings = compileCorridorCrossings(map, scenario.pedestrians, manifest.duration_ticks);
+  const walkClearance = new Set(scenario.signalCycles?.groups?.filter(row => row.walk_clearance_ticks !== undefined).map(row => row.signal_group_id));
+  const crossings = compileCorridorCrossings(map, scenario.pedestrians, manifest.duration_ticks, walkClearance);
   // G27 1b C-MZ1 rev 5.1 D1: every route (and every object inside it) is registered as immutable, so the whole-world fork shares it instead of copying
   // it; a segment is a key of the occupancy maps, so the fork must keep its identity. Registration changes no value and no frame.
   const forkStatics = new WeakSet();
@@ -1134,12 +1139,12 @@ function controlFor(permit, agent, motion) {
 
 function allowsRedEntry(agent, movementId, tick, state) {
   const entry = agent?.redEntry;
-  return state === "red" && entry !== undefined && movementId === entry.movement && tick >= entry.start && tick < entry.end;
+  return isRed(state) && entry !== undefined && movementId === entry.movement && tick >= entry.start && tick < entry.end;
 }
 
 function allowsYellowCommitment(agent, movementId, state) {
   const entry = agent?.yellowEntry;
-  return entry !== undefined && entry.movement === movementId && (state === "yellow" || state === "red");
+  return entry !== undefined && entry.movement === movementId && (state === "yellow" || isRed(state));
 }
 
 function rightTurnOnRedFor(permit, agent, motion) {
@@ -1196,7 +1201,7 @@ function closedGate(motion, nextLane, movementId, agent, transition, approach) {
   return state === "green" || state === PERMISSIVE_GREEN || state === "flashing_red" || state === "flashing_yellow" ||
     rightTurnOnRedFor(permit, agent, motion) ||
     (indication.source !== EMERGENCY_SIGNAL_SOURCE &&
-      ((state === "red" && agent && motion.emergencyJunction?.allowsRed(agent.id, movementId)) ||
+      ((isRed(state) && agent && motion.emergencyJunction?.allowsRed(agent.id, movementId)) ||
         allowsRedEntry(agent, movementId, motion.tick, state) || allowsYellowCommitment(agent, movementId, state))) ||
     (state === "off" && junctionActive(permit, motion.traffic)) || yellowGoes(motion, agent, transition, approach, indication, signal) ? null : "signal";
 }
@@ -1306,7 +1311,7 @@ function signalSetbackGate(motion, transition, permit, agent, front, horizon, ap
   const drawn = motion.signalSetbackFor?.(agent);
   if (!drawn) return;
   const state = motion.traffic.signals[permit?.groupId]?.state;
-  if (state !== "red" && state !== "yellow") return;
+  if (!isRed(state) && state !== "yellow") return;
   const { profile } = agent;
   const grip = motion.weather || motion.surface.size ? motionGripAt(motion, poseAt(agent.route, front, 0).position_m) : 1;
   const braking = capabilityOf(agent, grip, motion.legacy); // U5
@@ -1570,15 +1575,15 @@ function reserveCrossings(agent, position, nextPosition, motion, events) {
           ...(motion.junctionReleases?.has(junctionId) && { control_mode: "congestion_alternation" }) });
       }
       else if (permit.groupId !== undefined) {
-        const emergencyEntry = state === "red" && motion.emergencyJunction?.allowsRed(agent.id, movementId);
+        const emergencyEntry = isRed(state) && motion.emergencyJunction?.allowsRed(agent.id, movementId);
         const managedSignal = signal?.source === EMERGENCY_SIGNAL_SOURCE;
         const phasePriorityEntry = managedSignal && state === "green" && signal.emergency_agent_id === agent.id;
         const yellowEntry = allowsYellowCommitment(agent, movementId, state);
-        const redEntry = allowsRedEntry(agent, movementId, motion.tick, state) || (state === "red" && yellowEntry);
+        const redEntry = allowsRedEntry(agent, movementId, motion.tick, state) || (isRed(state) && yellowEntry);
         events.push({ type: "signal_pass", agent_id: agent.id, movement_id: movementId,
           signal_group_id: permit.groupId, stop_line_id: permit.stopId,
           ...((managedSignal || emergencyEntry || redEntry || yellowEntry || rightTurn || fault || signal?.fail_safe_id || state === PERMISSIVE_GREEN ||
-            state === "flashing_red" || state === "flashing_yellow") && { signal_state: state }),
+            state === "flashing_red" || state === "flashing_yellow") && { signal_state: ruleState(state) }),
           ...(managedSignal && { emergency_signal_controller_id: signal.emergency_signal_controller_id }),
           ...(phasePriorityEntry ? { entry_source: EMERGENCY_SIGNAL_SOURCE } :
             emergencyEntry ? { entry_source: "emergency_priority" } : yellowEntry ? { entry_source: "yellow_commitment" } :
@@ -1586,7 +1591,7 @@ function reserveCrossings(agent, position, nextPosition, motion, events) {
           ...(yellowEntry && agent.yellowEntry.origin && { yellow_decision_origin: agent.yellowEntry.origin }),
           ...signalDetails });
         if (redEntry && !emergencyEntry) events.push({ type: "vehicle_signal_violation", agent_id: agent.id, agent_type: agent.type, movement_id: movementId,
-          signal_group_id: permit.groupId, stop_line_id: permit.stopId, signal_state: state,
+          signal_group_id: permit.groupId, stop_line_id: permit.stopId, signal_state: ruleState(state),
           ...(yellowEntry ? { red_entry_source: "yellow_commitment" } :
             agent.redEntry.source === "behavior" ? { red_entry_source: "behavior" } : {}), ...signalDetails });
       }
@@ -1810,8 +1815,8 @@ function needsLiveSignalClearance(agent, motion) {
   const group = motion.permits.get(next.movementId)?.groupId;
   const signal = motion.traffic.signals[group];
   if (!Number.isSafeInteger(signal?.tick) || motion.traffic.signalFaults?.has(group)) return false;
-  if (signal.state === "red" && motion.redEntryBehavior?.canApproach(agent.type, next.entry - front)) return true;
-  if (!motion.yellowCommitment || (signal.state !== "red" && signal.state !== "yellow")) return false;
+  if (isRed(signal.state) && motion.redEntryBehavior?.canApproach(agent.type, next.entry - front)) return true;
+  if (!motion.yellowCommitment || (!isRed(signal.state) && signal.state !== "yellow")) return false;
   return agent.yellowBehavior?.movement === next.movementId || (signal.state === "yellow" && signal.tick === motion.tick);
 }
 
@@ -5186,8 +5191,8 @@ export class CorridorWorld {
           const permit = permitted.get(transition.movementId);
           const state = decisionTraffic.signals[permit?.groupId]?.state;
           const signalAllowsRequest = hasPhasePriority(transition.movementId)
-            ? (state === "green" || state === "yellow" || state === "red") && canOverrideRed(agent, transition)
-            : state === "green" || state === PERMISSIVE_GREEN || (state === "red" && canOverrideRed(agent, transition));
+            ? (state === "green" || state === "yellow" || isRed(state)) && canOverrideRed(agent, transition)
+            : state === "green" || state === PERMISSIVE_GREEN || (isRed(state) && canOverrideRed(agent, transition));
           return signalAllowsRequest && !nextTraffic.closed.has(transition.nextLane) &&
             roomAhead(occupied, agent, front, distance) >= distance - TOLERANCE &&
             canReceive(motion, agent, transition.entry, transition.exit, permit, transition.movementId);

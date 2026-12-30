@@ -14,23 +14,34 @@
 // - The v0 traffic templates can be built by ID. An unsupported scenario fails reset with code "unsupported" and the core's message.
 // - Extra native-only action fields: target_speed_mps (C++ target_speeds), acceleration_mps2 (C++ accelerations) and lateral_target_m
 //   (C++ lateral_targets: the body-centre offset in metres from the route lane centreline, positive to the left; it needs
-//   closed_loop.interaction.lateral in the package, else the core ignores it and `applied.lateral_offset_m` stays null).
+//   closed_loop.interaction.lateral in the package, else the core ignores it and `applied.lateral_offset_m` stays null; at a real
+//   place the core takes it for the driven car alone and holds it inside its lane).
 //   max_speed_mps stays the L0 speed cap (speed_caps), so the rule layer still follows and brakes.
+// - A real place (build.place, port/place.mjs): the package is the build's own files, the core also reports the driven car's route
+//   after each frame (--driven), and the observation says more (port/place-observation.mjs). Frames are not kept (the hashes are).
 // - record() works; replay() and runOut() are not supported. Frames are the C++ protocol-1 frames.
+import { offRoadMeter } from "./off-road.mjs";
 import { spawn, execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { closeSync, constants, mkdirSync, mkdtempSync, openSync, readFileSync, readSync, rmSync, writeFileSync, writeSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
+import { waitText } from "../studio/js/drive-info.js";
 import { canonicalJson } from "../studio/lab/provenance.mjs";
-import { EGO_BLOCKED_MIN_PROGRESS_M, EpisodeError } from "./episode.mjs";
+import { canonicalText } from "./canonical-text.mjs";
+import { EGO_BLOCKED_MIN_PROGRESS_M, EpisodeError } from "./episode-error.mjs";
 import { buildMap, buildObservation } from "./observation.mjs";
-import { buildScenario } from "./suite/index.mjs";
-import { createEgoTracker } from "./suite/run.mjs";
+import { mapToDriven, placeMap, placeSummary, segmentKey, zonePieces } from "./place-map.mjs";
+import { createIncidentJudge, createPlaceInformer, judgedTypes } from "./place-observation.mjs";
+import { createEgoTracker } from "./ego-tracker.mjs";
+import { buildScenario } from "./suite/on-demand.mjs";
+import { visibilityScene } from "./visibility.mjs";
 
 const ENV_CLI = "JUNCTION_CORE_CLI";
 const READ_TIMEOUT_MS = 120_000;
+// How many ticks may wait in the core's input while nobody acts yet: a few hundred bytes, far less than a pipe holds.
+const AHEAD_TICKS = 16;
 const ACTION_KEYS = new Set(["max_speed_mps", "lane_change_zone_id", "target_speed_mps", "acceleration_mps2", "lateral_target_m"]);
 // Largest |lateral_target_m| the port accepts: two lane widths of the demonstration roads (3.5 m); the core takes any finite offset and
 // limits the steering itself (native/core/world/interaction.cpp), so this only rejects typos.
@@ -69,11 +80,13 @@ function track(process_) {
 class NativeProcess {
   #dir; #child = null; #inFd = -1; #outFd = -1; #errPath; #buffer = Buffer.alloc(0); #chunk = Buffer.alloc(1 << 16); #closed = false;
 
-  constructor(cliPath, scenario) {
+  // files: the package as [name, text] (a real place); without it the package is written from the scenario (the templates).
+  constructor(cliPath, scenario, { files = null, driven = null } = {}) {
     this.#dir = mkdtempSync(join(tmpdir(), "junction-native-"));
     const pack = join(this.#dir, "package");
     mkdirSync(pack);
-    writePackage(scenario, pack);
+    if (files) for (const [name, text] of files) writeFileSync(join(pack, name), text);
+    else writePackage(scenario, pack);
     const inPath = join(this.#dir, "in.fifo"), outPath = join(this.#dir, "out.fifo");
     this.#errPath = join(this.#dir, "stderr.txt");
     execFileSync("mkfifo", [inPath, outPath]);
@@ -84,7 +97,7 @@ class NativeProcess {
     const childOut = openSync(outPath, constants.O_WRONLY);
     const childErr = openSync(this.#errPath, "w");
     try {
-      this.#child = spawn(cliPath, [pack, "--stdin-actions"], { stdio: [childIn, childOut, childErr] });
+      this.#child = spawn(cliPath, [pack, "--stdin-actions", ...(driven ? ["--driven", driven] : [])], { stdio: [childIn, childOut, childErr] });
       this.#child.on("error", () => {});
       this.#child.unref();
     } finally {
@@ -172,13 +185,40 @@ function routeLaneIds(map, start, end) {
   return start === end ? [start] : [start, end];
 }
 
+// Whom the car waits for (world/driven_report.cpp "wait"). A vehicle the driver cannot see is not named unless ground_truth.
+export function waitingFor(wait, objects, groundTruth) {
+  if (!wait) return null;
+  const { reason, vehicle_id: id, movement_id, light } = wait;
+  const seen = id && (groundTruth || (objects ?? []).some(object => object.id === id && object.visible !== false));
+  const told = { reason, ...(seen && { vehicle_id: id }), ...(id && !seen && { unseen_vehicle: true }),
+    ...(movement_id && { movement_id }), ...(light && { light }) };
+  return { ...told, text: waitText(told) };
+}
+
+function heldOutside(outside) {
+  const rows = [...outside].sort((a, b) => b[1].ticks - a[1].ticks);
+  return rows.length ? `; what kept it outside: ${rows.map(([key, { ticks, vehicle, first }]) => {
+    const [reason, then] = key.split(">");
+    return `${key} ${ticks} ticks, ${waitText({ reason, vehicle_id: vehicle })}${then ? `，排第一的：${waitText({ reason: then, vehicle_id: first })}` : ""}`;
+  }).join("; ")}` : "";
+}
+
 export class NativeEpisode {
   #build; #cliPath; #egoId; #egoCruiseMps = null; #radiusM; #maxObjects; #blockedTicks; #dt; #routeIds; #retain; #longRun; #latest = null;
-  #native = null; #worldTick = 0; #tickBase = 0; #frames = []; #lines = []; #framesHash = null; #actionsHash = null;
+  #native = null; #sentTick = 0; #worldTick = 0; #tickBase = 0; #frames = []; #lines = []; #framesHash = null; #actionsHash = null;
   #tracker = null; #egoRow = null; #policyInput = null; #progress = 0; #progressByTick = null; #ended = false; #endReason = null;
+  #place = null; #map = null; #inform = null; #driven = null; #scene = null;
+  #runs = new Map(); // zonePieces
+  #pedals = null; // action_level "pedals": what is held, {steer_rad, throttle, brake}
+  #timing = null; // milliseconds by part, see `timing`
+  #offRoad = null; // pedals level: {meter, now_m, distance_m, duration_s}
+  #judge = null; #endOnCollision; // a real place
 
-  constructor({ scenarioId, seed, build, actionLevel = "L0", radiusM = 100, maxObjects = 64, backend, cliPath, retain = true, longRun = false } = {}) {
-    if (actionLevel !== "L0") throw new EpisodeError("protocol", `Unsupported action level ${actionLevel}; P1 serves L0 only`);
+  constructor({ scenarioId, seed, build, actionLevel = "L0", radiusM = 100, maxObjects = 64, backend, cliPath, retain = true, longRun = false,
+    endOnCollision = true, routePoints = false } = {}) {
+    if (actionLevel !== "L0" && !(actionLevel === "pedals" && build?.place)) {
+      throw new EpisodeError("protocol", `Unsupported action level ${actionLevel}; L0 everywhere, "pedals" at a real place only`);
+    }
     if (!(Number.isFinite(radiusM) && radiusM > 0) || !(Number.isSafeInteger(maxObjects) && maxObjects >= 0)) {
       throw new EpisodeError("protocol", `Invalid observation options radius_m ${radiusM}, max_objects ${maxObjects}`);
     }
@@ -190,7 +230,9 @@ export class NativeEpisode {
     // null when the build has none.
     const egoArrival = [...(this.#build.schedule?.values() ?? []).flatMap(input => input.arrivals ?? []), ...(this.#build.scenario?.arrivals ?? [])].find(row => row.id === this.#egoId);
     this.#egoCruiseMps = Number.isFinite(egoArrival?.desired_mps) ? egoArrival.desired_mps : null;
+    this.#pedals = actionLevel === "pedals" ? { steer_rad: 0, throttle: 0, brake: 0 } : null;
     this.#radiusM = radiusM;
+    this.#endOnCollision = endOnCollision !== false;
     this.#maxObjects = maxObjects;
     // v0.5 Task 6 (all off by default, the default path is byte for byte the old one): retain false keeps no frames and no action lines
     // (the hashes are still computed, the latest frame stays in `latest`); longRun true lets step(action, { extra }) add arrivals and retire.
@@ -198,17 +240,29 @@ export class NativeEpisode {
     this.#longRun = longRun === true;
     const stepNs = this.#build.scenario.manifest.step_ns;
     this.#dt = stepNs / 1e9;
+    if (this.#build.place) {
+      const { place, files } = this.#build;
+      this.#place = place;
+      this.#map = mapToDriven(files);
+      this.#egoCruiseMps = this.#build.ego.desired_mps;
+      this.#runs = zonePieces(this.#map);
+      this.#inform = createPlaceInformer({ map: this.#map, egoId: this.#egoId, stepS: this.#dt, signalTiming: place.signalTiming, groundTruth: place.groundTruth, routePoints,
+        visibility: place.visibility ? visibilityScene(place.surroundings, this.#map.coordinate_frame.origin, place.country, place.footprints) : null });
+    }
     this.#blockedTicks = Math.round(this.#build.limits.egoBlockedS * 1e9 / stepNs);
     const { route } = this.#build.ego;
-    this.#routeIds = route ? routeLaneIds(this.#build.scenario.map, route.start_lane_id, route.end_lane_id) : [];
+    this.#routeIds = route && !this.#place ? routeLaneIds(this.#build.scenario.map, route.start_lane_id, route.end_lane_id) : [];
   }
 
+  // An object to add up in what a step's time goes on, in milliseconds (port/measure/av-speed.mjs). Nothing is timed without it.
+  set timing(into) { this.#timing = into; }
   get tick() { return this.#worldTick - this.#tickBase; }
   get worldTick() { return this.#worldTick; }
   get ended() { return this.#ended; }
   get endReason() { return this.#endReason; }
   get pid() { return this.#native?.pid ?? null; }
   get latest() { return this.#latest; }
+  get scene() { return this.#scene; } // the core's scene record, the first line of a replay (studio/place-drive-worker.mjs)
   frames() { return [...this.#frames]; }
 
   record() {
@@ -225,26 +279,41 @@ export class NativeEpisode {
   reset() {
     this.close();
     const { scenario, ego, limits } = this.#build;
-    this.#worldTick = 0; this.#tickBase = 0; this.#frames = []; this.#lines = []; this.#latest = null;
+    this.#worldTick = 0; this.#sentTick = 0; this.#tickBase = 0; this.#frames = []; this.#lines = []; this.#latest = null;
     this.#framesHash = sha(); this.#actionsHash = sha();
     this.#tracker = createEgoTracker(this.#build, this.#egoId);
     this.#egoRow = null; this.#policyInput = null; this.#progress = 0;
     this.#progressByTick = new Float64Array(this.#blockedTicks + 1);
     this.#ended = false; this.#endReason = null;
-    this.#native = new NativeProcess(this.#cliPath, scenario);
+    this.#driven = null;
+    this.#judge = this.#place ? createIncidentJudge({ map: this.#map, egoId: this.#egoId, stepS: this.#dt, pedals: Boolean(this.#pedals) }) : null;
+    if (this.#pedals) this.#pedals = { steer_rad: 0, throttle: 0, brake: 0 };
+    this.#offRoad = this.#pedals && { meter: offRoadMeter(this.#map), now_m: 0, distance_m: 0, duration_s: 0 };
+    this.#native = new NativeProcess(this.#cliPath, scenario, this.#place ? { files: this.#build.files, driven: this.#egoId } : {});
     try {
       // The core's scene record and its tick-0 frame.
       const scene = this.#readJson("scene");
       if (scene.type !== "scene") throw new EpisodeError("engine_error", `native core sent ${scene.type} instead of the scene record`);
+      this.#scene = scene;
       const first = this.#readJson("initial frame");
       this.#frames0 = first;
+      this.#readDriven(0);
+      if (this.#timing) Object.assign(this.#timing, { started_at: performance.now(), core_ms: 0, parse_ms: 0 }); // from here on: warm-up
       const deadline = Math.min(ego.entryTick + limits.entryCapTicks, limits.durationTicks);
+      const outside = new Map(); // why a due arrival stayed outside: reason -> ticks and the last vehicle named
       while (this.#tracker.spawnTick === null) {
+        const entry = this.#driven?.entry;
+        if (entry) {
+          // behind others at the entrance: by what keeps the first of them out
+          const key = entry.first_reason ? `${entry.reason}>${entry.first_reason}` : entry.reason;
+          outside.set(key, { ticks: (outside.get(key)?.ticks ?? 0) + 1, vehicle: entry.vehicle_id, first: entry.first_vehicle_id });
+        }
         if (this.#worldTick >= deadline) {
           this.#end("engine_error");
           throw new EpisodeError("engine_error", `ego did not enter within ${deadline - ego.entryTick} ticks of its entry tick ` +
-            `${ego.entryTick} (stopped at world tick ${this.#worldTick}; ${this.#tracker.summary(this.#worldTick).reason})`);
+            `${ego.entryTick} (stopped at world tick ${this.#worldTick}; ${this.#tracker.summary(this.#worldTick).reason})` + heldOutside(outside));
         }
+        if (this.#place) this.#sendAhead(ego.entryTick - 1);
         this.#advance({});
       }
     } catch (error) {
@@ -255,11 +324,18 @@ export class NativeEpisode {
     this.#refreshEgo(null);
     if (this.#worldTick >= limits.durationTicks) this.#end("time_limit");
     this.#tickBase = this.#worldTick;
-    return { tick: 0, time_ns: 0, world_tick: this.#worldTick, obs: this.#observe(), map: buildMap(scenario.map),
-      scenarioSha256: this.#build.scenarioSha256 };
+    return { tick: 0, time_ns: 0, world_tick: this.#worldTick, obs: this.#observe(), map: this.#place ? placeMap(this.#map) : buildMap(this.#build.scenario.map),
+      scenarioSha256: this.#build.scenarioSha256, ...(this.#place && { place: placeSummary(this.#build) }) };
   }
 
   #frames0 = null;
+
+  #readDriven(tick) {
+    if (!this.#place) return;
+    const line = this.#readJson(`driven-car report ${tick}`);
+    if (line.type !== "driven" || line.tick !== tick) this.#fail(`expected the driven-car report of tick ${tick}, got ${line.type} ${line.tick}`);
+    this.#driven = line;
+  }
 
   step(action, { extra = null } = {}) {
     if (!this.#native) throw new EpisodeError("protocol", "step before reset");
@@ -267,18 +343,37 @@ export class NativeEpisode {
     if (this.#ended) throw new EpisodeError("episode_ended", "episode ended", { fatal: false });
     const { controls, proposal } = this.#controls(action);
     const previous = this.#egoRow;
+    const stationBefore = this.#driven?.station_m ?? null;
+    const before = this.#latest ?? this.#frames0, drivenBefore = this.#driven;
     const frame = this.#advance(controls, proposal, extra);
     // The C++ core reports an ego that reaches its lane end as a despawn event with an empty boundary.exited (gap in the core), so
     // both count.
+    // At a place recovery can also take a car off the road, so only a completed route is an arrival there.
+    const despawn = frame.events.find(event => event.type === "despawn" && event.agent_id === this.#egoId);
     const exited = (frame.boundary?.exited ?? []).some(row => row.id === this.#egoId) ||
-      frame.events.some(event => event.type === "despawn" && event.agent_id === this.#egoId);
-    const progress = this.#refreshEgo(previous, frame, exited);
+      Boolean(despawn && (!this.#place || despawn.reason === "route_completed"));
+    const progress = this.#refreshEgo(previous, frame, exited, this.#pedals && this.#driven?.on_road && stationBefore !== null ?
+      Math.max(0, this.#driven.station_m - stationBefore) : null);
     const ego = frame.applied_actions?.[this.#egoId];
+    const body = this.#offRoad && frame.observation.agents.find(row => row.id === this.#egoId);
+    if (body) {
+      const meter = this.#offRoad;
+      meter.now_m = meter.meter(body.position_m);
+      if (meter.now_m > 0) {
+        meter.duration_s += this.#dt;
+        meter.distance_m += Math.hypot(...body.velocity_mps) * this.#dt;
+      }
+    }
+    const incidents = this.#judge?.({ events: frame.events, before, frame, drivenBefore, driven: this.#driven,
+      offRoadM: this.#offRoad?.now_m ?? 0 });
     let endReason = null, endDetail = null;
     // Native-only: the C++ core detects contacts itself, so an ego contact ends the episode (terminated).
     const egoContact = frame.events.find(event => event.type === "contact" && (event.agent_ids ?? []).includes(this.#egoId));
     if (exited) endReason = "goal_reached";
-    else if (egoContact) {
+    else if (despawn && this.#place && !(egoContact && this.#endOnCollision)) {
+      endReason = "scenario_ended";
+      endDetail = `scenario_ended: the core removed the car (${despawn.reason})`;
+    } else if (egoContact && this.#endOnCollision) {
       endReason = "ego_collision";
       endDetail = `ego_collision: ${egoContact.kind ?? "contact"} with ${egoContact.agent_ids.filter(id => id !== this.#egoId).join(",") || "object"} ` +
         `at ${(egoContact.relative_speed_mps ?? 0).toFixed(2)} m/s (${egoContact.severity ?? "unrated"})`;
@@ -292,17 +387,19 @@ export class NativeEpisode {
     }
     if (endReason) this.#end(endReason);
     return {
+      ...(incidents && { incidents, judged: judgedTypes({ pedals: Boolean(this.#pedals), onRoute: this.#driven?.on_route !== false }) }),
       tick: this.tick, world_tick: this.#worldTick, obs: this.#observe(),
       applied: { requested_speed_cap_mps: ego?.requested_speed_cap_mps ?? null,
         lane_change_request: structuredClone(ego?.lane_change_request ?? null),
         requested_target_speed_mps: ego?.requested_target_speed_mps ?? null,
         requested_acceleration_mps2: ego?.requested_acceleration_mps2 ?? null,
         requested_lateral_offset_m: ego?.requested_lateral_offset_m ?? null, lateral_offset_m: ego?.lateral_offset_m ?? null,
-        lateral_rate_limited: ego?.lateral_rate_limited ?? null },
+        lateral_rate_limited: ego?.lateral_rate_limited ?? null, ...(this.#pedals && { ...this.#pedals }) },
       rejected: [], events: frame.events.filter(event => Object.values(event).includes(this.#egoId) ||
         (event.agent_ids ?? []).includes(this.#egoId)),
       reward_terms: { progress_m: progress },
-      terminated: endReason === "goal_reached" || endReason === "ego_collision", truncated: endReason === "ego_blocked" || endReason === "time_limit",
+      terminated: endReason === "goal_reached" || endReason === "ego_collision",
+      truncated: endReason === "ego_blocked" || endReason === "time_limit" || endReason === "scenario_ended",
       end_reason: endReason, end_detail: endDetail,
     };
   }
@@ -310,8 +407,9 @@ export class NativeEpisode {
   // L0 action (plus the native-only target_speed_mps / acceleration_mps2) -> C++ controls for the ego, validated before the
   // core is touched. null or {} leaves the ego to the rule layer.
   #controls(action) {
-    if (action === null || action === undefined) return { controls: {}, proposal: null };
     const invalid = message => new EpisodeError("invalid_action", message);
+    if (this.#pedals) return this.#pedalControls(action ?? {}, invalid);
+    if (action === null || action === undefined) return { controls: {}, proposal: null };
     if (typeof action !== "object" || Array.isArray(action)) throw invalid("An L0 action is an object or null");
     for (const key of Object.keys(action)) if (!ACTION_KEYS.has(key)) throw invalid(`Unknown L0 action field ${key}`);
     const has = key => Object.hasOwn(action, key);
@@ -348,27 +446,60 @@ export class NativeEpisode {
     return { controls, proposal: { agent_id: id, ...action } };
   }
 
+  // Pedals level: the car is driven by its own vehicle from the first step on; what is not said is held.
+  #pedalControls(action, invalid) {
+    if (typeof action !== "object" || Array.isArray(action)) throw invalid("A pedals action is an object or null");
+    const next = { ...this.#pedals };
+    for (const [key, value] of Object.entries(action)) {
+      if (!Object.hasOwn(next, key)) throw invalid(`Unknown pedals action field ${key}; steer_rad, throttle, brake`);
+      if (!(typeof value === "number" && Number.isFinite(value) && (key === "steer_rad" || value >= 0 && value <= 1))) {
+        throw invalid(`${key} must be a finite number${key === "steer_rad" ? "" : " from 0 to 1"}, got ${value}`);
+      }
+      next[key] = value;
+    }
+    if (!this.#egoRow) throw invalid(`The ego takes no control at tick ${this.#worldTick + 1}`);
+    this.#pedals = next;
+    return { controls: { driven_controls: [{ agent_id: this.#egoId, ...next }] }, proposal: { agent_id: this.#egoId, ...next } };
+  }
+
+  // Before its entry tick the car is not there and nobody acts, so at a place those ticks can be sent before the frames of the ones
+  // before them are read: the core works on the next while this process reads the last. Same input, same frames.
+  #sendAhead(last) {
+    while (this.#sentTick < Math.min(last, this.#worldTick + AHEAD_TICKS)) {
+      const tick = this.#sentTick + 1;
+      this.#send(tick, this.#inputOf(tick));
+    }
+  }
+
+  #inputOf(tick) { return structuredClone(this.#build.schedule.get(tick) ?? { target_tick: tick }); }
+
+  #send(tick, input) {
+    try {
+      this.#native.write(JSON.stringify(input));
+    } catch (error) {
+      this.#fail(`could not send tick ${tick}: ${error.message}`, error);
+    }
+    this.#sentTick = tick;
+  }
+
   // One world tick: write the scheduled input with the controls, read the frame.
   #advance(controls, proposal = null, extra = null) {
     const tick = this.#worldTick + 1;
-    const input = structuredClone(this.#build.schedule.get(tick) ?? { target_tick: tick });
+    const input = this.#inputOf(tick);
     if (extra) {
       if (extra.arrivals?.length) input.arrivals = [...(input.arrivals ?? []), ...structuredClone(extra.arrivals)];
       if (extra.retire?.length) input.retire = [...(input.retire ?? []), ...extra.retire];
     }
     const sent = { ...input };
     for (const [key, rows] of Object.entries(controls)) sent[key] = [...(input[key] ?? []), ...rows];
-    try {
-      this.#native.write(JSON.stringify(sent));
-    } catch (error) {
-      this.#fail(`could not send tick ${tick}: ${error.message}`, error);
-    }
+    if (tick > this.#sentTick) this.#send(tick, sent);
     const frame = this.#readJson(`frame ${tick}`);
     if (frame.type !== "frame") this.#fail(`expected frame ${tick}, got a ${frame.type} record`);
     this.#worldTick = tick;
     this.#latest = frame;
-    if (this.#retain) this.#frames.push(frame);
-    hashLine(this.#framesHash, frame);
+    this.#readDriven(tick);
+    if (this.#retain && !this.#place) this.#frames.push(frame);
+    this.#timed("hash_ms", () => this.#framesHash.update(`${canonicalText(frame)}\n`));
     const line = { tick, input, proposals: proposal ? [proposal] : [] };
     if (this.#retain) this.#lines.push(line);
     hashLine(this.#actionsHash, line);
@@ -376,10 +507,20 @@ export class NativeEpisode {
     return frame;
   }
 
+  #timed(part, run) {
+    if (!this.#timing) return run();
+    const from = performance.now();
+    try {
+      return run();
+    } finally {
+      this.#timing[part] = (this.#timing[part] ?? 0) + performance.now() - from;
+    }
+  }
+
   #readJson(what) {
     let line;
     try {
-      line = this.#native.readLine();
+      line = this.#timed("core_ms", () => this.#native.readLine());
     } catch (error) {
       if (error instanceof EpisodeError) { this.#end("engine_error"); throw error; }
       this.#fail(`reading ${what}: ${error.message}`, error);
@@ -392,7 +533,7 @@ export class NativeEpisode {
         `native core stopped before ${what}${message ? `: ${message}` : ""}`, { fatal: true });
     }
     try {
-      return JSON.parse(line);
+      return this.#timed("parse_ms", () => JSON.parse(line));
     } catch (error) {
       return this.#fail(`unparsable ${what}: ${error.message}`, error);
     }
@@ -405,19 +546,30 @@ export class NativeEpisode {
 
   // The ego's rebuilt policy row and its progress for this tick. Progress is the distance the core moved the ego (applied speed x
   // dt), as the JS backend does on the exit tick.
-  #refreshEgo(previous, frame = this.#latest ?? this.#frames0, exited = false) {
+  // `gained`: metres gained along the route, where speed says nothing about it (a car on its own wheels).
+  #refreshEgo(previous, frame = this.#latest ?? this.#frames0, exited = false, gained = null) {
     const agent = frame?.observation.agents.find(row => row.id === this.#egoId) ?? null;
     let progress = 0;
     if (exited) progress = (frame.applied_actions?.[this.#egoId]?.speed_mps ?? 0) * this.#dt;
-    else if (agent && previous) progress = Math.hypot(...agent.velocity_mps) * this.#dt;
+    else if (agent && previous) progress = gained ?? Math.hypot(...agent.velocity_mps) * this.#dt;
     this.#progress += progress;
     this.#progressByTick[this.#worldTick % this.#progressByTick.length] = this.#progress;
     if (!agent || exited) {
       this.#egoRow = this.#policyInput = null;
       return progress;
     }
-    const zones = (this.#build.scenario.map.lane_change_zones ?? []).filter(zone => zone.source_lane_id === agent.lane_id &&
+    const all = (this.#map ?? this.#build.scenario.map).lane_change_zones ?? [];
+    const zones = all.filter(zone => zone.source_lane_id === agent.lane_id &&
       !(Number.isFinite(agent.s_m) && agent.s_m > zone.source_s_m[1]));
+    // A zone that started on an earlier piece is still open here, unless a zone of this lane makes the same change (as the core
+    // lists them, world/lane_change.cpp policy_zones). Its stations are given in those of where the car is.
+    const own = zones.length, here = segmentKey(agent);
+    for (const zone of all) {
+      const start = this.#runs.get(zone.id)?.get(here);
+      if (start === undefined || start + agent.s_m > zone.source_s_m[1] ||
+        zones.slice(0, own).some(mine => zone.target_then.includes(mine.target_lane_id))) continue;
+      zones.push({ ...zone, source_s_m: zone.source_s_m.map(s => s - start) });
+    }
     this.#egoRow = { agent_id: this.#egoId, type: agent.type, destination_lane_id: this.#build.ego.route?.end_lane_id ?? null,
       route_lane_ids: [...this.#routeIds], route_s_m: this.#progress, remaining_route_m: null,
       cruise_speed_mps: this.#egoCruiseMps,
@@ -433,9 +585,34 @@ export class NativeEpisode {
     return this.#progress - before < EGO_BLOCKED_MIN_PROGRESS_M;
   }
 
-  #observe() {
-    return buildObservation({ frame: this.#latest ?? this.#frames0, policyInput: this.#policyInput, egoId: this.#egoId,
+  #observe() { return this.#timed("observe_ms", () => this.#observation()); }
+
+  #observation() {
+    const frame = this.#latest ?? this.#frames0;
+    const observation = buildObservation({ frame, policyInput: this.#policyInput, egoId: this.#egoId,
       radiusM: this.#radiusM, maxObjects: this.#maxObjects });
+    const told = this.#inform ? this.#inform(observation, frame, this.#driven) : observation;
+    if (this.#driven && told.route) told.route.waiting_for = waitingFor(this.#driven.wait, told.objects, this.#build.place?.groundTruth);
+    // Which of the listed lane changes the core would take now, in its own words (world/driven_report.h). One it does not
+    // name is not open to the car here.
+    if (this.#driven && told.route?.lane_change_options) {
+      for (const option of told.route.lane_change_options) {
+        const offer = (this.#driven.lane_change_offers ?? []).find(row => row.zone_id === option.zone_id);
+        option.accepted = offer?.accepted ?? false;
+        // Not named: not open to the car here. Short of its first station (the listed zones are of the car's own lane) the core
+        // has not looked yet (the frame the car comes in on) and would answer that the window is not reached: the reply's word.
+        if (!option.accepted) {
+          option.refusal = offer?.reason ?? (told.ego?.s_m < option.source_s_m[0] ? "outside_maneuver_window" : "unavailable_zone");
+        }
+      }
+    }
+    if (this.#offRoad && told.ego) {
+      const { now_m, distance_m, duration_s } = this.#offRoad;
+      told.ego.steer_rad = this.#driven?.steer_rad ?? 0;
+      told.ego.on_route = this.#driven?.on_route ?? true;
+      told.ego.off_road = { beyond_edge_m: now_m, distance_m, duration_s };
+    }
+    return told;
   }
 
   #end(reason) {

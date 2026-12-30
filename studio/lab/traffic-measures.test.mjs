@@ -100,11 +100,12 @@ test("stops per completed vehicle: a stop is speed below the threshold after mov
 test("event counts use the core's event names and are present as zero", () => {
   const m = byName(analyzeRows(rows, options).measures);
   assert.equal(m["traffic.contact_count"].value, 1);
+  assert.equal(m["traffic.incident_count"].value, 1);
   assert.equal(m["traffic.tolerated_touch_count"].value, 2);
   assert.equal(m["traffic.red_light_violation_count"].value, 1);
   assert.equal(m["traffic.stop_line_violation_count"].value, 1);
   const quiet = byName(analyzeRows([scene, frame(1, [car("v1", "a", 20, 10)])], options).measures);
-  for (const name of ["contact_count", "tolerated_touch_count", "red_light_violation_count", "stop_line_violation_count"]) {
+  for (const name of ["contact_count", "incident_count", "tolerated_touch_count", "red_light_violation_count", "stop_line_violation_count"]) {
     assert.equal(quiet[`traffic.${name}`].value, 0, name);
   }
 });

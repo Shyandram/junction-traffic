@@ -1,6 +1,7 @@
 // The start page and the full-screen map. Everything Studio-specific (open a run, open a site, hide the 3D view) is
 // handed in by main.js, so the wiring there stays a few lines. The map itself is map-core.js.
 import { PLACES } from "../places.js";
+import { distanceText } from "../units.js";
 import { el } from "./forms.js";
 import { atlasSearch, BLUEPRINT, createAtlas, exampleSheet, interchangeEntries, statusText, visibleArea } from "./map-atlas.js";
 import { createMapView, MAX_ZOOM, MIN_ZOOM, mercator } from "./map-core.js";
@@ -92,14 +93,15 @@ const coordinates = ({ lat, lon }) => `${lat.toFixed(5)}, ${lon.toFixed(5)}`;
 const getJson = path => fetch(path).then(response => response.ok ? response.json() : null).catch(() => null);
 
 // options: root (#mapHome), start (#emptyState), layout (.layout), hide ([nodes hidden while the map is open]),
-// beforeOpen(), onOpenRun(name, osm), onOpenSite(options) -> truthy when the site form took it, runLabel(run), toast(text, isError),
+// beforeOpen(), onOpenRun(name, osm), onFramePlace(place) opens the region map or returns an error, onOpenSite(options) -> truthy when the site form took it, runLabel(run), toast(text, isError),
 // examples() -> the scene library's items (the atlas's entries), onOpenExample(id, { configure }) opens one exactly as the library does.
-export function createMapHome({ root, start, layout, hide = [], beforeOpen = () => {}, onOpenRun, onOpenSite, examples = () => [], onOpenExample = () => {}, runLabel = run => run.name, toast = () => {}, staticSite = false }) {
+export function createMapHome({ root, start, layout, hide = [], beforeOpen = () => {}, onOpenRun, onOpenSite, onFramePlace, examples = () => [], onOpenExample = () => {}, runLabel = run => run.name, toast = () => {}, staticSite = false }) {
   let themeName = readTheme(browserStorage());
   applyTheme(root, themeName);
   root.dataset.mode = "world";
   const places = PLACES, byId = id => places.find(place => place.id === id) ?? null;
   let isOpen = false, ready = null, view = null, opener = null, sheetPlace = null, sheetOpener = null, results = [], availability = null;
+  let pendingSearch = null, searchMessage = "", waitingPlace = null;
   let mode = "world", atlas = null, atlasReady = null, interchanges = [], atlasFitted = false, runsList = [], badges = new Map();
   const vectors = createVectorStore(), requestedVectors = new Set();
   const compact = new URLSearchParams(location.search).get("home") === "0";
@@ -136,7 +138,7 @@ export function createMapHome({ root, start, layout, hide = [], beforeOpen = () 
   const bar = el("header", { class: "map-bar" }, back, modeSwitch,
     el("form", { class: "map-search", role: "search" }, search, searchButton), badge, basemap, night, el("div", { class: "map-zoom" }, zoomIn, zoomOut));
   const listHost = el("ul", { class: "map-list-items" });
-  const listHint = el("p", { class: "map-list-hint", hidden: true, text: "點清單裡的名稱就開始模擬；在地圖上點方塊可先看說明。" });
+  const listHint = el("p", { class: "map-list-hint", hidden: true, text: "點清單可直接開啟範例，標示「查看型式」的項目只提供說明。點地圖方塊可先看說明。" });
   const listTitle = el("h2", { text: "地點清單" });
   const list = el("nav", { class: "map-list", "aria-label": "地點清單" }, listTitle, listHint, listHost);
   const stage = el("div", { class: "map-stage" });
@@ -158,7 +160,9 @@ export function createMapHome({ root, start, layout, hide = [], beforeOpen = () 
     const shown = query ? searchPlaces(places, query) : pinOrder(places);
     listHost.replaceChildren(...shown.map(place => item(place, place.snapshots.length ? "" : "僅圖釘")),
       ...(results.length ? [el("li", { class: "map-list-heading", text: "搜尋結果" }), ...pinOrder(results).map(result => item(result, ""))] : []));
-    if (query && !shown.length && !results.length) listHost.append(el("li", { class: "map-list-empty", text: "本機清單沒有符合的地點。按 Enter 查詢地名。" }));
+    if (searchMessage || (query && !shown.length && !results.length)) {
+      listHost.prepend(el("li", { class: "map-list-empty", text: searchMessage || "本機清單沒有符合的地點。按 Enter 查詢地名。" }));
+    }
   }
   function item(place, tag) {
     const button = el("button", { type: "button", dataset: { id: place.id } }, el("span", { text: place.name }), tag && el("small", { text: tag }));
@@ -168,12 +172,14 @@ export function createMapHome({ root, start, layout, hide = [], beforeOpen = () 
 
   // The atlas list is the canonical keyboard path: every example, grouped like the districts, or the search matches.
   function exampleItem(example) {
+    const infoOnly = example.kind === "interchange" && !example.runnable;
     const button = el("button", { type: "button", dataset: { id: example.id } }, el("span", { text: example.label }),
-      example.kind === "interchange" && el("small", { text: statusText(example.status) }));
+      example.kind === "interchange" && el("small", { text: infoOnly ? "查看型式" : statusText(example.status) }));
     // One click starts an example that can run; an interchange type nothing can run opens the sheet, which says why.
-    button.title = example.description ? `${example.description}\n點一下開始模擬` : "點一下開始模擬";
+    const action = infoOnly ? "查看型式（僅提供說明）" : example.kind === "recording" ? "播放預錄重播" : "點一下開始模擬";
+    button.title = example.description ? `${example.description}\n${action}` : action;
     button.addEventListener("click", () => {
-      if (example.kind === "interchange" && !example.runnable) selectExample(example, button);
+      if (infoOnly) selectExample(example, button);
       else openExample(example, "open");
     });
     return el("li", {}, button);
@@ -207,19 +213,25 @@ export function createMapHome({ root, start, layout, hide = [], beforeOpen = () 
     sheetTitle.textContent = title;
     sheetBody.replaceChildren(...nodes);
     sheet.hidden = false;
+    sheet.scrollTop = 0;
     sheetTitle.focus({ preventScroll: true });
     say(message);
   }
   function showSheet(place, from) {
     const lines = [...row("座標", coordinates(place))];
     if (place.kind === "result") {
-      return revealSheet(place.id, place.name, [el("dl", {}, ...lines),
-        el("p", { class: "map-hint", text: "地名搜尋的結果，不是 Studio 的場景。要從這裡建立場景，請用頂列的「框選地圖」，在其中搜尋同一個名稱。" })], from,
-      `${place.name}，座標 ${coordinates(place)}`);
+      const frame = el("button", { type: "button", class: "primary", text: "在此框選地圖" });
+      const hint = el("p", { class: "map-hint", role: "status", text: "選好範圍後，可先預覽路網，再開始模擬。" });
+      frame.addEventListener("click", () => {
+        const error = onFramePlace({ label: place.name, lat: place.lat, lon: place.lon, bounds: place.bounds });
+        if (error) hint.textContent = error;
+      });
+      return revealSheet(place.id, place.name, [el("dl", {}, ...lines), frame, hint], from,
+        `${place.name}，座標 ${coordinates(place)}`);
     }
     if (place.coordinate.approx) lines.push(...row("座標說明", "快照範圍（bbox）的中心，不是路口的量測位置"));
-    if (place.halfSizeM) lines.push(...row("半寬", `${place.halfSizeM} 公尺`));
-    if (footprintBox(place)) lines.push(...row("可模擬範圍", `以座標為中心、半寬 ${place.halfSizeM} 公尺的方框（縮放 ${FOOTPRINT_MIN_ZOOM} 起畫在地圖上）`));
+    if (place.halfSizeM) lines.push(...row("半寬", distanceText(place.halfSizeM, place.country)));
+    if (footprintBox(place)) lines.push(...row("可模擬範圍", `${place.bounds ? "固定的矩形範圍" : `以座標為中心、半寬 ${distanceText(place.halfSizeM, place.country)}的方框`}（縮放 ${FOOTPRINT_MIN_ZOOM} 起畫在地圖上）`));
     lines.push(...row("授權", `${place.license}・${place.attribution}`));
     const opens = place.snapshots.map(snapshot => {
       const present = availability?.get(snapshot.path) === true;
@@ -237,13 +249,13 @@ export function createMapHome({ root, start, layout, hide = [], beforeOpen = () 
       button.addEventListener("click", () => { setOpen(false); onOpenRun(run.name, run.osm ?? null); });
       return el("li", {}, button);
     }))] : [];
-    revealSheet(place.id, place.name, [el("p", { text: place.summary }), el("dl", {}, ...lines),
+    revealSheet(place.id, place.name, [el("p", { text: place.summary, title: place.code }), el("dl", {}, ...lines),
       ...(place.notes ? [el("p", { class: "map-hint", text: place.notes })] : []),
       el("div", { class: "map-sheet-actions" }, ...(opens.length ? opens : [el("button", { type: "button", class: "primary", disabled: true, text: "開啟" })])),
       ...(reason ? [el("p", { class: "map-hint", text: reason })] : []), ...runNodes], from, `${place.name}，座標 ${coordinates(place)}`);
   }
   function showExampleSheet(example, from) {
-    const spec = exampleSheet(example);
+    const spec = exampleSheet(example, { staticSite });
     const actions = spec.actions.map(action => {
       const button = el("button", { type: "button", class: action.primary ? "primary" : "", dataset: { action: action.id }, text: action.label, title: action.hint });
       button.addEventListener("click", () => openExample(example, action.id));
@@ -276,7 +288,7 @@ export function createMapHome({ root, start, layout, hide = [], beforeOpen = () 
   function openSite(place, snapshot) {
     const wasWorkbench = workbench;
     leaveStart(); // the site form lives in the workspace drawer
-    const opened = onOpenSite({ site: `${place.lat},${place.lon}`, osm: snapshot.path, half: place.halfSizeM, drivingSide: place.drivingSide });
+    const opened = onOpenSite({ site: `${place.lat},${place.lon}`, osm: snapshot.path, ...(place.bounds ? { bounds: place.bounds } : { half: place.halfSizeM }), drivingSide: place.drivingSide });
     if (!opened) {
       leaveStart(wasWorkbench);
       return toast("無法開啟：選址表單還沒準備好（需要 studio 服務與核心）。", true);
@@ -297,6 +309,16 @@ export function createMapHome({ root, start, layout, hide = [], beforeOpen = () 
   }
 
   function select(place, { zoom = 17, opener: from = null, fly = true } = {}) {
+    if (pendingSearch) {
+      clearSearch();
+      renderList();
+      from = listHost.querySelector(`[data-id="${place.id}"]`);
+    }
+    // Local matches can be picked before the map config and snapshot list arrive.
+    if (!view) {
+      waitingPlace = { place, zoom };
+      return;
+    }
     if (fly) view.flyTo(place, zoom);
     showSheet(place, from ?? view.pinNode(place.id));
   }
@@ -357,6 +379,7 @@ export function createMapHome({ root, start, layout, hide = [], beforeOpen = () 
   function setMode(next) {
     if (next === mode) return;
     closeSheet({ restore: false });
+    clearSearch();
     mode = next;
     const isAtlas = mode === "atlas";
     root.dataset.mode = mode;
@@ -373,7 +396,7 @@ export function createMapHome({ root, start, layout, hide = [], beforeOpen = () 
     if (view) view.element.hidden = isAtlas;
     if (atlas) atlas.element.hidden = !isAtlas;
     syncTheme();
-    if (isOpen) showMode();
+    if (isOpen) { renderList(); showMode(); }
   }
   async function showMode() {
     const wanted = mode;
@@ -394,6 +417,11 @@ export function createMapHome({ root, start, layout, hide = [], beforeOpen = () 
       view.setActive(true);
     }
     renderList();
+    if (wanted === "world" && waitingPlace) {
+      const { place, zoom } = waitingPlace;
+      waitingPlace = null;
+      select(place, { zoom, opener: listHost.querySelector(`[data-id="${place.id}"]`) });
+    }
   }
 
   // --- building the maps (first open) -------------------------------------------------------------------------------------
@@ -437,7 +465,24 @@ export function createMapHome({ root, start, layout, hide = [], beforeOpen = () 
   }
 
   // --- search ---------------------------------------------------------------------------------------------------------
-  search.addEventListener("input", renderList);
+  // Local places stay on the map. Late responses cannot move the camera or replace a newer query.
+  function clearSearch() {
+    waitingPlace = null;
+    pendingSearch?.abort();
+    pendingSearch = null;
+    searchButton.disabled = false;
+    searchMessage = "";
+    if (!results.length) return;
+    if (results.some(place => place.id === sheetPlace?.id)) closeSheet({ restore: false });
+    results = [];
+    view.setPins(pinOrder(places).map(pinOf));
+    applyBadges();
+  }
+  search.addEventListener("input", () => {
+    clearSearch();
+    renderList();
+    list.scrollTop = list.scrollLeft = 0;
+  });
   root.querySelector(".map-search").addEventListener("submit", async event => {
     event.preventDefault();
     const query = search.value.trim();
@@ -451,25 +496,40 @@ export function createMapHome({ root, start, layout, hide = [], beforeOpen = () 
     await geocode(query);
   });
   async function geocode(query) {
+    clearSearch();
+    const request = new AbortController();
+    pendingSearch = request;
     searchButton.disabled = true;
-    say("查詢地名中…");
+    searchMessage = "查詢地名中…";
+    renderList();
+    list.scrollTop = list.scrollLeft = 0;
+    say(searchMessage);
     try {
-      const response = await fetch("/studio-api/geocode", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ q: query }) });
+      const response = await fetch("/studio-api/geocode", { method: "POST", signal: request.signal,
+        headers: { "Content-Type": "application/json" }, body: JSON.stringify({ q: query }) });
       const body = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(body.error ?? `HTTP ${response.status}`);
+      if (!response.ok) throw new Error(body.error ?? `查詢失敗（HTTP ${response.status}）`);
       await ensure();
+      if (request.signal.aborted) return;
       const { width, height } = view.element.getBoundingClientRect();
-      results = body.results.map((row, index) => ({ id: `result-${index}`, name: row.label, lat: row.lat, lon: row.lon, kind: "result",
-        zoom: zoomForBounds(row.bounds, width, height) }));
+      results = body.results.map((row, index) => ({ id: `result-${index}`, name: row.label, lat: row.lat, lon: row.lon,
+        bounds: row.bounds, kind: "result", zoom: zoomForBounds(row.bounds, width, height) }));
       view.setPins([...pinOrder(places), ...pinOrder(results)].map(pinOf));
       applyBadges();
-      renderList();
-      say(results.length ? `找到 ${results.length} 個地點` : "找不到符合的地名");
+      searchMessage = results.length ? "" : "線上查無符合地點，請換個地名。";
+      say(searchMessage || `找到 ${results.length} 個地點`);
       if (results.length) view.flyTo(results[0], results[0].zoom);
     } catch (error) {
-      say(error.message);
-      toast(error.message, true);
-    } finally { searchButton.disabled = false; }
+      if (request.signal.aborted) return;
+      searchMessage = error instanceof TypeError ? "地名服務無法連線，請稍後再試。" : error.message;
+      say(searchMessage);
+    } finally {
+      if (!request.signal.aborted) {
+        pendingSearch = null;
+        searchButton.disabled = false;
+        renderList();
+      }
+    }
   }
 
   // --- opening and closing ---------------------------------------------------------------------------------------
@@ -491,9 +551,10 @@ export function createMapHome({ root, start, layout, hide = [], beforeOpen = () 
       showMode();
     } else {
       closeSheet({ restore: false });
+      clearSearch();
       view?.setActive(false);
       atlas?.view.setActive(false);
-      if (restoreFocus) (opener?.isConnected ? opener : document.getElementById("mapMode"))?.focus();
+      if (restoreFocus) (opener?.getClientRects?.().length ? opener : document.querySelector('[data-tool="place"]') ?? document.getElementById("mapMode"))?.focus();
     }
   }
   back.addEventListener("click", () => setOpen(false, { restoreFocus: true }));
@@ -508,16 +569,18 @@ export function createMapHome({ root, start, layout, hide = [], beforeOpen = () 
   document.getElementById("mapMode")?.addEventListener("click", () => setOpen(!isOpen, { restoreFocus: true }));
 
   // --- the start page ---------------------------------------------------------------------------------------------
-  async function openPlace(id) {
+  function openPlace(id) {
     const place = byId(id);
     setOpen(true, { mode: "world" });
-    await ensure();
+    clearSearch();
+    search.value = "";
+    renderList();
     select(place, { zoom: 17, opener: listHost.querySelector(`[data-id="${id}"]`) });
   }
   const placeCards = start.querySelector("#homePlaces");
   placeCards?.replaceChildren(...pinOrder(places).map(place => {
     const card = el("button", { type: "button", class: "home-place", dataset: { id: place.id } },
-      el("strong", { text: place.name }), el("span", { text: place.summary }),
+      el("strong", { text: place.name }), el("span", { text: place.summary, title: place.code }),
       el("small", { text: place.snapshots.length ? `${place.license}` : `${place.license}・僅圖釘` }));
     card.addEventListener("click", () => openPlace(place.id));
     return el("li", {}, card);
@@ -532,7 +595,6 @@ export function createMapHome({ root, start, layout, hide = [], beforeOpen = () 
     if (!query) return;
     setOpen(true, { mode: "world" });
     search.value = query;
-    renderList();
     geocode(query);
   });
 

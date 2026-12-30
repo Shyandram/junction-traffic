@@ -95,11 +95,15 @@ export function compare(lockRows, observed) {
   const byLabel = new Map(observed.map(row => [row.label, row]));
   const results = lockRows.map(lock => {
     const seen = byLabel.get(lock.label);
-    const status = !seen ? "missing" : seen.status ?? (seen.ok === null ? "no-data" : seen.ok ? "pass" : "fail");
+    let status = !seen ? "missing" : seen.status ?? (seen.ok === null ? "no-data" : seen.ok ? "pass" : "fail");
+    // A retired limit gives no verdict: the value stays, and whether it exceeds the old limit is recorded.
+    const retired = lock.expect === "retired" && (status === "pass" || status === "fail");
+    const exceeds = retired ? status === "fail" : undefined;
+    if (retired) status = "retired";
     const expected = lock.expect === "known-fail" ? "fail" : lock.expect;
     // No data (the NHTSA archive is not on this host) is reported, not a mismatch.
-    const matches = status === "no-data" || (lock.expect === "unstable" ? status !== "missing" : status === expected);
-    return { ...lock, status, matches, value: seen?.value, detail: seen?.detail };
+    const matches = status === "no-data" || status === "retired" || (lock.expect === "unstable" ? status !== "missing" : status === expected);
+    return { ...lock, status, matches, value: seen?.value, detail: seen?.detail, ...(retired && { exceeds_retired_limit: exceeds }) };
   });
   const locked = new Set(lockRows.map(row => row.label));
   return { results, mismatches: results.filter(row => !row.matches), extra: observed.filter(row => !locked.has(row.label)).map(row => row.label) };
@@ -118,7 +122,7 @@ export function runBench() {
 
 // Counts over a bench report. "approx" rows are not checks (the script prints them as ≈ notes).
 export function summarize(report) {
-  const rows = [...report.scripts.flatMap(script => script.results), ...report.field.results].filter(row => row.expect !== "approx");
+  const rows = [...report.scripts.flatMap(script => script.results), ...report.field.results].filter(row => row.expect !== "approx" && row.expect !== "retired");
   return {
     checks: rows.length,
     passed: rows.filter(row => row.status === "pass").length,

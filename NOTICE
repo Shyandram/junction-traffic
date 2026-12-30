@@ -3,17 +3,67 @@ Copyright 2026 The Junction contributors
 
 The source code in this repository is licensed under the Apache License,
 Version 2.0 (see LICENSE). Data files keep the licences of their sources and
-are NOT relicensed under Apache-2.0:
+are NOT relicensed under Apache-2.0.
+
+These credits cover the whole project. Public snapshots omit the optional
+canopy and terrain layers and the reserved evaluation data.
 
 - OpenStreetMap-derived map extracts (research/fixtures/place-*, the
   field-map-source folders and other files that say so in their README):
   © OpenStreetMap contributors, Open Data Commons Open Database License 1.0
   (https://opendatacommons.org/licenses/odbl/1-0/). Share-alike applies to
   derived databases.
+- Tree crowns (research/fixtures/place-*/trees.json), derived from the High
+  Resolution Canopy Height Maps of Meta and the World Resources Institute
+  (WRI), 2024; source imagery (c) 2016 Maxar; CC BY 4.0
+  (https://creativecommons.org/licenses/by/4.0/). Changed: cut to each place,
+  crown tops detected.
+- Land heights (research/fixtures/place-bridge-tunnel/elevation.json): 內政部地政司,
+  2026, 2026年版全臺灣20公尺網格數值地形模型DTM資料. 此開放資料依政府資料開放授權條款
+  (Open Government Data License) 進行公眾釋出，使用者於遵守本條款各項規定之前提下，得利用之。
+  政府資料開放授權條款：https://data.gov.tw/license. Changed: cut to the place, resampled.
 - Freeway Bureau (Taiwan) vehicle detector and related data: Open Government
   Data License, version 1.0 (https://data.gov.tw/license).
-- AMIT-SI and NGSIM: the repository holds derived summaries only; see
-  docs/amit-replay.md and research/g32 for sources.
+- UK Department for Transport, road traffic statistics, 2025
+  (research/site-demand-data.mjs). Contains public sector information
+  licensed under the Open Government Licence v3.0.
+  https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/
+  Selected annual average daily flows for Camden, Hammersmith and Fulham,
+  Oxfordshire and Hertfordshire from https://roadtraffic.dft.gov.uk/
+  Road class averages (TRA0301) and weekday time shares (TRA0307) from
+  https://www.gov.uk/government/statistical-data-sets/road-traffic-estimates-tra
+  Junction applies the time shares outside Great Britain as estimates.
+- US Federal Highway Administration, Highway Functional Classification:
+  Concepts, Criteria and Procedures (2023). Junction uses the midpoints of
+  typical urban daily traffic ranges by road class to estimate demand.
+  https://rosap.ntl.bts.gov/view/dot/72430
+- AMIT-SI and NGSIM observations and derived evaluation summaries are
+  excluded from public snapshots. The full project documents these sources
+  in docs/amit-replay.md and research/g32.
 
 Third-party code:
 - yyjson (native/core/third_party/yyjson), MIT License, see its LICENSE file.
+- Part of V8 13.6.233.17 (native/map/third_party/v8: ieee754), the elementary
+  functions of JavaScript's Math: V8's BSD 3-Clause License, and for what V8
+  took from FreeBSD's msun/fdlibm the notice of Sun Microsystems; see LICENSE.v8
+  and LICENSE.fdlibm there.
+
+Additional credits for public snapshots:
+- Pedestrians adapted from Microsoft Rocketbox, Copyright (c) 2020 Microsoft.
+  MIT terms and sources are listed in studio/assets/meshes/CREDITS.md.
+- CC0 street assets and textures from Poly Haven and ambientCG. See
+  studio/assets/street/CREDITS.md and studio/assets/textures/CREDITS.md
+  for the sources, modifications and project-created components.
+- Taipei signal timing (research/site-signal-published.mjs)
+  臺北市政府交通局，2026 年，臺北市路口號誌時制計畫，2026-12-24 取用。
+  https://data.gov.tw/dataset/145720
+  此開放資料依政府資料開放授權條款
+  (Open Government Data License) 進行公眾釋出，使用者於遵守本條款各項規定之前提下，得利用之。
+  政府資料開放授權條款：https://data.gov.tw/license (第 1 版)
+  Changed by selecting weekday phases and omitting offsets and pedestrian
+  flashing times.
+- Tokyo signal timing (research/site-signal-published.mjs)
+  Hourly medians calculated by Junction from 交差点制御情報, October 2026,
+  published by JARTIC
+  (公益財団法人日本道路交通情報センター, https://www.jartic.or.jp/service/opendata/,
+  accessed 2026-12-27, https://www.jartic.or.jp/d/opendata/riyou_kiyaku.pdf).
