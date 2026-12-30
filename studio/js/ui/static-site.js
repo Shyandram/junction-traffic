@@ -70,7 +70,7 @@ export function adjustStartPage(start, rows, { onOpenRecording }) {
     const guide = start.querySelector("#homeHowtoBox small");
     if (pages && guide) guide.textContent = "Controls";
     head.append(el("p", { class: "static-banner", role: "note" },
-      ...(pages ? [el("a", { href: "../#demo", text: "Run the R7 C++ intersection" }), " in your browser. "] : []),
+      ...(pages ? [el("a", { href: "../#demo", text: "Run the v0.12 C++ intersection" }), " in your browser. "] : []),
       "The separate sandbox uses JavaScript. "
       + "C++ recordings have fixed inputs. To change them, ", installLink("run Studio locally"), "."));
   }
@@ -94,7 +94,7 @@ export function adjustStartPage(start, rows, { onOpenRecording }) {
         el("strong", { text: row.title }), el("span", { text: row.summary })));
     }));
     more.prepend(el("section", { class: "home-runs-block", dataset: { home: "recordings" } },
-      el("h3", { class: "home-sub", text: "R7 C++ recordings · " + rows.length + " scenarios" }),
+      el("h3", { class: "home-sub", text: "v0.12 C++ recordings · " + rows.length + " scenarios" }),
       el("p", { class: "hint", text: "Select a recording to explore the timeline, cameras and impact charts." }), list));
   }
 }

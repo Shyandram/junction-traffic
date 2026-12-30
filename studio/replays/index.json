@@ -1,7 +1,7 @@
 {
   "schema": "junction-pages-replays-v1",
   "engine": "cpp",
-  "release": "R7",
+  "release": "v0.12",
   "replays": [
     {
       "id": "signal-junction-mixed",
